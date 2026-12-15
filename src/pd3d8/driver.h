@@ -22,6 +22,7 @@ __declspec(dllimport) gt3 *gt3create(st3box *box);
 __declspec(dllimport) unsigned int gt3newtable(gt3 *t, float a, float b, float c);
 __declspec(dllimport) gt3 *gt3delete(gt3 *t);
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
+__declspec(dllimport) void COM_WPOS_Get(unsigned long id, RECT *rect, unsigned long *flags);
 
 // SIZE 0x38
 struct I3D_state {
@@ -185,12 +186,14 @@ struct PD8_initInfo {
     int m_adapter;                  // +0x04
     int m_mode;                     // +0x08
     int m_refresh;                  // +0x0c
-    unsigned long _10;
+    int m_extraHeight;              // +0x10, added to the window height
     int m_fullscreen;               // +0x14
     int m_tripleBuffer;             // +0x18
     int m_texStats;                 // +0x1c
-    char m_className[0x68];         // +0x20
+    char m_className[0x64];         // +0x20, also the window title
+    HICON m_icon;                   // +0x84
     HINSTANCE m_hinst;              // +0x88
+    WNDPROC m_wndProc;              // +0x8c
 };
 
 // SIZE 0x44
@@ -624,6 +627,7 @@ void PD8_InitList();                                                  // 0x10003
 int PD8_InitWindow(PD8_initInfo *info);                               // 0x100049e0
 int PD8_Init_D3D(PD8_initInfo *info);                                 // 0x10004c50
 void PD8_LogCaps();                                                   // 0x10006a70
+bool PD8_SetDefaultStates();                                          // 0x100156c0
 void PD8_BuildStageState(int a, PD8_stageState *st, void *mat, int d, int e); // 0x10015b90
 void PD8_SetStageOps(int stage, int b);                               // 0x10015a90
 void PD8_Nop();                                                       // 0x100039f0

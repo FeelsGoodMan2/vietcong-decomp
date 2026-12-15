@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "driver.h"
 
@@ -64,6 +65,9 @@ int g_10036078;
 
 // GLOBAL: PD3D8 0x10072b00
 unsigned long g_10072b00;
+
+// GLOBAL: PD3D8 0x10072b14
+HRESULT g_stageResult;
 
 // GLOBAL: PD3D8 0x10072b18
 unsigned long g_fillMode;
@@ -212,8 +216,14 @@ char g_texPath[MAX_PATH];
 // GLOBAL: PD3D8 0x1003b1cc
 unsigned short g_charMap[0x10000];
 
+// GLOBAL: PD3D8 0x1005ba78
+D3DDISPLAYMODE g_displayMode;
+
 // GLOBAL: PD3D8 0x1005bac8
 PD8_fontDesc g_fontDesc;
+
+// GLOBAL: PD3D8 0x1005bad8
+D3DPRESENT_PARAMETERS g_present;
 
 // GLOBAL: PD3D8 0x1005bb10
 int g_fontTex[10];
@@ -2192,7 +2202,7 @@ int I3D_Driver::Init(PD8_initInfo *info)
     if (!PD8_InitWindow(info))
         return 0;
     g_1003ab04 = info->m_fullscreen;
-    g_1003ab08 = info->_10;
+    g_1003ab08 = info->m_extraHeight;
     if (!PD8_Init_D3D(info))
         return 0;
     D3DMATRIX m;
@@ -2516,4 +2526,202 @@ void PD8_SetStageOps(int stage, int flags)
     g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, (flags & 1) ? 1 : 3);
     g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, (flags & 2) ? 1 : 3);
     g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, (flags & 0x10) ? 0 : 2);
+}
+
+// The window and client RECTs swap stack slots; declaration order and scope
+// do not move them.
+// STUB: PD3D8 0x100049e0
+int PD8_InitWindow(PD8_initInfo *info)
+{
+    RECT pos;
+    WNDCLASSA wc;
+    LG(13, "Creating window");
+    COM_WPOS_Get(1, &pos, NULL);
+    if (!info->m_fullscreen) {
+        wc.style = CS_DBLCLKS;
+        wc.lpfnWndProc = info->m_wndProc;
+        wc.cbClsExtra = 0;
+        wc.cbWndExtra = 0;
+        wc.hInstance = info->m_hinst;
+        wc.hIcon = info->m_icon;
+        wc.hCursor = NULL;
+        wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
+    } else {
+        wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+        wc.lpfnWndProc = info->m_wndProc;
+        wc.cbClsExtra = 0;
+        wc.cbWndExtra = 0;
+        wc.hInstance = info->m_hinst;
+        wc.hIcon = info->m_icon;
+        wc.hCursor = NULL;
+        wc.hbrBackground = (HBRUSH)GetStockObject(NULL_BRUSH);
+    }
+    wc.lpszMenuName = NULL;
+    wc.lpszClassName = info->m_className;
+    if (!RegisterClassA(&wc)) {
+        LG(10, "RegisterClass() failed");
+        return 0;
+    }
+    LG(13, "Class registered");
+    if (!info->m_fullscreen) {
+        PD8_mode *mode = info->m_dev->m_modes[info->m_adapter];
+        g_hwnd = CreateWindowExA(0, info->m_className, info->m_className, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
+            0, 0, mode->m_width, mode->m_height, NULL, NULL, info->m_hinst, NULL);
+    } else {
+        g_hwnd = CreateWindowExA(WS_EX_TOPMOST, info->m_className, info->m_className, WS_POPUP,
+            0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), NULL, NULL, info->m_hinst, NULL);
+    }
+    SendMessageA(g_hwnd, WM_SETICON, ICON_BIG, (LPARAM)info->m_icon);
+    SendMessageA(g_hwnd, WM_SETICON, ICON_SMALL, (LPARAM)info->m_icon);
+    if (!g_hwnd)
+        return 0;
+    if (!info->m_fullscreen) {
+        RECT client;
+        RECT window;
+        GetWindowRect(g_hwnd, &window);
+        GetClientRect(g_hwnd, &client);
+        unsigned int w = g_10062960 - client.right - window.left + client.left + window.right;
+        unsigned int h = info->m_extraHeight - client.bottom - window.top + client.top + window.bottom + g_1006295c;
+        SetWindowPos(g_hwnd, NULL, (GetSystemMetrics(SM_CXSCREEN) >> 1) - (w >> 1),
+            (GetSystemMetrics(SM_CYSCREEN) >> 1) - (h >> 1), w, h, SWP_NOZORDER);
+        if (pos.left || pos.top)
+            SetWindowPos(g_hwnd, NULL, pos.left, pos.top, 0, 0, SWP_NOSIZE);
+    }
+    ShowWindow(g_hwnd, SW_SHOW);
+    UpdateWindow(g_hwnd);
+    LG(13, "Window created, hwnd: 0x%08X", g_hwnd);
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x10004c50
+int PD8_Init_D3D(PD8_initInfo *info)
+{
+    g_d3d = Direct3DCreate8(D3D_SDK_VERSION);
+    if (!g_d3d) {
+        LG(1, "Direct3DCreate8 failed");
+        return 0;
+    }
+    LG(3, "STENTE: PD8_Init_D3D() -> Direct3D8 created");
+    UINT *adapter = info->m_dev->m_adapter;
+    g_d3d->GetAdapterDisplayMode(*adapter, &g_displayMode);
+    g_present.BackBufferWidth = g_10062960;
+    g_present.BackBufferHeight = g_1006295c;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.BackBufferWidth = %d", g_present.BackBufferWidth);
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.BackBufferHeight = %d", g_present.BackBufferHeight);
+    if (info->m_fullscreen) {
+        g_present.BackBufferFormat = info->m_dev->m_modes[info->m_adapter][info->m_mode].m_format;
+        g_present.Windowed = FALSE;
+        g_present.FullScreen_RefreshRateInHz = info->m_dev->m_modes[info->m_adapter][info->m_mode].m_refresh[info->m_refresh];
+        g_present.FullScreen_PresentationInterval = 0x80000000;
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.BackBufferFormat = %d", g_present.BackBufferFormat);
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.Windowed = FALSE");
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.FullScreen_RefreshRateInHz = %d", g_present.FullScreen_RefreshRateInHz);
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE");
+    } else {
+        D3DDISPLAYMODE dm;
+        g_sceneResult = g_d3d->GetAdapterDisplayMode(*adapter, &dm);
+        if (g_sceneResult < 0)
+            return 0;
+        g_present.BackBufferFormat = dm.Format;
+        g_present.Windowed = TRUE;
+        g_present.FullScreen_RefreshRateInHz = 0;
+        g_present.FullScreen_PresentationInterval = 0;
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.BackBufferFormat = %d", dm.Format);
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.Windowed = TRUE");
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.FullScreen_RefreshRateInHz = 0");
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_DEFAULT");
+    }
+    g_present.MultiSampleType = 0;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.MultiSampleType = D3DMULTISAMPLE_NONE");
+    if (info->m_fullscreen) {
+        g_present.SwapEffect = 2;
+        g_present.BackBufferCount = (info->m_tripleBuffer != 0) + 1;
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.SwapEffect = D3DSWAPEFFECT_FLIP");
+    } else {
+        g_present.SwapEffect = 3;
+        g_present.BackBufferCount = 1;
+        LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.SwapEffect = D3DSWAPEFFECT_COPY");
+    }
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.BackBufferCount = %d", g_present.BackBufferCount);
+    g_present.hDeviceWindow = g_hwnd;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.hDeviceWindow = 0x%x", g_hwnd);
+    g_present.EnableAutoDepthStencil = TRUE;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.EnableAutoDepthStencil = TRUE");
+    D3DFORMAT depth;
+    if (info->m_fullscreen) {
+        switch (info->m_dev->m_modes[info->m_adapter][info->m_mode].m_depth) {
+        case 16:
+        case 32:
+            depth = D3DFMT_D16;
+            break;
+        default:
+            LG(2, "No Depth buffer created, depth: %d", info->m_dev->m_modes[info->m_adapter][info->m_mode].m_depth);
+            depth = 0;
+            break;
+        }
+    } else {
+        depth = D3DFMT_D16;
+    }
+    g_present.AutoDepthStencilFormat = depth;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.AutoDepthStencilFormat = %d", depth);
+    g_present.Flags = 1;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3dpresent.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER");
+    g_sceneResult = g_d3d->CreateDevice(*adapter, 1, g_hwnd, 0x20, &g_present, &g_d3dDevice);
+    if (g_sceneResult < 0)
+        return 0;
+    if (!g_d3dDevice)
+        return 0;
+    LG(3, "STENTE: PD8_Init_D3D() -> d3d8Device created");
+    PD8_GetVidMem((DWORD *)&g_1008ba68, (DWORD *)&g_vidmemTotal);
+    FILE *f = fopen("texmem.txt", "rb");
+    if (f) {
+        char buf[100];
+        buf[fread(buf, 1, 99, f)] = 0;
+        fclose(f);
+        unsigned int fake = atoi(buf);
+        if (fake > 2000000 && fake < g_vidmemTotal) {
+            g_vidmemTotal = fake;
+            LG(3, "============ Videomem size fake: %d ===============", fake);
+        }
+    }
+    D3DVIEWPORT8 vp;
+    vp.X = 0;
+    vp.Y = 0;
+    vp.Width = g_10062960;
+    vp.Height = g_1006295c;
+    vp.MinZ = 0.0f;
+    vp.MaxZ = 1.0f;
+    g_sceneResult = g_d3dDevice->SetViewport(&vp);
+    if (g_sceneResult < 0) {
+        LG(10, "SetViewport()");
+        return 0;
+    }
+    LG(13, "STENTE: PD8_Init_D3D() -> Viewport set");
+    PD8_SetDefaultStates();
+    LG(13, "STENTE: PD8_Init_D3D() -> PD8_Init_D3D done");
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x100156c0
+bool PD8_SetDefaultStates()
+{
+    g_filterMode = -1;
+    g_d3dDevice->SetRenderState(29, FALSE);
+    g_d3dDevice->SetRenderState(151, 0);
+    g_d3dDevice->SetRenderState(152, 0);
+    g_d3dDevice->SetRenderState(9, 2);
+    g_d3dDevice->SetRenderState(26, TRUE);
+    for (unsigned int i = 0; i < 8; i++)
+        g_stageResult = g_d3dDevice->SetTextureStageState(i, D3DTSS_MIPFILTER, 0);
+    g_d3dDevice->SetRenderState(143, FALSE);
+    g_driver->Vf069(1);
+    g_d3dDevice->SetRenderState(48, TRUE);
+    g_d3dDevice->SetRenderState(140, 3);
+    g_driver->Vf080(0);
+    if (g_cullMode != 3) {
+        g_cullMode = 3;
+        g_d3dDevice->SetRenderState(D3DRS_CULLMODE, 3);
+    }
+    g_d3dDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+    return true;
 }
