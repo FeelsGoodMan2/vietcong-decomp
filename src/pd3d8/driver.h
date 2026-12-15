@@ -82,6 +82,47 @@ struct PD8_sprite {
 
 inline DWORD F2DW(float f) { return *(DWORD *)&f; }
 
+// Font description passed to Vf067.
+struct PD8_fontDesc {
+    char *m_name;                   // +0x00
+    int m_04;                       // +0x04
+    int m_count;                    // +0x08
+    void *m_data;                   // +0x0c, m_count entries of 8 bytes
+};
+
+// Scene graph pieces walked by Vf197 (only the fields used so far).
+struct PD8_node;
+
+struct PD8_child {
+    PD8_child *m_next;              // +0x00
+    unsigned char _04[0x78];
+    int m_type;                     // +0x7c
+    PD8_node *m_80;                 // +0x80
+};
+
+struct PD8_visual {
+    PD8_child *m_first;             // +0x00
+    unsigned char _04[0x54];
+    unsigned long m_flags;          // +0x58
+};
+
+struct PD8_holder {
+    unsigned char _00[0x1c];
+    void **m_1c;                    // +0x1c
+};
+
+struct PD8_node {
+    void *m_00;                     // +0x00
+    unsigned long _04;
+    PD8_visual *m_visual;           // +0x08
+    unsigned char _0c[0x08];
+    int m_14;                       // +0x14
+    unsigned char _18[0x24];
+    void **m_3c;                    // +0x3c
+    unsigned long _40;
+    PD8_holder *m_44;               // +0x44
+};
+
 // Mesh description passed to Vf091 (only the fields used so far).
 struct I3D_meshDesc {
     unsigned int m_numParts;        // +0x00
@@ -269,17 +310,17 @@ public:
     virtual int FntGetIndexToWidth(int fnt, float scale, float width, const char *text);
     virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf063();
-    virtual void Vf064(int a, int b, int c);
-    virtual void Vf065(int a, int b, int c, int d);
+    virtual float FntGetWidthW(int fnt, float scale, const unsigned short *text);
+    virtual int FntGetIndexToWidthW(int fnt, float scale, float width, const unsigned short *text);
     virtual void Vf066(int a, int b, int c, int d, int e, int f, int g);
-    virtual void Vf067(int a);
+    virtual int Vf067(const PD8_fontDesc *desc);
     virtual void Vf068(int a);
     virtual void Vf069(int mode);
     virtual void Vf070(int mode);
     virtual void Vf071(unsigned long v);
     virtual int Vf072();
     virtual void Vf073(unsigned long stage, unsigned long mode);
-    virtual void Vf074(int a);
+    virtual void Vf074(int on);
     virtual void Vf075(int a, int b);
     virtual void Vf076(const D3DMATRIX *m);
     virtual void Vf077(const D3DMATRIX **m, int count);
@@ -306,8 +347,8 @@ public:
     virtual void Vf098(int a);
     virtual int Vf099(const char *name, char *path);
     virtual void Vf100(int a, int b, int c, int d);
-    virtual void Vf101(int a, int b, int c);
-    virtual void Vf102(int a, int b);
+    virtual int Vf101(const char *path, int b, int c);
+    virtual int Vf102(const char *name, int b);
     virtual void Vf103(int a);
     virtual void Vf104(int tex);
     virtual int Vf105(int tex, int *w, int *h);
@@ -402,7 +443,7 @@ public:
     virtual unsigned long Vf194(I3D_obj *obj);
     virtual void Vf195(int *first, int *second);
     virtual void Vf196(int a, int b);
-    virtual void Vf197(int a, int b, int c);
+    virtual void Vf197(PD8_node *node, void **a, void **b);
     virtual void Vf198(int a, void **item, PD8_link **link);
     virtual int Vf199(const void *a, const void *b, unsigned int count);
     virtual HBITMAP BB_GetContentImage(int w, int h);
@@ -424,6 +465,7 @@ void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void COM_INFW_Create();
 __declspec(dllimport) void COM_INFW_Release();
+__declspec(dllimport) int BF_FileExist(char *name);
 
 extern IDirect3DDevice8 *g_d3dDevice;
 extern I3D_Driver *g_driver;

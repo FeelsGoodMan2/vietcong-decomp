@@ -1,5 +1,6 @@
 // pd3d8.dll - small I3D_Driver methods: getters and setters of driver state.
 
+#include <stdio.h>
 #include <string.h>
 #include "driver.h"
 
@@ -203,6 +204,12 @@ char g_subLevelDir[0x200];
 
 // GLOBAL: PD3D8 0x10072b4c
 char g_texPath[MAX_PATH];
+
+// GLOBAL: PD3D8 0x1003b1cc
+unsigned short g_charMap[0x10000];
+
+// GLOBAL: PD3D8 0x1005bac8
+PD8_fontDesc g_fontDesc;
 
 // GLOBAL: PD3D8 0x1005b240
 PD8_sprite g_sprites[1];
@@ -1414,4 +1421,119 @@ HBITMAP I3D_Driver::BB_GetContentImage(int w, int h)
     }
     DeleteObject(bb);
     return img;
+}
+
+// FUNCTION: PD3D8 0x1000ac70
+float I3D_Driver::FntGetWidthW(int fnt, float scale, const unsigned short *text)
+{
+    if (g_10062968) {
+        scale *= g_100321c8[fnt];
+        fnt = 9;
+    }
+    PD8_font *font = g_fonts[fnt];
+    if (!font) {
+        LG(11, "FntGetWidth: fnt_nr %d not valid", fnt);
+        return 0.0f;
+    }
+    float w = 0.0f;
+    for (short i = 0; text[i]; i++)
+        w += scale * font->m_chars[g_charMap[text[i]]].m_width;
+    return w;
+}
+
+// Register allocation differs (original pushes esi/edi before the font check).
+// STUB: PD3D8 0x1000ad10
+int I3D_Driver::FntGetIndexToWidthW(int fnt, float scale, float width, const unsigned short *text)
+{
+    PD8_font *font;
+    float w;
+    short i;
+    if (g_10062968) {
+        scale *= g_100321c8[fnt];
+        fnt = 9;
+    }
+    font = g_fonts[fnt];
+    if (!font) {
+        LG(11, "FntGetIndexToWidth: fnt_nr %d not valid", fnt);
+        return 0;
+    }
+    w = 0.0f;
+    for (i = 0; text[i]; i++) {
+        w += scale * font->m_chars[g_charMap[text[i]]].m_width;
+        if (w > width)
+            break;
+    }
+    return i;
+}
+
+// FUNCTION: PD3D8 0x1000a9c0
+int I3D_Driver::Vf067(const PD8_fontDesc *desc)
+{
+    g_fontDesc.m_name = (char *)HeapAlloc(g_heap, 0, strlen(desc->m_name) + 1);
+    strcpy(g_fontDesc.m_name, desc->m_name);
+    g_fontDesc.m_04 = desc->m_04;
+    g_fontDesc.m_count = desc->m_count;
+    g_fontDesc.m_data = HeapAlloc(g_heap, 0, desc->m_count * 8);
+    memcpy(g_fontDesc.m_data, desc->m_data, desc->m_count * 8);
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x100158c0
+void I3D_Driver::Vf074(int on)
+{
+    if (on) {
+        if (g_state.m_data[0]) {
+            g_fillMode = 2;
+            g_d3dDevice->SetRenderState(D3DRS_FILLMODE, 2);
+        } else {
+            g_fillMode = 3;
+            g_d3dDevice->SetRenderState(D3DRS_FILLMODE, 3);
+        }
+        Vf069(g_state.m_data[1]);
+    } else {
+        g_fillMode = 3;
+        g_d3dDevice->SetRenderState(D3DRS_FILLMODE, 3);
+        Vf069(1);
+    }
+}
+
+// FUNCTION: PD3D8 0x100185c0
+int I3D_Driver::Vf102(const char *name, int b)
+{
+    char path[256];
+    sprintf(path, "%s.dds", name);
+    if (BF_FileExist(path))
+        return Vf101(path, b, 0);
+    sprintf(path, "%s.tga", name);
+    return Vf101(path, b, 0);
+}
+
+// FUNCTION: PD3D8 0x10003d20
+void I3D_Driver::Vf197(PD8_node *node, void **a, void **b)
+{
+    while (node->m_14 == 2)
+        node = node->m_visual->m_first->m_80;
+    if (node->m_visual->m_flags & 0x80000) {
+        PD8_child *c;
+        for (c = node->m_visual->m_first; c; c = c->m_next) {
+            if (c->m_type == 13)
+                break;
+        }
+        if (c) {
+            *a = c->m_80->m_00;
+            *b = node->m_3c;
+            return;
+        }
+    } else {
+        void **pair = node->m_3c;
+        if (!pair && node->m_44)
+            pair = node->m_44->m_1c;
+        if (pair) {
+            *a = pair[0];
+            *b = pair[1];
+            return;
+        }
+    }
+    *a = NULL;
+    *b = NULL;
 }
