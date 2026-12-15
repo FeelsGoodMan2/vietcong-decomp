@@ -33,6 +33,7 @@ typedef DWORD D3DPRIMITIVETYPE;
 #define D3DTSS_MINFILTER        17
 #define D3DTSS_MIPFILTER        18
 
+#define D3DRS_LIGHTING          137
 #define D3DRS_FOGCOLOR          34
 #define D3DRS_FOGSTART          36
 #define D3DRS_FOGEND            37
@@ -150,6 +151,38 @@ typedef struct _D3DADAPTER_IDENTIFIER8 {
 
 #define D3DENUM_NO_WHQL_LEVEL   2
 
+typedef struct _D3DDISPLAYMODE {
+    UINT Width;
+    UINT Height;
+    UINT RefreshRate;
+    D3DFORMAT Format;
+} D3DDISPLAYMODE;
+
+typedef struct _D3DPRESENT_PARAMETERS_ {
+    UINT BackBufferWidth;
+    UINT BackBufferHeight;
+    D3DFORMAT BackBufferFormat;
+    UINT BackBufferCount;
+    DWORD MultiSampleType;
+    DWORD SwapEffect;
+    HWND hDeviceWindow;
+    BOOL Windowed;
+    BOOL EnableAutoDepthStencil;
+    D3DFORMAT AutoDepthStencilFormat;
+    DWORD Flags;
+    UINT FullScreen_RefreshRateInHz;
+    UINT FullScreen_PresentationInterval;
+} D3DPRESENT_PARAMETERS;
+
+#define D3D_SDK_VERSION                     220
+#define D3DADAPTER_DEFAULT                  0
+#define D3DDEVTYPE_HAL                      1
+#define D3DSWAPEFFECT_DISCARD               1
+#define D3DFMT_D16                          80
+#define D3DCREATE_SOFTWARE_VERTEXPROCESSING 0x20
+
+struct IDirect3DDevice8;
+
 struct IDirect3D8 {
     virtual HRESULT __stdcall QueryInterface(const IID &riid, void **ppv) = 0;
     virtual ULONG __stdcall AddRef() = 0;
@@ -157,7 +190,19 @@ struct IDirect3D8 {
     virtual HRESULT __stdcall RegisterSoftwareDevice(void *init) = 0;
     virtual UINT __stdcall GetAdapterCount() = 0;
     virtual HRESULT __stdcall GetAdapterIdentifier(UINT adapter, DWORD flags, D3DADAPTER_IDENTIFIER8 *id) = 0;
+    virtual UINT __stdcall GetAdapterModeCount(UINT adapter) = 0;
+    virtual HRESULT __stdcall EnumAdapterModes(UINT adapter, UINT mode, D3DDISPLAYMODE *dm) = 0;
+    virtual HRESULT __stdcall GetAdapterDisplayMode(UINT adapter, D3DDISPLAYMODE *dm) = 0;
+    virtual HRESULT __stdcall CheckDeviceType(UINT adapter, DWORD type, D3DFORMAT dfmt, D3DFORMAT bbfmt, BOOL windowed) = 0;
+    virtual HRESULT __stdcall CheckDeviceFormat(UINT adapter, DWORD type, D3DFORMAT afmt, DWORD usage, DWORD rtype, D3DFORMAT cfmt) = 0;
+    virtual HRESULT __stdcall CheckDeviceMultiSampleType(UINT adapter, DWORD type, D3DFORMAT fmt, BOOL windowed, DWORD ms) = 0;
+    virtual HRESULT __stdcall CheckDepthStencilMatch(UINT adapter, DWORD type, D3DFORMAT afmt, D3DFORMAT rtfmt, D3DFORMAT dsfmt) = 0;
+    virtual HRESULT __stdcall GetDeviceCaps(UINT adapter, DWORD type, D3DCAPS8 *caps) = 0;
+    virtual HANDLE __stdcall GetAdapterMonitor(UINT adapter) = 0;
+    virtual HRESULT __stdcall CreateDevice(UINT adapter, DWORD type, HWND focus, DWORD flags, D3DPRESENT_PARAMETERS *pp, IDirect3DDevice8 **dev) = 0;
 };
+
+extern "C" IDirect3D8 * __stdcall Direct3DCreate8(UINT sdkVersion);
 
 typedef struct _D3DSURFACE_DESC {
     DWORD Format;
@@ -222,6 +267,10 @@ struct IDirect3DBaseTexture8 : IDirect3DResource8 {
     virtual DWORD __stdcall SetLOD(DWORD lod) = 0;
     virtual DWORD __stdcall GetLOD() = 0;
     virtual DWORD __stdcall GetLevelCount() = 0;
+};
+
+// Only the base methods are declared so far.
+struct IDirect3DTexture8 : IDirect3DBaseTexture8 {
 };
 
 struct IDirect3DDevice8 {

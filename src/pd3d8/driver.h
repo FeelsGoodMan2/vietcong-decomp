@@ -37,7 +37,7 @@ struct PD8_texAnim {
 struct PD8_texture {
     PD8_texAnim *m_anim;            // +0x00
     IDirect3DBaseTexture8 *m_04;    // +0x04
-    IDirect3DBaseTexture8 *m_08;    // +0x08
+    IDirect3DTexture8 *m_08;        // +0x08
     unsigned long _0c;
     char *m_name;                   // +0x10
     void *m_lightmap;               // +0x14
@@ -45,11 +45,13 @@ struct PD8_texture {
     int m_height;                   // +0x1c
     unsigned long _20;
     int m_refs;                     // +0x24
-    unsigned long _28;
-    int m_2c;                       // +0x2c
-    unsigned long _30;
-    unsigned long _34;
+    unsigned int m_bpp;             // +0x28
+    int m_2c;                       // +0x2c, number of mip levels
+    D3DFORMAT m_format;             // +0x30
+    unsigned int m_firstLevel;      // +0x34
     unsigned char m_38;             // +0x38
+    unsigned char _39[7];
+    int m_40;                       // +0x40
 };
 
 // SIZE 0x18
@@ -394,7 +396,7 @@ public:
     virtual void Vf107(float dt);
     virtual void Vf108(int a);
     virtual int Vf109();
-    virtual void Vf110();
+    virtual char *Vf110();
     virtual void Vf111();
     virtual void Vf112(int a, int b, int c, int d);
     virtual void Vf113();
@@ -513,6 +515,7 @@ __declspec(dllimport) void COM_LDR_IncRefCount();
 __declspec(dllimport) void COM_LDR_DecRefCount();
 __declspec(dllimport) void COM_LDR_UpdPerc(float perc);
 __declspec(dllimport) void COM_LDR_DoRender(int b);
+__declspec(dllimport) void OSI_Set(char *fmt, ...);
 
 extern IDirect3DDevice8 *g_d3dDevice;
 extern I3D_Driver *g_driver;

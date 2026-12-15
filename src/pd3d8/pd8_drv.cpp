@@ -217,6 +217,18 @@ int g_fontTex[10];
 // GLOBAL: PD3D8 0x1006296c
 unsigned int g_numFonts;
 
+// GLOBAL: PD3D8 0x1008ba64
+unsigned int g_vidmemTotal;
+
+// GLOBAL: PD3D8 0x10072b28
+char g_vidmemInfo[32];
+
+// GLOBAL: PD3D8 0x10072b48
+HRESULT g_texResult;
+
+// GLOBAL: PD3D8 0x10035dfc
+static const DWORD g_zBufferTypes[2] = { 1, 2 };
+
 // GLOBAL: PD3D8 0x1005b240
 PD8_sprite g_sprites[1];
 
@@ -1842,4 +1854,115 @@ int I3D_Driver::Vf147(const char *name)
     }
     Vf103(tex);
     return 0;
+}
+
+// Video memory taken by all mip levels of a texture.
+static inline unsigned int TexMemSize(const PD8_texture *t)
+{
+    unsigned int size = 0;
+    for (unsigned int l = t->m_firstLevel; l < (unsigned int)t->m_2c; l++) {
+        unsigned int w = (unsigned int)t->m_width >> l;
+        if (!w)
+            w = 1;
+        unsigned int h = (unsigned int)t->m_height >> l;
+        if (!h)
+            h = 1;
+        size += t->m_bpp * h * w >> 3;
+    }
+    return size;
+}
+
+// FUNCTION: PD3D8 0x10019350
+char *I3D_Driver::Vf110()
+{
+    if (g_1008ba60 == 1) {
+        unsigned int used = 0;
+        for (unsigned int i = 1; i < (unsigned int)g_10083388; i++)
+            used += g_mtex[i] ? TexMemSize(g_mtex[i]) : 0;
+        unsigned int maxUsed = (unsigned int)(g_vidmemTotal * g_vidmemFillRate);
+        OSI_Set("Vidmem - totalfree: %3.2f, used: %3.2f, maxused: %3.2f",
+            g_vidmemTotal * 9.5367431640625e-07f, used * 9.5367431640625e-07f, maxUsed * 9.5367431640625e-07f);
+    }
+    return g_vidmemInfo;
+}
+
+// FUNCTION: PD3D8 0x1001b2c0
+void I3D_Driver::Vf117(int tex)
+{
+    PD8_texture *t = g_mtex[tex];
+    if (!t || t->m_anim)
+        return;
+    if (!t->m_04) {
+        if (t->m_lightmap)
+            PD8_GenerateLightmap(t->m_lightmap, tex);
+        else
+            Vf101(t->m_name, t->m_40, tex);
+        if (!g_mtex[tex]->m_04) {
+            LG(1, "I3D_Driver::TEX_Attach(%d) - cannot load source system memory texture => ATTACH FAILED!", tex);
+            LG(1, "                           - setting scale_changed to false to prevent next attaching tries!", tex);
+            g_mtex[tex]->m_38 = 0;
+            return;
+        }
+    }
+    t = g_mtex[tex];
+    unsigned int w = (unsigned int)t->m_width >> t->m_firstLevel;
+    if (!w)
+        w = 1;
+    unsigned int h = (unsigned int)t->m_height >> t->m_firstLevel;
+    if (!h)
+        h = 1;
+    unsigned int levels;
+    if (t->m_lightmap)
+        levels = 1;
+    else
+        levels = t->m_2c - t->m_firstLevel;
+    g_texResult = g_d3dDevice->CreateTexture(w, h, levels, 0, t->m_format, 0, &t->m_08);
+    if (g_texResult < 0) {
+        g_mtex[tex]->m_04->Release();
+        g_mtex[tex]->m_04 = NULL;
+        g_mtex[tex]->m_38 = 0;
+        return;
+    }
+    g_d3dDevice->UpdateTexture(g_mtex[tex]->m_04, g_mtex[tex]->m_08);
+    g_mtex[tex]->m_04->Release();
+    g_mtex[tex]->m_04 = NULL;
+    g_mtex[tex]->m_38 = 0;
+}
+
+// FUNCTION: PD3D8 0x10013aa0
+static LRESULT WINAPI MsgProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch (msg) {
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
+    }
+    return DefWindowProcA(hWnd, msg, wParam, lParam);
+}
+
+// Left over from the DirectX 8 SDK "Tutorial 05: Textures" sample.
+// FUNCTION: PD3D8 0x10013ae0
+void I3D_Driver::Vf135()
+{
+    WNDCLASSEX wc = { sizeof(WNDCLASSEX), CS_CLASSDC, MsgProc, 0, 0, GetModuleHandleA(NULL),
+                      NULL, NULL, NULL, NULL, "D3D Tutorial", NULL };
+    RegisterClassExA(&wc);
+    HWND hWnd = CreateWindowA("D3D Tutorial", "D3D Tutorial 05: Textures", WS_OVERLAPPEDWINDOW,
+                              100, 100, 300, 300, GetDesktopWindow(), NULL, wc.hInstance, NULL);
+    ShowWindow(hWnd, SW_SHOWDEFAULT);
+    UpdateWindow(hWnd);
+    g_d3d = Direct3DCreate8(D3D_SDK_VERSION);
+    D3DDISPLAYMODE d3ddm;
+    g_d3d->GetAdapterDisplayMode(D3DADAPTER_DEFAULT, &d3ddm);
+    D3DPRESENT_PARAMETERS d3dpp;
+    memset(&d3dpp, 0, sizeof(d3dpp));
+    d3dpp.Windowed = TRUE;
+    d3dpp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    d3dpp.BackBufferFormat = d3ddm.Format;
+    d3dpp.EnableAutoDepthStencil = TRUE;
+    d3dpp.AutoDepthStencilFormat = D3DFMT_D16;
+    g_d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d3dpp, &g_d3dDevice);
+    g_d3dDevice->SetRenderState(D3DRS_CULLMODE, 1);
+    g_d3dDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+    g_d3dDevice->SetRenderState(D3DRS_ZENABLE, g_zBufferTypes[g_100729e8]);
 }
