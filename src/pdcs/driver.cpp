@@ -4,18 +4,6 @@
 #include "driver.h"
 #include "texdb.h"
 
-// SIZE 0x3c+
-struct PDCS_material {
-    unsigned long _00;
-    unsigned long _04;
-    char m_name[0x20];              // +0x08
-    char *m_28;                     // +0x28 additional texture names
-    char *m_2c;
-    char *m_30;
-    char *m_34;
-    char *m_38;
-};
-
 // GLOBAL: PDCS 0x1000dec8
 PDCS_state g_state;
 
@@ -179,6 +167,103 @@ void PDCS_driver::Vf047(PDCS_counted *obj)
     obj->m_074++;
 }
 
+// Material list, sorted by name (inlined into Vf043 and Vf048).
+static inline int MATLIST_FindPos(const char *name)
+{
+    if (!g_numMaterials)
+        return 0;
+    int lo = 0;
+    int hi = g_numMaterials - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        switch (COM_TXT_strings_compare((char *)name, g_materials[mid]->m_name)) {
+        case -1:
+            hi = mid - 1;
+            break;
+        case 0:
+            return mid;
+        case 1:
+            lo = mid + 1;
+            break;
+        }
+    }
+    return lo;
+}
+
+static inline void MATLIST_AddMat(PDCS_material *mat)
+{
+    if (g_numMaterials == 0x4000) {
+        COM_message("I3D_Driver::MATLIST_AddMat failed");
+        return;
+    }
+    int pos = MATLIST_FindPos(mat->m_name);
+    for (int i = g_numMaterials++; i > pos; i--)
+        g_materials[i] = g_materials[i - 1];
+    g_materials[pos] = mat;
+}
+
+static inline bool MATLIST_RemoveMat(PDCS_material *mat)
+{
+    int i = MATLIST_FindPos(mat->m_name);
+    while (i > 0 && COM_TXT_strings_same(mat->m_name, g_materials[i - 1]->m_name))
+        i--;
+    for (; i < g_numMaterials; i++) {
+        if (g_materials[i] == mat) {
+            g_numMaterials--;
+            for (; i < g_numMaterials; i++)
+                g_materials[i] = g_materials[i + 1];
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: PDCS 0x10001290
+void PDCS_driver::Vf048(PDCS_material *mat)
+{
+    if (!mat || --mat->m_refs)
+        return;
+    if (mat->m_40 && mat->m_40 != 0xffffffff)
+        g_driver->Vf103(mat->m_40);
+    if (mat->m_48 && mat->m_48 != 0xffffffff)
+        g_driver->Vf103(mat->m_48);
+    if (mat->m_44 && mat->m_44 != 0xffffffff)
+        g_driver->Vf103(mat->m_44);
+    if (mat->m_50 && mat->m_50 != 0xffffffff)
+        g_driver->Vf103(mat->m_50);
+    if (mat->m_54 && mat->m_54 != 0xffffffff)
+        g_driver->Vf103(mat->m_54);
+    if (mat->m_28) {
+        HeapFree(g_hHeap, 0, mat->m_28);
+        mat->m_28 = NULL;
+    }
+    if (mat->m_2c) {
+        HeapFree(g_hHeap, 0, mat->m_2c);
+        mat->m_2c = NULL;
+    }
+    if (mat->m_30) {
+        HeapFree(g_hHeap, 0, mat->m_30);
+        mat->m_30 = NULL;
+    }
+    if (mat->m_34) {
+        HeapFree(g_hHeap, 0, mat->m_34);
+        mat->m_34 = NULL;
+    }
+    if (mat->m_38) {
+        HeapFree(g_hHeap, 0, mat->m_38);
+        mat->m_38 = NULL;
+    }
+    if (mat->m_4c && mat->m_4c != 0xffffffff)
+        g_driver->Vf103(mat->m_4c);
+    if (mat->m_3c) {
+        LDT_Release(mat->m_3c);
+        mat->m_3c = 0;
+    }
+    if (!MATLIST_RemoveMat(mat))
+        COM_message("I3D_Driver::MATLIST_RemoveMat failed");
+    HeapFree(g_hHeap, 0, mat);
+}
+
 // FUNCTION: PDCS 0x100014e0
 int PDCS_driver::Vf050(int a, int b, int c, int d, int e, int f, int g, int h)
 {
@@ -305,6 +390,88 @@ void PDCS_driver::Vf128()
     g_numTexdbs = 0;
 }
 
+// Looks the texture up in all loaded databases: first in the current level
+// and sublevel, then in the level only, then in the shared textures.
+// FUNCTION: PDCS 0x10001780
+int PDCS_driver::Vf129(const char *name, char *path)
+{
+    char buf[300];
+    TEXdir *dirs[64];
+    TEXdb *dbs[64];
+    unsigned int i;
+    strcpy(buf, name);
+    COM_TXT_ConvertToSmallCaseString(buf);
+    unsigned int n = 0;
+    for (i = 0; i < g_numTexdbs; i++) {
+        dirs[n] = g_texdbs[i]->FindDir(buf, NULL);
+        if (dirs[n]) {
+            dbs[n] = g_texdbs[i];
+            n++;
+        }
+    }
+    if (!n)
+        return 0;
+    for (unsigned int pass = 0; pass < 3; pass++) {
+        for (i = 0; i < n; i++) {
+            switch (pass) {
+            case 0: {
+                if (!g_levelDir[0])
+                    break;
+                strcpy(buf, g_levelDir);
+                COM_TXT_leave_filename(buf);
+                COM_TXT_ConvertToSmallCaseString(buf);
+                int level = dbs[i]->AddName(buf, 0);
+                if (level == -1)
+                    break;
+                if (!g_subLevelDir[0])
+                    break;
+                strcpy(buf, g_subLevelDir);
+                COM_TXT_ConvertToSmallCaseString(buf);
+                int sublevel = dbs[i]->AddName(buf, 0);
+                if (sublevel == -1)
+                    break;
+                for (unsigned int v = 0; v < 3; v++) {
+                    const char *file = dirs[i]->FindEntry(level, sublevel, v);
+                    if (file) {
+                        strcpy(path, file);
+                        return 1;
+                    }
+                }
+                break;
+            }
+            case 1: {
+                if (!g_levelDir[0])
+                    break;
+                strcpy(buf, g_levelDir);
+                COM_TXT_leave_filename(buf);
+                COM_TXT_ConvertToSmallCaseString(buf);
+                int level = dbs[i]->AddName(buf, 0);
+                if (level == -1)
+                    break;
+                for (unsigned int v = 0; v < 3; v++) {
+                    const char *file = dirs[i]->FindEntry(level, -1, v);
+                    if (file) {
+                        strcpy(path, file);
+                        return 1;
+                    }
+                }
+                break;
+            }
+            case 2:
+                for (unsigned int v = 0; v < 3; v++) {
+                    const char *file = dirs[i]->FindEntry(-1, -1, v);
+                    if (file) {
+                        strcpy(path, file);
+                        return 1;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: PDCS 0x10001b00
 void PDCS_driver::Vf138(int a, int b, int c, int d, int e)
 {
@@ -399,9 +566,9 @@ void PDCS_driver::Vf091(const I3D_meshDesc *desc, I3D_obj *obj, int c)
         numFaces += desc->m_parts[i].m_numFaces;
     mesh->m_numVerts = numFaces * 3;
     mesh->m_verts = (S_vector *)HeapAlloc(g_hHeap, 0, mesh->m_numVerts * sizeof(S_vector));
-    mesh->m_faceMats = (void **)HeapAlloc(g_hHeap, 0, numFaces * sizeof(void *));
+    mesh->m_faceMats = (PDCS_material **)HeapAlloc(g_hHeap, 0, numFaces * sizeof(PDCS_material *));
     mesh->m_numMats = desc->m_numParts;
-    mesh->m_mats = (void **)HeapAlloc(g_hHeap, 0, desc->m_numParts * sizeof(void *));
+    mesh->m_mats = (PDCS_material **)HeapAlloc(g_hHeap, 0, desc->m_numParts * sizeof(PDCS_material *));
     for (i = 0; i < desc->m_numParts; i++) {
         if (desc->m_parts[i].m_mat)
             mesh->m_mats[i] = g_driver->Vf043(desc->m_parts[i].m_mat);
@@ -460,6 +627,137 @@ float PDCS_driver::Vf030()
 float PDCS_driver::Vf064(int a, int b, int c)
 {
     return 0.0f;
+}
+
+// FUNCTION: PDCS 0x10002750
+PDCS_material *PDCS_driver::Vf043(const PDCS_material *src)
+{
+    PDCS_material *found = Vf044(src);
+    if (found) {
+        found->m_refs++;
+        return found;
+    }
+    PDCS_material *mat = (PDCS_material *)HeapAlloc(g_hHeap, 0, sizeof(PDCS_material));
+    memset(mat, 0, sizeof(PDCS_material));
+    mat->_00 = src->_00;
+    mat->_04 = src->_04;
+    strcpy(mat->m_name, src->m_name);
+    if (src->m_28) {
+        mat->m_28 = (char *)HeapAlloc(g_hHeap, 0, strlen(src->m_28) + 1);
+        strcpy(mat->m_28, src->m_28);
+    }
+    if (src->m_34) {
+        mat->m_34 = (char *)HeapAlloc(g_hHeap, 0, strlen(src->m_34) + 1);
+        strcpy(mat->m_34, src->m_34);
+    }
+    if (src->m_2c) {
+        mat->m_2c = (char *)HeapAlloc(g_hHeap, 0, strlen(src->m_2c) + 1);
+        strcpy(mat->m_2c, src->m_2c);
+    }
+    if (src->m_30) {
+        mat->m_30 = (char *)HeapAlloc(g_hHeap, 0, strlen(src->m_30) + 1);
+        strcpy(mat->m_30, src->m_30);
+    }
+    mat->m_3c = src->m_3c;
+    if (mat->m_3c)
+        LDT_AddRef(mat->m_3c);
+    mat->m_40 = src->m_40;
+    if (TEX_VALID(mat->m_40))
+        g_driver->Vf104(mat->m_40);
+    mat->m_48 = src->m_48;
+    if (TEX_VALID(mat->m_48))
+        g_driver->Vf104(mat->m_48);
+    mat->m_44 = src->m_44;
+    if (TEX_VALID(mat->m_44))
+        g_driver->Vf104(mat->m_44);
+    mat->m_50 = src->m_50;
+    if (TEX_VALID(mat->m_50))
+        g_driver->Vf104(mat->m_50);
+    mat->m_54 = src->m_54;
+    if (TEX_VALID(mat->m_54))
+        g_driver->Vf104(mat->m_54);
+    mat->m_4c = src->m_4c;
+    if (TEX_VALID(mat->m_4c))
+        g_driver->Vf104(mat->m_4c);
+    mat->m_58 = src->m_58;
+    mat->m_5c = src->m_5c;
+    mat->m_64 = src->m_64;
+    mat->m_60 = src->m_60;
+    mat->m_refs = 1;
+
+    MATLIST_AddMat(mat);
+    return mat;
+}
+
+// FUNCTION: PDCS 0x10002a70
+PDCS_material *PDCS_driver::Vf044(const PDCS_material *src)
+{
+    int i;
+    if (g_numMaterials) {
+        int lo = 0;
+        int hi = g_numMaterials - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) / 2;
+            switch (COM_TXT_strings_compare((char *)src->m_name, g_materials[mid]->m_name)) {
+            case -1:
+                hi = mid - 1;
+                break;
+            case 0:
+                i = mid;
+                goto found;
+            case 1:
+                lo = mid + 1;
+                break;
+            }
+        }
+    }
+    return NULL;
+
+found:
+    while (i > 0 && COM_TXT_strings_same((char *)src->m_name, g_materials[i - 1]->m_name))
+        i--;
+    for (; i < g_numMaterials; i++) {
+        if (!COM_TXT_strings_same((char *)src->m_name, g_materials[i]->m_name))
+            return NULL;
+        PDCS_material *mat = g_materials[i];
+        if (mat->_00 != src->_00)
+            continue;
+        if (mat->m_5c != src->m_5c)
+            continue;
+        if (mat->_04 != src->_04)
+            continue;
+        if (!COM_TXT_strings_same(mat->m_name, (char *)src->m_name))
+            continue;
+        if (mat->m_28 && !src->m_28 || !mat->m_28 && src->m_28)
+            continue;
+        if (mat->m_34 && !src->m_34 || !mat->m_34 && src->m_34)
+            continue;
+        if (mat->m_28) {
+            if (!COM_TXT_strings_same(mat->m_28, src->m_28))
+                continue;
+            if (mat->m_64 != src->m_64)
+                continue;
+        }
+        if (mat->m_34) {
+            if (!COM_TXT_strings_same(mat->m_34, src->m_34))
+                continue;
+            if (mat->m_60 != src->m_60)
+                continue;
+        }
+        if (mat->m_2c && !src->m_2c || !mat->m_2c && src->m_2c)
+            continue;
+        if (mat->m_2c && !COM_TXT_strings_same(mat->m_2c, src->m_2c))
+            continue;
+        if (mat->m_30 && !src->m_30 || !mat->m_30 && src->m_30)
+            continue;
+        if (mat->m_30 && !COM_TXT_strings_same(mat->m_30, src->m_30))
+            continue;
+        if (mat->m_3c != src->m_3c)
+            continue;
+        if (mat->m_58 == src->m_58)
+            return mat;
+    }
+    return NULL;
 }
 
 // FUNCTION: PDCS 0x10002c90

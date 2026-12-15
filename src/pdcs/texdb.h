@@ -21,6 +21,16 @@ class TEXdir {
 public:
     void Read(void *file);          // 0x10002e30
 
+    // Name of the entry stored for (level, sublevel, variant); index -1 = none.
+    const char *FindEntry(int level, int sublevel, int variant) const
+    {
+        for (unsigned int i = 0; i < m_numEntries; i++) {
+            if (m_entries[i].m_04 == level && m_entries[i].m_08 == sublevel && m_entries[i].m_0c == variant)
+                return m_entries[i].name;
+        }
+        return NULL;
+    }
+
     char *m_name;                   // +0x00
     int m_nameLen;                  // +0x04
     unsigned int m_numEntries;      // +0x08

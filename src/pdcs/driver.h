@@ -15,6 +15,12 @@
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 struct _collision_design_template;
+__declspec(dllimport) void LDT_AddRef(unsigned long id);
+__declspec(dllimport) void LDT_Release(unsigned long id);
+__declspec(dllimport) void COM_TXT_ConvertToSmallCaseString(char *s);
+__declspec(dllimport) void COM_TXT_leave_filename(char *s);
+__declspec(dllimport) int COM_TXT_strings_compare(char *a, char *b);
+__declspec(dllimport) int COM_TXT_strings_same(char *a, char *b);
 __declspec(dllimport) void COM_SPO_RemoveItem(void *item, void *owner);
 __declspec(dllimport) _collision_design_template *COM_SPO_FreeCollisionDesignTemplate(_collision_design_template *tmpl);
 
@@ -37,21 +43,49 @@ struct PDCS_counted {
     unsigned long m_074;            // +0x74, incremented by Vf047
 };
 
+// Texture handles are valid when 0 < h < 0xffffffff.
+#define TEX_VALID(h) ((h) < 0xffffffff && (h) > 0)
+
+// SIZE 0x78
+struct PDCS_material {
+    unsigned long _00;              // +0x00
+    unsigned long _04;              // +0x04
+    char m_name[0x20];              // +0x08
+    char *m_28;                     // +0x28 additional texture names
+    char *m_2c;                     // +0x2c
+    char *m_30;                     // +0x30
+    char *m_34;                     // +0x34
+    char *m_38;                     // +0x38
+    unsigned long m_3c;             // +0x3c LDT id
+    unsigned long m_40;             // +0x40 texture handles
+    unsigned long m_44;             // +0x44
+    unsigned long m_48;             // +0x48
+    unsigned long m_4c;             // +0x4c
+    unsigned long m_50;             // +0x50
+    unsigned long m_54;             // +0x54
+    float m_58;                     // +0x58
+    unsigned long m_5c;             // +0x5c
+    unsigned long m_60;             // +0x60
+    unsigned long m_64;             // +0x64
+    unsigned long _68[3];
+    int m_refs;                     // +0x74
+};
+
 // Collision mesh built by PDCS_driver::Vf091 (3 vertices per face).
 // SIZE 0x18
 struct PDCS_mesh {
     unsigned int m_numVerts;        // +0x00
     S_vector *m_verts;              // +0x04
-    void **m_faceMats;              // +0x08 material of each face
+    PDCS_material **m_faceMats;     // +0x08 material of each face
     unsigned int m_numMats;         // +0x0c
-    void **m_mats;                  // +0x10
+    PDCS_material **m_mats;         // +0x10
     int m_refs;                     // +0x14
 };
 
 // Input of PDCS_driver::Vf091.
 // SIZE 0x1c
 struct I3D_meshPart {
-    void *m_mat;                    // +0x00
+    const PDCS_material *m_mat;     // +0x00
     unsigned long _04;
     unsigned long _08;
     unsigned int m_stride;          // +0x0c vertex stride in bytes
@@ -227,12 +261,12 @@ public:
     virtual void Vf040();
     virtual void Vf041(int a, int b, int c);
     virtual void Vf042();
-    virtual void *Vf043(void *mat);
-    virtual void Vf044();
+    virtual PDCS_material *Vf043(const PDCS_material *mat);
+    virtual PDCS_material *Vf044(const PDCS_material *mat);
     virtual void Vf045();
     virtual void Vf046();
     virtual void Vf047(PDCS_counted *obj);
-    virtual void Vf048(void *mat);
+    virtual void Vf048(PDCS_material *mat);
     virtual void Vf049(void (*callback)(const char *path));
     virtual int Vf050(int a, int b, int c, int d, int e, int f, int g, int h);
     virtual void Vf051();
@@ -287,8 +321,8 @@ public:
     virtual void Vf100(int a, int b, int c, int d);
     virtual int Vf101(int a, int b, int c);
     virtual int Vf102(int a, int b);
-    virtual void Vf103();
-    virtual void Vf104();
+    virtual void Vf103(unsigned long tex);
+    virtual void Vf104(unsigned long tex);
     virtual void Vf105();
     virtual void Vf106();
     virtual void Vf107();
