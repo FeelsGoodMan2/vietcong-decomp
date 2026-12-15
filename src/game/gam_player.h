@@ -7,6 +7,9 @@
 #define GAM_PL_AMMO_TYPES 32
 #define GAM_PI 3.14159265f
 
+// Random float in [0, 1].
+#define GAM_FRAND() (rand() * (1.0f / RAND_MAX))
+
 // Random float in [-1, 1].
 #define GAM_SRAND() (rand() * (2.0f / RAND_MAX) - 1.0f)
 
@@ -114,6 +117,53 @@ struct s_GAM_fade {
     float m_decay;                  // +0x18
 };
 
+// Eye blinking.
+struct s_GAM_blink {
+    void Update(float dt);                          // 0x1017dc40
+
+    float m_lid;                    // +0x00
+    float m_timer;                  // +0x04
+    int m_state;                    // +0x08
+};
+
+// SIZE 0x10
+struct s_GAM_eqpSlot {
+    unsigned long _00;
+    void *m_obj;                    // +0x04
+    int m_release;                  // +0x08
+    unsigned long _0c;
+};
+
+struct s_GAM_eqp3pv {
+    void Set(void **objs);                          // 0x1017edb0
+    void SetSlot(int slot, void *obj);              // 0x1017ec30
+
+    s_GAM_eqpSlot m_slots[5];       // +0x00
+    int m_50;                       // +0x50
+};
+
+struct s_GAM_1017f1d0 {
+    void Set(c_Vector3 *v, float a);                // 0x1017f1d0
+    void Set2(c_Vector3 *v, float a, int b);        // 0x1017f200
+
+    float m_00;                     // +0x00
+    float m_04;                     // +0x04
+    c_Vector3 m_08;                 // +0x08
+    float m_14;                     // +0x14
+    float m_18;                     // +0x18
+    int m_1c;                       // +0x1c
+    int m_20;                       // +0x20
+    c_Vector3 m_24;                 // +0x24
+};
+
+struct s_GAM_timedVec {
+    int Get(c_Vector3 *out);                        // 0x1017f240
+
+    float m_time;                   // +0x00
+    float m_duration;               // +0x04
+    c_Vector3 m_vec;                // +0x08
+};
+
 // SIZE 0x920
 struct s_GAM_group {
     unsigned char _000[0x0c];
@@ -157,7 +207,9 @@ public:
     void Func_101ca7f0();                           // 0x101ca7f0
 
     s_GAM_weapDef *m_def;           // +0x00
-    unsigned char _04[0x9c];
+    unsigned char _04[0x38];
+    int m_3c;                       // +0x3c
+    unsigned char _40[0x60];
     float m_a0;                     // +0x0a0
     float m_a4;                     // +0x0a4
     unsigned char _a8[0x20];
@@ -244,6 +296,9 @@ public:
     float GetSneakPitch();                          // 0x1017d890
     void SetMax_6e8(unsigned int id, float v);      // 0x1017d8d0
     int Is_6e4_Valid();                             // 0x1017d920
+    void Burn(int count);                           // 0x1017e6e0
+    void ClearAmmo();                               // 0x1017eb50
+    void SetCollide(int on);                        // 0x1017eb90
     void AI_RemovePlayer(int id)
     {
         if (m_678)
@@ -337,7 +392,9 @@ public:
     int m_830;                      // +0x830
     unsigned long _834;
     int m_838;                      // +0x838
-    unsigned char _83c[0x18c];
+    unsigned char _83c[0x14c];
+    float m_burn[6];                // +0x988
+    unsigned char _9a0[0x28];
     s_GAM_PL_hand m_hands[2];       // +0x9c8
     unsigned char _9d8[0xa0];
     float m_a78;                    // +0xa78

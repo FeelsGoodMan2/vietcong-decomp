@@ -23,6 +23,15 @@ public:
         return r;
     }
 
+    c_Vector3 operator*(float f) const
+    {
+        c_Vector3 r;
+        r.x = x * f;
+        r.y = y * f;
+        r.z = z * f;
+        return r;
+    }
+
     float Length() const { return (float)sqrt(x * x + y * y + z * z); }
 };
 

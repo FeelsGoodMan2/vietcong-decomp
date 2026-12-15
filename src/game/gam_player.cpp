@@ -1,5 +1,6 @@
 // game.dll - players (c_GAM_player) and the player list.
 #include <stdlib.h>
+#include <string.h>
 #include "gam_player.h"
 
 // The player that c_GAM_PL_LIST::RemovePlayer forgets when it is removed.
@@ -1097,4 +1098,119 @@ void c_GAM_player::SetMax_6e8(unsigned int id, float v)
 int c_GAM_player::Is_6e4_Valid()
 {
     return m_6e4 > 0 && m_6e4 < 100;
+}
+
+// FUNCTION: GAME 0x1017dc40
+void s_GAM_blink::Update(float dt)
+{
+    m_timer -= dt;
+    switch (m_state) {
+    case 0:
+        m_lid = 0.0f;
+        if (m_timer > 0.0f)
+            return;
+        m_state = 1;
+        m_timer = 0.12f;
+    case 1:
+        if (m_timer > 0.0f) {
+            m_lid = 1.0f - m_timer * (1.0f / 0.12f);
+            return;
+        }
+        m_state = 2;
+        m_timer = 0.18f;
+    case 2:
+        if (m_timer > 0.0f) {
+            m_lid = m_timer * (1.0f / 0.18f);
+            return;
+        }
+        m_lid = 0.0f;
+        m_state = 0;
+        m_timer = (GAM_FRAND() * 0.3f + 1.0f) * 4.0f;
+    }
+}
+
+// FUNCTION: GAME 0x1017e6e0
+void c_GAM_player::Burn(int count)
+{
+    do {
+        int i = rand() % 6;
+        int start = i;
+        if (m_burn[i] > 0.0f) {
+            do {
+                i++;
+                if (i == 6)
+                    i = 0;
+            } while (i != start && m_burn[i] > 0.0f);
+        }
+        if (m_burn[i] > 0.0f)
+            return;
+        m_burn[i] = GAM_SRAND() * 3.0f + 13.0f;
+        ISKE_BURN_InitArea(m_iske, i, m_burn[i]);
+        m_c8 |= 0x100;
+    } while (--count);
+}
+
+// FUNCTION: GAME 0x1017eb50
+void c_GAM_player::ClearAmmo()
+{
+    memset(m_ammo, 0, sizeof(m_ammo));
+    for (int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i])
+            memset(&m_weapons[i]->m_3c, 0, sizeof(m_weapons[i]->m_3c));
+    }
+}
+
+// FUNCTION: GAME 0x1017eb90
+void c_GAM_player::SetCollide(int on)
+{
+    if (on) {
+        m_c8 &= ~0x2000;
+        if (m_000 == 1)
+            SphDO_Add();
+    } else {
+        m_c8 |= 0x2000;
+        ReleaseSphDO();
+    }
+}
+
+// FUNCTION: GAME 0x1017edb0
+void s_GAM_eqp3pv::Set(void **objs)
+{
+    int i;
+    for (i = 0; i < 5; i++) {
+        if (m_slots[i].m_obj)
+            m_slots[i].m_release = 1;
+    }
+    m_50 = -1;
+    for (unsigned int j = 0; j < 5; j++) {
+        if (objs[j])
+            SetSlot(j, objs[j]);
+    }
+}
+
+// FUNCTION: GAME 0x1017f1d0
+void s_GAM_1017f1d0::Set(c_Vector3 *v, float a)
+{
+    m_08 = *v;
+    m_00 = m_04 = a;
+}
+
+// FUNCTION: GAME 0x1017f200
+void s_GAM_1017f1d0::Set2(c_Vector3 *v, float a, int b)
+{
+    m_24 = *v;
+    m_14 = m_18 = a;
+    m_20 = b;
+    m_1c = 0;
+}
+
+// FUNCTION: GAME 0x1017f240
+int s_GAM_timedVec::Get(c_Vector3 *out)
+{
+    if (m_time <= 0.0f) {
+        memset(out, 0, sizeof(*out));
+        return 0;
+    }
+    *out = m_vec * (m_time / m_duration);
+    return 1;
 }
