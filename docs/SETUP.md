@@ -1,88 +1,83 @@
-# Setup toolchainu
+# Toolchain setup
 
-## Cílový kompilátor
+## Target compiler
 
-Rich header všech DLL ukazuje:
+The Rich header of every DLL shows:
 
-| Rich header | Význam | Poznámka |
+| Rich header | Meaning | Note |
 |---|---|---|
-| prodid `0x0b` / `0x0a`, build **8966** | C++ / C kompilátor | herní kód |
+| prodid `0x0b` / `0x0a`, build **8966** | C++ / C compiler | game code |
 | prodid `0x04`, build **8447** | `link.exe` 6.00.8447 | |
-| build 8047 / 8168 / 7299 / 1735 | | předkompilovaná LIBC, MASM, cvtres. Pro nás nepodstatné |
+| build 8047 / 8168 / 7299 / 1735 | | precompiled LIBC, MASM, cvtres – irrelevant for us |
 
-Build v `@comp.id` zapisuje backend `c2.dll`. Build 8966 odpovídá **Visual C++ 6.0 Professional/Enterprise + Service Pack 5, bez Processor Packu**. DLL jsou z ledna 2004, tedy ještě před vydáním SP6.
+The build number in `@comp.id` is written by the backend `c2.dll`. Build 8966 is **Visual C++ 6.0 Professional/Enterprise + Service Pack 5, without the Processor Pack**. The DLLs date from January 2004, before SP6 was released.
 
-| Soubor | Verze | Zdroj |
+| File | Version | Source |
 |---|---|---|
 | `CL.EXE` | 12.00.8804 | SP5 |
 | `C1.DLL` | 12.00.8867 | SP5 |
 | `C1XX.DLL` | 12.00.8964 | SP5 |
-| `C2.DLL` | **12.00.8966** | SP5, soubor `os\system\msvcep.dll` (instalátor ho kopíruje jako `c2.dll` pro Pro/Ent) |
+| `C2.DLL` | **12.00.8966** | SP5, file `os\system\msvcep.dll` (the installer copies it as `c2.dll` for Pro/Ent) |
 | `LINK.EXE` | 6.00.8447 | SP5 |
 
-Pozor na tyhle chyby:
-- **Processor Pack** (`vcpp5.exe`) nahradí `c2.dll` verzí 13.00.9044, která zapisuje prodid `0x31`/9044. To je špatně.
-- **SP6** `c2.dll` neobsahuje a mění frontend (`c1xx` 12.00.9782). Nepoužívat.
-- Kombinace `c1xx` ze SP5 s `c2.dll` z CD skončí chybou `C1900: Il mismatch`.
-- **Standard edice** má `c2.dll` 11.99.8966 bez optimalizací.
+Pitfalls:
+- The **Processor Pack** (`vcpp5.exe`) replaces `c2.dll` with 13.00.9044, which writes prodid `0x31`/9044 – wrong.
+- **SP6** contains no `c2.dll` and changes the frontend (`c1xx` 12.00.9782) – do not use.
+- SP5 `c1xx` combined with the CD's `c2.dll` fails with `C1900: Il mismatch`.
+- The **Standard Edition** ships `c2.dll` 11.99.8966 without the optimizer.
 
-Byte-for-byte shoda je možná **jen** s tímto kompilátorem. Moderní MSVC (VS 2022) generuje jiný kód.
+A byte-for-byte match is possible **only** with this compiler. Modern MSVC (VS 2022) generates different code.
 
-### Postup (bez instalátoru, který na Windows 11 zamrzá)
+### Assembly (without the installer, which hangs on Windows 11)
 
-1. Zkopíruj `VC98` z CD1 VS6 Pro/Enterprise do `G:\tools\vc6\VC98` a přidej `COMMON\MSDEV98\BIN\MSPDB60.DLL` a `MSDIS110.DLL` do `VC98\BIN`.
-2. `vs6sp5.exe` (podepsaný Microsoftem, SHA-256 `10a83404…e6a604`) nespouštěj. Vytáhni z něj vložený CAB, rozbal ho a pak rozbal celý řetěz `VS6sp51.cab`…`VS6sp510.cab` přes `extrac32 /Y /A /E /L <cíl> VS6sp51.cab`.
-3. Přes `VC98` nakopíruj `vc98\` ze SP5 a jako `VC98\BIN\C2.DLL` zkopíruj `os\system\msvcep.dll`.
-4. Ověř to: `powershell -File tools\vc6_selftest.ps1` musí vypsat `@comp.id = 0x000b2306` (prodid 0x0b, build 8966).
+1. Copy `VC98` from CD1 of VS6 Pro/Enterprise to `G:\tools\vc6\VC98` (headers and libraries).
+2. Do not run `vs6sp5.exe` (Microsoft-signed, SHA-256 `10a83404…e6a604`). Carve the embedded CAB out of it, expand it, then extract the whole `VS6sp51.cab`…`VS6sp510.cab` chain with `extrac32 /Y /A /E /L <dest> VS6sp51.cab`.
+3. Copy SP5's `vc98\` over `VC98` and copy `os\system\msvcep.dll` as `VC98\BIN\C2.DLL`.
+4. Verify: `powershell -File tools\vc6_selftest.ps1` must print `@comp.id = 0x000b2306` (prodid 0x0b, build 8966).
 
-Cestu k jinému `VC98` nastavíš proměnnou `VC6_DIR`.
+Set `VC6_DIR` to use a different `VC98` directory.
 
-### Ověřené binárky pro build (`G:\tools\vc6sp5-bin`)
+### Verified build binaries (`G:\tools\vc6sp5-bin`)
 
-`tools/build.ps1` spouští jen tyhle soubory:
-- `cl.exe`, `c1.dll`, `c1xx.dll`, `link.exe` z `vc98\bin` ze SP5 a `c2.dll` = SP5 `os\system\msvcep.dll`. Všechny jsou bajtově shodné s obsahem podepsaného `vs6sp5.exe`.
-- `MSPDB60.DLL`: vlastní náhrada z `tools/mspdb_stub` (`build.cmd <cíl>`, překládá se VS 2022). Implementuje jen `SigForPbCb` (CRC-32), který kompilátor potřebuje pro obsah `.obj`. Ostatní funkce slouží pro debug info a minimal rebuild a při jejich zavolání proces skončí s hláškou. Úspěšný build tedy dokazuje, že se nevolaly.
+`tools/build.ps1` executes only these files (override with `VC6_BIN`):
+- `cl.exe`, `c1.dll`, `c1xx.dll`, `link.exe` from SP5's `vc98\bin`, and `c2.dll` = SP5's `os\system\msvcep.dll`. All are byte-identical to the contents of the signed `vs6sp5.exe`.
+- `MSPDB60.DLL`: our own stand-in from `tools/mspdb_stub` (`build.cmd <dest>`, built with VS 2022). It implements only `SigForPbCb` (CRC-32), which the compiler needs for `.obj` contents. All other functions are for debug info and minimal rebuild; calling any of them terminates the process with a message, so a successful build proves they were not used.
 
-Hlavičky a knihovny se berou z `VC6_DIR`.
+Headers and libraries are taken from `VC6_DIR`.
 
-### Přepínače kompilátoru
+### Compiler flags
 
-`/O2 /G6 /MT` (ověřeno na `pdcs.dll`, 32/32 funkcí):
-- `/O2`: chybí frame pointer a funkce jsou jako COMDAT zarovnané na 16 B s výplní `nop`.
-- `/G6`: plánování pro Pentium Pro. Bez něj se liší pořadí instrukcí.
-- `/MT`: statická vícevláknová LIBCMT (importy TLS).
+`/O2 /G6 /MT` (verified on `pdcs.dll`, 32/32 functions):
+- `/O2`: no frame pointer; functions are COMDATs aligned to 16 bytes with `nop` padding.
+- `/G6`: Pentium Pro scheduling. Without it the instruction order differs.
+- `/MT`: static multithreaded LIBCMT (TLS imports).
 
-Další poznatky:
-- Funkce z `logs.dll` se volají přes import, takže je potřeba je deklarovat s `__declspec(dllimport)`.
-- Pojmenovaná návratová proměnná (`S_vector r; r.x = …; return r;`) dává jiný kód než `return S_vector(…)`, protože VC6 nedělá NRVO.
+Other findings:
+- Functions from `logs.dll` are called through the import table, so declare them `__declspec(dllimport)`.
+- A named return variable (`S_vector r; r.x = …; return r;`) produces different code than `return S_vector(…)`: VC6 does not do NRVO.
 
-## Analýza
+## Analysis
 
-- **Ghidra 12.2** z oficiálního releasu (<https://github.com/NationalSecurityAgency/ghidra/releases>), SHA-256 `2c2cd776…a7be67`. Lokálně je rozbalená v `G:\tools\ghidra_12.2_PUBLIC` (jinou cestu nastavíš proměnnou `GHIDRA_DIR`). Potřebuje JDK 21+.
-  - `powershell -File tools\ghidra_import.ps1` naimportuje všechny moduly do `ghidra/vietcong.gpr` (gitignored) a pustí auto-analýzu. Mangled exporty se při tom samy demanglují.
-  - GUI spustíš přes `G:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat` → *File → Open Project* → `ghidra/vietcong.gpr`.
-- **dumpbin** z VS 2022 stačí na disassembly. Používá ho `tools/find_functions.py`.
+- **Ghidra 12.2** from the official release (<https://github.com/NationalSecurityAgency/ghidra/releases>), SHA-256 `2c2cd776…a7be67`. Unpacked locally in `G:\tools\ghidra_12.2_PUBLIC` (set `GHIDRA_DIR` for another path). Requires JDK 21+.
+  - `powershell -File tools\ghidra_import.ps1` imports all modules into `ghidra/vietcong.gpr` (gitignored) and runs auto-analysis. Mangled exports are demangled automatically.
+  - `tools/ghidra_scripts/ExportDecompiled.java` dumps Ghidra's pseudo-C of a module as reference material.
+  - Start the GUI with `G:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat` → *File → Open Project* → `ghidra/vietcong.gpr`.
+- **dumpbin** from VS 2022 is enough for disassembly; `tools/find_functions.py` uses it.
 
-## Python prostředí a reccmp
+## Python environment
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install "reccmp @ git+https://github.com/isledecomp/reccmp@12fa753924f6e05faa02980abe2978f169889155"
 ```
 
-`reccmp-project.yml` (v gitu) definuje targety `PDCS`, `PD3D8`, `LOGS`, `GAME` a `LAUNCHER`. Cesty k originálům patří do `reccmp-user.yml` (gitignored), který vytvoří:
+The venv provides `capstone` for `tools/compare.py -v` and the reccmp tools.
+
+## Verifying matches
+
+- **Now:** `tools/compare.py` compares every annotated function in the compiled `.obj` files with the original, masking relocated bytes. `--write` records matches in `data/<module>/matching.txt`, which `tools/progress.py` reads.
+- **Later:** [reccmp](https://github.com/isledecomp/reccmp) (from the LEGO Island decomp) for whole linked DLLs. `reccmp-project.yml` (in git) defines the targets `PDCS`, `PD3D8`, `LOGS`, `GAME` and `LAUNCHER`; paths to the originals go into `reccmp-user.yml` (gitignored), created by:
 
 ```powershell
 .venv\Scripts\reccmp-project detect --search-path orig
 ```
-
-## Ověřování shody: reccmp
-
-[reccmp](https://github.com/isledecomp/reccmp) (z LEGO Island decompu) porovná každou funkci rekompilované binárky s originálem podle anotací ve zdrojácích:
-
-```cpp
-// FUNCTION: PDCS 0x10001030
-extern "C" PDCS_driver *I3D_CreateDriver(const void *init) { ... }
-```
-
-Napojení reccmp přijde, až bude fungovat build s VC6. Jeho JSON výstup se ukládá do `data/<modul>/reccmp.json`, odkud ho čte `tools/progress.py`.
