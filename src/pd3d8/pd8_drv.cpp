@@ -134,7 +134,7 @@ HRESULT g_transformResult;
 void *g_1003ab10;
 
 // GLOBAL: PD3D8 0x1005babc
-int g_1005babc;
+unsigned int g_1005babc;
 
 // GLOBAL: PD3D8 0x10062958
 int g_10062958;
@@ -188,7 +188,7 @@ float g_vidmemFillRate;
 int g_10036190;
 
 // GLOBAL: PD3D8 0x1005b1cc
-PD8_font *g_fonts[1];
+PD8_font *g_fonts[10];
 
 // GLOBAL: PD3D8 0x1008ba5c
 unsigned int g_numTexdbs;
@@ -210,6 +210,12 @@ unsigned short g_charMap[0x10000];
 
 // GLOBAL: PD3D8 0x1005bac8
 PD8_fontDesc g_fontDesc;
+
+// GLOBAL: PD3D8 0x1005bb10
+int g_fontTex[10];
+
+// GLOBAL: PD3D8 0x1006296c
+unsigned int g_numFonts;
 
 // GLOBAL: PD3D8 0x1005b240
 PD8_sprite g_sprites[1];
@@ -276,13 +282,13 @@ const char *I3D_Driver::GetDriverName()
 }
 
 // FUNCTION: PD3D8 0x10005e80
-int I3D_Driver::Vf015()
+unsigned int I3D_Driver::Vf015()
 {
     return g_10062960;
 }
 
 // FUNCTION: PD3D8 0x10005e90
-int I3D_Driver::Vf016()
+unsigned int I3D_Driver::Vf016()
 {
     return g_1006295c;
 }
@@ -1536,4 +1542,220 @@ void I3D_Driver::Vf197(PD8_node *node, void **a, void **b)
     }
     *a = NULL;
     *b = NULL;
+}
+
+// FUNCTION: PD3D8 0x100051f0
+int I3D_Driver::Vf006(PD8_texList *list, int freeList)
+{
+    for (unsigned int i = 0; i < list->m_count; i++) {
+        PD8_texItem *it = list->m_items[i];
+        if (it->m_204) {
+            HeapFree(g_heap, 0, it->m_204);
+            it->m_204 = NULL;
+        }
+        for (unsigned int j = 0; j < it->m_numParts; j++) {
+            if (it->m_parts[j])
+                HeapFree(g_heap, 0, it->m_parts[j]);
+        }
+        if (it)
+            HeapFree(g_heap, 0, it);
+    }
+    if (freeList && list)
+        HeapFree(g_heap, 0, list);
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x100067e0
+void I3D_Driver::Vf033(float *x, float *y, float *w, float *h)
+{
+    int n = Vf032();
+    if (n % 2) {
+        *w = (float)Vf015() / n;
+        *h = (float)Vf016();
+        *x = ((float)Vf015() - *w) * 0.5f;
+    } else {
+        *w = (float)Vf015() / n;
+        *h = (float)Vf016();
+        *x = (float)Vf015() * 0.5f - *w;
+    }
+    *y = 0;
+}
+
+// FUNCTION: PD3D8 0x10009eb0
+void I3D_Driver::I3D_InitFonts()
+{
+    unsigned long count;
+    Vf058(0);
+    PD8_fontEntry *fonts = (PD8_fontEntry *)INI_read_file("ini\\fonts.ini", "FONT", "si", &count, 0);
+    if (count > 10) {
+        LG(11, "I3D_InitFonts: too many fonts (%d), maximum: %d", count, 10);
+        count = 10;
+    }
+    for (unsigned int i = 0; i < count; i++)
+        PD8_InitFont(i, &fonts[i], fonts[i].m_40);
+    g_numFonts = count;
+    INI_release(fonts);
+    if (g_fontDesc.m_name) {
+        Vf068(&g_fontDesc);
+        return;
+    }
+    g_10062968 = 0;
+    unsigned int c;
+    for (c = 0; c < 255; c++)
+        g_charMap[c] = c;
+    for (c = 255; c < 0xffff; c++)
+        g_charMap[c] = ' ';
+}
+
+// FUNCTION: PD3D8 0x10009f90
+void I3D_Driver::Vf058(int all)
+{
+    if (all) {
+        if (g_fontDesc.m_name) {
+            HeapFree(g_heap, 0, g_fontDesc.m_name);
+            g_fontDesc.m_name = NULL;
+        }
+        if (g_fontDesc.m_data) {
+            HeapFree(g_heap, 0, g_fontDesc.m_data);
+            g_fontDesc.m_data = NULL;
+        }
+        g_fontDesc.m_04 = 0;
+        g_fontDesc.m_count = 0;
+    }
+    for (unsigned int i = 0; i < g_numFonts; i++) {
+        g_driver->Vf103(g_fontTex[i]);
+        if (g_fonts[i]) {
+            HeapFree(g_heap, 0, g_fonts[i]);
+            g_fonts[i] = NULL;
+        }
+    }
+    if (g_fonts[9]) {
+        if (g_fontTex[9])
+            g_driver->Vf103(g_fontTex[9]);
+        if (g_fonts[9]) {
+            HeapFree(g_heap, 0, g_fonts[9]);
+            g_fonts[9] = NULL;
+        }
+    }
+}
+
+// The original keeps an unused frame counter alive on the stack.
+// STUB: PD3D8 0x1001a5f0
+void I3D_Driver::Vf107(float dt)
+{
+    COM_EXCP_SetProc(0, 0x45afb50);
+    for (unsigned int i = 1; i < 2500; i++) {
+        if (g_mtex[i] && g_mtex[i]->m_anim) {
+            COM_EXCP_SetProc(0, 0x45afb51);
+            COM_EXCP_SetProc(1, *(unsigned long *)&dt);
+            COM_EXCP_SetProc(2, (unsigned long)g_mtex[i]);
+            COM_EXCP_SetProc(3, (unsigned long)g_mtex[i]->m_anim);
+            PD8_texAnim *a = g_mtex[i]->m_anim;
+            a->m_time += dt;
+            while (a->m_time >= a->m_durations[a->m_cur]) {
+                a->m_time -= a->m_durations[a->m_cur];
+                if (++a->m_cur == a->m_count)
+                    a->m_cur = 0;
+            }
+            COM_EXCP_SetProc(0, 0x45afb52);
+        }
+    }
+    COM_EXCP_SetProc(0, 0x45afb59);
+}
+
+// FUNCTION: PD3D8 0x1001b680
+void I3D_Driver::Vf120()
+{
+    PD8_TexPrepare();
+    unsigned int total = 0;
+    unsigned int i;
+    for (i = 1; i < (unsigned int)g_10083388; i++) {
+        if (g_mtex[i])
+            total++;
+    }
+    COM_LDR_IncRefCount();
+    unsigned int done = 0;
+    for (i = 1; i < (unsigned int)g_10083388; i++) {
+        if (!g_mtex[i])
+            continue;
+        if (g_mtex[i]->m_38 == 1)
+            Vf118(i);
+        if (!g_mtex[i]->m_08)
+            Vf117(i);
+        done++;
+        COM_LDR_UpdPerc((float)done * 60.0f / total + 40.0f);
+        COM_LDR_DoRender(1);
+    }
+    COM_LDR_DecRefCount();
+}
+
+// Only the memcpy length register differs (eax vs edx).
+// STUB: PD3D8 0x100087d0
+void I3D_Driver::Vf143()
+{
+    IDirect3DSurface8 *surf;
+    D3DLOCKED_RECT lr;
+    D3DSURFACE_DESC desc;
+    g_sceneResult = g_d3dDevice->GetBackBuffer(0, 0, &surf);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 001");
+        return;
+    }
+    g_sceneResult = surf->GetDesc(&desc);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 003");
+        surf->Release();
+        return;
+    }
+    g_sceneResult = surf->LockRect(&lr, NULL, 0);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 002");
+    } else {
+        memcpy(lr.pBits, g_1003ab10, g_1005babc);
+        g_sceneResult = surf->UnlockRect();
+        if (g_sceneResult < 0)
+            LG(1, "I3D_Driver::SaveScr() 003");
+    }
+    surf->Release();
+}
+
+// FUNCTION: PD3D8 0x10006990
+void I3D_Driver::Vf146(char *buf, unsigned int size)
+{
+    D3DDEVICE_CREATION_PARAMETERS cp;
+    D3DADAPTER_IDENTIFIER8 id;
+    g_sceneResult = g_d3dDevice->GetCreationParameters(&cp);
+    g_sceneResult = g_d3d->GetAdapterIdentifier(cp.AdapterOrdinal, D3DENUM_NO_WHQL_LEVEL, &id);
+    if (g_sceneResult < 0) {
+        *buf = 0;
+        return;
+    }
+    if (strlen(id.Description) >= size) {
+        memcpy(buf, id.Description, size - 1);
+        buf[size - 1] = 0;
+    } else {
+        strcpy(buf, id.Description);
+    }
+}
+
+// Stack layout differs: the original keeps the bitmap and the row size in locals.
+// STUB: PD3D8 0x10009990
+int I3D_Driver::BB_StoreContentImage(int w, int h, BYTE *out)
+{
+    HBITMAP bmp = BB_GetContentImage(w, h);
+    if (!bmp) {
+        LG(1, "I3D_Driver::BB_StoreContentImage() : Cannot get backbuffer stretched image.");
+        return 0;
+    }
+    DIBSECTION ds;
+    GetObjectA(bmp, sizeof(ds), &ds);
+    BYTE *src = (BYTE *)ds.dsBm.bmBits + (ds.dsBm.bmHeight - 1) * ds.dsBm.bmWidthBytes;
+    for (int y = ds.dsBm.bmHeight - 1; y >= 0; y--) {
+        for (int x = 0; x < ds.dsBm.bmWidth; x++)
+            ((PD8_rgb *)out)[x] = ((PD8_rgb *)src)[x];
+        out += ds.dsBm.bmWidth * 3;
+        src -= ds.dsBm.bmWidthBytes;
+    }
+    DeleteObject(bmp);
+    return 1;
 }

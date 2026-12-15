@@ -155,7 +155,36 @@ struct IDirect3D8 {
     virtual HRESULT __stdcall GetAdapterIdentifier(UINT adapter, DWORD flags, D3DADAPTER_IDENTIFIER8 *id) = 0;
 };
 
-struct IDirect3DSurface8;
+typedef struct _D3DSURFACE_DESC {
+    DWORD Format;
+    DWORD Type;
+    DWORD Usage;
+    DWORD Pool;
+    UINT Size;
+    DWORD MultiSampleType;
+    UINT Width;
+    UINT Height;
+} D3DSURFACE_DESC;
+
+typedef struct _D3DLOCKED_RECT {
+    INT Pitch;
+    void *pBits;
+} D3DLOCKED_RECT;
+
+struct IDirect3DSurface8 {
+    virtual HRESULT __stdcall QueryInterface(const IID &riid, void **ppv) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall GetDevice(struct IDirect3DDevice8 **dev) = 0;
+    virtual HRESULT __stdcall SetPrivateData(const GUID &guid, const void *data, DWORD size, DWORD flags) = 0;
+    virtual HRESULT __stdcall GetPrivateData(const GUID &guid, void *data, DWORD *size) = 0;
+    virtual HRESULT __stdcall FreePrivateData(const GUID &guid) = 0;
+    virtual HRESULT __stdcall GetContainer(const IID &riid, void **container) = 0;
+    virtual HRESULT __stdcall GetDesc(D3DSURFACE_DESC *desc) = 0;
+    virtual HRESULT __stdcall LockRect(D3DLOCKED_RECT *locked, const RECT *rect, DWORD flags) = 0;
+    virtual HRESULT __stdcall UnlockRect() = 0;
+};
+
 struct IDirect3DTexture8;
 
 // Resource interfaces: IUnknown, IDirect3DResource8, then their own methods.

@@ -26,8 +26,11 @@ struct I3D_material {
 
 // Animated texture (IFL): frame list (only the fields used so far).
 struct PD8_texAnim {
-    unsigned char _00[0x08];
+    int m_cur;                      // +0x00
+    int m_count;                    // +0x04
     int *m_frames;                  // +0x08
+    float *m_durations;             // +0x0c
+    float m_time;                   // +0x10
 };
 
 // Texture slot of g_mtex (only the fields used so far).
@@ -44,6 +47,9 @@ struct PD8_texture {
     int m_refs;                     // +0x24
     unsigned long _28;
     int m_2c;                       // +0x2c
+    unsigned long _30;
+    unsigned long _34;
+    unsigned char m_38;             // +0x38
 };
 
 // SIZE 0x18
@@ -81,6 +87,30 @@ struct PD8_sprite {
 };
 
 inline DWORD F2DW(float f) { return *(DWORD *)&f; }
+
+// Texture list freed by Vf006 (only the fields used so far).
+struct PD8_texItem {
+    unsigned char _00[0x204];
+    void *m_204;                    // +0x204
+    unsigned int m_numParts;        // +0x208
+    void *m_parts[1];               // +0x20c
+};
+
+struct PD8_texList {
+    unsigned int m_count;           // +0x00
+    PD8_texItem *m_items[1];        // +0x04
+};
+
+// SIZE 0x44
+// Entry of the FONT section in ini\fonts.ini.
+struct PD8_fontEntry {
+    unsigned char _00[0x40];
+    int m_40;                       // +0x40
+};
+
+struct PD8_rgb {
+    BYTE r, g, b;
+};
 
 // Font description passed to Vf067.
 struct PD8_fontDesc {
@@ -252,7 +282,7 @@ public:
     virtual void Vf003();
     virtual int Vf004();
     virtual int Vf005();
-    virtual void Vf006(int a, int b);
+    virtual int Vf006(PD8_texList *list, int freeList);
     virtual int BeginScene();
     virtual int EndScene();
     virtual int Vf009(DWORD x, DWORD y, DWORD w, DWORD h, float minZ, float maxZ);
@@ -261,8 +291,8 @@ public:
     virtual void Vf012(I3D_state *state);
     virtual const char *GetDriverName();
     virtual void Vf014();
-    virtual int Vf015();
-    virtual int Vf016();
+    virtual unsigned int Vf015();
+    virtual unsigned int Vf016();
     virtual void Vf017(int a, int b);
     virtual void Vf018();
     virtual void SetTitle(const char *text);
@@ -278,8 +308,8 @@ public:
     virtual int Vf029(float v);
     virtual float Vf030();
     virtual void Vf031(int a, int b, int c, int d, int e, int f, int g, int h);
-    virtual void Vf032();
-    virtual void Vf033(int a, int b, int c, int d);
+    virtual int Vf032();
+    virtual void Vf033(float *x, float *y, float *w, float *h);
     virtual void Vf034(int v);
     virtual int Vf035();
     virtual void Vf036(int v);
@@ -303,8 +333,8 @@ public:
     virtual void Vf054(int a);
     virtual void Vf055(int a);
     virtual void Vf056(int a);
-    virtual void Vf057();
-    virtual void Vf058(int a);
+    virtual void I3D_InitFonts();
+    virtual void Vf058(int all);
     virtual int Vf059(int i);
     virtual float FntGetWidth(int fnt, float scale, const char *text);
     virtual int FntGetIndexToWidth(int fnt, float scale, float width, const char *text);
@@ -314,7 +344,7 @@ public:
     virtual int FntGetIndexToWidthW(int fnt, float scale, float width, const unsigned short *text);
     virtual void Vf066(int a, int b, int c, int d, int e, int f, int g);
     virtual int Vf067(const PD8_fontDesc *desc);
-    virtual void Vf068(int a);
+    virtual void Vf068(const PD8_fontDesc *desc);
     virtual void Vf069(int mode);
     virtual void Vf070(int mode);
     virtual void Vf071(unsigned long v);
@@ -349,11 +379,11 @@ public:
     virtual void Vf100(int a, int b, int c, int d);
     virtual int Vf101(const char *path, int b, int c);
     virtual int Vf102(const char *name, int b);
-    virtual void Vf103(int a);
+    virtual void Vf103(int tex);
     virtual void Vf104(int tex);
     virtual int Vf105(int tex, int *w, int *h);
     virtual void Vf106(int a, int b);
-    virtual void Vf107(int a);
+    virtual void Vf107(float dt);
     virtual void Vf108(int a);
     virtual int Vf109();
     virtual void Vf110();
@@ -363,7 +393,7 @@ public:
     virtual void TEX_SetLevelDirectory(const char *dir);
     virtual void TEX_SetSubLevelDirectory(const char *dir);
     virtual int Vf116(int tex);
-    virtual void Vf117(int a);
+    virtual void Vf117(int tex);
     virtual void Vf118(int tex);
     virtual void Vf119();
     virtual void Vf120();
@@ -392,7 +422,7 @@ public:
     virtual void Vf143();
     virtual void Vf144();
     virtual void Vf145();
-    virtual void Vf146(int a, int b);
+    virtual void Vf146(char *buf, unsigned int size);
     virtual void Vf147(int a);
     virtual void Vf148(int color);
     virtual void Vf149(PD8_adapterInfo *out);
@@ -449,7 +479,7 @@ public:
     virtual HBITMAP BB_GetContentImage(int w, int h);
     virtual HBITMAP Vf201();
     virtual void Vf202(int a);
-    virtual void Vf203(int a, int b, int c);
+    virtual int BB_StoreContentImage(int w, int h, BYTE *out);
     virtual void Vf204(int a, int b, int c);
 
     int m_004;                      // +0x04
@@ -459,6 +489,8 @@ public:
 // Helpers defined in other source files.
 void *PD8_BuildMesh(const I3D_meshDesc *desc, int c, I3D_obj *obj);   // 0x1000b1e0
 int TEX_FindFile(const char *name, char *path);                       // 0x10018110
+int PD8_InitFont(int index, PD8_fontEntry *entry, int c);             // 0x1000a070
+void PD8_TexPrepare();                                                // 0x1001aca0
 void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
 
 // logs.dll
@@ -466,6 +498,13 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void COM_INFW_Create();
 __declspec(dllimport) void COM_INFW_Release();
 __declspec(dllimport) int BF_FileExist(char *name);
+__declspec(dllimport) void COM_EXCP_SetProc(unsigned long slot, unsigned long value);
+__declspec(dllimport) void *INI_read_file(const char *file, char *section, const char *format, unsigned long *count, int flags);
+__declspec(dllimport) void INI_release(void *data);
+__declspec(dllimport) void COM_LDR_IncRefCount();
+__declspec(dllimport) void COM_LDR_DecRefCount();
+__declspec(dllimport) void COM_LDR_UpdPerc(float perc);
+__declspec(dllimport) void COM_LDR_DoRender(int b);
 
 extern IDirect3DDevice8 *g_d3dDevice;
 extern I3D_Driver *g_driver;
