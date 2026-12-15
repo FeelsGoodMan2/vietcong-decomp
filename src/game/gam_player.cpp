@@ -614,7 +614,7 @@ void GAM_PL_ProximityCheck(s_sphere *s)
 }
 
 // FUNCTION: GAME 0x1018ed80
-void GAM_PL_Clear_24(c_GAM_PL_18 *a, int b)
+void GAM_PL_Clear_24(c_GAM_PL_18 *a, s_GAM_PL_1c *b)
 {
     for (unsigned int i = 0; i < g_plList.m_count; i++) {
         c_GAM_player *pl = g_plList.m_players[i];
@@ -1359,7 +1359,7 @@ void c_GAM_player::Sabotage()
 {
     switch (rand() % 9) {
     case 1:
-        m_10c = this;
+        m_10c = (s_GAM_PL_10c *)this;
         return;
     case 2:
         m_2d0 = NULL;
@@ -1485,4 +1485,185 @@ c_Vector3 c_GAM_player::GetViewPos(int a)
     else
         p += GetViewOffset(m_phaseTime, 1);
     return p;
+}
+
+// FUNCTION: GAME 0x101814f0
+c_Vector3 *c_GAM_player::Get_10c_48()
+{
+    return &m_10c->m_48;
+}
+
+// FUNCTION: GAME 0x10181500
+c_Vector3 *c_GAM_player::Get_10c_28()
+{
+    return &m_10c->m_28;
+}
+
+// FUNCTION: GAME 0x101874f0
+void *c_GAM_player::Get_85c()
+{
+    return m_85c;
+}
+
+// FUNCTION: GAME 0x10187500
+int c_GAM_player::GetType()
+{
+    return m_000;
+}
+
+// FUNCTION: GAME 0x1018b9d0
+c_Vector3 *c_GAM_player::GetPos()
+{
+    return &m_d0;
+}
+
+// FUNCTION: GAME 0x1018ba30
+float c_GAM_player::Get_fc()
+{
+    return m_fc;
+}
+
+// FUNCTION: GAME 0x1018ba40
+float c_GAM_player::Get_f4()
+{
+    return m_f4;
+}
+
+// FUNCTION: GAME 0x1018c880
+float c_GAM_player::GetPhaseTime()
+{
+    return m_phaseTime;
+}
+
+// FUNCTION: GAME 0x1018c920
+float c_GAM_player::Get_2ec()
+{
+    return m_2d4[1].pos.z;
+}
+
+// FUNCTION: GAME 0x1018d5e0
+float c_GAM_player::Get_324()
+{
+    return m_324;
+}
+
+// FUNCTION: GAME 0x1018d5f0
+float c_GAM_player::Get_320()
+{
+    return m_320;
+}
+
+// FUNCTION: GAME 0x1018df50
+int c_GAM_player::Get_ac0()
+{
+    return m_ac0;
+}
+
+// FUNCTION: GAME 0x101722a0
+void s_GAM_player_ladder::Save()
+{
+    unsigned long len;
+    if (!m_04) {
+        len = 0;
+        GAM_SAV_Extend(&len, 4);
+        return;
+    }
+    len = strlen(m_ladder->m_data->m_info->m_name) + 1;
+    GAM_SAV_Extend(&len, 4);
+    GAM_SAV_Extend(m_ladder->m_data->m_info->m_name, len);
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_08, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+    GAM_SAV_Extend(&m_18, 4);
+    GAM_SAV_Extend(&m_1c, 4);
+    GAM_SAV_Extend(&m_20, 4);
+}
+
+// FUNCTION: GAME 0x10172350
+void s_GAM_player_ladder::Load(char *buf, unsigned long &pos)
+{
+    unsigned long len;
+    GAM_SAV_Get(&len, buf, pos, 4);
+    if (!len) {
+        m_04 = 0;
+        m_ladder = NULL;
+        return;
+    }
+    m_ladder = COM_FindLadder(buf + pos);
+    if (!m_ladder)
+        COM_message("s_GAM_player_ladder::Load() failed - ladder [%s] not found", buf + pos);
+    pos += len;
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(&m_0c, buf, pos, 4);
+    GAM_SAV_Get(&m_10, buf, pos, 4);
+    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_18, buf, pos, 4);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    if (!m_ladder)
+        m_04 = 0;
+}
+
+// FUNCTION: GAME 0x10172480
+void c_GAM_player::SphDO_Add()
+{
+    if (!m_sphdo && (~m_c8 & 0x2000)) {
+        s_COM_COL_sphdo_ex *p;
+        m_sphdo = p = (s_COM_COL_sphdo_ex *)HeapAlloc(g_heap, 0, sizeof(s_COM_COL_sphdo_ex));
+        p->m_04 = 0;
+        p->m_08 = 0;
+        p->m_0c = 0;
+        m_sphdo->m_owner = this;
+        m_sphdo->m_34 = 3;
+        m_sphdo->m_38 = HeapAlloc(g_heap, 0, 3 * sizeof(s_sphere));
+        m_sphdo->m_10 = 80.0f;
+        memset(&m_sphdo->m_14, 0, sizeof(m_sphdo->m_14));
+        for (unsigned int i = 0; i < 3; i++)
+            Calculate_BSphere_spheres(GetBaseSpheres(i), 3, 0xb, &m_218[i]);
+        Func_101725c0();
+        COM_COL_SphDO_Add((s_COM_COL_sphdo *)m_sphdo);
+    }
+}
+
+// FUNCTION: GAME 0x1018d290
+void c_GAM_player::UpdateSpheres()
+{
+    unsigned int i;
+    if (m_phaseTime < 1.0f) {
+        for (i = 0; i < 3; i++)
+            m_2d4[i] = *GetSphere(0, i);
+    } else if (m_phaseTime > 1.0f) {
+        for (i = 0; i < 3; i++)
+            m_2d4[i] = *GetSphere(2, i);
+    } else {
+        for (i = 0; i < 3; i++)
+            m_2d4[i] = *GetSphere(1, i);
+    }
+}
+
+// STUB: GAME 0x1018dec0
+// Same logic; VC6 here tail-merges the two blend expressions and loads t
+// before m_84, the original keeps both copies.
+float c_GAM_player::GetWeaponFactor()
+{
+    c_GAM_PL_18 *o;
+    switch (m_14) {
+    case 4:
+        o = m_18;
+        break;
+    case 3:
+        o = m_1c->m_a0;
+        if (o)
+            break;
+    default:
+        if (m_c8 & 0x20000)
+            return 0.1f;
+        if (!m_curWeapon)
+            return 1.0f;
+        return m_curWeapon->m_def->Blend84(g_curPlayer->m_320);
+    }
+    return o->m_a8->m_def->Blend84(g_curPlayer->m_324);
 }

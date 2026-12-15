@@ -77,7 +77,14 @@ struct s_GAM_PL_678 {
 };
 
 struct s_COM_COL_sphdo_ex {
-    unsigned char _00[0x38];
+    class c_GAM_player *m_owner;    // +0x00
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    float m_10;                     // +0x10
+    c_Vector3 m_14;                 // +0x14
+    unsigned char _20[0x14];
+    int m_34;                       // +0x34
     void *m_38;                     // +0x38
 };
 
@@ -99,9 +106,49 @@ struct s_GAM_PL_anim {
     float m_speed;                  // +0x0c
 };
 
+class c_GAM_weapon;
+
 class c_GAM_PL_18 {
 public:
     void Func_101cf730();                           // 0x101cf730
+
+    unsigned char _00[0xa8];
+    c_GAM_weapon *m_a8;             // +0xa8
+};
+
+struct s_GAM_PL_1c {
+    unsigned char _00[0xa0];
+    c_GAM_PL_18 *m_a0;              // +0xa0
+};
+
+struct s_BES_ladderInfo {
+    unsigned char _00[0x08];
+    char m_name[1];                 // +0x08
+};
+
+struct s_BES_ladderData {
+    s_BES_ladderInfo *m_info;       // +0x00
+};
+
+class c_BES_Ladder {
+public:
+    s_BES_ladderData *m_data;       // +0x00
+};
+
+// SIZE 0x24
+struct s_GAM_player_ladder {
+    void Save();                                    // 0x101722a0
+    void Load(char *buf, unsigned long &pos);       // 0x10172350
+
+    c_BES_Ladder *m_ladder;         // +0x00
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+    int m_14;                       // +0x14
+    int m_18;                       // +0x18
+    int m_1c;                       // +0x1c
+    int m_20;                       // +0x20
 };
 
 // A value that blends to a target over time or decays to zero.
@@ -162,6 +209,13 @@ struct s_GAM_timedVec {
     float m_time;                   // +0x00
     float m_duration;               // +0x04
     c_Vector3 m_vec;                // +0x08
+};
+
+struct s_GAM_PL_10c {
+    unsigned char _00[0x28];
+    c_Vector3 m_28;                 // +0x28
+    unsigned char _34[0x14];
+    c_Vector3 m_48;                 // +0x48
 };
 
 class c_SPO_Walker {
@@ -234,6 +288,8 @@ struct s_GAM_PL_hand {
 
 // Weapon type (only the fields used so far).
 struct s_GAM_weapDef {
+    float Blend84(float t) { return 1.0f - t + t / m_84; }
+
     int m_00;                       // +0x00
     unsigned char _04[0x70];
     int m_type;                     // +0x74
@@ -349,6 +405,23 @@ public:
     void CurWeapon_101c98c0();                      // 0x10180b80
     void ReleaseSpeech(int id);                     // 0x10180dc0
     void Sabotage();                                // 0x10181340
+    c_Vector3 *Get_10c_48();                        // 0x101814f0
+    c_Vector3 *Get_10c_28();                        // 0x10181500
+    void *Get_85c();                                // 0x101874f0
+    int GetType();                                  // 0x10187500
+    c_Vector3 *GetPos();                            // 0x1018b9d0
+    float Get_fc();                                 // 0x1018ba30
+    float Get_f4();                                 // 0x1018ba40
+    float GetPhaseTime();                           // 0x1018c880
+    float Get_2ec();                                // 0x1018c920
+    float Get_324();                                // 0x1018d5e0
+    float Get_320();                                // 0x1018d5f0
+    int Get_ac0();                                  // 0x1018df50
+    s_sphere *GetSphere(int set, unsigned int i);   // 0x10187780
+    s_sphere *GetBaseSpheres(unsigned int i);       // 0x10187a30
+    void Func_101725c0();                           // 0x101725c0
+    void UpdateSpheres();                           // 0x1018d290
+    float GetWeaponFactor();                        // 0x1018dec0
     void Eqp3pv_Add(unsigned int slot, int type, const char *name); // 0x1017e920
     void SetRadioEar(int off);                      // 0x101812a0
     void UpdateWalker(int teleport);                // 0x101813f0
@@ -375,7 +448,7 @@ public:
     unsigned int m_10;              // +0x010
     int m_14;                       // +0x014
     c_GAM_PL_18 *m_18;              // +0x018
-    int m_1c;                       // +0x01c
+    s_GAM_PL_1c *m_1c;              // +0x01c
     unsigned long _20;
     int m_24;                       // +0x024
     unsigned char _028[0x0c];
@@ -394,10 +467,12 @@ public:
     float m_100;                    // +0x100
     float m_104;                    // +0x104
     unsigned char _108[0x04];
-    c_GAM_player *m_10c;            // +0x10c
-    unsigned char _110[0x1c0];
+    s_GAM_PL_10c *m_10c;            // +0x10c
+    unsigned char _110[0x108];
+    s_sphere m_218[3];              // +0x218
+    unsigned char _248[0x88];
     s_GAM_PL_stats *m_2d0;            // +0x2d0
-    unsigned char _2d4[0x30];
+    s_sphere m_2d4[3];              // +0x2d4
     s_COM_COL_sphdo_ex *m_sphdo;    // +0x304
     void *m_sneak;                  // +0x308
     int m_30c;                      // +0x30c
@@ -462,14 +537,17 @@ public:
     int m_830;                      // +0x830
     unsigned long _834;
     int m_838;                      // +0x838
-    unsigned char _83c[0x14c];
+    unsigned char _83c[0x20];
+    unsigned char m_85c[0x12c];     // +0x85c
     float m_burn[6];                // +0x988
     unsigned char _9a0[0x28];
     s_GAM_PL_hand m_hands[2];       // +0x9c8
     s_GAM_PL_eqp m_eqp[4];          // +0x9d8
     unsigned char _a18[0x60];
     float m_a78;                    // +0xa78
-    unsigned char _a7c[0x4c];
+    unsigned char _a7c[0x44];
+    int m_ac0;                      // +0xac0
+    unsigned char _ac4[0x04];
     int m_lastWeaponType;           // +0xac8
     unsigned char _acc[0x28];
     float m_releaseTime;            // +0xaf4
@@ -575,7 +653,7 @@ void GAM_PL_UpdateAll();
 void GAM_PL_Func_1018ec00();                        // 0x1018ec00
 c_GAM_player *GAM_PL_FindByNetId(unsigned int id);  // 0x1018ec80
 void GAM_PL_ProximityCheck(s_sphere *s);            // 0x1018ecd0
-void GAM_PL_Clear_24(c_GAM_PL_18 *a, int b);                 // 0x1018ed80
+void GAM_PL_Clear_24(c_GAM_PL_18 *a, s_GAM_PL_1c *b);                 // 0x1018ed80
 void GAM_PL_GetPositions(c_Vector3 *out, unsigned int *count); // 0x1018edd0                            // 0x1018eaf0
 int GAM_100cd610(int a, int b);                    // 0x100cd610
 void GAM_HUD_1011bbc0(int a, int b, int c, int d, unsigned long color); // 0x1011bbc0
