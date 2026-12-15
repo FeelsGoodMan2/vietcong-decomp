@@ -41,6 +41,15 @@ int g_10777d28;
 // GLOBAL: GAME 0x10804014
 s_GAM_animEntry *g_plAnims[GAM_ANIM_SETS][GAM_ANIM_IDS];
 
+// GLOBAL: GAME 0x10210c4c
+float g_healFactor[4] = {1.0f, 0.92f, 0.8f, 0.6f};
+
+// GLOBAL: GAME 0x1080d608
+unsigned int g_difficulty;
+
+// GLOBAL: GAME 0x1020da7c
+int g_1020da7c;
+
 // GLOBAL: GAME 0x1080d464
 void *g_1080d464;
 
@@ -1936,4 +1945,46 @@ void s_GAM_PL_stats::Free()
     }
     if (this)
         HeapFree(g_heap, 0, this);
+}
+
+// FUNCTION: GAME 0x10191670
+void s_GAM_animSto::Load(char *name)
+{
+    char path[256];
+    m_anim = SKE_LoadAnimData(name);
+    strcpy(path, name);
+    COM_TXT_CutFilenameExtension(path);
+    strcat(path, ".sto");
+    if (BF_FileExist(path)) {
+        m_sto = (c_GAM_1017f040_obj *)HeapAlloc(g_heap, 0, sizeof(c_GAM_1017f040_obj));
+        memset(m_sto, 0, sizeof(c_GAM_1017f040_obj));
+        m_sto->Load(path);
+        m_sto->Func_10085fc0();
+    } else {
+        m_sto = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x10192080
+void s_GAM_PL_stats::Func_10192080(int a)
+{
+    switch (m_owner->m_04) {
+    case 1:
+    case 4:
+        if (a) {
+            m_maxHealth = m_10;
+        } else {
+            float d = m_maxHealth - m_health;
+            m_maxHealth = (g_1020da7c == 2 ? g_healFactor[g_difficulty > 3 ? 3 : g_difficulty] : 0.75f) * d
+                          + m_health;
+        }
+        break;
+    default:
+        m_maxHealth = m_10;
+        break;
+    }
+    m_health = m_maxHealth;
+    for (unsigned int i = 0; i < m_numEntries; i++) {
+        m_entries[i].Reset();
+    }
 }

@@ -43,6 +43,13 @@ struct s_GAM_PL_stat {
     unsigned char _16[0x02];
     s_GAM_PL_statLevel *m_levels;   // +0x18
 
+    void Reset()
+    {
+        m_15 = 0;
+        m_level = 0;
+        m_value = 0;
+    }
+
     void FreeLevels()
     {
         if (m_levels) {
@@ -244,6 +251,14 @@ struct s_GAM_animEntry {
     c_GAM_1017f040_obj *m_obj;      // +0x08
 };
 
+// Animation stream plus its optional .sto data.
+struct s_GAM_animSto {
+    void Load(char *name);                          // 0x10191670
+
+    c_ske_stream *m_anim;           // +0x00
+    c_GAM_1017f040_obj *m_sto;      // +0x04
+};
+
 #define GAM_ANIM_SETS 8
 #define GAM_ANIM_IDS 1005
 
@@ -292,9 +307,15 @@ struct s_GAM_PL_eqp {
     s_NOD *m_nod;                   // +0x0c
 };
 
+// Animation sound track (.sto) data.
 class c_GAM_1017f040_obj {
 public:
     void *Destroy(unsigned int flags);              // 0x10085f80
+    void Func_10085fc0();                           // 0x10085fc0
+    void Load(char *name);                          // 0x10085ff0
+
+    int m_00;                       // +0x00
+    int m_04;                       // +0x04
 };
 
 struct s_GAM_1017f040 {
