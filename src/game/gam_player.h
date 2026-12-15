@@ -6,44 +6,97 @@
 
 #define GAM_PL_AMMO_TYPES 32
 
-// SIZE 0x1c
-struct s_GAM_PL_2d0_entry {
-    void Func_10191f00();                           // 0x10191f00
+class c_GAM_player;
+
+// One level of a player stat (SIZE 0x1c).
+struct s_GAM_PL_statLevel {
+    char m_level;                   // +0x00
+    unsigned char _01[3];
+    float m_threshold;              // +0x04
+    float m_08;                     // +0x08
+    unsigned char _0c[0x08];
+    int m_14;                       // +0x14
+    unsigned long _18;
+};
+
+// One player stat (SIZE 0x1c).
+struct s_GAM_PL_stat {
+    int UpdateLevel();                              // 0x10191f00
+    void AddValue(float *add, int *out);            // 0x10191e40
 
     char m_key;                     // +0x00
     unsigned char _01[0x07];
     int m_08;                       // +0x08
-    unsigned char _0c[0x09];
+    unsigned int m_numLevels;       // +0x0c
+    float m_value;                  // +0x10
+    char m_level;                   // +0x14
     char m_15;                      // +0x15
-    unsigned char _16[0x06];
+    unsigned char _16[0x02];
+    s_GAM_PL_statLevel *m_levels;   // +0x18
 };
 
-struct s_GAM_PL_2d0 {
-    unsigned char _00[0x08];
-    float m_08;                     // +0x08
-    unsigned long _0c;
-    float m_10;                     // +0x10
-    unsigned long _14;
-    unsigned int m_numEntries;      // +0x18
-    s_GAM_PL_2d0_entry *m_entries;  // +0x1c
+// Health and stats of a player.
+struct s_GAM_PL_stats {
+    void SaveGlobals(unsigned int id);              // 0x101711a0
+    void LoadGlobals(unsigned int id);              // 0x101711d0
+    void Load(char *buf, int *pos);                 // 0x10171210
+    int IsBelowLimit();                             // 0x10191f80
+    void Func_10191fa0();                           // 0x10191fa0
+    int IsWounded();                                // 0x10191fd0
+    void Func_10192000();                           // 0x10192000
+    s_GAM_PL_stat *Find(char key);                  // 0x10192040
+    void Func_10192080(int a);                      // 0x10192080
 
-    s_GAM_PL_2d0_entry *Find(char key)
-    {
-        for (unsigned int i = 0; i < m_numEntries; i++) {
-            if (m_entries[i].m_key == key)
-                return &m_entries[i];
-        }
-        return NULL;
-    }
+    c_GAM_player *m_owner;          // +0x00
+    unsigned long _04;
+    float m_health;                 // +0x08
+    float m_maxHealth;              // +0x0c
+    float m_10;                     // +0x10
+    int m_14;                       // +0x14
+    unsigned int m_numEntries;      // +0x18
+    s_GAM_PL_stat *m_entries;       // +0x1c
 };
 
 struct s_GAM_PL_678 {
+    void RemovePlayer(int id);                      // 0x101b5450
+
+
     unsigned char _000[0x24c];
     int m_24c;                      // +0x24c
     unsigned char _250[0xd8];
     unsigned int m_328;             // +0x328
     unsigned char _32c[0x8d8];
     unsigned int m_c04;             // +0xc04
+};
+
+struct s_COM_COL_sphdo_ex {
+    unsigned char _00[0x38];
+    void *m_38;                     // +0x38
+};
+
+struct s_GAM_animData {
+    unsigned char _00[0x08];
+    float m_fps;                    // +0x08
+    unsigned int m_frames;          // +0x0c
+};
+
+struct s_GAM_anim {
+    s_GAM_animData *m_data;         // +0x00
+};
+
+// SIZE 0x10
+struct s_GAM_PL_anim {
+    s_GAM_anim *m_anim;             // +0x00
+    float m_time;                   // +0x04
+    float m_length;                 // +0x08
+    float m_speed;                  // +0x0c
+};
+
+// SIZE 0x8
+struct s_GAM_PL_hand {
+    char m_variation;               // +0x00
+    unsigned char _01[3];
+    float m_f;                      // +0x04
 };
 
 // Weapon type (only the fields used so far).
@@ -125,6 +178,18 @@ public:
     void SelectWeapon(unsigned int slot);           // 0x1018e4d0
     void Func_10189b40(int a);                      // 0x10189b40
     void Func_1017e6e0(int a);                      // 0x1017e6e0
+    void PICK_DoAmmo(int id);                       // 0x10178c30
+    void SetHandVariation(unsigned int hand, char var, float f); // 0x1017e8e0
+    void AttachObj(int a, int b);                   // 0x10172430
+    void ReleaseAttObjs();                          // 0x10172460
+    void ReleaseSphDO();                            // 0x10172560
+    void AddAnim(s_GAM_anim *anim);                 // 0x10172ca0
+    void Func_10188e70(float a, int b, int c, float d, int e); // 0x10188e70
+    void AI_RemovePlayer(int id)
+    {
+        if (m_678)
+            m_678->RemovePlayer(id);
+    }
     void Func_1018d770();                           // 0x1018d770
     int GetAnimStyle(int from);                     // 0x1018ddb0
     void Reset_49c();                               // 0x10190a50
@@ -152,8 +217,10 @@ public:
     float m_100;                    // +0x100
     float m_104;                    // +0x104
     unsigned char _108[0x1c8];
-    s_GAM_PL_2d0 *m_2d0;            // +0x2d0
-    unsigned char _2d4[0x38];
+    s_GAM_PL_stats *m_2d0;            // +0x2d0
+    unsigned char _2d4[0x30];
+    s_COM_COL_sphdo_ex *m_sphdo;    // +0x304
+    unsigned long _308;
     int m_30c;                      // +0x30c
     int m_phase;                    // +0x310
     int m_314;                      // +0x314
@@ -184,7 +251,10 @@ public:
     unsigned char _494[0x04];
     s_COL_obj *m_colObj;            // +0x498
     s_GAM_PL_49c *m_49c;            // +0x49c
-    unsigned char _4a0[0x1a0];
+    unsigned char _4a0[0x124];
+    unsigned int m_numAnims;        // +0x5c4
+    s_GAM_PL_anim m_anims[4];       // +0x5c8
+    unsigned char _608[0x38];
     float m_640;                    // +0x640
     float m_644;                    // +0x644
     float m_648;                    // +0x648
@@ -194,7 +264,13 @@ public:
     int m_658;                      // +0x658
     unsigned char _65c[0x1c];
     s_GAM_PL_678 *m_678;            // +0x678
-    unsigned char _67c[0x44c];
+    unsigned char _67c[0x48];
+    short m_pickAmmo[2];            // +0x6c4
+    unsigned char _6c8[0x300];
+    s_GAM_PL_hand m_hands[2];       // +0x9c8
+    unsigned char _9d8[0xa0];
+    float m_a78;                    // +0xa78
+    unsigned char _a7c[0x4c];
     int m_lastWeaponType;           // +0xac8
     unsigned char _acc[0x28];
     float m_releaseTime;            // +0xaf4
@@ -237,7 +313,37 @@ class c_GAM_10778120 {
 public:
     int Func_10102d30();                            // 0x10102d30
 };
+class c_GAM_106adef0 {
+public:
+    void RemovePlayer(int id);                      // 0x100c5ab0
+};
+
+// SIZE 0x34
+struct s_GAM_pickAmmo {
+    short m_type;                   // +0x00
+    unsigned char _02[0x32];
+};
+
+// Pickup item description (only the fields used so far).
+struct s_GAM_pickDesc {
+    unsigned char _00[0xaa];
+    s_GAM_pickAmmo m_ammo[2];       // +0xaa
+};
+
+struct s_GAM_pickItem {
+    int *GetDescIndex();                            // 0x100cb9e0
+};
+
 extern c_GAM_10803618 g_10803618;
+extern HANDLE g_heap;
+extern int g_106b4558;
+void GAM_1016ee70(c_ISKE *iske, int a, int b, int c, int d, int e, int f); // 0x1016ee70
+int GAM_IsAnimId_10173210(unsigned int id);                  // 0x10173210
+void SC_sgf(unsigned int id, float v);              // 0x101b8c30
+float SC_ggf(unsigned int id);                      // 0x101b8c80
+extern c_GAM_106adef0 g_106adef0;
+extern s_GAM_pickDesc *g_pickDescs[];
+s_GAM_pickItem *GAM_100cd590(int id);               // 0x100cd590
 extern c_GAM_10778120 g_10778120;
 
 void GAM_PL_UpdateAll();

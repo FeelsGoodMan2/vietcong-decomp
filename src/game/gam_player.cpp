@@ -23,6 +23,15 @@ c_GAM_10803618 g_10803618;
 // GLOBAL: GAME 0x10778120
 c_GAM_10778120 g_10778120;
 
+// GLOBAL: GAME 0x10830024
+s_GAM_pickDesc *g_pickDescs[1];
+
+// GLOBAL: GAME 0x1077774c
+HANDLE g_heap;
+
+// GLOBAL: GAME 0x106b4558
+int g_106b4558;
+
 // GLOBAL: GAME 0x10803ff0
 c_Vector3 g_stanceSize[3];
 
@@ -176,13 +185,13 @@ int c_GAM_player::Get_328State()
 // FUNCTION: GAME 0x1018cc80
 int c_GAM_player::Is_2d0_08_NotPositive()
 {
-    return m_2d0->m_08 <= 0.0f;
+    return m_2d0->m_health <= 0.0f;
 }
 
 // FUNCTION: GAME 0x1018cca0
 int c_GAM_player::Is_2d0_Inside()
 {
-    return -m_2d0->m_10 >= m_2d0->m_08;
+    return m_2d0->IsBelowLimit();
 }
 
 // FUNCTION: GAME 0x1018d140
@@ -273,7 +282,7 @@ void c_GAM_player::UpdateColObj()
 // FUNCTION: GAME 0x1018d240
 int c_GAM_player::Get_2d0Entry(char key)
 {
-    s_GAM_PL_2d0_entry *e = m_2d0->Find(key);
+    s_GAM_PL_stat *e = m_2d0->Find(key);
     if (e)
         return e->m_08;
     return 0;
@@ -366,7 +375,7 @@ void c_GAM_player::UpdateWeapons()
 void c_GAM_player::Func_1018d170()
 {
     for (unsigned int i = 0; i < m_2d0->m_numEntries; i++) {
-        m_2d0->m_entries[i].Func_10191f00();
+        m_2d0->m_entries[i].UpdateLevel();
         switch (m_2d0->m_entries[i].m_key) {
         case 6:
             if (g_10779074[0] > 0)
@@ -563,7 +572,7 @@ void GAM_PL_Func_1018ec00()
         if (g_plList.m_players[i]->m_000) {
             int a = 0;
             if (g_plList.m_players[i] == g_curPlayer && g_10778120.Func_10102d30() == 3
-                && g_curPlayer->m_2d0->m_08 > 0.0f)
+                && g_curPlayer->m_2d0->m_health > 0.0f)
                 a = 1;
             g_plList.m_players[i]->Func_10189b40(a);
         }
@@ -615,4 +624,238 @@ void GAM_PL_GetPositions(c_Vector3 *out, unsigned int *count)
             return;
     }
     *count = n;
+}
+
+// FUNCTION: GAME 0x10178c30
+void c_GAM_player::PICK_DoAmmo(int id)
+{
+    s_GAM_pickItem *item = GAM_100cd590(id);
+    if (item) {
+        s_GAM_pickDesc *desc = g_pickDescs[*item->GetDescIndex()];
+        for (int i = 0; i < 2; i++) {
+            if (desc->m_ammo[i].m_type) {
+                AddAmmo(desc->m_ammo[i].m_type, m_pickAmmo[i]);
+                m_pickAmmo[i] = 0;
+            }
+        }
+    } else
+        COM_message("c_GAM_player::PICK_DoAmmo() error");
+}
+
+// FUNCTION: GAME 0x1017e8e0
+void c_GAM_player::SetHandVariation(unsigned int hand, char var, float f)
+{
+    if (hand > 1) {
+        COM_message("SetHandVariation, wrong hand id: %d", hand);
+        return;
+    }
+    m_hands[hand].m_f = f;
+    m_hands[hand].m_variation = var;
+}
+
+// FUNCTION: GAME 0x101711a0
+void s_GAM_PL_stats::SaveGlobals(unsigned int id)
+{
+    SC_sgf(id, m_health);
+    SC_sgf(id + 1, m_maxHealth);
+}
+
+// FUNCTION: GAME 0x101711d0
+void s_GAM_PL_stats::LoadGlobals(unsigned int id)
+{
+    float v = SC_ggf(id);
+    if (v > 0.0f) {
+        m_health = v;
+        m_maxHealth = SC_ggf(id + 1);
+    }
+}
+
+// FUNCTION: GAME 0x10171210
+void s_GAM_PL_stats::Load(char *buf, int *pos)
+{
+    *(int *)&m_health = *(int *)(buf + *pos);
+    *pos += 8;
+    *(int *)&m_10 = *(int *)(buf + *pos);
+    *pos += 4;
+    m_14 = *(int *)(buf + *pos);
+    *pos += 4;
+    *(int *)&m_maxHealth = *(int *)(buf + *pos);
+    *pos += 4;
+    unsigned int count = *(unsigned int *)(buf + *pos);
+    *pos += 4;
+    for (unsigned int i = 0; i < count; i++) {
+        char key = buf[*pos];
+        *pos += 1;
+        float v = *(float *)(buf + *pos);
+        *pos += 4;
+        for (unsigned int j = 0; j < m_numEntries; j++) {
+            if (m_entries[j].m_key == key) {
+                m_entries[j].m_value = v;
+                m_entries[j].UpdateLevel();
+                break;
+            }
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10172430
+void c_GAM_player::AttachObj(int a, int b)
+{
+    GAM_1016ee70(m_iske, a, b, 0, 0, 0, 0);
+}
+
+// FUNCTION: GAME 0x10172460
+void c_GAM_player::ReleaseAttObjs()
+{
+    ISKE_ReleaseAttObjs(m_iske, 0);
+}
+
+// FUNCTION: GAME 0x10172560
+void c_GAM_player::ReleaseSphDO()
+{
+    if (m_sphdo) {
+        COM_COL_SphDO_Remove((s_COM_COL_sphdo *)m_sphdo);
+        if (m_sphdo->m_38)
+            HeapFree(g_heap, 0, m_sphdo->m_38);
+        if (m_sphdo) {
+            HeapFree(g_heap, 0, m_sphdo);
+            m_sphdo = NULL;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10172ca0
+void c_GAM_player::AddAnim(s_GAM_anim *anim)
+{
+    if (m_numAnims == 4)
+        return;
+    s_GAM_PL_anim *a = &m_anims[m_numAnims++];
+    a->m_time = 0.0f;
+    a->m_speed = 1.0f;
+    a->m_anim = anim;
+    a->m_length = (float)(anim->m_data->m_frames - 1) / anim->m_data->m_fps;
+}
+
+// FUNCTION: GAME 0x10173210
+int GAM_IsAnimId_10173210(unsigned int id)
+{
+    switch (id) {
+    case 0:
+    case 1:
+    case 50:
+    case 130:
+    case 131:
+    case 132:
+    case 133:
+    case 160:
+    case 161:
+    case 162:
+    case 163:
+    case 200:
+    case 201:
+    case 203:
+    case 250:
+    case 330:
+    case 331:
+    case 332:
+    case 333:
+    case 360:
+    case 361:
+    case 362:
+    case 363:
+    case 400:
+    case 450:
+        return 1;
+    }
+    return 0;
+}
+
+// STUB: GAME 0x10191e40
+// Same code; the second loop gets different registers (the original keeps
+// m_level in bl and the index in ecx).
+void s_GAM_PL_stat::AddValue(float *add, int *out)
+{
+    m_value += *add;
+    int idx = -1;
+    unsigned int i;
+    for (i = 0; i < m_numLevels; i++) {
+        if (m_levels[i].m_08 <= *add)
+            idx = i;
+    }
+    if (idx != -1) {
+        if (m_value < m_levels[idx].m_threshold)
+            m_value = m_levels[idx].m_threshold;
+    }
+    UpdateLevel();
+    for (i = 0; i < m_numLevels; i++) {
+        if (m_levels[i].m_level == m_level)
+            break;
+    }
+    *out = 0;
+    if (i < m_numLevels && m_levels[i].m_14 == 3)
+        *out = 1;
+}
+
+// FUNCTION: GAME 0x10191f00
+int s_GAM_PL_stat::UpdateLevel()
+{
+    int changed = 0;
+    int level;
+    if (m_numLevels > 0) {
+        for (int i = m_numLevels - 1; i >= 0; i--) {
+            if (m_value >= m_levels[i].m_threshold) {
+                level = m_levels[i].m_level;
+                goto found;
+            }
+        }
+    }
+    level = 0;
+found:
+    if (m_level < level)
+        changed = 1;
+    m_level = level;
+    if (g_106b4558 == 2)
+        m_15 = level;
+    else
+        m_15 = 0;
+    return changed;
+}
+
+// FUNCTION: GAME 0x10191f80
+int s_GAM_PL_stats::IsBelowLimit()
+{
+    return -m_10 >= m_health;
+}
+
+// FUNCTION: GAME 0x10191fa0
+void s_GAM_PL_stats::Func_10191fa0()
+{
+    m_health = 0.0f;
+    m_owner->Func_10188e70(-m_10, 0, 0, -1.0f, 0);
+}
+
+// FUNCTION: GAME 0x10191fd0
+int s_GAM_PL_stats::IsWounded()
+{
+    return m_health > 0.0f && m_health < m_maxHealth;
+}
+
+// FUNCTION: GAME 0x10192000
+void s_GAM_PL_stats::Func_10192000()
+{
+    if (-m_10 < m_health) {
+        if (m_health <= 0.0f)
+            m_owner->m_a78 = -5.0f;
+        Func_10192080(0);
+    }
+}
+
+// FUNCTION: GAME 0x10192040
+s_GAM_PL_stat *s_GAM_PL_stats::Find(char key)
+{
+    for (unsigned int i = 0; i < m_numEntries; i++) {
+        if (m_entries[i].m_key == key)
+            return &m_entries[i];
+    }
+    return NULL;
 }
