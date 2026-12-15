@@ -29,6 +29,16 @@ typedef DWORD D3DPRIMITIVETYPE;
 // D3DTEXTURESTAGESTATETYPE values used by the driver
 #define D3DTSS_ADDRESSU         13
 #define D3DTSS_ADDRESSV         14
+#define D3DTSS_MIPFILTER        18
+
+typedef struct _D3DVIEWPORT8 {
+    DWORD X;
+    DWORD Y;
+    DWORD Width;
+    DWORD Height;
+    float MinZ;
+    float MaxZ;
+} D3DVIEWPORT8;
 
 typedef struct _D3DMATRIX {
     float m[4][4];
@@ -171,7 +181,7 @@ struct IDirect3DDevice8 {
     virtual HRESULT __stdcall SetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *m) = 0;
     virtual HRESULT __stdcall GetTransform(D3DTRANSFORMSTATETYPE state, void *m) = 0;
     virtual HRESULT __stdcall MultiplyTransform(D3DTRANSFORMSTATETYPE state, const void *m) = 0;
-    virtual HRESULT __stdcall SetViewport(const void *vp) = 0;
+    virtual HRESULT __stdcall SetViewport(const D3DVIEWPORT8 *vp) = 0;
     virtual HRESULT __stdcall GetViewport(void *vp) = 0;
     virtual HRESULT __stdcall SetMaterial(const void *mat) = 0;
     virtual HRESULT __stdcall GetMaterial(void *mat) = 0;

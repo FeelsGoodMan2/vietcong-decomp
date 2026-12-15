@@ -24,14 +24,48 @@ struct I3D_material {
     int m_refs;                     // +0x74
 };
 
+// Animated texture (IFL): frame list (only the fields used so far).
+struct PD8_texAnim {
+    unsigned char _00[0x08];
+    int *m_frames;                  // +0x08
+};
+
 // Texture slot of g_mtex (only the fields used so far).
 struct PD8_texture {
-    unsigned char _00[0x08];
+    PD8_texAnim *m_anim;            // +0x00
+    unsigned long _04;
     IDirect3DBaseTexture8 *m_08;    // +0x08
-    unsigned char _0c[0x18];
+    unsigned long _0c;
+    char *m_name;                   // +0x10
+    void *m_lightmap;               // +0x14
+    int m_width;                    // +0x18
+    int m_height;                   // +0x1c
+    unsigned long _20;
     int m_refs;                     // +0x24
     unsigned long _28;
     int m_2c;                       // +0x2c
+};
+
+// SIZE 0x18
+struct PD8_fontChar {
+    unsigned char _00[0x10];
+    float m_width;                  // +0x10
+    unsigned long _14;
+};
+
+// Bitmap font: glyphs indexed by character code (only the fields used so far).
+struct PD8_font {
+    PD8_fontChar m_chars[256];
+};
+
+// Mesh description passed to Vf091 (only the fields used so far).
+struct I3D_meshDesc {
+    unsigned int m_numParts;        // +0x00
+};
+
+// Texture database (TEXdb in pdcs.dll).
+struct PD8_texdb {
+    void Close();                   // 0x1001c230
 };
 
 // SIZE 0xc
@@ -41,13 +75,19 @@ struct S_vector {
 
 // Parameters block referenced by PD8_item::m_params (only the fields used so far).
 struct PD8_itemParams {
-    unsigned char _00[0x18];
+    float m_00;                     // +0x00
+    float m_04;                     // +0x04
+    float m_08;                     // +0x08
+    unsigned char _0c[0x0c];
     float m_18;                     // +0x18
     float m_1c;                     // +0x1c
+    unsigned long m_flags;          // +0x20
 
     float GetNear() const { return m_18; }
     float GetFar() const { return m_1c; }
-    unsigned char _20[0x14];
+    void SetNear(float v) { m_18 = v; m_flags |= 4; }
+    void SetFar(float v) { m_1c = v; m_flags |= 4; }
+    unsigned char _24[0x10];
     S_vector m_34;                  // +0x34
 };
 
@@ -60,7 +100,7 @@ struct PD8_item {
     unsigned char _80[0x08];
     PD8_itemParams *m_params;       // +0x88
     int m_8c;                       // +0x8c
-    int m_90;                       // +0x90
+    struct PD8_link *m_keys;        // +0x90
     PD8_item *m_next;               // +0x94
     PD8_item *m_prev;               // +0x98
 
@@ -107,7 +147,8 @@ public:
     virtual void Vf013(int a, int b);
     virtual void Vf014(int a, int b, int c);
 
-    unsigned char _04[0x1c];
+    unsigned char _04[0x18];
+    void *m_1c;                     // +0x1c
     unsigned long m_flags;          // +0x20
     unsigned char _24[0x1c];
     PD8_item *m_item;               // +0x40
@@ -144,7 +185,7 @@ public:
     virtual void Vf006(int a, int b);
     virtual int BeginScene();
     virtual int EndScene();
-    virtual void Vf009(int a, int b, int c, int d, int e, int f);
+    virtual int Vf009(DWORD x, DWORD y, DWORD w, DWORD h, float minZ, float maxZ);
     virtual int Vf010(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf011(const I3D_state *state);
     virtual void Vf012(I3D_state *state);
@@ -173,7 +214,7 @@ public:
     virtual int Vf035();
     virtual void Vf036(int v);
     virtual int Vf037();
-    virtual void Vf038();
+    virtual int Vf038();
     virtual void Vf039(int a);
     virtual int Vf040();
     virtual void Vf041(int a, int b, int c);
@@ -194,8 +235,8 @@ public:
     virtual void Vf056(int a);
     virtual void Vf057();
     virtual void Vf058(int a);
-    virtual void Vf059(int a);
-    virtual void Vf060(int a, int b, int c);
+    virtual int Vf059(int i);
+    virtual float FntGetWidth(int fnt, float scale, const char *text);
     virtual void Vf061(int a, int b, int c, int d);
     virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf063();
@@ -205,7 +246,7 @@ public:
     virtual void Vf067(int a);
     virtual void Vf068(int a);
     virtual void Vf069(int a);
-    virtual void Vf070(int a);
+    virtual void Vf070(int mode);
     virtual void Vf071(unsigned long v);
     virtual int Vf072();
     virtual void Vf073(unsigned long stage, unsigned long mode);
@@ -226,7 +267,7 @@ public:
     virtual void Vf088(unsigned long v);
     virtual unsigned long Vf089();
     virtual void Vf090();
-    virtual void Vf091(int a, int b, int c);
+    virtual void Vf091(const I3D_meshDesc *desc, I3D_obj *obj, int c);
     virtual void Vf092(PD8_refObj *obj, int *out, int c);
     virtual void Vf093(int a, int b);
     virtual void Vf094(int v);
@@ -240,7 +281,7 @@ public:
     virtual void Vf102(int a, int b);
     virtual void Vf103(int a);
     virtual void Vf104(int tex);
-    virtual void Vf105(int a, int b, int c);
+    virtual int Vf105(int tex, int *w, int *h);
     virtual void Vf106(int a, int b);
     virtual void Vf107(int a);
     virtual void Vf108(int a);
@@ -260,19 +301,19 @@ public:
     virtual int Vf122();
     virtual void Vf123(int v);
     virtual int Vf124();
-    virtual void Vf125(int a, int b);
+    virtual void Vf125(float rate, int b);
     virtual void Vf126(int a, int b, int c);
     virtual void Vf127(int a);
     virtual void Vf128();
     virtual int Vf129(const char *name, char *path);
     virtual void Vf130(int a, int b);
     virtual int Vf131();
-    virtual void Vf132(int a);
-    virtual void Vf133(int a);
+    virtual const char *Vf132(int tex);
+    virtual char *Vf133(int tex);
     virtual void Vf134();
     virtual void Vf135();
     virtual void Vf136();
-    virtual void Vf137();
+    virtual int Vf137();
     virtual void Vf138(int a, int b, int c, int d, int e);
     virtual void Vf139(int a, int b, int c, int d, int e, int f);
     virtual void Vf140(int a, int b, int c);
@@ -285,7 +326,7 @@ public:
     virtual void Vf147(int a);
     virtual void Vf148(int color);
     virtual void Vf149(int a);
-    virtual void Vf150(int a, int b);
+    virtual PD8_vb *Vf150(UINT size, int flags);
     virtual void Vf151(int a, int b, int c, int d, int e);
     virtual BYTE *Vf152(PD8_vb *vb, UINT offset, UINT size, int d);
     virtual BYTE *Vf153(PD8_vb *vb);
@@ -296,14 +337,14 @@ public:
     virtual void Vf158(IDirect3DIndexBuffer8 *ib);
     virtual void Vf159(IUnknown *obj);
     virtual void Vf160(int a, int b);
-    virtual void Vf161(int a);
+    virtual void VSH_Release(int vsh);
     virtual void Vf162(const unsigned long *v);
     virtual void Vf163(int a, int b);
     virtual void Vf164(unsigned long token);
     virtual void Vf165(unsigned long token);
     virtual void Vf166(int a, int b);
     virtual void Vf167(int a, int b);
-    virtual void Vf168(int a, int b);
+    virtual void SH_UnregisterBasics(int a, int b);
     virtual void Vf169(int a);
     virtual int Vf170(int a, int b);
     virtual int Vf171(int a);
@@ -311,18 +352,18 @@ public:
     virtual int Vf173();
     virtual void Vf174();
     virtual void *Vf175(I3D_obj *obj);
-    virtual void Vf176(int a, int b, int c, int d);
-    virtual void Vf177(int a, int b, int c, int d);
-    virtual void Vf178(int a, int b, int c);
+    virtual int Vf176(PD8_item *item, float a, float b, float c);
+    virtual int Vf177(PD8_item *item, float *a, float *b, float *c);
+    virtual int Vf178(PD8_item *item, float a, float b);
     virtual int Vf179(PD8_item *item, float *a, float *b);
     virtual void Vf180(int a, int b, int c, int d);
     virtual int Vf181(PD8_item *item, const S_vector *v);
     virtual void Vf182(int a, int b, int c, int d);
     virtual int Vf183(int a);
-    virtual void Vf184(int a, int b, int c);
-    virtual void Vf185(int a);
+    virtual int Vf184(PD8_itemParams **params, char *ids, int max);
+    virtual PD8_itemParams *Vf185(int id);
     virtual int Vf186(int a, int b, int c);
-    virtual void Vf187(int a, int b);
+    virtual void Vf187(I3D_obj *obj, int key);
     virtual int Vf188(I3D_obj *obj, int b);
     virtual void Vf189(I3D_obj *obj, int on);
     virtual int Vf190(I3D_obj *obj);
@@ -330,11 +371,11 @@ public:
     virtual void Vf192(I3D_obj *obj, int v);
     virtual void Vf193(I3D_obj *obj, int on);
     virtual unsigned long Vf194(I3D_obj *obj);
-    virtual void Vf195(int a, int b);
+    virtual void Vf195(int *first, int *second);
     virtual void Vf196(int a, int b);
     virtual void Vf197(int a, int b, int c);
     virtual void Vf198(int a, void **item, PD8_link **link);
-    virtual void Vf199(int a, int b, int c);
+    virtual int Vf199(const void *a, const void *b, unsigned int count);
     virtual void Vf200(int a, int b);
     virtual void Vf201();
     virtual void Vf202(int a);
@@ -344,6 +385,16 @@ public:
     int m_004;                      // +0x04
     unsigned long _008[2];
 };
+
+// Helpers defined in other source files.
+void *PD8_BuildMesh(const I3D_meshDesc *desc, int c, I3D_obj *obj);   // 0x1000b1e0
+int TEX_FindFile(const char *name, char *path);                       // 0x10018110
+void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
+
+// logs.dll
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) void COM_INFW_Create();
+__declspec(dllimport) void COM_INFW_Release();
 
 extern IDirect3DDevice8 *g_d3dDevice;
 extern I3D_Driver *g_driver;
