@@ -29,7 +29,16 @@ typedef DWORD D3DPRIMITIVETYPE;
 // D3DTEXTURESTAGESTATETYPE values used by the driver
 #define D3DTSS_ADDRESSU         13
 #define D3DTSS_ADDRESSV         14
+#define D3DTSS_MAGFILTER        16
+#define D3DTSS_MINFILTER        17
 #define D3DTSS_MIPFILTER        18
+
+#define D3DRS_FOGCOLOR          34
+#define D3DRS_FOGSTART          36
+#define D3DRS_FOGEND            37
+
+#define D3DCLEAR_TARGET         1
+#define D3DCLEAR_ZBUFFER        2
 
 typedef struct _D3DVIEWPORT8 {
     DWORD X;
@@ -101,7 +110,51 @@ typedef struct _D3DCAPS8 {
     float MaxPixelShaderValue;
 } D3DCAPS8;
 
-struct IDirect3D8;
+typedef struct _D3DRECT {
+    LONG x1;
+    LONG y1;
+    LONG x2;
+    LONG y2;
+} D3DRECT;
+
+typedef struct _D3DGAMMARAMP {
+    WORD red[256];
+    WORD green[256];
+    WORD blue[256];
+} D3DGAMMARAMP;
+
+typedef struct _D3DDEVICE_CREATION_PARAMETERS {
+    UINT AdapterOrdinal;
+    DWORD DeviceType;
+    HWND hFocusWindow;
+    DWORD BehaviorFlags;
+} D3DDEVICE_CREATION_PARAMETERS;
+
+#pragma pack(push, 4)
+typedef struct _D3DADAPTER_IDENTIFIER8 {
+    char Driver[512];
+    char Description[512];
+    LARGE_INTEGER DriverVersion;
+    DWORD VendorId;
+    DWORD DeviceId;
+    DWORD SubSysId;
+    DWORD Revision;
+    GUID DeviceIdentifier;
+    DWORD WHQLLevel;
+} D3DADAPTER_IDENTIFIER8;
+#pragma pack(pop)
+
+#define D3DENUM_NO_WHQL_LEVEL   2
+
+struct IDirect3D8 {
+    virtual HRESULT __stdcall QueryInterface(const IID &riid, void **ppv) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall RegisterSoftwareDevice(void *init) = 0;
+    virtual UINT __stdcall GetAdapterCount() = 0;
+    virtual HRESULT __stdcall GetAdapterIdentifier(UINT adapter, DWORD flags, D3DADAPTER_IDENTIFIER8 *id) = 0;
+};
+
 struct IDirect3DSurface8;
 struct IDirect3DTexture8;
 
@@ -150,7 +203,7 @@ struct IDirect3DDevice8 {
     virtual HRESULT __stdcall GetDirect3D(IDirect3D8 **d3d) = 0;
     virtual HRESULT __stdcall GetDeviceCaps(D3DCAPS8 *caps) = 0;
     virtual HRESULT __stdcall GetDisplayMode(void *mode) = 0;
-    virtual HRESULT __stdcall GetCreationParameters(void *params) = 0;
+    virtual HRESULT __stdcall GetCreationParameters(D3DDEVICE_CREATION_PARAMETERS *params) = 0;
     virtual HRESULT __stdcall SetCursorProperties(UINT x, UINT y, IDirect3DSurface8 *bitmap) = 0;
     virtual void __stdcall SetCursorPosition(UINT x, UINT y, DWORD flags) = 0;
     virtual BOOL __stdcall ShowCursor(BOOL show) = 0;
@@ -159,7 +212,7 @@ struct IDirect3DDevice8 {
     virtual HRESULT __stdcall Present(const RECT *src, const RECT *dst, HWND wnd, const RGNDATA *dirty) = 0;
     virtual HRESULT __stdcall GetBackBuffer(UINT index, DWORD type, IDirect3DSurface8 **surface) = 0;
     virtual HRESULT __stdcall GetRasterStatus(void *status) = 0;
-    virtual void __stdcall SetGammaRamp(DWORD flags, const void *ramp) = 0;
+    virtual void __stdcall SetGammaRamp(DWORD flags, const D3DGAMMARAMP *ramp) = 0;
     virtual void __stdcall GetGammaRamp(void *ramp) = 0;
     virtual HRESULT __stdcall CreateTexture(UINT w, UINT h, UINT levels, DWORD usage, D3DFORMAT fmt, DWORD pool, IDirect3DTexture8 **tex) = 0;
     virtual HRESULT __stdcall CreateVolumeTexture(UINT w, UINT h, UINT d, UINT levels, DWORD usage, D3DFORMAT fmt, DWORD pool, void **tex) = 0;
@@ -177,7 +230,7 @@ struct IDirect3DDevice8 {
     virtual HRESULT __stdcall GetDepthStencilSurface(IDirect3DSurface8 **zs) = 0;
     virtual HRESULT __stdcall BeginScene() = 0;
     virtual HRESULT __stdcall EndScene() = 0;
-    virtual HRESULT __stdcall Clear(DWORD count, const void *rects, DWORD flags, DWORD color, float z, DWORD stencil) = 0;
+    virtual HRESULT __stdcall Clear(DWORD count, const D3DRECT *rects, DWORD flags, DWORD color, float z, DWORD stencil) = 0;
     virtual HRESULT __stdcall SetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *m) = 0;
     virtual HRESULT __stdcall GetTransform(D3DTRANSFORMSTATETYPE state, void *m) = 0;
     virtual HRESULT __stdcall MultiplyTransform(D3DTRANSFORMSTATETYPE state, const void *m) = 0;

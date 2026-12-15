@@ -121,7 +121,7 @@ unsigned long g_100628d8;
 int g_100321f0;
 
 // GLOBAL: PD3D8 0x10072b08
-S_vector g_10072b08;
+PD8_fog g_fog;
 
 // GLOBAL: PD3D8 0x1003ab40
 D3DMATRIX g_identity;
@@ -203,6 +203,30 @@ char g_subLevelDir[0x200];
 
 // GLOBAL: PD3D8 0x10072b4c
 char g_texPath[MAX_PATH];
+
+// GLOBAL: PD3D8 0x1005b240
+PD8_sprite g_sprites[1];
+
+// GLOBAL: PD3D8 0x100729c0
+IDirect3DBaseTexture8 *g_100729c0;
+
+// GLOBAL: PD3D8 0x10062f20
+IDirect3DBaseTexture8 *g_10062f20;
+
+// GLOBAL: PD3D8 0x100729cc
+unsigned long g_shaders[2][3];
+
+// GLOBAL: PD3D8 0x1003ab80
+D3DGAMMARAMP g_gammaRamp;
+
+// GLOBAL: PD3D8 0x10072b04
+int g_filterMode;
+
+// GLOBAL: PD3D8 0x100628dc
+IDirect3D8 *g_d3d;
+
+// GLOBAL: PD3D8 0x1008ba68
+int g_1008ba68;
 
 // FUNCTION: PD3D8 0x10007770
 int I3D_Driver::Vf002()
@@ -624,9 +648,9 @@ void I3D_Driver::Vf077(const D3DMATRIX **m, int count)
 }
 
 // FUNCTION: PD3D8 0x10015f70
-void I3D_Driver::Vf082(S_vector *out)
+void I3D_Driver::Vf082(PD8_fog *out)
 {
-    *out = g_10072b08;
+    *out = g_fog;
 }
 
 // FUNCTION: PD3D8 0x10015a20
@@ -683,7 +707,7 @@ void I3D_Driver::Vf144()
 void I3D_Driver::Vf148(int color)
 {
     for (int i = 0; i < 3; i++) {
-        Vf010(0, 0, Vf015(), Vf016(), 1, color, 0);
+        Vf010(0, 0, Vf015(), Vf016(), 1, color, 0.0f);
         Vf005();
     }
 }
@@ -1154,4 +1178,240 @@ int I3D_Driver::Vf199(const void *a, const void *b, unsigned int count)
     memcpy(g_10062dd0, a, count * 16);
     memcpy(g_10062980, b, count * 4);
     return 1;
+}
+
+// FUNCTION: PD3D8 0x10005d90
+int I3D_Driver::Vf010(LONG x1, LONG y1, LONG x2, LONG y2, DWORD flags, DWORD color, float z)
+{
+    D3DRECT rect;
+    DWORD clear = 0;
+    if (flags & 1)
+        clear = D3DCLEAR_TARGET;
+    if (flags & 2)
+        clear |= D3DCLEAR_ZBUFFER;
+    rect.x1 = x1;
+    rect.x2 = x2;
+    rect.y1 = y1;
+    rect.y2 = y2;
+    g_sceneResult = g_d3dDevice->Clear(1, &rect, clear, color, z, 0);
+    return 1;
+}
+
+// Loop shape (pointer-bounded, counter from 1) not reproduced yet.
+// STUB: PD3D8 0x10008980
+void I3D_Driver::Vf039(WORD gamma)
+{
+    for (int i = 0; i < 256; i++) {
+        WORD v;
+        if ((unsigned int)((i + 1) * gamma) > 0xffff)
+            v = 0xffff;
+        else
+            v = (WORD)((i + 1) * gamma);
+        g_gammaRamp.red[i] = v;
+        g_gammaRamp.green[i] = v;
+        g_gammaRamp.blue[i] = g_gammaRamp.red[i];
+    }
+    g_d3dDevice->SetGammaRamp(0, &g_gammaRamp);
+}
+
+// FUNCTION: PD3D8 0x10009100
+void I3D_Driver::Vf042()
+{
+    for (int i = 0; i < g_10062958; i++) {
+        PD8_sprite *s = &g_sprites[i];
+        if (s->m_data) {
+            HeapFree(g_heap, 0, s->m_data);
+            s->m_data = NULL;
+        }
+        if (s->m_tex)
+            s->m_tex->Release();
+    }
+    g_10062958 = 0;
+    g_10062944 = 0;
+}
+
+// FUNCTION: PD3D8 0x10013c50
+void I3D_Driver::Vf053()
+{
+    if (g_100729c0) {
+        g_100729c0->Release();
+        g_100729c0 = NULL;
+    }
+    if (g_10062f20) {
+        g_10062f20->Release();
+        g_10062f20 = NULL;
+    }
+    for (unsigned int i = 0; i < 2; i++) {
+        for (unsigned int j = 0; j < 3; j++) {
+            if (g_shaders[i][j]) {
+                g_driver->Vf165(g_shaders[i][j]);
+                g_shaders[i][j] = 0;
+            }
+        }
+    }
+}
+
+// FUNCTION: PD3D8 0x1000a8f0
+int I3D_Driver::FntGetIndexToWidth(int fnt, float scale, float width, const char *text)
+{
+    PD8_font *font = g_fonts[fnt];
+    if (!font) {
+        LG(11, "FntGetIndexToWidth: fnt_nr %d not valid", fnt);
+        return 0;
+    }
+    float w = 0.0f;
+    short i;
+    for (i = 0; text[i]; i++) {
+        w += scale * font->m_chars[(unsigned char)text[i]].m_width;
+        if (w > width)
+            break;
+    }
+    return i;
+}
+
+// FUNCTION: PD3D8 0x100157f0
+void I3D_Driver::Vf069(int mode)
+{
+    unsigned int i;
+    if (g_filterMode == mode)
+        return;
+    g_filterMode = mode;
+    switch (mode) {
+    case 0:
+        for (i = 0; i < 8; i++) {
+            g_d3dDevice->SetTextureStageState(i, D3DTSS_MAGFILTER, 1);
+            g_d3dDevice->SetTextureStageState(i, D3DTSS_MINFILTER, 1);
+        }
+        break;
+    case 1:
+        for (i = 0; i < 8; i++) {
+            g_d3dDevice->SetTextureStageState(i, D3DTSS_MAGFILTER, 2);
+            g_d3dDevice->SetTextureStageState(i, D3DTSS_MINFILTER, 2);
+        }
+        break;
+    }
+}
+
+// FUNCTION: PD3D8 0x10015f00
+void I3D_Driver::Vf081(const PD8_fog *fog)
+{
+    g_fog = *fog;
+    g_d3dDevice->SetRenderState(D3DRS_FOGCOLOR, fog->m_color);
+    g_d3dDevice->SetRenderState(D3DRS_FOGSTART, F2DW(fog->m_start));
+    g_d3dDevice->SetRenderState(D3DRS_FOGEND, F2DW(fog->m_end));
+}
+
+// FUNCTION: PD3D8 0x10016ce0
+void I3D_Driver::Vf096()
+{
+    Vf128();
+    if (g_mtex[0]) {
+        g_mtex[0]->m_04->Release();
+        if (g_mtex[0])
+            HeapFree(g_heap, 0, g_mtex[0]);
+        g_mtex[0] = NULL;
+    }
+    for (unsigned int i = 0; i < 2500; i++) {
+        if (g_mtex[i])
+            LG(1, "Unreleased texture found: %s (RefCount: %d, id: %d)", g_mtex[i]->m_name, g_mtex[i]->m_refs, i);
+    }
+}
+
+// FUNCTION: PD3D8 0x1001c750
+int I3D_Driver::Vf127(const char *name)
+{
+    PD8_texdb *db = (PD8_texdb *)HeapAlloc(g_heap, 0, 0x1010);
+    g_texdbs[g_numTexdbs] = db;
+    memset(db, 0, 0x1010);
+    if (g_texdbs[g_numTexdbs]->Open(name)) {
+        g_numTexdbs++;
+        return 1;
+    }
+    if (g_texdbs[g_numTexdbs]) {
+        HeapFree(g_heap, 0, g_texdbs[g_numTexdbs]);
+        g_texdbs[g_numTexdbs] = NULL;
+    }
+    return 0;
+}
+
+// Byte-register scheduling not reproduced yet.
+// STUB: PD3D8 0x10015b10
+void I3D_Driver::Vf130(DWORD stage, BYTE flags)
+{
+    BYTE n = ~flags;
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, (n & 1) << 1 | 1);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, (n & 2) | 1);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, n >> 3 & 2);
+}
+
+// FUNCTION: PD3D8 0x10009c90
+void I3D_Driver::Vf149(PD8_adapterInfo *out)
+{
+    D3DDEVICE_CREATION_PARAMETERS cp;
+    D3DADAPTER_IDENTIFIER8 id;
+    g_sceneResult = g_d3dDevice->GetCreationParameters(&cp);
+    g_sceneResult = g_d3d->GetAdapterIdentifier(cp.AdapterOrdinal, D3DENUM_NO_WHQL_LEVEL, &id);
+    if (g_sceneResult < 0) {
+        out->m_name = "er";
+        out->m_04 = g_1008ba68;
+        return;
+    }
+    out->m_name = id.Description;
+    out->m_04 = g_1008ba68;
+}
+
+// FUNCTION: PD3D8 0x10014230
+void I3D_Driver::Vf151(PD8_vb *vb, const BYTE *src, UINT count, UINT size, UINT srcStride)
+{
+    BYTE *dst = Vf152(vb, 0, count * size, 1);
+    for (UINT i = 0; i < count; i++) {
+        memcpy(dst, src, size);
+        dst += size;
+        src += srcStride;
+    }
+    Vf154(vb);
+}
+
+// FUNCTION: PD3D8 0x10003640
+int I3D_Driver::Vf180(PD8_item *item, const S_vector *v, float f, const S_vector *v2)
+{
+    if (item->m_flags & 2)
+        return 0;
+    item->m_params->m_28 = *v;
+    item->m_params->SetRange(f);
+    if (v2)
+        item->m_params->m_34 = *v2;
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x100036b0
+int I3D_Driver::Vf182(PD8_item *item, S_vector *v, float *f, S_vector *v2)
+{
+    if (item->m_flags & 2)
+        return 0;
+    if (v)
+        *v = item->m_params->m_28;
+    if (f)
+        *f = item->m_params->GetRange();
+    if (v2)
+        *v2 = item->m_params->m_34;
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x10009920
+HBITMAP I3D_Driver::BB_GetContentImage(int w, int h)
+{
+    HBITMAP bb = Vf201();
+    if (!bb) {
+        LG(1, "I3D_Driver::BB_GetContentImage(int,int) : Cannot get backbuffer image.");
+        return NULL;
+    }
+    HBITMAP img = (HBITMAP)CopyImage(bb, IMAGE_BITMAP, w, h, LR_CREATEDIBSECTION);
+    if (!img) {
+        DeleteObject(bb);
+        LG(1, "I3D_Driver::BB_GetContentImage(int,int) : Cannot stretch backbuffer image to specified size.");
+        return NULL;
+    }
+    DeleteObject(bb);
+    return img;
 }

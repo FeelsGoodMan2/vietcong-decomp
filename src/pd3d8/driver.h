@@ -33,7 +33,7 @@ struct PD8_texAnim {
 // Texture slot of g_mtex (only the fields used so far).
 struct PD8_texture {
     PD8_texAnim *m_anim;            // +0x00
-    unsigned long _04;
+    IDirect3DBaseTexture8 *m_04;    // +0x04
     IDirect3DBaseTexture8 *m_08;    // +0x08
     unsigned long _0c;
     char *m_name;                   // +0x10
@@ -58,6 +58,30 @@ struct PD8_font {
     PD8_fontChar m_chars[256];
 };
 
+// Fog settings (Vf081/Vf082).
+struct PD8_fog {
+    DWORD m_color;                  // +0x00
+    float m_start;                  // +0x04
+    float m_end;                    // +0x08
+};
+
+// Adapter description returned by Vf149.
+struct PD8_adapterInfo {
+    const char *m_name;             // +0x00
+    int m_04;                       // +0x04
+};
+
+// SIZE 0x14
+struct PD8_sprite {
+    void *m_data;                   // +0x00
+    unsigned long _04;
+    IDirect3DBaseTexture8 *m_tex;   // +0x08
+    unsigned long _0c;
+    unsigned long _10;
+};
+
+inline DWORD F2DW(float f) { return *(DWORD *)&f; }
+
 // Mesh description passed to Vf091 (only the fields used so far).
 struct I3D_meshDesc {
     unsigned int m_numParts;        // +0x00
@@ -66,6 +90,7 @@ struct I3D_meshDesc {
 // Texture database (TEXdb in pdcs.dll).
 struct PD8_texdb {
     void Close();                   // 0x1001c230
+    int Open(const char *name);     // 0x1001c330
 };
 
 // SIZE 0xc
@@ -78,17 +103,21 @@ struct PD8_itemParams {
     float m_00;                     // +0x00
     float m_04;                     // +0x04
     float m_08;                     // +0x08
-    unsigned char _0c[0x0c];
+    float m_0c;                     // +0x0c
+    unsigned char _10[0x08];
     float m_18;                     // +0x18
     float m_1c;                     // +0x1c
     unsigned long m_flags;          // +0x20
+    unsigned long _24;
+    S_vector m_28;                  // +0x28
+    S_vector m_34;                  // +0x34
 
     float GetNear() const { return m_18; }
     float GetFar() const { return m_1c; }
+    float GetRange() const { return m_0c; }
+    void SetRange(float v) { m_0c = v; m_flags |= 4; }
     void SetNear(float v) { m_18 = v; m_flags |= 4; }
     void SetFar(float v) { m_1c = v; m_flags |= 4; }
-    unsigned char _24[0x10];
-    S_vector m_34;                  // +0x34
 };
 
 // Item of g_list, linked to its I3D_obj (I3D_obj::m_item).
@@ -186,7 +215,7 @@ public:
     virtual int BeginScene();
     virtual int EndScene();
     virtual int Vf009(DWORD x, DWORD y, DWORD w, DWORD h, float minZ, float maxZ);
-    virtual int Vf010(int a, int b, int c, int d, int e, int f, int g);
+    virtual int Vf010(LONG x1, LONG y1, LONG x2, LONG y2, DWORD flags, DWORD color, float z);
     virtual void Vf011(const I3D_state *state);
     virtual void Vf012(I3D_state *state);
     virtual const char *GetDriverName();
@@ -215,7 +244,7 @@ public:
     virtual void Vf036(int v);
     virtual int Vf037();
     virtual int Vf038();
-    virtual void Vf039(int a);
+    virtual void Vf039(WORD gamma);
     virtual int Vf040();
     virtual void Vf041(int a, int b, int c);
     virtual void Vf042();
@@ -237,7 +266,7 @@ public:
     virtual void Vf058(int a);
     virtual int Vf059(int i);
     virtual float FntGetWidth(int fnt, float scale, const char *text);
-    virtual void Vf061(int a, int b, int c, int d);
+    virtual int FntGetIndexToWidth(int fnt, float scale, float width, const char *text);
     virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf063();
     virtual void Vf064(int a, int b, int c);
@@ -245,7 +274,7 @@ public:
     virtual void Vf066(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf067(int a);
     virtual void Vf068(int a);
-    virtual void Vf069(int a);
+    virtual void Vf069(int mode);
     virtual void Vf070(int mode);
     virtual void Vf071(unsigned long v);
     virtual int Vf072();
@@ -257,8 +286,8 @@ public:
     virtual void Vf078(unsigned long v);
     virtual unsigned long Vf079();
     virtual void Vf080(unsigned long v);
-    virtual void Vf081(int a);
-    virtual void Vf082(S_vector *out);
+    virtual void Vf081(const PD8_fog *fog);
+    virtual void Vf082(PD8_fog *out);
     virtual unsigned long Vf083();
     virtual void Vf084(int v);
     virtual int Vf085();
@@ -303,10 +332,10 @@ public:
     virtual int Vf124();
     virtual void Vf125(float rate, int b);
     virtual void Vf126(int a, int b, int c);
-    virtual void Vf127(int a);
+    virtual int Vf127(const char *name);
     virtual void Vf128();
     virtual int Vf129(const char *name, char *path);
-    virtual void Vf130(int a, int b);
+    virtual void Vf130(DWORD stage, BYTE flags);
     virtual int Vf131();
     virtual const char *Vf132(int tex);
     virtual char *Vf133(int tex);
@@ -325,9 +354,9 @@ public:
     virtual void Vf146(int a, int b);
     virtual void Vf147(int a);
     virtual void Vf148(int color);
-    virtual void Vf149(int a);
+    virtual void Vf149(PD8_adapterInfo *out);
     virtual PD8_vb *Vf150(UINT size, int flags);
-    virtual void Vf151(int a, int b, int c, int d, int e);
+    virtual void Vf151(PD8_vb *vb, const BYTE *src, UINT count, UINT size, UINT srcStride);
     virtual BYTE *Vf152(PD8_vb *vb, UINT offset, UINT size, int d);
     virtual BYTE *Vf153(PD8_vb *vb);
     virtual void Vf154(PD8_vb *vb);
@@ -356,9 +385,9 @@ public:
     virtual int Vf177(PD8_item *item, float *a, float *b, float *c);
     virtual int Vf178(PD8_item *item, float a, float b);
     virtual int Vf179(PD8_item *item, float *a, float *b);
-    virtual void Vf180(int a, int b, int c, int d);
+    virtual int Vf180(PD8_item *item, const S_vector *v, float f, const S_vector *v2);
     virtual int Vf181(PD8_item *item, const S_vector *v);
-    virtual void Vf182(int a, int b, int c, int d);
+    virtual int Vf182(PD8_item *item, S_vector *v, float *f, S_vector *v2);
     virtual int Vf183(int a);
     virtual int Vf184(PD8_itemParams **params, char *ids, int max);
     virtual PD8_itemParams *Vf185(int id);
@@ -376,8 +405,8 @@ public:
     virtual void Vf197(int a, int b, int c);
     virtual void Vf198(int a, void **item, PD8_link **link);
     virtual int Vf199(const void *a, const void *b, unsigned int count);
-    virtual void Vf200(int a, int b);
-    virtual void Vf201();
+    virtual HBITMAP BB_GetContentImage(int w, int h);
+    virtual HBITMAP Vf201();
     virtual void Vf202(int a);
     virtual void Vf203(int a, int b, int c);
     virtual void Vf204(int a, int b, int c);
