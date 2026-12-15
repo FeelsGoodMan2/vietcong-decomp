@@ -10,7 +10,7 @@ PRODID = {0x0A: "C (Utc12)", 0x0B: "C++ (Utc12)", 0x04: "Linker", 0x0E: "MASM", 
 
 def main(path):
     d = open(path, "rb").read()
-    nsec, _, symoff, nsyms = struct.unpack_from("<HHII", d, 2)
+    nsec, _, symoff, nsyms = struct.unpack_from("<HIII", d, 2)
     strtab = symoff + 18 * nsyms
     i = 0
     while i < nsyms:

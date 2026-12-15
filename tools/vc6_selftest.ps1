@@ -23,5 +23,8 @@ extern "C" int __cdecl add(int a, int b) { return a + b; }
 Push-Location $out
 try {
     & cl.exe /nologo /c /O2 /Fotest.obj test.cpp
-    & cl.exe 2>&1 | Select-Object -First 1
+    foreach ($f in "CL.EXE", "C1XX.DLL", "C2.DLL", "LINK.EXE") {
+        "{0,-9} {1}" -f $f, (Get-Item "$Vc6\BIN\$f").VersionInfo.FileVersion
+    }
+    & python (Join-Path $root "tools\objinfo.py") test.obj
 } finally { Pop-Location }
