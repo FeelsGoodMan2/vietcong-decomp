@@ -37,6 +37,9 @@ int g_10777d2c;
 // GLOBAL: GAME 0x10777d28
 int g_10777d28;
 
+// GLOBAL: GAME 0x10804014
+int g_10804014[1];
+
 // GLOBAL: GAME 0x106b4558
 int g_106b4558;
 
@@ -1213,4 +1216,172 @@ int s_GAM_timedVec::Get(c_Vector3 *out)
     }
     *out = m_vec * (m_time / m_duration);
     return 1;
+}
+
+// FUNCTION: GAME 0x1017ea80
+void c_GAM_player::Eqp3pv_Remove(unsigned int slot)
+{
+    if (slot >= 4) {
+        COM_message("Eqp3pv_Remove() - slot_id (%d) out of range", slot);
+        return;
+    }
+    if (m_eqp[slot].m_nod)
+        ISKE_RemAttObjExt(m_iske, m_eqp[slot].m_nod, m_eqp[slot].m_eqp);
+    if (m_eqp[slot].m_nod) {
+        BES_ReleaseNOD(m_eqp[slot].m_nod);
+        m_eqp[slot].m_nod = NULL;
+    }
+    if (m_eqp[slot].m_mem) {
+        HeapFree(g_heap, 0, m_eqp[slot].m_mem);
+        m_eqp[slot].m_mem = NULL;
+    }
+    if (m_eqp[slot].m_eqp) {
+        EQP_Release(m_eqp[slot].m_eqp);
+        m_eqp[slot].m_eqp = NULL;
+    }
+    m_eqp[slot].m_04 = 0;
+}
+
+// FUNCTION: GAME 0x1017f040
+void s_GAM_1017f040::Release()
+{
+    if (m_mem) {
+        HeapFree(g_heap, 0, m_mem);
+        m_mem = NULL;
+    }
+    if (m_anim) {
+        ISKE_Release_c_AnimData(m_anim);
+        m_anim = NULL;
+    }
+    if (m_obj) {
+        m_obj->Destroy(1);
+        m_obj = NULL;
+    }
+    m_08 = 0;
+}
+
+// STUB: GAME 0x1017f7e0
+// Same code; the original holds type in eax and 0.1f in edx, VC6 swaps them.
+void s_GAM_1017f7e0::Set(int type)
+{
+    m_1c = 0.1f;
+    m_20 = 0.1f;
+    m_type = type;
+
+    m_14 = 0;
+    m_24 = 0;
+    m_18 = 0;
+    m_10 = 1.0f;
+    switch (type) {
+    case 1:
+        m_id = 0x3ac;
+        break;
+    case 2:
+        m_id = 0x3ad;
+        m_24 = 1;
+        m_20 = 0.0f;
+        break;
+    case 4:
+        m_id = 0x3af;
+        m_24 = 1;
+        m_20 = 0.0f;
+        break;
+    case 3:
+        m_id = 0x3ae;
+        m_1c = 0.0f;
+        m_20 = 0.2f;
+        break;
+    case 5:
+        m_id = 0x3b0;
+        m_1c = 0.0f;
+        m_20 = 0.2f;
+        break;
+    case 6:
+        m_id = 0x3bb;
+        break;
+    case 7:
+        m_id = 0x3be;
+        break;
+    default:
+        m_id = type;
+        break;
+    }
+    if (!g_10804014[m_id])
+        m_type = 0;
+    else
+        Func_1017f8c0(0);
+}
+
+// FUNCTION: GAME 0x10180a70
+int c_GAM_player::Func_10180a70(float *out)
+{
+    float vol = 1.0f;
+    if (m_678) {
+        *out = 6.51027f;
+        return 1;
+    }
+    if (m_b2c >= 4.0f && m_04 == 1) {
+        SNDS_PlaySound(0, 0x28dd, COM_SndCtrl_Create(&vol, 0x12, 0), 0x12, 0, 0x2002000, 0, 0);
+        return 0;
+    }
+    m_b2c += 2.0f;
+    if (m_b2c > 4.5f)
+        SNDS_PlaySound(0, 0x28dc, COM_SndCtrl_Create(&vol, 0x12, 0), 0x12, 0, 0x2002000, 0, 0);
+    *out = 6.51027f;
+    m_cac = 0.001f;
+    m_cb0 = m_d0;
+    return 1;
+}
+
+// FUNCTION: GAME 0x10180b80
+void c_GAM_player::CurWeapon_101c98c0()
+{
+    if (m_curWeapon)
+        m_curWeapon->Func_101c98c0();
+}
+
+// FUNCTION: GAME 0x10180dc0
+void c_GAM_player::ReleaseSpeech(int id)
+{
+    if (id == m_b74 || !id) {
+        if (m_b78) {
+            COM_MSHDEF_XReleaseSpeech(m_b78);
+            m_b78 = NULL;
+        }
+        m_b74 = 0;
+    }
+}
+
+// Corrupts a random field of the player; reached when the copy protection
+// check fails.
+// FUNCTION: GAME 0x10181340
+void c_GAM_player::Sabotage()
+{
+    switch (rand() % 9) {
+    case 1:
+        m_10c = this;
+        return;
+    case 2:
+        m_2d0 = NULL;
+        return;
+    case 3:
+        m_sphdo = NULL;
+        return;
+    case 4:
+        m_36c = (c_ISKE *)this;
+        return;
+    case 5:
+        m_iske = m_36c;
+        return;
+    case 6:
+        m_curWeapon = (c_GAM_weapon *)((unsigned long)m_curWeapon >> 2);
+    case 7:
+        m_678 = NULL;
+        return;
+    case 8:
+        m_79c = this;
+        return;
+    case 0:
+        m_c60 = m_iske;
+    }
 }

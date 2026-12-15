@@ -178,6 +178,45 @@ struct s_GAM_side {
     unsigned char _04[0x18];
 };
 
+// Third-person equipment slot (SIZE 0x10).
+struct s_GAM_PL_eqp {
+    void *m_mem;                    // +0x00
+    int m_04;                       // +0x04
+    void *m_eqp;                    // +0x08
+    s_NOD *m_nod;                   // +0x0c
+};
+
+class c_GAM_1017f040_obj {
+public:
+    void *Destroy(unsigned int flags);              // 0x10085f80
+};
+
+struct s_GAM_1017f040 {
+    void Release();                                 // 0x1017f040
+
+    void *m_mem;                    // +0x00
+    c_ske_stream *m_anim;           // +0x04
+    int m_08;                       // +0x08
+    c_GAM_1017f040_obj *m_obj;      // +0x0c
+};
+
+// SIZE 0x28
+struct s_GAM_1017f7e0 {
+    void Set(int type);                             // 0x1017f7e0
+    void Func_1017f8c0(int a);                      // 0x1017f8c0
+
+    unsigned long _00;
+    int m_type;                     // +0x04
+    int m_id;                       // +0x08
+    unsigned long _0c;
+    float m_10;                     // +0x10
+    int m_14;                       // +0x14
+    int m_18;                       // +0x18
+    float m_1c;                     // +0x1c
+    float m_20;                     // +0x20
+    int m_24;                       // +0x24
+};
+
 // SIZE 0x8
 struct s_GAM_PL_hand {
     char m_variation;               // +0x00
@@ -202,6 +241,7 @@ class c_GAM_weapon {
 public:
     void Func_101c69a0();                           // 0x101c69a0
     void Release();                                 // 0x101c69f0
+    void Func_101c98c0();                           // 0x101c98c0
     void Func_101c6bf0();                           // 0x101c6bf0
     void Func_101c6c60();                           // 0x101c6c60
     void Func_101ca7f0();                           // 0x101ca7f0
@@ -296,6 +336,11 @@ public:
     float GetSneakPitch();                          // 0x1017d890
     void SetMax_6e8(unsigned int id, float v);      // 0x1017d8d0
     int Is_6e4_Valid();                             // 0x1017d920
+    void Eqp3pv_Remove(unsigned int slot);          // 0x1017ea80
+    int Func_10180a70(float *out);                  // 0x10180a70
+    void CurWeapon_101c98c0();                      // 0x10180b80
+    void ReleaseSpeech(int id);                     // 0x10180dc0
+    void Sabotage();                                // 0x10181340
     void Burn(int count);                           // 0x1017e6e0
     void ClearAmmo();                               // 0x1017eb50
     void SetCollide(int on);                        // 0x1017eb90
@@ -332,7 +377,9 @@ public:
     float m_fc;                     // +0x0fc
     float m_100;                    // +0x100
     float m_104;                    // +0x104
-    unsigned char _108[0x1c8];
+    unsigned char _108[0x04];
+    c_GAM_player *m_10c;            // +0x10c
+    unsigned char _110[0x1c0];
     s_GAM_PL_stats *m_2d0;            // +0x2d0
     unsigned char _2d4[0x30];
     s_COM_COL_sphdo_ex *m_sphdo;    // +0x304
@@ -355,7 +402,8 @@ public:
     float m_360;                    // +0x360
     float m_364;                    // +0x364
     float m_368;                    // +0x368
-    unsigned char _36c[0x0c];
+    c_ISKE *m_36c;                  // +0x36c
+    unsigned char _370[0x08];
     c_ISKE *m_iske;                 // +0x378
     unsigned char _37c[0x2c];
     int m_weaponIds[GAM_PL_WEAPONS]; // +0x3a8
@@ -388,7 +436,9 @@ public:
     unsigned char _6c8[0x1c];
     unsigned int m_6e4;             // +0x6e4
     float m_6e8;                    // +0x6e8
-    unsigned char _6ec[0x144];
+    unsigned char _6ec[0xb0];
+    c_GAM_player *m_79c;            // +0x79c
+    unsigned char _7a0[0x90];
     int m_830;                      // +0x830
     unsigned long _834;
     int m_838;                      // +0x838
@@ -396,16 +446,22 @@ public:
     float m_burn[6];                // +0x988
     unsigned char _9a0[0x28];
     s_GAM_PL_hand m_hands[2];       // +0x9c8
-    unsigned char _9d8[0xa0];
+    s_GAM_PL_eqp m_eqp[4];          // +0x9d8
+    unsigned char _a18[0x60];
     float m_a78;                    // +0xa78
     unsigned char _a7c[0x4c];
     int m_lastWeaponType;           // +0xac8
     unsigned char _acc[0x28];
     float m_releaseTime;            // +0xaf4
     unsigned int m_releaseSlot;     // +0xaf8
-    unsigned char _afc[0x38];
+    unsigned char _afc[0x30];
+    float m_b2c;                    // +0xb2c
+    unsigned long _b30;
     float m_b34;                    // +0xb34
-    unsigned char _b38[0x5c];
+    unsigned char _b38[0x3c];
+    int m_b74;                      // +0xb74
+    void *m_b78;                    // +0xb78
+    unsigned char _b7c[0x18];
     int m_b94;                      // +0xb94
     float m_b98;                    // +0xb98
     float m_b9c;                    // +0xb9c
@@ -413,6 +469,11 @@ public:
     float m_ba4;                    // +0xba4
     float m_ba8;                    // +0xba8
     float m_bac;                    // +0xbac
+    unsigned char _bb0[0xb0];
+    c_ISKE *m_c60;                  // +0xc60
+    unsigned char _c64[0x48];
+    float m_cac;                    // +0xcac
+    c_Vector3 m_cb0;                // +0xcb0
 };
 
 class c_GAM_PL_LIST {
