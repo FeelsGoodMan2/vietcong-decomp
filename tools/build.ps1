@@ -22,7 +22,7 @@ $flags = @{
     "pdcs"     = @()
     "pd3d8"    = @()
     "logs"     = @()
-    "game"     = @()
+    "game"     = @("/Ob2")
     "launcher" = @()
 }
 

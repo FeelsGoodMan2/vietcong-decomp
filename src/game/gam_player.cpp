@@ -5,6 +5,27 @@
 // GLOBAL: GAME 0x1080d458
 c_GAM_player *g_curPlayer;
 
+// GLOBAL: GAME 0x1080c770
+c_GAM_PL_LIST g_plList;
+
+// GLOBAL: GAME 0x1082f958
+s_GAM_ammoType g_ammoTypes[GAM_PL_AMMO_TYPES];
+
+// GLOBAL: GAME 0x106bf1cc
+s_GAM_106bf1cc g_106bf1cc[1];
+
+// GLOBAL: GAME 0x10779074
+signed char g_10779074[7];
+
+// GLOBAL: GAME 0x10803618
+c_GAM_10803618 g_10803618;
+
+// GLOBAL: GAME 0x10778120
+c_GAM_10778120 g_10778120;
+
+// GLOBAL: GAME 0x10803ff0
+c_Vector3 g_stanceSize[3];
+
 // FUNCTION: GAME 0x10188360
 void c_GAM_player::RemoveAmmo(short type, int count)
 {
@@ -52,8 +73,8 @@ int c_GAM_player::GetNextPhaseInt()
 int c_GAM_player::GetAnimStyle(int from)
 {
     if (from == -1) {
-        if (m_animRef)
-            return m_animRef->m_anims->m_animStyle;
+        if (m_curWeapon)
+            return m_curWeapon->m_def->m_animStyle;
         return 1;
     }
     if (from)
@@ -167,8 +188,8 @@ int c_GAM_player::Is_2d0_Inside()
 // FUNCTION: GAME 0x1018d140
 int c_GAM_player::LineCollideThru(s_ISKE_COL_info *info)
 {
-    if (m_col && m_col->m_iskeCol)
-        return ISKE_COL_LineCollideThru(m_col->m_iskeCol, info);
+    if (m_iske && m_iske->m_col)
+        return ISKE_COL_LineCollideThru(m_iske->m_col, info);
     return 0;
 }
 
@@ -191,4 +212,407 @@ void c_GAM_player::Max_b34(float v)
 {
     if (v > m_b34)
         m_b34 = v;
+}
+
+// FUNCTION: GAME 0x10187c30
+void c_GAM_player::SetWeapon_f8(int id, int v)
+{
+    for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i] && m_weapons[i]->m_def->m_type == 12 && m_weapons[i]->m_c8 == id) {
+            m_weapons[i]->m_f8 = v;
+            return;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10188310
+int c_GAM_player::AddAmmo(short type, int count)
+{
+    if (m_ammo[type] == g_ammoTypes[type].m_max)
+        return 0;
+    m_ammo[type] += count;
+    if (m_ammo[type] > g_ammoTypes[type].m_max)
+        m_ammo[type] = g_ammoTypes[type].m_max;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1018bcb0
+c_Vector3 c_GAM_player::GetWorldNeckPos()
+{
+    c_Vector3 pos;
+    if (!SKE_GetBoneEndLoc(m_iske->m_skelet, 11, &pos))
+        COM_message("c_GAM_player::GetWorldNeckPos() failed");
+    return pos;
+}
+
+// FUNCTION: GAME 0x1018c800
+void c_GAM_player::ResetPhase(float t)
+{
+    m_phaseTime = t;
+    m_30c = 0;
+    m_phase = 0;
+    m_314 = 0;
+    m_318 = 0;
+    m_31c = 0;
+    m_320 = 0;
+    m_324 = 0;
+    if (t < 0.0f || t > 2.0f) {
+        COM_message("cur_phase error 3");
+        m_phaseTime = 1.0f;
+    }
+}
+
+// FUNCTION: GAME 0x1018ccc0
+void c_GAM_player::UpdateColObj()
+{
+    COL_OBJ_SetPos(m_colObj, &m_d0);
+    COL_OBJ_SetSphPtr(m_colObj, Func_10187a30(0));
+    COL_OBJ_NoCollideStatic(m_colObj, 1);
+}
+
+// FUNCTION: GAME 0x1018d240
+int c_GAM_player::Get_2d0Entry(char key)
+{
+    s_GAM_PL_2d0_entry *e = m_2d0->Find(key);
+    if (e)
+        return e->m_08;
+    return 0;
+}
+
+// FUNCTION: GAME 0x1018d430
+void c_GAM_player::ReleaseWeaponAfterTime(c_GAM_weapon *w, float time)
+{
+    if (m_releaseSlot) {
+        COM_message("c_GAM_player::ReleaseWeaponAfterTime() error 0");
+        return;
+    }
+    unsigned int i;
+    for (i = 1; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i] == w)
+            break;
+    }
+    if (i == GAM_PL_WEAPONS) {
+        COM_message("c_GAM_player::ReleaseWeaponAfterTime() error 1");
+        return;
+    }
+    m_releaseTime = time;
+    m_releaseSlot = i;
+}
+
+// The original calls this from its only caller (0x1018ec70) instead of
+// inlining it as /Ob2 otherwise would.
+#pragma auto_inline(off)
+
+// FUNCTION: GAME 0x1018d770
+void c_GAM_player::Func_1018d770()
+{
+    if (m_640 > 0.0f) {
+        int a = (int)(m_640 / m_644 * m_648);
+        GAM_HUD_1011bbc0(m_64c, m_650, m_654, m_658, (a << 24) + 0xffffff);
+    }
+}
+
+#pragma auto_inline(on)
+
+// FUNCTION: GAME 0x1018eaf0
+void GAM_PL_UpdateAll()
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        if (g_plList.m_players[i]->m_000) {
+            g_plList.m_players[i]->Func_1018a2b0(1);
+            ISKE_SetTransformAttObjs(g_plList.m_players[i]->m_iske, 1);
+        }
+    }
+}
+
+// FUNCTION: GAME 0x101876e0
+c_Vector3 *c_GAM_player::GetStanceSize(int stance)
+{
+    switch (stance) {
+    case 0:
+        g_stanceSize[0].x = 1.62f;
+        g_stanceSize[0].z = 1.62f;
+        g_stanceSize[0].y = 1.59f;
+        break;
+    case 1:
+        g_stanceSize[1].x = 0.7f;
+        g_stanceSize[1].y = 1.15f;
+        g_stanceSize[1].z = 1.0f;
+        break;
+    case 2:
+        g_stanceSize[2].x = 0.16f;
+        g_stanceSize[2].z = 0.16f;
+        g_stanceSize[2].y = 0.36f;
+        break;
+    }
+    return &g_stanceSize[stance];
+}
+
+// FUNCTION: GAME 0x101883e0
+void c_GAM_player::UpdateWeapons()
+{
+    for (int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i]) {
+            m_weapons[i]->Func_101ca7f0();
+            m_weapons[i]->Func_101c6c60();
+            int r = GAM_100cd610(m_weapons[i]->m_def->m_00, 0);
+            if (!r || g_106bf1cc[r].m_00 != 2)
+                m_weapons[i]->Func_101c69a0();
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018d170
+void c_GAM_player::Func_1018d170()
+{
+    for (unsigned int i = 0; i < m_2d0->m_numEntries; i++) {
+        m_2d0->m_entries[i].Func_10191f00();
+        switch (m_2d0->m_entries[i].m_key) {
+        case 6:
+            if (g_10779074[0] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[0] - 1;
+            break;
+        case 0:
+            if (g_10779074[1] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[1] - 1;
+            break;
+        case 1:
+            if (g_10779074[2] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[2] - 1;
+            break;
+        case 2:
+            if (g_10779074[3] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[3] - 1;
+            break;
+        case 3:
+            if (g_10779074[4] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[4] - 1;
+            break;
+        case 4:
+            if (g_10779074[5] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[5] - 1;
+            break;
+        case 5:
+            if (g_10779074[6] > 0)
+                m_2d0->m_entries[i].m_15 = g_10779074[6] - 1;
+            break;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018d360
+void c_GAM_player::SetWeapon(int slot, int id, int arg)
+{
+    if (m_weapons[slot])
+        RemoveWeapon(m_weapons[slot]);
+    m_weaponIds[slot] = id;
+    m_weapons[slot] = GAM_WEAP_Create(this, id, arg);
+    if (m_weapons[slot] && m_weapons[slot]->m_def->m_84 < 1.0f)
+        m_weapons[slot]->m_def->m_84 = 2.0f;
+}
+
+// FUNCTION: GAME 0x1018d4a0
+void c_GAM_player::RemoveWeapon(c_GAM_weapon *w)
+{
+    for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i] == w) {
+            if (m_curWeapon == w) {
+                w->Func_101ca7f0();
+                w->Func_101c6c60();
+                m_curWeapon = NULL;
+                m_curWeaponId = 0;
+            }
+            if (m_weapons[i]) {
+                m_weapons[i]->Release();
+                m_weapons[i] = NULL;
+            }
+            m_weaponIds[i] = 0;
+            return;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018d510
+c_GAM_weapon *c_GAM_player::EnsureWeapon()
+{
+    if (!m_curWeapon && m_04 == 3 && m_678->m_c04 < 2) {
+        SelectWeapon(2);
+        if (!m_curWeapon) {
+            SelectWeapon(1);
+            if (!m_curWeapon)
+                SelectWeapon(0);
+        }
+    }
+    return m_curWeapon;
+}
+
+// FUNCTION: GAME 0x1018d570
+s_GAM_weapDef *c_GAM_player::EnsureWeaponDef()
+{
+    c_GAM_weapon *w = EnsureWeapon();
+    if (!w)
+        return NULL;
+    return w->m_def;
+}
+
+// FUNCTION: GAME 0x1018dcf0
+int c_GAM_player::GetLookPoints(c_Vector3 *out, unsigned char flags)
+{
+    int n = 0;
+    if (flags & 4) {
+        out[0].x = 0.0f;
+        out[0].y = 0.0f;
+        out[0].z = 0.5f;
+        n = 1;
+    }
+    if (flags & 2) {
+        out[n].x = 0.0f;
+        out[n].y = -0.35f;
+        out[n].z = 0.85f;
+        n++;
+        out[n].x = -0.35f;
+        out[n].y = 0.25f;
+        out[n].z = 0.85f;
+        n++;
+        out[n].x = 0.35f;
+        out[n].y = 0.25f;
+        out[n].z = 0.85f;
+        n++;
+    }
+    if (flags & 1) {
+        out[n].x = 0.0f;
+        out[n].y = 0.0f;
+        out[n].z = GetStanceSize(0)->x + 0.1f;
+        n++;
+    }
+    return n;
+}
+
+// STUB: GAME 0x1018de00
+// Matches except that the original's switch has a separate default block that
+// reloads id from the stack; VC6 merges it into the shared tail here.
+int c_GAM_player::GetAnimId(int id)
+{
+    int flag = m_324 != 0.0f;
+    switch (id) {
+    case 0:
+        if (flag)
+            id = 0x259;
+        else
+            id = 0x258;
+        break;
+    case 1:
+        if (flag)
+            id = 0x25b;
+        else
+            id = 0x25a;
+        break;
+    case 2:
+        id = 0x25e;
+        break;
+    case 3:
+        id = 0x25f;
+        break;
+    case 4:
+        id = 0x25c;
+        break;
+    case 5:
+        id = 0x25d;
+        break;
+    }
+    if (!flag) {
+        switch (m_04) {
+        case 1:
+            id += 20;
+            break;
+        case 3:
+            if (m_678->m_24c || m_678->m_328 > 0)
+                id += 20;
+            break;
+        }
+    }
+    return id;
+}
+
+// FUNCTION: GAME 0x1018e4d0
+void c_GAM_player::SelectWeapon(unsigned int slot)
+{
+    if (slot < GAM_PL_NO_WEAPON && !m_weapons[slot])
+        return;
+    if (m_curWeapon) {
+        m_lastWeaponType = m_curWeapon->m_def->m_00;
+        m_curWeapon->Func_101ca7f0();
+        m_curWeapon->Func_101c6c60();
+    }
+    if (slot < GAM_PL_NO_WEAPON) {
+        m_curWeapon = m_weapons[slot];
+        m_curWeaponId = m_weaponIds[slot];
+        m_curWeapon->Func_101c6bf0();
+        if (this == g_curPlayer)
+            g_10803618.Func_101ac350(1, 0);
+    } else {
+        m_curWeapon = NULL;
+        m_curWeaponId = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1018ec00
+void GAM_PL_Func_1018ec00()
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        if (g_plList.m_players[i]->m_000) {
+            int a = 0;
+            if (g_plList.m_players[i] == g_curPlayer && g_10778120.Func_10102d30() == 3
+                && g_curPlayer->m_2d0->m_08 > 0.0f)
+                a = 1;
+            g_plList.m_players[i]->Func_10189b40(a);
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018ec80
+c_GAM_player *GAM_PL_FindByNetId(int id)
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *pl = g_plList.m_players[i];
+        if ((((pl->m_08 << 8) + pl->m_0c) << 16) + pl->m_10 == id)
+            return g_plList.m_players[i];
+    }
+    return NULL;
+}
+
+// FUNCTION: GAME 0x1018ecd0
+void GAM_PL_ProximityCheck(s_sphere *s)
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *pl = g_plList.m_players[i];
+        if (~pl->m_c8 & 0x2000) {
+            if ((pl->m_d0 - s->pos).Length() < s->radius + 1.0f)
+                pl->Func_1017e6e0(4);
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018ed80
+void GAM_PL_Clear_24(int a, int b)
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *pl = g_plList.m_players[i];
+        if (pl->m_14 && pl->m_18 == a && pl->m_1c == b) {
+            g_plList.m_players[i]->m_24 = 0;
+            return;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018edd0
+void GAM_PL_GetPositions(c_Vector3 *out, unsigned int *count)
+{
+    unsigned int n = 0;
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        out[n++] = g_plList.m_players[i]->m_d0;
+        if (n == *count)
+            return;
+    }
+    *count = n;
 }

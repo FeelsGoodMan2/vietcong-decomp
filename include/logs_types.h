@@ -3,6 +3,8 @@
 #ifndef VC_LOGS_TYPES_H
 #define VC_LOGS_TYPES_H
 
+#include <math.h>
+
 // SIZE 0xc
 class c_Vector3 {
 public:
@@ -11,6 +13,33 @@ public:
     float z;                        // +0x08
 
     void Set(float ax, float ay, float az) { x = ax; y = ay; z = az; }
+
+    c_Vector3 operator-(c_Vector3 v) const
+    {
+        c_Vector3 r;
+        r.x = x - v.x;
+        r.y = y - v.y;
+        r.z = z - v.z;
+        return r;
+    }
+
+    float Length() const { return (float)sqrt(x * x + y * y + z * z); }
+};
+
+struct s_sphere {
+    c_Vector3 pos;                  // +0x00
+    float radius;                   // +0x0c
+};
+
+class c_ske_skelet;
+class c_ISKE_COL;
+
+// Skinned model instance (only the fields used so far).
+class c_ISKE {
+public:
+    c_ske_skelet *m_skelet;         // +0x00
+    unsigned char _04[0x3c];
+    c_ISKE_COL *m_col;              // +0x40
 };
 
 #endif
