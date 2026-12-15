@@ -4,22 +4,38 @@
 
 Rich header všech DLL ukazuje:
 
-| Nástroj | Verze | Poznámka |
+| Rich header | Význam | Poznámka |
 |---|---|---|
-| `cl.exe` (C++) | 12.00.**8966** | Visual C++ 6.0 SP5 + Processor Pack, herní kód |
-| `cl.exe` (C) | 12.00.8047 / 8168 | předkompilovaná LIBC a ostatní knihovny |
-| `link.exe` | 6.00.**8447** | VC6 SP5 linker |
-| `ml.exe` | 6.13.7299 | MASM (CRT) |
+| prodid `0x0b` / `0x0a`, build **8966** | C++ / C kompilátor | herní kód |
+| prodid `0x04`, build **8447** | `link.exe` 6.00.8447 | |
+| build 8047 / 8168 / 7299 / 1735 | | předkompilovaná LIBC, MASM, cvtres. Pro nás nepodstatné |
+
+Build v `@comp.id` zapisuje backend `c2.dll`. Build 8966 odpovídá **Visual C++ 6.0 Professional/Enterprise + Service Pack 5, bez Processor Packu**. DLL jsou z ledna 2004, tedy ještě před vydáním SP6.
+
+| Soubor | Verze | Zdroj |
+|---|---|---|
+| `CL.EXE` | 12.00.8804 | SP5 |
+| `C1.DLL` | 12.00.8867 | SP5 |
+| `C1XX.DLL` | 12.00.8964 | SP5 |
+| `C2.DLL` | **12.00.8966** | SP5, soubor `os\system\msvcep.dll` (instalátor ho kopíruje jako `c2.dll` pro Pro/Ent) |
+| `LINK.EXE` | 6.00.8447 | SP5 |
+
+Pozor na tyhle chyby:
+- **Processor Pack** (`vcpp5.exe`) nahradí `c2.dll` verzí 13.00.9044, která zapisuje prodid `0x31`/9044. To je špatně.
+- **SP6** `c2.dll` neobsahuje a mění frontend (`c1xx` 12.00.9782). Nepoužívat.
+- Kombinace `c1xx` ze SP5 s `c2.dll` z CD skončí chybou `C1900: Il mismatch`.
+- **Standard edice** má `c2.dll` 11.99.8966 bez optimalizací.
 
 Byte-for-byte shoda je možná **jen** s tímto kompilátorem. Moderní MSVC (VS 2022) generuje jiný kód.
 
-### Postup
+### Postup (bez instalátoru, který na Windows 11 zamrzá)
 
-1. Nainstaluj Visual C++ 6.0 z vlastního média (nebo MSDN). Stačí komponenta VC++, bez IDE pluginů.
-2. Nainstaluj **Service Pack 5** a **Processor Pack** (`vcpp5.exe`). Ověř si to: `cl.exe` bez argumentů musí vypsat `Version 12.00.8966`.
-3. Nastav proměnnou `VC6_DIR` na adresář `VC98` (např. `C:\Program Files (x86)\Microsoft Visual Studio\VC98`).
+1. Zkopíruj `VC98` z CD1 VS6 Pro/Enterprise do `G:\tools\vc6\VC98` a přidej `COMMON\MSDEV98\BIN\MSPDB60.DLL` a `MSDIS110.DLL` do `VC98\BIN`.
+2. `vs6sp5.exe` (podepsaný Microsoftem, SHA-256 `10a83404…e6a604`) nespouštěj. Vytáhni z něj vložený CAB, rozbal ho a pak rozbal celý řetěz `VS6sp51.cab`…`VS6sp510.cab` přes `extrac32 /Y /A /E /L <cíl> VS6sp51.cab`.
+3. Přes `VC98` nakopíruj `vc98\` ze SP5 a jako `VC98\BIN\C2.DLL` zkopíruj `os\system\msvcep.dll`.
+4. Ověř to: `powershell -File tools\vc6_selftest.ps1` musí vypsat `@comp.id = 0x000b22e6` (prodid 0x0b, build 8966).
 
-Pro rychlé ladění jednotlivých funkcí jde použít [decomp.me](https://decomp.me) s platformou *Windows (x86)* a kompilátorem *MSVC 6.0 SP5 + PP*. Neposílej tam ale velké kusy kódu hry.
+Cestu k jinému `VC98` nastavíš proměnnou `VC6_DIR`.
 
 ## Analýza
 
