@@ -1,0 +1,39 @@
+# Compiles the decompiled sources of one or more modules with the original
+# toolchain (VC6 SP5, see docs/SETUP.md). Output: build/<module>/*.obj
+# Afterwards compare against the original with:  python tools/compare.py <module>
+#
+# Usage: powershell -ExecutionPolicy Bypass -File tools\build.ps1 [pdcs] [pd3d8 ...]
+param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Modules = @("pdcs"))
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$vc6 = if ($env:VC6_DIR) { $env:VC6_DIR } else { "G:\tools\vc6\VC98" }
+
+$env:PATH = "$vc6\BIN;$env:PATH"
+$env:INCLUDE = "$root\include;$vc6\INCLUDE"
+$env:LIB = "$vc6\LIB"
+
+# Per-module compiler flags. /O2 implies /Gy (one COMDAT per function),
+# which tools/compare.py relies on.
+$common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/D", "WIN32", "/D", "NDEBUG", "/D", "_WINDOWS")
+$flags = @{
+    "pdcs"     = @()
+    "pd3d8"    = @()
+    "logs"     = @()
+    "game"     = @()
+    "launcher" = @()
+}
+
+$failed = 0
+foreach ($m in $Modules) {
+    $src = Join-Path $root "src\$m"
+    $out = Join-Path $root "build\$m"
+    New-Item -ItemType Directory -Force $out | Out-Null
+    Get-ChildItem $out -Filter *.obj -ErrorAction SilentlyContinue | Remove-Item
+    foreach ($f in Get-ChildItem $src -Include *.cpp, *.c -Recurse) {
+        $obj = Join-Path $out ($f.BaseName + ".obj")
+        & cl.exe @common @($flags[$m]) "/Fo$obj" $f.FullName
+        if ($LASTEXITCODE -ne 0) { $failed++ }
+    }
+}
+if ($failed) { Write-Host "$failed file(s) failed to compile" -ForegroundColor Red; exit 1 }
+Write-Host "OK. Now run: python tools/compare.py $($Modules -join ' ')" -ForegroundColor Green
