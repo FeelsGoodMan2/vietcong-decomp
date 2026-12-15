@@ -9,6 +9,7 @@
 #define PDCS_DRIVER_H
 
 #include <windows.h>
+#include <string.h>
 #include "vector.h"
 
 // logs.dll
@@ -69,6 +70,33 @@ struct PDCS_material {
     unsigned long m_64;             // +0x64
     unsigned long _68[3];
     int m_refs;                     // +0x74
+};
+
+// Camera passed to PDCS_driver::Vf027.
+// SIZE 0x40
+struct I3D_camera {
+    S_vector m_pos;                 // +0x00
+    float m_fov;                    // +0x0c
+    float m_near;                   // +0x10
+    float m_far;                    // +0x14
+    float m_aspect;                 // +0x18
+    unsigned long _1c;
+    unsigned long _20;
+    S_vector m_dir;                 // +0x24
+    S_vector m_up;                  // +0x30
+    unsigned long _3c;
+};
+
+// SIZE 0x40
+struct S_matrix {
+    float m[4][4];
+
+    void Identity()
+    {
+        memset(this, 0, sizeof(*this));
+        for (int i = 0; i < 4; i++)
+            m[i][i] = 1.0f;
+    }
 };
 
 // Collision mesh built by PDCS_driver::Vf091 (3 vertices per face).
@@ -245,15 +273,15 @@ public:
     virtual void Vf024();
     virtual unsigned long Vf025();
     virtual void *Vf026();
-    virtual void Vf027();
+    virtual void Vf027(const I3D_camera *cam);
     virtual void *Vf028();
     virtual void Vf029();
     virtual float Vf030();
     virtual void Vf031(int a, int b, int c, int d, int e, int f, int g, int h);
-    virtual void Vf032();
+    virtual int Vf032();
     virtual void Vf033(float *x, float *y, float *sx, float *sy);
     virtual int Vf034(int a);
-    virtual void Vf035();
+    virtual int Vf035();
     virtual void Vf036();
     virtual void Vf037();
     virtual void Vf038();
