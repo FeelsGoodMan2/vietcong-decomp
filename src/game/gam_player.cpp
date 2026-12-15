@@ -1368,10 +1368,10 @@ void c_GAM_player::Sabotage()
         m_sphdo = NULL;
         return;
     case 4:
-        m_36c = (c_ISKE *)this;
+        m_36c = (s_NOD *)this;
         return;
     case 5:
-        m_iske = m_36c;
+        m_iske = (c_ISKE *)m_36c;
         return;
     case 6:
         m_curWeapon = (c_GAM_weapon *)((unsigned long)m_curWeapon >> 2);
@@ -1382,6 +1382,107 @@ void c_GAM_player::Sabotage()
         m_79c = this;
         return;
     case 0:
-        m_c60 = m_iske;
+        m_c60 = (c_SPO_Walker *)m_iske;
     }
+}
+
+// STUB: GAME 0x101812a0
+// Same code; the original lays out the final switch with case 3 falling
+// into the shared 1/3 block.
+void c_GAM_player::SetRadioEar(int off)
+{
+    int type;
+    if (off) {
+        type = 0;
+    } else {
+        switch (m_62c) {
+        case 0x38c:
+            type = 3;
+            break;
+        case 0x38d:
+            type = 1;
+            break;
+        case 0x38e:
+            type = 2;
+            break;
+        default:
+            type = 0;
+            break;
+        }
+    }
+    if (type != m_b88) {
+        if (m_b88)
+            Eqp3pv_Remove(3);
+        m_b88 = type;
+        Func_100d9da0(0x3f, "G\\EQUIPMENT\\US\\bes\\EOP_e_radioear01.BES");
+        switch (m_b88) {
+        case 3:
+        case 1:
+            Eqp3pv_Add(3, 0x3f, "G\\EQUIPMENT\\US\\EOE_radioear_MP.eqp");
+            break;
+        case 2:
+            Eqp3pv_Add(3, 0x3f, "G\\EQUIPMENT\\US\\eqp\\CUP_defort\\ear_in_hand.eqp");
+            break;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x101813f0
+void c_GAM_player::UpdateWalker(int teleport)
+{
+    c_Vector3 hips;
+    if (!m_c60)
+        return;
+    if (!SKE_GetBoneEndLoc(m_iske->m_skelet, 0, &hips)) {
+        COM_message("c_GAM_player::B_HIPS failed");
+        return;
+    }
+    if (teleport) {
+        SPO_WALKER_Teleport(m_c60, &hips, 1.0f);
+    } else {
+        hips -= m_c60->m_pos;
+        SPO_WALKER_Move(m_c60, &hips);
+    }
+    SPO_UpdateNodSPOWalker(m_36c, m_c60);
+    COM_EXCP_SetProc(0, 0x156d2b1c);
+    ISKE_SetWalkerAttObjs(m_iske, m_c60);
+}
+
+// FUNCTION: GAME 0x10187c80
+int c_GAM_player::GetSneakNormals(char *out)
+{
+    s_sphere sph;
+    c_Vector3 p[3];
+    if (m_sneak) {
+    for (unsigned int i = 0; i < 3; i++) {
+        COM_SNEAK_GetSphere(m_sneak, i, &sph);
+        p[i] = sph.pos;
+    }
+    p[0].x -= p[1].x;
+    p[0].y -= p[1].y;
+    p[0].z -= p[1].z;
+    p[2].x -= p[1].x;
+    p[2].y -= p[1].y;
+    p[2].z -= p[1].z;
+    COM_NormalcVec3toChar3(&p[0], out);
+    COM_NormalcVec3toChar3(&p[2], out + 3);
+    COM_NormalcVec3toChar3(&m_4ac, out + 6);
+    return 1;
+    }
+    return 0;
+}
+
+// STUB: GAME 0x1018bba0
+// The original stores m_phaseTime into the dead argument slot before the
+// second GetViewOffset call; otherwise identical.
+c_Vector3 c_GAM_player::GetViewPos(int a)
+{
+    if (m_14)
+        return m_34;
+    c_Vector3 p = m_d0;
+    if (a)
+        p += GetViewOffset(0, 0);
+    else
+        p += GetViewOffset(m_phaseTime, 1);
+    return p;
 }

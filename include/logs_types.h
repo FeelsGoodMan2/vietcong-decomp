@@ -23,6 +23,29 @@ public:
         return r;
     }
 
+    void operator+=(c_Vector3 v)
+    {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+    }
+
+    void operator-=(c_Vector3 v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+    }
+
+    c_Vector3 operator+(c_Vector3 v) const
+    {
+        c_Vector3 r;
+        r.x = x + v.x;
+        r.y = y + v.y;
+        r.z = z + v.z;
+        return r;
+    }
+
     c_Vector3 operator*(float f) const
     {
         c_Vector3 r;

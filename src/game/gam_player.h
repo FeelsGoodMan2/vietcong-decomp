@@ -164,6 +164,14 @@ struct s_GAM_timedVec {
     c_Vector3 m_vec;                // +0x08
 };
 
+class c_SPO_Walker {
+public:
+    unsigned char _00[0x08];
+    c_Vector3 m_pos;                // +0x08
+};
+
+int Func_100d9da0(int type, const char *name);
+
 // SIZE 0x920
 struct s_GAM_group {
     unsigned char _000[0x0c];
@@ -341,6 +349,12 @@ public:
     void CurWeapon_101c98c0();                      // 0x10180b80
     void ReleaseSpeech(int id);                     // 0x10180dc0
     void Sabotage();                                // 0x10181340
+    void Eqp3pv_Add(unsigned int slot, int type, const char *name); // 0x1017e920
+    void SetRadioEar(int off);                      // 0x101812a0
+    void UpdateWalker(int teleport);                // 0x101813f0
+    int GetSneakNormals(char *out);                 // 0x10187c80
+    c_Vector3 GetViewPos(int a);                    // 0x1018bba0
+    c_Vector3 GetViewOffset(float t, int a);        // 0x1018be50
     void Burn(int count);                           // 0x1017e6e0
     void ClearAmmo();                               // 0x1017eb50
     void SetCollide(int on);                        // 0x1017eb90
@@ -364,7 +378,9 @@ public:
     int m_1c;                       // +0x01c
     unsigned long _20;
     int m_24;                       // +0x024
-    unsigned char _028[0xa0];
+    unsigned char _028[0x0c];
+    c_Vector3 m_34;                 // +0x034
+    unsigned char _040[0x88];
     unsigned long m_c8;             // +0x0c8
     unsigned long _cc;
     c_Vector3 m_d0;                 // +0x0d0
@@ -402,7 +418,7 @@ public:
     float m_360;                    // +0x360
     float m_364;                    // +0x364
     float m_368;                    // +0x368
-    c_ISKE *m_36c;                  // +0x36c
+    s_NOD *m_36c;                   // +0x36c
     unsigned char _370[0x08];
     c_ISKE *m_iske;                 // +0x378
     unsigned char _37c[0x2c];
@@ -415,10 +431,14 @@ public:
     unsigned char _494[0x04];
     s_COL_obj *m_colObj;            // +0x498
     s_GAM_PL_49c *m_49c;            // +0x49c
-    unsigned char _4a0[0x124];
+    unsigned char _4a0[0x0c];
+    c_Vector3 m_4ac;                // +0x4ac
+    unsigned char _4b8[0x10c];
     unsigned int m_numAnims;        // +0x5c4
     s_GAM_PL_anim m_anims[4];       // +0x5c8
-    unsigned char _608[0x38];
+    unsigned char _608[0x24];
+    int m_62c;                      // +0x62c
+    unsigned char _630[0x10];
     float m_640;                    // +0x640
     float m_644;                    // +0x644
     float m_648;                    // +0x648
@@ -461,7 +481,9 @@ public:
     unsigned char _b38[0x3c];
     int m_b74;                      // +0xb74
     void *m_b78;                    // +0xb78
-    unsigned char _b7c[0x18];
+    unsigned char _b7c[0x0c];
+    int m_b88;                      // +0xb88
+    unsigned char _b8c[0x08];
     int m_b94;                      // +0xb94
     float m_b98;                    // +0xb98
     float m_b9c;                    // +0xb9c
@@ -470,7 +492,7 @@ public:
     float m_ba8;                    // +0xba8
     float m_bac;                    // +0xbac
     unsigned char _bb0[0xb0];
-    c_ISKE *m_c60;                  // +0xc60
+    c_SPO_Walker *m_c60;            // +0xc60
     unsigned char _c64[0x48];
     float m_cac;                    // +0xcac
     c_Vector3 m_cb0;                // +0xcb0
