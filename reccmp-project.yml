@@ -1,0 +1,86 @@
+targets:
+  PDCS:
+    filename: pdcs.dll
+    source_root: src/pdcs
+    hash:
+      sha256: eff18558f6a584f6bd6f191abc0dca07673a3732436f075846b6049d59e073f7
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}
+  PD3D8:
+    filename: pd3d8.dll
+    source_root: src/pd3d8
+    hash:
+      sha256: 4d52cbab885bb4623e89ba302ea9fedabda87ce148b41e60bcebb137c9456c37
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}
+  LOGS:
+    filename: logs.dll
+    source_root: src/logs
+    hash:
+      sha256: 516b4b74f9ff87c37affb8ca396afad8810ca49d39737f4bb899572a0f873ddc
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}
+  GAME:
+    filename: game.dll
+    source_root: src/game
+    hash:
+      sha256: ba89db21e688e44bfd2a74f0c46341ae776aae9b1793b863258fa3277c254cf5
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}
+  LAUNCHER:
+    filename: vietcong_old.exe
+    source_root: src/launcher
+    hash:
+      sha256: 329262376bd52fe951c47c130fe620417a483df6bd3771ae09c3ee2d89d05cd0
+    data_sources: []
+    encoding:
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+      allow_hash_mismatch: false
+    report:
+      ignore_functions: []
+      ignore_variables: []
+      icon:
+    marker_aliases: {}

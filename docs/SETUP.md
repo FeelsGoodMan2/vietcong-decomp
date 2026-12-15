@@ -23,8 +23,23 @@ Pro rychlé ladění jednotlivých funkcí jde použít [decomp.me](https://deco
 
 ## Analýza
 
-- **Ghidra** (oficiální release z <https://github.com/NationalSecurityAgency/ghidra/releases>), Java 21+ už je nainstalovaná. Ghidra projekty patří do `ghidra/`, který je v `.gitignore`.
+- **Ghidra 12.2** z oficiálního releasu (<https://github.com/NationalSecurityAgency/ghidra/releases>), SHA-256 `2c2cd776…a7be67`. Lokálně je rozbalená v `G:\tools\ghidra_12.2_PUBLIC` (jinou cestu nastavíš proměnnou `GHIDRA_DIR`). Potřebuje JDK 21+.
+  - `powershell -File tools\ghidra_import.ps1` naimportuje všechny moduly do `ghidra/vietcong.gpr` (gitignored) a pustí auto-analýzu. Mangled exporty se při tom samy demanglují.
+  - GUI spustíš přes `G:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat` → *File → Open Project* → `ghidra/vietcong.gpr`.
 - **dumpbin** z VS 2022 stačí na disassembly. Používá ho `tools/find_functions.py`.
+
+## Python prostředí a reccmp
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install "reccmp @ git+https://github.com/isledecomp/reccmp@12fa753924f6e05faa02980abe2978f169889155"
+```
+
+`reccmp-project.yml` (v gitu) definuje targety `PDCS`, `PD3D8`, `LOGS`, `GAME` a `LAUNCHER`. Cesty k originálům patří do `reccmp-user.yml` (gitignored), který vytvoří:
+
+```powershell
+.venv\Scripts\reccmp-project detect --search-path orig
+```
 
 ## Ověřování shody: reccmp
 

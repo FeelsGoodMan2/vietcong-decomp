@@ -23,3 +23,7 @@ ghidra/
 data/*/reccmp.json
 __pycache__/
 .venv/
+
+# reccmp per-user paths
+reccmp-user.yml
+reccmp-build.yml
