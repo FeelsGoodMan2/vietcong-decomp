@@ -37,6 +37,10 @@ typedef DWORD D3DPRIMITIVETYPE;
 #define D3DRS_FOGSTART          36
 #define D3DRS_FOGEND            37
 
+#define D3DLOCK_READONLY        0x10
+#define D3DPT_TRIANGLELIST      4
+#define D3DFVF_TLVERTEX1        0x144
+
 #define D3DCLEAR_TARGET         1
 #define D3DCLEAR_ZBUFFER        2
 

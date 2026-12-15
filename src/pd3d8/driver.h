@@ -108,6 +108,14 @@ struct PD8_fontEntry {
     int m_40;                       // +0x40
 };
 
+// SIZE 0x1c
+// Pre-transformed vertex (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1).
+struct PD8_tlVertex {
+    float x, y, z, rhw;
+    DWORD color;
+    float u, v;
+};
+
 struct PD8_rgb {
     BYTE r, g, b;
 };
@@ -326,7 +334,7 @@ public:
     virtual void Vf047(I3D_material *mat);
     virtual void Vf048(int a);
     virtual void Vf049(int a);
-    virtual void Vf050(int a, int b, int c, int d, int e, int f, int g, int h);
+    virtual void Vf050(const void *verts, int primCount, DWORD fvf, int primType, int tex, int f, int g, int h);
     virtual int Vf051();
     virtual void Vf052();
     virtual void Vf053();
@@ -418,12 +426,12 @@ public:
     virtual void Vf139(int a, int b, int c, int d, int e, int f);
     virtual void Vf140(int a, int b, int c);
     virtual void Vf141(int a, int b, int c, int d, int e);
-    virtual void Vf142();
+    virtual void SaveScr();
     virtual void Vf143();
     virtual void Vf144();
     virtual void Vf145();
     virtual void Vf146(char *buf, unsigned int size);
-    virtual void Vf147(int a);
+    virtual int Vf147(const char *name);
     virtual void Vf148(int color);
     virtual void Vf149(PD8_adapterInfo *out);
     virtual PD8_vb *Vf150(UINT size, int flags);

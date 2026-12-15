@@ -134,7 +134,7 @@ HRESULT g_transformResult;
 void *g_1003ab10;
 
 // GLOBAL: PD3D8 0x1005babc
-unsigned int g_1005babc;
+int g_1005babc;
 
 // GLOBAL: PD3D8 0x10062958
 int g_10062958;
@@ -1758,4 +1758,88 @@ int I3D_Driver::BB_StoreContentImage(int w, int h, BYTE *out)
     }
     DeleteObject(bmp);
     return 1;
+}
+
+// FUNCTION: PD3D8 0x100066f0
+int I3D_Driver::Vf032()
+{
+    float aspect = (float)g_driver->Vf015() / (float)g_driver->Vf016();
+    float a = aspect * 0.75f;
+    int i;
+    for (i = 1; i < 4; i++) {
+        if ((float)i - 0.01f < a && (float)i + 0.01f > a)
+            return i;
+    }
+    a = aspect * 0.6f;
+    for (i = 1; i < 4; i++) {
+        if ((float)i - 0.01f < a && (float)i + 0.01f > a)
+            return i;
+    }
+    return 1;
+}
+
+// Same memcpy register difference as Vf143 (probably one cause for both).
+// STUB: PD3D8 0x100086c0
+void I3D_Driver::SaveScr()
+{
+    IDirect3DSurface8 *surf;
+    D3DLOCKED_RECT lr;
+    D3DSURFACE_DESC desc;
+    Vf144();
+    g_sceneResult = g_d3dDevice->GetBackBuffer(0, 0, &surf);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 001");
+        return;
+    }
+    g_sceneResult = surf->GetDesc(&desc);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 003");
+        surf->Release();
+        return;
+    }
+    g_sceneResult = surf->LockRect(&lr, NULL, D3DLOCK_READONLY);
+    if (g_sceneResult < 0) {
+        LG(1, "I3D_Driver::SaveScr() 002");
+    } else {
+        g_1005babc = desc.Height * lr.Pitch;
+        g_1003ab10 = HeapAlloc(g_heap, 0, g_1005babc);
+        memcpy(g_1003ab10, lr.pBits, g_1005babc);
+        g_sceneResult = surf->UnlockRect();
+        if (g_sceneResult < 0)
+            LG(1, "I3D_Driver::SaveScr() 003");
+    }
+    surf->Release();
+}
+
+// FUNCTION: PD3D8 0x10009180
+int I3D_Driver::Vf147(const char *name)
+{
+    PD8_tlVertex v[6];
+    int tex = Vf101(name, 0x21, 0);
+    v[0].x = 0.0f;
+    v[0].y = 0.0f;
+    v[1].x = 1.0f;
+    v[1].y = 0.0f;
+    v[2].x = 0.0f;
+    v[2].y = 1.0f;
+    v[5].x = 1.0f;
+    v[5].y = 1.0f;
+    v[3] = v[2];
+    v[4] = v[1];
+    int i;
+    for (i = 0; i < 6; i++) {
+        v[i].u = v[i].x;
+        v[i].v = v[i].y;
+        v[i].z = 0.0f;
+        v[i].rhw = 1.0f;
+        v[i].color = 0xffffffff;
+        v[i].x *= Vf015();
+        v[i].y *= Vf016();
+    }
+    for (i = 0; i < 3; i++) {
+        Vf050(v, 2, D3DFVF_TLVERTEX1, D3DPT_TRIANGLELIST, tex, 0, 0, 1);
+        Vf005();
+    }
+    Vf103(tex);
+    return 0;
 }
