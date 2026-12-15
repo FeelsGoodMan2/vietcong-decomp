@@ -11,6 +11,16 @@
 #include "dx8.h"
 
 // logs.dll
+struct gt3;
+// SIZE 0x1c (going by the stack frame of PD8_list::Init)
+struct st3box {
+    float min[3];
+    float max[3];
+    unsigned long _18;
+};
+__declspec(dllimport) gt3 *gt3create(st3box *box);
+__declspec(dllimport) unsigned int gt3newtable(gt3 *t, float a, float b, float c);
+__declspec(dllimport) gt3 *gt3delete(gt3 *t);
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 
 // SIZE 0x38
@@ -374,6 +384,18 @@ public:
 
     void *m_first;                  // +0x00
     void *m_second;                 // +0x04
+    int m_capacity;                 // +0x08
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+    DWORD *m_14;                    // +0x14
+    BYTE m_18;                      // +0x18
+    BYTE m_19;                      // +0x19
+    gt3 *m_lodTable0;               // +0x1c
+    gt3 *m_lodTable1;               // +0x20
+    D3DLIGHT8 m_light;              // +0x24
+    int m_8c;                       // +0x8c
+    D3DMATERIAL8 m_material;        // +0x90
+    D3DCOLOR m_ambient;             // +0xd4
 };
 
 // VTABLE: PD3D8 0x1002b35c

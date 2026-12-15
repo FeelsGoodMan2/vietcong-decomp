@@ -9,6 +9,7 @@
 #define D3D_SDK_VERSION 220
 
 typedef DWORD D3DFORMAT;
+typedef DWORD D3DCOLOR;
 typedef DWORD D3DRENDERSTATETYPE;
 typedef DWORD D3DTRANSFORMSTATETYPE;
 typedef DWORD D3DTEXTURESTAGESTATETYPE;
@@ -55,6 +56,42 @@ typedef struct _D3DVIEWPORT8 {
     float MinZ;
     float MaxZ;
 } D3DVIEWPORT8;
+
+typedef struct _D3DCOLORVALUE {
+    float r, g, b, a;
+} D3DCOLORVALUE;
+
+typedef struct _D3DVECTOR {
+    float x, y, z;
+} D3DVECTOR;
+
+#define D3DLIGHT_DIRECTIONAL    3
+
+// SIZE 0x68
+typedef struct _D3DLIGHT8 {
+    DWORD Type;
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Ambient;
+    D3DVECTOR Position;
+    D3DVECTOR Direction;
+    float Range;
+    float Falloff;
+    float Attenuation0;
+    float Attenuation1;
+    float Attenuation2;
+    float Theta;
+    float Phi;
+} D3DLIGHT8;
+
+// SIZE 0x44
+typedef struct _D3DMATERIAL8 {
+    D3DCOLORVALUE Diffuse;
+    D3DCOLORVALUE Ambient;
+    D3DCOLORVALUE Specular;
+    D3DCOLORVALUE Emissive;
+    float Power;
+} D3DMATERIAL8;
 
 typedef struct _D3DMATRIX {
     float m[4][4];

@@ -1,4 +1,6 @@
 address,name,size,match
+0x10001970,PD8_list::Init,528,100.00
+0x100033d0,PD8_list::Clear,144,100.00
 0x10003490,I3D_Driver::Vf170,32,100.00
 0x100034b0,I3D_Driver::Vf171,32,100.00
 0x100034d0,I3D_Driver::Vf172,16,100.00
@@ -130,6 +132,7 @@ address,name,size,match
 0x10015a50,I3D_Driver::Vf087,16,100.00
 0x10015a60,I3D_Driver::Vf088,32,100.00
 0x10015a80,I3D_Driver::Vf089,16,100.00
+0x10015a90,PD8_SetStageOps,96,17.71
 0x10015b10,I3D_Driver::Vf130,112,18.75
 0x10015ed0,I3D_Driver::Vf080,32,100.00
 0x10015ef0,I3D_Driver::Vf083,16,100.00

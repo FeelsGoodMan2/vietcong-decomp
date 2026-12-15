@@ -2410,3 +2410,110 @@ DWORD I3D_Driver::Vf134()
         return total;
     return 0;
 }
+
+// FUNCTION: PD3D8 0x10001970
+void PD8_list::Init()
+{
+    m_first = NULL;
+    m_second = NULL;
+    m_capacity = 7;
+    m_0c = 0;
+    m_10 = 0;
+    m_18 = 1;
+    m_19 = 1;
+    m_14 = (DWORD *)operator new(m_capacity * sizeof(DWORD));
+    st3box box;
+    box.min[0] = -1.0f;
+    box.min[1] = -1.0f;
+    box.min[2] = -1.0f;
+    box.max[0] = 1.0f;
+    box.max[1] = 1.0f;
+    box.max[2] = 1.0f;
+    m_lodTable0 = gt3create(&box);
+    gt3newtable(m_lodTable0, 1.0f, 0.0f, 27.0f);
+    gt3newtable(m_lodTable0, 5.0f, 27.0f, 3375.0f);
+    gt3newtable(m_lodTable0, 10.0f, 3375.0f, 27000.0f);
+    gt3newtable(m_lodTable0, 50.0f, 27000.0f, 1e20f);
+    m_lodTable1 = gt3create(&box);
+    gt3newtable(m_lodTable1, 1.0f, 0.0f, 27.0f);
+    gt3newtable(m_lodTable1, 5.0f, 27.0f, 3375.0f);
+    gt3newtable(m_lodTable1, 10.0f, 3375.0f, 27000.0f);
+    gt3newtable(m_lodTable1, 50.0f, 27000.0f, 1e20f);
+
+    memset(&m_light, 0, sizeof(m_light));
+    m_light.Type = D3DLIGHT_DIRECTIONAL;
+    m_light.Diffuse.r = 1.0f;
+    m_light.Diffuse.g = 1.0f;
+    m_light.Diffuse.b = 1.0f;
+    m_light.Diffuse.a = 1.0f;
+    m_light.Specular.r = 1.0f;
+    m_light.Specular.g = 1.0f;
+    m_light.Specular.b = 1.0f;
+    m_light.Specular.a = 1.0f;
+    m_light.Ambient.r = 0.0f;
+    m_light.Ambient.g = 0.0f;
+    m_light.Ambient.b = 0.0f;
+    m_light.Ambient.a = 0.0f;
+    m_light.Position.x = 0.0f;
+    m_light.Position.y = 0.0f;
+    m_light.Position.z = 0.0f;
+    m_light.Direction.x = 1.0f;
+    m_light.Direction.y = 1.0f;
+    m_light.Direction.z = -1.0f;
+    m_light.Range = 0.0f;
+    m_light.Falloff = 1.0f;
+    m_light.Attenuation0 = 0.0f;
+    m_light.Attenuation1 = 0.0f;
+    m_light.Attenuation2 = 0.0f;
+    m_light.Theta = 0.0f;
+    m_light.Phi = 0.0f;
+    m_8c = 6;
+
+    memset(&m_material, 0, sizeof(m_material));
+    m_material.Diffuse.r = 1.0f;
+    m_material.Diffuse.g = 1.0f;
+    m_material.Diffuse.b = 1.0f;
+    m_material.Diffuse.a = 1.0f;
+    m_material.Ambient.r = 1.0f;
+    m_material.Ambient.g = 1.0f;
+    m_material.Ambient.b = 1.0f;
+    m_material.Ambient.a = 1.0f;
+    m_material.Specular.r = 1.0f;
+    m_material.Specular.g = 1.0f;
+    m_material.Specular.b = 1.0f;
+    m_material.Specular.a = 1.0f;
+    m_material.Power = 1.0f;
+    m_ambient = 0xff323232;
+}
+
+// FUNCTION: PD3D8 0x100033d0
+void PD8_list::Clear()
+{
+    while (m_first)
+        Remove((int)((PD8_item *)m_first)->m_params);
+    while (m_second)
+        Vf10002640((int)m_second);
+    if (m_14) {
+        operator delete(m_14);
+        m_14 = NULL;
+    }
+    if (m_lodTable0)
+        m_lodTable0 = gt3delete(m_lodTable0);
+    if (m_lodTable1)
+        m_lodTable1 = gt3delete(m_lodTable1);
+    m_capacity = 0;
+    m_0c = 0;
+    m_10 = 0;
+    m_18 = 1;
+    m_19 = 1;
+}
+
+// The original evaluates all three modes up front, each from its own reload
+// of the flags byte (the same pattern as Vf190).
+// STUB: PD3D8 0x10015a90
+void PD8_SetStageOps(int stage, int flags)
+{
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, (flags & 1) ? 1 : 3);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, (flags & 2) ? 1 : 3);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, (flags & 0x10) ? 0 : 2);
+}
