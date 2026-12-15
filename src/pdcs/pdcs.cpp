@@ -1,25 +1,8 @@
-// pdcs.dll - alternative I3D driver (exports I3D_CreateDriver / I3D_DeleteDriver).
-//
-// First decompiled functions of the pilot module. Not yet verified with
-// reccmp: the VC6 toolchain is still missing (see docs/SETUP.md).
+// pdcs.dll - DLL entry point and exported driver factory.
 
-#include <windows.h>
+#include "driver.h"
 
-// logs.dll
-void LG(unsigned long level, char *fmt, ...);
-
-class PDCS_driver {
-public:
-    PDCS_driver() : m_ref(0) {}
-    virtual unsigned long AddRef();   // vtable at 0x10009118, layout TBD
-
-private:
-    unsigned long m_ref;   // +0x04
-    unsigned long m_08;    // +0x08
-    unsigned long m_0c;    // +0x0c
-};
-
-// GLOBAL: PDCS 0x1001df00
+// GLOBAL: PDCS 0x1000df00
 HANDLE g_hHeap;
 
 // GLOBAL: PDCS 0x1001f390

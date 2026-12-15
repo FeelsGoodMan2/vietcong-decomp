@@ -24,6 +24,12 @@ MODULE_FILES = {"pdcs": "pdcs.dll", "pd3d8": "pd3d8.dll", "logs": "logs.dll",
                 "game": "game.dll", "launcher": "vietcong_old.exe"}
 ANNOT = re.compile(r"^\s*//\s*(FUNCTION|STUB):\s*(\w+)\s+(0x[0-9a-fA-F]+)")
 DEFN = re.compile(r"([A-Za-z_~][\w]*(?:::[A-Za-z_~][\w]*)*)\s*\(")
+OPER = re.compile(r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)::operator\s*([^\w\s(]+|\(\))\s*\(")
+# MSVC operator name codes (the part after the leading '?')
+OPER_CODES = {"=": "4", "==": "8", "!=": "9", "[]": "A", "->": "C", "*": "D", "++": "E",
+              "--": "F", "-": "G", "+": "H", "&": "I", "/": "K", "%": "L", "<": "M",
+              "<=": "N", ">": "O", ">=": "P", "()": "R", "*=": "X", "+=": "Y", "-=": "Z",
+              "/=": "_0"}
 NOT_NAMES = {"if", "while", "for", "switch", "return", "sizeof", "WINAPI", "__stdcall",
              "__cdecl", "__fastcall", "__thiscall", "CALLBACK", "APIENTRY"}
 
@@ -42,7 +48,9 @@ def annotations(module):
             for j in range(i + 1, min(i + 12, len(lines))):
                 if ANNOT.match(lines[j]) or lines[j].strip().startswith("//"):
                     continue
-                names = [n for n in DEFN.findall(lines[j]) if n not in NOT_NAMES]
+                op = OPER.search(lines[j])
+                names = [op.group(1) + "::operator" + op.group(2)] if op else \
+                    [n for n in DEFN.findall(lines[j]) if n not in NOT_NAMES]
                 if names:
                     yield m.group(1), int(m.group(3), 16), names[0], path, i + 1
                     break
@@ -55,6 +63,9 @@ def mangled_prefixes(name):
     *scope, func = parts
     cls = scope[-1]
     scope_m = "@".join(reversed(scope)) + "@@"
+    if func.startswith("operator"):
+        code = OPER_CODES.get(func[len("operator"):])
+        return ["??%s%s" % (code, scope_m)] if code else []
     if func == cls:
         return ["??0" + scope_m]
     if func == "~" + cls:

@@ -9,12 +9,12 @@ Cílem je rekonstruovat C++ zdrojáky hry **Vietcong 1.60** (Pterodon / Illusion
 <!-- PROGRESS:BEGIN -->
 | Modul | Funkce | Bajtů kódu | Hotovo | Rozpracováno (STUB) | 100% match (reccmp) | Progress (bajty) |
 |---|---:|---:|---:|---:|---:|---|
-| `pdcs` | 88 | 8,774 | 3 | 0 | – | 1.81 % `░░░░░░░░░░░░░░░░░░░░` |
+| `pdcs` | 88 | 8,774 | 32 | 0 | – | 8.07 % `██░░░░░░░░░░░░░░░░░░` |
 | `pd3d8` | 347 | 110,333 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
 | `logs` | 3238 | 1,344,152 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
 | `game` | 4188 | 1,887,627 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
 | `launcher` | 308 | 73,214 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
-| **Celkem** | **8169** | **3,424,100** | **3** | **0** | | **0.00 %** `░░░░░░░░░░░░░░░░░░░░` |
+| **Celkem** | **8169** | **3,424,100** | **32** | **0** | | **0.02 %** `░░░░░░░░░░░░░░░░░░░░` |
 
 _Počítá se jen kód hry, staticky linkovaná CRT (LIBC) je vynechaná. Generováno `python tools/progress.py`._
 <!-- PROGRESS:END -->
