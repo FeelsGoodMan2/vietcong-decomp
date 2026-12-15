@@ -50,6 +50,8 @@ docs/           documentation
 
 Regenerate a function list with `python tools/find_functions.py <module>` (uses dumpbin from VS 2022).
 
+`include/logs.h` declares everything logs.dll exports. It is generated from the decorated export names by `python tools/gen_logs_header.py` (uses undname from VS 2022); type layouts go in the hand-written `include/logs_types.h`.
+
 ## Project tracking
 
 Milestones and tasks are tracked in [Issues](../../issues) and [Milestones](../../milestones).
