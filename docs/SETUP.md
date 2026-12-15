@@ -75,7 +75,7 @@ The venv provides `capstone` for `tools/compare.py -v` and the reccmp tools.
 
 ## Verifying matches
 
-- **Now:** `tools/compare.py` compares every annotated function in the compiled `.obj` files with the original, masking relocated bytes. `--write` records matches in `data/<module>/matching.txt`, which `tools/progress.py` reads.
+- **Now:** `tools/compare.py` compares every annotated function in the compiled `.obj` files with the original, masking relocated bytes. `--write` saves per-function results to `data/<module>/compare.csv`, which `tools/progress.py` reads.
 - **Later:** [reccmp](https://github.com/isledecomp/reccmp) (from the LEGO Island decomp) for whole linked DLLs. `reccmp-project.yml` (in git) defines the targets `PDCS`, `PD3D8`, `LOGS`, `GAME` and `LAUNCHER`; paths to the originals go into `reccmp-user.yml` (gitignored), created by:
 
 ```powershell

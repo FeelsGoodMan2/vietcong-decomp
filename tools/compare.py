@@ -6,8 +6,9 @@ the function defined right below it is looked up in the compiled .obj files
 original at <addr>. Bytes covered by relocations (addresses of globals, call
 targets) are masked out on both sides.
 
-Usage: .venv/Scripts/python tools/compare.py <module> [-v] [--only 0xADDR]
+Usage: .venv/Scripts/python tools/compare.py <module> [-v] [--only 0xADDR] [--write]
   -v       print a side-by-side disassembly for functions that differ
+  --write  save per-function results to data/<module>/compare.csv
 """
 import argparse
 import glob
@@ -135,7 +136,7 @@ def main():
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--only")
     ap.add_argument("--write", action="store_true",
-                    help="record matching addresses in data/<module>/matching.txt (read by progress.py)")
+                    help="record per-function results in data/<module>/compare.csv (read by progress.py)")
     args = ap.parse_args()
     mod = args.module
     pe = PE(os.path.join(ROOT, "orig", MODULE_FILES[mod]))
@@ -144,7 +145,7 @@ def main():
         sys.exit(f"no .obj in build/{mod}: run tools\\build.ps1 {mod} first")
 
     total = matched = 0
-    matching = []
+    results = []  # (addr, name, size, pct)
     for kind, addr, name, path, line in sorted(annotations(mod), key=lambda a: a[1]):
         if args.only and int(args.only, 16) != addr:
             continue
@@ -166,10 +167,11 @@ def main():
         diff = [i for i in range(len(code)) if i not in masked and (i >= len(orig) or code[i] != orig[i])]
         if not diff:
             matched += 1
-            matching.append(addr)
+            results.append((addr, name, len(code), 100.0))
             print(f"0x{addr:08x} {name:40} MATCH ({len(code)} B) {kind}")
         else:
             pct = 100 * (len(code) - len(diff)) / len(code)
+            results.append((addr, name, len(code), pct))
             print(f"0x{addr:08x} {name:40} DIFF {pct:5.1f} % ({len(diff)} of {len(code)} B, first at +{diff[0]:#x}) {kind}")
             if args.v:
                 a = disasm_lines(orig, addr, masked)
@@ -183,10 +185,10 @@ def main():
                     print(f"    {x:{w}} {sep} {y}")
     print(f"\n{matched}/{total} functions match")
     if args.write and not args.only:
-        with open(os.path.join(ROOT, "data", mod, "matching.txt"), "w", newline="\n") as f:
-            f.write("# functions verified byte-identical by tools/compare.py\n")
-            for a in sorted(matching):
-                f.write(f"0x{a:08x}\n")
+        with open(os.path.join(ROOT, "data", mod, "compare.csv"), "w", newline="\n") as f:
+            f.write("address,name,size,match\n")
+            for a, n, size, pct in sorted(results):
+                f.write(f"0x{a:08x},{n},{size},{pct:.2f}\n")
 
 
 if __name__ == "__main__":
