@@ -11,8 +11,8 @@
 #include <windows.h>
 
 // logs.dll
-void COM_message(char *fmt, ...);
-void LG(unsigned long level, char *fmt, ...);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 
 // SIZE 0x3c+ (only the fields used so far)
 struct I3DINIT {
@@ -42,7 +42,7 @@ public:
 // SIZE 0x10
 class PDCS_driver {
 public:
-    PDCS_driver() : m_004(0) {}
+    PDCS_driver() { m_004 = 0; }
 
     virtual int Vf000(int a, int b);
     virtual int Vf001(const I3DINIT *init);
@@ -257,5 +257,6 @@ public:
 
 extern HANDLE g_hHeap;
 extern PDCS_driver *g_driver;
+extern unsigned long g_initValue;
 
 #endif

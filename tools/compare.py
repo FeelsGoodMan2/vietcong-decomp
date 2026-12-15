@@ -134,6 +134,8 @@ def main():
     ap.add_argument("module")
     ap.add_argument("-v", action="store_true")
     ap.add_argument("--only")
+    ap.add_argument("--write", action="store_true",
+                    help="record matching addresses in data/<module>/matching.txt (read by progress.py)")
     args = ap.parse_args()
     mod = args.module
     pe = PE(os.path.join(ROOT, "orig", MODULE_FILES[mod]))
@@ -142,6 +144,7 @@ def main():
         sys.exit(f"no .obj in build/{mod}: run tools\\build.ps1 {mod} first")
 
     total = matched = 0
+    matching = []
     for kind, addr, name, path, line in sorted(annotations(mod), key=lambda a: a[1]):
         if args.only and int(args.only, 16) != addr:
             continue
@@ -163,6 +166,7 @@ def main():
         diff = [i for i in range(len(code)) if i not in masked and (i >= len(orig) or code[i] != orig[i])]
         if not diff:
             matched += 1
+            matching.append(addr)
             print(f"0x{addr:08x} {name:40} MATCH ({len(code)} B) {kind}")
         else:
             pct = 100 * (len(code) - len(diff)) / len(code)
@@ -178,6 +182,11 @@ def main():
                     sep = "|" if x.split(None, 1)[-1:] == y.split(None, 1)[-1:] else "≠"
                     print(f"    {x:{w}} {sep} {y}")
     print(f"\n{matched}/{total} functions match")
+    if args.write and not args.only:
+        with open(os.path.join(ROOT, "data", mod, "matching.txt"), "w", newline="\n") as f:
+            f.write("# functions verified byte-identical by tools/compare.py\n")
+            for a in sorted(matching):
+                f.write(f"0x{a:08x}\n")
 
 
 if __name__ == "__main__":

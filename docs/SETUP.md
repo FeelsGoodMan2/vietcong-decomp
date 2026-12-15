@@ -37,6 +37,25 @@ Byte-for-byte shoda je možná **jen** s tímto kompilátorem. Moderní MSVC (VS
 
 Cestu k jinému `VC98` nastavíš proměnnou `VC6_DIR`.
 
+### Ověřené binárky pro build (`G:\tools\vc6sp5-bin`)
+
+`tools/build.ps1` spouští jen tyhle soubory:
+- `cl.exe`, `c1.dll`, `c1xx.dll`, `link.exe` z `vc98\bin` ze SP5 a `c2.dll` = SP5 `os\system\msvcep.dll`. Všechny jsou bajtově shodné s obsahem podepsaného `vs6sp5.exe`.
+- `MSPDB60.DLL`: vlastní náhrada z `tools/mspdb_stub` (`build.cmd <cíl>`, překládá se VS 2022). Implementuje jen `SigForPbCb` (CRC-32), který kompilátor potřebuje pro obsah `.obj`. Ostatní funkce slouží pro debug info a minimal rebuild a při jejich zavolání proces skončí s hláškou. Úspěšný build tedy dokazuje, že se nevolaly.
+
+Hlavičky a knihovny se berou z `VC6_DIR`.
+
+### Přepínače kompilátoru
+
+`/O2 /G6 /MT` (ověřeno na `pdcs.dll`, 32/32 funkcí):
+- `/O2`: chybí frame pointer a funkce jsou jako COMDAT zarovnané na 16 B s výplní `nop`.
+- `/G6`: plánování pro Pentium Pro. Bez něj se liší pořadí instrukcí.
+- `/MT`: statická vícevláknová LIBCMT (importy TLS).
+
+Další poznatky:
+- Funkce z `logs.dll` se volají přes import, takže je potřeba je deklarovat s `__declspec(dllimport)`.
+- Pojmenovaná návratová proměnná (`S_vector r; r.x = …; return r;`) dává jiný kód než `return S_vector(…)`, protože VC6 nedělá NRVO.
+
 ## Analýza
 
 - **Ghidra 12.2** z oficiálního releasu (<https://github.com/NationalSecurityAgency/ghidra/releases>), SHA-256 `2c2cd776…a7be67`. Lokálně je rozbalená v `G:\tools\ghidra_12.2_PUBLIC` (jinou cestu nastavíš proměnnou `GHIDRA_DIR`). Potřebuje JDK 21+.

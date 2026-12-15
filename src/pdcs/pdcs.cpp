@@ -8,6 +8,9 @@ HANDLE g_hHeap;
 // GLOBAL: PDCS 0x1001f390
 PDCS_driver *g_driver;
 
+// GLOBAL: PDCS 0x1001e348
+unsigned long g_initValue;
+
 // FUNCTION: PDCS 0x10001000
 BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
 {

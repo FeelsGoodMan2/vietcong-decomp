@@ -8,9 +8,6 @@ PDCS_state g_state;
 // GLOBAL: PDCS 0x1001e308
 unsigned char g_1001e308[0x40];
 
-// GLOBAL: PDCS 0x1001e348
-unsigned long g_initValue;
-
 // FUNCTION: PDCS 0x100010c0
 int PDCS_driver::Vf000(int a, int b)
 {

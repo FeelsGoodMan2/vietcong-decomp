@@ -7,14 +7,17 @@ param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Modules = @("pd
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $vc6 = if ($env:VC6_DIR) { $env:VC6_DIR } else { "G:\tools\vc6\VC98" }
+# Executables: only files extracted from the Microsoft-signed vs6sp5.exe plus the
+# fail-fast MSPDB60.DLL stand-in (tools/mspdb_stub). Headers/libs come from $vc6.
+$bin = if ($env:VC6_BIN) { $env:VC6_BIN } else { "G:\tools\vc6sp5-bin" }
 
-$env:PATH = "$vc6\BIN;$env:PATH"
+$env:PATH = "$bin;$env:PATH"
 $env:INCLUDE = "$root\include;$vc6\INCLUDE"
 $env:LIB = "$vc6\LIB"
 
 # Per-module compiler flags. /O2 implies /Gy (one COMDAT per function),
 # which tools/compare.py relies on.
-$common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/D", "WIN32", "/D", "NDEBUG", "/D", "_WINDOWS")
+$common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/G6", "/D", "WIN32", "/D", "NDEBUG", "/D", "_WINDOWS")
 $flags = @{
     "pdcs"     = @()
     "pd3d8"    = @()

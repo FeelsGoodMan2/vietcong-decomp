@@ -7,9 +7,9 @@ Cílem je rekonstruovat C++ zdrojáky hry **Vietcong 1.60** (Pterodon / Illusion
 ## Progress
 
 <!-- PROGRESS:BEGIN -->
-| Modul | Funkce | Bajtů kódu | Hotovo | Rozpracováno (STUB) | 100% match (reccmp) | Progress (bajty) |
+| Modul | Funkce | Bajtů kódu | Dekompilováno | Rozpracováno (STUB) | Ověřená shoda | Progress (bajty) |
 |---|---:|---:|---:|---:|---:|---|
-| `pdcs` | 88 | 8,774 | 32 | 0 | – | 8.07 % `██░░░░░░░░░░░░░░░░░░` |
+| `pdcs` | 88 | 8,774 | 32 | 0 | 32 | 8.07 % `██░░░░░░░░░░░░░░░░░░` |
 | `pd3d8` | 347 | 110,333 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
 | `logs` | 3238 | 1,344,152 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
 | `game` | 4188 | 1,887,627 | 0 | 0 | – | 0.00 % `░░░░░░░░░░░░░░░░░░░░` |
@@ -19,7 +19,7 @@ Cílem je rekonstruovat C++ zdrojáky hry **Vietcong 1.60** (Pterodon / Illusion
 _Počítá se jen kód hry, staticky linkovaná CRT (LIBC) je vynechaná. Generováno `python tools/progress.py`._
 <!-- PROGRESS:END -->
 
-„Hotovo“ znamená funkci s anotací `// FUNCTION:` ve zdrojácích. Ověřenou shodu ukazuje sloupec reccmp, jakmile bude fungovat build.
+„Dekompilováno“ = funkce s anotací `// FUNCTION:` ve zdrojácích. „Ověřená shoda“ = funkce, kterou `tools/compare.py` po překladu původním kompilátorem potvrdil jako bajtově shodnou s originálem.
 
 ## Moduly
 
@@ -52,8 +52,9 @@ docs/          dokumentace
    // FUNCTION: PDCS 0x10001030
    ```
    Rozpracovanou funkci označ `// STUB: PDCS 0x…`, globální proměnné `// GLOBAL: PDCS 0x…`.
-3. Zkompiluj ji (VC6) a porovnej s originálem (reccmp / decomp.me).
-4. Spusť `python tools/progress.py`, který aktualizuje tabulku výše, a commitni.
+3. Přelož ji: `powershell -File tools\build.ps1 pdcs`.
+4. Porovnej ji s originálem: `.venv\Scripts\python tools\compare.py pdcs -v --write`.
+5. Spusť `python tools/progress.py`, který aktualizuje tabulku výše, a commitni.
 
 Seznam funkcí přegeneruješ příkazem `python tools/find_functions.py <modul>`. Používá k tomu dumpbin z VS 2022.
 

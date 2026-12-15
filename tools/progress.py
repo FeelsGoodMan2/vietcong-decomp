@@ -8,8 +8,8 @@ above the definition:
 
 Totals come from data/<module>/functions.csv. Functions of kind "lib"
 (statically linked CRT) are excluded from the game-code totals.
-If data/<module>/reccmp.json exists (output of reccmp --json), functions
-reported with 100 % match are counted as "matching".
+If data/<module>/matching.txt exists (tools/compare.py --write), those
+functions are counted as verified byte-identical.
 
 Usage: python tools/progress.py [--check]
 """
@@ -44,16 +44,12 @@ def scan_sources():
 
 
 def load_matching(mod):
-    path = os.path.join(ROOT, "data", mod, "reccmp.json")
+    """Addresses verified byte-identical (data/<module>/matching.txt from compare.py --write)."""
+    path = os.path.join(ROOT, "data", mod, "matching.txt")
     if not os.path.exists(path):
         return None
     with open(path) as f:
-        rep = json.load(f)
-    out = set()
-    for e in rep.get("data", []):
-        if e.get("matching", 0) >= 1.0:
-            out.add(int(str(e["address"]), 16))
-    return out
+        return {int(l, 16) for l in f if l.strip() and not l.startswith("#")}
 
 
 def bar(pct, width=20):
@@ -85,7 +81,7 @@ def main():
         tot["stub"] += len(stub)
     pct = 100 * tot["done_bytes"] / tot["bytes"]
     table = "\n".join([
-        "| Modul | Funkce | Bajtů kódu | Hotovo | Rozpracováno (STUB) | 100% match (reccmp) | Progress (bajty) |",
+        "| Modul | Funkce | Bajtů kódu | Dekompilováno | Rozpracováno (STUB) | Ověřená shoda | Progress (bajty) |",
         "|---|---:|---:|---:|---:|---:|---|",
         *rows,
         f"| **Celkem** | **{tot['funcs']}** | **{tot['bytes']:,}** | **{tot['done']}** | **{tot['stub']}** | | "

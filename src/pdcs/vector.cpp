@@ -18,7 +18,11 @@ public:
 // FUNCTION: PDCS 0x100020b0
 S_vector S_vector::operator-(S_vector v) const
 {
-    return S_vector(x - v.x, y - v.y, z - v.z);
+    S_vector r;
+    r.x = x - v.x;
+    r.y = y - v.y;
+    r.z = z - v.z;
+    return r;
 }
 
 // FUNCTION: PDCS 0x10002100
@@ -30,7 +34,11 @@ float S_vector::Dot(S_vector v) const
 // FUNCTION: PDCS 0x10002120
 S_vector S_vector::Cross(S_vector v) const
 {
-    return S_vector(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);
+    S_vector r;
+    r.x = y * v.z - z * v.y;
+    r.y = z * v.x - x * v.z;
+    r.z = x * v.y - y * v.x;
+    return r;
 }
 
 // FUNCTION: PDCS 0x10002180
