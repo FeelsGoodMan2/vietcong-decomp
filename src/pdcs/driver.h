@@ -9,10 +9,17 @@
 #define PDCS_DRIVER_H
 
 #include <windows.h>
+#include "vector.h"
 
 // logs.dll
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
+struct _collision_design_template;
+__declspec(dllimport) void COM_SPO_RemoveItem(void *item, void *owner);
+__declspec(dllimport) _collision_design_template *COM_SPO_FreeCollisionDesignTemplate(_collision_design_template *tmpl);
+
+class I3D_obj;
+extern HANDLE g_hHeap;
 
 // SIZE 0x3c+ (only the fields used so far)
 struct I3DINIT {
@@ -30,12 +37,145 @@ struct PDCS_counted {
     unsigned long m_074;            // +0x74, incremented by Vf047
 };
 
+// Collision mesh built by PDCS_driver::Vf091 (3 vertices per face).
+// SIZE 0x18
+struct PDCS_mesh {
+    unsigned int m_numVerts;        // +0x00
+    S_vector *m_verts;              // +0x04
+    void **m_faceMats;              // +0x08 material of each face
+    unsigned int m_numMats;         // +0x0c
+    void **m_mats;                  // +0x10
+    int m_refs;                     // +0x14
+};
+
+// Input of PDCS_driver::Vf091.
+// SIZE 0x1c
+struct I3D_meshPart {
+    void *m_mat;                    // +0x00
+    unsigned long _04;
+    unsigned long _08;
+    unsigned int m_stride;          // +0x0c vertex stride in bytes
+    unsigned int m_numFaces;        // +0x10
+    unsigned char *m_verts;         // +0x14
+    unsigned long *m_indices;       // +0x18 3 per face
+};
+
+struct I3D_meshDesc {
+    unsigned int m_numParts;        // +0x00
+    unsigned long _04;
+    unsigned long _08;
+    I3D_meshPart *m_parts;          // +0x0c
+};
+
+// Message 25 of I3D_obj::Vf011.
+struct I3D_blockData {
+    int m_valid;                    // +0x00
+    unsigned int m_force;           // +0x04 only 0xffffffff is supported
+    unsigned int m_numFaces;        // +0x08 in: capacity, out: count
+    S_vector *m_verts;              // +0x0c
+    void **m_faceMats;              // +0x10 optional
+};
+
+// Reference-counted node of a hierarchy; parents keep an array of their
+// children's m_childKey addresses.
+// SIZE 0x6c
+struct PDCS_volume {
+    PDCS_volume *m_parent;          // +0x00
+    unsigned int m_numChildren;     // +0x04
+    void **m_children;              // +0x08
+    unsigned char _0c[0x50];
+    void *m_5c;                     // +0x5c
+    int m_refs;                     // +0x60
+    unsigned long m_childKey;       // +0x64
+    void *m_68;                     // +0x68
+
+    void Release(void *child);
+};
+
+// FUNCTION: PDCS 0x100034c0
+inline void PDCS_volume::Release(void *child)
+{
+    if (child) {
+        unsigned int i;
+        for (i = 0; i < m_numChildren; i++) {
+            if (m_children[i] == child)
+                break;
+        }
+        m_numChildren--;
+        m_children[i] = m_children[m_numChildren];
+    }
+    if (--m_refs == 0) {
+        if (m_parent)
+            m_parent->Release(&m_childKey);
+        if (m_children) {
+            HeapFree(g_hHeap, 0, m_children);
+            m_children = NULL;
+        }
+        if (m_68) {
+            HeapFree(g_hHeap, 0, m_68);
+            m_68 = NULL;
+        }
+        if (m_5c) {
+            HeapFree(g_hHeap, 0, m_5c);
+            m_5c = NULL;
+        }
+        if (this)
+            HeapFree(g_hHeap, 0, this);
+    }
+}
+
+struct PDCS_collision {
+    unsigned long _00;
+    unsigned long _04;
+    _collision_design_template *m_tmpl; // +0x08
+    unsigned long _0c;
+    PDCS_volume *m_volume;          // +0x10
+    unsigned long m_childKey;       // +0x14
+};
+
+struct PDCS_node {
+    unsigned char _00[0x10];
+    PDCS_node *m_next;              // +0x10
+};
+
+struct PDCS_link {
+    void *m_item;                   // +0x00
+    PDCS_link *m_next;              // +0x04
+};
+
+// Scene object created by PDCS_driver::Vf090. Slots whose body was folded
+// with a PDCS_driver method are defined without an annotation.
 // VTABLE: PDCS 0x10009460
 // SIZE 0x48
-class PDCS_object {
+class I3D_obj {
 public:
     virtual void Vf000();
-    unsigned char m_data[0x44];
+    virtual void Vf001(int a, int b);
+    virtual void Vf002(int a, int b);
+    virtual void Vf003(int *a, int *b);
+    virtual int Vf004(int a, int b, int c);
+    virtual int Vf005(int a);
+    virtual int Vf006(int a);
+    virtual int Vf007(int a, int b);
+    virtual void Vf008(void *desc);
+    virtual int Vf009(int a);
+    virtual void Vf010(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf011(int msg, void *data);
+    virtual short Vf012(int a, int b);
+    virtual short Vf013(int a, int b);
+    virtual short Vf014(int a, int b, int c);
+
+    void _GetBlockData(I3D_blockData *data);
+    void Destroy();
+
+    unsigned char _04[0x18];
+    PDCS_mesh *m_1c;                // +0x1c
+    PDCS_mesh *m_20;                // +0x20
+    unsigned char _24[0x14];
+    PDCS_node *m_38;                // +0x38
+    PDCS_link *m_3c;                // +0x3c
+    PDCS_collision *m_40;           // +0x40
+    unsigned long _44;
 };
 
 // VTABLE: PDCS 0x10009118
@@ -70,11 +210,11 @@ public:
     virtual void Vf023();
     virtual void Vf024();
     virtual unsigned long Vf025();
-    virtual void Vf026();
+    virtual void *Vf026();
     virtual void Vf027();
     virtual void *Vf028();
     virtual void Vf029();
-    virtual void Vf030();
+    virtual float Vf030();
     virtual void Vf031(int a, int b, int c, int d, int e, int f, int g, int h);
     virtual void Vf032();
     virtual void Vf033(float *x, float *y, float *sx, float *sy);
@@ -87,14 +227,14 @@ public:
     virtual void Vf040();
     virtual void Vf041(int a, int b, int c);
     virtual void Vf042();
-    virtual void Vf043();
+    virtual void *Vf043(void *mat);
     virtual void Vf044();
     virtual void Vf045();
     virtual void Vf046();
     virtual void Vf047(PDCS_counted *obj);
-    virtual void Vf048();
-    virtual void Vf049();
-    virtual void Vf050();
+    virtual void Vf048(void *mat);
+    virtual void Vf049(void (*callback)(const char *path));
+    virtual int Vf050(int a, int b, int c, int d, int e, int f, int g, int h);
     virtual void Vf051();
     virtual void Vf052();
     virtual void Vf053();
@@ -103,12 +243,12 @@ public:
     virtual void Vf056();
     virtual void Vf057();
     virtual void Vf058();
-    virtual void Vf059();
-    virtual void Vf060();
-    virtual void Vf061();
-    virtual void Vf062();
+    virtual int Vf059(int a);
+    virtual float Vf060(int a, int b, int c);
+    virtual int Vf061(int a, int b, int c, int d);
+    virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf063();
-    virtual void Vf064();
+    virtual float Vf064(int a, int b, int c);
     virtual void Vf065();
     virtual void Vf066();
     virtual void Vf067();
@@ -116,14 +256,14 @@ public:
     virtual void Vf069();
     virtual void Vf070();
     virtual void Vf071();
-    virtual void Vf072();
-    virtual void Vf073();
+    virtual int Vf072();
+    virtual void Vf073(int a, int b);
     virtual void Vf074();
     virtual void Vf075();
     virtual void Vf076();
     virtual void Vf077();
     virtual void Vf078();
-    virtual void Vf079();
+    virtual int Vf079();
     virtual void Vf080();
     virtual void Vf081();
     virtual void Vf082();
@@ -134,19 +274,19 @@ public:
     virtual void Vf087();
     virtual void Vf088();
     virtual void Vf089();
-    virtual PDCS_object *Vf090();
-    virtual void Vf091();
-    virtual void Vf092();
-    virtual void Vf093();
+    virtual I3D_obj *Vf090();
+    virtual void Vf091(const I3D_meshDesc *desc, I3D_obj *obj, int c);
+    virtual void Vf092(PDCS_mesh *mesh, int b, int c);
+    virtual void Vf093(PDCS_mesh *mesh, I3D_obj *obj);
     virtual void Vf094();
     virtual void Vf095();
     virtual void Vf096();
-    virtual void Vf097();
+    virtual int Vf097();
     virtual void Vf098();
-    virtual void Vf099();
-    virtual void Vf100();
-    virtual void Vf101();
-    virtual void Vf102();
+    virtual int Vf099(const char *name, char *path);
+    virtual void Vf100(int a, int b, int c, int d);
+    virtual int Vf101(int a, int b, int c);
+    virtual int Vf102(int a, int b);
     virtual void Vf103();
     virtual void Vf104();
     virtual void Vf105();
@@ -158,8 +298,8 @@ public:
     virtual void Vf111();
     virtual void Vf112();
     virtual void Vf113();
-    virtual void Vf114();
-    virtual void Vf115();
+    virtual void TEX_SetLevelDirectory(const char *dir);
+    virtual void TEX_SetSubLevelDirectory(const char *dir);
     virtual void Vf116();
     virtual void Vf117();
     virtual void Vf118();
@@ -171,9 +311,9 @@ public:
     virtual void Vf124();
     virtual void Vf125();
     virtual void Vf126();
-    virtual void Vf127();
+    virtual int Vf127(const char *name);
     virtual void Vf128();
-    virtual void Vf129();
+    virtual int Vf129(const char *name, char *path);
     virtual void Vf130();
     virtual void Vf131();
     virtual void Vf132();
@@ -182,25 +322,25 @@ public:
     virtual void Vf135();
     virtual void Vf136();
     virtual void Vf137();
-    virtual void Vf138();
-    virtual void Vf139();
-    virtual void Vf140();
-    virtual void Vf141();
+    virtual void Vf138(int a, int b, int c, int d, int e);
+    virtual void Vf139(int a, int b, int c, int d, int e, int f);
+    virtual int Vf140(int a, int b, int c);
+    virtual int Vf141(int a, int b, int c, int d, int e);
     virtual void Vf142();
     virtual void Vf143();
     virtual void Vf144();
     virtual void Vf145();
-    virtual void Vf146();
+    virtual void Vf146(char *buf, int size);
     virtual void Vf147();
     virtual void Vf148();
-    virtual void Vf149();
-    virtual void Vf150();
+    virtual void Vf149(const char **info);
+    virtual unsigned long Vf150(int a, int b);
     virtual void Vf151();
-    virtual void Vf152();
-    virtual void Vf153();
+    virtual unsigned long Vf152(int a, int b, int c, int d);
+    virtual unsigned long Vf153(int a);
     virtual void Vf154();
     virtual void Vf155();
-    virtual void Vf156();
+    virtual unsigned long Vf156(int a, int b, int c);
     virtual void Vf157();
     virtual void Vf158();
     virtual void Vf159();
@@ -210,7 +350,7 @@ public:
     virtual void Vf163();
     virtual void Vf164();
     virtual void Vf165();
-    virtual void Vf166();
+    virtual int Vf166(int a, int b);
     virtual void Vf167();
     virtual void Vf168();
     virtual void Vf169();
@@ -220,7 +360,7 @@ public:
     virtual void Vf173();
     virtual void Vf174();
     virtual void Vf175();
-    virtual void Vf176();
+    virtual int Vf176(int a, int b, int c, int d);
     virtual void Vf177();
     virtual void Vf178();
     virtual void Vf179();
@@ -255,7 +395,6 @@ public:
     unsigned long m_00c;    // +0x0c
 };
 
-extern HANDLE g_hHeap;
 extern PDCS_driver *g_driver;
 extern unsigned long g_initValue;
 

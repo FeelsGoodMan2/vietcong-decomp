@@ -2,18 +2,7 @@
 
 #include <math.h>
 
-class S_vector {
-public:
-    float x, y, z;
-
-    S_vector() {}
-    S_vector(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
-
-    S_vector operator-(S_vector v) const;
-    float Dot(S_vector v) const;
-    S_vector Cross(S_vector v) const;
-    void Normalize();
-};
+#include "vector.h"
 
 // FUNCTION: PDCS 0x100020b0
 S_vector S_vector::operator-(S_vector v) const
