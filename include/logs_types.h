@@ -26,6 +26,13 @@ public:
     float Length() const { return (float)sqrt(x * x + y * y + z * z); }
 };
 
+// Sound area (only the fields used so far).
+struct s_COM_sarea {
+    unsigned long m_flags;          // +0x00
+    unsigned char _04[0x2c];
+    float m_30;                     // +0x30
+};
+
 struct s_sphere {
     c_Vector3 pos;                  // +0x00
     float radius;                   // +0x0c

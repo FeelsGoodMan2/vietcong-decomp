@@ -5,6 +5,7 @@
 #include <logs.h>
 
 #define GAM_PL_AMMO_TYPES 32
+#define GAM_PI 3.14159265f
 
 class c_GAM_player;
 
@@ -60,8 +61,8 @@ struct s_GAM_PL_stats {
 struct s_GAM_PL_678 {
     void RemovePlayer(int id);                      // 0x101b5450
 
-
-    unsigned char _000[0x24c];
+    c_GAM_player *m_owner;          // +0x000
+    unsigned char _004[0x248];
     int m_24c;                      // +0x24c
     unsigned char _250[0xd8];
     unsigned int m_328;             // +0x328
@@ -185,6 +186,12 @@ public:
     void ReleaseSphDO();                            // 0x10172560
     void AddAnim(s_GAM_anim *anim);                 // 0x10172ca0
     void Func_10188e70(float a, int b, int c, float d, int e); // 0x10188e70
+    float GetSAreaValue();                          // 0x10177ce0
+    int GetWeaponClass();                           // 0x10179710
+    void FindNear(c_GAM_player **list, unsigned int *count, float a, float b); // 0x1017af90
+    int FindNearWoundedFriend(c_GAM_player **out);  // 0x1017b110
+    int FindNear_1017b1c0(c_GAM_player **out);      // 0x1017b1c0
+    float Func_101b59d0();                          // 0x101b59d0
     void AI_RemovePlayer(int id)
     {
         if (m_678)
@@ -262,7 +269,10 @@ public:
     int m_650;                      // +0x650
     int m_654;                      // +0x654
     int m_658;                      // +0x658
-    unsigned char _65c[0x1c];
+    unsigned char _65c[0x10];
+    unsigned long m_sarea;          // +0x66c
+    unsigned long m_sarea2;         // +0x670
+    float m_sareaBlend;             // +0x674
     s_GAM_PL_678 *m_678;            // +0x678
     unsigned char _67c[0x48];
     short m_pickAmmo[2];            // +0x6c4
@@ -336,6 +346,8 @@ struct s_GAM_pickItem {
 
 extern c_GAM_10803618 g_10803618;
 extern HANDLE g_heap;
+extern int g_10777d2c;
+extern int g_10777d28;
 extern int g_106b4558;
 void GAM_1016ee70(c_ISKE *iske, int a, int b, int c, int d, int e, int f); // 0x1016ee70
 int GAM_IsAnimId_10173210(unsigned int id);                  // 0x10173210

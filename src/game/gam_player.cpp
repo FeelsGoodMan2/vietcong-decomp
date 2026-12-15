@@ -29,6 +29,12 @@ s_GAM_pickDesc *g_pickDescs[1];
 // GLOBAL: GAME 0x1077774c
 HANDLE g_heap;
 
+// GLOBAL: GAME 0x10777d2c
+int g_10777d2c;
+
+// GLOBAL: GAME 0x10777d28
+int g_10777d28;
+
 // GLOBAL: GAME 0x106b4558
 int g_106b4558;
 
@@ -858,4 +864,73 @@ s_GAM_PL_stat *s_GAM_PL_stats::Find(char key)
             return &m_entries[i];
     }
     return NULL;
+}
+
+// STUB: GAME 0x10177ce0
+// Same code except that VC6 schedules "add esp, 8" one instruction earlier.
+float c_GAM_player::GetSAreaValue()
+{
+    if (m_sareaBlend == 1.0f)
+        return COM_SAREA_Get(m_sarea)->m_30 * 0.01f;
+    float v = COM_SAREA_Get(m_sarea2)->m_30 * (1.0f - m_sareaBlend);
+    return (COM_SAREA_Get(m_sarea)->m_30 * m_sareaBlend + v) * 0.01f;
+}
+
+// FUNCTION: GAME 0x10179710
+int c_GAM_player::GetWeaponClass()
+{
+    if (m_10 == 1 && m_678 && g_curPlayer && g_curPlayer->m_08 == m_678->m_owner->m_08
+        && g_curPlayer->m_0c == m_678->m_owner->m_0c)
+        return g_10777d2c != 7 ? 100 : 0;
+    for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i]) {
+            switch (m_weapons[i]->m_def->m_type) {
+            case 2:
+                return 2;
+            case 3:
+                return 3;
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1017b110
+int c_GAM_player::FindNearWoundedFriend(c_GAM_player **out)
+{
+    unsigned int count;
+    c_GAM_player *list[20];
+    count = 20;
+    FindNear(list, &count, 1.8f, GAM_PI * 0.6f);
+    for (unsigned int i = 0; i < count; i++) {
+        if ((list[i]->m_2d0->IsWounded() || list[i]->m_2d0->m_health <= 0.0f)
+            && list[i]->m_08 == m_08) {
+            *out = list[i];
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1017b1c0
+int c_GAM_player::FindNear_1017b1c0(c_GAM_player **out)
+{
+    unsigned int count;
+    c_GAM_player *list[20];
+    count = 20;
+    FindNear(list, &count, 1.8f, GAM_PI * 0.6f);
+    if (g_10777d28 == 1) {
+        if (count) {
+            *out = list[0];
+            return 1;
+        }
+        return 0;
+    }
+    for (unsigned int i = 0; i < count; i++) {
+        if (list[i]->m_678 && list[i]->Func_101b59d0() < 0.9f) {
+            *out = list[i];
+            return 1;
+        }
+    }
+    return 0;
 }
