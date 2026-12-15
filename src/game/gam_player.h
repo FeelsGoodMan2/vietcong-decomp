@@ -16,6 +16,8 @@
 class c_GAM_player;
 
 // One level of a player stat (SIZE 0x1c).
+extern HANDLE g_heap;
+
 struct s_GAM_PL_statLevel {
     char m_level;                   // +0x00
     unsigned char _01[3];
@@ -40,6 +42,14 @@ struct s_GAM_PL_stat {
     char m_15;                      // +0x15
     unsigned char _16[0x02];
     s_GAM_PL_statLevel *m_levels;   // +0x18
+
+    void FreeLevels()
+    {
+        if (m_levels) {
+            HeapFree(g_heap, 0, m_levels);
+            m_levels = NULL;
+        }
+    }
 };
 
 // Health and stats of a player.
@@ -62,6 +72,8 @@ struct s_GAM_PL_stats {
     int m_14;                       // +0x14
     unsigned int m_numEntries;      // +0x18
     s_GAM_PL_stat *m_entries;       // +0x1c
+
+    void Free();                                    // 0x10192120
 };
 
 struct s_GAM_PL_678 {
@@ -216,6 +228,38 @@ struct s_GAM_PL_10c {
     c_Vector3 m_28;                 // +0x28
     unsigned char _34[0x14];
     c_Vector3 m_48;                 // +0x48
+};
+
+struct s_SNDS_SpeechInfo {
+    int m_00;                       // +0x00
+    int m_lang;                     // +0x04
+};
+
+class c_GAM_1017f040_obj;
+
+// Loaded player animation (SIZE 0xc).
+struct s_GAM_animEntry {
+    unsigned long _00;
+    c_ske_stream *m_anim;           // +0x04
+    c_GAM_1017f040_obj *m_obj;      // +0x08
+};
+
+#define GAM_ANIM_SETS 8
+#define GAM_ANIM_IDS 1005
+
+// Third-person equipment model.
+struct s_GAM_eqpModel {
+    unsigned char _00[0x104];
+    s_NOD *m_nod;                   // +0x104
+    unsigned char _108[0x08];
+    void *m_xdata;                  // +0x110
+};
+
+struct s_GAM_eqpModels {
+    void Release();                                 // 0x101917f0
+
+    unsigned int m_count;           // +0x00
+    s_GAM_eqpModel *m_items[1];     // +0x04
 };
 
 class c_SPO_Walker {
@@ -407,6 +451,7 @@ public:
     int Func_10180a70(float *out);                  // 0x10180a70
     void CurWeapon_101c98c0();                      // 0x10180b80
     void ReleaseSpeech(int id);                     // 0x10180dc0
+    void LoadSpeech(int id);                        // 0x10180cc0
     void Sabotage();                                // 0x10181340
     c_Vector3 *Get_10c_48();                        // 0x101814f0
     c_Vector3 *Get_10c_28();                        // 0x10181500
@@ -566,7 +611,8 @@ public:
     unsigned char _b38[0x3c];
     int m_b74;                      // +0xb74
     void *m_b78;                    // +0xb78
-    unsigned char _b7c[0x0c];
+    float m_b7c;                    // +0xb7c
+    unsigned char _b80[0x08];
     int m_b88;                      // +0xb88
     unsigned char _b8c[0x08];
     int m_b94;                      // +0xb94
@@ -671,6 +717,7 @@ void GAM_HUD_1011bbc0(int a, int b, int c, int d, unsigned long color); // 0x101
 void GAM_PL_CurPlayer_1018d770();                   // 0x1018ec70
 void GAM_PL_UpdateTransforms(int a);                        // 0x1018eb40
 void GAM_PL_PutOnCannibalMasks();                           // 0x1018efb0
-void GAM_PL_ReleaseAllWeapons();                            // 0x1018f7e0
+void GAM_PL_ReleaseAllWeapons();
+void GAM_PL_ReleaseAnims();                                 // 0x101912e0                            // 0x1018f7e0
 
 #endif

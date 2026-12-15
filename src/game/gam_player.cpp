@@ -1,4 +1,5 @@
 // game.dll - players (c_GAM_player) and the player list.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "gam_player.h"
@@ -38,7 +39,13 @@ int g_10777d2c;
 int g_10777d28;
 
 // GLOBAL: GAME 0x10804014
-int g_10804014[1];
+s_GAM_animEntry *g_plAnims[GAM_ANIM_SETS][GAM_ANIM_IDS];
+
+// GLOBAL: GAME 0x1080d464
+void *g_1080d464;
+
+// GLOBAL: GAME 0x10778334
+float g_10778334;
 
 // GLOBAL: GAME 0x106b4558
 int g_106b4558;
@@ -1306,7 +1313,7 @@ void s_GAM_1017f7e0::Set(int type)
         m_id = type;
         break;
     }
-    if (!g_10804014[m_id])
+    if (!g_plAnims[0][m_id])
         m_type = 0;
     else
         Func_1017f8c0(0);
@@ -1838,4 +1845,95 @@ void GAM_PL_ReleaseAllWeapons()
         pl->m_curWeapon = NULL;
         pl->m_curWeaponId = 0;
     }
+}
+
+// FUNCTION: GAME 0x10180cc0
+void c_GAM_player::LoadSpeech(int id)
+{
+    s_SNDS_SpeechInfo info;
+    char path[256];
+    if (m_b78) {
+        COM_MSHDEF_XReleaseSpeech(m_b78);
+        m_b78 = NULL;
+    }
+    m_b74 = 0;
+    SNDS_GetSpeechInfo(id, &info);
+    if (info.m_lang)
+        sprintf(path, "ini\\xtl\\%c%d.xtl", (char)info.m_lang, id);
+    else
+        sprintf(path, "ini\\xtl\\%d.xtl", id);
+    if (BF_FileExist(path)) {
+        m_b78 = COM_MSHDEF_XLoadSpeech(g_1080d464, path);
+        m_b74 = id;
+        if (g_10778334 < 0.2f)
+            m_b7c = g_10778334 * 3.0f;
+        else
+            m_b7c = 0.0f;
+    }
+}
+
+static inline void GAM_FreeAnim(s_GAM_animEntry *&ref)
+{
+    s_GAM_animEntry *e = ref;
+    if (e) {
+        if (e->m_anim) {
+            ISKE_Release_c_AnimData(e->m_anim);
+            e->m_anim = NULL;
+        }
+        if (e->m_obj) {
+            e->m_obj->Destroy(1);
+            e->m_obj = NULL;
+        }
+        if (e)
+            HeapFree(g_heap, 0, e);
+        ref = NULL;
+    }
+}
+
+// STUB: GAME 0x101912e0
+// Same logic; register allocation differs (ebx/edi swapped) and the original
+// re-reads the table slot after clearing the fields in the second loop.
+void GAM_PL_ReleaseAnims()
+{
+    unsigned int i, j;
+    for (i = 0; i < GAM_ANIM_SETS; i++) {
+        for (j = 0; j < 1000; j++)
+            GAM_FreeAnim(g_plAnims[i][j]);
+    }
+    for (j = 1000; j < GAM_ANIM_IDS; j++) {
+        if (g_plAnims[0][j]) {
+            g_plAnims[0][j]->m_anim = NULL;
+            g_plAnims[0][j]->m_obj = NULL;
+            GAM_FreeAnim(g_plAnims[0][j]);
+        }
+    }
+}
+
+// FUNCTION: GAME 0x101917f0
+void s_GAM_eqpModels::Release()
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        XBES_Remove_Scene(m_items[i]->m_nod);
+        BES_ReleaseNOD(m_items[i]->m_nod);
+        if (m_items[i]->m_xdata)
+            COM_MSHDEF_XDataRelease(m_items[i]->m_xdata);
+        if (m_items[i]) {
+            HeapFree(g_heap, 0, m_items[i]);
+            m_items[i] = NULL;
+        }
+    }
+    m_count = 0;
+}
+
+// FUNCTION: GAME 0x10192120
+void s_GAM_PL_stats::Free()
+{
+    for (unsigned int i = 0; i < m_numEntries; i++)
+        m_entries[i].FreeLevels();
+    if (m_entries) {
+        HeapFree(g_heap, 0, m_entries);
+        m_entries = NULL;
+    }
+    if (this)
+        HeapFree(g_heap, 0, this);
 }
