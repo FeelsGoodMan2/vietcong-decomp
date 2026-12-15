@@ -1,0 +1,25 @@
+# Original game binaries and assets are copyrighted: never commit them.
+orig/*
+!orig/README.md
+*.exe
+*.dll
+*.cbf
+*.pdb
+*.ilk
+*.lib
+*.obj
+*.exp
+*.map
+
+# Build output
+build/
+Debug/
+Release/
+
+# Tooling
+ghidra/
+*.gpr
+*.rep/
+data/*/reccmp.json
+__pycache__/
+.venv/
