@@ -25,6 +25,8 @@ struct I3D_material {
     char *m_maps[5];                // +0x28
     unsigned char _3c[0x38];
     int m_refs;                     // +0x74
+
+    void Release();                 // 0x1001a340
 };
 
 // Texture memory statistics (Vf110/Vf111).
@@ -154,6 +156,17 @@ struct PD8_stageState {
 struct PD8_texRef {
     int m_tex;                      // +0x00
     int m_04;                       // +0x04
+};
+
+// Texture reference list (constructed and destroyed by static initialisers).
+class PD8_texRefList {
+public:
+    PD8_texRefList() { m_count = 0; }
+    ~PD8_texRefList() { m_count = 0; }
+    int Find(const char *name);     // 0x10015fc0
+
+    int m_count;                    // +0x00
+    PD8_texRef m_refs[1];           // +0x04
 };
 
 // Settings the driver was initialised with (PD8_init_info).
@@ -312,8 +325,10 @@ struct PD8_vb {
 // Reference counted object passed to Vf092 (only the fields used so far).
 struct PD8_refObj {
     unsigned char _00[0x0c];
-    int m_0c;                       // +0x0c
+    int m_0c;                       // +0x0c, reference count
     unsigned int m_10;              // +0x10
+
+    int Release(int a);             // 0x1000fdd0
 };
 
 // VTABLE: PD3D8 0x1002b6a0
@@ -415,7 +430,7 @@ public:
     virtual void Vf045();
     virtual void MATLIST_CheckRelease();
     virtual void Vf047(I3D_material *mat);
-    virtual void Vf048(int a);
+    virtual void Vf048(I3D_material *mat);
     virtual void Vf049(void (*callback)(const char *path));
     virtual void Vf050(const void *verts, int primCount, DWORD fvf, int primType, int tex, int f, int g, int h);
     virtual int Vf051();
@@ -457,10 +472,10 @@ public:
     virtual int Vf087();
     virtual void Vf088(unsigned long v);
     virtual unsigned long Vf089();
-    virtual void Vf090();
+    virtual I3D_obj *Vf090();
     virtual void Vf091(const I3D_meshDesc *desc, I3D_obj *obj, int c);
     virtual void Vf092(PD8_refObj *obj, int *out, int c);
-    virtual void Vf093(int a, int b);
+    virtual int Vf093(PD8_refObj *obj, int a);
     virtual void Vf094(int v);
     virtual void Vf095(int a);
     virtual void Vf096();
@@ -475,7 +490,7 @@ public:
     virtual int Vf105(int tex, int *w, int *h);
     virtual void Vf106(int a, int b);
     virtual void Vf107(float dt);
-    virtual void Vf108(int a);
+    virtual int Vf108(const char *name);
     virtual int Vf109();
     virtual PD8_texStats *Vf110();
     virtual void Vf111();
@@ -501,7 +516,7 @@ public:
     virtual int Vf131();
     virtual const char *Vf132(int tex);
     virtual char *Vf133(int tex);
-    virtual void Vf134();
+    virtual DWORD Vf134();
     virtual void Vf135();
     virtual void Vf136();
     virtual int Vf137();
@@ -590,6 +605,8 @@ void PD8_LogCaps();                                                   // 0x10006
 void PD8_BuildStageState(int a, PD8_stageState *st, void *mat, int d, int e); // 0x10015b90
 void PD8_SetStageOps(int stage, int b);                               // 0x10015a90
 void PD8_Nop();                                                       // 0x100039f0
+void PD8_ReleaseShaders();                                            // 0x10012800
+HRESULT PD8_GetVidMem(DWORD *total, DWORD *avail);                    // 0x1001c840
 void PD8_TexPrepare();                                                // 0x1001aca0
 void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
 

@@ -102,10 +102,7 @@ int g_numMaterials;
 PD8_texture *g_mtex[1];
 
 // GLOBAL: PD3D8 0x10086c38
-struct {
-    int m_count;
-    PD8_texRef m_refs[1];
-} g_texRefs;
+PD8_texRefList g_texRefs;
 
 // GLOBAL: PD3D8 0x1008ba60
 int g_1008ba60;
@@ -2369,5 +2366,47 @@ int I3D_Driver::BB_GetPixelColorRGB(unsigned int x, unsigned int y, BYTE *rgb)
     }
     bb->UnlockRect();
     bb->Release();
+    return 0;
+}
+
+// FUNCTION: PD3D8 0x1001a330
+void I3D_Driver::Vf048(I3D_material *mat)
+{
+    if (mat)
+        mat->Release();
+}
+
+// FUNCTION: PD3D8 0x10013c40
+void I3D_Driver::Vf052()
+{
+    PD8_ReleaseShaders();
+}
+
+// FUNCTION: PD3D8 0x1000b1c0
+I3D_obj *I3D_Driver::Vf090()
+{
+    return new I3D_obj;
+}
+
+// FUNCTION: PD3D8 0x1000b190
+int I3D_Driver::Vf093(PD8_refObj *obj, int a)
+{
+    return obj->Release(a);
+}
+
+// FUNCTION: PD3D8 0x10017650
+int I3D_Driver::Vf108(const char *name)
+{
+    return g_texRefs.Find(name);
+}
+
+// Recompiles to a branchless setl/and select; the original branches.
+// STUB: PD3D8 0x10009c10
+DWORD I3D_Driver::Vf134()
+{
+    DWORD avail;
+    DWORD total;
+    if (PD8_GetVidMem(&total, &avail) >= 0)
+        return total;
     return 0;
 }
