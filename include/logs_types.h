@@ -79,6 +79,8 @@ public:
     c_ske_skelet *m_skelet;         // +0x00
     unsigned char _04[0x3c];
     c_ISKE_COL *m_col;              // +0x40
+    unsigned char _44[0x74];
+    unsigned int m_numAttHeads;     // +0xb8
 };
 
 #endif

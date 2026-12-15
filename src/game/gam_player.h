@@ -298,6 +298,8 @@ struct s_GAM_weapDef {
     float m_84;                     // +0x84
     unsigned char _88[0xa8];
     float m_130;                    // +0x130
+    unsigned char _134[0x68];
+    s_GAM_anim *m_19c;              // +0x19c
 };
 
 // Weapon instance held by a player (only the fields used so far).
@@ -378,7 +380,8 @@ public:
     void Func_1017e6e0(int a);                      // 0x1017e6e0
     void PICK_DoAmmo(int id);                       // 0x10178c30
     void SetHandVariation(unsigned int hand, char var, float f); // 0x1017e8e0
-    void AttachObj(int a, int b);                   // 0x10172430
+    void AttachObj(const char *bes, const char *eqp); // 0x10172430
+    void UpdateWeaponSwitch(float dt);              // 0x1018e2e0
     void ReleaseAttObjs();                          // 0x10172460
     void ReleaseSphDO();                            // 0x10172560
     void AddAnim(s_GAM_anim *anim);                 // 0x10172ca0
@@ -455,7 +458,7 @@ public:
     c_Vector3 m_34;                 // +0x034
     unsigned char _040[0x88];
     unsigned long m_c8;             // +0x0c8
-    unsigned long _cc;
+    unsigned long m_cc;             // +0x0cc
     c_Vector3 m_d0;                 // +0x0d0
     float m_dc;                     // +0x0dc
     float m_e0;                     // +0x0e0
@@ -529,7 +532,10 @@ public:
     s_GAM_PL_678 *m_678;            // +0x678
     unsigned char _67c[0x48];
     short m_pickAmmo[2];            // +0x6c4
-    unsigned char _6c8[0x1c];
+    int m_6c8;                      // +0x6c8
+    int m_6cc;                      // +0x6cc
+    float m_6d0;                    // +0x6d0
+    unsigned char _6d4[0x10];
     unsigned int m_6e4;             // +0x6e4
     float m_6e8;                    // +0x6e8
     unsigned char _6ec[0xb0];
@@ -610,6 +616,9 @@ public:
 class c_GAM_10778120 {
 public:
     int Func_10102d30();                            // 0x10102d30
+
+    unsigned char _00[0x0c];
+    int m_0c;                       // +0x0c
 };
 class c_GAM_106adef0 {
 public:
@@ -641,7 +650,7 @@ extern HANDLE g_heap;
 extern int g_10777d2c;
 extern int g_10777d28;
 extern int g_106b4558;
-void GAM_1016ee70(c_ISKE *iske, int a, int b, int c, int d, int e, int f); // 0x1016ee70
+void GAM_1016ee70(c_ISKE *iske, const char *bes, const char *eqp, int c, int d, int e, int f); // 0x1016ee70
 int GAM_IsAnimId_10173210(unsigned int id);                  // 0x10173210
 void SC_sgf(unsigned int id, float v);              // 0x101b8c30
 float SC_ggf(unsigned int id);                      // 0x101b8c80
@@ -660,5 +669,8 @@ int GAM_100cd610(int a, int b);                    // 0x100cd610
 void GAM_HUD_1011bbc0(int a, int b, int c, int d, unsigned long color); // 0x1011bbc0
 
 void GAM_PL_CurPlayer_1018d770();                   // 0x1018ec70
+void GAM_PL_UpdateTransforms(int a);                        // 0x1018eb40
+void GAM_PL_PutOnCannibalMasks();                           // 0x1018efb0
+void GAM_PL_ReleaseAllWeapons();                            // 0x1018f7e0
 
 #endif

@@ -710,9 +710,9 @@ void s_GAM_PL_stats::Load(char *buf, int *pos)
 }
 
 // FUNCTION: GAME 0x10172430
-void c_GAM_player::AttachObj(int a, int b)
+void c_GAM_player::AttachObj(const char *bes, const char *eqp)
 {
-    GAM_1016ee70(m_iske, a, b, 0, 0, 0, 0);
+    GAM_1016ee70(m_iske, bes, eqp, 0, 0, 0, 0);
 }
 
 // FUNCTION: GAME 0x10172460
@@ -1760,4 +1760,82 @@ s_sphere *c_GAM_player::GetBaseSpheres(unsigned int set)
         return (s_sphere *)spheres[set];
     }
     return m_1e8;
+}
+
+// FUNCTION: GAME 0x1018e2e0
+void c_GAM_player::UpdateWeaponSwitch(float dt)
+{
+    switch (m_6c8) {
+    case 2:
+        m_6d0 -= dt;
+        if (m_6d0 < 0.0f)
+            m_6c8 = 0;
+        break;
+    case 1:
+        m_6d0 -= dt;
+        if (m_6d0 < 0.0f) {
+            SelectWeapon(m_6cc);
+            if (m_curWeapon) {
+                if (this == g_curPlayer)
+                    g_10803618.Func_101ac350(7, 0);
+                m_6c8 = 2;
+                m_6d0 = (m_curWeapon->m_def->m_19c->m_data->m_frames - 1) / m_curWeapon->m_def->m_19c->m_data->m_fps;
+            } else {
+                m_6c8 = 0;
+            }
+        }
+        break;
+    }
+}
+
+// FUNCTION: GAME 0x1018eb40
+void GAM_PL_UpdateTransforms(int a)
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        if (!g_plList.m_players[i]->m_000)
+            continue;
+        int flags = 0;
+        if (g_plList.m_players[i] == g_curPlayer && g_10778120.Func_10102d30() == 3 && g_10778120.m_0c
+            && g_curPlayer->m_2d0->m_health > 0.0f)
+            flags = 1;
+        if (a)
+            flags |= 2;
+        g_plList.m_players[i]->Func_1018a2b0(flags);
+        if (!a && (flags & 1) && g_curPlayer->m_curWeaponId == 0x1b)
+            ISKE_SetTransformAttObjs(g_plList.m_players[i]->m_iske, 1);
+    }
+}
+
+// FUNCTION: GAME 0x1018efb0
+void GAM_PL_PutOnCannibalMasks()
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *pl = g_plList.m_players[i];
+        if (pl->m_08 == 1 && !(pl->m_cc & 0x400)) {
+            pl->m_cc |= 0x400;
+            if (pl->m_iske->m_numAttHeads < 8) {
+                ISKE_FlyOff_AttHead(pl->m_iske);
+                GAM_1016ee70(pl->m_iske,
+                             rand() % 2 ? "G\\EQUIPMENT\\VC\\bes\\EOP_cannibalmask01.BES"
+                                        : "G\\EQUIPMENT\\VC\\bes\\EOP_cannibalmask02.BES",
+                             "G\\EQUIPMENT\\VC\\eqp\\EOP_cannibalmask.eqp", 1, 0, 0, 0);
+            }
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1018f7e0
+void GAM_PL_ReleaseAllWeapons()
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *pl = g_plList.m_players[i];
+        for (int j = 0; j < GAM_PL_WEAPONS; j++) {
+            if (pl->m_weapons[j]) {
+                pl->m_weapons[j]->Release();
+                pl->m_weapons[j] = NULL;
+            }
+        }
+        pl->m_curWeapon = NULL;
+        pl->m_curWeaponId = 0;
+    }
 }
