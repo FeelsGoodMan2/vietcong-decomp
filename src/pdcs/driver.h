@@ -11,6 +11,7 @@
 #include <windows.h>
 #include <string.h>
 #include "vector.h"
+#include "matrix.h"
 
 // logs.dll
 __declspec(dllimport) void COM_message(char *fmt, ...);
@@ -85,18 +86,6 @@ struct I3D_camera {
     S_vector m_dir;                 // +0x24
     S_vector m_up;                  // +0x30
     unsigned long _3c;
-};
-
-// SIZE 0x40
-struct S_matrix {
-    float m[4][4];
-
-    void Identity()
-    {
-        memset(this, 0, sizeof(*this));
-        for (int i = 0; i < 4; i++)
-            m[i][i] = 1.0f;
-    }
 };
 
 // Collision mesh built by PDCS_driver::Vf091 (3 vertices per face).

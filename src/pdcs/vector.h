@@ -16,4 +16,14 @@ public:
     void Normalize();
 };
 
+// A free function, not a member: as a member VC6 orders the stack slots
+// differently in PDCS_driver::Vf027.
+inline S_vector &operator+=(S_vector &a, S_vector b)
+{
+    a.x += b.x;
+    a.y += b.y;
+    a.z += b.z;
+    return a;
+}
+
 #endif

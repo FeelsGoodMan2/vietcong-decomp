@@ -537,80 +537,39 @@ void *PDCS_driver::Vf026()
     return &g_viewProj;
 }
 
-// Mirrors X (the engine is left-handed), builds a look-at view matrix and a
-// perspective projection and stores their product in g_viewProj.
-// Semantically complete; the stack layout of the original differs still.
-// STUB: PDCS 0x10001bf0
+// Builds the view matrix from the camera (X mirrored), and a perspective
+// projection whose aspect follows the display mode in fullscreen, and stores
+// their product in g_viewProj.
+// FUNCTION: PDCS 0x10001bf0
 void PDCS_driver::Vf027(const I3D_camera *cam)
 {
     g_camera = *cam;
     S_vector at = cam->m_dir;
     S_vector up = cam->m_up;
-    S_vector pos = cam->m_pos;
+    S_vector eye = cam->m_pos;
     up.x = -up.x;
-    S_vector p = cam->m_pos;
-    at.x = p.x + at.x;
-    at.y = at.y + p.y;
-    at.z = at.z + p.z;
-    S_matrix view;
-    view.Identity();
-    pos.x = -pos.x;
+    at += cam->m_pos;
+    eye.x = -eye.x;
     at.x = -at.x;
-
-    S_vector zaxis = at - pos;
-    zaxis.Normalize();
-    S_vector xaxis = up.Cross(zaxis);
-    S_vector yaxis = zaxis.Cross(xaxis);
-    xaxis.Normalize();
-    yaxis.Normalize();
-    view.m[0][0] = xaxis.x;
-    view.m[1][0] = xaxis.y;
-    view.m[2][0] = xaxis.z;
-    view.m[0][1] = yaxis.x;
-    view.m[1][1] = yaxis.y;
-    view.m[2][1] = yaxis.z;
-    view.m[0][2] = zaxis.x;
-    view.m[1][2] = zaxis.y;
-    view.m[2][2] = zaxis.z;
-    view.m[3][0] = -(xaxis.x * pos.x + xaxis.y * pos.y + xaxis.z * pos.z);
-    view.m[3][1] = -yaxis.Dot(pos);
-    view.m[3][2] = -zaxis.Dot(pos);
-
+    S_matrix view = LookAt(eye, at, up);
     S_matrix mirror = view;
     float sx = (float)GetSystemMetrics(SM_CXSCREEN);
     float sy = (float)GetSystemMetrics(SM_CYSCREEN);
     float fov = 2.0f * (float)atan(tan(cam->m_fov * 0.5f) / cam->m_aspect);
     float aspect;
     if (Vf035() == 1) {
-        sy = (float)(unsigned int)Vf015() * sy;
-        sx = sy / ((float)(unsigned int)Vf016() * sx);
-        aspect = (float)Vf032() * sx * (4.0f / 3.0f);
+        float a = (float)(unsigned int)Vf015() * sy;
+        float b = a / ((float)(unsigned int)Vf016() * sx);
+        aspect = (float)Vf032() * b * (4.0f / 3.0f);
     } else {
         aspect = cam->m_aspect;
     }
-    float zf = cam->m_far;
-    float zn = cam->m_near;
-    S_matrix proj;
-    memset(&proj, 0, sizeof(proj));
-    proj.m[2][3] = 1.0f;
-    float h = 1.0f / (float)tan(fov * 0.5f);
-    proj.m[1][1] = h;
-    float q = zf / (zf - zn);
-    proj.m[2][2] = q;
-    proj.m[0][0] = h / aspect;
-    proj.m[3][2] = -q * zn;
+    S_matrix proj = Perspective(fov, aspect, cam->m_near, cam->m_far);
     mirror.m[0][0] = -mirror.m[0][0];
     mirror.m[0][1] = -mirror.m[0][1];
     mirror.m[0][2] = -mirror.m[0][2];
     mirror.m[0][3] = -mirror.m[0][3];
-
-    S_matrix result;
-    memset(&result, 0, sizeof(result));
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            for (int k = 0; k < 4; k++)
-                result.m[i][j] += mirror.m[i][k] * proj.m[k][j];
-    g_viewProj = result;
+    g_viewProj = mirror * proj;
 }
 
 // FUNCTION: PDCS 0x100021d0
