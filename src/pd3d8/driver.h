@@ -1,0 +1,353 @@
+// pd3d8.dll - the Direct3D 8 I3D driver ("I3D_Driver", sources pd8_*.cpp).
+//
+// The driver object itself is tiny; nearly all state lives in globals. Virtual
+// methods are named by vtable slot (VfNNN) until a log string or the pdcs.dll
+// equivalent gives the real name. Bodies folded by the linker (/OPT:ICF) are
+// defined once, under the lowest slot that uses them.
+#ifndef PD3D8_DRIVER_H
+#define PD3D8_DRIVER_H
+
+#include <windows.h>
+#include "dx8.h"
+
+// logs.dll
+__declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
+
+// SIZE 0x38
+struct I3D_state {
+    unsigned long m_data[14];
+};
+
+// Material, same layout as in pdcs.dll (only the fields used so far).
+struct I3D_material {
+    unsigned char _00[0x74];
+    int m_refs;                     // +0x74
+};
+
+// Texture slot of g_mtex (only the fields used so far).
+struct PD8_texture {
+    unsigned char _00[0x08];
+    IDirect3DBaseTexture8 *m_08;    // +0x08
+    unsigned char _0c[0x18];
+    int m_refs;                     // +0x24
+    unsigned long _28;
+    int m_2c;                       // +0x2c
+};
+
+// SIZE 0xc
+struct S_vector {
+    float x, y, z;
+};
+
+// Parameters block referenced by PD8_item::m_params (only the fields used so far).
+struct PD8_itemParams {
+    unsigned char _00[0x18];
+    float m_18;                     // +0x18
+    float m_1c;                     // +0x1c
+
+    float GetNear() const { return m_18; }
+    float GetFar() const { return m_1c; }
+    unsigned char _20[0x14];
+    S_vector m_34;                  // +0x34
+};
+
+// Item of g_list, linked to its I3D_obj (I3D_obj::m_item).
+// SIZE 0x9c
+struct PD8_item {
+    int m_id;                       // +0x00
+    unsigned char _04[0x78];
+    unsigned long m_flags;          // +0x7c
+    unsigned char _80[0x08];
+    PD8_itemParams *m_params;       // +0x88
+    int m_8c;                       // +0x8c
+    int m_90;                       // +0x90
+    PD8_item *m_next;               // +0x94
+    PD8_item *m_prev;               // +0x98
+
+    int Vf10001850(int a);          // 0x10001850
+};
+
+// Singly linked list node used by the iteration methods (Vf197/Vf198).
+struct PD8_link {
+    void *m_item;                   // +0x00
+    PD8_link *m_next;               // +0x04
+};
+
+// Vertex buffer with its locked data pointer.
+struct PD8_vb {
+    BYTE *m_data;                   // +0x00
+    IDirect3DVertexBuffer8 *m_vb;   // +0x04
+    unsigned long m_size;           // +0x08
+};
+
+// Reference counted object passed to Vf092 (only the fields used so far).
+struct PD8_refObj {
+    unsigned char _00[0x0c];
+    int m_0c;                       // +0x0c
+    unsigned int m_10;              // +0x10
+};
+
+// VTABLE: PD3D8 0x1002b6a0
+// SIZE 0x48
+class I3D_obj {
+public:
+    virtual void Vf000();
+    virtual void Vf001(int a, int b);
+    virtual void Vf002(int a, int b);
+    virtual void Vf003(int a, int b);
+    virtual void Vf004(int a, int b, int c);
+    virtual void Vf005(int a);
+    virtual void Vf006(int a);
+    virtual void Vf007(int a, int b);
+    virtual void Vf008(int a);
+    virtual void Vf009(int a);
+    virtual int Vf010(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf011(int a, int b);
+    virtual void Vf012(int a, int b);
+    virtual void Vf013(int a, int b);
+    virtual void Vf014(int a, int b, int c);
+
+    unsigned char _04[0x1c];
+    unsigned long m_flags;          // +0x20
+    unsigned char _24[0x1c];
+    PD8_item *m_item;               // +0x40
+    unsigned long _44;
+};
+
+// Two linked lists of 0x9c-byte items, a global singleton (g_list).
+class PD8_list {
+public:
+    int Add(int id, I3D_obj *obj);                  // 0x10001b80
+    void *Insert(I3D_obj *obj);                     // 0x10001c50
+    int Remove(int id);                             // 0x10002500
+    int Vf10002640(int a);                          // 0x10002640
+    int Vf10002990();                               // 0x10002990
+    int Vf10002a20();                               // 0x10002a20
+    int Vf100031a0(int a, int b, int c);            // 0x100031a0
+
+    void *m_first;                  // +0x00
+    void *m_second;                 // +0x04
+};
+
+// VTABLE: PD3D8 0x1002b35c
+// SIZE 0x10
+class I3D_Driver {
+public:
+    I3D_Driver() { m_004 = 0; }
+
+    virtual int Vf000(int a, int b);
+    virtual void Vf001(int a);
+    virtual int Vf002();
+    virtual void Vf003();
+    virtual int Vf004();
+    virtual int Vf005();
+    virtual void Vf006(int a, int b);
+    virtual int BeginScene();
+    virtual int EndScene();
+    virtual void Vf009(int a, int b, int c, int d, int e, int f);
+    virtual int Vf010(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf011(const I3D_state *state);
+    virtual void Vf012(I3D_state *state);
+    virtual const char *GetDriverName();
+    virtual void Vf014();
+    virtual int Vf015();
+    virtual int Vf016();
+    virtual void Vf017(int a, int b);
+    virtual void Vf018();
+    virtual void SetTitle(const char *text);
+    virtual void Vf020();
+    virtual int Vf021(int *out);
+    virtual int Vf022();
+    virtual void Vf023();
+    virtual HWND GetHwnd();
+    virtual HINSTANCE GetHinstance();
+    virtual void *Vf026();
+    virtual void Vf027(int a);
+    virtual void *Vf028();
+    virtual int Vf029(float v);
+    virtual float Vf030();
+    virtual void Vf031(int a, int b, int c, int d, int e, int f, int g, int h);
+    virtual void Vf032();
+    virtual void Vf033(int a, int b, int c, int d);
+    virtual void Vf034(int v);
+    virtual int Vf035();
+    virtual void Vf036(int v);
+    virtual int Vf037();
+    virtual void Vf038();
+    virtual void Vf039(int a);
+    virtual int Vf040();
+    virtual void Vf041(int a, int b, int c);
+    virtual void Vf042();
+    virtual void Vf043(int a);
+    virtual void Vf044(int a);
+    virtual void Vf045();
+    virtual void MATLIST_CheckRelease();
+    virtual void Vf047(I3D_material *mat);
+    virtual void Vf048(int a);
+    virtual void Vf049(int a);
+    virtual void Vf050(int a, int b, int c, int d, int e, int f, int g, int h);
+    virtual int Vf051();
+    virtual void Vf052();
+    virtual void Vf053();
+    virtual void Vf054(int a);
+    virtual void Vf055(int a);
+    virtual void Vf056(int a);
+    virtual void Vf057();
+    virtual void Vf058(int a);
+    virtual void Vf059(int a);
+    virtual void Vf060(int a, int b, int c);
+    virtual void Vf061(int a, int b, int c, int d);
+    virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf063();
+    virtual void Vf064(int a, int b, int c);
+    virtual void Vf065(int a, int b, int c, int d);
+    virtual void Vf066(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf067(int a);
+    virtual void Vf068(int a);
+    virtual void Vf069(int a);
+    virtual void Vf070(int a);
+    virtual void Vf071(unsigned long v);
+    virtual int Vf072();
+    virtual void Vf073(unsigned long stage, unsigned long mode);
+    virtual void Vf074(int a);
+    virtual void Vf075(int a, int b);
+    virtual void Vf076(const D3DMATRIX *m);
+    virtual void Vf077(const D3DMATRIX **m, int count);
+    virtual void Vf078(unsigned long v);
+    virtual unsigned long Vf079();
+    virtual void Vf080(unsigned long v);
+    virtual void Vf081(int a);
+    virtual void Vf082(S_vector *out);
+    virtual unsigned long Vf083();
+    virtual void Vf084(int v);
+    virtual int Vf085();
+    virtual void Vf086(int v);
+    virtual int Vf087();
+    virtual void Vf088(unsigned long v);
+    virtual unsigned long Vf089();
+    virtual void Vf090();
+    virtual void Vf091(int a, int b, int c);
+    virtual void Vf092(PD8_refObj *obj, int *out, int c);
+    virtual void Vf093(int a, int b);
+    virtual void Vf094(int v);
+    virtual void Vf095(int a);
+    virtual void Vf096();
+    virtual int Vf097();
+    virtual void Vf098(int a);
+    virtual int Vf099(const char *name, char *path);
+    virtual void Vf100(int a, int b, int c, int d);
+    virtual void Vf101(int a, int b, int c);
+    virtual void Vf102(int a, int b);
+    virtual void Vf103(int a);
+    virtual void Vf104(int tex);
+    virtual void Vf105(int a, int b, int c);
+    virtual void Vf106(int a, int b);
+    virtual void Vf107(int a);
+    virtual void Vf108(int a);
+    virtual int Vf109();
+    virtual void Vf110();
+    virtual void Vf111();
+    virtual void Vf112(int a, int b, int c, int d);
+    virtual void Vf113();
+    virtual void TEX_SetLevelDirectory(const char *dir);
+    virtual void TEX_SetSubLevelDirectory(const char *dir);
+    virtual int Vf116(int tex);
+    virtual void Vf117(int a);
+    virtual void Vf118(int tex);
+    virtual void Vf119();
+    virtual void Vf120();
+    virtual void Vf121();
+    virtual int Vf122();
+    virtual void Vf123(int v);
+    virtual int Vf124();
+    virtual void Vf125(int a, int b);
+    virtual void Vf126(int a, int b, int c);
+    virtual void Vf127(int a);
+    virtual void Vf128();
+    virtual int Vf129(const char *name, char *path);
+    virtual void Vf130(int a, int b);
+    virtual int Vf131();
+    virtual void Vf132(int a);
+    virtual void Vf133(int a);
+    virtual void Vf134();
+    virtual void Vf135();
+    virtual void Vf136();
+    virtual void Vf137();
+    virtual void Vf138(int a, int b, int c, int d, int e);
+    virtual void Vf139(int a, int b, int c, int d, int e, int f);
+    virtual void Vf140(int a, int b, int c);
+    virtual void Vf141(int a, int b, int c, int d, int e);
+    virtual void Vf142();
+    virtual void Vf143();
+    virtual void Vf144();
+    virtual void Vf145();
+    virtual void Vf146(int a, int b);
+    virtual void Vf147(int a);
+    virtual void Vf148(int color);
+    virtual void Vf149(int a);
+    virtual void Vf150(int a, int b);
+    virtual void Vf151(int a, int b, int c, int d, int e);
+    virtual BYTE *Vf152(PD8_vb *vb, UINT offset, UINT size, int d);
+    virtual BYTE *Vf153(PD8_vb *vb);
+    virtual void Vf154(PD8_vb *vb);
+    virtual void Vf155(PD8_vb *vb);
+    virtual IDirect3DIndexBuffer8 *Vf156(UINT length, int b, int flags);
+    virtual BYTE *Vf157(IDirect3DIndexBuffer8 *ib, UINT offset, UINT size, int d);
+    virtual void Vf158(IDirect3DIndexBuffer8 *ib);
+    virtual void Vf159(IUnknown *obj);
+    virtual void Vf160(int a, int b);
+    virtual void Vf161(int a);
+    virtual void Vf162(const unsigned long *v);
+    virtual void Vf163(int a, int b);
+    virtual void Vf164(unsigned long token);
+    virtual void Vf165(unsigned long token);
+    virtual void Vf166(int a, int b);
+    virtual void Vf167(int a, int b);
+    virtual void Vf168(int a, int b);
+    virtual void Vf169(int a);
+    virtual int Vf170(int a, int b);
+    virtual int Vf171(int a);
+    virtual int Vf172();
+    virtual int Vf173();
+    virtual void Vf174();
+    virtual void *Vf175(I3D_obj *obj);
+    virtual void Vf176(int a, int b, int c, int d);
+    virtual void Vf177(int a, int b, int c, int d);
+    virtual void Vf178(int a, int b, int c);
+    virtual int Vf179(PD8_item *item, float *a, float *b);
+    virtual void Vf180(int a, int b, int c, int d);
+    virtual int Vf181(PD8_item *item, const S_vector *v);
+    virtual void Vf182(int a, int b, int c, int d);
+    virtual int Vf183(int a);
+    virtual void Vf184(int a, int b, int c);
+    virtual void Vf185(int a);
+    virtual int Vf186(int a, int b, int c);
+    virtual void Vf187(int a, int b);
+    virtual int Vf188(I3D_obj *obj, int b);
+    virtual void Vf189(I3D_obj *obj, int on);
+    virtual int Vf190(I3D_obj *obj);
+    virtual int Vf191(I3D_obj *obj);
+    virtual void Vf192(I3D_obj *obj, int v);
+    virtual void Vf193(I3D_obj *obj, int on);
+    virtual unsigned long Vf194(I3D_obj *obj);
+    virtual void Vf195(int a, int b);
+    virtual void Vf196(int a, int b);
+    virtual void Vf197(int a, int b, int c);
+    virtual void Vf198(int a, void **item, PD8_link **link);
+    virtual void Vf199(int a, int b, int c);
+    virtual void Vf200(int a, int b);
+    virtual void Vf201();
+    virtual void Vf202(int a);
+    virtual void Vf203(int a, int b, int c);
+    virtual void Vf204(int a, int b, int c);
+
+    int m_004;                      // +0x04
+    unsigned long _008[2];
+};
+
+extern IDirect3DDevice8 *g_d3dDevice;
+extern I3D_Driver *g_driver;
+extern HWND g_hwnd;
+extern HANDLE g_heap;
+
+#endif
