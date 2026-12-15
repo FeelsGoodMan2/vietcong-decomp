@@ -290,7 +290,7 @@ struct IDirect3DDevice8 {
     virtual void __stdcall SetCursorPosition(UINT x, UINT y, DWORD flags) = 0;
     virtual BOOL __stdcall ShowCursor(BOOL show) = 0;
     virtual HRESULT __stdcall CreateAdditionalSwapChain(void *params, void **swapChain) = 0;
-    virtual HRESULT __stdcall Reset(void *params) = 0;
+    virtual HRESULT __stdcall Reset(D3DPRESENT_PARAMETERS *params) = 0;
     virtual HRESULT __stdcall Present(const RECT *src, const RECT *dst, HWND wnd, const RGNDATA *dirty) = 0;
     virtual HRESULT __stdcall GetBackBuffer(UINT index, DWORD type, IDirect3DSurface8 **surface) = 0;
     virtual HRESULT __stdcall GetRasterStatus(void *status) = 0;

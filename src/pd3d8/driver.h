@@ -103,17 +103,39 @@ struct PD8_sprite {
 
 inline DWORD F2DW(float f) { return *(DWORD *)&f; }
 
-// Texture list freed by Vf006 (only the fields used so far).
-struct PD8_texItem {
-    unsigned char _00[0x204];
-    void *m_204;                    // +0x204
-    unsigned int m_numParts;        // +0x208
-    void *m_parts[1];               // +0x20c
+// SIZE 0x34
+// Display mode of an enumerated adapter (only the fields used so far).
+struct PD8_mode {
+    unsigned char _00[0x0c];
+    int m_depth;                    // +0x0c
+    D3DFORMAT m_format;             // +0x10
+    unsigned long _14;
+    UINT m_refresh[7];              // +0x18
 };
 
-struct PD8_texList {
+// Enumerated device: adapter ordinal and per-adapter mode lists.
+struct PD8_devInfo {
+    unsigned char _00[0x204];
+    UINT *m_adapter;                // +0x204
+    unsigned int m_numModes;        // +0x208
+    PD8_mode *m_modes[1];           // +0x20c
+};
+
+// Device list freed by Vf006.
+struct PD8_devList {
     unsigned int m_count;           // +0x00
-    PD8_texItem *m_items[1];        // +0x04
+    PD8_devInfo *m_items[1];        // +0x04
+};
+
+// Settings the driver was initialised with (PD8_init_info).
+struct PD8_initInfo {
+    PD8_devInfo *m_dev;             // +0x00
+    int m_adapter;                  // +0x04
+    int m_mode;                     // +0x08
+    int m_refresh;                  // +0x0c
+    unsigned long _10;
+    int m_fullscreen;               // +0x14
+    int m_tripleBuffer;             // +0x18
 };
 
 // SIZE 0x44
@@ -300,6 +322,7 @@ public:
     int Vf10002990();                               // 0x10002990
     int Vf10002a20();                               // 0x10002a20
     int Vf100031a0(int a, int b, int c);            // 0x100031a0
+    void Clear();                                   // 0x100033d0
 
     void *m_first;                  // +0x00
     void *m_second;                 // +0x04
@@ -314,10 +337,10 @@ public:
     virtual int Vf000(int a, int b);
     virtual void Vf001(int a);
     virtual int Vf002();
-    virtual void Vf003();
+    virtual int Release();
     virtual int Vf004();
     virtual int Vf005();
-    virtual int Vf006(PD8_texList *list, int freeList);
+    virtual int Vf006(PD8_devList *list, int freeList);
     virtual int BeginScene();
     virtual int EndScene();
     virtual int Vf009(DWORD x, DWORD y, DWORD w, DWORD h, float minZ, float maxZ);
@@ -325,7 +348,7 @@ public:
     virtual void Vf011(const I3D_state *state);
     virtual void Vf012(I3D_state *state);
     virtual const char *GetDriverName();
-    virtual void Vf014();
+    virtual int Reset();
     virtual unsigned int Vf015();
     virtual unsigned int Vf016();
     virtual void Vf017(int a, int b);
@@ -386,7 +409,7 @@ public:
     virtual int Vf072();
     virtual void Vf073(unsigned long stage, unsigned long mode);
     virtual void Vf074(int on);
-    virtual void Vf075(int a, int b);
+    virtual void Vf075(int stage, int tex);
     virtual void Vf076(const D3DMATRIX *m);
     virtual void Vf077(const D3DMATRIX **m, int count);
     virtual void Vf078(unsigned long v);
@@ -525,6 +548,7 @@ public:
 void *PD8_BuildMesh(const I3D_meshDesc *desc, int c, I3D_obj *obj);   // 0x1000b1e0
 int TEX_FindFile(const char *name, char *path);                       // 0x10018110
 int PD8_InitFont(int index, PD8_fontEntry *entry, int c);             // 0x1000a070
+void PD8_ClearList();                                                 // 0x100039e0
 void PD8_TexPrepare();                                                // 0x1001aca0
 void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
 

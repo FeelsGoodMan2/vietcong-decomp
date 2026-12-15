@@ -233,6 +233,12 @@ HRESULT g_texResult;
 // GLOBAL: PD3D8 0x10035dfc
 static const DWORD g_zBufferTypes[2] = { 1, 2 };
 
+// GLOBAL: PD3D8 0x1003b1c8
+PD8_initInfo *g_initInfo;
+
+// GLOBAL: PD3D8 0x1005ba10
+char g_className[0x64];
+
 // GLOBAL: PD3D8 0x1005b240
 PD8_sprite g_sprites[1];
 
@@ -1561,17 +1567,17 @@ void I3D_Driver::Vf197(PD8_node *node, void **a, void **b)
 }
 
 // FUNCTION: PD3D8 0x100051f0
-int I3D_Driver::Vf006(PD8_texList *list, int freeList)
+int I3D_Driver::Vf006(PD8_devList *list, int freeList)
 {
     for (unsigned int i = 0; i < list->m_count; i++) {
-        PD8_texItem *it = list->m_items[i];
-        if (it->m_204) {
-            HeapFree(g_heap, 0, it->m_204);
-            it->m_204 = NULL;
+        PD8_devInfo *it = list->m_items[i];
+        if (it->m_adapter) {
+            HeapFree(g_heap, 0, it->m_adapter);
+            it->m_adapter = NULL;
         }
-        for (unsigned int j = 0; j < it->m_numParts; j++) {
-            if (it->m_parts[j])
-                HeapFree(g_heap, 0, it->m_parts[j]);
+        for (unsigned int j = 0; j < it->m_numModes; j++) {
+            if (it->m_modes[j])
+                HeapFree(g_heap, 0, it->m_modes[j]);
         }
         if (it)
             HeapFree(g_heap, 0, it);
@@ -2056,4 +2062,99 @@ void I3D_Driver::Vf111()
         }
     }
     fclose(f);
+}
+
+// FUNCTION: PD3D8 0x100039e0
+void PD8_ClearList()
+{
+    g_list.Clear();
+}
+
+// FUNCTION: PD3D8 0x100052c0
+int I3D_Driver::Release()
+{
+    LG(13, "I3D_Release");
+    PD8_ClearList();
+    m_004 = 0;
+    Vf042();
+    Vf144();
+    if (g_driver && g_d3dDevice) {
+        for (unsigned int i = 0; i < 8; i++) {
+            g_driver->Vf075(i, 0);
+            COM_EXCP_SetProc(0, 0x5d09814);
+            COM_EXCP_SetProc(1, i);
+        }
+        g_sceneResult = g_d3dDevice->SetIndices(NULL, 0);
+        g_sceneResult = g_d3dDevice->SetVertexShader(2);
+    }
+    Vf058(1);
+    Vf096();
+    MATLIST_CheckRelease();
+    if (g_d3dDevice) {
+        g_d3dDevice->Release();
+        g_d3dDevice = NULL;
+    }
+    if (g_d3d) {
+        g_d3d->Release();
+        g_d3d = NULL;
+    }
+    LG(13, "PD8_Release_Window");
+    if (!DestroyWindow(g_hwnd))
+        LG(10, "DestroyWindow(ghwnd)");
+    if (!g_initInfo) {
+        LG(10, "PD8_Release_Window: PD8_init_info==NULL");
+    } else if (UnregisterClassA(g_className, g_hinst)) {
+        LG(13, "UnregisterClass");
+    } else {
+        LG(10, "UnregisterClass");
+    }
+    g_hwnd = NULL;
+    LG(13, "PD8_Release_Window done");
+    ClipCursor(NULL);
+    return 1;
+}
+
+// FUNCTION: PD3D8 0x10005eb0
+int I3D_Driver::Reset()
+{
+    D3DDISPLAYMODE dm;
+    D3DPRESENT_PARAMETERS pp;
+    UINT *adapter = g_initInfo->m_dev->m_adapter;
+    pp.BackBufferWidth = g_10062960;
+    pp.BackBufferHeight = g_1006295c;
+    if (g_initInfo->m_fullscreen) {
+        pp.BackBufferFormat = g_initInfo->m_dev->m_modes[g_initInfo->m_adapter][g_initInfo->m_mode].m_format;
+        pp.Windowed = FALSE;
+        pp.FullScreen_RefreshRateInHz = g_initInfo->m_dev->m_modes[g_initInfo->m_adapter][g_initInfo->m_mode].m_refresh[g_initInfo->m_refresh];
+    } else {
+        g_sceneResult = g_d3d->GetAdapterDisplayMode(*adapter, &dm);
+        if (g_sceneResult < 0)
+            return 0;
+        pp.BackBufferFormat = dm.Format;
+        pp.Windowed = TRUE;
+        pp.FullScreen_RefreshRateInHz = 0;
+    }
+    pp.BackBufferCount = (g_initInfo->m_tripleBuffer != 0) + 1;
+    pp.MultiSampleType = 0;
+    pp.SwapEffect = 2;
+    pp.hDeviceWindow = g_hwnd;
+    pp.EnableAutoDepthStencil = TRUE;
+    switch (g_initInfo->m_dev->m_modes[g_initInfo->m_adapter][g_initInfo->m_mode].m_depth) {
+    case 16:
+        pp.AutoDepthStencilFormat = D3DFMT_D16;
+        break;
+    case 32:
+        pp.AutoDepthStencilFormat = 71;
+        break;
+    default:
+        LG(2, "No Depth buffer created, depth: %d", g_initInfo->m_dev->m_modes[g_initInfo->m_adapter][g_initInfo->m_mode].m_depth);
+        pp.AutoDepthStencilFormat = 0;
+        break;
+    }
+    pp.Flags = 0;
+    pp.FullScreen_PresentationInterval = 0;
+    g_sceneResult = g_d3dDevice->Reset(&pp);
+    if (g_sceneResult >= 0)
+        LG(3, "d3d8Device->Reset ok");
+    return 1;
 }
