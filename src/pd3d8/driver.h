@@ -44,6 +44,8 @@ struct PD8_texAnim {
     int *m_frames;                  // +0x08
     float *m_durations;             // +0x0c
     float m_time;                   // +0x10
+
+    void Release();                 // 0x1001a570
 };
 
 // Texture slot of g_mtex (only the fields used so far).
@@ -51,7 +53,7 @@ struct PD8_texture {
     PD8_texAnim *m_anim;            // +0x00
     IDirect3DBaseTexture8 *m_04;    // +0x04
     IDirect3DTexture8 *m_08;        // +0x08
-    unsigned long _0c;
+    void *m_0c;                     // +0x0c
     char *m_name;                   // +0x10
     void *m_lightmap;               // +0x14
     int m_width;                    // +0x18
@@ -106,7 +108,9 @@ inline DWORD F2DW(float f) { return *(DWORD *)&f; }
 // SIZE 0x34
 // Display mode of an enumerated adapter (only the fields used so far).
 struct PD8_mode {
-    unsigned char _00[0x0c];
+    int m_width;                    // +0x00
+    int m_height;                   // +0x04
+    unsigned long _08;
     int m_depth;                    // +0x0c
     D3DFORMAT m_format;             // +0x10
     unsigned long _14;
@@ -127,6 +131,31 @@ struct PD8_devList {
     PD8_devInfo *m_items[1];        // +0x04
 };
 
+// SIZE 0x24
+// One pass of a shader: material, a state block per technique, stage count.
+struct PD8_shPass {
+    void *m_material;               // +0x00
+    unsigned long m_stateBlocks[3]; // +0x04
+    unsigned int m_numStages;       // +0x10
+    unsigned char _14[0x10];
+};
+
+struct PD8_shader {
+    unsigned int m_numPasses;       // +0x00
+    PD8_shPass *m_passes;           // +0x04
+};
+
+// Render state built by PD8_BuildStageState (only its size is known so far).
+struct PD8_stageState {
+    unsigned char _00[0x44];
+};
+
+// Entry of the texture reference list after g_mtex.
+struct PD8_texRef {
+    int m_tex;                      // +0x00
+    int m_04;                       // +0x04
+};
+
 // Settings the driver was initialised with (PD8_init_info).
 struct PD8_initInfo {
     PD8_devInfo *m_dev;             // +0x00
@@ -136,6 +165,9 @@ struct PD8_initInfo {
     unsigned long _10;
     int m_fullscreen;               // +0x14
     int m_tripleBuffer;             // +0x18
+    int m_texStats;                 // +0x1c
+    char m_className[0x68];         // +0x20
+    HINSTANCE m_hinst;              // +0x88
 };
 
 // SIZE 0x44
@@ -322,6 +354,7 @@ public:
     int Vf10002990();                               // 0x10002990
     int Vf10002a20();                               // 0x10002a20
     int Vf100031a0(int a, int b, int c);            // 0x100031a0
+    void Init();                                    // 0x10001970
     void Clear();                                   // 0x100033d0
 
     void *m_first;                  // +0x00
@@ -335,7 +368,7 @@ public:
     I3D_Driver() { m_004 = 0; }
 
     virtual int Vf000(int a, int b);
-    virtual void Vf001(int a);
+    virtual int Init(PD8_initInfo *info);
     virtual int Vf002();
     virtual int Release();
     virtual int Vf004();
@@ -437,7 +470,7 @@ public:
     virtual void Vf100(int a, int b, int c, int d);
     virtual int Vf101(const char *path, int b, int c);
     virtual int Vf102(const char *name, int b);
-    virtual void Vf103(int tex);
+    virtual void TEX_Release(int tex);
     virtual void Vf104(int tex);
     virtual int Vf105(int tex, int *w, int *h);
     virtual void Vf106(int a, int b);
@@ -500,7 +533,7 @@ public:
     virtual void Vf163(int a, int b);
     virtual void Vf164(unsigned long token);
     virtual void Vf165(unsigned long token);
-    virtual void Vf166(int a, int b);
+    virtual int SH_Validate(const PD8_shader *sh, const int *textures);
     virtual void Vf167(int a, int b);
     virtual void SH_UnregisterBasics(int a, int b);
     virtual void Vf169(int a);
@@ -538,10 +571,11 @@ public:
     virtual HBITMAP Vf201();
     virtual void Vf202(int a);
     virtual int BB_StoreContentImage(int w, int h, BYTE *out);
-    virtual void Vf204(int a, int b, int c);
+    virtual int BB_GetPixelColorRGB(unsigned int x, unsigned int y, BYTE *rgb);
 
     int m_004;                      // +0x04
-    unsigned long _008[2];
+    unsigned long _008;
+    int m_texStats;                 // +0x0c
 };
 
 // Helpers defined in other source files.
@@ -549,6 +583,13 @@ void *PD8_BuildMesh(const I3D_meshDesc *desc, int c, I3D_obj *obj);   // 0x1000b
 int TEX_FindFile(const char *name, char *path);                       // 0x10018110
 int PD8_InitFont(int index, PD8_fontEntry *entry, int c);             // 0x1000a070
 void PD8_ClearList();                                                 // 0x100039e0
+void PD8_InitList();                                                  // 0x100039d0
+int PD8_InitWindow(PD8_initInfo *info);                               // 0x100049e0
+int PD8_Init_D3D(PD8_initInfo *info);                                 // 0x10004c50
+void PD8_LogCaps();                                                   // 0x10006a70
+void PD8_BuildStageState(int a, PD8_stageState *st, void *mat, int d, int e); // 0x10015b90
+void PD8_SetStageOps(int stage, int b);                               // 0x10015a90
+void PD8_Nop();                                                       // 0x100039f0
 void PD8_TexPrepare();                                                // 0x1001aca0
 void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
 
