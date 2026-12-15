@@ -1667,3 +1667,97 @@ float c_GAM_player::GetWeaponFactor()
     }
     return o->m_a8->m_def->Blend84(g_curPlayer->m_324);
 }
+
+// Collision sphere with a (trivial) destructor; the static tables below
+// register it with atexit.
+struct s_GAM_PL_sphere {
+    c_Vector3 pos;
+    float radius;
+
+    ~s_GAM_PL_sphere() {}
+    void Set(float x, float y, float z, float r)
+    {
+        pos.x = x;
+        pos.y = y;
+        pos.z = z;
+        radius = r;
+    }
+};
+
+// FUNCTION: GAME 0x10187780
+s_sphere *c_GAM_player::GetSphere(unsigned int set, unsigned int i)
+{
+    static s_GAM_PL_sphere spheres[3][3];
+    if (set < 3) {
+        switch (set) {
+        case 0:
+            switch (i) {
+            case 0:
+                spheres[0][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+                break;
+            case 1:
+                spheres[0][1].Set(0.0f, 0.0f, 0.93f, 0.32f);
+                break;
+            case 2:
+                spheres[0][2].Set(0.0f, 0.0f, 1.5f, 0.3f);
+                break;
+            }
+            break;
+        case 1:
+            switch (i) {
+            case 0:
+                spheres[1][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+                break;
+            case 1:
+                spheres[1][1].Set(0.0f, 0.0f, 0.33f, 0.01f);
+                break;
+            case 2:
+                spheres[1][2].Set(0.0f, 0.0f, 0.6f, 0.32f);
+                break;
+            }
+            break;
+        case 2:
+            switch (i) {
+            case 0:
+                spheres[2][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+                break;
+            case 1:
+                spheres[2][1].Set(0.0f, -0.65f, 0.4f, 0.2f);
+                break;
+            case 2:
+                spheres[2][2].Set(0.0f, 0.55f, 0.33f, 0.25f);
+                break;
+            }
+            break;
+        }
+        return (s_sphere *)&spheres[set][i];
+    }
+    return &m_1e8[i];
+}
+
+// FUNCTION: GAME 0x10187a30
+s_sphere *c_GAM_player::GetBaseSpheres(unsigned int set)
+{
+    static s_GAM_PL_sphere spheres[3][3];
+    if (set < 3) {
+        switch (set) {
+        case 0:
+            spheres[0][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+            spheres[0][1].Set(0.0f, 0.0f, 0.93f, 0.32f);
+            spheres[0][2].Set(0.0f, 0.0f, 1.5f, 0.3f);
+            break;
+        case 1:
+            spheres[1][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+            spheres[1][1].Set(0.0f, 0.0f, 0.33f, 0.01f);
+            spheres[1][2].Set(0.0f, 0.0f, 0.6f, 0.32f);
+            break;
+        case 2:
+            spheres[2][0].Set(0.0f, 0.0f, 0.33f, 0.33f);
+            spheres[2][1].Set(0.0f, -0.65f, 0.4f, 0.2f);
+            spheres[2][2].Set(0.0f, 0.55f, 0.33f, 0.25f);
+            break;
+        }
+        return (s_sphere *)spheres[set];
+    }
+    return m_1e8;
+}

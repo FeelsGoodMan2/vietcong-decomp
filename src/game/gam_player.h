@@ -417,8 +417,8 @@ public:
     float Get_324();                                // 0x1018d5e0
     float Get_320();                                // 0x1018d5f0
     int Get_ac0();                                  // 0x1018df50
-    s_sphere *GetSphere(int set, unsigned int i);   // 0x10187780
-    s_sphere *GetBaseSpheres(unsigned int i);       // 0x10187a30
+    s_sphere *GetSphere(unsigned int set, unsigned int i); // 0x10187780
+    s_sphere *GetBaseSpheres(unsigned int set);     // 0x10187a30
     void Func_101725c0();                           // 0x101725c0
     void UpdateSpheres();                           // 0x1018d290
     float GetWeaponFactor();                        // 0x1018dec0
@@ -468,7 +468,8 @@ public:
     float m_104;                    // +0x104
     unsigned char _108[0x04];
     s_GAM_PL_10c *m_10c;            // +0x10c
-    unsigned char _110[0x108];
+    unsigned char _110[0xd8];
+    s_sphere m_1e8[3];              // +0x1e8
     s_sphere m_218[3];              // +0x218
     unsigned char _248[0x88];
     s_GAM_PL_stats *m_2d0;            // +0x2d0
