@@ -1,4 +1,5 @@
 // game.dll - players (c_GAM_player) and the player list.
+#include <stdlib.h>
 #include "gam_player.h"
 
 // The player that c_GAM_PL_LIST::RemovePlayer forgets when it is removed.
@@ -586,7 +587,7 @@ void GAM_PL_Func_1018ec00()
 }
 
 // FUNCTION: GAME 0x1018ec80
-c_GAM_player *GAM_PL_FindByNetId(int id)
+c_GAM_player *GAM_PL_FindByNetId(unsigned int id)
 {
     for (unsigned int i = 0; i < g_plList.m_count; i++) {
         c_GAM_player *pl = g_plList.m_players[i];
@@ -609,7 +610,7 @@ void GAM_PL_ProximityCheck(s_sphere *s)
 }
 
 // FUNCTION: GAME 0x1018ed80
-void GAM_PL_Clear_24(int a, int b)
+void GAM_PL_Clear_24(c_GAM_PL_18 *a, int b)
 {
     for (unsigned int i = 0; i < g_plList.m_count; i++) {
         c_GAM_player *pl = g_plList.m_players[i];
@@ -933,4 +934,167 @@ int c_GAM_player::FindNear_1017b1c0(c_GAM_player **out)
         }
     }
     return 0;
+}
+
+// STUB: GAME 0x1017b5a0
+// Same logic; VC6 hoists the load of dt above the m_duration test.
+void s_GAM_fade::Update(float dt)
+{
+    if (m_value == 0.0f && m_duration == 0.0f)
+        return;
+    if (m_duration > 0.0f) {
+        m_time += dt;
+        if (m_time >= m_duration) {
+            m_duration = 0.0f;
+            m_time = 0.0f;
+            m_value = m_target;
+            return;
+        }
+        float k = m_time / m_duration;
+        m_value = (1.0f - k) * m_from + k * m_target;
+        return;
+    }
+    float d = dt * m_decay;
+    if (m_value > 0.0f) {
+        m_value -= d;
+        if (m_value < 0.0f)
+            m_value = 0.0f;
+    } else {
+        m_value += d;
+        if (m_value > 0.0f)
+            m_value = 0.0f;
+    }
+}
+
+// FUNCTION: GAME 0x1017b670
+void c_GAM_player::StartWobble(int a)
+{
+    if (-m_2d0->m_10 < m_2d0->m_health) {
+        m_b94 = 0x21;
+        m_b9c = 0.3f - GAM_SRAND() * 0.6f;
+        if (m_b9c < 0.1f)
+            m_b9c *= 3.0f;
+        m_ba0 = m_b98;
+        m_ba4 = 0.0f;
+        m_bac = 2.0f;
+        m_ba8 = (float)fabs(m_b98 - m_b9c) * 0.2f;
+    }
+}
+
+// STUB: GAME 0x1017b720
+// Same logic; the original assigns the counters and output pointer to
+// different registers.
+void c_GAM_player::GetGroupMembers(c_GAM_player **out, unsigned int *count, int excludeSelf)
+{
+    int side = m_08;
+    int group = m_0c;
+    if (!g_106adef0.IsGroupValid(side, group)) {
+        *count = 0;
+        return;
+    }
+    unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
+    unsigned int n = 0;
+    c_GAM_player **p = out;
+    for (unsigned int i = 0; i < num; i++) {
+        *p = g_106adef0.m_sides[side].m_groups[group].m_members[i];
+        if (!excludeSelf || *p != this) {
+            n++;
+            p++;
+            if (n == *count)
+                return;
+        }
+    }
+    *count = n;
+    if (n > 0) {
+        for (unsigned int k = n; k; k--) {
+            for (unsigned int j = 0; j < n - 1; j++) {
+                if (out[j]->m_10 > out[j + 1]->m_10) {
+                    c_GAM_player *tmp = out[j];
+                    out[j] = out[j + 1];
+                    out[j + 1] = tmp;
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1017bd00
+void c_GAM_player::Set_830(int v)
+{
+    m_830 = v;
+    m_838 = 0;
+}
+
+// STUB: GAME 0x1017bf10
+// The original compares m_320 with the preloaded 0.0 result (fcomp st(1)) and
+// keeps the "1.0f * m_a0" multiply; VC6 folds both here.
+float c_GAM_player::GetWeapon_a0()
+{
+    float r = 0.0f;
+    if (m_320 != r && !(m_c8 & 0x20000) && m_curWeapon) {
+        if (m_curWeapon->m_def->m_130 > 0.01f)
+            r = m_curWeapon->m_fc / m_curWeapon->m_def->m_130 * m_curWeapon->m_a0;
+        else
+            r = 1.0f * m_curWeapon->m_a0;
+    }
+    return r;
+}
+
+// STUB: GAME 0x1017bf80
+// Same as GetWeapon_a0.
+float c_GAM_player::GetWeapon_a4()
+{
+    float r = 0.0f;
+    if (m_320 != r && !(m_c8 & 0x20000) && m_curWeapon) {
+        if (m_curWeapon->m_def->m_130 > 0.01f)
+            r = m_curWeapon->m_fc / m_curWeapon->m_def->m_130 * m_curWeapon->m_a4;
+        else
+            r = 1.0f * m_curWeapon->m_a4;
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x1017d660
+void c_GAM_player::Reset_1017d660()
+{
+    m_14 = 0;
+    m_phaseTime = 0.0f;
+    SphDO_Add();
+    m_18->Func_101cf730();
+}
+
+// FUNCTION: GAME 0x1017d820
+void c_GAM_player::ReleaseSneak(int keep)
+{
+    if (m_sneak) {
+        if (!keep)
+            m_f4 += GetSneakPitch();
+        COM_SNEAK_Release(m_sneak);
+        m_sneak = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x1017d890
+float c_GAM_player::GetSneakPitch()
+{
+    c_Vector3 v;
+    COM_SNEAK_GetLookVector(m_sneak, &v);
+    return (float)-atan2(v.z, sqrt(v.x * v.x + v.y * v.y));
+}
+
+// FUNCTION: GAME 0x1017d8d0
+void c_GAM_player::SetMax_6e8(unsigned int id, float v)
+{
+    if (m_6e4 == id)
+        m_6e8 = m_6e8 > v ? m_6e8 : v;
+    else {
+        m_6e4 = id;
+        m_6e8 = v;
+    }
+}
+
+// FUNCTION: GAME 0x1017d920
+int c_GAM_player::Is_6e4_Valid()
+{
+    return m_6e4 > 0 && m_6e4 < 100;
 }

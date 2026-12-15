@@ -7,6 +7,9 @@
 #define GAM_PL_AMMO_TYPES 32
 #define GAM_PI 3.14159265f
 
+// Random float in [-1, 1].
+#define GAM_SRAND() (rand() * (2.0f / RAND_MAX) - 1.0f)
+
 class c_GAM_player;
 
 // One level of a player stat (SIZE 0x1c).
@@ -93,6 +96,38 @@ struct s_GAM_PL_anim {
     float m_speed;                  // +0x0c
 };
 
+class c_GAM_PL_18 {
+public:
+    void Func_101cf730();                           // 0x101cf730
+};
+
+// A value that blends to a target over time or decays to zero.
+struct s_GAM_fade {
+    void Update(float dt);                          // 0x1017b5a0
+
+    unsigned long _00;
+    float m_value;                  // +0x04
+    float m_target;                 // +0x08
+    float m_from;                   // +0x0c
+    float m_time;                   // +0x10
+    float m_duration;               // +0x14
+    float m_decay;                  // +0x18
+};
+
+// SIZE 0x920
+struct s_GAM_group {
+    unsigned char _000[0x0c];
+    unsigned int m_numMembers;      // +0x00c
+    c_GAM_player **m_members;       // +0x010
+    unsigned char _014[0x90c];
+};
+
+// SIZE 0x1c
+struct s_GAM_side {
+    s_GAM_group *m_groups;          // +0x00
+    unsigned char _04[0x18];
+};
+
 // SIZE 0x8
 struct s_GAM_PL_hand {
     char m_variation;               // +0x00
@@ -108,6 +143,8 @@ struct s_GAM_weapDef {
     int m_animStyle;                // +0x78
     unsigned char _7c[0x08];
     float m_84;                     // +0x84
+    unsigned char _88[0xa8];
+    float m_130;                    // +0x130
 };
 
 // Weapon instance held by a player (only the fields used so far).
@@ -120,10 +157,14 @@ public:
     void Func_101ca7f0();                           // 0x101ca7f0
 
     s_GAM_weapDef *m_def;           // +0x00
-    unsigned char _04[0xc4];
+    unsigned char _04[0x9c];
+    float m_a0;                     // +0x0a0
+    float m_a4;                     // +0x0a4
+    unsigned char _a8[0x20];
     int m_c8;                       // +0x0c8
     unsigned char _cc[0x2c];
     int m_f8;                       // +0x0f8
+    float m_fc;                     // +0x0fc
 };
 
 #define GAM_PL_WEAPONS 20
@@ -192,6 +233,17 @@ public:
     int FindNearWoundedFriend(c_GAM_player **out);  // 0x1017b110
     int FindNear_1017b1c0(c_GAM_player **out);      // 0x1017b1c0
     float Func_101b59d0();                          // 0x101b59d0
+    void StartWobble(int a);                        // 0x1017b670
+    void GetGroupMembers(c_GAM_player **out, unsigned int *count, int excludeSelf); // 0x1017b720
+    void Set_830(int v);                            // 0x1017bd00
+    float GetWeapon_a0();                           // 0x1017bf10
+    float GetWeapon_a4();                           // 0x1017bf80
+    void Reset_1017d660();                          // 0x1017d660
+    void SphDO_Add();                               // 0x10172480
+    void ReleaseSneak(int keep);                    // 0x1017d820
+    float GetSneakPitch();                          // 0x1017d890
+    void SetMax_6e8(unsigned int id, float v);      // 0x1017d8d0
+    int Is_6e4_Valid();                             // 0x1017d920
     void AI_RemovePlayer(int id)
     {
         if (m_678)
@@ -206,9 +258,9 @@ public:
     int m_04;                       // +0x004
     int m_08;                       // +0x008
     int m_0c;                       // +0x00c
-    int m_10;                       // +0x010
+    unsigned int m_10;              // +0x010
     int m_14;                       // +0x014
-    int m_18;                       // +0x018
+    c_GAM_PL_18 *m_18;              // +0x018
     int m_1c;                       // +0x01c
     unsigned long _20;
     int m_24;                       // +0x024
@@ -219,7 +271,9 @@ public:
     float m_dc;                     // +0x0dc
     float m_e0;                     // +0x0e0
     float m_e4;                     // +0x0e4
-    unsigned char _e8[0x14];
+    unsigned char _e8[0x0c];
+    float m_f4;                     // +0x0f4
+    unsigned long _f8;
     float m_fc;                     // +0x0fc
     float m_100;                    // +0x100
     float m_104;                    // +0x104
@@ -227,14 +281,14 @@ public:
     s_GAM_PL_stats *m_2d0;            // +0x2d0
     unsigned char _2d4[0x30];
     s_COM_COL_sphdo_ex *m_sphdo;    // +0x304
-    unsigned long _308;
+    void *m_sneak;                  // +0x308
     int m_30c;                      // +0x30c
     int m_phase;                    // +0x310
     int m_314;                      // +0x314
     int m_318;                      // +0x318
     unsigned char m_31c;            // +0x31c
     unsigned char _31d[3];
-    int m_320;                      // +0x320
+    float m_320;                    // +0x320
     float m_324;                    // +0x324
     float m_phaseTime;              // +0x328
     unsigned char _32c[0x20];
@@ -276,7 +330,14 @@ public:
     s_GAM_PL_678 *m_678;            // +0x678
     unsigned char _67c[0x48];
     short m_pickAmmo[2];            // +0x6c4
-    unsigned char _6c8[0x300];
+    unsigned char _6c8[0x1c];
+    unsigned int m_6e4;             // +0x6e4
+    float m_6e8;                    // +0x6e8
+    unsigned char _6ec[0x144];
+    int m_830;                      // +0x830
+    unsigned long _834;
+    int m_838;                      // +0x838
+    unsigned char _83c[0x18c];
     s_GAM_PL_hand m_hands[2];       // +0x9c8
     unsigned char _9d8[0xa0];
     float m_a78;                    // +0xa78
@@ -287,6 +348,14 @@ public:
     unsigned int m_releaseSlot;     // +0xaf8
     unsigned char _afc[0x38];
     float m_b34;                    // +0xb34
+    unsigned char _b38[0x5c];
+    int m_b94;                      // +0xb94
+    float m_b98;                    // +0xb98
+    float m_b9c;                    // +0xb9c
+    float m_ba0;                    // +0xba0
+    float m_ba4;                    // +0xba4
+    float m_ba8;                    // +0xba8
+    float m_bac;                    // +0xbac
 };
 
 class c_GAM_PL_LIST {
@@ -326,6 +395,10 @@ public:
 class c_GAM_106adef0 {
 public:
     void RemovePlayer(int id);                      // 0x100c5ab0
+    int IsGroupValid(int side, int group);          // 0x100c5a70
+
+    unsigned char _000[0x1a0];
+    s_GAM_side m_sides[1];          // +0x1a0
 };
 
 // SIZE 0x34
@@ -360,9 +433,9 @@ extern c_GAM_10778120 g_10778120;
 
 void GAM_PL_UpdateAll();
 void GAM_PL_Func_1018ec00();                        // 0x1018ec00
-c_GAM_player *GAM_PL_FindByNetId(int id);   // 0x1018ec80
+c_GAM_player *GAM_PL_FindByNetId(unsigned int id);  // 0x1018ec80
 void GAM_PL_ProximityCheck(s_sphere *s);            // 0x1018ecd0
-void GAM_PL_Clear_24(int a, int b);                 // 0x1018ed80
+void GAM_PL_Clear_24(c_GAM_PL_18 *a, int b);                 // 0x1018ed80
 void GAM_PL_GetPositions(c_Vector3 *out, unsigned int *count); // 0x1018edd0                            // 0x1018eaf0
 int GAM_100cd610(int a, int b);                    // 0x100cd610
 void GAM_HUD_1011bbc0(int a, int b, int c, int d, unsigned long color); // 0x1011bbc0
