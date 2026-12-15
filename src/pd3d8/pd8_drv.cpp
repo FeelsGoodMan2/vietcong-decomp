@@ -1,5 +1,6 @@
 // pd3d8.dll - small I3D_Driver methods: getters and setters of driver state.
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "driver.h"
@@ -221,7 +222,10 @@ unsigned int g_numFonts;
 unsigned int g_vidmemTotal;
 
 // GLOBAL: PD3D8 0x10072b28
-char g_vidmemInfo[32];
+PD8_texStats g_texStats;
+
+// GLOBAL: PD3D8 0x10072f4c
+I3D_material *g_matList[1];
 
 // GLOBAL: PD3D8 0x10072b48
 HRESULT g_texResult;
@@ -1873,7 +1877,7 @@ static inline unsigned int TexMemSize(const PD8_texture *t)
 }
 
 // FUNCTION: PD3D8 0x10019350
-char *I3D_Driver::Vf110()
+PD8_texStats *I3D_Driver::Vf110()
 {
     if (g_1008ba60 == 1) {
         unsigned int used = 0;
@@ -1883,7 +1887,7 @@ char *I3D_Driver::Vf110()
         OSI_Set("Vidmem - totalfree: %3.2f, used: %3.2f, maxused: %3.2f",
             g_vidmemTotal * 9.5367431640625e-07f, used * 9.5367431640625e-07f, maxUsed * 9.5367431640625e-07f);
     }
-    return g_vidmemInfo;
+    return &g_texStats;
 }
 
 // FUNCTION: PD3D8 0x1001b2c0
@@ -1965,4 +1969,91 @@ void I3D_Driver::Vf135()
     g_d3dDevice->SetRenderState(D3DRS_CULLMODE, 1);
     g_d3dDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
     g_d3dDevice->SetRenderState(D3DRS_ZENABLE, g_zBufferTypes[g_100729e8]);
+}
+
+// FUNCTION: PD3D8 0x10006060
+void I3D_Driver::Vf031(const PD8_camera *cam, S_vector *pos, S_vector *dir, S_vector *up, float *x, float *y, float *zn, float *zf)
+{
+    float w = (float)Vf015();
+    float h = (float)Vf016();
+    if (pos)
+        *pos = cam->m_pos;
+    if (dir)
+        *dir = cam->m_dir;
+    if (up)
+        *up = cam->m_up;
+    float fov = cam->m_fov * 0.79786f;
+    float ty = (float)tan(fov * 0.5f) * cam->m_near;
+    float tx;
+    if (Vf035() == 1) {
+        float r = (Vf015() * h) / (Vf016() * w);
+        tx = ty * (Vf032() * r * 1.333333f);
+    } else {
+        tx = ty * cam->m_aspect;
+    }
+    if (x)
+        *x = tx;
+    if (y)
+        *y = ty;
+    if (zn)
+        *zn = cam->m_near;
+    if (zf)
+        *zf = cam->m_far;
+}
+
+// FUNCTION: PD3D8 0x1001a1b0
+void I3D_Driver::Vf049(void (*callback)(const char *path))
+{
+    for (int i = 0; i < g_numMaterials; i++) {
+        I3D_material *mat = g_matList[i];
+        char name[MAX_PATH];
+        if (g_driver->Vf099(mat->m_name, name))
+            callback(name);
+        char map0[MAX_PATH];
+        if (mat->m_maps[0] && g_driver->Vf099(mat->m_maps[0], map0))
+            callback(map0);
+        char map1[MAX_PATH];
+        if (mat->m_maps[1] && g_driver->Vf099(mat->m_maps[1], map1))
+            callback(map1);
+        char map2[MAX_PATH];
+        if (mat->m_maps[2] && g_driver->Vf099(mat->m_maps[2], map2))
+            callback(map2);
+        char map3[MAX_PATH];
+        if (mat->m_maps[3] && g_driver->Vf099(mat->m_maps[3], map3))
+            callback(map3);
+        char map4[MAX_PATH];
+        if (mat->m_maps[4] && g_driver->Vf099(mat->m_maps[4], map4))
+            callback(map4);
+    }
+}
+
+// Only the scheduling of the first fmul in the fprintf arguments differs.
+// STUB: PD3D8 0x1001a6d0
+void I3D_Driver::Vf111()
+{
+    FILE *f = fopen("tex_log.txt", "wt");
+    memset(&g_texStats, 0, sizeof(g_texStats));
+    for (unsigned int i = 1; i < (unsigned int)g_10083388; i++) {
+        PD8_texture *t = g_mtex[i];
+        if (!t)
+            continue;
+        unsigned int bits = t->m_bpp * t->m_width * t->m_height;
+        unsigned int pixels = t->m_width * t->m_height;
+        if (t->m_flags & 2) {
+            bits = bits * 4 / 3;
+            pixels = pixels * 4 / 3;
+        }
+        if (t->m_lightmap) {
+            g_texStats.m_lmBytes += bits >> 3;
+            g_texStats.m_lmPixels += pixels;
+            g_texStats.m_lmCount++;
+        } else {
+            g_texStats.m_bytes += bits >> 3;
+            g_texStats.m_pixels += pixels;
+            g_texStats.m_count++;
+            fprintf(f, "%d) %3.2f  %3.2f (%s)\n", g_texStats.m_count,
+                g_texStats.m_pixels / 1048576.0f, pixels / 1048576.0f, t->m_name);
+        }
+    }
+    fclose(f);
 }

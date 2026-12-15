@@ -20,8 +20,21 @@ struct I3D_state {
 
 // Material, same layout as in pdcs.dll (only the fields used so far).
 struct I3D_material {
-    unsigned char _00[0x74];
+    unsigned char _00[0x08];
+    char m_name[0x20];              // +0x08
+    char *m_maps[5];                // +0x28
+    unsigned char _3c[0x38];
     int m_refs;                     // +0x74
+};
+
+// Texture memory statistics (Vf110/Vf111).
+struct PD8_texStats {
+    int m_count;                    // +0x00
+    unsigned int m_pixels;          // +0x04
+    unsigned int m_bytes;           // +0x08
+    int m_lmCount;                  // +0x0c
+    unsigned int m_lmPixels;        // +0x10
+    unsigned int m_lmBytes;         // +0x14
 };
 
 // Animated texture (IFL): frame list (only the fields used so far).
@@ -43,7 +56,7 @@ struct PD8_texture {
     void *m_lightmap;               // +0x14
     int m_width;                    // +0x18
     int m_height;                   // +0x1c
-    unsigned long _20;
+    unsigned long m_flags;          // +0x20
     int m_refs;                     // +0x24
     unsigned int m_bpp;             // +0x28
     int m_2c;                       // +0x2c, number of mip levels
@@ -177,6 +190,18 @@ struct PD8_texdb {
 // SIZE 0xc
 struct S_vector {
     float x, y, z;
+};
+
+// Camera parameters read by Vf031 (only the fields used so far).
+struct PD8_camera {
+    S_vector m_pos;                 // +0x00
+    float m_fov;                    // +0x0c
+    float m_near;                   // +0x10
+    float m_far;                    // +0x14
+    float m_aspect;                 // +0x18
+    unsigned long _1c[2];
+    S_vector m_dir;                 // +0x24
+    S_vector m_up;                  // +0x30
 };
 
 // Parameters block referenced by PD8_item::m_params (only the fields used so far).
@@ -317,7 +342,7 @@ public:
     virtual void *Vf028();
     virtual int Vf029(float v);
     virtual float Vf030();
-    virtual void Vf031(int a, int b, int c, int d, int e, int f, int g, int h);
+    virtual void Vf031(const PD8_camera *cam, S_vector *pos, S_vector *dir, S_vector *up, float *x, float *y, float *zn, float *zf);
     virtual int Vf032();
     virtual void Vf033(float *x, float *y, float *w, float *h);
     virtual void Vf034(int v);
@@ -335,7 +360,7 @@ public:
     virtual void MATLIST_CheckRelease();
     virtual void Vf047(I3D_material *mat);
     virtual void Vf048(int a);
-    virtual void Vf049(int a);
+    virtual void Vf049(void (*callback)(const char *path));
     virtual void Vf050(const void *verts, int primCount, DWORD fvf, int primType, int tex, int f, int g, int h);
     virtual int Vf051();
     virtual void Vf052();
@@ -396,7 +421,7 @@ public:
     virtual void Vf107(float dt);
     virtual void Vf108(int a);
     virtual int Vf109();
-    virtual char *Vf110();
+    virtual PD8_texStats *Vf110();
     virtual void Vf111();
     virtual void Vf112(int a, int b, int c, int d);
     virtual void Vf113();
