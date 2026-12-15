@@ -33,7 +33,7 @@ Byte-for-byte shoda je možná **jen** s tímto kompilátorem. Moderní MSVC (VS
 1. Zkopíruj `VC98` z CD1 VS6 Pro/Enterprise do `G:\tools\vc6\VC98` a přidej `COMMON\MSDEV98\BIN\MSPDB60.DLL` a `MSDIS110.DLL` do `VC98\BIN`.
 2. `vs6sp5.exe` (podepsaný Microsoftem, SHA-256 `10a83404…e6a604`) nespouštěj. Vytáhni z něj vložený CAB, rozbal ho a pak rozbal celý řetěz `VS6sp51.cab`…`VS6sp510.cab` přes `extrac32 /Y /A /E /L <cíl> VS6sp51.cab`.
 3. Přes `VC98` nakopíruj `vc98\` ze SP5 a jako `VC98\BIN\C2.DLL` zkopíruj `os\system\msvcep.dll`.
-4. Ověř to: `powershell -File tools\vc6_selftest.ps1` musí vypsat `@comp.id = 0x000b22e6` (prodid 0x0b, build 8966).
+4. Ověř to: `powershell -File tools\vc6_selftest.ps1` musí vypsat `@comp.id = 0x000b2306` (prodid 0x0b, build 8966).
 
 Cestu k jinému `VC98` nastavíš proměnnou `VC6_DIR`.
 
