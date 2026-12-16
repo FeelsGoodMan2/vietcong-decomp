@@ -3344,3 +3344,85 @@ void GAM_10165150(s_GAM_pl20 *p)
         p->m_114 = 0.1f;
     }
 }
+
+extern int g_1020da80;
+void GAM_1016b4b0(int a, int b);                    // 0x1016b4b0
+
+class c_GAM_7793b0 {
+public:
+    void Func_1014a470();                           // 0x1014a470
+};
+
+// GLOBAL: GAME 0x107793b0
+extern c_GAM_7793b0 g_107793b0;
+
+// FUNCTION: GAME 0x1016b980
+void GAM_1016b980()
+{
+    if (g_107c0fa0 && *g_107c0fa0) {
+        g_107ad07e.m_type = 0x65;
+        g_107ad07e.m_01 = 1;
+        GAM_1014b640(*g_107c0fa0, &g_107ad07e, 2, 1, 0);
+    } else if (g_1020da80) {
+        GAM_1016b4b0(0, 1);
+    }
+}
+
+// FUNCTION: GAME 0x1016b9d0
+void GAM_1016b9d0()
+{
+    if (g_107c0fa0 && *g_107c0fa0) {
+        g_107ad07e.m_type = 0x6a;
+        g_107ad07e.m_01 = 1;
+        GAM_1014b640(*g_107c0fa0, &g_107ad07e, 2, 1, 0);
+    } else if (g_1020da80) {
+        g_107793b0.Func_1014a470();
+    }
+}
+
+extern int g_1071d050;
+
+// FUNCTION: GAME 0x1016d690
+void GAM_1016d690(int to, int b)
+{
+    if (b) {
+        g_107bdc88.m_type = (char)0x82;
+        g_107bdc88.m_val = g_1071d050;
+        GAM_1014b800(to, &g_107bdc88, 5, 1, 0);
+    } else {
+        g_107ad07e.m_type = 0x4d;
+        g_107ad07e.m_01 = 7;
+        GAM_1014b800(to, &g_107ad07e, 2, 1, 0);
+    }
+}
+
+struct s_GAM_hit {
+    int m_id;
+    float m_time;
+    char m_c;
+};
+
+class c_GAM_hits {
+public:
+    void Add(int id, char c);                       // 0x1016bc50
+
+    unsigned int m_count;
+    s_GAM_hit m_e[64];
+};
+
+// FUNCTION: GAME 0x1016bc50
+void c_GAM_hits::Add(int id, char c)
+{
+    if (m_count < 64) {
+        unsigned int i;
+        for (i = 0; i < m_count; i++)
+            if (m_e[i].m_id == id)
+                break;
+        if (i == m_count) {
+            m_e[m_count].m_id = id;
+            m_e[m_count].m_time = 15.0f;
+            m_e[m_count].m_c = c;
+            m_count++;
+        }
+    }
+}

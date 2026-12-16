@@ -567,3 +567,61 @@ void GAM_SetStatic(c_PHS_do *p)
     else
         PHS_SetObjectStatic(p, (s_PHS_do_static *)c->m_10, (s_PHS_do_static *)c->m_2c, r);
 }
+
+struct s_GAM_netcfg {
+    unsigned char _00[0x20];
+    int m_20;
+    int m_24;
+    unsigned char _28[0x10];
+};
+
+struct s_NSP_ClientInit {
+    int m_00;
+    int m_04;
+    int m_08;
+    void *m_0c;
+    int m_10;
+    int m_14;
+};
+
+void GAM_1010b640(s_GAM_netcfg *c);                 // 0x1010b640
+void GAM_10162d40();                                // 0x10162d40
+
+class c_GAM_nspClient {
+public:
+    unsigned long Init();                           // 0x1016db30
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x1016db30
+unsigned long c_GAM_nspClient::Init()
+{
+    s_NSP_ClientInit ci;
+    s_GAM_netcfg cfg;
+    GAM_1010b640(&cfg);
+    ci.m_04 = cfg.m_24;
+    ci.m_0c = GAM_10162d40;
+    ci.m_14 = 1;
+    ci.m_10 = 4;
+    ci.m_08 = cfg.m_20;
+    ci.m_00 = m_00;
+    return NSP_Client_Init(&ci);
+}
+
+void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
+
+// FUNCTION: GAME 0x1016db90
+void GAM_GetKeys(char *a, char *b)
+{
+    s_VER_Settings s;
+    GAM_ZeroMem(&s, sizeof(s));
+    VER_GetVersionInfo(&s);
+    GAM_StrCpy(a, "v2e#c-ng");
+    a[1] = 'i';
+    a[3] = 't';
+    a[5] = 'o';
+    GAM_StrCpy(b, "bqW8m1");
+    b[2] = '9';
+    b[5] = 'E';
+}
