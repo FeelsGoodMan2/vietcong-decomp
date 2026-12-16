@@ -676,11 +676,15 @@ address,name,size,match
 0x1016daf0,c_GAM_2d28::Set,64,100.00
 0x1016db30,c_GAM_nspClient::Init,96,100.00
 0x1016db90,GAM_GetKeys,96,100.00
+0x1016de20,c_GAM_netConn::Destroy,112,100.00
+0x1016dfc0,c_GAM_netConn::Send,128,100.00
+0x1016e120,c_GAM_netConn::GetInfo,112,100.00
 0x1016e880,GAM_1016e880,48,100.00
 0x1016e8b0,GAM_Nop_1016e8b0,16,100.00
 0x1016e8c0,GAM_Nop_1016e8c0,16,100.00
 0x1016e9e0,s_GAM_1c7::Init,32,100.00
 0x1016ea00,s_GAM_sav7::Extend,96,100.00
+0x1016ea60,s_GAM_sav7::Get,112,100.00
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00

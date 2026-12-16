@@ -644,7 +644,22 @@ void GAM_GetKeys(char *a, char *b)
 struct s_GAM_sav7 {
     unsigned long m_00, m_04, m_08, m_0c, m_10, m_14, m_18;
     void Extend();
+    void Get(char *buf, unsigned long &pos);        // 0x1016ea60
 };
+
+// FUNCTION: GAME 0x1016ea60
+void s_GAM_sav7::Get(char *buf, unsigned long &pos)
+{
+    int ver;
+    GAM_SAV_Get(&ver, buf, pos, 4);
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(&m_0c, buf, pos, 4);
+    GAM_SAV_Get(&m_10, buf, pos, 4);
+    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_18, buf, pos, 4);
+}
 
 // FUNCTION: GAME 0x1016ea00
 void s_GAM_sav7::Extend()
@@ -1401,4 +1416,87 @@ int GAM_PickSide(s_GAM_mpPl *self)
     if (cnt[1] == cnt[0])
         return rand() % 2;
     return cnt[1] < cnt[0];
+}
+
+class c_GAM_netConn {
+public:
+    void Destroy();                                 // 0x1016de20
+    unsigned int Send(void *data, unsigned long len, unsigned char flags, int d); // 0x1016dfc0
+    unsigned int Func_1016de90(void *data, unsigned long len, unsigned char flags, int d); // 0x1016de90
+    int GetInfo(int *out);                          // 0x1016e120
+
+    int m_00;
+    void *m_04;
+    void *m_08;
+    int m_0c;
+    void *m_10;
+    unsigned char _14[8];
+    void *m_1c;
+    unsigned char _20[0x40c];
+    void *m_42c;
+    unsigned char _430[0x1c];
+    void *m_44c;
+    unsigned char _450[0x2c];
+    int m_47c;
+};
+
+// FUNCTION: GAME 0x1016de20
+void c_GAM_netConn::Destroy()
+{
+    if (m_10) {
+        HeapFree(g_heap, 0, m_10);
+        m_10 = NULL;
+    }
+    if (m_1c) {
+        HeapFree(g_heap, 0, m_1c);
+        m_1c = NULL;
+    }
+    if (m_42c) {
+        HeapFree(g_heap, 0, m_42c);
+        m_42c = NULL;
+    }
+    if (m_44c) {
+        HeapFree(g_heap, 0, m_44c);
+        m_44c = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x1016dfc0
+unsigned int c_GAM_netConn::Send(void *data, unsigned long len, unsigned char flags, int d)
+{
+    if (!m_0c) {
+        unsigned long f = 0;
+        if (flags & 2)
+            f = 1;
+        if (flags & 4)
+            f |= 2;
+        if (flags & 8)
+            f |= 4;
+        if (m_00)
+            return NET_SendMessage(m_04, m_08, f, data, len);
+        return NET_SendMessageToServer(m_04, m_08, f, data, len);
+    }
+    Func_1016de90(data, len, flags, d);
+    return 0;
+}
+
+struct s_GAM_connInfo {
+    int m_00, m_04, m_08, m_0c, m_10, m_14;
+    unsigned char _18[8];
+};
+
+// FUNCTION: GAME 0x1016e120
+int c_GAM_netConn::GetInfo(int *out)
+{
+    s_GAM_connInfo ci;
+    unsigned int r = NET_GetConnectionInfo(m_04, m_08, (s_NetConnectionInfo *)&ci);
+    if (r == 0 || r == 0x10b || r == 0xa) {
+        out[2] = ci.m_0c;
+        out[4] = ci.m_10;
+        out[0] = ci.m_08 + ci.m_00;
+        out[1] = ci.m_00;
+        out[6] = ci.m_14;
+        return m_47c;
+    }
+    return 0;
 }
