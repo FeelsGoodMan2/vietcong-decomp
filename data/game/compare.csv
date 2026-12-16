@@ -1,4 +1,17 @@
 address,name,size,match
+0x100012b0,GAM_DecodeSigned7,32,100.00
+0x100012d0,GAM_HeapFree,32,100.00
+0x10001890,c_GAM_refObj::AddRef,16,100.00
+0x100018a0,c_GAM_refObj::Release,32,100.00
+0x100019b0,c_GAM_node::GetFlags,16,100.00
+0x100019c0,c_GAM_node::SetId,32,100.00
+0x10001a10,c_GAM_node::GetDc,16,100.00
+0x10001cc0,c_GAM_node::Nop,16,100.00
+0x10001d60,c_GAM_1d60::Func_10001d60,32,100.00
+0x10002650,c_GAM_node::Invalidate,48,100.00
+0x10002b20,c_GAM_node::SetSlot,32,100.00
+0x10003170,c_GAM_node::MarkDirty,16,100.00
+0x100031a0,GAM_100031a0,16,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
 0x10171210,s_GAM_PL_stats::Load,176,100.00
