@@ -585,6 +585,8 @@ public:
     int GetLookPoints(c_Vector3 *out, unsigned char flags); // 0x1018dcf0
     int GetAnimId(int id);                          // 0x1018de00
     void SelectWeapon(unsigned int slot);           // 0x1018e4d0
+    int Func_101ae850(int a, int b);                // 0x101ae850
+    int Func_101ae8a0(int a, int b);                // 0x101ae8a0
     int Func_1017cb00();                            // 0x1017cb00
     void Func_1017d070(int a);                      // 0x1017d070
     void Func_1017d320(int a, int b);               // 0x1017d320
@@ -678,9 +680,7 @@ public:
     unsigned long m_c8;             // +0x0c8
     unsigned long m_cc;             // +0x0cc
     c_Vector3 m_d0;                 // +0x0d0
-    float m_dc;                     // +0x0dc
-    float m_e0;                     // +0x0e0
-    float m_e4;                     // +0x0e4
+    c_Vector3 m_dc;                 // +0x0dc
     unsigned char _e8[0x0c];
     float m_f4;                     // +0x0f4
     unsigned long _f8;

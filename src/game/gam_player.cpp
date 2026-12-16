@@ -165,9 +165,9 @@ c_Vector3 c_GAM_player::Get_d0()
 // FUNCTION: GAME 0x1018b9e0
 void c_GAM_player::Set_dc(float x, float y, float z)
 {
-    m_dc = x;
-    m_e0 = y;
-    m_e4 = z;
+    m_dc.x = x;
+    m_dc.y = y;
+    m_dc.z = z;
 }
 
 // FUNCTION: GAME 0x1018ba10

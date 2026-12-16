@@ -1440,3 +1440,85 @@ void SC_Set10c(s_SC_10c *p, int v)
         p->m_114 = v;
     }
 }
+
+class c_COM_event {
+public:
+    unsigned char _00[0xc];
+    int m_0c;                       // +0x0c
+};
+
+// FUNCTION: GAME 0x101b8b90
+void SC_ClearGlobals()
+{
+    // Slot 10 holds the difficulty, which survives the reset.
+    unsigned int d = ((unsigned int *)g_scFloats)[10];
+    memset(g_scFloats, 0, sizeof(g_scFloats));
+    memset(g_scFloatWatch, 0, sizeof(g_scFloatWatch));
+    ((unsigned int *)g_scFloats)[10] = d;
+}
+
+// FUNCTION: GAME 0x101b8c00
+int SC_ggi(unsigned int id)
+{
+    if (id >= SC_GLOBALS) {
+        COM_message("SC_sgi id out of range: %d", id);
+        return 0;
+    }
+    return ((int *)g_scFloats)[id];
+}
+
+// FUNCTION: GAME 0x101b9300
+void SC_EventImpuls(char *name)
+{
+    c_COM_event *e = COM_EVLIST_Find(name);
+    if (e)
+        e->m_0c = 1;
+    else
+        LG(2, "SC_EventImpuls: event not found: %s", name);
+}
+
+// FUNCTION: GAME 0x101b93b0
+int SC_SND_MusicPlay2(unsigned long a, unsigned long b)
+{
+    SNDS_Music_Play(a, b, (void *)1);
+    return g_10777d28.Func_101366e0(0);
+}
+
+// FUNCTION: GAME 0x101b9560
+void SC_CreatePtcExt(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
+{
+    COM_Create_PtcExt(id, nod, a, b, c, d, 0, NULL);
+}
+
+// FUNCTION: GAME 0x101b9590
+void SC_CreatePtcExtVec(unsigned long id, c_Vector3 *pos, float a, float b, float c, float d)
+{
+    COM_Create_PtcExt(id, NULL, a, b, c, d, 0, pos);
+}
+
+// FUNCTION: GAME 0x101b95c0
+void SC_CreatePtcExt1(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
+{
+    COM_Create_PtcExt(id, nod, a, b, c, d, 1, NULL);
+}
+
+// FUNCTION: GAME 0x101b9fa0
+int SC_P_101b9fa0(s_SC_plHandle *h)
+{
+    if (h && h->m_pl && h->m_pl->m_000 == 1 && !h->m_pl->Is_2d0_08_NotPositive())
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101ba190
+void SC_P_GetDc(s_SC_plHandle *h, c_Vector3 *out)
+{
+    if (h)
+        *out = h->m_pl->m_dc;
+}
+
+// FUNCTION: GAME 0x101bbad0
+int SC_P_101bbad0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae850(a, b); }
+
+// FUNCTION: GAME 0x101bbaf0
+int SC_P_101bbaf0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae8a0(a, b); }
