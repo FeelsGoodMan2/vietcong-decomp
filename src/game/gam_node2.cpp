@@ -123,3 +123,85 @@ int c_GAM_grid::GetMetric(int which)
     }
     return -1;
 }
+
+struct c_GAM_vec3f {
+    c_GAM_vec3f() {}
+    c_GAM_vec3f(float a, float b, float c)
+    {
+        x = a;
+        y = b;
+        z = c;
+    }
+    c_GAM_vec3f Add(float a, float b, float c) const; // 0x10020a10
+
+    float x, y, z;
+};
+
+// FUNCTION: GAME 0x10020a10
+c_GAM_vec3f c_GAM_vec3f::Add(float a, float b, float c) const
+{
+    c_GAM_vec3f r;
+    r.x = a + x;
+    r.y = b + y;
+    r.z = c + z;
+    return r;
+}
+
+// FUNCTION: GAME 0x10020f80
+c_GAM_vec3f GAM_VecScale(float s, const c_GAM_vec3f &v)
+{
+    c_GAM_vec3f r;
+    r.x = s * v.x;
+    r.y = s * v.y;
+    r.z = s * v.z;
+    return r;
+}
+
+void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
+void GAM_CopyMem(void *dst, const void *src, unsigned int n); // 0x100231b0
+
+struct s_GAM_ptrArr {
+    unsigned int RemoveAt(unsigned int i);          // 0x1001ef20
+
+    int *m_data;                    // +0x00
+    unsigned int m_cap;             // +0x04
+    unsigned int m_count;           // +0x08
+};
+
+// FUNCTION: GAME 0x1001ef20
+unsigned int s_GAM_ptrArr::RemoveAt(unsigned int i)
+{
+    if (i >= m_count)
+        return 0;
+    GAM_CopyMem(&m_data[i], &m_data[i + 1], (m_count - i) * 4);
+    m_count--;
+    GAM_ZeroMem(&m_data[m_count], 4);
+    return m_count;
+}
+
+class c_GAM_escInner {
+public:
+    unsigned char _00[0xf0];
+    int *m_f0;                      // +0xf0
+    int *m_f4;                      // +0xf4
+};
+
+class c_GAM_escNode2 : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Handle(unsigned int a, int b, int c);       // 0x1001c0c0
+
+    unsigned char _e4[0xc];
+    c_GAM_escInner *m_f0;           // +0xf0
+};
+
+// STUB: GAME 0x1001c0c0 redundant range compare folded by our compiler
+int c_GAM_escNode2::Handle(unsigned int a, int b, int c)
+{
+    if (a >= 0x10 && a <= 0x11 && a == 0x10 && (short)b == 0x1b) {
+        *m_f0->m_f0 = 0x1e;
+        *m_f0->m_f4 = 0;
+        return 1;
+    }
+    return Func_10001b70(a, b, c);
+}
