@@ -86,7 +86,9 @@ struct s_GAM_PL_stats {
 struct s_GAM_c5e00 {
     int Func_100c7510(int a, int b);                // 0x100c7510
 
-    unsigned char _000[0x74c];
+    unsigned char _000[0xc];
+    int m_0c;                       // +0x00c
+    unsigned char _010[0x73c];
     int m_74c;                      // +0x74c
 };
 

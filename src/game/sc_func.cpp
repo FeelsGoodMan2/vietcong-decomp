@@ -1611,3 +1611,123 @@ void SC_Ai_101bcd30(int side, int group, int a)
     if (g)
         g->Func_100c7510(a, 1);
 }
+
+class c_PHS_do {
+public:
+    unsigned char _00[0x14];
+    int m_14;                       // +0x14
+};
+
+struct s_NOD {
+    unsigned char _00[0x8];
+    char m_name[0x84];              // +0x08
+    c_PHS_do *m_dobj;               // +0x8c
+    c_COM_BURN_obj *m_burn;         // +0x90
+};
+
+// SIZE 0x2c
+class c_GAM_item {
+public:
+    void Preload(int id);                           // 0x100ca360
+
+    unsigned long d[11];
+};
+
+c_GAM_item g_106bf1a8[0xe6];
+
+void GAM_1008abb0(s_NOD *n);                        // 0x1008abb0
+void GAM_1008c0e0(s_NOD *n);                        // 0x1008c0e0
+
+// FUNCTION: GAME 0x101bd030
+int SC_Ai_GetGroup0c(int side, int group)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        return g->m_0c;
+    COM_message("SC_GetGroupPlayers(%d,%d) - group not defined", side, group);
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bd130
+void SC_Item_Preload(unsigned int id)
+{
+    if (id > 0 && id < 0xe6)
+        g_106bf1a8[id].Preload(id);
+    else
+        COM_message("SC_Item_Preload(%d) - id out of range", id);
+}
+
+// FUNCTION: GAME 0x101bd4f0
+int SC_SND_PlaySoundCtrl(unsigned long id)
+{
+    return SNDS_PlaySound(COM_SndExt_GetPlayer(5), id, COM_SndCtrl_Create(NULL, 4, 0), 4, 0, 0x8000, 0, 0);
+}
+
+// FUNCTION: GAME 0x101bdbe0
+void SC_NOD_ResetDSTR(s_NOD *root, char *name)
+{
+    s_NOD *n = BES_GetNod(root, name);
+    if (!n)
+        COM_message("SC_NOD_ResetDSTR: [ %s ] not found", name);
+    else
+        GAM_1008abb0(n);
+}
+
+// FUNCTION: GAME 0x101bdc20
+void SC_NOD_Detach(s_NOD *root, char *name)
+{
+    s_NOD *n = BES_GetNod(root, name);
+    if (!n)
+        COM_message("SC_NOD_Detach: [ %s ] not found", name);
+    else
+        GAM_1008c0e0(n);
+}
+
+// FUNCTION: GAME 0x101be090
+int SC_DOBJ_IsBurning(s_NOD *n, float f)
+{
+    if (!n->m_burn) {
+        COM_message("%s is not burnable", n->m_name);
+        return 0;
+    }
+    return COM_BURNOBJ_IsBurning(n->m_burn, f);
+}
+
+// FUNCTION: GAME 0x101be0d0
+int SC_DOBJ_IsBurningAny(s_NOD *n)
+{
+    if (!n->m_burn) {
+        COM_message("%s is not burnable", n->m_name);
+        return 0;
+    }
+    return COM_BURNOBJ_IsBurning(n->m_burn);
+}
+
+// FUNCTION: GAME 0x101be100
+void SC_DOBJ_StopBurning(s_NOD *n, int a)
+{
+    if (!n->m_burn) {
+        COM_message("SC_DOBJ_StopBurning : %s is not burnable", n->m_name);
+        return;
+    }
+    COM_BURNOBJ_StopBurning(n->m_burn, a);
+}
+
+// FUNCTION: GAME 0x101be140
+void SC_DOBJ_ClearDamagedHP(s_NOD *n)
+{
+    if (!n->m_dobj) {
+        COM_message("SC_DOBJ_ClearDamagedHP: '%s' is not dobj", n->m_name);
+        return;
+    }
+    n->m_dobj->m_14 = 0;
+}
+
+// FUNCTION: GAME 0x101be370
+void SC_DOBJ_SetFrozenFlag(s_NOD *n, int on)
+{
+    if (n->m_dobj)
+        PHS_SetObjectFrozenFlag(n->m_dobj, on);
+    else
+        COM_message("SC_DOBJ_SetFrozenFlag() nod has no dobj");
+}
