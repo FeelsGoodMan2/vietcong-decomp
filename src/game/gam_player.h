@@ -850,6 +850,7 @@ public:
     int Func_101366b0();                            // 0x101366b0
     int Func_101366e0(int a);                       // 0x101366e0
     int Func_10136800();                            // 0x10136800
+    int Func_10135c40(int a, int b);                // 0x10135c40
 
     int m_00;                       // +0x00
 };

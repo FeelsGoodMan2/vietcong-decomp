@@ -306,3 +306,90 @@ int SC_Bit4_107c0f44() { return (g_107c0f44 >> 4) & 1; }
 
 // FUNCTION: GAME 0x101bfee0
 int SC_Get10777d90() { return g_10777d90; }
+
+struct s_REN_VideoOpt {
+    unsigned long _00;
+    int m_04;                       // +0x04
+};
+
+class c_GAM_10797de0 {
+public:
+    int Func_1013f030(int a, int b);                // 0x1013f030
+};
+
+int GAM_100d9da0(int a, int b);                     // 0x100d9da0
+
+// GLOBAL: GAME 0x107cfc54
+int g_107cfc54;
+// GLOBAL: GAME 0x1020dc10
+int g_1020dc10;
+// GLOBAL: GAME 0x107ad074
+int g_107ad074;
+// GLOBAL: GAME 0x107cfc58
+int g_107cfc58;
+// GLOBAL: GAME 0x1080d468
+int g_1080d468;
+// GLOBAL: GAME 0x10779294
+int g_10779294;
+// GLOBAL: GAME 0x10777fc0
+int g_10777fc0;
+// GLOBAL: GAME 0x10777fc4
+int g_10777fc4;
+// GLOBAL: GAME 0x10777fc8
+int g_10777fc8;
+// GLOBAL: GAME 0x10797de0
+c_GAM_10797de0 g_10797de0;
+
+// FUNCTION: GAME 0x101bfca0
+void SC_Set107cfc54(int v) { g_107cfc54 = v; }
+
+// FUNCTION: GAME 0x101bfcb0
+void SC_Set1020dc10(int v) { g_1020dc10 = v; }
+
+// FUNCTION: GAME 0x101bfcc0
+void SC_Set107ad074(int v) { g_107ad074 = v; }
+
+// FUNCTION: GAME 0x101bfcd0
+int SC_101bfcd0() { return g_10777d28.Func_10135c40(1, 0xff); }
+
+// FUNCTION: GAME 0x101bfcf0
+void SC_Set107cfc58(int v) { g_107cfc58 = v; }
+
+// FUNCTION: GAME 0x101bfd00
+void SC_Set1080d468(int v) { g_1080d468 = v; }
+
+// FUNCTION: GAME 0x101bfd10
+void SC_Set10779294(int v) { g_10779294 = v; }
+
+// FUNCTION: GAME 0x101bfd20
+void SC_SetNot10777fc0(int v) { g_10777fc0 = v == 0; }
+
+// FUNCTION: GAME 0x101bfde0
+void SC_SetVideoOpt04(int v) { REN_GetVideoOpt()->m_04 = v; }
+
+// FUNCTION: GAME 0x101bfe20
+void SC_SetNot10777fc4(int v) { g_10777fc4 = v == 0; }
+
+// FUNCTION: GAME 0x101bfe40
+void SC_Set10777fc8(int v) { g_10777fc8 = v; }
+
+// FUNCTION: GAME 0x101bf260
+void SC_CarWheelAdd(c_COM_Car *car, s_NOD *nod, s_SC_Car_AddWheel *w) { COM_CAR_WheelAdd(car, nod, w); }
+
+// FUNCTION: GAME 0x101bf280
+void SC_CarEntryAdd(c_COM_Car *car, s_SC_Car_AddEntry *e) { COM_CAR_EntryAdd(car, e); }
+
+// FUNCTION: GAME 0x101bf2c0
+c_COM_Ship *SC_ShipCreate(s_NOD *nod, s_SC_Ship_Init *init, s_SC_PHS_IWantToFloat *f) { return COM_Ship_Create(nod, init, f); }
+
+// FUNCTION: GAME 0x101bf2e0
+void SC_ShipEntryAdd(c_COM_Ship *ship, s_SC_Car_AddEntry *e) { COM_SHIP_EntryAdd(ship, e); }
+
+// FUNCTION: GAME 0x101bf6d0
+int SC_101bf6d0(int a, int b) { return g_10797de0.Func_1013f030(a, b); }
+
+// FUNCTION: GAME 0x101bf7a0
+int SC_SphereVisible(s_sphere *s) { return REN_sphere_visible(s); }
+
+// FUNCTION: GAME 0x101bf860
+int SC_101bf860(int a, int b) { return GAM_100d9da0(a, b); }
