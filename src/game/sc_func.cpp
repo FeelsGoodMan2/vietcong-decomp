@@ -233,7 +233,13 @@ struct s_SC_obj0c {
 };
 
 struct s_SC_2f68 {
-    unsigned char _0000[0x2f68];
+    void Func_101634e0(int a, int b);               // 0x101634e0
+
+    unsigned char _0000[0x2d7c];
+    int m_2d7c;                     // +0x2d7c
+    unsigned char _2d80[0x8];
+    int m_2d88;                     // +0x2d88
+    unsigned char _2d8c[0x1dc];
     int m_2f68;                     // +0x2f68
     int m_2f6c;                     // +0x2f6c
     int m_2f70;                     // +0x2f70
@@ -1851,4 +1857,58 @@ void SC_AllAi_ClearCC4()
         if (ai)
             ai->Func_10199c50();
     }
+}
+
+// GLOBAL: GAME 0x107ae9c8
+s_SC_2f68 *g_mpPlayers[64];
+
+// FUNCTION: GAME 0x101bf900
+void SC_PreloadWeapon(unsigned int id, int a)
+{
+    if (id < 0xa0 && g_pickDescs[id])
+        g_pickDescs[id]->Preload(a);
+    else
+        COM_message("SC_PreloadWeapon() failed");
+}
+
+// FUNCTION: GAME 0x101bfb20
+void SC_MP_AddScore(s_SC_2f68 *p, int v)
+{
+    if (p && v) {
+        p->m_2d88 += v;
+        p->Func_101634e0(1, 0);
+        p->Func_101634e0(0, 1);
+    }
+}
+
+// FUNCTION: GAME 0x101bfb60
+s_SC_2f68 *SC_MP_GetBest2d88(int *out)
+{
+    int best = 0xf0000001;
+    s_SC_2f68 *ret = NULL;
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
+        if (*p && (*p)->m_2d88 > best) {
+            ret = *p;
+            best = (*p)->m_2d88;
+        }
+    }
+    if (out)
+        *out = best;
+    return ret;
+}
+
+// FUNCTION: GAME 0x101bfba0
+s_SC_2f68 *SC_MP_GetBest2d7c(int *out)
+{
+    int best = 0xf0000001;
+    s_SC_2f68 *ret = NULL;
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
+        if (*p && (*p)->m_2d7c > best) {
+            ret = *p;
+            best = (*p)->m_2d7c;
+        }
+    }
+    if (out)
+        *out = best;
+    return ret;
 }

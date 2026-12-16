@@ -892,6 +892,8 @@ struct s_GAM_pickAmmo {
 
 // Pickup item description (only the fields used so far).
 struct s_GAM_pickDesc {
+    void Preload(int a);                            // 0x101c59e0
+
     unsigned char _00[0xaa];
     s_GAM_pickAmmo m_ammo[2];       // +0xaa
 };
