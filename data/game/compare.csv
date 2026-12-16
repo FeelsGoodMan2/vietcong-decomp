@@ -123,14 +123,17 @@ address,name,size,match
 0x10013350,c_GAM_refC::~c_GAM_refC,16,100.00
 0x10013a70,c_GAM_sized::SetSize,48,100.00
 0x10014d10,c_GAM_misc::Get104,16,100.00
+0x10015c20,c_GAM_styleNode::SetStyle,96,100.00
 0x100160d0,c_GAM_misc::Func_100160d0,32,100.00
 0x100160f0,c_GAM_misc::Func_100160f0,32,100.00
 0x10016c90,c_GAM_misc::Func_10016c90,32,87.50
 0x10017a70,c_GAM_ent16s::SwapA,48,100.00
+0x10017ad0,c_GAM_grid::GetCell,96,100.00
 0x10017ed0,c_GAM_misc::Get118,16,100.00
 0x10017ee0,c_GAM_misc::GetF4,16,100.00
 0x10018280,c_GAM_misc::SwapF8,32,100.00
 0x100184a0,c_GAM_misc::Func_100184a0,32,100.00
+0x100184c0,c_GAM_grid::GetMetric,96,100.00
 0x10019950,c_GAM_flagPair::c_GAM_flagPair,16,100.00
 0x10019960,c_GAM_flagPair::operator=,48,100.00
 0x1001e460,GAM_API_1001e460,16,100.00
