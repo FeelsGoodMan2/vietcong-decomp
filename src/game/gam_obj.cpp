@@ -1715,6 +1715,9 @@ class c_GAM_bitmap {
 public:
     void SetPixel(int x, int y, unsigned int v);    // 0x10006820
     unsigned int GetPixel(int x, int y);            // 0x10006850
+    void Blit(c_GAM_bitmap *src, int a1, int a2, int a3, int a4, int a5, int a6); // 0x10005770
+    void BlitMasked(c_GAM_bitmap *src, int a1, int a2, int a3, int a4, int a5, int a6); // 0x100057c0
+    void Func_10005820(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9); // 0x10005820
 
     unsigned char _00[0x10];
     unsigned int *m_bits;           // +0x10
@@ -2139,4 +2142,54 @@ c_GAM_flag01 &c_GAM_flag01::operator=(const c_GAM_flag01 &o)
             GAM_WcsCpy(m_00, o.m_00);
     }
     return *this;
+}
+
+void GAM_10004b00(unsigned int *sb, int sw, int sh, int a1, int a2, unsigned int *db, int dw, int dh, int a3, int a4, int a5, int a6); // 0x10004b00
+void GAM_10004c70(unsigned int *sb, int sw, int sh, int a1, int a2, unsigned int *db, int dw, int dh, int a3, int a4, int a5, int a6); // 0x10004c70
+
+// FUNCTION: GAME 0x10005770
+void c_GAM_bitmap::Blit(c_GAM_bitmap *src, int a1, int a2, int a3, int a4, int a5, int a6)
+{
+    GAM_10004b00(src->m_bits, src->m_w, src->m_h, a1, a2, m_bits, m_w, m_h, a3, a4, a5, a6);
+}
+
+// FUNCTION: GAME 0x100057c0
+void c_GAM_bitmap::BlitMasked(c_GAM_bitmap *src, int a1, int a2, int a3, int a4, int a5, int a6)
+{
+    if (m_w >= 1 && m_h >= 1)
+        GAM_10004c70(src->m_bits, src->m_w, src->m_h, a1, a2, m_bits, m_w, m_h, a3, a4, a5, a6);
+}
+
+// FUNCTION: GAME 0x10005820
+void c_GAM_bitmap::Func_10005820(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9)
+{
+    GAM_10004b00(m_bits, m_w, m_h, p1, p2, (unsigned int *)p3, p4, p5, p6, p7, p8, p9);
+}
+
+class c_GAM_twoVal : public c_GAM_node {
+public:
+    unsigned char _e4[0xc];
+    int m_f0;                       // +0xf0
+    int m_f4;                       // +0xf4
+    int m_f8;                       // +0xf8
+    int m_fc;                       // +0xfc
+};
+
+// FUNCTION: GAME 0x10003f50
+int GAM_TwoValMsg(int id, c_GAM_twoVal *n, unsigned int msg, int v)
+{
+    int r = 0;
+    if (msg >= 0x401 && msg <= 0x402) {
+        if (id == n->m_f0) {
+            n->m_f8 = v;
+            n->MarkDirty();
+            r = 1;
+        }
+        if (id == n->m_f4) {
+            n->m_fc = v;
+            n->MarkDirty();
+            r = 1;
+        }
+    }
+    return r;
 }
