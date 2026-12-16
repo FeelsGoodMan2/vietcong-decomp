@@ -1343,3 +1343,107 @@ int g_102039a0;
 
 // FUNCTION: GAME 0x100cc9c0
 int GAM_NextId() { return g_102039a0++; }
+
+// GLOBAL: GAME 0x1071bbac
+int g_1071bbac;
+// GLOBAL: GAME 0x1071bbd4
+int g_1071bbd4;
+
+void GAM_100e3cb0();                                // 0x100e3cb0
+
+// STUB: GAME 0x100e3e20 store order of global and flag clear
+void GAM_100e3e20(int a, int id)
+{
+    if (g_1071bbac == id) {
+        g_1071bbac = -1;
+        g_1071bbd4 &= ~1;
+        GAM_100e3cb0();
+    }
+}
+
+class c_GAM_1071bad4 {
+public:
+    int Func_100110c0();                            // 0x100110c0
+};
+
+// GLOBAL: GAME 0x1071bbe4
+int g_1071bbe4;
+// GLOBAL: GAME 0x1071bbe0
+int g_1071bbe0;
+// GLOBAL: GAME 0x1071bad4
+c_GAM_1071bad4 *g_1071bad4;
+
+// FUNCTION: GAME 0x100e5da0
+int GAM_100e5da0()
+{
+    if (!g_1071bbe4)
+        return 0;
+    if (!g_1071bbe0)
+        return 1;
+    return g_1071bad4->Func_100110c0();
+}
+
+// GLOBAL: GAME 0x102061b8
+double g_102061b8;
+
+// STUB: GAME 0x100e6a20 double copied from an .rdata constant
+void GAM_100e6a20() { g_102061b8 = 0.0; }
+
+class c_GAM_e6d40 {
+public:
+    void Func_100e6d40();                           // 0x100e6d40
+
+    unsigned char _00[0x10];
+    c_GAM_8sub m_10;                // +0x10
+};
+
+// FUNCTION: GAME 0x100e6d40
+void c_GAM_e6d40::Func_100e6d40() { m_10.Func_10102610(); }
+
+class c_GAM_ptrVec {
+public:
+    void Free();                                    // 0x100ea380
+    void *Get(unsigned int i);                      // 0x100eaa30
+
+    unsigned long _00[2];
+    void **m_items;                 // +0x08
+    unsigned long _0c;
+    unsigned int m_count;           // +0x10
+};
+
+// FUNCTION: GAME 0x100ea380
+void c_GAM_ptrVec::Free() { operator delete(m_items); }
+
+// FUNCTION: GAME 0x100eaa30
+void *c_GAM_ptrVec::Get(unsigned int i)
+{
+    if (i >= m_count)
+        return NULL;
+    return m_items[i];
+}
+
+class c_GAM_1071bbe8 {
+public:
+    void Func_100e6e10(int a);                      // 0x100e6e10
+};
+
+// GLOBAL: GAME 0x1071bbe8
+c_GAM_1071bbe8 *g_1071bbe8;
+
+// FUNCTION: GAME 0x100eacf0
+void GAM_100eacf0(int a)
+{
+    if (g_1071bbe8)
+        g_1071bbe8->Func_100e6e10(a);
+}
+
+class c_GAM_ee9d0 {
+public:
+    int Get34();                                    // 0x100ee9d0
+
+    unsigned char _00[0x34];
+    int m_34;                       // +0x34
+};
+
+// FUNCTION: GAME 0x100ee9d0
+int c_GAM_ee9d0::Get34() { return m_34; }

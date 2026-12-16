@@ -2530,3 +2530,92 @@ int GAM_ReadHeader(char *name, void *buf)
     BF_FileClose(f);
     return 1;
 }
+
+struct s_SC_save {
+    void Save();                                    // 0x100d2d00
+    void Load();                                    // 0x100d2d30
+    void Extend();                                  // 0x100d2d60
+
+    float m_vars[0x1000];           // +0x0000
+    unsigned char m_ext[0x54];      // +0x4000
+};
+
+// FUNCTION: GAME 0x100d2d00
+void s_SC_save::Save()
+{
+    memcpy(m_vars, g_scFloats, sizeof(m_vars));
+    memcpy(m_ext, &g_106b45b0, sizeof(m_ext));
+}
+
+// FUNCTION: GAME 0x100d2d30
+void s_SC_save::Load()
+{
+    memcpy(g_scFloats, m_vars, sizeof(m_vars));
+    memcpy(&g_106b45b0, m_ext, sizeof(m_ext));
+}
+
+// FUNCTION: GAME 0x100d2d60
+void s_SC_save::Extend()
+{
+    GAM_SAV_Extend(m_vars, sizeof(m_vars));
+    GAM_SAV_Extend(m_ext, sizeof(m_ext));
+}
+
+struct s_SC_save2 {
+    void Extend();                                  // 0x100d2f70
+
+    unsigned char m_00[0xc];
+    unsigned char m_0c[4];
+    unsigned char m_10[0x2c];
+};
+
+// FUNCTION: GAME 0x100d2f70
+void s_SC_save2::Extend()
+{
+    GAM_SAV_Extend(m_00, sizeof(m_00));
+    GAM_SAV_Extend(m_0c, sizeof(m_0c));
+    GAM_SAV_Extend(m_10, sizeof(m_10));
+}
+
+struct s_SC_trip {
+    int a, b, c;
+    unsigned long _0c;
+};
+
+struct s_SC_trip5 {
+    void Set(unsigned int i, int a, int b, int c);  // 0x100d35d0
+
+    s_SC_trip m_e[5];
+};
+
+// FUNCTION: GAME 0x100d35d0
+void s_SC_trip5::Set(unsigned int i, int a, int b, int c)
+{
+    if (i < 5) {
+        m_e[i].a = a;
+        m_e[i].b = b;
+        m_e[i].c = c;
+    }
+}
+
+struct s_SC_58 {
+    unsigned char v[0x58];
+};
+
+// GLOBAL: GAME 0x106a5240
+s_SC_58 g_106a5240;
+
+struct s_SC_dc440 {
+    void Init();                                    // 0x100dc440
+
+    unsigned char _00[0xb8];
+    int m_b8;                       // +0xb8
+    s_SC_58 m_bc;                   // +0xbc
+};
+
+// FUNCTION: GAME 0x100dc440
+void s_SC_dc440::Init()
+{
+    m_b8 = 1;
+    m_bc = g_106a5240;
+}
