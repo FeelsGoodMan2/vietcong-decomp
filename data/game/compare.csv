@@ -862,6 +862,7 @@ address,name,size,match
 0x101aa9d0,c_GAM_PlScript::Message,64,100.00
 0x101aaa10,c_GAM_PlScript::DoTick,256,27.34
 0x101abd50,GAM_ResetGroupPts,112,84.82
+0x101abdc0,GAM_101abdc0,144,100.00
 0x101abe50,GAM_SetPlMode5,80,100.00
 0x101abea0,GAM_SetPlMode2,80,100.00
 0x101abef0,GAM_SetPlFollowCur,96,100.00
@@ -883,6 +884,7 @@ address,name,size,match
 0x101b52c0,GAM_1080c910_Tick,48,100.00
 0x101b5e30,GAM_RemovePlayerFromLists,96,100.00
 0x101b6730,GAM_ReleaseAnimRefs,96,90.62
+0x101b6790,GAM_SetBesFromAnm,144,100.00
 0x101b6d40,c_GAM_30::Clear,16,100.00
 0x101b6fd0,GAM_PTE_EnablePlayersFlashLight,48,100.00
 0x101b7340,GAM_SAV_DoSave,112,100.00

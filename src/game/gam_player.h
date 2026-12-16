@@ -176,6 +176,7 @@ struct s_GAM_PL_678 {
     void EnterCar(c_COM_Car *c, int a, s_GAM_vec4 *t); // 0x101a41c0
     void EnterHeli(c_COM_Heli *h, int a);           // 0x101a4270
     void Func_101a38e0(int a, int b);               // 0x101a38e0
+    int Func_101a37d0();                            // 0x101a37d0
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
     void Set304(int v);                             // 0x101a4cf0

@@ -3256,3 +3256,18 @@ void c_GAM_weapon::Func_101c6bf0()
         ISKE_AddAttObjExt(g_1080365c, m_0c, m_def->m_154, 0);
     }
 }
+
+// FUNCTION: GAME 0x101abdc0
+int GAM_101abdc0(c_GAM_player *self)
+{
+    int a = self->m_08;
+    int b = self->m_0c;
+    int r = 0;
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *p = g_plList.m_players[i];
+        if (p != self && p->m_08 == a && p->m_0c == b && p->m_678 && (~p->m_c8 & 0x2000)
+            && p->m_678->Func_101a37d0())
+            r = 1;
+    }
+    return r;
+}

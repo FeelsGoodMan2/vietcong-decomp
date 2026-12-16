@@ -1602,6 +1602,7 @@ void SC_SwitchSceneSCS(char *name, float t)
 class c_GAM_manm {
 public:
     int Func_10033970(int idx, int d, c_Matrix *m, int n); // 0x10033970
+    int Find(char *name);                           // 0x100338e0
 };
 
 struct s_GAM_manmTgt {
@@ -1766,7 +1767,8 @@ void GAM_Tracks_Extend()
 }
 
 struct s_GAM_ntree {
-    unsigned char _00[8];
+    int m_00;
+    c_POS *m_04;
     char m_name[0x60];
     unsigned int m_count;           // +0x68
     s_GAM_ntree **m_child;          // +0x6c
@@ -2243,4 +2245,19 @@ void c_GAM_items14::Add(int v)
         e->m_00 = v;
         m_68++;
     }
+}
+
+// FUNCTION: GAME 0x101b6790
+void GAM_SetBesFromAnm(s_GAM_ntree *t, c_GAM_manm *m, int d)
+{
+    float mat[16];
+    int idx = m->Find(t->m_name);
+    if (idx != -1) {
+        if (m->Func_10033970(idx, d, (c_Matrix *)mat, 7))
+            BES_POS_FillMoveFromMatrix(t->m_04, (c_Matrix *)mat);
+        else
+            COM_message("GAM_SetBesFromAnm() failed, : %s [%d]", t->m_name, idx);
+    }
+    for (unsigned int i = 0; i < t->m_count; i++)
+        GAM_SetBesFromAnm(t->m_child[i], m, d);
 }
