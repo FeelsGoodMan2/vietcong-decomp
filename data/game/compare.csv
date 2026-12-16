@@ -54,6 +54,17 @@ address,name,size,match
 0x1000b430,c_GAM_outer::Get108,16,100.00
 0x1000b580,c_GAM_outer::Func_1000b580,32,100.00
 0x1000b5a0,c_GAM_outer::Func_1000b5a0,32,100.00
+0x1000c4a0,c_GAM_nodeS::SetChar,32,100.00
+0x1000dc60,c_GAM_inner::SwapF0,32,100.00
+0x1000dc80,c_GAM_inner::GetF0,16,100.00
+0x1000dc90,c_GAM_inner::Func_1000dc90,16,100.00
+0x1000dff0,c_GAM_inner::Func_1000dff0,48,100.00
+0x1000e110,c_GAM_inner::Func_1000e110,16,100.00
+0x1000e120,c_GAM_inner::Get11c,16,100.00
+0x1000ede0,c_GAM_inner::Func_1000ede0,48,100.00
+0x1000ee40,c_GAM_inner::Set110,16,100.00
+0x1000ee50,c_GAM_inner::Func_1000ee50,32,100.00
+0x1000ee70,c_GAM_inner::Func_1000ee70,32,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
 0x10171210,s_GAM_PL_stats::Load,176,100.00

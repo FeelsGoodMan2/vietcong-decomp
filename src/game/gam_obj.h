@@ -41,4 +41,53 @@ public:
     unsigned long m_dc;             // +0xdc
 };
 
+struct s_GAM_innerItem {
+    unsigned int m_flags;           // +0x00
+    int m_04;                       // +0x04
+};
+
+class c_GAM_str2 {
+public:
+    void Func_10003e10(int a);                      // 0x10003e10
+    void Func_10003e70(int a);                      // 0x10003e70
+
+    char *m_str;                    // +0x00
+};
+
+class c_GAM_8sub {
+public:
+    void Func_10102610();                           // 0x10102610
+};
+
+class c_GAM_inner {
+public:
+    int SwapF0(int v);                              // 0x1000dc60
+    int GetF0();                                    // 0x1000dc80
+    unsigned int Func_1000dc90();                   // 0x1000dc90
+    int Func_1000dfa0(int a, int b);                // 0x1000dfa0
+    int Func_1000dff0(unsigned int i);              // 0x1000dff0
+    void Func_1000e110();                           // 0x1000e110
+    int Get11c();                                   // 0x1000e120
+    void Set110(int v);                             // 0x1000ee40
+    void Func_1000ee50(int a);                      // 0x1000ee50
+    void Func_1000ee70(int a);                      // 0x1000ee70
+
+    unsigned char _00[0x8];
+    c_GAM_8sub m_08;                // +0x08
+    unsigned char _09[0xe7];
+    int m_f0;                       // +0xf0
+    unsigned char _f4[0x1c];
+    int m_110;                      // +0x110
+    c_GAM_str2 m_114;               // +0x114
+    unsigned long _118;
+    int m_11c;                      // +0x11c
+    s_GAM_innerItem **m_items;      // +0x120
+    unsigned long _124;
+    unsigned int m_numItems;        // +0x128
+    int Func_1000ece0(int a, int b);                // 0x1000ece0
+    int Func_1000ed70(int a, int b);                // 0x1000ed70
+    int Func_1000edb0(int a, int b);                // 0x1000edb0
+    int Func_1000ede0(int i);                       // 0x1000ede0
+};
+
 #endif

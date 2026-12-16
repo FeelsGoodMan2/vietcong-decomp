@@ -394,17 +394,6 @@ void c_GAM_nodeEx::Func_1000a720(int a)
 // FUNCTION: GAME 0x1000a740
 unsigned int c_GAM_nodeEx::GetMode() { return m_f8; }
 
-class c_GAM_inner {
-public:
-    int Func_1000dc90();                            // 0x1000dc90
-    int Func_1000dfa0(int a, int b);                // 0x1000dfa0
-    int Func_1000dff0(int a);                       // 0x1000dff0
-    int Func_1000ece0(int a, int b);                // 0x1000ece0
-    int Func_1000ed70(int a, int b);                // 0x1000ed70
-    int Func_1000edb0(int a, int b);                // 0x1000edb0
-    int Func_1000ede0(int a);                       // 0x1000ede0
-};
-
 class c_GAM_outer {
 public:
     int Func_1000b3a0(int a, int b);                // 0x1000b3a0
@@ -445,3 +434,19 @@ int c_GAM_outer::Func_1000b580(int a, int b) { return m_f8->Func_1000dfa0(a, b);
 
 // FUNCTION: GAME 0x1000b5a0
 int c_GAM_outer::Func_1000b5a0(int a) { return m_f8->Func_1000dff0(a); }
+
+class c_GAM_nodeS : public c_GAM_node {
+public:
+    void SetChar(char c);                           // 0x1000c4a0
+
+    unsigned char _e0[0x18];
+    short m_f8;                     // +0xf8
+};
+
+// FUNCTION: GAME 0x1000c4a0
+void c_GAM_nodeS::SetChar(char c)
+{
+    m_f8 = c;
+    MarkDirty();
+}
+
