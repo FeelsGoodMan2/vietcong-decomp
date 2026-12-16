@@ -12,6 +12,7 @@ address,name,size,match
 0x10001a10,c_GAM_node::GetDc,16,100.00
 0x10001cc0,c_GAM_node::Nop,16,100.00
 0x10001cd0,c_GAM_node::Func_10001cd0,48,100.00
+0x10001d00,c_GAM_node::Func_10001d00,96,100.00
 0x10001d60,c_GAM_1d60::Func_10001d60,32,100.00
 0x10001d80,c_GAM_node::SetOwner,80,100.00
 0x10002520,c_GAM_node::Forward,48,100.00
@@ -25,11 +26,14 @@ address,name,size,match
 0x10002740,c_GAM_node::Get20,16,100.00
 0x100028c0,c_GAM_node::Func_100028c0,64,100.00
 0x10002900,c_GAM_node::Func_10002900,64,100.00
+0x10002a80,c_GAM_node::Func_10002a80,96,100.00
 0x10002ae0,c_GAM_node::Func_10002ae0,64,100.00
 0x10002b20,c_GAM_node::SetSlot,32,100.00
 0x10002b40,c_GAM_node::SetSlot2,48,100.00
 0x10002b70,c_GAM_node::SetSlot3,48,100.00
+0x10002ef0,c_GAM_node::SetBuf,96,100.00
 0x10002f50,c_GAM_node::SetRes,80,100.00
+0x10002fa0,c_GAM_node::GetRes,80,100.00
 0x10002ff0,c_GAM_node::GetSlot2,32,100.00
 0x10003010,c_GAM_pair::GetSize,32,100.00
 0x10003030,c_GAM_pair::GetPos,32,100.00

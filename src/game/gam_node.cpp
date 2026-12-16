@@ -207,3 +207,81 @@ unsigned long GAM_EncodeSigned7(unsigned long v, int n)
         n = -n | 0xffffff80;
     return v | (n << 24);
 }
+
+// FUNCTION: GAME 0x10001d00
+void c_GAM_node::Func_10001d00()
+{
+    if (m_flags & 0x400) {
+        if (m_c8) {
+            if (m_owner)
+                m_owner->Notify(0x2b, NULL, 0, 0);
+            m_c8 = 0;
+        }
+        m_flags &= ~0x400;
+        V7(10, 0, 0, 0);
+        Func_100027c0(10, 0, 0);
+    }
+}
+
+// FUNCTION: GAME 0x10002a80
+void c_GAM_node::Func_10002a80()
+{
+    if ((m_flags & 0x100) && !(m_flags & 8)) {
+        if (m_owner)
+            m_owner->Notify(0x16, this, 0, 0);
+        m_flags |= 8;
+        if (m_e0)
+            m_e0->Func_10002a80();
+        if (m_owner)
+            m_owner->Notify(0x27, this, 0, 0);
+        V9(0x16, 1, 0);
+        m_flags |= 0x10;
+    }
+}
+
+extern HANDLE g_heap;
+
+struct s_GAM_rcbuf {
+    ~s_GAM_rcbuf()
+    {
+        if (m_data) {
+            HeapFree(g_heap, 0, m_data);
+            m_data = NULL;
+        }
+    }
+    void Release()
+    {
+        if (--m_refs == 0)
+            delete this;
+    }
+
+    void *m_data;                   // +0x00
+    int m_refs;                     // +0x04
+};
+
+// FUNCTION: GAME 0x10002ef0
+void c_GAM_node::SetBuf(s_GAM_rcbuf *b)
+{
+    if (m_bc) {
+        m_bc->Release();
+        m_bc = NULL;
+    }
+    if (b) {
+        m_bc = b;
+        b->m_refs++;
+    }
+}
+
+// FUNCTION: GAME 0x10002fa0
+int c_GAM_node::GetRes(unsigned int i, c_GAM_ref8 **out)
+{
+    if (i >= 9)
+        return 7;
+    if (m_res[i]) {
+        m_res[i]->Acquire();
+        *out = m_res[i];
+        return 0;
+    }
+    *out = NULL;
+    return 12;
+}

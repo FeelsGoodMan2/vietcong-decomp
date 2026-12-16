@@ -40,6 +40,9 @@ public:
     void SetPos(int x, int y);                      // 0x10003050
     c_GAM_nodeOwner *SetOwner(c_GAM_nodeOwner *o);  // 0x10001d80
     int SetRes(class c_GAM_ref8 *r, unsigned int i); // 0x10002f50
+    int GetRes(unsigned int i, class c_GAM_ref8 **out); // 0x10002fa0
+    void Func_10002a80();                           // 0x10002a80
+    void SetBuf(struct s_GAM_rcbuf *b);             // 0x10002ef0
     unsigned long GetFlags();                       // 0x100019b0
     void SetId(int id);                             // 0x100019c0
     unsigned long GetDc();                          // 0x10001a10
@@ -72,7 +75,10 @@ public:
     int m_slots2[9];                // +0x4c
     int m_slots3[9];                // +0x70
     class c_GAM_ref8 *m_res[9];     // +0x94
-    unsigned char _b8[0x14];
+    unsigned long _b8;
+    struct s_GAM_rcbuf *m_bc;       // +0xbc
+    unsigned char _c0[0x8];
+    int m_c8;                       // +0xc8
     int m_cc;                       // +0xcc
     unsigned char _d0[0xc];
     unsigned long m_dc;             // +0xdc
