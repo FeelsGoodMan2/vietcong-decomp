@@ -1710,3 +1710,124 @@ void GAM_CurveSnds_Fce(s_GAM_curveSnd *p, int op)
         break;
     }
 }
+
+struct s_GAM_track {
+    unsigned int m_00;
+    void *m_04;
+    int m_08;
+    int m_0c;
+};
+
+// GLOBAL: GAME 0x1082baa4
+unsigned int g_1082baa4;
+// GLOBAL: GAME 0x1083001c
+int g_1083001c;
+// GLOBAL: GAME 0x1082f954
+int g_1082f954;
+// GLOBAL: GAME 0x1082f9dc
+s_GAM_track *g_1082f9dc[0x20];
+
+// STUB: GAME 0x101cdbc0 original spills the loop counter to the stack
+void GAM_Tracks_Release()
+{
+    for (unsigned int i = 0; i < g_1082baa4; i++) {
+        s_GAM_track *p = g_1082f9dc[i];
+        if (p) {
+            if (p->m_04) {
+                HeapFree(g_heap, 0, p->m_04);
+                p->m_04 = NULL;
+            }
+            if (p)
+                HeapFree(g_heap, 0, p);
+            g_1082f9dc[i] = NULL;
+        }
+    }
+    g_1082baa4 = 0;
+    g_1083001c = 0;
+    g_1082f954 = 0;
+}
+
+// FUNCTION: GAME 0x101cdd40
+void GAM_Tracks_Extend()
+{
+    GAM_SAV_Extend(&g_1082baa4, 4);
+    GAM_SAV_Extend(&g_1083001c, 4);
+    GAM_SAV_Extend(&g_1082f954, 4);
+    for (unsigned int i = 0; i < g_1082baa4; i++) {
+        s_GAM_track *p = g_1082f9dc[i];
+        GAM_SAV_Extend(p, 4);
+        GAM_SAV_Extend(&p->m_08, 4);
+        GAM_SAV_Extend(&p->m_0c, 4);
+        GAM_SAV_Extend(p->m_04, p->m_00 * 60);
+    }
+}
+
+struct s_GAM_ntree {
+    unsigned char _00[8];
+    char m_name[0x60];
+    unsigned int m_count;           // +0x68
+    s_GAM_ntree **m_child;          // +0x6c
+};
+
+// FUNCTION: GAME 0x101ce300
+void GAM_WEAP_BES_AddFlash(s_GAM_ntree *t, s_GAM_ntree **out, unsigned int *n)
+{
+    if (COM_TXT_strings_same_len(t->m_name, "flash", 5)) {
+        if (*n < 3) {
+            out[*n] = t;
+            (*n)++;
+        } else {
+            LG(2, "GAM_WEAP_BES_AddFlash: max flash count reached");
+        }
+    }
+    for (unsigned int i = 0; i < t->m_count; i++)
+        GAM_WEAP_BES_AddFlash(t->m_child[i], out, n);
+}
+
+struct s_GAM_scrObj {
+    unsigned char _00[0x170];
+    int m_170;
+    int m_174;
+};
+
+// FUNCTION: GAME 0x101cf270
+void GAM_DeleteScripts()
+{
+    for (s_GAM_scrObj **p = (s_GAM_scrObj **)g_10830024; p < (s_GAM_scrObj **)g_10830024 + 0xa0; p++) {
+        if (*p) {
+            if ((*p)->m_170) {
+                SCR_DeleteScript((*p)->m_170);
+                SCR_MakeException(0, 0x10001, (*p)->m_170, 0);
+                (*p)->m_170 = 0;
+            }
+            if ((*p)->m_174) {
+                SCR_DeleteScript((*p)->m_174);
+                (*p)->m_174 = 0;
+            }
+        }
+    }
+}
+
+struct s_GAM_blk14 {
+    int m[5];
+};
+
+struct s_GAM_sndObj24 {
+    unsigned char _00[0x24];
+    s_GAM_blk14 *m_24;
+};
+
+// FUNCTION: GAME 0x101d1d90
+void GAM_Tree101d1d90(s_GAM_tree *t, s_GAM_blk14 *b)
+{
+    if (t->m_7c == 1) {
+        s_GAM_sndObj24 *o = (s_GAM_sndObj24 *)t->m_80;
+        if (o) {
+            if (!o->m_24)
+                o->m_24 = (s_GAM_blk14 *)HeapAlloc(g_heap, 0, 0x14);
+            *o->m_24 = *b;
+        }
+    }
+    for (unsigned int i = 0; i < t->m_count; i++)
+        GAM_Tree101d1d90(t->m_child[i], b);
+}

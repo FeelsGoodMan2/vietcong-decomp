@@ -1233,7 +1233,11 @@ address,name,size,match
 0x101c7950,s_GAM_c7950::Check,32,100.00
 0x101c9eb0,c_GAM_weapM::GetCurBatchMagazineId,64,100.00
 0x101cd420,s_GAM_cd420::Calc,32,100.00
+0x101cdbc0,GAM_Tracks_Release,112,32.14
+0x101cdd40,GAM_Tracks_Extend,128,100.00
 0x101ce1c0,GAM_101ce1c0,48,100.00
+0x101ce300,GAM_WEAP_BES_AddFlash,112,100.00
+0x101cf270,GAM_DeleteScripts,128,100.00
 0x101cf700,s_GAM_cf730::Activate,48,100.00
 0x101cf730,s_GAM_cf730::Clear,16,100.00
 0x101cffc0,s_GAM_mat16::RotX,64,100.00
@@ -1251,4 +1255,5 @@ address,name,size,match
 0x101d11a0,GAM_101d11a0,80,100.00
 0x101d14a0,GAM_101d14a0,64,100.00
 0x101d1d30,c_GAM_d1d30::Destroy,96,100.00
+0x101d1d90,GAM_Tree101d1d90,112,100.00
 0x101d4460,GAM_101d4460,48,100.00
