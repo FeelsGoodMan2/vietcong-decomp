@@ -3179,3 +3179,64 @@ void SC_P_ChangeWeapon(s_SC_plHandleN *h, int a, int b)
     }
     COM_message("SC_P_ChangeWeapon() failed");
 }
+
+// FUNCTION: GAME 0x101bc1a0
+void SC_P_Ai_EnterCar(s_SC_plHandle *h, char *name, int a, int b)
+{
+    if (!h)
+        return;
+    c_COM_Car *car = COM_CAR_Get(name);
+    if (!car) {
+        COM_message("SC_P_Ai_EnterCar: %s not found", name);
+        return;
+    }
+    h->m_pl->m_678->Func_101a38c0();
+    h->m_pl->m_678->EnterCar(car, a, b);
+    h->m_pl->m_678->Set27c(0);
+}
+
+// FUNCTION: GAME 0x101bc4a0
+void SC_P_Ai_EnterHeli(s_SC_plHandle *h, char *name, int a)
+{
+    if (!h)
+        return;
+    c_COM_Heli *heli = COM_HELI_Get(name);
+    if (!heli) {
+        COM_message("SC_P_Ai_EnterHeli: %s not found", name);
+        return;
+    }
+    h->m_pl->m_678->Func_101a38c0();
+    h->m_pl->m_678->EnterHeli(heli, a);
+    h->m_pl->m_678->Set27c(0);
+}
+
+struct s_GAM_pl3a8 {
+    unsigned char _00[0x3a8];
+    int m[10];
+};
+
+struct s_GAM_out28 {
+    unsigned char _00[0x28];
+    int m[10];
+};
+
+// FUNCTION: GAME 0x101ba0d0
+int SC_P_Get3a8(s_SC_plHandle *h, s_GAM_out28 *out)
+{
+    if (!h)
+        return 0;
+    s_GAM_pl3a8 *p = (s_GAM_pl3a8 *)h->m_pl;
+    if (!p)
+        return 0;
+    out->m[0] = p->m[0];
+    out->m[1] = p->m[1];
+    out->m[2] = p->m[2];
+    out->m[3] = p->m[3];
+    out->m[4] = p->m[4];
+    out->m[5] = p->m[5];
+    out->m[6] = p->m[6];
+    out->m[7] = p->m[7];
+    out->m[8] = p->m[8];
+    out->m[9] = p->m[9];
+    return 1;
+}
