@@ -2972,3 +2972,27 @@ void SC_HELI_ChangeEntryStativ(c_COM_Heli *h, unsigned int i, char *s)
     s_GAM_heliV *v = (s_GAM_heliV *)h;
     GAM_PL_Clear_24((c_GAM_PL_18 *)h, i >= v->m_0c ? NULL : &v->m_08[i]);
 }
+
+int GAM_100cd610(int a, int b);                     // 0x100cd610
+
+class c_GAM_c5860 {
+public:
+    void Func_101c5860(int a, int b);               // 0x101c5860
+    void Func_101c59e0(int a);                      // 0x101c59e0
+    void Func_101c58b0(int a);                      // 0x101c58b0
+
+    int m_00;
+};
+
+// STUB: GAME 0x101c5860 load order of a vs this (edi/esi)
+void c_GAM_c5860::Func_101c5860(int a, int b)
+{
+    if (b)
+        return;
+    Func_101c59e0(a);
+    int r = GAM_100cd610(m_00, 0);
+    if (!r)
+        return;
+    g_106bf1a8[r].Preload(r);
+    Func_101c58b0(a);
+}

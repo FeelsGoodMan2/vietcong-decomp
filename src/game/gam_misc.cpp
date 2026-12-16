@@ -851,3 +851,154 @@ int SC_NOD_GetCollision2(s_GAM_col70 *p, int clr)
     }
     return r;
 }
+
+extern s_NOD *g_1022fc90;
+void GAM_101c0070(s_NOD *n, int a, int b, int *out, int c, int d); // 0x101c0070
+
+// STUB: GAME 0x101c0170 original keeps 0 in ecx
+void SC_101c0170(int a, int b, int *c)
+{
+    int x = 0;
+    if (g_1022fc90) {
+        GAM_101c0070(g_1022fc90, a, b, &x, *c, 0);
+        *c = x;
+    } else {
+        *c = 0;
+    }
+}
+
+class c_GAM_setters {
+public:
+    void Set0c(int v);                              // 0x10127b90
+};
+
+class c_GAM_range2 {
+public:
+    int InRange();                                  // 0x101281f0
+};
+
+class c_GAM_bufs {
+public:
+    void Free();                                    // 0x10128280
+};
+
+// GLOBAL: GAME 0x10777378
+c_GAM_bufs *g_10777378;
+
+// FUNCTION: GAME 0x101c04b0
+void GAM_101c04b0(int v)
+{
+    if (g_10777378) {
+        ((c_GAM_setters *)g_10777378)->Set0c(v);
+        if (((c_GAM_range2 *)g_10777378)->InRange() == 1) {
+            c_GAM_bufs *p = g_10777378;
+            if (p) {
+                p->Free();
+                operator delete(p);
+            }
+            g_10777378 = NULL;
+        }
+    }
+}
+
+
+struct s_GAM_a4 {
+    int m_00;
+    int m_04;
+    unsigned char _08[0x9c];
+};
+
+struct s_GAM_c4 {
+    unsigned char _00[0xb4];
+    unsigned int m_b4;
+    s_GAM_a4 *m_b8;
+    unsigned char _bc[8];
+};
+
+class c_GAM_c5710 {
+public:
+    int Has(int id);                                // 0x101c5710
+
+    unsigned char _00[0x110];
+    unsigned int m_110;
+    s_GAM_c4 *m_114;
+};
+
+// STUB: GAME 0x101c5710 register allocation / prologue order
+int c_GAM_c5710::Has(int id)
+{
+    for (unsigned int i = 0; i < m_110; i++) {
+        s_GAM_c4 *e = &m_114[i];
+        for (unsigned int j = 0; j < e->m_b4; j++)
+            if (e->m_b8[j].m_04 == id)
+                return 1;
+    }
+    return 0;
+}
+
+struct s_GAM_xy {
+    int x, y;
+    void Clear() { x = 0; y = 0; }
+};
+
+class c_GAM_c5eb0 {
+public:
+    void Init();                                    // 0x101c5eb0
+    void Func_101c9c50(int a);                      // 0x101c9c50
+
+    unsigned char _00[0x24];
+    float m_24;
+    int m_28, m_2c, m_30;
+    s_GAM_xy m_34;
+    unsigned char _3c[4];
+    int m_40;
+    unsigned char _44[8];
+    int m_4c;
+    unsigned char _50[0x6c];
+    int m_bc, m_c0, m_c4, m_c8, m_cc;
+    unsigned char _d0[0x14];
+    int m_e4;
+    unsigned char _e8[0x10];
+    int m_f8, m_fc;
+};
+
+// STUB: GAME 0x101c5eb0 original keeps &m_34 in esi
+void c_GAM_c5eb0::Init()
+{
+    m_24 = 1.0f;
+    m_28 = 0;
+    m_2c = 0;
+    m_30 = 0;
+    m_34.Clear();
+    m_40 = 0;
+    m_4c = 0;
+    m_bc = 0;
+    m_c0 = 0;
+    m_c4 = 0;
+    m_c8 = 0;
+    m_cc = 0;
+    m_e4 = 0;
+    m_f8 = 0;
+    m_fc = 0;
+    Func_101c9c50(0);
+}
+
+class c_GAM_c5f10 {
+public:
+    void Func_101c5f10(int a, int b, void *c, int d); // 0x101c5f10
+};
+
+// GLOBAL: GAME 0x10830024
+void *g_10830024[0xa0];
+
+// FUNCTION: GAME 0x101c6940
+c_GAM_c5f10 *GAM_101c6940(int a, unsigned int i, int c)
+{
+    if (i >= 0xa0)
+        return NULL;
+    if (!g_10830024[i])
+        return NULL;
+    c_GAM_c5f10 *p = (c_GAM_c5f10 *)HeapAlloc(g_heap, 0, 0x100);
+    p->Func_101c5f10(a, 0, g_10830024[i], c);
+    return p;
+}
