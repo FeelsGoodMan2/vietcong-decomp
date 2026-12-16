@@ -21,14 +21,30 @@ public:
     int m_08;                       // +0x08
     unsigned char _0c[0xc];
     char m_18;                      // +0x18
-    unsigned char _19[0x7];
+    char m_19;                      // +0x19
+    char m_1a;                      // +0x1a
+    unsigned char _1b[0x5];
     unsigned int m_20;              // +0x20
 };
 
 struct s_ED_ent {
-    unsigned char _00[0x7c];
+    unsigned char _00[0x8];
+    int m_08;                       // +0x08
+    unsigned char _0c[0x5c];
+    unsigned int m_numKids;         // +0x68
+    s_ED_ent **m_kids;              // +0x6c
+    unsigned char _70[0xc];
     int m_7c;                       // +0x7c
     c_ED_obj *m_80;                 // +0x80
+};
+
+struct s_ED_objF {
+    unsigned char _00[0x8];
+    float m_08;                     // +0x08
+    float m_0c;                     // +0x0c
+    unsigned char _10[0x8];
+    float m_18;                     // +0x18
+    float m_1c;                     // +0x1c
 };
 
 struct s_ED_entSlot {
@@ -43,16 +59,29 @@ struct s_ED_sel {
 
 class c_ED_ent_list {
 public:
+    int GetEntityID(s_ED_entSlot *p);               // 0x1004a1b0
+    s_ED_ent *GetFirstSel();                        // 0x1004ab80
+    int *GetFirstSel08();                           // 0x1004aba0
+    void Remove(s_ED_sel *s);                       // 0x1004aea0
+    void ClearSel();                                // 0x1004abd0
+    s_ED_objF *FirstObjF() { return (s_ED_objF *)m_slots[m_sel[0].m_idx]->m_ent->m_80; }
+    float GetF08();                                 // 0x1004b840
+    float GetF0c();                                 // 0x1004b860
+    float GetF18();                                 // 0x1004b880
+    float GetF1c();                                 // 0x1004b8a0
+    unsigned int ComSel_SetFlags(unsigned int f);   // 0x1004be70
     void ComSel_SetObj_ReflType(int v);             // 0x1004b530
     void ComSel_SetObj_DBType(int v);               // 0x1004b590
     int ComSel_GetObj_14();                         // 0x1004b5f0
     int ComSel_GetId(int *out);                     // 0x1004bbe0
     unsigned int ComSel_ClearFlags(unsigned int f); // 0x1004beb0
     int ComSel_GetByte18(char *out);                // 0x1004c050
+    int ComSel_GetByte19(char *out);                // 0x1004c0b0
+    int ComSel_GetByte1a(char *out);                // 0x1004c110
 
     unsigned char _00[0x24];
     s_ED_entSlot **m_slots;         // +0x24
-    unsigned char _28[0x4];
+    unsigned int m_numSlots;        // +0x28
     s_ED_sel *m_sel;                // +0x2c
     unsigned int m_numSel;          // +0x30
 };
@@ -132,6 +161,121 @@ int c_ED_ent_list::ComSel_GetByte18(char *out)
     char c = m_sel[0].m_ent->m_80->m_18;
     for (unsigned int i = 1; i < m_numSel; i++) {
         if (m_sel[i].m_ent->m_80->m_18 != c) {
+            if (out)
+                *out = 0;
+            return 0;
+        }
+    }
+    if (out)
+        *out = c;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004a1b0
+int c_ED_ent_list::GetEntityID(s_ED_entSlot *p)
+{
+    for (unsigned int i = 0; i < m_numSlots; i++)
+        if (m_slots[i] == p)
+            return i;
+    LG(1, "c_ED_ent_list::GetEntityID");
+    return 0;
+}
+
+// FUNCTION: GAME 0x1004a350
+void ED_UpdateSectorDeps(s_ED_ent *e)
+{
+    if (e->m_7c == 13)
+        COM_SPO_UpdateSectorDependances((struct s_BES_Sector *)e->m_80);
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        ED_UpdateSectorDeps(e->m_kids[i]);
+}
+
+// FUNCTION: GAME 0x1004ab80
+s_ED_ent *c_ED_ent_list::GetFirstSel()
+{
+    if (!m_numSel)
+        return NULL;
+    if (m_sel[0].m_ent)
+        return m_sel[0].m_ent;
+    return m_slots[m_sel[0].m_idx]->m_ent;
+}
+
+// FUNCTION: GAME 0x1004aba0
+int *c_ED_ent_list::GetFirstSel08()
+{
+    if (!m_numSel)
+        return NULL;
+    if (m_sel[0].m_ent)
+        return &m_sel[0].m_ent->m_08;
+    return &m_slots[m_sel[0].m_idx]->m_ent->m_08;
+}
+
+// GLOBAL: GAME 0x101fc400
+int g_101fc400;
+
+// FUNCTION: GAME 0x1004abd0
+void c_ED_ent_list::ClearSel()
+{
+    while (m_numSel > 0) {
+        s_ED_sel s = m_sel[0];
+        Remove(&s);
+    }
+    g_101fc400 = 1;
+}
+
+// FUNCTION: GAME 0x1004b840
+float c_ED_ent_list::GetF08() { return FirstObjF()->m_08; }
+
+// FUNCTION: GAME 0x1004b860
+float c_ED_ent_list::GetF0c() { return FirstObjF()->m_0c; }
+
+// FUNCTION: GAME 0x1004b880
+float c_ED_ent_list::GetF18() { return FirstObjF()->m_18; }
+
+// FUNCTION: GAME 0x1004b8a0
+float c_ED_ent_list::GetF1c() { return FirstObjF()->m_1c; }
+
+// FUNCTION: GAME 0x1004b9d0
+void ED_SetLodProp18(I3D_obj *o, int v)
+{
+    if (o) {
+        unsigned long lod;
+        I3D_obj *d = BES_OBJ_GetCurLodDstr(o, &lod);
+        if (d)
+            ((c_ED_obj *)d)->Prop(0x18, (void *)v);
+    }
+}
+
+// FUNCTION: GAME 0x1004be70
+unsigned int c_ED_ent_list::ComSel_SetFlags(unsigned int f)
+{
+    for (unsigned int i = 0; i < m_numSel; i++)
+        m_slots[m_sel[i].m_idx]->m_ent->m_80->m_20 |= f;
+    return f;
+}
+
+// FUNCTION: GAME 0x1004c0b0
+int c_ED_ent_list::ComSel_GetByte19(char *out)
+{
+    char c = m_sel[0].m_ent->m_80->m_19;
+    for (unsigned int i = 1; i < m_numSel; i++) {
+        if (m_sel[i].m_ent->m_80->m_19 != c) {
+            if (out)
+                *out = 0;
+            return 0;
+        }
+    }
+    if (out)
+        *out = c;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004c110
+int c_ED_ent_list::ComSel_GetByte1a(char *out)
+{
+    char c = m_sel[0].m_ent->m_80->m_1a;
+    for (unsigned int i = 1; i < m_numSel; i++) {
+        if (m_sel[i].m_ent->m_80->m_1a != c) {
             if (out)
                 *out = 0;
             return 0;
