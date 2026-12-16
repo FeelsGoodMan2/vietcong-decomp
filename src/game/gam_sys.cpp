@@ -2915,3 +2915,157 @@ void GAM_101d4460(int e)
     while (g_1082ed68 > 0)
         GAM_101d42c0(*g_1082ed6c, 0, 0, 0, e);
 }
+
+// FUNCTION: GAME 0x10021fb0
+int GAM_StripComments(char *dst, const char *src, char *inComment)
+{
+    int n;
+    __asm {
+        mov esi, src
+        mov edi, dst
+        mov ebx, inComment
+        mov ecx, edi
+    next:
+        lodsb
+        or al, al
+        je finish
+        or byte ptr [ebx], 0
+        je outside
+        cmp al, 0x2a
+        jne next
+        cmp byte ptr [esi], 0x2f
+        jne next
+        mov byte ptr [ebx], 0
+        inc esi
+        jmp next
+    outside:
+        cmp al, 0x2f
+        jne store
+        cmp byte ptr [esi], 0x2f
+        je lineComment
+        cmp byte ptr [esi], 0x2a
+        jne store
+        mov byte ptr [ebx], 1
+        inc esi
+        jmp next
+    store:
+        stosb
+        jmp next
+    lineComment:
+        xor eax, eax
+    finish:
+        mov n, edi
+        sub n, ecx
+        stosb
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x100220c0
+int GAM_GetFileName(char *dst, const char *path)
+{
+    int n = 0;
+    __asm {
+        mov edi, dst
+        or edi, edi
+        je done
+        xor ebx, ebx
+        mov byte ptr [edi], bl
+        mov esi, path
+        or esi, esi
+        je done
+    scan:
+        mov al, byte ptr [esi]
+        inc esi
+        cmp al, 0x5c
+        jne notSlash
+        mov ebx, esi
+    notSlash:
+        or al, al
+        jne scan
+        or ebx, ebx
+        jne haveStart
+        mov ebx, path
+    haveStart:
+        mov ecx, esi
+        sub ecx, ebx
+        mov eax, ecx
+        dec eax
+        mov n, eax
+        mov esi, ebx
+        rep movsb
+    done:
+    }
+    return n;
+}
+
+// STUB: GAME 0x100232e0 loop shape differs
+int GAM_WcsCmp(const unsigned short *a, const unsigned short *b)
+{
+    unsigned int i = 0;
+    if (a[0] == b[0]) {
+        while (a[i] && b[i]) {
+            i++;
+            if (a[i] != b[i])
+                break;
+        }
+    }
+    if (b[i] == a[i] && b[i] == 0)
+        return 0;
+    return (b[i] < a[i]) ? 1 : 2;
+}
+
+// STUB: GAME 0x100235c0 register allocation differs
+int GAM_WcsUprCpy(unsigned short *dst, const unsigned short *src)
+{
+    unsigned short *d = dst;
+    int n = 0;
+    if (!src) {
+        *d = 0;
+        return 0;
+    }
+    if (*src) {
+        int off = (char *)src - (char *)d;
+        do {
+            unsigned int c = *(unsigned short *)((char *)d + off);
+            if (c >= 'a' && c <= 'z')
+                c -= 0x20;
+            *d = (unsigned short)c;
+            d++;
+            n++;
+        } while (*(unsigned short *)((char *)d + off));
+    }
+    *d = 0;
+    return n;
+}
+
+// FUNCTION: GAME 0x10023710
+int GAM_RegQuerySize(HKEY k, const char *name, DWORD *out)
+{
+    DWORD type;
+    DWORD sz = 0;
+    if (RegQueryValueExA(k, name, 0, &type, NULL, &sz))
+        return 0xff;
+    *out = sz;
+    return 0;
+}
+
+struct s_GAM_mutexVal {
+    int m_00;                       // +0x00
+    int m_04;                       // +0x04
+    HANDLE m_08;                    // +0x08
+};
+
+// STUB: GAME 0x10023be0 output pointer loaded before the value
+int GAM_MutexRead(s_GAM_mutexVal *m, int *out)
+{
+    if (m->m_08 != INVALID_HANDLE_VALUE) {
+        DWORD r = WaitForSingleObject(m->m_08, INFINITE);
+        if (r)
+            return (r != WAIT_TIMEOUT) + 2;
+    }
+    *out = m->m_00;
+    if (m->m_08 == INVALID_HANDLE_VALUE)
+        return 0;
+    return ReleaseMutex(m->m_08) ? 0 : 3;
+}
