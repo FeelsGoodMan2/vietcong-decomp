@@ -2199,3 +2199,48 @@ int c_GAM_queue::Pop(void *out, unsigned int *len, int *a, int *b)
     }
     return 0;
 }
+
+struct s_GAM_item14 {
+    int m_00;
+    unsigned char _04[0x10];
+};
+
+class c_GAM_ae320 {
+public:
+    int Func_10147e00(s_GAM_item14 *e);             // 0x10147e00
+};
+
+// GLOBAL: GAME 0x107ae320
+c_GAM_ae320 g_107ae320;
+
+class c_GAM_items14 {
+public:
+    void Add(int v);                                // 0x1016a5f0
+
+    unsigned char _00[0x68];
+    unsigned int m_68;
+    unsigned int m_6c;
+    s_GAM_item14 *m_70;
+};
+
+// FUNCTION: GAME 0x1016a5f0
+void c_GAM_items14::Add(int v)
+{
+    if (m_68 == m_6c) {
+        m_6c += 2000;
+        s_GAM_item14 *p = (s_GAM_item14 *)HeapAlloc(g_heap, 0, m_6c * sizeof(s_GAM_item14));
+        if (m_70) {
+            memcpy(p, m_70, m_68 * sizeof(s_GAM_item14));
+            if (m_70) {
+                HeapFree(g_heap, 0, m_70);
+                m_70 = NULL;
+            }
+        }
+        m_70 = p;
+    }
+    s_GAM_item14 *e = &m_70[m_68];
+    if (g_107ae320.Func_10147e00(e)) {
+        e->m_00 = v;
+        m_68++;
+    }
+}

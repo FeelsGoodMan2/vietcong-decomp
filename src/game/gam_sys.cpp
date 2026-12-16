@@ -3624,3 +3624,25 @@ int GAM_10169e00(void *a, int b, int c)
         return 1;
     return 0;
 }
+
+// GLOBAL: GAME 0x107bdd4c
+char g_107bdd4c[0x80];
+void GAM_1014ec40(int to, int a);                   // 0x1014ec40
+
+// FUNCTION: GAME 0x1016d6f0
+void GAM_1016d6f0(int to, int on)
+{
+    if (on) {
+        unsigned int n = strlen(g_107bdd4c) + 1;
+        g_107c104c.m_len = (unsigned char)n;
+        g_107c104c.m_type = (char)0x88;
+        g_107c104c.m_01 = 1;
+        memcpy(g_107c104c.m_str, g_107bdd4c, n);
+        GAM_1014b800(to, &g_107c104c, n + 3, 1, 0);
+        GAM_1014ec40(to, 0);
+    } else {
+        g_107c104c.m_type = (char)0x88;
+        g_107c104c.m_01 = 0;
+        GAM_1014b800(to, &g_107c104c, 2, 1, 0);
+    }
+}
