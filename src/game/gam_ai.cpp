@@ -840,3 +840,20 @@ void s_GAM_PL_678::EnterCar(c_COM_Car *c, int a, s_GAM_vec4 *t)
         m_25c.w = 999999.0f;
     }
 }
+
+// STUB: GAME 0x101a38e0 m_owner load hoisted above the x87 block
+void s_GAM_PL_678::Func_101a38e0(int a, int b)
+{
+    if (m_27c == 1) {
+        m_20 = 0;
+        m_50 = 0;
+        m_60 = 0;
+        m_170 = 0;
+        Func_101a4040();
+        m_23c = a;
+        m_b40 = b;
+        m_b3c = ((float)rand() * (2.0f / 32767.0f) - 1.0f) * 3.0f + 8.0f;
+        m_owner->m_774 = 2;
+        m_owner->m_778 = 0;
+    }
+}
