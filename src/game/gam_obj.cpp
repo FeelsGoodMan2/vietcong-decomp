@@ -41,44 +41,7 @@ void c_GAM_refObj::Release()
         delete this;
 }
 
-class c_GAM_node;
-
-class c_GAM_nodeOwner {
-public:
-    void Notify(int code, c_GAM_node *n, int a, int b); // 0x10001dd0
-    void Notify24(c_GAM_node *n);                   // 0x100026d0
-    void AddRef() { m_c0++; }
-
-    unsigned char _00[0xc0];
-    int m_c0;                       // +0xc0
-};
-
-class c_GAM_node {
-public:
-    unsigned long GetFlags();                       // 0x100019b0
-    void SetId(int id);                             // 0x100019c0
-    unsigned long GetDc();                          // 0x10001a10
-    void Nop(int a, int b, int c, int d);           // 0x10001cc0
-    void Invalidate();                              // 0x10002650
-    int SetSlot(unsigned int i, int v);             // 0x10002b20
-    void MarkDirty();                               // 0x10003170
-    void Revalidate();                              // 0x10002680
-    void Notify27();                                // 0x100026b0
-    c_GAM_nodeOwner *GetOwner();                    // 0x100026f0
-    int Get20();                                    // 0x10002740
-    int GetSlot2(unsigned int i, int *out);         // 0x10002ff0
-
-    unsigned char _00[0x20];
-    int m_20;                       // +0x20
-    c_GAM_nodeOwner *m_owner;       // +0x24
-    unsigned long m_flags;          // +0x28
-    int m_id;                       // +0x2c
-    unsigned char _30[0x8];
-    int m_slots[5];                 // +0x38
-    int m_slots2[9];                // +0x4c
-    unsigned char _70[0x6c];
-    unsigned long m_dc;             // +0xdc
-};
+#include "gam_obj.h"
 
 // FUNCTION: GAME 0x100019b0
 unsigned long c_GAM_node::GetFlags() { return m_flags; }
@@ -117,8 +80,6 @@ int c_GAM_node::SetSlot(unsigned int i, int v)
     return 0;
 }
 
-// FUNCTION: GAME 0x10003170
-void c_GAM_node::MarkDirty() { m_flags |= 0x10; }
 
 int GAM_10004a60(void *p, int a, int b);            // 0x10004a60
 
@@ -384,3 +345,103 @@ int GAM_ReleaseHolder(int a, s_GAM_holder *h)
     GAM_10023140(h);
     return 1;
 }
+
+class c_GAM_nodeEx : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    void Func_10002c40(int a);                      // 0x10002c40
+    void Set144(int v);                             // 0x1000a140
+    int Func_1000a5c0(int a, int b, int c);         // 0x1000a5c0
+    void SetMode(unsigned int v);                   // 0x1000a700
+    void Func_1000a720(int a);                      // 0x1000a720
+    unsigned int GetMode();                         // 0x1000a740
+    void Func_1000a750();                           // 0x1000a750
+
+    unsigned char _e0[0x18];
+    unsigned int m_f8;              // +0xf8
+    unsigned char _fc[0x48];
+    int m_144;                      // +0x144
+};
+
+// FUNCTION: GAME 0x1000a140
+void c_GAM_nodeEx::Set144(int v)
+{
+    if (v == m_144)
+        return;
+    m_144 = v;
+    MarkDirty();
+}
+
+// FUNCTION: GAME 0x1000a5c0
+int c_GAM_nodeEx::Func_1000a5c0(int a, int b, int c) { return Func_10001b70(a, b, c); }
+
+// FUNCTION: GAME 0x1000a700
+void c_GAM_nodeEx::SetMode(unsigned int v)
+{
+    if (v > 2 || m_f8 == v)
+        return;
+    m_f8 = v;
+    MarkDirty();
+}
+
+// FUNCTION: GAME 0x1000a720
+void c_GAM_nodeEx::Func_1000a720(int a)
+{
+    Func_10002c40(a);
+    Func_1000a750();
+}
+
+// FUNCTION: GAME 0x1000a740
+unsigned int c_GAM_nodeEx::GetMode() { return m_f8; }
+
+class c_GAM_inner {
+public:
+    int Func_1000dc90();                            // 0x1000dc90
+    int Func_1000dfa0(int a, int b);                // 0x1000dfa0
+    int Func_1000dff0(int a);                       // 0x1000dff0
+    int Func_1000ece0(int a, int b);                // 0x1000ece0
+    int Func_1000ed70(int a, int b);                // 0x1000ed70
+    int Func_1000edb0(int a, int b);                // 0x1000edb0
+    int Func_1000ede0(int a);                       // 0x1000ede0
+};
+
+class c_GAM_outer {
+public:
+    int Func_1000b3a0(int a, int b);                // 0x1000b3a0
+    int Func_1000b3c0(int a, int b);                // 0x1000b3c0
+    int Func_1000b3e0(int a, int b);                // 0x1000b3e0
+    int Func_1000b400(int a);                       // 0x1000b400
+    int Func_1000b420();                            // 0x1000b420
+    int Get108();                                   // 0x1000b430
+    int Func_1000b580(int a, int b);                // 0x1000b580
+    int Func_1000b5a0(int a);                       // 0x1000b5a0
+
+    unsigned char _00[0xf8];
+    c_GAM_inner *m_f8;              // +0xf8
+    unsigned char _fc[0xc];
+    int m_108;                      // +0x108
+};
+
+// FUNCTION: GAME 0x1000b3a0
+int c_GAM_outer::Func_1000b3a0(int a, int b) { return m_f8->Func_1000ece0(a, b); }
+
+// FUNCTION: GAME 0x1000b3c0
+int c_GAM_outer::Func_1000b3c0(int a, int b) { return m_f8->Func_1000ed70(a, b); }
+
+// FUNCTION: GAME 0x1000b3e0
+int c_GAM_outer::Func_1000b3e0(int a, int b) { return m_f8->Func_1000edb0(a, b); }
+
+// FUNCTION: GAME 0x1000b400
+int c_GAM_outer::Func_1000b400(int a) { return m_f8->Func_1000ede0(a); }
+
+// FUNCTION: GAME 0x1000b420
+int c_GAM_outer::Func_1000b420() { return m_f8->Func_1000dc90(); }
+
+// FUNCTION: GAME 0x1000b430
+int c_GAM_outer::Get108() { return m_108; }
+
+// FUNCTION: GAME 0x1000b580
+int c_GAM_outer::Func_1000b580(int a, int b) { return m_f8->Func_1000dfa0(a, b); }
+
+// FUNCTION: GAME 0x1000b5a0
+int c_GAM_outer::Func_1000b5a0(int a) { return m_f8->Func_1000dff0(a); }
