@@ -560,3 +560,56 @@ void s_GAM_f4c0::Reset()
     m_28 = 0;
     m_2c = 0;
 }
+
+class c_GAM_mwp {
+public:
+    void Init(int a);                               // 0x101cf310
+    void Release();                                 // 0x101cf640
+
+    unsigned char _00[0xa4];
+    int m_a4;                       // +0xa4
+    unsigned char _a8[0x20];
+    short m_c8;                     // +0xc8
+    unsigned char _ca[0x6];
+};
+
+// GLOBAL: GAME 0x1082e494
+c_GAM_mwp *g_mwp[1];
+// GLOBAL: GAME 0x1083034c
+unsigned int g_numMwp;
+
+// FUNCTION: GAME 0x101d0ae0
+c_GAM_mwp *GAM_MWP_Create(int a)
+{
+    c_GAM_mwp *p = (c_GAM_mwp *)HeapAlloc(g_heap, 0, sizeof(c_GAM_mwp));
+    g_mwp[g_numMwp] = p;
+    p->Init(a);
+    g_numMwp++;
+    return g_mwp[g_numMwp - 1];
+}
+
+// FUNCTION: GAME 0x101d0b20
+c_GAM_mwp *GAM_MWP_FindC8(short v)
+{
+    for (unsigned int i = 0; i < g_numMwp; i++)
+        if (g_mwp[i]->m_c8 == v)
+            return g_mwp[i];
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101d0b60
+void GAM_MWP_ReleaseAll()
+{
+    for (unsigned int i = 0; i < g_numMwp; i++)
+        g_mwp[i]->Release();
+    g_numMwp = 0;
+}
+
+// FUNCTION: GAME 0x101d0d80
+c_GAM_mwp *GAM_MWP_FindA4(int v)
+{
+    for (unsigned int i = 0; i < g_numMwp; i++)
+        if (g_mwp[i]->m_a4 == v)
+            return g_mwp[i];
+    return NULL;
+}

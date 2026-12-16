@@ -2273,6 +2273,8 @@ int GAM_10126840(int *arr, unsigned int *n)
 }
 
 struct s_GAM_mat16 {
+    void RotX(float a);                             // 0x101cffc0
+
     float m[16];
 };
 
@@ -2850,4 +2852,66 @@ void s_GAM_cf730::Activate(int v)
         COM_message("c_GAM_mwp::Activate() failed");
     else
         m_a4 = v;
+}
+
+// FUNCTION: GAME 0x101cffc0
+void s_GAM_mat16::RotX(float a)
+{
+    float c = (float)cos(a);
+    memset(this, 0, sizeof(*this));
+    m[15] = 1.0f;
+    m[0] = 1.0f;
+    float s = (float)sin(a);
+    m[5] = c;
+    m[6] = -s;
+    m[9] = s;
+    m[10] = c;
+}
+
+struct s_GAM_phsNode {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_phsNode **m_kids;         // +0x6c
+    unsigned char _70[0x1c];
+    c_PHS_do *m_8c;                 // +0x8c
+};
+
+// FUNCTION: GAME 0x101d0810
+void GAM_PhsTeleported(s_GAM_phsNode *p)
+{
+    if (p->m_8c)
+        PHS_ObjectIsTeleported(p->m_8c);
+    for (unsigned int i = 0; i < p->m_num; i++)
+        GAM_PhsTeleported(p->m_kids[i]);
+}
+
+class c_GAM_d14e0 {
+public:
+    void Func_101d14e0(int a, int b, int c);        // 0x101d14e0
+};
+
+// GLOBAL: GAME 0x1082ed64
+unsigned int g_1082ed64;
+// GLOBAL: GAME 0x1082cab8
+c_GAM_d14e0 *g_1082cab8[1];
+
+// FUNCTION: GAME 0x101d14a0
+void GAM_101d14a0(int a, int b, int c)
+{
+    for (unsigned int i = 0; i < g_1082ed64; i++)
+        g_1082cab8[i]->Func_101d14e0(a, b, c);
+}
+
+// GLOBAL: GAME 0x1082ed68
+unsigned int g_1082ed68;
+// GLOBAL: GAME 0x1082ed6c
+int *g_1082ed6c;
+
+void GAM_101d42c0(int a, int b, int c, int d, int e); // 0x101d42c0
+
+// FUNCTION: GAME 0x101d4460
+void GAM_101d4460(int e)
+{
+    while (g_1082ed68 > 0)
+        GAM_101d42c0(*g_1082ed6c, 0, 0, 0, e);
 }
