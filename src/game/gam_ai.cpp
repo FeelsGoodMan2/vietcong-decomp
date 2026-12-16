@@ -813,3 +813,30 @@ c_GAM_mwp *GAM_MWP_Find(char *name)
             return g_mwp[i];
     return NULL;
 }
+
+// FUNCTION: GAME 0x101a4270
+void s_GAM_PL_678::EnterHeli(c_COM_Heli *h, int a)
+{
+    c_Vector3 v;
+    m_250 = 2;
+    m_254 = h;
+    m_258 = a;
+    if (COM_HELI_GetWorldEntryPos(h, a, &v))
+        m_e8c = (m_owner->m_d0 - v).Length() * 1.5f;
+    else
+        m_e8c = 30.0f;
+}
+
+// FUNCTION: GAME 0x101a41c0
+void s_GAM_PL_678::EnterCar(c_COM_Car *c, int a, s_GAM_vec4 *t)
+{
+    m_254 = c;
+    m_250 = 1;
+    m_258 = a;
+    if (t) {
+        m_25c = *t;
+    } else {
+        m_25c.p = m_owner->m_d0;
+        m_25c.w = 999999.0f;
+    }
+}

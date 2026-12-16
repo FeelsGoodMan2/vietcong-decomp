@@ -3181,7 +3181,7 @@ void SC_P_ChangeWeapon(s_SC_plHandleN *h, int a, int b)
 }
 
 // FUNCTION: GAME 0x101bc1a0
-void SC_P_Ai_EnterCar(s_SC_plHandle *h, char *name, int a, int b)
+void SC_P_Ai_EnterCar(s_SC_plHandle *h, char *name, int a, s_GAM_vec4 *b)
 {
     if (!h)
         return;

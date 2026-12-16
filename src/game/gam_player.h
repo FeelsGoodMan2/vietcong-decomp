@@ -112,6 +112,11 @@ struct s_GAM_PL_678_pt {
     unsigned char _10[0x10];
 };
 
+struct s_GAM_vec4 {
+    c_Vector3 p;
+    float w;
+};
+
 struct s_GAM_PL_678 {
     void ResetPts()
     {
@@ -168,7 +173,7 @@ struct s_GAM_PL_678 {
     void Func_101a9df0(int a, int b);               // 0x101a9df0
     int Func_101a9f10(int a);                       // 0x101a9f10
     void Set27c(int v);                             // 0x101a4cc0
-    void EnterCar(c_COM_Car *c, int a, int b);      // 0x101a41c0
+    void EnterCar(c_COM_Car *c, int a, s_GAM_vec4 *t); // 0x101a41c0
     void EnterHeli(c_COM_Heli *h, int a);           // 0x101a4270
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
@@ -205,7 +210,11 @@ struct s_GAM_PL_678 {
     int m_238;                      // +0x238
     unsigned char _23c[0x10];
     int m_24c;                      // +0x24c
-    unsigned char _250[0x2c];
+    int m_250;                      // +0x250
+    void *m_254;                    // +0x254
+    int m_258;                      // +0x258
+    s_GAM_vec4 m_25c;               // +0x25c
+    unsigned char _26c[0x10];
     int m_27c;                      // +0x27c
     unsigned char _280[0x30];
     int m_2b0;                      // +0x2b0
@@ -252,7 +261,9 @@ struct s_GAM_PL_678 {
     int m_db4;                      // +0xdb4
     unsigned char _db8[0x54];
     int m_e0c;                      // +0xe0c
-    unsigned char _e10[0x84];
+    unsigned char _e10[0x7c];
+    float m_e8c;                    // +0xe8c
+    unsigned long _e90;
     float m_e94;                    // +0xe94
 };
 
