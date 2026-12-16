@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <string.h>
 #include "logs.h"
 
 struct s_GAM_listItem {
@@ -431,3 +432,171 @@ int c_GAM_cb::Ready()
         return 1;
     return 0;
 }
+
+// GLOBAL: GAME 0x10723318
+int g_10723318[0x41];
+
+// FUNCTION: GAME 0x10112700
+void GAM_10112700() { memset(g_10723318, 0, sizeof(g_10723318)); }
+
+// GLOBAL: GAME 0x107620f8
+int g_107620f8;
+
+// FUNCTION: GAME 0x10112730
+void GAM_10112730() { g_107620f8 = 0; }
+
+// GLOBAL: GAME 0x10776d20
+int g_10776d20[0xc0];
+// GLOBAL: GAME 0x10777020
+int g_10777020;
+
+// FUNCTION: GAME 0x10112740
+void GAM_10112740()
+{
+    memset(g_10776d20, 0, sizeof(g_10776d20));
+    g_10777020 = 0;
+}
+
+// GLOBAL: GAME 0x1020963c
+int g_1020963c[1];
+// GLOBAL: GAME 0x1071d8c0
+int g_1071d8c0[1];
+
+// FUNCTION: GAME 0x10112a30
+void GAM_10112a30(int i) { g_1071d8c0[i] = g_1020963c[i]; }
+
+// GLOBAL: GAME 0x1075ca54
+float g_1075ca54;
+// GLOBAL: GAME 0x10768548
+unsigned short g_10768548[1];
+// GLOBAL: GAME 0x10763368
+int g_10763368;
+
+// FUNCTION: GAME 0x10115ef0
+void GAM_10115ef0()
+{
+    g_1075ca54 = 0.0f;
+    g_10768548[0] = 0;
+    g_10763368 = 0;
+}
+
+// FUNCTION: GAME 0x10115f10
+void GAM_10115f10(const unsigned short *s)
+{
+    wcscpy(g_10768548, s);
+    g_10763368 = 0;
+    g_1075ca54 = 4.0f;
+}
+
+// FUNCTION: GAME 0x10115f40
+void GAM_10115f40(int v)
+{
+    g_10763368 = v;
+    g_1075ca54 = 4.0f;
+}
+
+// GLOBAL: GAME 0x107687a0
+int g_107687a0;
+// GLOBAL: GAME 0x1071dae0
+int g_1071dae0;
+
+// FUNCTION: GAME 0x10118040
+int GAM_10118040() { return g_107687a0 != 0; }
+
+// FUNCTION: GAME 0x10118050
+int GAM_10118050()
+{
+    if (g_1071dae0 || g_107687a0)
+        return 1;
+    return 0;
+}
+
+struct s_GAM_3c {
+    int v[0xf];
+};
+
+// GLOBAL: GAME 0x10770e88
+s_GAM_3c g_10770e88;
+
+// FUNCTION: GAME 0x1011aa00
+void GAM_1011aa00(const s_GAM_3c *p) { g_10770e88 = *p; }
+
+// FUNCTION: GAME 0x1011aa20
+void GAM_1011aa20(s_GAM_3c *p) { *p = g_10770e88; }
+
+class c_GAM_pair2 {
+public:
+    void Clear();                                   // 0x1011bbb0
+
+    int m_00, m_04;
+};
+
+// FUNCTION: GAME 0x1011bbb0
+void c_GAM_pair2::Clear()
+{
+    m_00 = 0;
+    m_04 = 0;
+}
+
+// GLOBAL: GAME 0x10777430
+int g_10777430;
+// GLOBAL: GAME 0x10777434
+int g_10777434;
+// GLOBAL: GAME 0x10777438
+int g_10777438;
+
+// FUNCTION: GAME 0x1011df20
+void GAM_1011df20()
+{
+    GAM_SAV_Extend(&g_10777430, 4);
+    GAM_SAV_Extend(&g_10777434, 4);
+    GAM_SAV_Extend(&g_10777438, 4);
+}
+
+// GLOBAL: GAME 0x10777340
+int g_10777340;
+
+// FUNCTION: GAME 0x1011e890
+void GAM_1011e890(int v) { g_10777340 = v; }
+
+// GLOBAL: GAME 0x1075cda4
+int g_1075cda4;
+// GLOBAL: GAME 0x1075cda0
+int g_1075cda0;
+
+// FUNCTION: GAME 0x1011ed30
+void GAM_1011ed30() { g_1075cda4 = 3; }
+
+// FUNCTION: GAME 0x1011ed40
+int GAM_1011ed40() { return g_1075cda0 != 0; }
+
+// GLOBAL: GAME 0x1077735c
+float g_1077735c[6];
+
+// FUNCTION: GAME 0x1011ed50
+void GAM_1011ed50(unsigned int i)
+{
+    if (i < 6)
+        g_1077735c[i] = 2.0f;
+}
+
+// GLOBAL: GAME 0x10209684
+float g_10209684;
+// GLOBAL: GAME 0x10770e80
+float g_10770e80;
+// GLOBAL: GAME 0x10768540
+float g_10768540;
+
+// FUNCTION: GAME 0x1011ed70
+void GAM_1011ed70() { g_10770e80 = g_10209684 * 0.5f; }
+
+// FUNCTION: GAME 0x1011ed90
+void GAM_1011ed90() { g_10768540 = g_10209684 * 0.5f; }
+
+// GLOBAL: GAME 0x10209734
+int g_10209734;
+// GLOBAL: GAME 0x10770e84
+int g_10770e84;
+
+// FUNCTION: GAME 0x10122e50
+void GAM_10122e50() { g_10770e84 = g_10209734; }
