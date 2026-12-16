@@ -613,3 +613,120 @@ c_GAM_mwp *GAM_MWP_FindA4(int v)
             return g_mwp[i];
     return NULL;
 }
+
+struct s_GAM_feda4 {
+    int m[4];
+};
+
+struct s_GAM_feda {
+    int m[4];                       // +0x00
+    int m_10;                       // +0x10
+};
+
+// GLOBAL: GAME 0x106bf108
+s_GAM_feda g_feda[8];
+
+// FUNCTION: GAME 0x100d1320
+void GAM_FEDA_Add(const int *v, int x)
+{
+    if (g_106c2bf4 == 8) {
+        COM_message("GAM_FEDA_Add() failed");
+        return;
+    }
+    *(s_GAM_feda4 *)g_feda[g_106c2bf4].m = *(const s_GAM_feda4 *)v;
+    g_feda[g_106c2bf4].m_10 = x;
+    g_106c2bf4++;
+}
+
+extern char g_107781c0[];                          // 0x107781c0
+
+struct s_GAM_HackLog {
+    void MissionInit();                             // 0x100d1750
+
+    int m_00;                       // +0x00
+    char m_name[0x100];             // +0x04
+    int m_104;                      // +0x104
+};
+
+// FUNCTION: GAME 0x100d1750
+void s_GAM_HackLog::MissionInit()
+{
+    if (m_00)
+        COM_message("s_GAM_HackLog::MissionInit() warning");
+    m_00 = 1;
+    m_104 = 0;
+    strcpy(m_name, g_107781c0);
+}
+
+struct s_GAM_cp {
+    int m[4];
+};
+
+class c_GAM_PLAY_group_ai {
+public:
+    void CP_Add(const s_GAM_cp *cp);                // 0x100c84e0
+
+    unsigned char _00[0x324];
+    s_GAM_cp m_cps[0x40];           // +0x324
+    unsigned int m_numCps;          // +0x724
+};
+
+// FUNCTION: GAME 0x100c84e0
+void c_GAM_PLAY_group_ai::CP_Add(const s_GAM_cp *cp)
+{
+    if (m_numCps < 0x40) {
+        m_cps[m_numCps] = *cp;
+        m_numCps++;
+        return;
+    }
+    COM_message("c_GAM_PLAY_group_ai::CP_Add: Limit reached");
+}
+
+struct s_GAM_eqpOwner {
+    unsigned char _00[0x378];
+    c_ISKE *m_iske;                 // +0x378
+};
+
+struct s_GAM_eqpAtt {
+    void Release();                                 // 0x100ce2e0
+    void Reset();                                   // 0x100cdbf0
+
+    int m_00;                       // +0x00
+    s_GAM_eqpOwner *m_owner;        // +0x04
+    int m_08, m_0c, m_10, m_14, m_18, m_1c, m_20, m_24;
+    s_NOD *m_nod;                   // +0x28
+    void *m_eqp;                    // +0x2c
+};
+
+// FUNCTION: GAME 0x100ce2e0
+void s_GAM_eqpAtt::Release()
+{
+    if (m_nod) {
+        ISKE_RemAttObjExt(m_owner->m_iske, m_nod, m_eqp);
+        BES_ReleaseNOD(m_nod);
+        m_nod = NULL;
+        EQP_Release(m_eqp);
+        m_eqp = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x100cdbf0
+void s_GAM_eqpAtt::Reset()
+{
+    m_00 = 0;
+    if (m_nod) {
+        ISKE_RemAttObjExt(m_owner->m_iske, m_nod, m_eqp);
+        BES_ReleaseNOD(m_nod);
+        m_nod = NULL;
+        EQP_Release(m_eqp);
+        m_eqp = NULL;
+    }
+    m_18 = 0;
+    m_owner = NULL;
+    m_08 = 0;
+    m_0c = 0;
+    m_10 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_24 = 0;
+}
