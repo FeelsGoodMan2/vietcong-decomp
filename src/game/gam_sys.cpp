@@ -3528,3 +3528,24 @@ void c_GAM_36120::Reset()
         g_1077748c->SetTitle(g_10778340);
     }
 }
+
+// GLOBAL: GAME 0x1080d5e0
+int g_1080d5e0[64];
+// GLOBAL: GAME 0x107c0f4c
+int g_107c0f4c;
+
+// FUNCTION: GAME 0x101627f0
+void GAM_101627f0(int i)
+{
+    g_107c0c10.m_01 = i;
+    g_107c0c10.m_05 = g_1080d5e0[i];
+    g_107c0c10.m_type = 0x5a;
+    if (!g_1020da80) {
+        if (g_107c0fa0)
+            GAM_1014b640(*g_107c0fa0, &g_107c0c10, 9, 1, 0);
+        else
+            GAM_1014b640(g_107c0f4c, &g_107c0c10, 9, 1, 0);
+    } else {
+        GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
+    }
+}

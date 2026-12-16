@@ -1329,3 +1329,76 @@ int c_GAM_3d530::GetInfo(s_GAM_mpInfo *out)
         *out = m_1c;
     return 1;
 }
+
+struct s_GAM_e1c {
+    void *m_00;
+    void *m_04;
+    unsigned char _08[0x14];
+};
+
+class c_GAM_a840 {
+public:
+    void Clear();                                   // 0x1014a840
+
+    unsigned int m_00;
+    unsigned char _04[4];
+    s_GAM_e1c m_e[1];
+};
+
+// FUNCTION: GAME 0x1014a840
+void c_GAM_a840::Clear()
+{
+    for (unsigned int i = 0; i < m_00; i++) {
+        if (m_e[i].m_04) {
+            HeapFree(g_heap, 0, m_e[i].m_04);
+            m_e[i].m_04 = NULL;
+        }
+        if (m_e[i].m_00) {
+            HeapFree(g_heap, 0, m_e[i].m_00);
+            m_e[i].m_00 = NULL;
+        }
+    }
+    m_00 = 0;
+}
+
+void GAM_101ce9c0(float *pos, int id, float a, float b, int c, int d); // 0x101ce9c0
+
+// FUNCTION: GAME 0x10161b90
+void GAM_10161b90(s_GAM_msgExpl *m)
+{
+    switch (m->m_0d) {
+    case 1:
+        GAM_101ce9c0(m->m_01, 0xc7, 7.0f, 150.0f, m->m_11, m->m_15);
+        break;
+    case 2:
+        GAM_101ce9c0(m->m_01, 0xc7, 6.0f, 200.0f, m->m_11, m->m_15);
+        break;
+    case 3:
+        GAM_101ce9c0(m->m_01, 0xc6, 10.0f, 1000.0f, m->m_11, m->m_15);
+        break;
+    }
+}
+
+struct s_GAM_mpPl {
+    unsigned char _00[0x14];
+    int m_14;
+};
+
+// GLOBAL: GAME 0x107ae9c8
+s_GAM_mpPl *g_107ae9c8[64];
+
+// STUB: GAME 0x10164aa0 original caches cnt[1] in edx
+int GAM_PickSide(s_GAM_mpPl *self)
+{
+    unsigned int cnt[2];
+    cnt[1] = 0;
+    cnt[0] = 0;
+    for (int i = 0; i < 64; i++) {
+        s_GAM_mpPl *p = g_107ae9c8[i];
+        if (p && p != self)
+            cnt[p->m_14]++;
+    }
+    if (cnt[1] == cnt[0])
+        return rand() % 2;
+    return cnt[1] < cnt[0];
+}
