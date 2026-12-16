@@ -162,7 +162,9 @@ public:
 };
 
 struct s_GAM_tree {
-    unsigned char _00[0x68];
+    unsigned char _00[0x58];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
     unsigned int m_count;           // +0x68
     s_GAM_tree **m_child;           // +0x6c
     unsigned char _70[4];
@@ -1231,4 +1233,99 @@ void c_GAM_d28b::Func_10135c40(int a, int b)
             COM_message("s_GAM_Status::LoadNextMap in single");
         }
     }
+}
+
+class c_GAM_heapBuf {
+public:
+    void Free();                                    // 0x10102610
+};
+
+class c_GAM_36420 {
+public:
+    void Destroy();                                 // 0x10136420
+
+    unsigned char _00[0x40];
+    void *m_40;
+    void *m_44;
+    void *m_48;
+    unsigned char _4c[0x20c];
+    c_GAM_heapBuf *m_258;
+};
+
+// FUNCTION: GAME 0x10136420
+void c_GAM_36420::Destroy()
+{
+    if (m_44) {
+        HeapFree(g_heap, 0, m_44);
+        m_44 = NULL;
+    }
+    if (m_48) {
+        HeapFree(g_heap, 0, m_48);
+        m_48 = NULL;
+    }
+    if (m_40) {
+        HeapFree(g_heap, 0, m_40);
+        m_40 = NULL;
+    }
+    c_GAM_heapBuf *p = m_258;
+    if (p) {
+        p->Free();
+        operator delete(p);
+        m_258 = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x10148be0
+void GAM_TreeCollect(s_GAM_tree *t, char c, s_GAM_tree **out, unsigned int *n, unsigned int max)
+{
+    if (t->m_7c == 0x105 && t->m_80 && *(char *)t->m_80 == c && *n < max) {
+        out[*n] = t;
+        (*n)++;
+    }
+    for (unsigned int i = 0; i < t->m_count; i++) {
+        if (t->m_child[i]->m_58 & 8)
+            GAM_TreeCollect(t->m_child[i], c, out, n, max);
+    }
+}
+
+struct s_GAM_mpInfo {
+    int m[0x65];
+};
+
+extern int *g_107c0fa0;
+
+class c_GAM_3d530 {
+public:
+    int GetInfo(s_GAM_mpInfo *out);                 // 0x1013d530
+
+    int m_00;
+    unsigned char _04[0x18];
+    s_GAM_mpInfo m_1c;
+    unsigned char _1b0[0x74];
+    int m_224;
+};
+
+// FUNCTION: GAME 0x1013d530
+int c_GAM_3d530::GetInfo(s_GAM_mpInfo *out)
+{
+    if (out)
+        memset(out, 0, sizeof(*out));
+    if (m_224)
+        return 0;
+    switch (m_00) {
+    case 1:
+    case 3:
+        break;
+    case 2:
+        if (!g_107c0fa0)
+            return 0;
+        if (*g_107c0fa0)
+            break;
+        return 0;
+    default:
+        return 0;
+    }
+    if (out)
+        *out = m_1c;
+    return 1;
 }
