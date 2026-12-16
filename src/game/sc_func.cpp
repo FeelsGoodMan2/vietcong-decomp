@@ -2690,3 +2690,71 @@ void GAM_MP_ClearStats()
         }
     }
 }
+
+class c_SC_anim4b8 {
+public:
+    float Func_101b0520(float f, int a, int b, int c); // 0x101b0520
+};
+
+class c_SC_a18 {
+public:
+    void Func_1017edb0(int a);                      // 0x1017edb0
+};
+
+struct s_SC_plView {
+    unsigned char _000[0xf4];
+    int m_f4;                       // +0xf4
+    int m_f8;                       // +0xf8
+    unsigned char _0fc[0x3bc];
+    c_SC_anim4b8 m_4b8;             // +0x4b8
+    unsigned char _4b9[0x55f];
+    c_SC_a18 m_a18;                 // +0xa18
+};
+
+struct s_SC_plHandleV {
+    unsigned char _00[0xf4];
+    s_SC_plView *m_pl;              // +0xf4
+};
+
+// FUNCTION: GAME 0x101bae10
+void SC_101bae10(s_SC_plHandleV *h, float f)
+{
+    if (h) {
+        s_SC_plView *p = h->m_pl;
+        p->m_f8 = 0;
+        p->m_f4 = 0;
+        p->m_4b8.Func_101b0520(f, 0, 0, 1);
+    }
+}
+
+// FUNCTION: GAME 0x101bae50
+void SC_101bae50(s_SC_plHandleV *h, float f)
+{
+    if (h) {
+        s_SC_plView *p = h->m_pl;
+        p->m_f8 = 0;
+        p->m_f4 = 0;
+        p->m_4b8.Func_101b0520(f, 0, 1, 1);
+    }
+}
+
+// FUNCTION: GAME 0x101bb470
+void SC_P_SetSpecAnims(s_SC_plHandleV *h, int a)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_a18.Func_1017edb0(a);
+    else
+        COM_message("SC_P_SetSpecAnims() failed");
+}
+
+void GAM_10115f40(int v);                           // 0x10115f40
+void GAM_10115f10(const unsigned short *s);         // 0x10115f10
+
+// FUNCTION: GAME 0x101bfae0
+void SC_101bfae0(int id, char *text)
+{
+    if (id)
+        GAM_10115f40(id);
+    else
+        GAM_10115f10(UNI_AnsiToUniBuf(text, 0));
+}

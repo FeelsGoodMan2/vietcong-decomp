@@ -2740,3 +2740,96 @@ void GAM_10169340(int a, int b)
     g_107bdcd4.Func_1014f1e0(a, b);
     g_10797de0.Func_1013ef90(2);
 }
+
+// GLOBAL: GAME 0x107bdcd8
+int g_107bdcd8[0x994];
+// GLOBAL: GAME 0x107c0f40
+int g_107c0f40[0x1f];
+// GLOBAL: GAME 0x1020da78
+int g_1020da78[0x47];
+// GLOBAL: GAME 0x10777858
+extern int g_10777858;
+
+// FUNCTION: GAME 0x1016b320
+void GAM_1016b320()
+{
+    memset(g_107bdcd8, 0, sizeof(g_107bdcd8));
+    memset(g_107c0f40, 0, sizeof(g_107c0f40));
+    memset(g_1020da78, 0, sizeof(g_1020da78));
+    g_10777858 = 2;
+}
+
+struct s_GAM_slot220 {
+    int m_00, m_04, m_08, m_0c, m_10;
+    unsigned char _14[0x1fc];
+    int m_210;                      // +0x210
+    float m_214;                    // +0x214
+    int m_218;                      // +0x218
+    unsigned long _21c;
+};
+
+// GLOBAL: GAME 0x107ad084
+s_GAM_slot220 g_107ad088[3];
+
+// STUB: GAME 0x1014b070 the float constant is kept in a register
+void GAM_1014b070()
+{
+    s_GAM_slot220 *s = g_107ad088;
+    int n = 3;
+    do {
+        s->m_00 = 0;
+        s->m_04 = 0;
+        s->m_08 = 0;
+        s->m_0c = 0;
+        s->m_210 = 0x400;
+        s->m_218 = 0;
+        s->m_214 = 10240.0f;
+        s++;
+    } while (--n);
+}
+
+// FUNCTION: GAME 0x1016d660
+int GAM_1016d660(int *out)
+{
+    for (unsigned int i = 0; i < 3; i++) {
+        if (g_107ad088[i].m_08) {
+            if (out)
+                *out = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+class c_GAM_2d28 {
+public:
+    void Set(int i, unsigned int v);                // 0x1016daf0
+
+    unsigned char _000[0x264];
+    float m_264;                    // +0x264
+    float m_268;                    // +0x268
+    unsigned char _26c[0x2abc];
+    float m_2d28[1];                // +0x2d28
+};
+
+// FUNCTION: GAME 0x1016daf0
+void c_GAM_2d28::Set(int i, unsigned int v) { m_2d28[i] = (v + m_264) * m_268; }
+
+class c_GAM_c84d0 {
+public:
+    void Func_100c84d0();                           // 0x100c84d0
+};
+
+struct s_GAM_side28 {
+    unsigned char *m_00;
+    unsigned char _04[0x18];
+};
+
+// GLOBAL: GAME 0x106ae090
+s_GAM_side28 g_106ae090[1];
+
+// FUNCTION: GAME 0x101bcbe0
+void SC_101bcbe0(int side, int grp)
+{
+    ((c_GAM_c84d0 *)(g_106ae090[side].m_00 + grp * 0x920 + 0x20))->Func_100c84d0();
+}
