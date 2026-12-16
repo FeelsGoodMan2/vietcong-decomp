@@ -379,3 +379,17 @@ void GAM_100d9eb0() { memset(g_106c61d8, 0, sizeof(g_106c61d8)); }
 
 // FUNCTION: GAME 0x100dd1a0
 void GAM_Yield() { Sleep(0); }
+
+struct s_GAM_f4a0 {
+    void Reset();                                   // 0x1013f4a0
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x1013f4a0
+void s_GAM_f4a0::Reset()
+{
+    m_00 = 0;
+    if (g_curPlayer)
+        g_curPlayer->m_c8 |= 4;
+}
