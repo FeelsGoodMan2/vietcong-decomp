@@ -709,3 +709,136 @@ int SC_P_Ai_Get320(s_SC_plHandle *h)
         return 0;
     return h->m_pl->m_678->m_320;
 }
+
+// FUNCTION: GAME 0x101bc160
+void SC_P_Ai_LookAt(s_SC_plHandle *h, c_Vector3 *a)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a4ff0(a);
+}
+
+// FUNCTION: GAME 0x101bc180
+void SC_P_Ai_Set314(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Set314(a);
+}
+
+// FUNCTION: GAME 0x101bc0b0
+void SC_P_Ai_101bc0b0(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a4eb0(a);
+}
+
+// FUNCTION: GAME 0x101bc0d0
+void SC_P_Ai_101bc0d0(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a4d10(a);
+}
+
+// FUNCTION: GAME 0x101bbff0
+void SC_P_Ai_Set2b0(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Set2b0(a);
+}
+
+// FUNCTION: GAME 0x101bc010
+void SC_P_Ai_Set304(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Set304(a);
+}
+
+// FUNCTION: GAME 0x101bc030
+void SC_P_Ai_Set308(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Set308(a);
+}
+
+// FUNCTION: GAME 0x101bc330
+void SC_P_Ai_SetC6c(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->SetC6c(a);
+}
+
+// FUNCTION: GAME 0x101bc520
+void SC_P_Ai_101bc520(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a4610(a);
+}
+
+// FUNCTION: GAME 0x101bc370
+void SC_P_Ai_101bc370(s_SC_plHandle *h, c_Vector3 *a, int b)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a5340(a, b);
+}
+
+// FUNCTION: GAME 0x101bc3c0
+void SC_P_Ai_101bc3c0(s_SC_plHandle *h, int a, int b)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a9df0(a, b);
+}
+
+// FUNCTION: GAME 0x101bc090
+void SC_P_Ai_ResetMove(s_SC_plHandle *h)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a38c0();
+}
+
+// FUNCTION: GAME 0x101bbfc0
+int SC_P_Ai_GetState(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    s_GAM_PL_678 *ai = h->m_pl->m_678;
+    if (!ai)
+        return 0;
+    return ai->m_1dc;
+}
+
+// STUB: GAME 0x101bc3f0 load scheduling (arg loaded after m_pl)
+int SC_P_Ai_101bc3f0(s_SC_plHandle *h, int a)
+{
+    if (!h)
+        return 0;
+    c_GAM_player *pl = h->m_pl;
+    return pl->m_678->Func_101a9f10(a);
+}
+
+// FUNCTION: GAME 0x101bc770
+void SC_P_Ai_SetDb4(s_SC_plHandle *h, int v)
+{
+    if (h)
+        h->m_pl->m_678->m_db4 = v;
+}
+
+// FUNCTION: GAME 0x101bc790
+void SC_P_SetFlag40000(s_SC_plHandle *h)
+{
+    if (h)
+        h->m_pl->m_c8 |= 0x40000;
+}
+
+// FUNCTION: GAME 0x101bc7b0
+void SC_P_Ai_Set320(s_SC_plHandle *h, int v)
+{
+    if (h)
+        h->m_pl->m_678->m_320 = v;
+}
+
+// FUNCTION: GAME 0x101bc8b0
+void SC_P_Ai_SetE94(s_SC_plHandle *h, float v)
+{
+    s_GAM_PL_678 *ai = h->m_pl->m_678;
+    if (ai)
+        ai->SetE94Sq(v);
+}

@@ -146,6 +146,11 @@ struct s_GAM_PL_678 {
     void Func_101a38c0();                           // 0x101a38c0
     void Func_101a4040();                           // 0x101a4040
     void Func_101a4240();                           // 0x101a4240
+    void Func_101a4610(int a);                      // 0x101a4610
+    void Func_101a4d10(int a);                      // 0x101a4d10
+    void Func_101a4eb0(int a);                      // 0x101a4eb0
+    void Func_101a9df0(int a, int b);               // 0x101a9df0
+    int Func_101a9f10(int a);                       // 0x101a9f10
     void Set27c(int v);                             // 0x101a4cc0
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
@@ -216,7 +221,8 @@ struct s_GAM_PL_678 {
     unsigned char _cc8[0xe4];
     int m_dac;                      // +0xdac
     int m_db0;                      // +0xdb0
-    unsigned char _db4[0x58];
+    int m_db4;                      // +0xdb4
+    unsigned char _db8[0x54];
     int m_e0c;                      // +0xe0c
     unsigned char _e10[0x84];
     float m_e94;                    // +0xe94
