@@ -289,3 +289,54 @@ int GAM_ListSelData(HWND h, int *outIdx)
     int r = SendDlgItemMessageA(h, 0x493, 0x199, i, 0);
     return r == -1 ? 0 : r;
 }
+
+struct s_GAM_arr8 {
+    unsigned int RemoveAt(unsigned int i);          // 0x10034880
+
+    double *m_data;                 // +0x00
+    unsigned int m_cap;             // +0x04
+    unsigned int m_count;           // +0x08
+};
+
+// FUNCTION: GAME 0x10034880
+unsigned int s_GAM_arr8::RemoveAt(unsigned int i)
+{
+    if (i >= m_count)
+        return 0;
+    GAM_CopyMem(&m_data[i], &m_data[i + 1], (m_count - i) * 8);
+    m_count--;
+    GAM_ZeroMem(&m_data[m_count], 8);
+    return m_count;
+}
+
+int GAM_StrCmpI(const char *a, const char *b);     // 0x10023250
+int GAM_StrLen(const char *s);                      // 0x10023340
+
+struct s_GAM_namedDef {
+    unsigned char _00[0x20];
+    char m_name[1];                 // +0x20
+};
+
+struct s_GAM_namedRef {
+    s_GAM_namedDef *m_def;          // +0x00
+};
+
+struct s_GAM_namedList {
+    s_GAM_namedRef *Get(unsigned int i) { return i >= m_count ? NULL : m_items[i]; }
+    int Find(const char *name);                     // 0x100338e0
+
+    s_GAM_namedRef **m_items;       // +0x00
+    unsigned int m_cap;             // +0x04
+    unsigned int m_count;           // +0x08
+};
+
+// FUNCTION: GAME 0x100338e0
+int s_GAM_namedList::Find(const char *name)
+{
+    if (name && GAM_StrLen(name)) {
+        for (unsigned int i = 0; i < m_count; i++)
+            if (!GAM_StrCmpI(name, Get(i)->m_def->m_name))
+                return i;
+    }
+    return -1;
+}

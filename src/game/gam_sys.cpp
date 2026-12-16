@@ -3069,3 +3069,81 @@ int GAM_MutexRead(s_GAM_mutexVal *m, int *out)
         return 0;
     return ReleaseMutex(m->m_08) ? 0 : 3;
 }
+
+// GLOBAL: GAME 0x106abb90
+int g_cursorSaved;
+// GLOBAL: GAME 0x106abb94
+POINT g_cursorPos;
+// GLOBAL: GAME 0x106abb9c
+int g_cursorHidden;
+
+// FUNCTION: GAME 0x10037700
+void GAM_CursorSave(int hide)
+{
+    if (!g_cursorSaved) {
+        g_cursorSaved = 1;
+        GetCursorPos(&g_cursorPos);
+        if (hide == 1 && !g_cursorHidden) {
+            ShowCursor(FALSE);
+            g_cursorHidden = 1;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10037750
+void GAM_CursorRestore()
+{
+    if (g_cursorSaved == 1) {
+        g_cursorSaved = 0;
+        SetCursorPos(g_cursorPos.x, g_cursorPos.y);
+        if (g_cursorHidden == 1) {
+            ShowCursor(TRUE);
+            g_cursorHidden = 0;
+        }
+    }
+}
+
+// GLOBAL: GAME 0x10230270
+int g_10230270;
+// GLOBAL: GAME 0x10230274
+void *g_10230274;
+// GLOBAL: GAME 0x10230278
+void *g_10230278;
+
+// FUNCTION: GAME 0x100373c0
+void GAM_100373c0()
+{
+    if (g_10230270 > 0) {
+        if (g_10230274) {
+            HeapFree(g_heap, 0, g_10230274);
+            g_10230274 = NULL;
+        }
+        if (g_10230278) {
+            HeapFree(g_heap, 0, g_10230278);
+            g_10230278 = NULL;
+        }
+    }
+}
+
+// GLOBAL: GAME 0x1022eae8
+int g_1022eae8;
+// GLOBAL: GAME 0x1022eaec
+void *g_1022eaec;
+// GLOBAL: GAME 0x1022eaf0
+void *g_1022eaf0;
+
+// FUNCTION: GAME 0x10037430
+void GAM_10037430()
+{
+    if (g_1022eae8 > 0) {
+        if (g_1022eaec) {
+            HeapFree(g_heap, 0, g_1022eaec);
+            g_1022eaec = NULL;
+        }
+        if (g_1022eaf0) {
+            HeapFree(g_heap, 0, g_1022eaf0);
+            g_1022eaf0 = NULL;
+        }
+    }
+}
+
