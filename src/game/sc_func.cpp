@@ -2299,3 +2299,76 @@ void SC_PC_GetIntel(int *ids)
     for (int i = 0; i < 10; i++)
         ids[i] = g_curPlayer->m_weaponIds[10 + i];
 }
+
+// FUNCTION: GAME 0x101b8f20
+float SC_2VectorsDist(c_Vector3 *a, c_Vector3 *b) { return (*a - *b).Length(); }
+
+struct s_SC_P_status {
+    float m_health;                 // +0x00
+    float m_10;                     // +0x04
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    unsigned int m_pl10;            // +0x10
+};
+
+// FUNCTION: GAME 0x101ba2c0
+void SC_P_GetStatus(s_SC_plHandle *h, s_SC_P_status *out)
+{
+    if (h) {
+        c_GAM_player *pl = h->m_pl;
+        if (!pl) {
+            memset(out, 0, sizeof(*out));
+            return;
+        }
+        out->m_health = pl->m_2d0->m_health;
+        out->m_10 = pl->m_2d0->m_10;
+        out->m_08 = pl->m_08;
+        out->m_0c = pl->m_0c;
+        out->m_pl10 = pl->m_10;
+    }
+}
+
+// FUNCTION: GAME 0x101bbf60
+int SC_P_Ai_GetPeaceMode(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    int m = h->m_pl->m_678->m_238;
+    switch (m) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 3;
+    }
+    COM_message("SC_P_Ai_GetPeaceMode: unknown mode: %d", m);
+    return 0;
+}
+
+// STUB: GAME 0x101bc540 null-check branch layout
+void SC_P_Ai_GoTo(s_SC_plHandle *h, c_Vector3 *pos, float f)
+{
+    if (h) {
+        c_GAM_player *pl = h->m_pl;
+        pl->m_678->m_c0c = 1;
+        pl->m_678->m_c04 = 1;
+        pl->m_678->m_c10 = *pos;
+        pl->m_678->Func_10198cb0(&f);
+    }
+}
+
+// FUNCTION: GAME 0x101bc630
+void SC_P_Ai_Script_WatchPlayer(s_SC_plHandle *h, s_SC_plHandle *target, int a)
+{
+    if (!h) {
+        COM_message("SC_P_Ai_Script_WatchPlayer() failed");
+        return;
+    }
+    c_GAM_player *t = target ? target->m_pl : NULL;
+    if (t)
+        h->m_pl->m_678->Func_101a38c0();
+    h->m_pl->m_678->SetDac((int)t, a);
+}

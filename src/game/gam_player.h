@@ -151,6 +151,7 @@ struct s_GAM_PL_678 {
     void Func_101a5340(c_Vector3 *pos, int a);      // 0x101a5340
     void SetE94Sq(float v);                         // 0x101973f0
     void Func_10197410();                           // 0x10197410
+    void Func_10198cb0(float *a);                   // 0x10198cb0
     void Func_10197430(int a);                      // 0x10197430
     void Func_10199c50();                           // 0x10199c50
     void Func_1019e9e0(int a);                      // 0x1019e9e0
@@ -230,7 +231,10 @@ struct s_GAM_PL_678 {
     float m_b38;                    // +0xb38
     unsigned char _b3c[0xc8];
     unsigned int m_c04;             // +0xc04
-    unsigned char _c08[0x28];
+    unsigned long _c08;
+    int m_c0c;                      // +0xc0c
+    c_Vector3 m_c10;                // +0xc10
+    unsigned char _c1c[0x14];
     c_Vector3 m_c30;                // +0xc30
     unsigned long _c3c;
     s_GAM_PL_678_slot m_slots[3];   // +0xc40
