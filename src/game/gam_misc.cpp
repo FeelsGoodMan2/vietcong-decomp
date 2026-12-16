@@ -1,0 +1,443 @@
+// game.dll - assorted small functions (save getters, cursor, console, registry paths).
+#include <windows.h>
+#include <logs.h>
+#include <stdlib.h>
+
+extern HANDLE g_heap;
+int GAM_StrCpy(char *dst, const char *src);         // 0x10023210
+
+struct s_VER_Settings {
+    int m_00;
+    unsigned long m_04;
+    unsigned char _08[0x1c];
+};
+
+struct s_CNS_execommand {
+    int m_00;
+    unsigned char _04[0x2c];
+};
+
+int GAM_CNS_Exec(s_CNS_execommand *cmd, int a);     // 0x10145830
+
+struct s_SAV_1011e7b0 {
+    unsigned long m_00;
+    float m_04[3];
+    float m_10[3];
+    unsigned long m_1c;
+    unsigned long m_20;
+    unsigned long m_24;
+    void Get(char *buf, unsigned long &pos);
+};
+
+// FUNCTION: GAME 0x1011e7b0
+void s_SAV_1011e7b0::Get(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(m_04, buf, pos, 12);
+    GAM_SAV_Get(m_10, buf, pos, 12);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    GAM_SAV_Get(&m_24, buf, pos, 4);
+}
+
+struct s_GAM_nodRes {
+    int m_ref;
+    void *m_mem;
+    struct s_NOD *m_nod;
+    void Free()
+    {
+        if (m_nod) {
+            BES_ReleaseNOD(m_nod);
+            m_nod = NULL;
+        }
+        if (m_mem) {
+            HeapFree(g_heap, 0, m_mem);
+            m_mem = NULL;
+        }
+    }
+};
+
+struct s_GAM_nodResTab {
+    s_GAM_nodRes m_e[64];
+    int Release(unsigned int i);
+};
+
+// STUB: GAME 0x101275b0 original re-tests m_nod after inc/dec; ours folds it
+int s_GAM_nodResTab::Release(unsigned int i)
+{
+    if (i < 64) {
+        s_GAM_nodRes *e = &m_e[i];
+        if (e->m_nod) {
+            if (--e->m_ref == 0)
+                e->Free();
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10128c10
+void GAM_GetRegistryPath(char *dst, char *sub)
+{
+    s_VER_Settings s;
+    VER_GetVersionInfo(&s);
+    int n = GAM_StrCpy(dst, VER_GetRegistryRoot(s.m_04));
+    if (sub) {
+        if (dst[n - 1] != '\\') {
+            dst[n] = '\\';
+            n++;
+        }
+        GAM_StrCpy(dst + n, sub);
+    }
+}
+
+// GLOBAL: GAME 0x1077928c
+HCURSOR g_1077928c;
+
+// FUNCTION: GAME 0x10129e70
+void GAM_ShowCursor(int on)
+{
+    if (on) {
+        if (!g_1077928c) {
+            g_1077928c = LoadCursorA(NULL, IDC_ARROW);
+            if (!g_1077928c)
+                COM_message("Load IDC_ARROW failed");
+        }
+        SetCursor(g_1077928c);
+    } else {
+        SetCursor(NULL);
+    }
+}
+
+// FUNCTION: GAME 0x10136840
+void GAM_CNS_Process()
+{
+    s_CNS_execommand cmd;
+    if (CNS_GetCommand(&cmd)) {
+        if (!GAM_CNS_Exec(&cmd, 0))
+            COM_message("GAM_CNS_Process() : unprocessed command: %d", cmd.m_00);
+        CNS_RelCommand(&cmd);
+    }
+}
+
+class c_PHS_do {
+public:
+    unsigned char _00[0x10];
+    unsigned long m_flags;          // +0x10
+};
+
+struct s_NOD {
+    unsigned char _00[0x8c];
+    c_PHS_do *m_dobj;               // +0x8c
+};
+
+class c_GAM_sndObj {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void V11(int a, int b);
+};
+
+struct s_GAM_tree {
+    unsigned char _00[0x68];
+    unsigned int m_count;           // +0x68
+    s_GAM_tree **m_child;           // +0x6c
+    unsigned char _70[4];
+    s_NOD *m_nod;                   // +0x74
+    unsigned char _78[4];
+    int m_7c;                       // +0x7c
+    c_GAM_sndObj *m_80;             // +0x80
+};
+
+// FUNCTION: GAME 0x10139460
+void GAM_TreeReIndexMaterials(s_GAM_tree *t)
+{
+    if (t->m_nod && t->m_nod->m_dobj && (t->m_nod->m_dobj->m_flags & 0x20)) {
+        PHS_DO_ReIndexMaterials(t->m_nod->m_dobj);
+        t->m_nod->m_dobj->m_flags &= ~0x20;
+    }
+    for (unsigned int i = 0; i < t->m_count; i++)
+        GAM_TreeReIndexMaterials(t->m_child[i]);
+}
+
+// FUNCTION: GAME 0x1013bd50
+void GAM_Tree1013bd50(s_GAM_tree *t)
+{
+    if (t->m_7c == 1 && t->m_80)
+        t->m_80->V11(0x21, 0);
+    for (unsigned int i = 0; i < t->m_count; i++)
+        GAM_Tree1013bd50(t->m_child[i]);
+}
+
+extern int g_10777858;
+void GAM_1013c240(int a, int b, int c, int d);      // 0x1013c240
+
+// STUB: GAME 0x1013c980 deferred stack cleanup differs between the two calls
+void GAM_1013c980()
+{
+    COM_fpu_set();
+    COM_SndExt_ResetPlayers();
+    if (g_10777858 == 2) {
+        GAM_1013c240(1, 1, 1, 0);
+        g_10777858 = 1;
+        GAM_1013c240(1, 1, 1, 1);
+    }
+}
+
+// GLOBAL: GAME 0x1077929c
+float g_1077929c;
+
+inline float GAM_FRand() { return (float)rand() * (1.0f / 32767.0f); }
+
+struct s_GAM_13e050 {
+    int m_00, m_04, m_08;
+    unsigned char _0c[0x20c];
+    int m_218, m_21c, m_220, m_224;
+    void Init();
+};
+
+// STUB: GAME 0x1013e050 our build folds the two fmul constants
+void s_GAM_13e050::Init()
+{
+    m_00 = 0;
+    m_04 = 0;
+    m_08 = -1;
+    m_218 = 0;
+    m_21c = 0;
+    m_220 = -1;
+    m_224 = 0;
+    g_1077929c = GAM_FRand() * 120.0f + 60.0f;
+}
+
+extern int g_10777f84;
+extern int g_10777f88;
+// GLOBAL: GAME 0x10777f8c
+int g_10777f8c;
+extern int g_1020da78[0x47];
+int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800
+
+#pragma pack(push, 1)
+struct s_GAM_msg8 {
+    unsigned char m_00;
+    unsigned char m_01;
+    unsigned char m_02;
+    int m_03;
+    int m_07;
+};
+#pragma pack(pop)
+
+class c_GAM_797de0 {
+public:
+    void Func_1013ef90(int a);                      // 0x1013ef90
+    int Func_1013efe0(unsigned char *msg, int b);   // 0x1013efe0
+
+    int m_00;
+    int m_04;
+    unsigned char m_08;
+};
+
+// FUNCTION: GAME 0x1013ef90
+void c_GAM_797de0::Func_1013ef90(int a)
+{
+    s_GAM_msg8 m;
+    m.m_01 = (unsigned char)g_10777f84;
+    m.m_03 = g_10777f88;
+    m.m_07 = m_04;
+    m.m_00 = 8;
+    m.m_02 = m_08;
+    GAM_1014b800(a, &m, 0xb, 1, 0);
+}
+
+// FUNCTION: GAME 0x1013efe0
+int c_GAM_797de0::Func_1013efe0(unsigned char *msg, int b)
+{
+    if (!b && !g_1020da78[0]) {
+        g_10777f84 = msg[1];
+        g_10777f88 = *(int *)(msg + 3);
+        g_10777f8c = msg[2];
+        m_04 = *(int *)(msg + 7);
+    }
+    return 0xb;
+}
+
+struct s_GAM_e20 {
+    unsigned char _00[8];
+    int m_08, m_0c, m_10;
+    unsigned char _14[4];
+    char *m_18;
+    unsigned char _1c[4];
+};
+
+class c_GAM_list20 {
+public:
+    int Has(int *v);                                // 0x10141d20
+    int HasName(char *s);                           // 0x10141d70
+
+    int m_00;
+    unsigned int m_04;
+    s_GAM_e20 *m_08;
+};
+
+// STUB: GAME 0x10141d20 loop-invariant hoisting of v[0]/v[1] differs
+int c_GAM_list20::Has(int *v)
+{
+    int x = v[0];
+    int y = v[1];
+    for (unsigned int i = 0; i < m_04; i++) {
+        if (m_08[i].m_08 == x && m_08[i].m_0c == y && m_08[i].m_10 == v[2])
+            return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10141d70
+int c_GAM_list20::HasName(char *s)
+{
+    for (unsigned int i = 0; i < m_04; i++) {
+        if (m_08[i].m_18 && COM_TXT_strings_same(m_08[i].m_18, s))
+            return 1;
+    }
+    return 0;
+}
+
+// GLOBAL: GAME 0x10777f6c
+int g_10777f6c;
+void GAM_10166440(int a, int b, int c, int d, int e); // 0x10166440
+
+// FUNCTION: GAME 0x10144fb0
+int GAM_10144fb0(int a)
+{
+    if (g_10777f6c) {
+        if (a)
+            GAM_10166440(a, 0x1d, 0, 1, 0);
+        else
+            GAM_10166440(0, 0x1d, 0, 0, 1);
+        return 1;
+    }
+    return 0;
+}
+
+// GLOBAL: GAME 0x107943c0
+int g_107943c0;
+
+class c_GAM_104f80 {
+public:
+    int Func_10104f80(unsigned long t);             // 0x10104f80
+};
+
+class c_GAM_timer {
+public:
+    void Tick();                                    // 0x101498d0
+    void Func_10149930();                           // 0x10149930
+
+    unsigned long m_00;
+    c_GAM_104f80 *m_04;
+};
+
+// FUNCTION: GAME 0x101498d0
+void c_GAM_timer::Tick()
+{
+    if (m_04) {
+        unsigned long dt = timeGetTime() - m_00;
+        if (dt) {
+            m_00 = timeGetTime();
+            g_107943c0 += dt;
+            OSI_Set("global_testik: %d", g_107943c0);
+            if (m_04->Func_10104f80(timeGetTime()))
+                Func_10149930();
+        }
+    }
+}
+
+class c_GNET_SrvStats {
+public:
+    int Index(int pl);                              // 0x10149ac0
+    short *PlInvMsl(int pl, unsigned int k);        // 0x10149c30
+
+    unsigned char _00[0x1c];
+    short m_1c[1][276];
+};
+
+// FUNCTION: GAME 0x10149c30
+short *c_GNET_SrvStats::PlInvMsl(int pl, unsigned int k)
+{
+    int i = Index(pl);
+    if (k < 7) {
+        ++m_1c[i][k];
+        return &m_1c[i][k];
+    }
+    COM_message("c_GNET_SrvStats::PlInvMsl() error");
+}
+
+class c_GAM_14afa0 {
+public:
+    void Reset();                                   // 0x1014afa0
+
+    unsigned char _00[0x14];
+    float m_14[20];
+    float m_64[9];
+    float m_88;
+    float m_8c;
+    int m_90;
+};
+
+// FUNCTION: GAME 0x1014afa0
+void c_GAM_14afa0::Reset()
+{
+    int i;
+    for (i = 0; i < 20; i++)
+        m_14[i] = m_88 * m_8c;
+    for (i = 0; i < 9; i++)
+        m_64[i] = m_88 * m_8c;
+    m_90 = 0;
+}
+
+struct s_GAM_link {
+    s_GAM_link *m_next;
+};
+
+// GLOBAL: GAME 0x107bdcc8
+s_GAM_link *g_107bdcc8;
+// GLOBAL: GAME 0x107bdccc
+s_GAM_link *g_107bdccc;
+
+// FUNCTION: GAME 0x1014b0d0
+void GAM_FreeLinks()
+{
+    while (g_107bdcc8) {
+        s_GAM_link *n = g_107bdcc8->m_next;
+        if (g_107bdcc8)
+            HeapFree(g_heap, 0, g_107bdcc8);
+        g_107bdcc8 = n;
+    }
+    g_107bdccc = NULL;
+}
+
+struct s_GNET_client {
+    int m_id;
+    unsigned char _04[0x4c];
+};
+
+extern int g_107bddf8;
+// GLOBAL: GAME 0x107bde00
+s_GNET_client g_107bde00[32];
+
+// FUNCTION: GAME 0x1014b5c0
+s_GNET_client *GNET_FindClient(int id)
+{
+    for (unsigned int i = 0; i < (unsigned int)g_107bddf8; i++) {
+        if (g_107bde00[i].m_id == id)
+            return &g_107bde00[i];
+    }
+    COM_message("GNET_FindClient(%d) failed", id);
+    return NULL;
+}
