@@ -3147,3 +3147,48 @@ void GAM_10037430()
     }
 }
 
+
+// GLOBAL: GAME 0x1071d084
+s_GAM_ent4c g_1071d084[1];
+
+// FUNCTION: GAME 0x10118ea0
+int GAM_IsKnownId(unsigned int id)
+{
+    if (!id)
+        return 1;
+    if (id & 0xf0000000)
+        return 1;
+    for (unsigned int i = 0; i < g_1071d06c; i++)
+        if (g_1071d084[i].m_id == (int)id)
+            return 1;
+    return 0;
+}
+
+// GLOBAL: GAME 0x1072341c
+unsigned int g_1072341c;
+// GLOBAL: GAME 0x107632f0
+int g_107632f0[30];
+
+// FUNCTION: GAME 0x1011bd70
+void GAM_1011bd70(unsigned int n, const void *src)
+{
+    if (n > 15)
+        n = 15;
+    g_1072341c = n;
+    memcpy(g_107632f0, src, n * 8);
+    g_10763368 = 0x84c;
+    g_1075ca54 = 4.0f;
+}
+
+// STUB: GAME 0x1011e020 value copied through ecx before the stores
+void GAM_1011e020(int a, float b)
+{
+    if ((float)fabs(b) < 0.05f) {
+        int v = a;
+        g_10777438 = a;
+        g_10777430 = v;
+    } else {
+        g_10777430 = a;
+        *(float *)&g_10777434 = 1.0f / b;
+    }
+}
