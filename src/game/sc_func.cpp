@@ -1969,3 +1969,61 @@ void SC_MP_Signal2(int a, int v)
     g_106b4518 = 0;
     SNDS_PlaySound(0, 0x2aaf, COM_SndCtrl_Create(NULL, 5, 0), 5, 0, 0x2000, 0, 0);
 }
+
+extern c_GAM_PlScript *g_plScripts[1];
+extern unsigned int g_numPlScripts;
+
+// FUNCTION: GAME 0x101bae90
+void SC_P_ScriptMessage(unsigned long id, unsigned long p1, unsigned long p2)
+{
+    for (unsigned int i = 0; i < g_numPlScripts; i++) {
+        if (g_plScripts[i]->m_param3 == id) {
+            g_plScripts[i]->Message(p1, p2);
+            return;
+        }
+    }
+    COM_message("SC_P_ScriptMessage() failed");
+}
+
+// FUNCTION: GAME 0x101bb9b0
+void SC_P_SetFlag80000000Off(s_SC_plHandle *h, int on)
+{
+    // Reads the local player's flags but writes them to h's player.
+    if (on)
+        h->m_pl->m_c8 = g_curPlayer->m_c8 & ~0x80000000;
+    else
+        h->m_pl->m_c8 = g_curPlayer->m_c8 | 0x80000000;
+}
+
+// FUNCTION: GAME 0x101bbc10
+void SC_P_DisableSpeaking(s_SC_plHandle *h, int on)
+{
+    if (!h) {
+        COM_message("SC_P_DisableSpeaking, error 1");
+        return;
+    }
+    if (h->m_pl) {
+        if (on)
+            h->m_pl->m_cc |= 0x10000;
+        else
+            h->m_pl->m_cc &= ~0x10000;
+    } else
+        COM_message("SC_P_DisableSpeaking, error 2");
+}
+
+// FUNCTION: GAME 0x101bbcd0
+int SC_P_Ai_GetMode(s_SC_plHandle *h)
+{
+    if (!h) {
+        COM_message("SC_P_Ai_GetMode() error");
+        return 0;
+    }
+    switch (h->m_pl->m_678->Get27c()) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    }
+    COM_message("SC_P_Ai_GetMode: unknown mode");
+    return 0;
+}

@@ -244,6 +244,7 @@ address,name,size,match
 0x101bad80,SC_MP_Signal2,80,100.00
 0x101badd0,SC_Is106b4514,32,100.00
 0x101badf0,SC_101badf0,32,100.00
+0x101bae90,SC_P_ScriptMessage,80,100.00
 0x101baee0,SC_P_Get18If1,32,100.00
 0x101baf00,SC_P_Get18If1Ex,48,100.00
 0x101baf30,SC_P_Get18If3,32,100.00
@@ -274,6 +275,7 @@ address,name,size,match
 0x101bb8b0,SC_P_CloseEyes,48,100.00
 0x101bb960,SC_P_SetAmmo,48,100.00
 0x101bb990,SC_P_GetFlag20000,32,100.00
+0x101bb9b0,SC_P_SetFlag80000000Off,80,100.00
 0x101bba00,SC_P_SetFlagCc4Off,48,100.00
 0x101bba30,SC_P_SetFlagCc8Off,48,100.00
 0x101bba60,SC_P_SetFlagCc10Off,48,100.00
@@ -284,6 +286,8 @@ address,name,size,match
 0x101bbb80,SC_P_Set2c30,32,100.00
 0x101bbba0,SC_P_Ai_101bbba0,48,39.58
 0x101bbbd0,SC_P_IsSpecAnim,64,100.00
+0x101bbc10,SC_P_DisableSpeaking,96,100.00
+0x101bbcd0,SC_P_Ai_GetMode,80,100.00
 0x101bbfc0,SC_P_Ai_GetState,48,100.00
 0x101bbff0,SC_P_Ai_Set2b0,32,100.00
 0x101bc010,SC_P_Ai_Set304,32,100.00
