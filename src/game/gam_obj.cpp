@@ -1728,3 +1728,43 @@ unsigned int c_GAM_bitmap::GetPixel(int x, int y)
         return m_bits[y * m_w + x];
     return 0xff000000;
 }
+
+struct s_GAM_heapObj {
+    unsigned char _00[0x14];
+    void *m_14;                     // +0x14
+};
+
+// FUNCTION: GAME 0x1000b790
+int GAM_FreeHeapObj(int unused, s_GAM_heapObj *p)
+{
+    if (p->m_14) {
+        HeapFree(g_heap, 0, p->m_14);
+        p->m_14 = NULL;
+    }
+    if (p)
+        HeapFree(g_heap, 0, p);
+    return 1;
+}
+
+class c_GAM_c210 {
+public:
+    int Set118(int v);                              // 0x1000c210
+
+    unsigned char _00[0x118];
+    int m_118;                      // +0x118
+    int m_11c;                      // +0x11c
+    unsigned long _120;
+    int m_124;                      // +0x124
+};
+
+// FUNCTION: GAME 0x1000c210
+int c_GAM_c210::Set118(int v)
+{
+    int old = m_118;
+    if (v == 2) {
+        m_11c = 0;
+        m_124 = 0;
+    }
+    m_118 = v;
+    return old;
+}

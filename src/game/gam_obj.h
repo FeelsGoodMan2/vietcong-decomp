@@ -69,6 +69,8 @@ public:
 struct s_GAM_innerItem {
     unsigned int m_flags;           // +0x00
     int m_04;                       // +0x04
+    unsigned char _08[0xc];
+    int m_14;                       // +0x14
 };
 
 class c_GAM_str2 {
@@ -112,6 +114,8 @@ public:
     int Func_1000ece0(int a, int b);                // 0x1000ece0
     int Func_1000ed70(int a, int b);                // 0x1000ed70
     int Func_1000edb0(int a, int b);                // 0x1000edb0
+    int SetItem14(unsigned int i, int v);           // 0x1000ee10
+    int CountFlagged();                             // 0x1000df00
     int Func_1000ede0(int i);                       // 0x1000ede0
 };
 

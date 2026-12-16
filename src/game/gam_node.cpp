@@ -68,3 +68,35 @@ c_GAM_flagPair::c_GAM_flagPair() {}
 // STUB: GAME 0x10019960 copy constructor; compare.py cannot tell overloaded constructors apart
 c_GAM_flagPair::c_GAM_flagPair(const c_GAM_flagPair &o) : m_00(o.m_00), m_04(o.m_04), m_08(o.m_08) {}
 
+
+// FUNCTION: GAME 0x1000df00
+int c_GAM_inner::CountFlagged()
+{
+    int n = 0;
+    if ((short)m_f0 == 1)
+        return 0;
+    for (unsigned int i = 0; i < m_numItems; i++)
+        if (m_items[i]->m_flags & 1)
+            n++;
+    return n;
+}
+
+// FUNCTION: GAME 0x1000edb0
+int c_GAM_inner::Func_1000edb0(int i, int v)
+{
+    if ((unsigned int)i >= m_numItems)
+        return -1;
+    s_GAM_innerItem *p = m_items[i];
+    int old = p->m_04;
+    p->m_04 = v;
+    return old;
+}
+
+// FUNCTION: GAME 0x1000ee10
+int c_GAM_inner::SetItem14(unsigned int i, int v)
+{
+    if (i >= m_numItems)
+        return 0;
+    m_items[i]->m_14 = v;
+    return 1;
+}
