@@ -100,3 +100,110 @@ int c_GAM_inner::SetItem14(unsigned int i, int v)
     m_items[i]->m_14 = v;
     return 1;
 }
+
+class c_GAM_ref8 {
+public:
+    int Acquire();                                  // 0x100054e0
+    void Release();                                 // 0x100054f0
+};
+
+// FUNCTION: GAME 0x100018f0
+void c_GAM_node::SetFlagBits(unsigned int f)
+{
+    f &= 0x31e1;
+    unsigned long old = m_flags;
+    if (f) {
+        m_flags = old | f;
+        if (m_flags != old && f != 0x2000) {
+            m_flags |= 0x10;
+            if (f & 0x20) {
+                Func_100022f0(0x22, 0, 0, 0xc);
+                Func_100022f0(0xc2, 1, 0, 8);
+            }
+        }
+    }
+}
+
+// STUB: GAME 0x10001950 uses edi for the new flags value
+void c_GAM_node::ClrFlagBits(unsigned int f)
+{
+    f &= 0x31e1;
+    unsigned long old = m_flags;
+    if (f) {
+        unsigned long n = old & ~f;
+        m_flags = n;
+        if (n != old && f != 0x2000) {
+            m_flags = n | 0x10;
+            if (f & 0x20) {
+                Func_100022f0(0x22, 0, 0, 0xc);
+                Func_100022f0(0xc2, 0, 0, 8);
+            }
+        }
+    }
+}
+
+int GAM_10023ba0(int a, int b);                     // 0x10023ba0
+int GAM_10023b10(int a, int b, int c, int d, int e); // 0x10023b10
+
+// FUNCTION: GAME 0x10001d80
+c_GAM_nodeOwner *c_GAM_node::SetOwner(c_GAM_nodeOwner *o)
+{
+    c_GAM_nodeOwner *old = m_owner;
+    if (old != o) {
+        if (old)
+            GAM_10023ba0(old->m_34, (int)this);
+        if (o)
+            GAM_10023b10(o->m_34, (int)this, 0, -1, 0);
+        m_owner = o;
+    }
+    return old;
+}
+
+// FUNCTION: GAME 0x100028c0
+void c_GAM_node::Func_100028c0()
+{
+    if (!(m_flags & 4) && (m_flags & 0x80)) {
+        if (m_owner)
+            m_owner->Notify(0x12, this, 0, 0);
+        m_flags |= 4;
+        V9(0xc0, 1, 0);
+        m_flags |= 0x10;
+    }
+}
+
+// FUNCTION: GAME 0x10002f50
+int c_GAM_node::SetRes(c_GAM_ref8 *r, unsigned int i)
+{
+    if (i >= 9)
+        return 7;
+    if (r)
+        r->Acquire();
+    if (m_res[i])
+        m_res[i]->Release();
+    m_res[i] = r;
+    return 0;
+}
+
+// FUNCTION: GAME 0x10003050
+void c_GAM_node::SetPos(int x, int y)
+{
+    if (x != m_04 || y != m_08) {
+        Func_100022f0(0x22, 0, 0, 0xc);
+        m_04 = x;
+        m_08 = y;
+        Func_100022f0(0x22, 0, 0, 0xc);
+    }
+}
+
+// STUB: GAME 0x10001260 value and count registers swapped
+unsigned long GAM_EncodeSigned7(unsigned long v, int n)
+{
+    v &= 0xffffff;
+    if (n > 127)
+        n = 127;
+    else if (n < -127)
+        n = -127;
+    if (n < 0)
+        n = -n | 0xffffff80;
+    return v | (n << 24);
+}

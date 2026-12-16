@@ -10,7 +10,9 @@ public:
     void Notify24(c_GAM_node *n);                   // 0x100026d0
     void AddRef() { m_c0++; }
 
-    unsigned char _00[0xc0];
+    unsigned char _00[0x34];
+    int m_34;                       // +0x34
+    unsigned char _38[0x88];
     int m_c0;                       // +0xc0
 };
 
@@ -31,6 +33,13 @@ public:
     void Func_10002900();                           // 0x10002900
     void Func_10002ae0();                           // 0x10002ae0
     void Func_10001d00();                           // 0x10001d00
+    void Func_100022f0(int code, int a, int b, int c); // 0x100022f0
+    void SetFlagBits(unsigned int f);               // 0x100018f0
+    void ClrFlagBits(unsigned int f);               // 0x10001950
+    void Func_100028c0();                           // 0x100028c0
+    void SetPos(int x, int y);                      // 0x10003050
+    c_GAM_nodeOwner *SetOwner(c_GAM_nodeOwner *o);  // 0x10001d80
+    int SetRes(class c_GAM_ref8 *r, unsigned int i); // 0x10002f50
     unsigned long GetFlags();                       // 0x100019b0
     void SetId(int id);                             // 0x100019c0
     unsigned long GetDc();                          // 0x10001a10
@@ -51,7 +60,9 @@ public:
     int SetSlot2(unsigned int i, int v);            // 0x10002b40
     int SetSlot3(unsigned int i, int v);            // 0x10002b70
 
-    unsigned char _04[0x1c];
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    unsigned char _0c[0x14];
     int m_20;                       // +0x20
     c_GAM_nodeOwner *m_owner;       // +0x24
     unsigned long m_flags;          // +0x28
@@ -60,7 +71,8 @@ public:
     int m_slots[5];                 // +0x38
     int m_slots2[9];                // +0x4c
     int m_slots3[9];                // +0x70
-    unsigned char _94[0x38];
+    class c_GAM_ref8 *m_res[9];     // +0x94
+    unsigned char _b8[0x14];
     int m_cc;                       // +0xcc
     unsigned char _d0[0xc];
     unsigned long m_dc;             // +0xdc

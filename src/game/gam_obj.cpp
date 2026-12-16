@@ -622,6 +622,8 @@ public:
     int Func_1001d100();                            // 0x1001d100
 
     unsigned char _00[0x12c];
+    inline struct s_GAM_apiEnt *Ent(unsigned int i, int type);
+
     struct s_GAM_apiEnt **m_ents;   // +0x12c
     unsigned long _130;
     unsigned int m_numEnts;         // +0x134
@@ -1786,11 +1788,19 @@ struct s_GAM_apiEnt {
     s_GAM_apiTarget *m_04;          // +0x04
 };
 
+inline s_GAM_apiEnt *c_GAM_apiInner::Ent(unsigned int i, int type)
+{
+    s_GAM_apiEnt *e = m_ents[i];
+    if (e && i < m_numEnts && e->m_type == type)
+        return e;
+    return NULL;
+}
+
 // STUB: GAME 0x1001e6d0 eax/ecx register swap
 int GAM_API_1001e6d0(c_GAM_apiNode *p, unsigned int i, int c)
 {
-    s_GAM_apiEnt *e = p->m_f8->m_ents[i];
-    if (e && i < p->m_f8->m_numEnts && e->m_type == 4)
+    s_GAM_apiEnt *e = p->m_f8->Ent(i, 4);
+    if (e)
         return e->m_04->m_18->Func_1000ede0(c);
     return 0;
 }
