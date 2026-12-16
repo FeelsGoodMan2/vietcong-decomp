@@ -41,7 +41,7 @@ struct s_ED_ent {
     c_ED_obj *m_80;                 // +0x80
     unsigned char _84[0x4];
     float *m_88;                    // +0x88
-    unsigned char _8c[0x4];
+    c_PHS_do *m_8c;                 // +0x8c
     c_COM_BURN_obj *m_90;           // +0x90
 };
 
@@ -434,4 +434,100 @@ void c_ED_groups::ClearMark8000()
             e->m_58 &= ~0x8000;
         }
     }
+}
+
+// FUNCTION: GAME 0x1008ab50
+void ED_ReleasePhys(s_ED_ent *e)
+{
+    if (e->m_8c) {
+        PHS_DO_Release(e->m_8c, 0);
+        e->m_8c = NULL;
+    }
+    if (e->m_90) {
+        COM_BURNOBJ_Release(e->m_90);
+        e->m_90 = NULL;
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        ED_ReleasePhys(e->m_kids[i]);
+}
+
+// GLOBAL: GAME 0x1022fc98
+unsigned int g_edNumSlots;
+
+// STUB: GAME 0x100a0b20 slot pointer walked instead of indexed
+s_ED_ent *ED_FindByType(unsigned int start, int type)
+{
+    if (start <= 1)
+        start = 1;
+    for (unsigned int i = start; i < g_edNumSlots; i++) {
+        s_ED_entSlot *slot = g_edSlots[i];
+        if (slot && slot->m_ent && slot->m_ent->m_7c == type)
+            return g_edSlots[i]->m_ent;
+    }
+    return NULL;
+}
+
+struct s_ED_flags4 {
+    int AnySet(unsigned char f);                    // 0x1008e760
+
+    int m_00, m_04, m_08, m_0c;
+};
+
+// FUNCTION: GAME 0x1008e760
+int s_ED_flags4::AnySet(unsigned char f)
+{
+    if ((f & 1) && m_00)
+        return 1;
+    if ((f & 2) && m_04)
+        return 1;
+    if ((f & 4) && m_08)
+        return 1;
+    if ((f & 8) && m_0c)
+        return 1;
+    return 0;
+}
+
+// GLOBAL: GAME 0x1054ef08
+int g_1054ef08;
+// GLOBAL: GAME 0x1054ef0c
+int g_1054ef0c;
+// GLOBAL: GAME 0x1054ef10
+int g_1054ef10;
+// GLOBAL: GAME 0x1054ef14
+int g_1054ef14;
+// GLOBAL: GAME 0x1054ef18
+int g_1054ef18;
+// GLOBAL: GAME 0x1054ef1c
+float g_1054ef1c;
+// GLOBAL: GAME 0x1054ef20
+int g_1054ef20;
+// GLOBAL: GAME 0x1054ef30
+int g_1054ef30;
+// GLOBAL: GAME 0x1054ef4c
+int g_1054ef4c;
+// GLOBAL: GAME 0x1054ef50
+int g_1054ef50;
+// GLOBAL: GAME 0x1054ef64
+int g_1054ef64;
+// GLOBAL: GAME 0x1054ef68
+int g_1054ef68;
+// GLOBAL: GAME 0x1054ef6c
+int g_1054ef6c;
+
+// FUNCTION: GAME 0x100a47d0
+void ED_ResetView()
+{
+    g_1054ef08 = 1;
+    g_1054ef0c = 0;
+    g_1054ef10 = 0;
+    g_1054ef14 = 0;
+    g_1054ef18 = 0;
+    g_1054ef1c = 10.0f;
+    g_1054ef20 = 0;
+    g_1054ef30 = 0;
+    g_1054ef4c = 0;
+    g_1054ef50 = -1;
+    g_1054ef64 = 0;
+    g_1054ef68 = 0;
+    g_1054ef6c = 0;
 }
