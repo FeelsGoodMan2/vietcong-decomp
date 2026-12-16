@@ -534,7 +534,7 @@ struct s_SC_obj08 {
 // GLOBAL: GAME 0x10777fb8
 int g_10777fb8;
 // GLOBAL: GAME 0x1082ba9c
-int g_1082ba9c;
+unsigned int g_1082ba9c;
 // GLOBAL: GAME 0x10777324
 int g_10777324;
 // GLOBAL: GAME 0x10777fcc
@@ -547,7 +547,7 @@ void SC_Set10777fb8(int v) { g_10777fb8 = v; }
 int SC_101bd250(s_SC_obj08 *a, int b) { return GAM_10089f30(b, a, &a->m_0c); }
 
 // FUNCTION: GAME 0x101bd490
-int SC_Get1082ba9c() { return g_1082ba9c; }
+unsigned int SC_Get1082ba9c() { return g_1082ba9c; }
 
 // FUNCTION: GAME 0x101bd4a0
 void SC_Set10777324(int v) { g_10777324 = v; }
@@ -587,3 +587,125 @@ void SC_WP_BlockerRelease(s_COM_wp_blocker *b) { COM_WP_Blocker_Release(b); }
 
 // FUNCTION: GAME 0x101bcf80
 int SC_101bcf80(int a, void *b) { return GAM_10089f30(a, b, NULL); }
+
+void GAM_10161ad0(void *a);                         // 0x10161ad0
+void GAM_100cc760(void *a, int b, int c);           // 0x100cc760
+int GAM_101c24a0(int a, int b, int c, int d);       // 0x101c24a0
+int SC_101bc920(int a, int b, int c, int d);        // 0x101bc920
+
+class c_GAM_106ad4b8 {
+public:
+    int Func_100c5030(int a, int b);                // 0x100c5030
+};
+// GLOBAL: GAME 0x106ad4b8
+c_GAM_106ad4b8 g_106ad4b8;
+
+class c_GAM_10826d80 {
+public:
+    void Func_101d38c0();                           // 0x101d38c0
+};
+// GLOBAL: GAME 0x10826d80
+c_GAM_10826d80 g_10826d80;
+
+// SIZE 0x1c
+class c_GAM_106ae080 {
+public:
+    int Func_100c6dd0(int a);                       // 0x100c6dd0
+    int Func_100c6f10(int *a);                      // 0x100c6f10
+
+    unsigned long d[7];
+};
+// GLOBAL: GAME 0x106ae080
+c_GAM_106ae080 g_106ae080[1];
+
+struct s_SC_plHandle {
+    unsigned char _00[0xf4];
+    c_GAM_player *m_pl;             // +0xf4
+};
+
+// FUNCTION: GAME 0x101bd200
+void SC_101bd200(void *a)
+{
+    GAM_10161ad0(a);
+    GAM_100cc760(a, 0, 0);
+}
+
+// FUNCTION: GAME 0x101bd220
+int SC_101bd220(int a, int b) { return g_106ad4b8.Func_100c5030(a, b); }
+
+// FUNCTION: GAME 0x101bd470
+void SC_Raise1082ba9c(unsigned int v)
+{
+    if (v > g_1082ba9c) {
+        g_1082ba9c = v;
+        g_10826d80.Func_101d38c0();
+    }
+}
+
+// FUNCTION: GAME 0x101bd4d0
+int SC_SND_SetEnvironment(unsigned long a, unsigned long b, float c) { return SNDS_SetEnvironment(a, b, c); }
+
+// FUNCTION: GAME 0x101bd680
+int SC_SND_PlaySound2D(unsigned long id) { return SNDS_PlaySound(0, id, NULL, 5, 0, 0xf00, 0, 0); }
+
+// FUNCTION: GAME 0x101bd830
+int SC_SND_MusicFadeVolume(unsigned long a, unsigned long b, unsigned long c) { return SNDS_Music_FadeVolume(a, b, c); }
+
+// FUNCTION: GAME 0x101bd850
+int SC_101bd850(int a, int b, int c, int d) { return GAM_101c24a0(a, b, c, d); }
+
+// FUNCTION: GAME 0x101bcff0
+int SC_101bcff0(int i, int b) { return g_106ae080[i].Func_100c6dd0(b); }
+
+// FUNCTION: GAME 0x101bd010
+int SC_101bd010(int *p) { return g_106ae080[*p].Func_100c6f10(p); }
+
+// FUNCTION: GAME 0x101bca30
+int SC_101bca30(int a, int b, int c) { return SC_101bc920(a, b, c, 0); }
+
+// FUNCTION: GAME 0x101bc120
+unsigned int SC_P_Ai_Get328(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->m_328;
+}
+
+// FUNCTION: GAME 0x101bc140
+int SC_P_Ai_Get32c(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->m_32c;
+}
+
+// FUNCTION: GAME 0x101bc220
+void SC_P_Ai_101bc220(s_SC_plHandle *h)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a4240();
+}
+
+// FUNCTION: GAME 0x101bc350
+int SC_P_Ai_GetC6c(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->m_c6c;
+}
+
+// FUNCTION: GAME 0x101bc480
+int SC_P_Ai_GetC70(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->m_c70;
+}
+
+// FUNCTION: GAME 0x101bc7d0
+int SC_P_Ai_Get320(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->m_320;
+}

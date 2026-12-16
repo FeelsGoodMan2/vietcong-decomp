@@ -145,6 +145,7 @@ struct s_GAM_PL_678 {
     void Func_101a2900(int mode, c_Vector3 *pos);   // 0x101a2900
     void Func_101a38c0();                           // 0x101a38c0
     void Func_101a4040();                           // 0x101a4040
+    void Func_101a4240();                           // 0x101a4240
     void Set27c(int v);                             // 0x101a4cc0
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
@@ -201,7 +202,7 @@ struct s_GAM_PL_678 {
     int m_320;                      // +0x320
     unsigned int m_numPts;          // +0x324
     unsigned int m_328;             // +0x328
-    unsigned char _32c[0x4];
+    int m_32c;                      // +0x32c
     s_GAM_PL_678_pt m_pts[64];      // +0x330
     unsigned char _b30[0xd4];
     unsigned int m_c04;             // +0xc04
@@ -209,7 +210,8 @@ struct s_GAM_PL_678 {
     s_GAM_PL_678_slot m_slots[3];   // +0xc40
     unsigned char _c64[0x8];
     int m_c6c;                      // +0xc6c
-    unsigned char _c70[0x54];
+    int m_c70;                      // +0xc70
+    unsigned char _c74[0x50];
     int m_cc4;                      // +0xcc4
     unsigned char _cc8[0xe4];
     int m_dac;                      // +0xdac
