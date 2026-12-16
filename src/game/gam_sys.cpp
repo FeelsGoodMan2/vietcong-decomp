@@ -1891,3 +1891,104 @@ int GAM_RegQuery(HKEY k, const char *name, BYTE *data, DWORD len)
     DWORD l = len;
     return RegQueryValueExA(k, name, 0, &type, data, &l) ? 0xff : 0;
 }
+
+// FUNCTION: GAME 0x10023950
+int GAM_WcsCpy(unsigned short *dst, const unsigned short *src)
+{
+    int n = -1;
+    if (!dst)
+        return 0;
+    if (!src) {
+        *dst = 0;
+        return 0;
+    }
+    unsigned short c;
+    do {
+        n++;
+        c = src[n];
+        dst[n] = c;
+    } while (c);
+    return n;
+}
+
+// FUNCTION: GAME 0x100239b0
+int GAM_StrToWcs(unsigned short *dst, const char *src)
+{
+    int n = -1;
+    if (!dst)
+        return 0;
+    if (!src) {
+        *dst = 0;
+        return 0;
+    }
+    unsigned char c;
+    do {
+        n++;
+        c = src[n];
+        dst[n] = c;
+    } while (c);
+    return n;
+}
+
+// FUNCTION: GAME 0x100239f0
+int GAM_WcsToStr(char *dst, const unsigned short *src)
+{
+    int n = -1;
+    if (!dst)
+        return 0;
+    if (!src) {
+        *dst = 0;
+        return 0;
+    }
+    unsigned short c;
+    do {
+        n++;
+        c = src[n];
+        if (c & 0xff00)
+            dst[n] = '?';
+        else
+            dst[n] = (char)c;
+    } while (c);
+    return n;
+}
+
+// FUNCTION: GAME 0x10023d50
+float GAM_Trunc(float x)
+{
+    int old;
+    int cw;
+    float r;
+    __asm {
+        wait
+        fnstcw word ptr cw
+        mov ebx, cw
+        mov old, ebx
+        or cw, 0xc00
+        fldcw word ptr cw
+        fld x
+        frndint
+        fstp r
+        fldcw word ptr old
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x10023d80
+int GAM_Round(float x)
+{
+    int old;
+    int cw;
+    int r;
+    __asm {
+        wait
+        fnstcw word ptr cw
+        mov ebx, cw
+        mov old, ebx
+        and cw, 0xf3ff
+        fldcw word ptr cw
+        fld x
+        fistp r
+        fldcw word ptr old
+    }
+    return r;
+}
