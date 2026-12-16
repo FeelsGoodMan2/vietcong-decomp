@@ -88,7 +88,28 @@ struct s_GAM_c5e00 {
     int m_74c;                      // +0x74c
 };
 
+struct s_GAM_PL_678_slot {
+    int m_id;                       // +0x00
+    float m_time;                   // +0x04
+    int m_val;                      // +0x08
+};
+
+// SIZE 0x20
+struct s_GAM_PL_678_pt {
+    c_Vector3 m_pos;                // +0x00
+    int m_id;                       // +0x0c
+    unsigned char _10[0x10];
+};
+
 struct s_GAM_PL_678 {
+    void ResetPts()
+    {
+        m_320 = 0;
+        m_318 = m_owner;
+        m_numPts = 0;
+    }
+
+    int FindPt(int id, c_Vector3 *out);             // 0x101a5ac0
     void ClearCC4() { m_cc4 = 0; }
     void ResetState4() { if (m_1dc == 4) m_1dc = 0; }
     void SetMode(int mode, c_Vector3 *pos)
@@ -105,6 +126,18 @@ struct s_GAM_PL_678 {
         m_20c = 3;
     }
 
+    void ResetMove()
+    {
+        m_20 = 0;
+        m_50 = 0;
+        m_60 = 0;
+        m_170 = 0;
+        Func_101a4040();
+    }
+
+    void Func_101a3780(c_GAM_player *p);            // 0x101a3780
+    void Func_101a5070(int i, int id, float t, int v); // 0x101a5070
+    void Func_101a5340(c_Vector3 *pos, int a);      // 0x101a5340
     void SetE94Sq(float v);                         // 0x101973f0
     void Func_10197410();                           // 0x10197410
     void Func_10199c50();                           // 0x10199c50
@@ -151,17 +184,30 @@ struct s_GAM_PL_678 {
     int m_27c;                      // +0x27c
     unsigned char _280[0x30];
     int m_2b0;                      // +0x2b0
-    unsigned char _2b4[0x50];
+    int m_2b4;                      // +0x2b4
+    int m_2b8;                      // +0x2b8
+    c_Vector3 m_2bc;                // +0x2bc
+    float m_2c8;                    // +0x2c8
+    c_Vector3 m_2cc;                // +0x2cc
+    int m_2d8;                      // +0x2d8
+    unsigned char _2dc[0x28];
     int m_304;                      // +0x304
     int m_308;                      // +0x308
     int m_30c;                      // +0x30c
     float m_310;                    // +0x310
     int m_314;                      // +0x314
-    unsigned char _318[0x10];
+    c_GAM_player *m_318;            // +0x318
+    unsigned long _31c;
+    int m_320;                      // +0x320
+    unsigned int m_numPts;          // +0x324
     unsigned int m_328;             // +0x328
-    unsigned char _32c[0x8d8];
+    unsigned char _32c[0x4];
+    s_GAM_PL_678_pt m_pts[64];      // +0x330
+    unsigned char _b30[0xd4];
     unsigned int m_c04;             // +0xc04
-    unsigned char _c08[0x64];
+    unsigned char _c08[0x38];
+    s_GAM_PL_678_slot m_slots[3];   // +0xc40
+    unsigned char _c64[0x8];
     int m_c6c;                      // +0xc6c
     unsigned char _c70[0x54];
     int m_cc4;                      // +0xcc4
@@ -535,6 +581,7 @@ public:
     void FindNear(c_GAM_player **list, unsigned int *count, float a, float b); // 0x1017af90
     int FindNearWoundedFriend(c_GAM_player **out);  // 0x1017b110
     int FindNear_1017b1c0(c_GAM_player **out);      // 0x1017b1c0
+    void Func_1017b720(c_GAM_player **out, unsigned int *n, int a); // 0x1017b720
     float Func_101b59d0();                          // 0x101b59d0
     void StartWobble(int a);                        // 0x1017b670
     void GetGroupMembers(c_GAM_player **out, unsigned int *count, int excludeSelf); // 0x1017b720

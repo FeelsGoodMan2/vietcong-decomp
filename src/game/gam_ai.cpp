@@ -1,5 +1,6 @@
 // game.dll - per-player AI state (s_GAM_PL_678, c_GAM_player::m_678).
 #include <math.h>
+#include <string.h>
 #include "gam_player.h"
 #include "gam_plscript.h"
 
@@ -28,13 +29,16 @@ void s_GAM_PL_678::Func_1019e9e0(int a)
 void s_GAM_PL_678::Func_101a2900(int mode, c_Vector3 *pos) { SetMode(mode, pos); }
 
 // FUNCTION: GAME 0x101a38c0
-void s_GAM_PL_678::Func_101a38c0()
+void s_GAM_PL_678::Func_101a38c0() { ResetMove(); }
+
+// FUNCTION: GAME 0x101a3780
+void s_GAM_PL_678::Func_101a3780(c_GAM_player *p)
 {
-    m_20 = 0;
-    m_50 = 0;
-    m_60 = 0;
-    m_170 = 0;
-    Func_101a4040();
+    ResetMove();
+    ResetState4();
+    m_cc4 = 0;
+    m_238 = 1;
+    m_218 = p;
 }
 
 // FUNCTION: GAME 0x101a4cc0
@@ -79,6 +83,42 @@ inline int s_GAM_PL_678::IsCur()
 
 // FUNCTION: GAME 0x101a52d0
 int s_GAM_PL_678::IsCurPlayer() { return IsCur(); }
+
+// FUNCTION: GAME 0x101a5070
+void s_GAM_PL_678::Func_101a5070(int i, int id, float t, int v)
+{
+    if (m_slots[i].m_time > 0.0f && m_slots[i].m_time < t && m_slots[i].m_id == id)
+        return;
+    m_slots[i].m_id = id;
+    m_slots[i].m_time = t;
+    m_slots[i].m_val = v;
+}
+
+static inline float PlPhaseTime(c_GAM_player *p) { return p->m_phaseTime; }
+
+// FUNCTION: GAME 0x101a5340
+void s_GAM_PL_678::Func_101a5340(c_Vector3 *pos, int a)
+{
+    m_2b4 = 2;
+    m_2b8 = 0;
+    m_2bc = *pos;
+    m_2c8 = PlPhaseTime(m_owner);
+    memset(&m_2cc, 0, sizeof(m_2cc));
+    m_2d8 = a;
+}
+
+// FUNCTION: GAME 0x101a5ac0
+int s_GAM_PL_678::FindPt(int id, c_Vector3 *out)
+{
+    for (unsigned int i = 0; i < m_numPts; i++) {
+        if (m_pts[i].m_id == id) {
+            if (out)
+                *out = m_pts[i].m_pos;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // STUB: GAME 0x101a5300 branch layout (call path placed last) not reproduced
 int s_GAM_PL_678::Func_101a5300()
@@ -134,5 +174,18 @@ void GAM_SetPlFollowCur(c_GAM_player **pl, unsigned int n)
         s_GAM_PL_678 *ai = pl[i]->m_678;
         if (ai)
             ai->Follow(g_curPlayer);
+    }
+}
+
+// STUB: GAME 0x101abd50 register allocation (edi/esi swapped)
+void GAM_ResetGroupPts(c_GAM_player *pl)
+{
+    c_GAM_player *buf[32];
+    unsigned int n = 32;
+    pl->Func_1017b720(buf, &n, 1);
+    for (unsigned int i = 0; i < n; i++) {
+        s_GAM_PL_678 *ai = buf[i]->m_678;
+        if (ai)
+            ai->ResetPts();
     }
 }
