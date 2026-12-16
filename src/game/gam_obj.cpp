@@ -1447,3 +1447,61 @@ public:
 
 // FUNCTION: GAME 0x100ee9d0
 int c_GAM_ee9d0::Get34() { return m_34; }
+
+class c_GAM_ddbb0 {
+public:
+    int Func_100ddbb0(int a, int c, int d, int e);  // 0x100ddbb0
+    int Func_100ee310(int a, int c, int d, int e);  // 0x100ee310
+    int Func_100effd0(int a, int b, int c, int d);  // 0x100effd0
+};
+
+// FUNCTION: GAME 0x100de1a0
+int GAM_100de1a0(int a, c_GAM_ddbb0 *b, int c, int d, int e) { return b->Func_100ddbb0(a, c, d, e); }
+
+// FUNCTION: GAME 0x100ee1d0
+int GAM_100ee1d0(int a, c_GAM_ddbb0 *b, int c, int d, int e) { return b->Func_100ee310(a, c, d, e); }
+
+// FUNCTION: GAME 0x100ee9e0
+int GAM_100ee9e0(int a, int b, int c, int d, c_GAM_ddbb0 *e) { return e->Func_100effd0(a, b, c, d); }
+
+class c_GAM_refD : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_refD();                          // 0x100f7240
+};
+
+// FUNCTION: GAME 0x100f7240
+c_GAM_refD::~c_GAM_refD() {}
+
+class c_GAM_f7f30 {
+public:
+    void Func_100f7f30();                           // 0x100f7f30
+};
+
+// FUNCTION: GAME 0x100f7650
+int GAM_100f7650(int a, c_GAM_f7f30 *b, int msg)
+{
+    int r = 0;
+    if (msg == 0x701) {
+        b->Func_100f7f30();
+        r = 1;
+    }
+    return r;
+}
+
+struct s_GAM_1c8 {
+    int v[0x72];
+};
+
+// GLOBAL: GAME 0x1071cbac
+int g_1071cbac;
+// GLOBAL: GAME 0x1071bd08
+s_GAM_1c8 g_1071bd08;
+
+// FUNCTION: GAME 0x100f9e50
+int GAM_100f9e50(s_GAM_1c8 *out)
+{
+    if (!g_1071cbac)
+        return 0;
+    *out = g_1071bd08;
+    return 1;
+}
