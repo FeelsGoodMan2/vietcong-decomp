@@ -1451,6 +1451,8 @@ class c_COM_event {
 public:
     unsigned char _00[0xc];
     int m_0c;                       // +0x0c
+    unsigned char _10[0x10];
+    float m_20;                     // +0x20
 };
 
 // FUNCTION: GAME 0x101b8b90
@@ -1911,4 +1913,59 @@ s_SC_2f68 *SC_MP_GetBest2d7c(int *out)
     if (out)
         *out = best;
     return ret;
+}
+
+// FUNCTION: GAME 0x101b90b0
+void SC_PC_EnableMovementAndLooking_90b0(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableMovementAndLooking() failed");
+        return;
+    }
+    if (on)
+        g_curPlayer->m_c8 &= ~0x4000;
+    else
+        g_curPlayer->m_c8 |= 0x4000;
+}
+
+// FUNCTION: GAME 0x101b90f0
+void SC_PC_EnableMovementAndLooking_90f0(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableMovementAndLooking() failed");
+        return;
+    }
+    if (on)
+        g_curPlayer->m_c8 &= ~0x400000;
+    else
+        g_curPlayer->m_c8 |= 0x400000;
+}
+
+// FUNCTION: GAME 0x101b9330
+void SC_EventEnable(char *name, int on)
+{
+    c_COM_event *e = COM_EVLIST_Find(name);
+    if (e) {
+        if (on)
+            e->m_20 = 0.01f;
+        else
+            e->m_20 = 3.4028235e+38f;
+    } else
+        LG(2, "SC_EventEnable: event not found: %s", name);
+}
+
+// FUNCTION: GAME 0x101bace0
+void SC_MP_Signal(int v)
+{
+    g_106b4514 = v;
+    g_106b4518 = 0;
+    SNDS_PlaySound(0, 0x2aaf, COM_SndCtrl_Create(NULL, 5, 0), 5, 0, 0x2000, 0, 0);
+}
+
+// FUNCTION: GAME 0x101bad80
+void SC_MP_Signal2(int a, int v)
+{
+    g_106b4514 = v;
+    g_106b4518 = 0;
+    SNDS_PlaySound(0, 0x2aaf, COM_SndCtrl_Create(NULL, 5, 0), 5, 0, 0x2000, 0, 0);
 }
