@@ -146,6 +146,7 @@ struct s_GAM_PL_678 {
     void Func_101a38c0();                           // 0x101a38c0
     void Func_101a4040();                           // 0x101a4040
     void Func_101a4240();                           // 0x101a4240
+    void Func_101a5b20(c_GAM_player *p, int a, int b); // 0x101a5b20
     void Func_101a3960(int a, int b, int c);        // 0x101a3960
     void Func_101a9fb0(int a, int b, int c, int d); // 0x101a9fb0
     void Func_101a4610(int a);                      // 0x101a4610
@@ -277,7 +278,9 @@ public:
 };
 
 struct s_GAM_PL_1c {
-    unsigned char _00[0xa0];
+    unsigned char _00[0xc];
+    int m_0c;                       // +0x0c
+    unsigned char _10[0x90];
     c_GAM_PL_18 *m_a0;              // +0xa0
 };
 
@@ -764,12 +767,17 @@ public:
     unsigned char _83c[0x20];
     unsigned char m_85c[0x12c];     // +0x85c
     float m_burn[6];                // +0x988
-    unsigned char _9a0[0x28];
+    unsigned char _9a0[0x20];
+    int m_9c0;                      // +0x9c0
+    unsigned long _9c4;
     s_GAM_PL_hand m_hands[2];       // +0x9c8
     s_GAM_PL_eqp m_eqp[4];          // +0x9d8
-    unsigned char _a18[0x60];
+    unsigned char _a18[0x5c];
+    int m_a74;                      // +0xa74
     float m_a78;                    // +0xa78
-    unsigned char _a7c[0x44];
+    unsigned char _a7c[0x8];
+    int m_a84;                      // +0xa84
+    unsigned char _a88[0x38];
     int m_ac0;                      // +0xac0
     unsigned char _ac4[0x04];
     int m_lastWeaponType;           // +0xac8

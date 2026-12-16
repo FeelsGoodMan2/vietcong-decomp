@@ -1027,3 +1027,169 @@ c_GAM_PL_18 *SC_P_Get18If2(s_SC_plHandle *h)
         return h->m_pl->m_18;
     return NULL;
 }
+
+float GAM_10118e30(c_GAM_player *pl);               // 0x10118e30
+int GAM_10118d80(c_GAM_player *pl);                 // 0x10118d80
+
+// FUNCTION: GAME 0x101bb300
+float SC_P_101bb300(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0.0f;
+    c_GAM_player *pl = h->m_pl;
+    if (!pl)
+        return 0.0f;
+    return GAM_10118e30(pl);
+}
+
+// FUNCTION: GAME 0x101bb330
+int SC_P_101bb330(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    c_GAM_player *pl = h->m_pl;
+    if (!pl)
+        return 0;
+    return GAM_10118d80(pl);
+}
+
+// FUNCTION: GAME 0x101bb350
+void SC_P_EnableLonelyWolfKiller(s_SC_plHandle *h, int v)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_9c0 = v;
+    else
+        COM_message("SC_P_EnableLonelyWolfKiller() failed");
+}
+
+// FUNCTION: GAME 0x101bb440
+void SC_P_UnLink3pvEqp(s_SC_plHandle *h, unsigned int slot)
+{
+    if (h && h->m_pl)
+        h->m_pl->Eqp3pv_Remove(slot);
+    else
+        COM_message("SC_P_UnLink3pvEqp() failed");
+}
+
+// FUNCTION: GAME 0x101bb6f0
+void SC_P_SetActive(s_SC_plHandle *h, int on)
+{
+    if (h && h->m_pl)
+        h->m_pl->SetCollide(on);
+    else
+        COM_message("SC_P_SetActive() failed");
+}
+
+// FUNCTION: GAME 0x101bb850
+void SC_P_SetRadarColor(s_SC_plHandle *h, int v)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_a74 = v;
+    else
+        COM_message("SC_P_SetRadarColor() failed");
+}
+
+// FUNCTION: GAME 0x101bb880
+void SC_P_SetNoAmmo(s_SC_plHandle *h)
+{
+    if (h && h->m_pl)
+        h->m_pl->ClearAmmo();
+    else
+        COM_message("SC_P_SetNoAmmo() failed");
+}
+
+// FUNCTION: GAME 0x101bb8b0
+void SC_P_CloseEyes(s_SC_plHandle *h, int v)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_a84 = v;
+    else
+        COM_message("SC_P_CloseEyes() failed");
+}
+
+// FUNCTION: GAME 0x101bb960
+void SC_P_SetAmmo(s_SC_plHandle *h, unsigned int type, int count)
+{
+    if (h && h->m_pl)
+        h->m_pl->SetAmmo(type, count);
+    else
+        COM_message("SC_P_SetAmmo() failed");
+}
+
+// FUNCTION: GAME 0x101bb750
+void SC_P_SetFlagCc1(s_SC_plHandle *h, int on)
+{
+    if (on)
+        h->m_pl->m_cc |= 1;
+    else
+        h->m_pl->m_cc &= ~1;
+}
+
+// FUNCTION: GAME 0x101bba00
+void SC_P_SetFlagCc4Off(s_SC_plHandle *h, int on)
+{
+    if (on)
+        h->m_pl->m_cc &= ~4;
+    else
+        h->m_pl->m_cc |= 4;
+}
+
+// FUNCTION: GAME 0x101bba30
+void SC_P_SetFlagCc8Off(s_SC_plHandle *h, int on)
+{
+    if (on)
+        h->m_pl->m_cc &= ~8;
+    else
+        h->m_pl->m_cc |= 8;
+}
+
+// FUNCTION: GAME 0x101bba60
+void SC_P_SetFlagCc10Off(s_SC_plHandle *h, int on)
+{
+    if (on)
+        h->m_pl->m_cc &= ~16;
+    else
+        h->m_pl->m_cc |= 16;
+}
+
+// FUNCTION: GAME 0x101bb720
+int SC_P_IsNotFlag2000(s_SC_plHandle *h)
+{
+    if (h && h->m_pl)
+        return (~h->m_pl->m_c8 >> 13) & 1;
+    return 0;
+}
+
+// STUB: GAME 0x101bbba0 load scheduling
+void SC_P_Ai_101bbba0(s_SC_plHandle *h, s_SC_plHandle *other, int a, int b)
+{
+    s_GAM_PL_678 *ai = h->m_pl->m_678;
+    ai->Func_101a5b20(other->m_pl, a, b);
+}
+
+// FUNCTION: GAME 0x101bad30
+int SC_Get106b4514(int *out)
+{
+    if (g_106b4514 && !g_106b4518) {
+        *out = g_106b4514;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bac60
+void SC_P_101bac60(s_SC_plHandle *h, float a)
+{
+    if (h && h->m_pl)
+        h->m_pl->Func_10188e70(a, 0, 0, -1.0f, 0);
+}
+
+// FUNCTION: GAME 0x101baf00
+c_GAM_PL_18 *SC_P_Get18If1Ex(s_SC_plHandle *h, int *out)
+{
+    if (h && h->m_pl->m_14 == 1) {
+        *out = h->m_pl->m_1c->m_0c;
+        return h->m_pl->m_18;
+    }
+    return NULL;
+}
