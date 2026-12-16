@@ -269,6 +269,11 @@ public:
     virtual ~c_GAM_ref8();
 
     int Acquire();                                  // 0x100054e0
+    void ReleaseRef()
+    {
+        if (--m_08 == 0)
+            delete this;
+    }
     void Release();                                 // 0x100054f0
     void Set14(int v);                              // 0x100060f0
 
@@ -287,11 +292,95 @@ int c_GAM_ref8::Acquire()
 }
 
 // FUNCTION: GAME 0x100054f0
-void c_GAM_ref8::Release()
-{
-    if (--m_08 == 0)
-        delete this;
-}
+void c_GAM_ref8::Release() { ReleaseRef(); }
 
 // FUNCTION: GAME 0x100060f0
 void c_GAM_ref8::Set14(int v) { m_14 = v; }
+
+class c_GAM_fwd {
+public:
+    void GetRange(int *a, int *b);                  // 0x10006500
+    int Get10();                                    // 0x10006890
+    int Func_10007470(int a, int b, int c, int d, int e); // 0x10007470
+    int Func_100074a0(int a, int b, int mode, int c, int d, int e); // 0x100074a0
+    int GetRange2(int *out);                        // 0x10007640
+    int Func_10007660(int a, int b, int c);         // 0x10007660
+    int Func_10007680(int a, int b, int c);         // 0x10007680
+    int Func_100076a0(int mode, int a, int b, int c); // 0x100076a0
+    int Func_100078b0(int a, int b, int c, int d, int e); // 0x100078b0
+    int Func_100078e0(int a, int b, int c, int d, int e); // 0x100078e0
+    int Func_10007d00(int a, int b, int c, int d, int e); // 0x10007d00
+    int Func_10007d30(int a, int b, int c, int d, int e); // 0x10007d30
+    int Func_100083e0(int a, int b, int c, int d);  // 0x100083e0
+    int Func_10008400(int a, int b, int c, int d);  // 0x10008400
+    int Func_10008460(int a, int b, int mode, int c, int d); // 0x10008460
+    int Func_10008420(int a, int b);                // 0x10008420
+    int Func_10008440(int a, int b);                // 0x10008440
+    int Func_100089c0(int mode, int a, int b);      // 0x100089c0
+
+    unsigned char _00[0x10];
+    int m_10;                       // +0x10
+    unsigned char _14[0x4];
+    int m_18;                       // +0x18
+    int m_1c;                       // +0x1c
+};
+
+// FUNCTION: GAME 0x10006500
+void c_GAM_fwd::GetRange(int *a, int *b)
+{
+    *a = m_18;
+    *b = m_1c;
+}
+
+// FUNCTION: GAME 0x10006890
+int c_GAM_fwd::Get10() { return m_10; }
+
+// FUNCTION: GAME 0x10007470
+int c_GAM_fwd::Func_10007470(int a, int b, int c, int d, int e) { return Func_100074a0(a, b, 2, c, d, e); }
+
+// FUNCTION: GAME 0x10007640
+int c_GAM_fwd::GetRange2(int *out)
+{
+    out[0] = m_18;
+    out[1] = m_1c;
+    return 0;
+}
+
+// FUNCTION: GAME 0x10007660
+int c_GAM_fwd::Func_10007660(int a, int b, int c) { return Func_100076a0(1, a, b, c); }
+
+// FUNCTION: GAME 0x10007680
+int c_GAM_fwd::Func_10007680(int a, int b, int c) { return Func_100076a0(2, a, b, c); }
+
+// FUNCTION: GAME 0x100078b0
+int c_GAM_fwd::Func_100078b0(int a, int b, int c, int d, int e) { return Func_100078e0(a, b, c, d, e); }
+
+// FUNCTION: GAME 0x10007d00
+int c_GAM_fwd::Func_10007d00(int a, int b, int c, int d, int e) { return Func_10007d30(a, b, c, d, e); }
+
+// FUNCTION: GAME 0x100083e0
+int c_GAM_fwd::Func_100083e0(int a, int b, int c, int d) { return Func_10008460(a, b, 1, c, d); }
+
+// FUNCTION: GAME 0x10008400
+int c_GAM_fwd::Func_10008400(int a, int b, int c, int d) { return Func_10008460(a, b, 2, c, d); }
+
+// FUNCTION: GAME 0x10008420
+int c_GAM_fwd::Func_10008420(int a, int b) { return Func_100089c0(1, a, b); }
+
+// FUNCTION: GAME 0x10008440
+int c_GAM_fwd::Func_10008440(int a, int b) { return Func_100089c0(2, a, b); }
+
+void GAM_10023140(void *p);                         // 0x10023140
+
+struct s_GAM_holder {
+    unsigned char _00[0x10];
+    c_GAM_ref8 *m_10;               // +0x10
+};
+
+// FUNCTION: GAME 0x10006a70
+int GAM_ReleaseHolder(int a, s_GAM_holder *h)
+{
+    h->m_10->ReleaseRef();
+    GAM_10023140(h);
+    return 1;
+}
