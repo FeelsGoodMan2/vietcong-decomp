@@ -522,3 +522,68 @@ void SC_SetFlag200000(s_SC_flags58 *p, int on)
     else
         p->m_58 &= ~0x200000;
 }
+
+int GAM_10089f30(int a, void *b, void *c);          // 0x10089f30
+
+struct s_SC_obj08 {
+    unsigned char _00[0x8];
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+};
+
+// GLOBAL: GAME 0x10777fb8
+int g_10777fb8;
+// GLOBAL: GAME 0x1082ba9c
+int g_1082ba9c;
+// GLOBAL: GAME 0x10777324
+int g_10777324;
+// GLOBAL: GAME 0x10777fcc
+int g_10777fcc;
+
+// FUNCTION: GAME 0x101bd240
+void SC_Set10777fb8(int v) { g_10777fb8 = v; }
+
+// FUNCTION: GAME 0x101bd250
+int SC_101bd250(s_SC_obj08 *a, int b) { return GAM_10089f30(b, a, &a->m_0c); }
+
+// FUNCTION: GAME 0x101bd490
+int SC_Get1082ba9c() { return g_1082ba9c; }
+
+// FUNCTION: GAME 0x101bd4a0
+void SC_Set10777324(int v) { g_10777324 = v; }
+
+// FUNCTION: GAME 0x101bd4b0
+void SC_SetNot10777fcc(int v) { g_10777fcc = v == 0; }
+
+// FUNCTION: GAME 0x101bd7b0
+void SC_SND_SetHearableRatio(float r) { SNDS_SetHearableRatio(r); }
+
+// FUNCTION: GAME 0x101bd7c0
+void SC_SND_PlayMusic(unsigned long id) { COM_message("SC_SND_PlayMusic(%d) is obsolete ! remove it !", id); }
+
+// FUNCTION: GAME 0x101bd7e0
+void SC_SND_MusicPlay(unsigned long a, unsigned long b) { SNDS_Music_Play(a, b, (void *)1); }
+
+// FUNCTION: GAME 0x101bd800
+void SC_SND_MusicStop(unsigned long a) { SNDS_Music_Stop(a); }
+
+// FUNCTION: GAME 0x101bd810
+void SC_SND_MusicStopFade(unsigned long a, unsigned long b) { SNDS_Music_StopFade(a, b); }
+
+// FUNCTION: GAME 0x101bd870
+int *SC_101bd870(s_SC_obj08 *p) { return &p->m_08; }
+
+// FUNCTION: GAME 0x101bcbc0
+void SC_Ai_SetFormationType() { COM_message("SC_Ai_SetFormationType"); }
+
+// FUNCTION: GAME 0x101bcbd0
+void SC_Ai_SetFormationSize() { COM_message("SC_Ai_SetFormationSize"); }
+
+// FUNCTION: GAME 0x101bcec0
+s_COM_wp_blocker *SC_WP_BlockerCreate(void *p) { return COM_WP_Blocker_Create(4, p); }
+
+// FUNCTION: GAME 0x101bcee0
+void SC_WP_BlockerRelease(s_COM_wp_blocker *b) { COM_WP_Blocker_Release(b); }
+
+// FUNCTION: GAME 0x101bcf80
+int SC_101bcf80(int a, void *b) { return GAM_10089f30(a, b, NULL); }
