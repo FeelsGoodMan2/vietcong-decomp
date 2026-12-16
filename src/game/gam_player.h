@@ -90,6 +90,7 @@ struct s_GAM_c5e00 {
     int m_0c;                       // +0x00c
     unsigned char _010[0x73c];
     int m_74c;                      // +0x74c
+    int m_750;                      // +0x750
 };
 
 struct s_GAM_PL_678_slot {
@@ -524,6 +525,8 @@ public:
     void Func_101c6bf0();                           // 0x101c6bf0
     void Func_101c6c60();                           // 0x101c6c60
     void Func_101ca7f0();                           // 0x101ca7f0
+    void Func_101c6d00();                           // 0x101c6d00
+    void Func_101c6d40();                           // 0x101c6d40
 
     s_GAM_weapDef *m_def;           // +0x00
     unsigned char _04[0x38];

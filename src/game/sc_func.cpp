@@ -1731,3 +1731,124 @@ void SC_DOBJ_SetFrozenFlag(s_NOD *n, int on)
     else
         COM_message("SC_DOBJ_SetFrozenFlag() nod has no dobj");
 }
+
+struct s_GAM_cfc60 {
+    unsigned long _00;
+    void *m_04;                     // +0x04
+};
+
+s_GAM_cfc60 *GAM_100cfc60(int a);                   // 0x100cfc60
+float GAM_10032b80(void *p, int b);                 // 0x10032b80
+int GAM_1001d330(int a, int b);                     // 0x1001d330
+
+// GLOBAL: GAME 0x106ae1f8
+c_Vector3 g_106ae1f8;
+
+// FUNCTION: GAME 0x101b8bc0
+void SC_sgi(unsigned int id, int v)
+{
+    if (id >= SC_GLOBALS) {
+        COM_message("SC_sgi id out of range: %d", id);
+        return;
+    }
+    ((int *)g_scFloats)[id] = v;
+    if (g_scFloatWatch[id])
+        SC_101627f0(id);
+}
+
+// FUNCTION: GAME 0x101b8e70
+int SC_IsNear2D(c_Vector3 *a, c_Vector3 *b, float r)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    if (dx * dx + dy * dy < r * r)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bcda0
+void SC_Ai_SetStealthMode(int side, int group, int v)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        g->m_74c = v;
+    else
+        COM_message("SC_Ai_SetStealthMode(), group not found %d / %d", side, group);
+}
+
+// FUNCTION: GAME 0x101bce30
+void SC_Ai_SetGroupEnemyUpdate(int side, int group, int v)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        g->m_750 = v;
+    else
+        COM_message("SC_Ai_SetGroupEnemyUpdate(), group not found %d / %d", side, group);
+}
+
+// FUNCTION: GAME 0x101be330
+void SC_DOBJ_BurnCreateBlockers(s_NOD *n, s_sphere *s, unsigned long a)
+{
+    if (!n->m_burn) {
+        COM_message("SC_DOBJ_BurnCreateBlockers() %s is not burnable", n->m_name);
+        return;
+    }
+    COM_BURNOBJ_CreateBlockers(n->m_burn, s, a);
+}
+
+// FUNCTION: GAME 0x101be400
+s_NOD *SC_NOD_Get(s_NOD *root, char *name)
+{
+    if (root)
+        return BES_GetNod(root, name);
+    if (g_1022fc90)
+        return BES_GetNod(g_1022fc90, name);
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101be7c0
+void SC_PC_WeaponToggle(int on)
+{
+    if (g_curPlayer && g_curPlayer->EnsureWeapon()) {
+        if (on)
+            g_curPlayer->EnsureWeapon()->Func_101c6d00();
+        else
+            g_curPlayer->EnsureWeapon()->Func_101c6d40();
+    }
+}
+
+// FUNCTION: GAME 0x101bed00
+float SC_101bed00(int a, int b)
+{
+    s_GAM_cfc60 *p = GAM_100cfc60(a);
+    if (p && p->m_04)
+        return GAM_10032b80(p->m_04, b);
+    return 0.0f;
+}
+
+// FUNCTION: GAME 0x101bf150
+void SC_SetLowest106ae1f8(float x, float y, float z)
+{
+    if (y < g_106ae1f8.y) {
+        g_106ae1f8.x = x;
+        g_106ae1f8.y = y;
+        g_106ae1f8.z = z;
+    }
+}
+
+// FUNCTION: GAME 0x101bf730
+void GAM_UP_Open(int a, int b)
+{
+    if (GAM_1001d330(a, b))
+        COM_message("GAM_UP_Open(%d,%d) failed", a, b);
+}
+
+// FUNCTION: GAME 0x101bf760
+void SC_AllAi_ClearCC4()
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        s_GAM_PL_678 *ai = g_plList.m_players[i]->m_678;
+        if (ai)
+            ai->Func_10199c50();
+    }
+}
