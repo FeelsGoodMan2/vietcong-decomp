@@ -2148,3 +2148,137 @@ void GAM_101297b0(c_GAM_plx2 *p, int inc)
         p->Dec334();
     }
 }
+
+class c_GAM_pick2 {
+public:
+    int Pick();                                     // 0x10111430
+
+    unsigned char _00[0x8];
+    int m_08;                       // +0x08
+    unsigned long _0c;
+    int m_10;                       // +0x10
+};
+
+// FUNCTION: GAME 0x10111430
+int c_GAM_pick2::Pick()
+{
+    if (m_08 != m_10)
+        COM_message("A sakra!");
+    if (rand() % 2)
+        return m_08;
+    return m_10;
+}
+
+// GLOBAL: GAME 0x107687a4
+void *g_107687a4;
+// GLOBAL: GAME 0x10768794
+int g_10768794;
+// GLOBAL: GAME 0x10768790
+int g_10768790;
+
+// FUNCTION: GAME 0x1011aa40
+void GAM_1011aa40()
+{
+    if (g_107687a0) {
+        if (g_107687a4) {
+            HeapFree(g_heap, 0, g_107687a4);
+            g_107687a4 = NULL;
+        }
+        g_107687a0 = 0;
+        g_10768794 = 0;
+        g_10768790 = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1011df50
+void GAM_1011df50(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&g_10777430, buf, pos, 4);
+    GAM_SAV_Get(&g_10777434, buf, pos, 4);
+    GAM_SAV_Get(&g_10777438, buf, pos, 4);
+}
+
+struct s_GAM_e770 {
+    void Extend();                                  // 0x1011e770
+
+    int m_00;
+    int m_04[3];
+    int m_10[3];
+    int m_1c;
+    int m_20;
+    int m_24;
+};
+
+// FUNCTION: GAME 0x1011e770
+void s_GAM_e770::Extend()
+{
+    GAM_SAV_Extend(&m_00, 4);
+    GAM_SAV_Extend(m_04, 0xc);
+    GAM_SAV_Extend(m_10, 0xc);
+    GAM_SAV_Extend(&m_1c, 4);
+    GAM_SAV_Extend(&m_20, 4);
+    GAM_SAV_Extend(&m_24, 4);
+}
+
+// GLOBAL: GAME 0x107632e0
+int g_107632e0;
+// GLOBAL: GAME 0x107632e4
+int g_107632e4;
+// GLOBAL: GAME 0x107632e8
+int g_107632e8;
+// GLOBAL: GAME 0x1075ce1c
+int g_1075ce1c;
+
+// FUNCTION: GAME 0x10125e10
+void GAM_10125e10(const int *v, int b)
+{
+    if (v) {
+        g_107632e0 = v[0];
+        g_107632e4 = v[1];
+        g_107632e8 = v[2];
+    }
+    g_1075ce1c = b;
+}
+
+// GLOBAL: GAME 0x107632ec
+unsigned int g_107632ec;
+// GLOBAL: GAME 0x10776470
+unsigned char g_10776470[160];
+
+// FUNCTION: GAME 0x101263b0
+void GAM_101263b0(const void *src, unsigned int n)
+{
+    if (n > 10)
+        n = 10;
+    g_107632ec = n;
+    memcpy(g_10776470, src, n * 16);
+}
+
+// FUNCTION: GAME 0x10126840
+int GAM_10126840(int *arr, unsigned int *n)
+{
+    if (!arr) {
+        *n = 10;
+        return 0;
+    }
+    if (*n < 10)
+        return 0;
+    *n = 10;
+    for (unsigned int i = 0; i < 10; i++)
+        arr[i] = i;
+    return 1;
+}
+
+struct s_GAM_mat16 {
+    float m[16];
+};
+
+// FUNCTION: GAME 0x101313b0
+s_GAM_mat16 GAM_Identity()
+{
+    s_GAM_mat16 r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        r.m[i * 5] = 1.0f;
+    return r;
+}

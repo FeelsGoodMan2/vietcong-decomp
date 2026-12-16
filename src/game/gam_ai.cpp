@@ -512,3 +512,23 @@ void s_GAM_b9d0::Free94()
         m_94 = NULL;
     }
 }
+
+struct s_GAM_363f0 {
+    void Reset();                                   // 0x101363f0
+
+    unsigned char _00[0x24];
+    int m_24;                       // +0x24
+    int m_28;                       // +0x28
+    void *m_2c;                     // +0x2c
+    int m_30[3];                    // +0x30
+};
+
+// FUNCTION: GAME 0x101363f0
+void s_GAM_363f0::Reset()
+{
+    if (m_2c) {
+        HeapFree(g_heap, 0, m_2c);
+        m_2c = NULL;
+    }
+    memset(&m_24, 0, 24);
+}
