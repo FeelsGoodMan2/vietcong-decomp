@@ -233,3 +233,6 @@ c_GAM_224320::c_GAM_224320()
     m_254 = 0;
     m_24c = 0;
 }
+
+// FUNCTION: GAME 0x100896b0
+int GAM_100896b0(unsigned long magic) { return 0; }

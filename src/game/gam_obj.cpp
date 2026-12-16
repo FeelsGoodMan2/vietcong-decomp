@@ -206,7 +206,7 @@ int c_GAM_str::Func_10003e00() { return GAM_10023990(m_str); }
 // STUB: GAME 0x10003f30 register choice
 int c_GAM_str::operator==(const c_GAM_str &o) { return GAM_100232e0(m_str, o.m_str) == 0; }
 
-void GAM_100896b0(unsigned long magic);             // 0x100896b0
+int GAM_100896b0(unsigned long magic);             // 0x100896b0
 
 // GLOBAL: GAME 0x1021e8f8
 int g_1021e8f8;
@@ -989,3 +989,123 @@ public:
 
 // FUNCTION: GAME 0x10079c80
 int c_GAM_stub4::Func_10079c80(int a, int b, int c, int d) { return 0; }
+
+// FUNCTION: GAME 0x100a0af0
+void GAM_Nop_100a0af0() {}
+
+// FUNCTION: GAME 0x100a7ba0
+void GAM_Nop_100a7ba0() {}
+
+// FUNCTION: GAME 0x100c4a20
+void GAM_Nop_100c4a20() {}
+
+// FUNCTION: GAME 0x100c4a30
+void GAM_Nop_100c4a30() {}
+
+// FUNCTION: GAME 0x100c4a40
+void GAM_Nop_100c4a40() {}
+
+// FUNCTION: GAME 0x100c4a80
+void GAM_Nop_100c4a80() {}
+
+// FUNCTION: GAME 0x100c84c0
+void GAM_Nop_100c84c0() {}
+
+// FUNCTION: GAME 0x100d1310
+void GAM_Nop_100d1310() {}
+
+// FUNCTION: GAME 0x100d17c0
+void __stdcall GAM_Nop_100d17c0(int, int, int) {}
+
+// FUNCTION: GAME 0x100d3e90
+void GAM_Nop_100d3e90() {}
+
+// FUNCTION: GAME 0x100d3ea0
+void GAM_Nop_100d3ea0() {}
+
+// FUNCTION: GAME 0x100d3ed0
+void GAM_Nop_100d3ed0() {}
+
+// FUNCTION: GAME 0x100d5e40
+void GAM_Nop_100d5e40() {}
+
+// FUNCTION: GAME 0x100d61d0
+void GAM_Nop_100d61d0() {}
+
+// FUNCTION: GAME 0x100dba40
+void GAM_Nop_100dba40() {}
+
+// FUNCTION: GAME 0x101126f0
+void GAM_Nop_101126f0() {}
+
+// FUNCTION: GAME 0x10112720
+void GAM_Nop_10112720() {}
+
+// FUNCTION: GAME 0x101289b0
+void GAM_Nop_101289b0() {}
+
+// FUNCTION: GAME 0x101289c0
+void GAM_Nop_101289c0() {}
+
+// FUNCTION: GAME 0x101289e0
+void GAM_Nop_101289e0() {}
+
+// FUNCTION: GAME 0x101289f0
+void GAM_Nop_101289f0() {}
+
+// FUNCTION: GAME 0x10128a00
+void GAM_Nop_10128a00() {}
+
+// FUNCTION: GAME 0x10128a60
+void GAM_Nop_10128a60() {}
+
+// FUNCTION: GAME 0x10131400
+void GAM_Nop_10131400() {}
+
+// FUNCTION: GAME 0x1014aff0
+void GAM_Nop_1014aff0() {}
+
+// FUNCTION: GAME 0x1014b000
+void GAM_Nop_1014b000() {}
+
+// FUNCTION: GAME 0x1014b010
+void GAM_Nop_1014b010() {}
+
+// FUNCTION: GAME 0x1014b020
+void GAM_Nop_1014b020() {}
+
+// FUNCTION: GAME 0x1014b030
+void GAM_Nop_1014b030() {}
+
+// FUNCTION: GAME 0x1014b040
+void GAM_Nop_1014b040() {}
+
+// FUNCTION: GAME 0x1014b050
+void GAM_Nop_1014b050() {}
+
+// FUNCTION: GAME 0x1014b060
+void GAM_Nop_1014b060() {}
+
+// FUNCTION: GAME 0x1014b130
+void GAM_Nop_1014b130() {}
+
+// FUNCTION: GAME 0x10161c10
+void GAM_Nop_10161c10() {}
+
+// FUNCTION: GAME 0x1016bdc0
+void __stdcall GAM_Nop_1016bdc0(int, int) {}
+
+// FUNCTION: GAME 0x1016e8b0
+void GAM_Nop_1016e8b0() {}
+
+// FUNCTION: GAME 0x1016e8c0
+void GAM_Nop_1016e8c0() {}
+
+// FUNCTION: GAME 0x10187a20
+void GAM_Nop_10187a20() {}
+
+// FUNCTION: GAME 0x10187c20
+void GAM_Nop_10187c20() {}
+
+// FUNCTION: GAME 0x101c2960
+void GAM_Nop_101c2960() {}
