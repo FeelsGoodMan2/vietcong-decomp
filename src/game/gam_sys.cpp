@@ -3324,7 +3324,9 @@ void GAM_10165e10(int id, float d)
 
 struct s_GAM_pl20 {
     int m_00;
-    unsigned char _04[0x1c];
+    unsigned char _04[0xc];
+    int m_10;                       // +0x10
+    unsigned char _14[0xc];
     unsigned int m_20;              // +0x20
     unsigned char _24[0xe8];
     int m_10c;                      // +0x10c
@@ -3548,4 +3550,77 @@ void GAM_101627f0(int i)
     } else {
         GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
     }
+}
+
+struct s_GAM_mpPl;
+extern s_GAM_mpPl *g_107ae9c8[64];
+void GAM_10119f10(int a);                           // 0x10119f10
+
+// FUNCTION: GAME 0x101651b0
+void GAM_101651b0()
+{
+    GAM_10119f10(1);
+    for (unsigned int i = 0; i < 64; i++) {
+        s_GAM_pl20 *p = (s_GAM_pl20 *)g_107ae9c8[i];
+        if (p && p->m_20 >= 3 && p->m_10 != 2) {
+            int id = p->m_00;
+            g_107bdc88.m_type = 0xd;
+            g_107bdc88.m_val = id;
+            GAM_1014b800(2, &g_107bdc88, 5, 1, 0);
+            p->m_10c = 1;
+            p->m_110 = 3;
+            p->m_114 = 0.1f;
+        }
+    }
+}
+
+void GAM_1013eab0(int to, unsigned int a, unsigned int b, int c); // 0x1013eab0
+
+// STUB: GAME 0x10165410 arg load order / branch layout
+void GNET_SendComCo(int to, unsigned int a, unsigned int b, int c)
+{
+    if (b <= 15 && a <= 15) {
+        GAM_1013eab0(to, a, b, c);
+        g_107ad07e.m_type = 1;
+        g_107ad07e.m_01 = (char)((((char)c << 3) + (char)a) << 4) + (char)b;
+        GAM_1014b640(to, &g_107ad07e, 2, 1, 0);
+    } else {
+        COM_message("GNET_SendComCo() error %d , %d", a, b);
+    }
+}
+
+#pragma pack(push, 1)
+struct s_GAM_msgStr {
+    char m_type;
+    char m_01;
+    unsigned char m_len;
+    char m_str[0x100];
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107c104c
+s_GAM_msgStr g_107c104c;
+
+// FUNCTION: GAME 0x10166550
+void GAM_10166550(int to, char a, char *s)
+{
+    g_107c104c.m_01 = a;
+    g_107c104c.m_type = 0x57;
+    g_107c104c.m_len = (unsigned char)strlen(s);
+    strcpy(g_107c104c.m_str, s);
+    GAM_1014b800(to, &g_107c104c, g_107c104c.m_len + 3, 1, 0);
+}
+
+// FUNCTION: GAME 0x10169e00
+int GAM_10169e00(void *a, int b, int c)
+{
+    int s[4];
+    memset(s, 0, sizeof(s));
+    s[2] = b;
+    s[3] = c;
+    s[0] = 0x10;
+    unsigned int r = NET_GetClientAddress((void *)g_1020da80, a, (s_NetAddress *)s);
+    if (r == 0 || r == 0x10b || r == 0xa)
+        return 1;
+    return 0;
 }
