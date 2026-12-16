@@ -2406,6 +2406,7 @@ int c_GAM_idset::Has(int v)
 class c_GAM_ae40 {
 public:
     void Set(int i, unsigned int v);                // 0x1014ae40
+    void Set2(int i, unsigned int v);               // 0x1014ae80
 
     unsigned char _00[0x14];
     float m_14[29];                 // +0x14
@@ -2415,3 +2416,99 @@ public:
 
 // FUNCTION: GAME 0x1014ae40
 void c_GAM_ae40::Set(int i, unsigned int v) { m_14[i] = (v + m_88) * m_8c; }
+
+// FUNCTION: GAME 0x1014ae80
+void c_GAM_ae40::Set2(int i, unsigned int v) { m_14[i + 20] = (v + m_88) * m_8c; }
+
+// FUNCTION: GAME 0x1014b340
+int GAM_1014b340(int a, int b, int c)
+{
+    int r = 0;
+    GAM_1014b240(a, b, (char *)&r, c);
+    return r;
+}
+
+struct s_GAM_ent40b {
+    unsigned long _00;
+    int m_id;
+    unsigned char _08[0x38];
+};
+
+// GLOBAL: GAME 0x107bf218
+extern s_GAM_ent40b g_107bf218[];
+
+// FUNCTION: GAME 0x1014b610
+s_GAM_ent40b *GAM_1014b610(int id)
+{
+    for (unsigned int i = 0; i < (unsigned int)g_107bf210; i++)
+        if (g_107bf218[i].m_id == id)
+            return &g_107bf218[i];
+    return NULL;
+}
+
+void GAM_10160760(s_GAM_tree6 *p);                  // 0x10160760
+
+// FUNCTION: GAME 0x10160960
+void GAM_10160960(s_GAM_tree6 *p)
+{
+    if (((s_GAM_tr74 *)p)->m_8c)
+        GAM_10160760(p);
+    for (unsigned int i = 0; i < p->m_num; i++)
+        GAM_10160960(p->m_kids[i]);
+}
+
+#pragma pack(push, 1)
+struct s_GAM_msg13 {
+    char m_type;
+    int m_01;
+    int m_05;
+    int m_09;
+};
+struct s_GAM_msg3 {
+    char m_type;
+    unsigned short m_01;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107ae9a0
+s_GAM_msg13 g_107ae9a0;
+
+// FUNCTION: GAME 0x101611c0
+int GAM_101611c0(int a, int b, int c)
+{
+    g_107ae9a0.m_type = 0x2b;
+    g_107ae9a0.m_01 = a;
+    g_107ae9a0.m_09 = b;
+    g_107ae9a0.m_05 = c;
+    return GAM_1014b800(2, &g_107ae9a0, 13, 0, 0);
+}
+
+// FUNCTION: GAME 0x10161200
+int GNET_SRV_SendBurning(s_GAM_msg3 *msg, unsigned int n)
+{
+    msg->m_type = 0x2c;
+    if (n > 0xffff)
+        COM_message("GNET_SRV_SendBurning() error");
+    msg->m_01 = (unsigned short)n;
+    return GAM_1014b800(2, msg, n, 0, 0);
+}
+
+struct s_GAM_2a8e {
+    unsigned long _00;
+    int m_04;
+};
+
+// GLOBAL: GAME 0x106ad2a8
+s_GAM_2a8e **g_106ad2a8;
+// GLOBAL: GAME 0x107aed48
+s_GAM_msg5 g_107aed48;
+
+int GAM_1014b640(int to, void *buf, int len, int b, int c); // 0x1014b640
+
+// FUNCTION: GAME 0x10161860
+int GAM_10161860(int to, int i)
+{
+    g_107aed48.m_type = 0x35;
+    g_107aed48.m_val = g_106ad2a8[i]->m_04;
+    return GAM_1014b640(to, &g_107aed48, 5, 1, 0);
+}

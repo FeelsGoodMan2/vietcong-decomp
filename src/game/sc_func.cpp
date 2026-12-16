@@ -239,7 +239,7 @@ struct s_SC_2f68 {
     unsigned long _04;
     unsigned long _08;
     unsigned int m_0c;              // +0x0c
-    unsigned long _10;
+    int m_10;                       // +0x10
     int m_14;                       // +0x14
     unsigned char _0018[0x2d64];
     int m_2d7c;                     // +0x2d7c
@@ -2644,4 +2644,25 @@ void s_SC_save2::Get(char *buf, unsigned long &pos)
     GAM_SAV_Get(m_00, buf, pos, sizeof(m_00));
     GAM_SAV_Get(m_0c, buf, pos, sizeof(m_0c));
     GAM_SAV_Get(m_10, buf, pos, sizeof(m_10));
+}
+
+// FUNCTION: GAME 0x1014b590
+s_SC_2f68 *GAM_MP_FindPlayer(int id)
+{
+    for (unsigned int i = 0; i < 64; i++) {
+        if (g_mpPlayers[i] && g_mpPlayers[i]->m_00 == id)
+            return g_mpPlayers[i];
+    }
+    return NULL;
+}
+
+// GLOBAL: GAME 0x1020da84
+void *g_1020da84;
+
+// FUNCTION: GAME 0x1015a830
+void GAM_MP_DisconnectAll()
+{
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++)
+        if (*p && (*p)->m_10 == 1)
+            NET_DisconnectPlayer(g_1020da84, (void *)(*p)->m_00);
 }
