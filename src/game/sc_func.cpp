@@ -1305,3 +1305,138 @@ void SC_P_101bac90(s_SC_plHandle *h)
         pl->m_2d0->Func_10192000();
     }
 }
+
+int GAM_10089680(int a, int b);                     // 0x10089680
+int SC_101bed30(int a, int b, float *out);          // 0x101bed30
+int SC_101bef90(int a, int b, float *out);          // 0x101bef90
+
+class c_GAM_manm {
+public:
+    ~c_GAM_manm();                                  // 0x10033580
+    int GetIndex(const char *name);                 // 0x100338e0
+    int Func_10033940(int a);                       // 0x10033940
+};
+
+// GLOBAL: GAME 0x10779138
+c_Vector3 g_10779138;
+// GLOBAL: GAME 0x1022fc90
+s_NOD *g_1022fc90;
+
+// FUNCTION: GAME 0x101b9520
+int SC_101b9520(int a, int b) { return GAM_10089680(a, b); }
+
+// FUNCTION: GAME 0x101b9880
+void SC_Set10779138(float x, float y, float z)
+{
+    g_10779138.x = x;
+    g_10779138.y = y;
+    g_10779138.z = z;
+}
+
+// FUNCTION: GAME 0x101ba240
+void SC_P_Set_fc(s_SC_plHandle *h, float v)
+{
+    if (h)
+        h->m_pl->Set_fc(v);
+}
+
+// FUNCTION: GAME 0x101ba260
+float SC_P_Get_fc(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0.0f;
+    return h->m_pl->Get_fc();
+}
+
+// FUNCTION: GAME 0x101ba320
+void SC_P_101ba320(s_SC_plHandle *h)
+{
+    if (h)
+        h->m_pl->m_2d0->Func_10191fa0();
+}
+
+// FUNCTION: GAME 0x101badd0
+int SC_Is106b4514(int a, int v)
+{
+    if (g_106b4514 == v && g_106b4518)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101be440
+s_NOD *SC_GetNodEntity(char *name)
+{
+    if (g_1022fc90)
+        return BES_GetNodEntity(g_1022fc90, name);
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101be540
+void SC_SetFlag1(s_SC_flags58 *p, int on)
+{
+    if (p) {
+        if (on)
+            p->m_58 |= 1;
+        else
+            p->m_58 &= ~1;
+    }
+}
+
+// FUNCTION: GAME 0x101be990
+void SC_SetFlag8000(s_SC_flags58 *p, int on)
+{
+    if (on)
+        p->m_58 |= 0x8000;
+    else
+        p->m_58 &= ~0x8000;
+}
+
+// FUNCTION: GAME 0x101be870
+void SC_MANM_Release(c_GAM_manm *m) { delete m; }
+
+// FUNCTION: GAME 0x101be890
+int SC_MANM_GetIndex(c_GAM_manm *m, const char *name)
+{
+    int i = m->GetIndex(name);
+    if (i == -1) {
+        COM_message("SC_MANM_GetIndex(): obj '%s' not found", name);
+        return 0;
+    }
+    return i;
+}
+
+// FUNCTION: GAME 0x101be8c0
+int SC_MANM_101be8c0(c_GAM_manm *m, int a) { return m->Func_10033940(a); }
+
+// FUNCTION: GAME 0x101bef60
+float SC_101bef60(int a, int b)
+{
+    float f = 1.0f;
+    SC_101bed30(a, b, &f);
+    return f;
+}
+
+// FUNCTION: GAME 0x101bf120
+float SC_101bf120(int a, int b)
+{
+    float f = 1.0f;
+    SC_101bef90(a, b, &f);
+    return f;
+}
+
+struct s_SC_10c {
+    unsigned char _000[0x10c];
+    int m_10c;                      // +0x10c
+    int m_110;                      // +0x110
+    int m_114;                      // +0x114
+};
+
+// FUNCTION: GAME 0x101bf490
+void SC_Set10c(s_SC_10c *p, int v)
+{
+    if (p) {
+        p->m_10c = 1;
+        p->m_110 = 6;
+        p->m_114 = v;
+    }
+}
