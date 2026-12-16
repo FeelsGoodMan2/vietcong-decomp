@@ -83,16 +83,95 @@ struct s_GAM_PL_stats {
     void Free();                                    // 0x10192120
 };
 
+struct s_GAM_c5e00 {
+    unsigned char _000[0x74c];
+    int m_74c;                      // +0x74c
+};
+
 struct s_GAM_PL_678 {
+    void ClearCC4() { m_cc4 = 0; }
+    void ResetState4() { if (m_1dc == 4) m_1dc = 0; }
+    void SetMode(int mode, c_Vector3 *pos)
+    {
+        m_20c = mode;
+        if (pos) m_21c = *pos;
+    }
+
+    void Follow(c_GAM_player *p)
+    {
+        ClearCC4();
+        ResetState4();
+        m_218 = p;
+        m_20c = 3;
+    }
+
+    void SetE94Sq(float v);                         // 0x101973f0
+    void Func_10197410();                           // 0x10197410
+    void Func_10199c50();                           // 0x10199c50
+    void Func_1019e9e0(int a);                      // 0x1019e9e0
+    void Func_101a2900(int mode, c_Vector3 *pos);   // 0x101a2900
+    void Func_101a38c0();                           // 0x101a38c0
+    void Func_101a4040();                           // 0x101a4040
+    void Set27c(int v);                             // 0x101a4cc0
+    int Get27c();                                   // 0x101a4cd0
+    void Set2b0(int v);                             // 0x101a4ce0
+    void Set304(int v);                             // 0x101a4cf0
+    void Set308(int v);                             // 0x101a4d00
+    void Set314(int v);                             // 0x101a4fe0
+    void Func_101a4ff0(c_Vector3 *pos);             // 0x101a4ff0
+    int Func_101a5300();                            // 0x101a5300
+    void SetDac(int a, int b);                      // 0x101a5050
+    int IsCur();
+    int IsCurPlayer();                              // 0x101a52d0
+    void SetC6c(int v);                             // 0x101a5330
+    void Func_101a76b0();                           // 0x101a76b0
     void RemovePlayer(int id);                      // 0x101b5450
 
     c_GAM_player *m_owner;          // +0x000
-    unsigned char _004[0x248];
+    unsigned char _004[0x1c];
+    int m_20;                       // +0x020
+    unsigned char _024[0x2c];
+    int m_50;                       // +0x050
+    unsigned char _054[0xc];
+    int m_60;                       // +0x060
+    unsigned char _064[0x10c];
+    int m_170;                      // +0x170
+    unsigned char _174[0x68];
+    int m_1dc;                      // +0x1dc
+    unsigned char _1e0[0x2c];
+    int m_20c;                      // +0x20c
+    unsigned char _210[0x8];
+    c_GAM_player *m_218;            // +0x218
+    c_Vector3 m_21c;                // +0x21c
+    unsigned char _228[0x10];
+    int m_238;                      // +0x238
+    unsigned char _23c[0x10];
     int m_24c;                      // +0x24c
-    unsigned char _250[0xd8];
+    unsigned char _250[0x2c];
+    int m_27c;                      // +0x27c
+    unsigned char _280[0x30];
+    int m_2b0;                      // +0x2b0
+    unsigned char _2b4[0x50];
+    int m_304;                      // +0x304
+    int m_308;                      // +0x308
+    int m_30c;                      // +0x30c
+    float m_310;                    // +0x310
+    int m_314;                      // +0x314
+    unsigned char _318[0x10];
     unsigned int m_328;             // +0x328
     unsigned char _32c[0x8d8];
     unsigned int m_c04;             // +0xc04
+    unsigned char _c08[0x64];
+    int m_c6c;                      // +0xc6c
+    unsigned char _c70[0x54];
+    int m_cc4;                      // +0xcc4
+    unsigned char _cc8[0xe4];
+    int m_dac;                      // +0xdac
+    int m_db0;                      // +0xdb0
+    unsigned char _db4[0x58];
+    int m_e0c;                      // +0xe0c
+    unsigned char _e10[0x84];
+    float m_e94;                    // +0xe94
 };
 
 struct s_COM_COL_sphdo_ex {
@@ -691,6 +770,7 @@ class c_GAM_106adef0 {
 public:
     void RemovePlayer(int id);                      // 0x100c5ab0
     int IsGroupValid(int side, int group);          // 0x100c5a70
+    struct s_GAM_c5e00 *Func_100c5e00();            // 0x100c5e00
 
     unsigned char _000[0x1a0];
     s_GAM_side m_sides[1];          // +0x1a0
