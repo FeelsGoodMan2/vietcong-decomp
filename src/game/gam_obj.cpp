@@ -581,6 +581,7 @@ void GAM_Nop_10039fd0() {}
 class c_GAM_api {
 public:
     int Func_10019e20(int a, int b);                // 0x10019e20
+    int Func_1001a230(int a, int b);                // 0x1001a230
     int Func_1001a550(int a);                       // 0x1001a550
     int Func_1001a890(int a, int b);                // 0x1001a890
     int Func_1001aba0(int a);                       // 0x1001aba0
@@ -605,6 +606,11 @@ int GAM_API_1001ec70(c_GAM_api *p, int a, int b) { return p->Func_1001adb0(a, b)
 class c_GAM_apiInner {
 public:
     int Func_1001b680(int a, int b, int c);         // 0x1001b680
+    int Func_1001b850(int a, int b, int c);         // 0x1001b850
+    int Func_1001bb80(int a, int b, int c);         // 0x1001bb80
+    int Func_1001be20(int a, int b, int c);         // 0x1001be20
+    int Func_1001bf00(int a, int b, int c);         // 0x1001bf00
+    int Func_1001c020(int a, int b);                // 0x1001c020
     int Func_1001bf80(int a, int b);                // 0x1001bf80
     int Func_1001c9e0(float a, int b);              // 0x1001c9e0
     int Func_1001cca0(int a, int b);                // 0x1001cca0
@@ -635,3 +641,88 @@ int GAM_API_1001e900(c_GAM_apiNode *p, int a, int b) { return p->m_f8->Func_1001
 
 // FUNCTION: GAME 0x1001eac0
 int GAM_API_1001eac0(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001b680(a, b, c); }
+
+// FUNCTION: GAME 0x1001e860
+int GAM_API_1001e860(c_GAM_apiNode *p, int a, int b) { return p->m_f8->Func_1001c020(a, b); }
+
+// FUNCTION: GAME 0x1001e8a0
+int GAM_API_1001e8a0(c_GAM_api *p, int a) { return p->Func_1001a230(a, 0); }
+
+// FUNCTION: GAME 0x1001eae0
+int GAM_API_1001eae0(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001b850(a, b, c); }
+
+// FUNCTION: GAME 0x1001eb00
+int GAM_API_1001eb00(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001bb80(a, b, c); }
+
+// FUNCTION: GAME 0x1001ebe0
+int GAM_API_1001ebe0(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001be20(a, b, c); }
+
+// FUNCTION: GAME 0x1001ec50
+int GAM_API_1001ec50(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001bf00(a, b, c); }
+
+// GLOBAL: GAME 0x10777858
+int g_10777858;
+
+struct s_GAM_outPair {
+    unsigned char _00[0xf0];
+    int *m_f0;                      // +0xf0
+    int *m_f4;                      // +0xf4
+};
+
+// FUNCTION: GAME 0x1001eec0
+void GAM_API_1001eec0(s_GAM_outPair *p)
+{
+    if (g_10777858 == 0x11) {
+        *p->m_f0 = 0x1d;
+        *p->m_f4 = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1001eef0
+void GAM_API_1001eef0(s_GAM_outPair *p)
+{
+    if (g_10777858 == 0x11) {
+        *p->m_f0 = 0x1e;
+        *p->m_f4 = 0;
+    }
+}
+
+void GAM_101d59e6(void *p);                         // 0x101d59e6
+
+// FUNCTION: GAME 0x1001fed0
+int GAM_1001fed0(void *p)
+{
+    GAM_101d59e6(p);
+    return 0;
+}
+
+class c_GAM_quad {
+public:
+    c_GAM_quad();                                   // 0x10020580
+
+    int m_00, m_04, m_08, m_0c;
+};
+
+// FUNCTION: GAME 0x10020580
+c_GAM_quad::c_GAM_quad()
+{
+    m_08 = 0;
+    m_0c = 0;
+    m_04 = 0;
+    m_00 = 0;
+}
+
+class c_GAM_triple {
+public:
+    c_GAM_triple(int a, int b, int c);              // 0x100209f0
+
+    int m_00, m_04, m_08;
+};
+
+// FUNCTION: GAME 0x100209f0
+c_GAM_triple::c_GAM_triple(int a, int b, int c)
+{
+    m_00 = a;
+    m_04 = b;
+    m_08 = c;
+}
