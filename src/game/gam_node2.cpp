@@ -529,3 +529,146 @@ unsigned int GAM_TokenLen(const char *s)
     }
     return i;
 }
+
+struct s_GAM_twoBufs {
+    unsigned char _00[0x20];
+    void *m_20;                     // +0x20
+    void *m_24;                     // +0x24
+};
+
+// FUNCTION: GAME 0x100eeab0
+int GAM_FreeTwoBufs(int unused, s_GAM_twoBufs *p)
+{
+    if (p->m_24) {
+        HeapFree(g_heap, 0, p->m_24);
+        p->m_24 = NULL;
+    }
+    if (p->m_20) {
+        HeapFree(g_heap, 0, p->m_20);
+        p->m_20 = NULL;
+    }
+    if (p)
+        HeapFree(g_heap, 0, p);
+    return 1;
+}
+
+struct s_GAM_v16arr {
+    s_GAM_v16arr(int tag, const void *src, unsigned int n); // 0x101025c0
+
+    void *m_data;                   // +0x00
+    unsigned int m_cap;             // +0x04
+    unsigned int m_num;             // +0x08
+    int m_0c;                       // +0x0c
+    int m_tag;                      // +0x10
+};
+
+// FUNCTION: GAME 0x101025c0
+s_GAM_v16arr::s_GAM_v16arr(int tag, const void *src, unsigned int n)
+{
+    m_tag = tag;
+    m_cap = n;
+    m_num = n;
+    m_0c = 0;
+    m_data = HeapAlloc(g_heap, 0, n * 16);
+    GAM_CopyMem(m_data, src, n * 16);
+}
+
+class c_GAM_refObj {
+public:
+    void Release();                                 // 0x100018a0
+};
+
+struct s_GAM_quad16 {
+    int m[4];
+};
+
+struct s_GAM_rec5Src {
+    int m_00, m_04, m_08, m_0c;
+    s_GAM_quad16 *m_10;             // +0x10
+};
+
+struct s_GAM_rec5 {
+    s_GAM_rec5(const s_GAM_rec5Src &s);             // 0x10105260
+    void ReleaseAll();                              // 0x101052b0
+
+    int m_00;                       // +0x00
+    int m_04, m_08, m_0c, m_10;     // +0x04
+    s_GAM_quad16 m_14;              // +0x14
+    c_GAM_refObj *m_refs[5];        // +0x24
+};
+
+// FUNCTION: GAME 0x10105260
+s_GAM_rec5::s_GAM_rec5(const s_GAM_rec5Src &s)
+{
+    m_04 = s.m_08;
+    m_08 = s.m_0c;
+    m_0c = s.m_00;
+    m_10 = s.m_04;
+    m_14 = *s.m_10;
+    m_refs[0] = NULL;
+    m_refs[1] = NULL;
+    m_refs[2] = NULL;
+    m_refs[3] = NULL;
+    m_refs[4] = NULL;
+}
+
+// FUNCTION: GAME 0x101052b0
+void s_GAM_rec5::ReleaseAll()
+{
+    if (m_refs[0])
+        m_refs[0]->Release();
+    if (m_refs[1])
+        m_refs[1]->Release();
+    if (m_refs[2])
+        m_refs[2]->Release();
+    if (m_refs[3])
+        m_refs[3]->Release();
+    if (m_refs[4])
+        m_refs[4]->Release();
+}
+
+struct s_GAM_plugin {
+    void Unload();                                  // 0x101112b0
+
+    int m_00;                       // +0x00
+    int m_04;                       // +0x04
+    HMODULE m_dll;                  // +0x08
+    void (*m_proc)(int *msg);       // +0x0c
+};
+
+// FUNCTION: GAME 0x101112b0
+void s_GAM_plugin::Unload()
+{
+    int msg[2];
+    msg[0] = 13;
+    if (m_proc)
+        m_proc(msg);
+    if (m_dll) {
+        m_proc = NULL;
+        FreeLibrary(m_dll);
+        m_dll = NULL;
+    }
+    m_00 = 0;
+}
+
+// GLOBAL: GAME 0x1071d050
+int g_1071d050;
+// GLOBAL: GAME 0x1071d058
+HMODULE g_1071d058;
+// GLOBAL: GAME 0x1071d05c
+void (*g_1071d05c)(int *msg);
+
+// FUNCTION: GAME 0x10111250
+void GAM_UnloadPlugin()
+{
+    int msg[2];
+    msg[0] = 13;
+    if (g_1071d05c)
+        g_1071d05c(msg);
+    if (g_1071d058) {
+        g_1071d05c = NULL;
+        FreeLibrary(g_1071d058);
+        g_1071d058 = NULL;
+    }
+    g_1071d050 = 0;
+}
