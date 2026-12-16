@@ -1,5 +1,6 @@
 // game.dll - small helpers and generic object classes from the start of the image.
 #include <windows.h>
+#include <math.h>
 #include <logs.h>
 
 extern HANDLE g_heap;
@@ -725,4 +726,150 @@ c_GAM_triple::c_GAM_triple(int a, int b, int c)
     m_00 = a;
     m_04 = b;
     m_08 = c;
+}
+
+class c_GAM_self {
+public:
+    c_GAM_self();                                   // 0x100256e0
+};
+
+// FUNCTION: GAME 0x100256e0
+c_GAM_self::c_GAM_self() {}
+
+class c_GAM_vec {
+public:
+    void Add(float a, float b, float c);            // 0x100264c0
+    void Sub(float a, float b, float c);            // 0x10029b50
+    float Length();                                 // 0x1002f010
+
+    float x, y, z;
+};
+
+// FUNCTION: GAME 0x100264c0
+void c_GAM_vec::Add(float a, float b, float c)
+{
+    x += a;
+    y += b;
+    z += c;
+}
+
+// FUNCTION: GAME 0x10029b50
+void c_GAM_vec::Sub(float a, float b, float c)
+{
+    x -= a;
+    y -= b;
+    z -= c;
+}
+
+// FUNCTION: GAME 0x1002f010
+float c_GAM_vec::Length() { return (float)sqrt(x * x + y * y + z * z); }
+
+class c_GAM_mat44 {
+public:
+    void Identity();                                // 0x10029b70
+
+    float m[16];
+};
+
+// FUNCTION: GAME 0x10029b70
+void c_GAM_mat44::Identity()
+{
+    memset(this, 0, sizeof(*this));
+    m[0] = m[5] = m[10] = m[15] = 1.0f;
+}
+
+struct s_GAM_range {
+    unsigned char _000[0x188];
+    int m_188;                      // +0x188
+    int m_18c;                      // +0x18c
+    unsigned char _190[0xc];
+    float m_19c;                    // +0x19c
+};
+
+// FUNCTION: GAME 0x10032b80
+float GAM_RangePos(s_GAM_range *r, int v) { return (v - r->m_188) / r->m_19c; }
+
+// FUNCTION: GAME 0x10032bc0
+float GAM_RangeLen(s_GAM_range *r) { return (r->m_18c - r->m_188 + 1) / r->m_19c; }
+
+class c_GAM_24590 {
+public:
+    ~c_GAM_24590();                                 // 0x10024590
+};
+
+// FUNCTION: GAME 0x10032ba0
+void GAM_Delete24590(c_GAM_24590 *p) { delete p; }
+
+class c_GAM_tree {
+public:
+    int IsHidden();                                 // 0x100332c0
+
+    c_GAM_tree *m_parent;           // +0x00
+    unsigned char _04[0x60];
+    unsigned char m_64;             // +0x64
+};
+
+// FUNCTION: GAME 0x100332c0
+int c_GAM_tree::IsHidden()
+{
+    c_GAM_tree *p = this;
+    do {
+        if (p->m_64 & 4)
+            return 1;
+        p = p->m_parent;
+    } while (p);
+    return 0;
+}
+
+struct s_GAM_arrInner {
+    unsigned char _00[0x20];
+    int m_20;                       // +0x20
+};
+
+struct s_GAM_arrItem {
+    s_GAM_arrInner *m_00;           // +0x00
+};
+
+class c_GAM_ptrArr {
+public:
+    unsigned int Count();                           // 0x10034850
+    int *Get20(unsigned int i);                     // 0x10034860
+
+    s_GAM_arrItem **m_items;        // +0x00
+    unsigned long _04;
+    unsigned int m_count;           // +0x08
+};
+
+// FUNCTION: GAME 0x10034850
+unsigned int c_GAM_ptrArr::Count() { return m_count; }
+
+// STUB: GAME 0x10034860 branch layout
+int *c_GAM_ptrArr::Get20(unsigned int i)
+{
+    if (i < m_count) {
+        s_GAM_arrItem *p = m_items[i];
+        if (p)
+            return &p->m_00->m_20;
+    }
+    return NULL;
+}
+
+// GLOBAL: GAME 0x10225408
+int g_10225408;
+// GLOBAL: GAME 0x1022540c
+int g_1022540c;
+// GLOBAL: GAME 0x10225410
+int g_10225410;
+// GLOBAL: GAME 0x10777710
+int g_10777710;
+
+// FUNCTION: GAME 0x100367c0
+void GAM_100367c0() { g_10225408 = g_1022540c = 0; }
+
+// STUB: GAME 0x100367d0 branch layout
+int GAM_100367d0()
+{
+    if (!g_10777710 && g_10225410 != 1)
+        return 0;
+    return 1;
 }
