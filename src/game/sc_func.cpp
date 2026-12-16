@@ -2666,3 +2666,13 @@ void GAM_MP_DisconnectAll()
         if (*p && (*p)->m_10 == 1)
             NET_DisconnectPlayer(g_1020da84, (void *)(*p)->m_00);
 }
+
+// FUNCTION: GAME 0x10163370
+int GAM_MP_CountRefs(int v)
+{
+    int n = 0;
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++)
+        if (*p && ((*p)->m_2f68 == v || (*p)->m_2f6c == v))
+            n++;
+    return n;
+}

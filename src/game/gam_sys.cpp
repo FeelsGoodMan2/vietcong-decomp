@@ -2512,3 +2512,123 @@ int GAM_10161860(int to, int i)
     g_107aed48.m_val = g_106ad2a8[i]->m_04;
     return GAM_1014b640(to, &g_107aed48, 5, 1, 0);
 }
+
+// FUNCTION: GAME 0x10161a90
+int GAM_10161a90(int to, int i)
+{
+    g_107aed48.m_type = 0x38;
+    g_107aed48.m_val = g_106ad2a8[i]->m_04;
+    return GAM_1014b640(to, &g_107aed48, 5, 1, 0);
+}
+
+#pragma pack(push, 1)
+struct s_GAM_msg10 {
+    char m_type;
+    int m_01;
+    int m_05;
+    char m_09;
+};
+struct s_GAM_msg25 {
+    int v[6];
+    char c;
+};
+struct s_GAM_msg2 {
+    char m_type;
+    char m_01;
+};
+struct s_GAM_msg1 {
+    char m_type;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107c0bc0
+s_GAM_msg10 g_107c0bc0;
+
+// FUNCTION: GAME 0x10161ad0
+int GAM_10161ad0(int v)
+{
+    g_107c0bc0.m_type = 0x36;
+    g_107c0bc0.m_05 = v;
+    g_107c0bc0.m_01 = 0;
+    return GAM_1014b800(2, &g_107c0bc0, 10, 1, 0);
+}
+
+// GLOBAL: GAME 0x1079e0ac
+unsigned int g_1079e0ac;
+// GLOBAL: GAME 0x107aef00
+s_GAM_msg25 g_107aef00[32];
+
+// FUNCTION: GAME 0x10161c20
+void GNET_EXPL_AddToLaterBuffer(const s_GAM_msg25 *m)
+{
+    if (g_1079e0ac < 32) {
+        g_107aef00[g_1079e0ac] = *m;
+        g_1079e0ac++;
+    } else
+        COM_message("GNET_EXPL_AddToLaterBuffer() failed");
+}
+
+// GLOBAL: GAME 0x107ad078
+s_GAM_msg5 g_107ad078;
+
+// FUNCTION: GAME 0x10163170
+int GAM_10163170(int to, int v)
+{
+    g_107ad078.m_type = 0x1b;
+    g_107ad078.m_val = v;
+    return GAM_1014b640(to, &g_107ad078, 5, 1, 0);
+}
+
+// FUNCTION: GAME 0x10163d50
+int GAM_10163d50(const int *to, const int *v)
+{
+    g_107bdc88.m_type = 0x12;
+    g_107bdc88.m_val = *v;
+    return GAM_1014b640(*to, &g_107bdc88, 5, 1, 0);
+}
+
+// GLOBAL: GAME 0x107ae99c
+s_GAM_msg1 g_107ae99c;
+// GLOBAL: GAME 0x107bddf4
+int g_107bddf4;
+
+void GAM_10164110();                                // 0x10164110
+
+// FUNCTION: GAME 0x101640e0
+void GAM_101640e0()
+{
+    g_107ae99c.m_type = 0x26;
+    GAM_1014b800(2, &g_107ae99c, 1, 1, 0);
+    if (g_107bddf4)
+        GAM_10164110();
+}
+
+// GLOBAL: GAME 0x107ad07e
+s_GAM_msg2 g_107ad07e;
+
+// FUNCTION: GAME 0x10164b10
+int GAM_10164b10(int to, char v)
+{
+    g_107ad07e.m_type = 0x52;
+    g_107ad07e.m_01 = v;
+    return GAM_1014b640(to, &g_107ad07e, 2, 0, 0);
+}
+
+// GLOBAL: GAME 0x107aedbd
+s_GAM_msg3 g_107aedbd;
+
+// FUNCTION: GAME 0x10165620
+int GAM_10165620(unsigned short v)
+{
+    g_107aedbd.m_type = 0x40;
+    g_107aedbd.m_01 = v;
+    return GAM_1014b800(2, &g_107aedbd, 3, 1, 0);
+}
+
+// FUNCTION: GAME 0x10165de0
+int GAM_10165de0(int to, int v)
+{
+    g_107bdc88.m_type = 0x4f;
+    g_107bdc88.m_val = v;
+    return GAM_1014b640(to, &g_107bdc88, 5, 1, 0);
+}
