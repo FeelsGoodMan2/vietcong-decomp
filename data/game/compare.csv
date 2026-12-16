@@ -975,9 +975,12 @@ address,name,size,match
 0x101bb060,SC_P_SetToShip,112,100.00
 0x101bb0d0,SC_P_101bb0d0,32,100.00
 0x101bb0f0,SC_P_101bb0f0,32,100.00
+0x101bb110,SC_P_SetToCar,112,100.00
 0x101bb1c0,SC_P_101bb1c0,16,100.00
 0x101bb1d0,SC_P_TakeFlag80,48,100.00
 0x101bb200,SC_P_GetCurWeaponId,32,100.00
+0x101bb220,SC_P_Recover,112,100.00
+0x101bb290,SC_P_RecoverEx,112,100.00
 0x101bb300,SC_P_101bb300,48,100.00
 0x101bb330,SC_P_101bb330,32,100.00
 0x101bb350,SC_P_EnableLonelyWolfKiller,48,100.00
@@ -988,6 +991,7 @@ address,name,size,match
 0x101bb470,SC_P_SetSpecAnims,48,100.00
 0x101bb4a0,SC_P_AddAllAmmo,64,100.00
 0x101bb4e0,SC_P_AddAmmoNoGrenade,64,100.00
+0x101bb520,SC_P_ChangeWeapon,128,100.00
 0x101bb5a0,SC_P_SelectWeapon,32,100.00
 0x101bb5c0,SC_P_GetPhase,48,100.00
 0x101bb5f0,SC_P_SetPhase,96,100.00

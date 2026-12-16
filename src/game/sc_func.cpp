@@ -2967,6 +2967,14 @@ struct s_GAM_heliV {
     unsigned int m_0c;
 };
 
+struct s_GAM_carV {
+    s_GAM_PL_1c *Entry(unsigned int i) { return i < m_1c4 ? &m_1c0[i] : NULL; }
+
+    unsigned char _00[0x1c0];
+    s_GAM_PL_1c *m_1c0;
+    unsigned int m_1c4;
+};
+
 struct s_GAM_shipV {
     s_GAM_PL_1c *Entry(unsigned int i) { return i < m_4c ? &m_48[i] : NULL; }
 
@@ -3068,4 +3076,106 @@ void SC_P_SetToShip(s_SC_plHandle *h, char *name, unsigned int i)
         return;
     }
     h->m_pl->Func_1017cdf0(ship, e);
+}
+
+// FUNCTION: GAME 0x101bb110
+void SC_P_SetToCar(s_SC_plHandle *h, char *name, unsigned int i)
+{
+    if (!h)
+        return;
+    c_COM_Car *car = COM_CAR_Get(name);
+    if (!car) {
+        COM_message("SC_P_SetToCar: %s not found", name);
+        return;
+    }
+    s_GAM_PL_1c *e = ((s_GAM_carV *)car)->Entry(i);
+    if (!e) {
+        COM_message("SC_P_SetToCar: index %d out of range", i);
+        return;
+    }
+    h->m_pl->Func_1017cc80(car, e);
+}
+
+struct s_GAM_recover {
+    float m_pos[3];
+    int m_0c;
+    int m_10;
+    int m_14;
+};
+
+// FUNCTION: GAME 0x101bb220
+void SC_P_Recover(s_SC_plHandle *h, float *pos, int b)
+{
+    if (h && h->m_pl) {
+        s_GAM_recover r;
+        r.m_pos[0] = pos[0];
+        r.m_pos[1] = pos[1];
+        r.m_pos[2] = pos[2];
+        r.m_0c = b;
+        r.m_14 = h->m_pl->m_04 == 1;
+        r.m_10 = 0;
+        h->m_pl->Func_10190a70(&r);
+        return;
+    }
+    COM_message("SC_P_Recover() failed");
+}
+
+// FUNCTION: GAME 0x101bb290
+void SC_P_RecoverEx(s_SC_plHandle *h, float *pos, int b, int c)
+{
+    if (h && h->m_pl) {
+        s_GAM_recover r;
+        r.m_pos[0] = pos[0];
+        r.m_pos[1] = pos[1];
+        r.m_pos[2] = pos[2];
+        r.m_0c = b;
+        r.m_14 = h->m_pl->m_04 == 1;
+        r.m_10 = c;
+        h->m_pl->Func_10190a70(&r);
+        return;
+    }
+    COM_message("SC_P_Recover() failed");
+}
+
+class c_GAM_plNet {
+public:
+    void Func_101690b0(int a, int b);               // 0x101690b0
+};
+
+struct s_SC_plHandleN {
+    int m_00;
+    unsigned char _04[0xf0];
+    c_GAM_player *m_pl;             // +0xf4
+    unsigned char _f8[0x2f3c];
+    c_GAM_plNet m_3034;             // +0x3034
+};
+
+extern int g_1020da80;
+int GAM_1014b640(int to, void *buf, int len, int b, int c); // 0x1014b640
+
+#pragma pack(push, 1)
+struct s_GAM_msgW {
+    char m_type;
+    char m_01;
+    char m_02;
+};
+#pragma pack(pop)
+
+// FUNCTION: GAME 0x101bb520
+void SC_P_ChangeWeapon(s_SC_plHandleN *h, int a, int b)
+{
+    if (h && h->m_pl) {
+        h->m_pl->Func_10176d70(a, b);
+        if (g_1020da80) {
+            h->m_3034.Func_101690b0(a, b);
+        } else {
+            s_GAM_msgW m;
+            m.m_type = 0x59;
+            m.m_01 = (char)a;
+            m.m_02 = (char)b;
+            GAM_1014b640(h->m_00, &m, 3, 1, 0);
+        }
+        return;
+    }
+    COM_message("SC_P_ChangeWeapon() failed");
 }

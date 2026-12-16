@@ -680,6 +680,9 @@ public:
     void UpdateWalker(int teleport);                // 0x101813f0
     void Func_1017d1d0(c_COM_Heli *h, s_GAM_PL_1c *e, int a); // 0x1017d1d0
     void Func_1017cdf0(c_COM_Ship *s, s_GAM_PL_1c *e); // 0x1017cdf0
+    void Func_1017cc80(c_COM_Car *c, s_GAM_PL_1c *e); // 0x1017cc80
+    void Func_10190a70(void *r);                    // 0x10190a70
+    void Func_10176d70(int a, int b);               // 0x10176d70
     int GetSneakNormals(char *out);                 // 0x10187c80
     c_Vector3 GetViewPos(int a);                    // 0x1018bba0
     c_Vector3 GetViewOffset(float t, int a);        // 0x1018be50
