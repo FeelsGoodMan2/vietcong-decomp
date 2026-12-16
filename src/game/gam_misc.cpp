@@ -772,13 +772,36 @@ class c_GAM_attObj {
 public:
     void Detach();                                  // 0x101b4ae0
 
+    void DetachAll();                               // 0x101b4a70
+
     unsigned char _00[8];
     int m_08;
     void *m_0c;
     s_NOD *m_10;
-    unsigned char _14[0x56c];
+    unsigned int m_14;
+    unsigned char _18[0x500];
+    s_NOD *m_518[10];
+    void *m_540[10];
+    unsigned char _568[0x18];
     c_ISKE *m_580;
 };
+
+// FUNCTION: GAME 0x101b4a70
+void c_GAM_attObj::DetachAll()
+{
+    for (unsigned int i = 0; i < m_14; i++) {
+        if (m_518[i]) {
+            ISKE_RemAttObjExt(m_580, m_518[i], m_540[i]);
+            BES_ReleaseNOD(m_518[i]);
+            m_518[i] = NULL;
+        }
+        if (m_540[i]) {
+            EQP_Release(m_540[i]);
+            m_540[i] = NULL;
+        }
+    }
+    m_14 = 0;
+}
 
 // STUB: GAME 0x101b4ae0 original keeps NULL in edi for the compares
 void c_GAM_attObj::Detach()
@@ -1499,4 +1522,47 @@ int c_GAM_netConn::GetInfo(int *out)
         return m_47c;
     }
     return 0;
+}
+
+class c_GAM_33580 {
+public:
+    void Func_10033580();                           // 0x10033580
+};
+
+class c_GAM_ad280 {
+public:
+    void Release();                                 // 0x101ad280
+
+    unsigned char _00[0x58];
+    int m_58;
+    unsigned char _5c[0x478];
+    c_ske_stream *m_4d4;
+    unsigned char _4d8[4];
+    s_NOD *m_4dc;
+    void *m_4e0;
+    c_GAM_33580 *m_4e4;
+};
+
+// FUNCTION: GAME 0x101ad280
+void c_GAM_ad280::Release()
+{
+    if (m_4d4) {
+        ISKE_Release_c_AnimData(m_4d4);
+        m_4d4 = NULL;
+    }
+    if (m_4dc) {
+        BES_ReleaseNOD(m_4dc);
+        m_4dc = NULL;
+    }
+    if (m_4e0) {
+        EQP_Release(m_4e0);
+        m_4e0 = NULL;
+    }
+    c_GAM_33580 *p = m_4e4;
+    if (p) {
+        p->Func_10033580();
+        operator delete(p);
+        m_4e4 = NULL;
+    }
+    m_58 = 0;
 }

@@ -851,14 +851,17 @@ address,name,size,match
 0x101abef0,GAM_SetPlFollowCur,96,100.00
 0x101abf50,GAM_SetPlMode0,64,100.00
 0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
+0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,26.25
 0x101ae8a0,c_GAM_player::LoadAmmo,80,45.00
 0x101b04c0,c_GAM_anim::Release,96,100.00
+0x101b07b0,GAM_101b07b0,112,100.00
 0x101b1610,GAM_101b1610,32,100.00
 0x101b38d0,GAM_CopyRgba,32,100.00
 0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
 0x101b42d0,GAM_ReleaseXSet,48,100.00
+0x101b4a70,c_GAM_attObj::DetachAll,112,100.00
 0x101b4ae0,c_GAM_attObj::Detach,80,27.50
 0x101b4c20,c_GAM_1080c910::AddTimeEx,32,100.00
 0x101b52c0,GAM_1080c910_Tick,48,100.00

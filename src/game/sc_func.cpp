@@ -3008,3 +3008,18 @@ void c_GAM_weapon::Func_101c69a0()
         m_eqp = NULL;
     }
 }
+
+// FUNCTION: GAME 0x101b07b0
+unsigned int GAM_101b07b0(int a, int b, unsigned int c)
+{
+    for (unsigned int i = 0; i < g_plList.m_count; i++) {
+        c_GAM_player *p = g_plList.m_players[i];
+        if (p->m_10 == c && p->m_0c == b && p->m_08 == a) {
+            unsigned int v = (unsigned int)g_plList.m_players[i]->m_10c;
+            if (v < 10000)
+                COM_message("A sakra: %d", v);
+            return v;
+        }
+    }
+    return 0;
+}
