@@ -2193,3 +2193,86 @@ int GAM_TwoValMsg(int id, c_GAM_twoVal *n, unsigned int msg, int v)
     }
     return r;
 }
+
+int GAM_WcsToStr(char *dst, const unsigned short *src); // 0x100239f0
+
+class c_GAM_textNode : public c_GAM_node {
+public:
+    int GetText(char *buf, unsigned int n);         // 0x1000c450
+
+    unsigned char _e4[0xc];
+    unsigned short *m_f0;           // +0xf0
+};
+
+// FUNCTION: GAME 0x1000c450
+int c_GAM_textNode::GetText(char *buf, unsigned int n)
+{
+    int len = GAM_wcslen(m_f0);
+    if ((unsigned int)(len + 1) > n) {
+        buf[0] = 0;
+        return 0;
+    }
+    GAM_WcsToStr(buf, m_f0);
+    return len;
+}
+
+class c_GAM_rowList {
+public:
+    int SetRowHidden(unsigned int i, int show);     // 0x1000dfa0
+
+    unsigned char _00[0x120];
+    unsigned int **m_rows;          // +0x120
+    unsigned char _124[0x4];
+    unsigned int m_numRows;         // +0x128
+};
+
+// FUNCTION: GAME 0x1000dfa0
+int c_GAM_rowList::SetRowHidden(unsigned int i, int show)
+{
+    if (i >= m_numRows)
+        return 0;
+    if (show) {
+        *m_rows[i] &= ~2;
+        return 1;
+    }
+    *m_rows[i] |= 2;
+    return 1;
+}
+
+class c_GAM_valNode : public c_GAM_node {
+public:
+    unsigned char _e4[0x1c];
+    int m_100;                      // +0x100
+};
+
+// STUB: GAME 0x1000f4f0 case bodies laid out in the opposite order
+int GAM_ValNodeMsg(int id, c_GAM_valNode *n, unsigned int msg, int v)
+{
+    switch (msg) {
+    default:
+        return 0;
+    case 0x402:
+        n->m_100 = v;
+        n->MarkDirty();
+        return 1;
+    case 0x401:
+        n->m_100 = v;
+        n->MarkDirty();
+        return 1;
+    }
+    return 0;
+}
+
+class c_GAM_rangeNode : public c_GAM_nodeEx {
+public:
+    int Func_1000fa70(int a, int b, int c);         // 0x1000fa70
+    int Handle(unsigned int a, int b, int c);       // 0x1000f530
+};
+
+// STUB: GAME 0x1000f530 range check branches laid out differently
+int c_GAM_rangeNode::Handle(unsigned int a, int b, int c)
+{
+    if (a < 0x10 || a > 0x11 || !Func_1000fa70(a, b, c))
+        return Func_10001b70(a, b, c);
+    return 1;
+}

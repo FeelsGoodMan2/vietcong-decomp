@@ -292,3 +292,5 @@ int c_GAM_node::GetRes(unsigned int i, c_GAM_ref8 **out)
     return 12;
 }
 
+
+
