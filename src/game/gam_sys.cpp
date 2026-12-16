@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 #include "logs.h"
 
@@ -1288,3 +1289,138 @@ int g_1077811c;
 
 // FUNCTION: GAME 0x101c0240
 void SC_101c0240(int v) { g_1077811c = v; }
+
+// GLOBAL: GAME 0x10812678
+int g_10812678[0x51c0];
+
+// FUNCTION: GAME 0x101c1de0
+void GAM_101c1de0() { memset(g_10812678, 0, sizeof(g_10812678)); }
+
+class c_GAM_c2480 {
+public:
+    float Get();                                    // 0x101c2480
+    float Func_10128cb0();                          // 0x10128cb0
+
+    unsigned char _00[0x10];
+    int m_10;                       // +0x10
+};
+
+// FUNCTION: GAME 0x101c2480
+float c_GAM_c2480::Get()
+{
+    if (m_10)
+        return Func_10128cb0();
+    return 1.0f;
+}
+
+struct s_GAM_sav8 {
+    void Extend();                                  // 0x101c2910
+
+    int m_00;
+    int m_04;
+};
+
+// FUNCTION: GAME 0x101c2910
+void s_GAM_sav8::Extend()
+{
+    GAM_SAV_Extend(&m_00, 4);
+    GAM_SAV_Extend(&m_04, 4);
+}
+
+// GLOBAL: GAME 0x10826d80
+int g_10826d80[0x1349];
+
+// FUNCTION: GAME 0x101c2970
+void GAM_101c2970() { memset(g_10826d80, 0, sizeof(g_10826d80)); }
+
+struct s_GAM_c5770 {
+    int Check();                                    // 0x101c5770
+
+    unsigned int m_00;
+};
+
+// FUNCTION: GAME 0x101c5770
+int s_GAM_c5770::Check()
+{
+    if (m_00 != 50)
+        return m_00 <= 52;
+    return 0;
+}
+
+struct s_GAM_c7950i {
+    unsigned char _00[0x74];
+    int m_74;                       // +0x74
+};
+
+struct s_GAM_c7950 {
+    int Check();                                    // 0x101c7950
+
+    s_GAM_c7950i *m_00;
+    unsigned char _04[0xbc];
+    unsigned int m_c0;              // +0xc0
+    unsigned char _c4[0x20];
+    int m_e4;                       // +0xe4
+};
+
+// FUNCTION: GAME 0x101c7950
+int s_GAM_c7950::Check()
+{
+    if (m_00->m_74 != 12)
+        return m_e4;
+    return m_c0 >= 2;
+}
+
+struct s_GAM_cd420 {
+    float Calc(float a);                            // 0x101cd420
+
+    unsigned char _00[0x14];
+    float m_14;                     // +0x14
+    float m_18;                     // +0x18
+};
+
+// FUNCTION: GAME 0x101cd420
+float s_GAM_cd420::Calc(float a) { return (float)pow(m_18, a * 0.1f) * m_14; }
+
+struct s_GAM_cf730 {
+    void Clear();                                   // 0x101cf730
+
+    unsigned char _00[0xa4];
+    int m_a4;                       // +0xa4
+};
+
+// FUNCTION: GAME 0x101cf730
+void s_GAM_cf730::Clear() { m_a4 = 0; }
+
+class c_GAM_ca890 {
+public:
+    int Func_101ca890(int a, int b, int c, int d);  // 0x101ca890
+};
+
+struct s_GAM_d07d0 {
+    int Func_101d07d0();                            // 0x101d07d0
+
+    unsigned char _00[0xa8];
+    c_GAM_ca890 *m_a8;              // +0xa8
+};
+
+// FUNCTION: GAME 0x101d07d0
+int s_GAM_d07d0::Func_101d07d0() { return m_a8->Func_101ca890(1, 0, 0, 0); }
+
+struct s_GAM_n78 {
+    s_GAM_n78 *m_parent;            // +0x00
+    unsigned char _04[0x54];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0x1c];
+    int m_78;                       // +0x78
+};
+
+// FUNCTION: GAME 0x101d07f0
+s_GAM_n78 *GAM_FindN78(s_GAM_n78 *p)
+{
+    while (!p->m_78) {
+        if (p->m_58 & 8)
+            return NULL;
+        p = p->m_parent;
+    }
+    return p;
+}
