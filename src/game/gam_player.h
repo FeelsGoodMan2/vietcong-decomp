@@ -84,9 +84,11 @@ struct s_GAM_PL_stats {
 };
 
 struct s_GAM_c5e00 {
-    int Func_100c7510(int a, int b);                // 0x100c7510
+    int Func_100c7510(float a, int b);              // 0x100c7510
 
-    unsigned char _000[0xc];
+    unsigned long _000;
+    unsigned int m_04;              // +0x004
+    unsigned long _008;
     int m_0c;                       // +0x00c
     unsigned char _010[0x73c];
     int m_74c;                      // +0x74c
@@ -145,6 +147,7 @@ struct s_GAM_PL_678 {
     void Func_101a5340(c_Vector3 *pos, int a);      // 0x101a5340
     void SetE94Sq(float v);                         // 0x101973f0
     void Func_10197410();                           // 0x10197410
+    void Func_10197430(int a);                      // 0x10197430
     void Func_10199c50();                           // 0x10199c50
     void Func_1019e9e0(int a);                      // 0x1019e9e0
     void Func_101a2900(int mode, c_Vector3 *pos);   // 0x101a2900
@@ -190,7 +193,8 @@ struct s_GAM_PL_678 {
     unsigned char _210[0x8];
     c_GAM_player *m_218;            // +0x218
     c_Vector3 m_21c;                // +0x21c
-    unsigned char _228[0x10];
+    int m_228;                      // +0x228
+    c_Vector3 m_22c;                // +0x22c
     int m_238;                      // +0x238
     unsigned char _23c[0x10];
     int m_24c;                      // +0x24c

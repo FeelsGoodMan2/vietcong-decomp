@@ -1613,7 +1613,7 @@ int SC_Ai_GetStealthMode(int side, int group)
 }
 
 // FUNCTION: GAME 0x101bcd30
-void SC_Ai_101bcd30(int side, int group, int a)
+void SC_Ai_101bcd30(int side, int group, float a)
 {
     s_GAM_c5e00 *g = g_106adef0.Find(side, group);
     if (g)
@@ -2026,4 +2026,75 @@ int SC_P_Ai_GetMode(s_SC_plHandle *h)
     }
     COM_message("SC_P_Ai_GetMode: unknown mode");
     return 0;
+}
+
+// FUNCTION: GAME 0x101bbc70
+void SC_P_Ai_SetMode(s_SC_plHandle *h, int mode)
+{
+    if (!h)
+        return;
+    int v;
+    switch (mode) {
+    case 1:
+        v = 1;
+        break;
+    case 0:
+        v = 0;
+        h->m_pl->m_678->Func_10197430(v);
+        break;
+    default:
+        COM_message("SC_P_Ai_SetMode: unknown mode: %d", mode);
+        return;
+    }
+    h->m_pl->m_678->Set27c(v);
+}
+
+// FUNCTION: GAME 0x101bc270
+void SC_P_Ai_SetMoveTarget(s_SC_plHandle *h, c_Vector3 *pos)
+{
+    if (h) {
+        s_GAM_PL_678 *ai = h->m_pl->m_678;
+        if (pos) {
+            ai->m_228 = 1;
+            ai->m_22c = *pos;
+        } else
+            ai->m_228 = 0;
+    }
+}
+
+// FUNCTION: GAME 0x101bc8d0
+void SC_Ai_SetPointmanNormalWalking(int side, int group, int on)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g) {
+        if (on)
+            g->m_04 |= 4;
+        else
+            g->m_04 &= ~4;
+    } else
+        COM_message("SC_Ai_SetPointmanNormalWalking(), group not found %d / %d", side, group);
+}
+
+// FUNCTION: GAME 0x101bcb70
+void SC_Ai_SetPointRuns(int side, int group, int on)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (!g) {
+        COM_message("SC_Ai_SetPointRuns(%d,%d,) - no group", side, group);
+        return;
+    }
+    if (on)
+        g->m_04 |= 2;
+    else
+        g->m_04 &= ~2;
+}
+
+// FUNCTION: GAME 0x101bccf0
+void SC_Ai_PointStopDanger(int side, int group)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        g->Func_100c7510(7.0f, 0);
+    else
+        COM_message("SC_Ai_PointStopDanger(), group not found %d / %d", side, group);
 }

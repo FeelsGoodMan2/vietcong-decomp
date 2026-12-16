@@ -287,6 +287,7 @@ address,name,size,match
 0x101bbba0,SC_P_Ai_101bbba0,48,39.58
 0x101bbbd0,SC_P_IsSpecAnim,64,100.00
 0x101bbc10,SC_P_DisableSpeaking,96,100.00
+0x101bbc70,SC_P_Ai_SetMode,96,100.00
 0x101bbcd0,SC_P_Ai_GetMode,80,100.00
 0x101bbfc0,SC_P_Ai_GetState,48,100.00
 0x101bbff0,SC_P_Ai_Set2b0,32,100.00
@@ -303,6 +304,7 @@ address,name,size,match
 0x101bc180,SC_P_Ai_Set314,32,100.00
 0x101bc220,SC_P_Ai_101bc220,32,100.00
 0x101bc240,SC_P_Ai_HasPt,48,66.67
+0x101bc270,SC_P_Ai_SetMoveTarget,80,100.00
 0x101bc2c0,SC_P_Ai_GetC64,64,100.00
 0x101bc300,SC_P_Ai_GetB38,48,100.00
 0x101bc330,SC_P_Ai_SetC6c,32,100.00
@@ -324,9 +326,12 @@ address,name,size,match
 0x101bc830,SC_P_SetC50,64,100.00
 0x101bc870,SC_P_SetFlagCc100,64,100.00
 0x101bc8b0,SC_P_Ai_SetE94,32,100.00
+0x101bc8d0,SC_Ai_SetPointmanNormalWalking,80,100.00
 0x101bca30,SC_101bca30,32,100.00
+0x101bcb70,SC_Ai_SetPointRuns,80,100.00
 0x101bcbc0,SC_Ai_SetFormationType,16,100.00
 0x101bcbd0,SC_Ai_SetFormationSize,16,100.00
+0x101bccf0,SC_Ai_PointStopDanger,64,100.00
 0x101bcd30,SC_Ai_101bcd30,48,100.00
 0x101bcd60,SC_Ai_GetStealthMode,64,100.00
 0x101bcda0,SC_Ai_SetStealthMode,64,100.00
