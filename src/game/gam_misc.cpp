@@ -1991,3 +1991,114 @@ void c_GAM_banList::Load()
     }
     m_00 = 120.0f;
 }
+
+struct s_GNET_scrMsg {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10;
+    int m_14;
+};
+
+#undef SendMessage
+extern int g_107bddf4;
+
+class c_GNET_script {
+public:
+    void RestartMap();                              // 0x1014f150
+    void RenderHud();                               // 0x1014f2c0
+    void SendMessage(int a, int b);                 // 0x1014f350
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x1014f150
+void c_GNET_script::RestartMap()
+{
+    if (m_00) {
+        s_GNET_scrMsg m;
+        m.m_00 = 0xa;
+        m.m_10 = 0;
+        COM_EXCP_SetProc(0, 0x63d6ca);
+        COM_EXCP_SetProc(7, 0x63d6ca);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6cb);
+        COM_EXCP_SetProc(7, 0x63d6cb);
+        if (!r)
+            COM_message("c_GNET_script::RestartMap : %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x1014f2c0
+void c_GNET_script::RenderHud()
+{
+    if (m_00) {
+        s_GNET_scrMsg m;
+        m.m_00 = 2;
+        m.m_10 = 0;
+        m.m_04 = g_107bddf4;
+        COM_EXCP_SetProc(0, 0x63d6d2);
+        COM_EXCP_SetProc(7, 0x63d6d2);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6d3);
+        COM_EXCP_SetProc(7, 0x63d6d3);
+        if (!r)
+            COM_message("c_GNET_script::RenderHud : %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x1014f350
+void c_GNET_script::SendMessage(int a, int b)
+{
+    if (m_00) {
+        s_GNET_scrMsg m;
+        m.m_00 = 8;
+        m.m_10 = 0;
+        m.m_04 = a;
+        m.m_08 = b;
+        COM_EXCP_SetProc(0, 0x63d6d6);
+        COM_EXCP_SetProc(7, 0x63d6d6);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6d7);
+        COM_EXCP_SetProc(7, 0x63d6d7);
+        if (!r)
+            COM_message("c_GNET_script::SendMessage : %s", SCR_GetExecError(m_00));
+    }
+}
+
+struct s_GAM_ptrPair {
+    void *m_a;
+    void *m_b;
+};
+
+class c_GAM_2d8c {
+public:
+    void FreePairs();                               // 0x10151930
+
+    unsigned char _00[0x2d8c];
+    unsigned int m_2d8c;
+    s_GAM_ptrPair *m_2d90;
+};
+
+// FUNCTION: GAME 0x10151930
+void c_GAM_2d8c::FreePairs()
+{
+    if (m_2d8c) {
+        for (unsigned int i = 0; i < m_2d8c; i++) {
+            if (m_2d90[i].m_a) {
+                HeapFree(g_heap, 0, m_2d90[i].m_a);
+                m_2d90[i].m_a = NULL;
+            }
+            if (m_2d90[i].m_b) {
+                HeapFree(g_heap, 0, m_2d90[i].m_b);
+                m_2d90[i].m_b = NULL;
+            }
+        }
+        if (m_2d90) {
+            HeapFree(g_heap, 0, m_2d90);
+            m_2d90 = NULL;
+        }
+        m_2d8c = 0;
+    }
+}
