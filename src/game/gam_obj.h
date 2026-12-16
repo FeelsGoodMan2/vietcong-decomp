@@ -16,6 +16,20 @@ public:
 
 class c_GAM_node {
 public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7(int code, int a, int b, int c);
+    virtual void V8();
+    virtual void V9(int code, int a, int b);
+
+    void Func_10001cd0();                           // 0x10001cd0
+    void Func_10002900();                           // 0x10002900
+    void Func_10002ae0();                           // 0x10002ae0
     unsigned long GetFlags();                       // 0x100019b0
     void SetId(int id);                             // 0x100019c0
     unsigned long GetDc();                          // 0x10001a10
@@ -36,7 +50,7 @@ public:
     int SetSlot2(unsigned int i, int v);            // 0x10002b40
     int SetSlot3(unsigned int i, int v);            // 0x10002b70
 
-    unsigned char _00[0x20];
+    unsigned char _04[0x1c];
     int m_20;                       // +0x20
     c_GAM_nodeOwner *m_owner;       // +0x24
     unsigned long m_flags;          // +0x28
@@ -49,6 +63,7 @@ public:
     int m_cc;                       // +0xcc
     unsigned char _d0[0xc];
     unsigned long m_dc;             // +0xdc
+    c_GAM_node *m_e0;               // +0xe0
 };
 
 struct s_GAM_innerItem {

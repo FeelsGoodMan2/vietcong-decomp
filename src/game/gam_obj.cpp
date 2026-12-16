@@ -349,8 +349,10 @@ public:
     void Func_1000a720(int a);                      // 0x1000a720
     unsigned int GetMode();                         // 0x1000a740
     void Func_1000a750();                           // 0x1000a750
+    void Func_1000a6c0(unsigned int a);             // 0x1000a6c0
 
-    unsigned char _e0[0x18];
+    unsigned char _e4[0x10];
+    unsigned int m_f4;              // +0xf4
     unsigned int m_f8;              // +0xf8
     unsigned char _fc[0x48];
     int m_144;                      // +0x144
@@ -432,7 +434,7 @@ class c_GAM_nodeS : public c_GAM_node {
 public:
     void SetChar(char c);                           // 0x1000c4a0
 
-    unsigned char _e0[0x18];
+    unsigned char _e4[0x14];
     short m_f8;                     // +0xf8
 };
 
@@ -620,7 +622,7 @@ public:
 
 class c_GAM_apiNode : public c_GAM_node {
 public:
-    unsigned char _e0[0x18];
+    unsigned char _e4[0x14];
     c_GAM_apiInner *m_f8;           // +0xf8
 };
 
@@ -1613,4 +1615,116 @@ int GAM_PtInRect(const int *r, int x, int y)
     if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3])
         return 1;
     return 0;
+}
+
+// FUNCTION: GAME 0x10001cd0
+void c_GAM_node::Func_10001cd0()
+{
+    if (!(m_flags & 0x400)) {
+        m_flags |= 0x400;
+        V7(9, 0, 0, 0);
+        Func_100027c0(9, 0, 0);
+    }
+}
+
+// FUNCTION: GAME 0x10002900
+void c_GAM_node::Func_10002900()
+{
+    if (m_flags & 4) {
+        if (m_owner)
+            m_owner->Notify(0x13, this, 0, 0);
+        m_flags &= ~4;
+        V9(0xc0, 0, 0);
+        m_flags |= 0x10;
+    }
+}
+
+// FUNCTION: GAME 0x10002ae0
+void c_GAM_node::Func_10002ae0()
+{
+    if ((m_flags & 0x100) && (m_flags & 8)) {
+        m_flags &= ~8;
+        if (m_e0)
+            m_e0->Func_10002ae0();
+        V9(0x16, 0, 0);
+        m_flags |= 0x10;
+    }
+}
+
+// FUNCTION: GAME 0x1000a6c0
+void c_GAM_nodeEx::Func_1000a6c0(unsigned int a)
+{
+    if (!a)
+        a = 0x11;
+    if ((a & 1) && (a & 2))
+        a = 0x20;
+    if ((a & 4) && (a & 8))
+        a = 0x10;
+    m_f4 = a;
+    Func_1000a750();
+}
+
+int GAM_100896b0x(unsigned long magic, const void *p); // 0x100896b0
+
+// GLOBAL: GAME 0x101fa250
+extern const char g_guibTag[];
+
+// STUB: GAME 0x10004a00 one trailing byte differs in the compare
+int GAM_GuibInit()
+{
+    if (g_1021e8f8)
+        return 1;
+    int r = GAM_100896b0x(0x12341234, g_guibTag);
+    if (r)
+        return r;
+    g_1021e8f8 = 1;
+    return 0;
+}
+
+struct s_GAM_rect4 {
+    int a, b, c, d;
+};
+
+class c_GAM_5a60 {
+public:
+    int Func_10005a60(s_GAM_rect4 *r);              // 0x10005a60
+    int Func_10005b00(int a, int b, int c, int d);  // 0x10005b00
+};
+
+// FUNCTION: GAME 0x10005b00
+int c_GAM_5a60::Func_10005b00(int a, int b, int c, int d)
+{
+    s_GAM_rect4 r;
+    r.a = a;
+    r.b = b;
+    r.c = c;
+    r.d = d;
+    return Func_10005a60(&r);
+}
+
+class c_GAM_bitmap {
+public:
+    void SetPixel(int x, int y, unsigned int v);    // 0x10006820
+    unsigned int GetPixel(int x, int y);            // 0x10006850
+
+    unsigned char _00[0x10];
+    unsigned int *m_bits;           // +0x10
+    unsigned long _14;
+    int m_w;                        // +0x18
+    int m_h;                        // +0x1c
+};
+
+// FUNCTION: GAME 0x10006820
+void c_GAM_bitmap::SetPixel(int x, int y, unsigned int v)
+{
+    if (x < m_w && x >= 0 && y < m_h && y >= 0)
+        m_bits[y * m_w + x] = v;
+}
+
+// FUNCTION: GAME 0x10006850
+unsigned int c_GAM_bitmap::GetPixel(int x, int y)
+{
+    if (x < m_w && x >= 0 && y < m_h && y >= 0)
+        return m_bits[y * m_w + x];
+    return 0xff000000;
 }
