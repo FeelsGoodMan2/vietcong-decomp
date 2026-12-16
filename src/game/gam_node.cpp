@@ -55,7 +55,7 @@ void c_GAM_inner::Func_1000ee70(int a) { m_114.Func_10003e70(a); }
 class c_GAM_flagPair {
 public:
     c_GAM_flagPair();                               // 0x10019950
-    c_GAM_flagPair(const c_GAM_flagPair &o);        // 0x10019960
+    c_GAM_flagPair &operator=(const c_GAM_flagPair &o); // 0x10019960
 
     int m_00;                       // +0x00
     int m_04;                       // +0x04
@@ -65,8 +65,14 @@ public:
 // FUNCTION: GAME 0x10019950
 c_GAM_flagPair::c_GAM_flagPair() {}
 
-// STUB: GAME 0x10019960 copy constructor; compare.py cannot tell overloaded constructors apart
-c_GAM_flagPair::c_GAM_flagPair(const c_GAM_flagPair &o) : m_00(o.m_00), m_04(o.m_04), m_08(o.m_08) {}
+// FUNCTION: GAME 0x10019960
+c_GAM_flagPair &c_GAM_flagPair::operator=(const c_GAM_flagPair &o)
+{
+    m_00 = o.m_00;
+    m_04 = o.m_04;
+    m_08 = o.m_08;
+    return *this;
+}
 
 
 // FUNCTION: GAME 0x1000df00
@@ -285,3 +291,4 @@ int c_GAM_node::GetRes(unsigned int i, c_GAM_ref8 **out)
     *out = NULL;
     return 12;
 }
+

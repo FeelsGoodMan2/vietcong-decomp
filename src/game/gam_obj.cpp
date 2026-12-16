@@ -2067,3 +2067,76 @@ int GAM_100e4250(unsigned char flags, int a, int b, s_GAM_xf7 *out)
     return 1;
 }
 
+
+int GAM_wcslen(const unsigned short *s);            // 0x10023990
+int GAM_StrLen(const char *s);                      // 0x10023340
+int GAM_WcsCpy(unsigned short *dst, const unsigned short *src); // 0x10023950
+int GAM_StrToWcs(unsigned short *dst, const char *src); // 0x100239b0
+
+// FUNCTION: GAME 0x10003d00
+c_GAM_flag01::c_GAM_flag01(const unsigned short *s)
+{
+    m_04 = 1;
+    m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_wcslen(s) * 2 + 2);
+    if (m_00)
+        GAM_WcsCpy(m_00, s);
+}
+
+// FUNCTION: GAME 0x10003d50
+c_GAM_flag01::c_GAM_flag01(const char *s)
+{
+    m_04 = 1;
+    m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_StrLen(s) * 2 + 2);
+    if (m_00)
+        GAM_StrToWcs(m_00, s);
+}
+
+// FUNCTION: GAME 0x10003da0
+c_GAM_flag01::c_GAM_flag01(const c_GAM_flag01 &o)
+{
+    m_04 = 1;
+    m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_wcslen(o.m_00) * 2 + 2);
+    if (m_00)
+        GAM_WcsCpy(m_00, o.m_00);
+}
+
+// FUNCTION: GAME 0x10003e10
+c_GAM_flag01 &c_GAM_flag01::operator=(const char *s)
+{
+    if (m_00) {
+        HeapFree(g_heap, 0, m_00);
+        m_00 = NULL;
+    }
+    m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_StrLen(s) * 2 + 2);
+    if (m_00)
+        GAM_StrToWcs(m_00, s);
+    return *this;
+}
+
+// FUNCTION: GAME 0x10003e70
+c_GAM_flag01 &c_GAM_flag01::operator=(const unsigned short *s)
+{
+    if (m_00) {
+        HeapFree(g_heap, 0, m_00);
+        m_00 = NULL;
+    }
+    m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_wcslen(s) * 2 + 2);
+    if (m_00)
+        GAM_WcsCpy(m_00, s);
+    return *this;
+}
+
+// FUNCTION: GAME 0x10003ed0
+c_GAM_flag01 &c_GAM_flag01::operator=(const c_GAM_flag01 &o)
+{
+    if (this != &o) {
+        if (m_00) {
+            HeapFree(g_heap, 0, m_00);
+            m_00 = NULL;
+        }
+        m_00 = (unsigned short *)HeapAlloc(g_heap, 0, GAM_wcslen(o.m_00) * 2 + 2);
+        if (m_00)
+            GAM_WcsCpy(m_00, o.m_00);
+    }
+    return *this;
+}

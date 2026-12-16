@@ -102,7 +102,9 @@ class Obj:
             i += 1 + naux
         self.symnames = {}
 
-    def function(self, prefixes):
+    def functions(self, prefixes):
+        """Every function symbol whose name starts with one of the prefixes (overloads share a prefix)."""
+        out = []
         for name, value, sec, typ in self.symbols:
             if sec > 0 and (typ & 0x20) and any(name.startswith(p) for p in prefixes):
                 s = self.sections[sec - 1]
@@ -111,8 +113,12 @@ class Obj:
                 for k in range(s["nrel"]):
                     va, symidx, rtype = struct.unpack_from("<IIH", self.data, s["relptr"] + 10 * k)
                     relocs.append((va - value, rtype))
-                return name, code[value:], relocs
-        return None
+                out.append((name, code[value:], relocs))
+        return out
+
+    def function(self, prefixes):
+        found = self.functions(prefixes)
+        return found[0] if found else None
 
 
 # ---------------------------------------------------------------- compare
@@ -150,21 +156,26 @@ def main():
         if args.only and int(args.only, 16) != addr:
             continue
         total += 1
-        found = None
+        cands = []
         for o in objs:
-            found = o.function(mangled_prefixes(name))
-            if found:
-                break
+            cands.extend(o.functions(mangled_prefixes(name)))
         where = f"{os.path.relpath(path, ROOT)}:{line}"
-        if not found:
+        if not cands:
             print(f"0x{addr:08x} {name:40} NOT FOUND in .obj ({where})")
             continue
-        sym, code, relocs = found
-        masked = set()
-        for off, rtype in relocs:
-            masked.update(range(off, off + 4))
-        orig = pe.read(addr - pe.image_base, len(code)) or b""
-        diff = [i for i in range(len(code)) if i not in masked and (i >= len(orig) or code[i] != orig[i])]
+        # Overloads (e.g. several constructors) share a name prefix: score each candidate
+        # against the original and keep the closest one.
+        best = None
+        for sym, code, relocs in cands:
+            masked = set()
+            for off, rtype in relocs:
+                masked.update(range(off, off + 4))
+            orig = pe.read(addr - pe.image_base, len(code)) or b""
+            diff = [i for i in range(len(code)) if i not in masked and (i >= len(orig) or code[i] != orig[i])]
+            key = len(diff) / max(len(code), 1)
+            if best is None or key < best[0]:
+                best = (key, sym, code, relocs, masked, diff)
+        _, sym, code, relocs, masked, diff = best
         if not diff:
             matched += 1
             results.append((addr, name, len(code), 100.0))

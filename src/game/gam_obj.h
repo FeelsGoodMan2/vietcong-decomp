@@ -141,9 +141,14 @@ public:
 class c_GAM_flag01 {
 public:
     c_GAM_flag01();                                 // 0x10003cf0
-    c_GAM_flag01(const c_GAM_flag01 &o);            // 0x10003ed0
+    c_GAM_flag01(const unsigned short *s);          // 0x10003d00
+    c_GAM_flag01(const char *s);                    // 0x10003d50
+    c_GAM_flag01(const c_GAM_flag01 &o);            // 0x10003da0
+    c_GAM_flag01 &operator=(const char *s);         // 0x10003e10
+    c_GAM_flag01 &operator=(const unsigned short *s); // 0x10003e70
+    c_GAM_flag01 &operator=(const c_GAM_flag01 &o); // 0x10003ed0
 
-    int m_00;                       // +0x00
+    unsigned short *m_00;           // +0x00
     int m_04;                       // +0x04
 };
 
