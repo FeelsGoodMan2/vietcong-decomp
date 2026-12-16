@@ -2013,3 +2013,138 @@ void GAM_100e6830(int a)
     if (g_1071bb64 != (unsigned long)-1)
         SNDS_Player_RenderFrame(g_1071bb64);
 }
+
+// GLOBAL: GAME 0x1071c270
+int g_1071c270;
+// GLOBAL: GAME 0x1071c890
+int g_1071c890;
+
+// FUNCTION: GAME 0x10102370
+int *GAM_10102370(int i)
+{
+    if (!g_1071cbac)
+        return NULL;
+    if (!i)
+        return &g_1071c270;
+    return i == 1 ? &g_1071c890 : NULL;
+}
+
+class c_GAM_4f50 {
+public:
+    c_GAM_4f50(int a, int b);                       // 0x10104f50
+
+    int m_00, m_04, m_08, m_0c;
+    int m_10;
+    int m_14, m_18, m_1c, m_20;
+    int m_24, m_28;
+};
+
+// FUNCTION: GAME 0x10104f50
+c_GAM_4f50::c_GAM_4f50(int a, int b)
+{
+    m_00 = 0;
+    m_04 = 0;
+    m_08 = 0;
+    m_0c = 0;
+    m_14 = 0;
+    m_18 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_24 = b;
+    m_28 = a;
+}
+
+struct s_GAM_ent20 {
+    unsigned char _00[0x14];
+};
+
+class c_GAM_5110 {
+public:
+    int Get(unsigned int i, s_GAM_ent20 **out);     // 0x10105110
+
+    unsigned int m_num;             // +0x00
+    s_GAM_ent20 *m_items;           // +0x04
+    unsigned char _08[0x14];
+    int m_1c;                       // +0x1c
+};
+
+// FUNCTION: GAME 0x10105110
+int c_GAM_5110::Get(unsigned int i, s_GAM_ent20 **out)
+{
+    m_1c = 0;
+    if (i < m_num && m_items) {
+        *out = &m_items[i];
+        return 1;
+    }
+    return 0;
+}
+
+struct s_GAM_dwnld {
+    void Exit();                                    // 0x101120b0
+
+    int m_00;
+    unsigned char _04[0x8];
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+    unsigned long _14;
+    int m_18;                       // +0x18
+};
+
+// FUNCTION: GAME 0x101120b0
+void s_GAM_dwnld::Exit()
+{
+    if (m_18) {
+        DWNLD_Exit();
+        m_18 = 0;
+    }
+    m_0c = 0;
+    m_00 = 0;
+    m_10 = 0;
+}
+
+struct s_GAM_ent4c {
+    int m_id;
+    unsigned char _04[0x48];
+};
+
+// GLOBAL: GAME 0x1071d06c
+unsigned int g_1071d06c;
+// GLOBAL: GAME 0x1071d0bc
+s_GAM_ent4c g_1071d0bc[1];
+
+// FUNCTION: GAME 0x10118d80
+int GAM_10118d80(int id)
+{
+    for (unsigned int i = 0; i < g_1071d06c; i++)
+        if (g_1071d0bc[i].m_id == id)
+            return 1;
+    return 0;
+}
+
+
+// FUNCTION: GAME 0x101263f0
+int GAM_PlaySound5(unsigned long id)
+{
+    return SNDS_PlaySound(0, id, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+}
+
+class c_GAM_plx2 {
+public:
+    void Inc334();                                  // 0x1016fc00
+    void Dec334();                                  // 0x1016fc10
+
+    unsigned char _000[0xdbc];
+    int m_dbc;                      // +0xdbc
+};
+
+// FUNCTION: GAME 0x101297b0
+void GAM_101297b0(c_GAM_plx2 *p, int inc)
+{
+    if (inc) {
+        p->m_dbc++;
+        p->Inc334();
+    } else {
+        p->m_dbc--;
+        p->Dec334();
+    }
+}

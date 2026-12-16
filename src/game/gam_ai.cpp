@@ -496,3 +496,19 @@ void s_GAM_d3b70::Remove(int v)
         if (m_ids[i] == v)
             m_ids[i] = 0;
 }
+
+struct s_GAM_b9d0 {
+    void Free94();                                  // 0x1011b9d0
+
+    unsigned char _00[0x94];
+    void *m_94;                     // +0x94
+};
+
+// FUNCTION: GAME 0x1011b9d0
+void s_GAM_b9d0::Free94()
+{
+    if (m_94) {
+        HeapFree(g_heap, 0, m_94);
+        m_94 = NULL;
+    }
+}
