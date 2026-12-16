@@ -4,6 +4,7 @@
 #include <string.h>
 #include <logs.h>
 #include "gam_player.h"
+#include "gam_plscript.h"
 
 #define SC_GLOBALS 0x1000
 
@@ -235,6 +236,7 @@ struct s_SC_2f68 {
     unsigned char _0000[0x2f68];
     int m_2f68;                     // +0x2f68
     int m_2f6c;                     // +0x2f6c
+    int m_2f70;                     // +0x2f70
 };
 
 // GLOBAL: GAME 0x10777fd0
@@ -393,3 +395,130 @@ int SC_SphereVisible(s_sphere *s) { return REN_sphere_visible(s); }
 
 // FUNCTION: GAME 0x101bf860
 int SC_101bf860(int a, int b) { return GAM_100d9da0(a, b); }
+
+extern unsigned int g_difficulty;
+void GAM_10165480(const char *name);                // 0x10165480
+int GAM_10165650(void *a, int b, int c, int d);     // 0x10165650
+int GAM_1011df90(int a, int b);                     // 0x1011df90
+
+class c_GAM_107bdcd4 {
+public:
+    int Func_1014f350(int a, int b);                // 0x1014f350
+};
+
+// GLOBAL: GAME 0x107bdcd4
+c_GAM_107bdcd4 g_107bdcd4;
+
+struct s_SC_2d98 {
+    unsigned char _0000[0x14];
+    int m_14;                       // +0x14
+    unsigned char _0018[0x2d80];
+    int *m_2d98;                    // +0x2d98
+};
+
+// SIZE 0x24
+struct s_SC_107c0be8 {
+    unsigned long d[9];
+};
+
+// GLOBAL: GAME 0x107c0be8
+s_SC_107c0be8 g_107c0be8;
+
+// SIZE 0x54
+struct s_SC_106b45b0 {
+    unsigned long m_00;
+    unsigned int m_difficulty;      // +0x04
+    unsigned long d[19];
+};
+
+// GLOBAL: GAME 0x106b45b0
+s_SC_106b45b0 g_106b45b0;
+
+struct s_SC_flags58 {
+    unsigned char _00[0x58];
+    unsigned int m_58;              // +0x58
+};
+
+// FUNCTION: GAME 0x101bf2a0
+void SC_CarSetAirRes(c_COM_Car *car, float a, float b, float c) { COM_CAR_SetAirResistance(car, a, b, c); }
+
+// FUNCTION: GAME 0x101bf300
+c_COM_Heli *SC_HeliCreate(s_NOD *nod, s_SC_Heli_Init *init) { return COM_HELI_Create(nod, init); }
+
+// FUNCTION: GAME 0x101bf320
+void SC_HeliEntryAdd(c_COM_Heli *heli, s_SC_Car_AddEntry *e) { COM_HELI_EntryAdd(heli, e); }
+
+// FUNCTION: GAME 0x101bf470
+int SC_MP_RestartMission()
+{
+    GAM_10165480("SC_MP_RestartMission");
+    return g_10777d28.Func_10135ba0();
+}
+
+// FUNCTION: GAME 0x101bf4c0
+int SC_101bf4c0(s_SC_2d98 *p)
+{
+    if (p->m_2d98)
+        return *p->m_2d98;
+    return p->m_14;
+}
+
+// FUNCTION: GAME 0x101bf6f0
+void SC_Get107c0be8(s_SC_107c0be8 *out) { *out = g_107c0be8; }
+
+// FUNCTION: GAME 0x101bf710
+int SC_101bf710(void *a, int b, int c)
+{
+    if (!a)
+        return 0;
+    return GAM_10165650(a, b, c, 1);
+}
+
+// FUNCTION: GAME 0x101bf830
+void SC_TryToIgnite(s_sphere *s)
+{
+    if (g_10777d28.m_00 == 0) {
+        COM_BURN_List_TryToIgnite(s, 0);
+        GAM_PL_ProximityCheck(s);
+    }
+}
+
+// FUNCTION: GAME 0x101bf930
+int SC_101bf930(int a, int b) { return GAM_1011df90(a, b); }
+
+// FUNCTION: GAME 0x101bf950
+void SC_Clear106b45b0() { memset(&g_106b45b0, 0, sizeof(g_106b45b0)); }
+
+// FUNCTION: GAME 0x101bfac0
+void SC_Get106b45b0(s_SC_106b45b0 *out)
+{
+    g_106b45b0.m_difficulty = g_difficulty;
+    *out = g_106b45b0;
+}
+
+// FUNCTION: GAME 0x101bfbf0
+unsigned long SC_101bfbf0(void *pl)
+{
+    if (!pl)
+        return 0;
+    return GAM_1014b590(pl);
+}
+
+// FUNCTION: GAME 0x101bfc10
+void SC_Set2f70(s_SC_2f68 *p, int v)
+{
+    if (p)
+        p->m_2f70 = v;
+}
+
+// FUNCTION: GAME 0x101bfc60
+int SC_101bfc60(int a, int b) { return g_107bdcd4.Func_1014f350(a, b); }
+
+// FUNCTION: GAME 0x101bfdf0
+void SC_SetFlag200000(s_SC_flags58 *p, int on)
+{
+    if (on)
+        p->m_58 |= 0x200000;
+    else
+        p->m_58 &= ~0x200000;
+}
