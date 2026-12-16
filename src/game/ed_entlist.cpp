@@ -41,6 +41,8 @@ struct s_ED_ent {
     c_ED_obj *m_80;                 // +0x80
     unsigned char _84[0x4];
     float *m_88;                    // +0x88
+    unsigned char _8c[0x4];
+    c_COM_BURN_obj *m_90;           // +0x90
 };
 
 struct s_ED_objF {
@@ -328,4 +330,108 @@ int ED_AnyPositive0c(s_ED_ent *e)
         if (ED_AnyPositive0c(e->m_kids[i]))
             return 1;
     return 0;
+}
+
+// FUNCTION: GAME 0x10088040
+c_ED_obj *ED_FindType1(s_ED_ent *e)
+{
+    if (e->m_7c == 1)
+        return e->m_80;
+    for (unsigned int i = 0; i < e->m_numKids; i++) {
+        if (!(e->m_kids[i]->m_58 & 8)) {
+            c_ED_obj *r = ED_FindType1(e->m_kids[i]);
+            if (r)
+                return r;
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: GAME 0x1008c210
+void ED_RenderBurn(s_ED_ent *e)
+{
+    if (e->m_90)
+        COM_BURNOBJ_Render(e->m_90, (c_POS *)e->m_04);
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        ED_RenderBurn(e->m_kids[i]);
+}
+
+// GLOBAL: GAME 0x1022fc90
+s_ED_ent *g_edRoot;
+
+// FUNCTION: GAME 0x1008c260
+void ED_RenderBurnAll()
+{
+    if (g_edRoot)
+        ED_RenderBurn(g_edRoot);
+}
+
+struct s_ED_group {
+    unsigned char _00[0x20];
+    unsigned int m_numSel;          // +0x20
+    s_ED_sel *m_sel;                // +0x24
+    unsigned char _28[0x4];
+};
+
+// GLOBAL: GAME 0x1022fc94
+s_ED_entSlot **g_edSlots;
+
+inline s_ED_ent *ED_Resolve(s_ED_sel *s)
+{
+    if (s->m_ent)
+        return s->m_ent;
+    s_ED_entSlot *slot = g_edSlots[s->m_idx];
+    if (!slot)
+        return NULL;
+    return slot->m_ent;
+}
+
+class c_ED_groups {
+public:
+    void RemoveAt(unsigned int i);                  // 0x100884a0
+    void ClearMark8000();                           // 0x100888a0
+
+    unsigned int m_count;           // +0x00
+    s_ED_group m_groups[1];         // +0x04
+};
+
+extern HANDLE g_heap;
+
+// STUB: GAME 0x100884a0 register allocation differs
+void c_ED_groups::RemoveAt(unsigned int i)
+{
+    s_ED_group *g = &m_groups[i];
+    if (g->m_sel) {
+        HeapFree(g_heap, 0, g->m_sel);
+        g->m_sel = NULL;
+    }
+    if (i < --m_count) {
+        unsigned int j = i;
+        do {
+            g[0] = g[1];
+            j++;
+            g++;
+        } while (j < m_count);
+    }
+}
+
+// STUB: GAME 0x100888a0 group pointer biased to the selection field
+void c_ED_groups::ClearMark8000()
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        s_ED_group *g = &m_groups[i];
+        for (unsigned int j = 0; j < g->m_numSel; j++) {
+            s_ED_sel *sel = &g->m_sel[j];
+            s_ED_ent *e = sel->m_ent;
+            if (!e) {
+                s_ED_entSlot *slot = g_edSlots[sel->m_idx];
+                if (!slot)
+                    continue;
+                e = slot->m_ent;
+                if (!e)
+                    continue;
+            }
+            e->m_58 &= ~0x8000;
+        }
+    }
 }
