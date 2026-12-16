@@ -678,6 +678,8 @@ public:
     void Eqp3pv_Add(unsigned int slot, int type, const char *name); // 0x1017e920
     void SetRadioEar(int off);                      // 0x101812a0
     void UpdateWalker(int teleport);                // 0x101813f0
+    void Func_1017d1d0(c_COM_Heli *h, s_GAM_PL_1c *e, int a); // 0x1017d1d0
+    void Func_1017cdf0(c_COM_Ship *s, s_GAM_PL_1c *e); // 0x1017cdf0
     int GetSneakNormals(char *out);                 // 0x10187c80
     c_Vector3 GetViewPos(int a);                    // 0x1018bba0
     c_Vector3 GetViewOffset(float t, int a);        // 0x1018be50

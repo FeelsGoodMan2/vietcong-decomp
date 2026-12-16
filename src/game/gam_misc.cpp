@@ -1566,3 +1566,32 @@ void c_GAM_ad280::Release()
     }
     m_58 = 0;
 }
+
+struct s_GAM_lig88 {
+    int m[9];
+    int m_fog[13];
+};
+
+class c_GAM_ligBlend {
+public:
+    void Set(const s_GAM_lig88 *l, float t);        // 0x100dc5d0
+};
+
+// GLOBAL: GAME 0x10718a60
+c_GAM_ligBlend g_10718a60;
+
+void GAM_10059880(void *f, int a, s_GAM_lig88 *l);  // 0x10059880
+
+// FUNCTION: GAME 0x101b9d40
+void SC_SwitchSceneSCS(char *name, float t)
+{
+    s_GAM_lig88 l;
+    if (!BF_FileExist(name)) {
+        COM_message("SC_SwitchSceneSCS() '%s' not found", name);
+        return;
+    }
+    void *f = BF_FileOpen(name, 0);
+    GAM_10059880(f, 0, &l);
+    BF_FileClose(f);
+    g_10718a60.Set(&l, t);
+}

@@ -2960,9 +2960,19 @@ void SC_P_SetAmmoInWeap(s_SC_plHandle *h, int slot, unsigned int n)
 }
 
 struct s_GAM_heliV {
+    s_GAM_PL_1c *Entry(unsigned int i) { return i < m_0c ? &m_08[i] : NULL; }
+
     unsigned char _00[8];
     s_GAM_PL_1c *m_08;
     unsigned int m_0c;
+};
+
+struct s_GAM_shipV {
+    s_GAM_PL_1c *Entry(unsigned int i) { return i < m_4c ? &m_48[i] : NULL; }
+
+    unsigned char _00[0x48];
+    s_GAM_PL_1c *m_48;
+    unsigned int m_4c;
 };
 
 // FUNCTION: GAME 0x101bf340
@@ -3022,4 +3032,40 @@ unsigned int GAM_101b07b0(int a, int b, unsigned int c)
         }
     }
     return 0;
+}
+
+// FUNCTION: GAME 0x101bafc0
+void SC_P_SetToHeli(s_SC_plHandle *h, char *name, unsigned int i)
+{
+    if (!h)
+        return;
+    c_COM_Heli *heli = COM_HELI_Get(name);
+    if (!heli) {
+        COM_message("SC_P_SetToHeli: %s not found", name);
+        return;
+    }
+    s_GAM_PL_1c *e = ((s_GAM_heliV *)heli)->Entry(i);
+    if (!e) {
+        COM_message("SC_P_SetToHeli: index %d out of range", i);
+        return;
+    }
+    h->m_pl->Func_1017d1d0(heli, e, 1);
+}
+
+// FUNCTION: GAME 0x101bb060
+void SC_P_SetToShip(s_SC_plHandle *h, char *name, unsigned int i)
+{
+    if (!h)
+        return;
+    c_COM_Ship *ship = COM_SHIP_Get(name);
+    if (!ship) {
+        COM_message("SC_P_SetToShip: %s not found", name);
+        return;
+    }
+    s_GAM_PL_1c *e = ((s_GAM_shipV *)ship)->Entry(i);
+    if (!e) {
+        COM_message("SC_P_SetToShip: index %d out of range", i);
+        return;
+    }
+    h->m_pl->Func_1017cdf0(ship, e);
 }
