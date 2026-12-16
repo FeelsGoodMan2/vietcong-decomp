@@ -1,6 +1,7 @@
 // game.dll - c_GAM_node users that must not see MarkDirty or the ref8 bodies inline.
 #include <windows.h>
 #include <logs.h>
+#include <math.h>
 #include "gam_obj.h"
 
 class c_GAM_ref8 {
@@ -133,6 +134,9 @@ struct c_GAM_vec3f {
         z = c;
     }
     c_GAM_vec3f Add(float a, float b, float c) const; // 0x10020a10
+    c_GAM_vec3f Sub(float a, float b, float c) const; // 0x100249b0
+    c_GAM_vec3f Cross(float a, float b, float c) const; // 0x10024fc0
+    void Normalize();                               // 0x10025020
 
     float x, y, z;
 };
@@ -204,4 +208,84 @@ int c_GAM_escNode2::Handle(unsigned int a, int b, int c)
         return 1;
     }
     return Func_10001b70(a, b, c);
+}
+
+// FUNCTION: GAME 0x100249b0
+c_GAM_vec3f c_GAM_vec3f::Sub(float a, float b, float c) const
+{
+    c_GAM_vec3f r;
+    r.x = x - a;
+    r.y = y - b;
+    r.z = z - c;
+    return r;
+}
+
+// FUNCTION: GAME 0x10024fc0
+c_GAM_vec3f c_GAM_vec3f::Cross(float a, float b, float c) const
+{
+    c_GAM_vec3f r;
+    r.x = c * y - b * z;
+    r.y = a * z - c * x;
+    r.z = b * x - a * y;
+    return r;
+}
+
+// FUNCTION: GAME 0x10025020
+void c_GAM_vec3f::Normalize()
+{
+    float l = (float)sqrt(x * x + y * y + z * z);
+    if (l > 0.0f) {
+        float inv = 1.0f / l;
+        x *= inv;
+        y *= inv;
+        z *= inv;
+    }
+}
+
+// FUNCTION: GAME 0x1002f040
+c_GAM_vec3f GAM_VecScaleR(const c_GAM_vec3f &v, float s)
+{
+    c_GAM_vec3f r;
+    r.x = s * v.x;
+    r.y = s * v.y;
+    r.z = s * v.z;
+    return r;
+}
+
+struct s_GAM_blk30 {
+    int m[12];
+};
+
+class c_GAM_blkList {
+public:
+    int SetBlock(unsigned int i, const s_GAM_blk30 *src, int unused); // 0x10024ef0
+    unsigned int GetNum() const { return m_num; }
+
+    unsigned char _00[0x1b0];
+    s_GAM_blk30 **m_blocks;         // +0x1b0
+    unsigned char _1b4[0x4];
+    unsigned int m_num;             // +0x1b8
+};
+
+// STUB: GAME 0x10024ef0 count loaded before the index
+int c_GAM_blkList::SetBlock(unsigned int i, const s_GAM_blk30 *src, int unused)
+{
+    if (!src)
+        return -7;
+    if (i >= GetNum())
+        return -6;
+    *m_blocks[i] = *src;
+    return 0;
+}
+
+// FUNCTION: GAME 0x1002aa20
+int GAM_ListSelData(HWND h, int *outIdx)
+{
+    int i = SendDlgItemMessageA(h, 0x493, 0x19f, 0, 0);
+    if (i == -1)
+        return 0;
+    if (outIdx)
+        *outIdx = i;
+    int r = SendDlgItemMessageA(h, 0x493, 0x199, i, 0);
+    return r == -1 ? 0 : r;
 }
