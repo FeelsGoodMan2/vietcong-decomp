@@ -2138,3 +2138,64 @@ void GAM_NSP_ServerInit(int a)
     si.m_24 = 100;
     NSP_Server_Init(&si);
 }
+
+struct s_GAM_msgStr;
+extern s_GAM_msgStr g_107c104c;
+void GAM_1014b160(void *buf, unsigned int *pos, void *v, int bits); // 0x1014b160
+int GAM_StrLen(const char *s);                      // 0x10023340
+
+// STUB: GAME 0x10169d70 strlen+1 loop bound codegen (lea/jbe)
+void GAM_10169d70(int a, char *s)
+{
+    unsigned int pos;
+    *(char *)&g_107c104c = 0x5d;
+    pos = 8;
+    int v = a;
+    GAM_1014b160(&g_107c104c, &pos, &v, 13);
+    int n = GAM_StrLen(s) + 1;
+    for (int i = 0; i < n; i++)
+        GAM_1014b160(&g_107c104c, &pos, s + i, 7);
+    GAM_1014b800(2, &g_107c104c, (pos & 7) ? (pos >> 3) + 1 : pos >> 3, 2, 0);
+}
+
+struct s_GAM_qItem {
+    s_GAM_qItem *m_next;
+    float m_04;
+    int m_08;
+    int m_0c;
+    unsigned int m_10;
+    unsigned char m_data[1];
+};
+
+class c_GAM_queue {
+public:
+    int Pop(void *out, unsigned int *len, int *a, int *b); // 0x1016a120
+
+    s_GAM_qItem *m_00;
+    s_GAM_qItem *m_04;
+    float m_08;
+};
+
+// STUB: GAME 0x1016a120 g_heap register choice in HeapFree
+int c_GAM_queue::Pop(void *out, unsigned int *len, int *a, int *b)
+{
+    if (m_00 && m_00->m_04 <= m_08) {
+        *len = m_00->m_10;
+        if (m_00->m_10 <= *len) {
+        memcpy(out, m_00->m_data, m_00->m_10);
+        *a = m_00->m_08;
+        *b = m_00->m_0c;
+        s_GAM_qItem *n = m_00->m_next;
+        if (m_00) {
+            HeapFree(g_heap, 0, m_00);
+            m_00 = NULL;
+        }
+        m_00 = n;
+        if (!n)
+            m_04 = n;
+        return 1;
+        }
+        return 2;
+    }
+    return 0;
+}
