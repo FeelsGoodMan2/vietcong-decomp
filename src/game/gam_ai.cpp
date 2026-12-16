@@ -532,3 +532,31 @@ void s_GAM_363f0::Reset()
     }
     memset(&m_24, 0, 24);
 }
+
+struct s_GAM_f4c0 {
+    void Reset();                                   // 0x1013f4c0
+
+    unsigned long _00;
+    int m_04, m_08;
+    void *m_0c;
+    int m_10, m_14, m_18, m_1c, m_20, m_24, m_28, m_2c;
+};
+
+// FUNCTION: GAME 0x1013f4c0
+void s_GAM_f4c0::Reset()
+{
+    if (m_0c) {
+        HeapFree(g_heap, 0, m_0c);
+        m_0c = NULL;
+    }
+    m_04 = 0;
+    m_08 = 0;
+    m_10 = 0;
+    m_14 = 0;
+    m_18 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_24 = 0;
+    m_28 = 0;
+    m_2c = 0;
+}

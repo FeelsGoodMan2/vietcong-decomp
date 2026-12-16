@@ -849,6 +849,7 @@ public:
     void Init();                                    // 0x10135cc0
     void Set288(int a, int b);                      // 0x10135ce0
     void Clear228();                                // 0x101361a0
+    void Func_10136670(int a);                      // 0x10136670
 
     int m_00;                       // +0x00
     unsigned long _04;
@@ -2282,3 +2283,135 @@ s_GAM_mat16 GAM_Identity()
         r.m[i * 5] = 1.0f;
     return r;
 }
+
+// STUB: GAME 0x10136670 the zero constant is shared in a register
+void c_GAM_d28b::Func_10136670(int a)
+{
+    if (m_00 != 1 && m_08 == 0) {
+        m_08 = 2;
+        if (a)
+            m_0c = -1.0f;
+        else
+            m_0c = 5.0f;
+        m_10 = 0;
+    }
+}
+
+struct s_GAM_tr8c {
+    unsigned char _00[0x10];
+    unsigned int m_10;              // +0x10
+};
+
+struct s_GAM_tr74 {
+    unsigned char _00[0x8c];
+    s_GAM_tr8c *m_8c;               // +0x8c
+};
+
+struct s_GAM_tree6 {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_tree6 **m_kids;           // +0x6c
+    unsigned long _70;
+    s_GAM_tr74 *m_74;               // +0x74
+};
+
+// FUNCTION: GAME 0x101394c0
+void GAM_101394c0(s_GAM_tree6 *p)
+{
+    if (p->m_74 && p->m_74->m_8c)
+        p->m_74->m_8c->m_10 |= 0x20;
+    for (unsigned int i = 0; i < p->m_num; i++)
+        GAM_101394c0(p->m_kids[i]);
+}
+
+// GLOBAL: GAME 0x107782c0
+s_GAM_v3 g_107782c0[1];
+// GLOBAL: GAME 0x1077912c
+int g_1077912c;
+// GLOBAL: GAME 0x10779120
+s_GAM_v3 g_10779120;
+// GLOBAL: GAME 0x10779130
+float g_10779130;
+
+// FUNCTION: GAME 0x10139b10
+void GAM_10139b10(int i)
+{
+    g_1077912c = i;
+    g_10779120 = g_107782c0[i];
+    g_10779130 = 0.0001f;
+}
+
+struct s_GAM_ent40 {
+    int m_id;
+    unsigned long _04;
+    int m_08;
+    unsigned char _0c[0x34];
+};
+
+// GLOBAL: GAME 0x107bf21c
+s_GAM_ent40 g_107bf21c[1];
+
+// FUNCTION: GAME 0x10142950
+int GAM_10142950(int id)
+{
+    for (unsigned int i = 0; i < (unsigned int)g_107bf210; i++)
+        if (g_107bf21c[i].m_id == id)
+            return g_107bf21c[i].m_08;
+    return 0;
+}
+
+class c_GAM_idset {
+public:
+    int Remove(int v);                              // 0x1014ada0
+    void Replace(int v, int w);                     // 0x1014ade0
+    int Has(int v);                                 // 0x1014ae10
+
+    unsigned int m_num;
+    int m_ids[1];
+};
+
+// FUNCTION: GAME 0x1014ada0
+int c_GAM_idset::Remove(int v)
+{
+    for (unsigned int i = 0; i < m_num; i++) {
+        if (m_ids[i] == v) {
+            m_num--;
+            m_ids[i] = m_ids[m_num];
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1014ade0
+void c_GAM_idset::Replace(int v, int w)
+{
+    for (unsigned int i = 0; i < m_num; i++) {
+        if (m_ids[i] == v) {
+            m_ids[i] = w;
+            return;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x1014ae10
+int c_GAM_idset::Has(int v)
+{
+    for (unsigned int i = 0; i < m_num; i++)
+        if (m_ids[i] == v)
+            return 1;
+    return 0;
+}
+
+class c_GAM_ae40 {
+public:
+    void Set(int i, unsigned int v);                // 0x1014ae40
+
+    unsigned char _00[0x14];
+    float m_14[29];                 // +0x14
+    float m_88;                     // +0x88
+    float m_8c;                     // +0x8c
+};
+
+// FUNCTION: GAME 0x1014ae40
+void c_GAM_ae40::Set(int i, unsigned int v) { m_14[i] = (v + m_88) * m_8c; }
