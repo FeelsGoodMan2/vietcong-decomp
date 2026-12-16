@@ -2900,6 +2900,7 @@ void GAM_PhsTeleported(s_GAM_phsNode *p)
 class c_GAM_d14e0 {
 public:
     void Func_101d14e0(int a, int b, int c);        // 0x101d14e0
+    void Func_101d1e00(int id, s_GAM_v3 *v);        // 0x101d1e00
 };
 
 // GLOBAL: GAME 0x1082ed64
@@ -3465,4 +3466,25 @@ void SC_Ai_AddCP(int side, int grp, float *pos, int d)
 int SC_101bcca0(int side, int grp, int a, int b, int c, int d, int e)
 {
     return ((c_GAM_grp920 *)(g_106ae090[side].m_00 + grp * 0x920))->Func_100c7c70(a, b, c, d, e);
+}
+
+class c_GAM_player;
+extern c_GAM_player *g_curPlayer;
+
+struct s_GAM_plId {
+    unsigned char _00[8];
+    int m_08;
+};
+
+// FUNCTION: GAME 0x101d11a0
+void GAM_101d11a0()
+{
+    int id;
+    if (g_curPlayer)
+        id = ((s_GAM_plId *)g_curPlayer)->m_08;
+    else
+        id = -1;
+    s_GAM_v3 *v = g_1077748c->V28();
+    for (unsigned int i = 0; i < g_1082ed64; i++)
+        g_1082cab8[i]->Func_101d1e00(id, v);
 }

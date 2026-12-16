@@ -543,7 +543,11 @@ public:
     void Func_101c6d40();                           // 0x101c6d40
 
     s_GAM_weapDef *m_def;           // +0x00
-    unsigned char _04[0x38];
+    class c_GAM_player *m_owner;    // +0x04
+    unsigned char _08[0x10];
+    s_NOD *m_nod;                   // +0x18
+    void *m_eqp;                    // +0x1c
+    unsigned char _20[0x1c];
     int m_3c;                       // +0x3c
     unsigned char _40[0x60];
     float m_a0;                     // +0x0a0

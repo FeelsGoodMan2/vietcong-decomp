@@ -1002,3 +1002,89 @@ c_GAM_c5f10 *GAM_101c6940(int a, unsigned int i, int c)
     p->Func_101c5f10(a, 0, g_10830024[i], c);
     return p;
 }
+
+struct s_GAM_mag {
+    unsigned char _00[0x10];
+    short m_10;
+    unsigned char _12[0xb2];
+};
+
+struct s_GAM_weapDefM {
+    unsigned char _00[0x74];
+    int m_74;
+    unsigned char _78[0x98];
+    unsigned int m_110;
+    s_GAM_mag *m_114;
+};
+
+class c_GAM_weapM {
+public:
+    short GetCurBatchMagazineId();                  // 0x101c9eb0
+
+    s_GAM_weapDefM *m_def;
+    unsigned char _04[0x28];
+    unsigned int m_2c;
+};
+
+// FUNCTION: GAME 0x101c9eb0
+short c_GAM_weapM::GetCurBatchMagazineId()
+{
+    s_GAM_weapDefM *d = m_def;
+    if (d->m_74)
+        return 0;
+    if (m_2c >= d->m_110) {
+        LG(2, "c_weap::GetCurBatchMagazineId error");
+        return 0;
+    }
+    return d->m_114[m_2c].m_10;
+}
+
+// GLOBAL: GAME 0x1082df44
+char g_1082df44[32];
+
+// FUNCTION: GAME 0x101d0dc0
+void GAM_101d0dc0()
+{
+    memset(g_1082df44, 0, sizeof(g_1082df44));
+    g_1082df44[1] = 1;
+    g_1082df44[2] = 1;
+    g_1082df44[4] = 1;
+    g_1082df44[7] = 1;
+    g_1082df44[8] = 1;
+    g_1082df44[9] = 1;
+    g_1082df44[10] = 1;
+    g_1082df44[12] = 1;
+    g_1082df44[14] = 1;
+    g_1082df44[15] = 1;
+    g_1082df44[16] = 1;
+    g_1082df44[0x1d] = 1;
+    g_1082df44[0x1e] = 1;
+}
+
+void GAM_100cc760(int a, int b, void *c);           // 0x100cc760
+
+class c_GAM_d1d30 {
+public:
+    void Destroy();                                 // 0x101d1d30
+
+    unsigned char _00[0x48];
+    void *m_48;
+    s_NOD *m_4c[2];
+};
+
+// FUNCTION: GAME 0x101d1d30
+void c_GAM_d1d30::Destroy()
+{
+    if (m_48) {
+        GAM_100cc760(0, 0, m_48);
+        m_48 = NULL;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (m_4c[i]) {
+            BES_ReleaseNOD(m_4c[i]);
+            m_4c[i] = NULL;
+        }
+    }
+    if (this)
+        HeapFree(g_heap, 0, this);
+}

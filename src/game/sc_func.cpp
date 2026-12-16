@@ -2996,3 +2996,15 @@ void c_GAM_c5860::Func_101c5860(int a, int b)
     g_106bf1a8[r].Preload(r);
     Func_101c58b0(a);
 }
+
+// FUNCTION: GAME 0x101c69a0
+void c_GAM_weapon::Func_101c69a0()
+{
+    if (m_nod) {
+        ISKE_RemAttObjExt(m_owner->m_iske, m_nod, m_eqp);
+        BES_ReleaseNOD(m_nod);
+        m_nod = NULL;
+        EQP_Release(m_eqp);
+        m_eqp = NULL;
+    }
+}

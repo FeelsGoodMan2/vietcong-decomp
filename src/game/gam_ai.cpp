@@ -571,7 +571,8 @@ public:
     void Init(int a);                               // 0x101cf310
     void Release();                                 // 0x101cf640
 
-    unsigned char _00[0xa4];
+    unsigned char _00[0x8];
+    char m_name[0x9c];              // +0x08
     int m_a4;                       // +0xa4
     unsigned char _a8[0x20];
     short m_c8;                     // +0xc8
@@ -802,4 +803,13 @@ int GAM_GetTxtItems4(s_GAM_txtItem *out, unsigned int *n)
     }
     *n = 4;
     return 1;
+}
+
+// FUNCTION: GAME 0x101d0d30
+c_GAM_mwp *GAM_MWP_Find(char *name)
+{
+    for (unsigned int i = 0; i < g_numMwp; i++)
+        if (COM_TXT_strings_same(g_mwp[i]->m_name, name))
+            return g_mwp[i];
+    return NULL;
 }
