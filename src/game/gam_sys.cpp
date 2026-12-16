@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdlib.h>
 
 struct s_GAM_listItem {
     unsigned char _00[0x3c];
@@ -99,4 +100,136 @@ int GAM_wcslen(const unsigned short *s)
         n++;
     }
     return n;
+}
+
+int GAM_101d573f(const char *s, const char *fmt, va_list ap); // 0x101d573f
+
+// FUNCTION: GAME 0x10023390
+int GAM_sscanf(const char *s, const char *fmt, ...) { return GAM_101d573f(s, fmt, (va_list)(&fmt + 1)); }
+
+// FUNCTION: GAME 0x100233b0
+int GAM_vsprintf(char *buf, const char *fmt, va_list ap) { return vsprintf(buf, fmt, ap); }
+
+int GAM_100222b0(int a, int b, int c, int d);    // 0x100222b0
+
+// FUNCTION: GAME 0x10023af0
+int GAM_10023af0(int a, int b, int c, int d) { return GAM_100222b0(a, b, c, d); }
+
+int GAM_10022420(int a, int b, int c, int d, int e);    // 0x10022420
+
+// FUNCTION: GAME 0x10023b10
+int GAM_10023b10(int a, int b, int c, int d, int e) { return GAM_10022420(a, b, c, d, e); }
+
+int GAM_10022550(int a, int b, int c, int d);    // 0x10022550
+
+// FUNCTION: GAME 0x10023b40
+int GAM_10023b40(int a, int b, int c, int d) { return GAM_10022550(a, b, c, d); }
+
+int GAM_10022600(int a, int b, int c);    // 0x10022600
+
+// FUNCTION: GAME 0x10023b60
+int GAM_10023b60(int a, int b, int c) { return GAM_10022600(a, b, c); }
+
+int GAM_10022700(int a, int b, int c, int d);    // 0x10022700
+
+// FUNCTION: GAME 0x10023b80
+int GAM_10023b80(int a, int b, int c, int d) { return GAM_10022700(a, b, c, d); }
+
+int GAM_100227f0(int a, int b);    // 0x100227f0
+
+// FUNCTION: GAME 0x10023ba0
+int GAM_10023ba0(int a, int b) { return GAM_100227f0(a, b); }
+
+int GAM_100229e0(int a, int b, int c);    // 0x100229e0
+
+// FUNCTION: GAME 0x10023bc0
+int GAM_10023bc0(int a, int b, int c) { return GAM_100229e0(a, b, c); }
+
+int GAM_10022af0(int a, int b, int c);    // 0x10022af0
+
+// FUNCTION: GAME 0x10023c40
+int GAM_10023c40(int a, int b, int c) { return GAM_10022af0(a, b, c); }
+
+int GAM_10022ba0(int a, int b, int c);    // 0x10022ba0
+
+// FUNCTION: GAME 0x10023c70
+int GAM_10023c70(int a, int b, int c) { return GAM_10022ba0(a, b, c); }
+
+int GAM_10022cb0(int a, int b);    // 0x10022cb0
+
+// FUNCTION: GAME 0x10023c90
+int GAM_10023c90(int a, int b) { return GAM_10022cb0(a, b); }
+
+int GAM_10022d90(int a, int b, int c);    // 0x10022d90
+
+// FUNCTION: GAME 0x10023cb0
+int GAM_10023cb0(int a, int b, int c) { return GAM_10022d90(a, b, c); }
+
+int GAM_10022e90(int a);    // 0x10022e90
+
+// FUNCTION: GAME 0x10023cd0
+int GAM_10023cd0(int a) { return GAM_10022e90(a); }
+
+// FUNCTION: GAME 0x10023c60
+int GAM_Delete(void *p)
+{
+    operator delete(p);
+    return 0;
+}
+
+// FUNCTION: GAME 0x10023ce0
+unsigned int GAM_Random(unsigned int n) { return (unsigned int)(rand() * n) >> 15; }
+
+// FUNCTION: GAME 0x10023cf0
+float GAM_fsqrt(float x)
+{
+    float r;
+    __asm {
+        fld x
+        fsqrt
+        fstp r
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x10023d10
+float GAM_fsin(float x)
+{
+    float r;
+    __asm {
+        fld x
+        fsin
+        fstp r
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x10023d30
+float GAM_fcos(float x)
+{
+    float r;
+    __asm {
+        fld x
+        fcos
+        fstp r
+    }
+    return r;
+}
+
+class c_GAM_224320 {
+public:
+    c_GAM_224320();                                 // 0x10023eb0
+
+    unsigned char _000[0x24c];
+    int m_24c;                      // +0x24c
+    int m_250;                      // +0x250
+    int m_254;                      // +0x254
+};
+
+// FUNCTION: GAME 0x10023eb0
+c_GAM_224320::c_GAM_224320()
+{
+    m_250 = 0;
+    m_254 = 0;
+    m_24c = 0;
 }
