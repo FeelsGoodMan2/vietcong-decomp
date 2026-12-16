@@ -1947,6 +1947,7 @@ class c_GAM_PLAY_occ {
 public:
     void AddOccHD(short v);                         // 0x100c6f40
     int HasOcc(short v);                            // 0x100c6fe0
+    void RemOccHD(unsigned short v);                // 0x100c6f80
 
     unsigned int m_num;             // +0x00
     unsigned int m_max;             // +0x04
@@ -2317,4 +2318,92 @@ int GAM_Btn4Msg(int id, c_GAM_btn4 *n, int msg)
         }
     }
     return r;
+}
+
+// STUB: GAME 0x100c6f80 register allocation differs
+void c_GAM_PLAY_occ::RemOccHD(unsigned short v)
+{
+    unsigned int n = m_num;
+    for (unsigned int i = 0; i < n; i++) {
+        if (m_data[i] == v) {
+            m_num = --n;
+            m_data[i] = m_data[n];
+            return;
+        }
+    }
+    if (m_max)
+        COM_message("c_GAM_PLAY_side::RemOccHD failed 2 %d (hds: %d)", v, m_num);
+}
+
+class c_GAM_PLAY_member {
+public:
+    char *GetName();                                // 0x10181500
+
+    unsigned char _00[0x8];
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+};
+
+class c_GAM_PLAY_group {
+public:
+    void AddPl(c_GAM_PLAY_member *p);               // 0x100c7660
+    void RemPl(c_GAM_PLAY_member *p);               // 0x100c76c0
+
+    unsigned char _00[0x8];
+    unsigned int m_max;             // +0x08
+    unsigned int m_num;             // +0x0c
+    c_GAM_PLAY_member **m_pl;       // +0x10
+};
+
+// STUB: GAME 0x100c7660 count/max registers swapped
+void c_GAM_PLAY_group::AddPl(c_GAM_PLAY_member *p)
+{
+    if (m_max > m_num) {
+        m_pl[m_num] = p;
+        m_num++;
+        return;
+    }
+    COM_message("c_GAM_PLAY_group::AddPl failed: %s [%d/%d/%d]  max is %d",
+                p->GetName(), p->m_08, p->m_0c, p->m_10, m_max);
+    LG(1, "c_GAM_PLAY_group::AddPl");
+}
+
+// FUNCTION: GAME 0x100c76c0
+void c_GAM_PLAY_group::RemPl(c_GAM_PLAY_member *p)
+{
+    for (unsigned int i = 0; i < m_num; i++) {
+        if (m_pl[i] == p) {
+            m_num--;
+            m_pl[i] = m_pl[m_num];
+            return;
+        }
+    }
+    COM_message("c_GAM_PLAY_group::RemPl failed");
+}
+
+class c_GAM_skeScene {
+public:
+    void Release();                                 // 0x100b1110
+
+    s_NOD *m_nod;                   // +0x00
+    int m_04;                       // +0x04
+    c_ske_stream *m_anims[20];      // +0x08
+};
+
+// FUNCTION: GAME 0x100b1110
+void c_GAM_skeScene::Release()
+{
+    for (int i = 0; i < 20; i++) {
+        if (m_anims[i]) {
+            ISKE_Release_c_AnimData(m_anims[i]);
+            m_anims[i] = NULL;
+        }
+    }
+    if (m_nod) {
+        XBES_Remove_Scene(m_nod);
+        BES_ReleaseNOD(m_nod);
+        m_nod = NULL;
+        m_04 = 0;
+    }
 }
