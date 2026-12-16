@@ -358,7 +358,11 @@ address,name,size,match
 0x101bd4b0,SC_SetNot10777fcc,32,100.00
 0x101bd4d0,SC_SND_SetEnvironment,32,100.00
 0x101bd4f0,SC_SND_PlaySoundCtrl,64,100.00
+0x101bd530,SC_SND_GetSoundLen,80,100.00
+0x101bd580,SC_SND_PlaySound3D,96,100.00
 0x101bd680,SC_SND_PlaySound2D,32,100.00
+0x101bd6a0,SC_SND_PlaySoundPl,80,100.00
+0x101bd770,SC_SND_PlaySoundSide,64,100.00
 0x101bd7b0,SC_SND_SetHearableRatio,16,100.00
 0x101bd7c0,SC_SND_PlayMusic,32,100.00
 0x101bd7e0,SC_SND_MusicPlay,32,100.00
@@ -375,6 +379,7 @@ address,name,size,match
 0x101be140,SC_DOBJ_ClearDamagedHP,48,100.00
 0x101be330,SC_DOBJ_BurnCreateBlockers,64,100.00
 0x101be370,SC_DOBJ_SetFrozenFlag,48,100.00
+0x101be3a0,SC_NOD_GetEx,64,31.25
 0x101be400,SC_NOD_Get,64,100.00
 0x101be440,SC_GetNodEntity,32,100.00
 0x101be540,SC_SetFlag1,48,100.00

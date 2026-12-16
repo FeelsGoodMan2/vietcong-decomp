@@ -2158,3 +2158,59 @@ void SC_SetSideAlly(unsigned int s1, unsigned int s2, int v)
     }
     g_106adef0.SetSideAlly(s1, s2, v);
 }
+
+// FUNCTION: GAME 0x101bd530
+float SC_SND_GetSoundLen(unsigned long id)
+{
+    unsigned long len;
+    if (SNDS_GetSoundLength(id, &len))
+        return len * 0.001f;
+    return 0.0f;
+}
+
+// FUNCTION: GAME 0x101bd580
+void SC_SND_PlaySound3D(unsigned long id, void *pos)
+{
+    if (!pos)
+        SNDS_PlaySound(0, id, NULL, 0xe, 0, 0xc0001000, 0, 0);
+    else
+        SNDS_PlaySound(0, id, COM_SndCtrl_Create(pos, 1, 0), 1, 0, 0x80001000, 0, 0);
+}
+
+// FUNCTION: GAME 0x101bd6a0
+void SC_SND_PlaySoundPl(unsigned long id, s_SC_plHandle *h, unsigned long a)
+{
+    if (h && h->m_pl)
+        SNDS_PlaySound(0, id, COM_SndCtrl_Create(h->m_pl, 0x1a, a), 0x1a, 0, 0x80001000, 0, 0);
+}
+
+// FUNCTION: GAME 0x101bd770
+void SC_SND_PlaySoundSide(unsigned long id, int side)
+{
+    unsigned long p;
+    switch (side) {
+    case 0:
+        p = COM_SndExt_GetPlayer(6);
+        break;
+    case 1:
+        p = COM_SndExt_GetPlayer(7);
+        break;
+    default:
+        p = 0;
+        break;
+    }
+    SNDS_PlaySound(p, id, NULL, 5, 0, 0xf00, 0, 0);
+}
+
+// STUB: GAME 0x101be3a0 tail-duplicated message path not reproduced
+s_NOD *SC_NOD_GetEx(s_NOD *root, char *name)
+{
+    s_NOD *n = NULL;
+    if (!root)
+        root = g_1022fc90;
+    if (root)
+        n = BES_GetNod(root, name);
+    if (!n)
+        COM_message("SC_NOD_Get() not found: %s", name);
+    return n;
+}
