@@ -1424,3 +1424,169 @@ s_GAM_n78 *GAM_FindN78(s_GAM_n78 *p)
     }
     return p;
 }
+
+struct s_GAM_v3 {
+    int x, y, z;
+};
+
+class c_GAM_iface {
+public:
+    virtual void Vpad0(); // +0x0
+    virtual void Vpad1(); // +0x4
+    virtual void Vpad2(); // +0x8
+    virtual void Vpad3(); // +0xc
+    virtual void Vpad4(); // +0x10
+    virtual void Vpad5(); // +0x14
+    virtual void Vpad6(); // +0x18
+    virtual void Vpad7(); // +0x1c
+    virtual void Vpad8(); // +0x20
+    virtual void Vpad9(); // +0x24
+    virtual void Vpad10(); // +0x28
+    virtual void Vpad11(); // +0x2c
+    virtual void Vpad12(); // +0x30
+    virtual void Vpad13(); // +0x34
+    virtual void Vpad14(); // +0x38
+    virtual void Vpad15(); // +0x3c
+    virtual void Vpad16(); // +0x40
+    virtual void Vpad17(); // +0x44
+    virtual void Vpad18(); // +0x48
+    virtual void Vpad19(); // +0x4c
+    virtual void Vpad20(); // +0x50
+    virtual void Vpad21(); // +0x54
+    virtual void Vpad22(); // +0x58
+    virtual void Vpad23(); // +0x5c
+    virtual void Vpad24(); // +0x60
+    virtual void Vpad25(); // +0x64
+    virtual void Vpad26(); // +0x68
+    virtual void Vpad27(); // +0x6c
+    virtual s_GAM_v3 *V28(); // +0x70
+    virtual void Vpad29(); // +0x74
+    virtual void Vpad30(); // +0x78
+    virtual void Vpad31(); // +0x7c
+    virtual void Vpad32(); // +0x80
+    virtual void Vpad33(); // +0x84
+    virtual void Vpad34(); // +0x88
+    virtual void Vpad35(); // +0x8c
+    virtual void Vpad36(); // +0x90
+    virtual void Vpad37(); // +0x94
+    virtual void Vpad38(); // +0x98
+    virtual void Vpad39(); // +0x9c
+    virtual void Vpad40(); // +0xa0
+    virtual void Vpad41(); // +0xa4
+    virtual void Vpad42(); // +0xa8
+    virtual void Vpad43(); // +0xac
+    virtual void Vpad44(); // +0xb0
+    virtual void Vpad45(); // +0xb4
+    virtual void Vpad46(); // +0xb8
+    virtual void Vpad47(); // +0xbc
+    virtual void Vpad48(); // +0xc0
+    virtual void Vpad49(); // +0xc4
+    virtual void Vpad50(); // +0xc8
+    virtual void Vpad51(); // +0xcc
+    virtual void Vpad52(); // +0xd0
+    virtual void Vpad53(); // +0xd4
+    virtual void Vpad54(); // +0xd8
+    virtual void Vpad55(); // +0xdc
+    virtual void Vpad56(); // +0xe0
+    virtual void Vpad57(); // +0xe4
+    virtual void Vpad58(); // +0xe8
+    virtual void Vpad59(); // +0xec
+    virtual int V60(int a, int b, int c); // +0xf0
+    virtual void Vpad61(); // +0xf4
+    virtual void Vpad62(); // +0xf8
+    virtual void Vpad63(); // +0xfc
+    virtual int V64(int a, int b, int c); // +0x100
+    virtual void Vpad65(); // +0x104
+    virtual void Vpad66(); // +0x108
+    virtual void Vpad67(); // +0x10c
+    virtual void Vpad68(); // +0x110
+    virtual void Vpad69(); // +0x114
+    virtual void Vpad70(); // +0x118
+    virtual void Vpad71(); // +0x11c
+    virtual void Vpad72(); // +0x120
+    virtual void Vpad73(); // +0x124
+    virtual void Vpad74(); // +0x128
+    virtual void Vpad75(); // +0x12c
+    virtual void Vpad76(); // +0x130
+    virtual void Vpad77(); // +0x134
+    virtual void Vpad78(); // +0x138
+    virtual void Vpad79(); // +0x13c
+    virtual void Vpad80(); // +0x140
+    virtual void Vpad81(); // +0x144
+    virtual void Vpad82(); // +0x148
+    virtual void Vpad83(); // +0x14c
+    virtual void Vpad84(); // +0x150
+    virtual void Vpad85(); // +0x154
+    virtual void Vpad86(); // +0x158
+    virtual void Vpad87(); // +0x15c
+    virtual void Vpad88(); // +0x160
+    virtual void Vpad89(); // +0x164
+    virtual void Vpad90(); // +0x168
+    virtual void Vpad91(); // +0x16c
+    virtual void Vpad92(); // +0x170
+    virtual void Vpad93(); // +0x174
+    virtual void Vpad94(); // +0x178
+    virtual void Vpad95(); // +0x17c
+    virtual void Vpad96(); // +0x180
+    virtual void Vpad97(); // +0x184
+    virtual void Vpad98(); // +0x188
+    virtual void Vpad99(); // +0x18c
+    virtual void Vpad100(); // +0x190
+    virtual void Vpad101(); // +0x194
+    virtual void Vpad102(); // +0x198
+    virtual void V103(int a); // +0x19c
+    virtual void Vpad104(); // +0x1a0
+    virtual void Vpad105(); // +0x1a4
+    virtual void Vpad106(); // +0x1a8
+    virtual void Vpad107(); // +0x1ac
+    virtual void Vpad108(); // +0x1b0
+    virtual void Vpad109(); // +0x1b4
+    virtual void Vpad110(); // +0x1b8
+    virtual void Vpad111(); // +0x1bc
+    virtual void Vpad112(); // +0x1c0
+    virtual void Vpad113(); // +0x1c4
+    virtual void Vpad114(); // +0x1c8
+    virtual void Vpad115(); // +0x1cc
+    virtual void Vpad116(); // +0x1d0
+    virtual void Vpad117(); // +0x1d4
+    virtual void Vpad118(); // +0x1d8
+    virtual void Vpad119(); // +0x1dc
+    virtual void Vpad120(); // +0x1e0
+    virtual void Vpad121(); // +0x1e4
+    virtual void Vpad122(); // +0x1e8
+    virtual void V123(int a); // +0x1ec
+};
+
+// GLOBAL: GAME 0x1077748c
+c_GAM_iface *g_1077748c;
+// GLOBAL: GAME 0x107792a4
+int g_107792a4;
+
+// FUNCTION: GAME 0x1013bd30
+void GAM_1013bd30()
+{
+    g_107792a4 = 10;
+    g_1077748c->V123(0);
+}
+
+// FUNCTION: GAME 0x101b9620
+int SC_101b9620(int a, int b) { return g_1077748c->V60(0, b, a); }
+
+// FUNCTION: GAME 0x101b9670
+int SC_101b9670(int a, int b) { return g_1077748c->V64(0, b, a); }
+
+// FUNCTION: GAME 0x101bf180
+void SC_101bf180(s_GAM_v3 *out) { *out = *g_1077748c->V28(); }
+
+// GLOBAL: GAME 0x1082ceb8
+int g_1082ceb8;
+
+// FUNCTION: GAME 0x101ce1c0
+void GAM_101ce1c0()
+{
+    if (g_1082ceb8) {
+        if (g_1077748c)
+            g_1077748c->V103(g_1082ceb8);
+        g_1082ceb8 = 0;
+    }
+}
