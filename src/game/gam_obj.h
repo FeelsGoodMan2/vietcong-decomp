@@ -6,7 +6,7 @@ class c_GAM_node;
 
 class c_GAM_nodeOwner {
 public:
-    void Notify(int code, c_GAM_node *n, int a, int b); // 0x10001dd0
+    int Notify(int code, c_GAM_node *n, int a, int b); // 0x10001dd0
     void Notify24(c_GAM_node *n);                   // 0x100026d0
     void AddRef() { m_c0++; }
 
@@ -28,6 +28,13 @@ public:
     c_GAM_nodeOwner *GetOwner();                    // 0x100026f0
     int Get20();                                    // 0x10002740
     int GetSlot2(unsigned int i, int *out);         // 0x10002ff0
+    int Func_100027c0(int code, c_GAM_node *n, int a); // 0x100027c0
+    void Func_100018c0();                           // 0x100018c0
+    int Forward(int code, int a, int b, int c);     // 0x10002520
+    void Func_10002620(int a);                      // 0x10002620
+    c_GAM_nodeOwner *GetOwnerRef();                 // 0x10002710
+    int SetSlot2(unsigned int i, int v);            // 0x10002b40
+    int SetSlot3(unsigned int i, int v);            // 0x10002b70
 
     unsigned char _00[0x20];
     int m_20;                       // +0x20
@@ -37,7 +44,10 @@ public:
     unsigned char _30[0x8];
     int m_slots[5];                 // +0x38
     int m_slots2[9];                // +0x4c
-    unsigned char _70[0x6c];
+    int m_slots3[9];                // +0x70
+    unsigned char _94[0x38];
+    int m_cc;                       // +0xcc
+    unsigned char _d0[0xc];
     unsigned long m_dc;             // +0xdc
 };
 

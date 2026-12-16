@@ -1521,3 +1521,96 @@ public:
 
 // FUNCTION: GAME 0x10105ec0
 c_GAM_refF::~c_GAM_refF() {}
+
+// FUNCTION: GAME 0x100018c0
+void c_GAM_node::Func_100018c0()
+{
+    int r = Func_100027c0(0x23, this, 0);
+    if (!r && m_owner)
+        m_owner->Notify(0x23, (c_GAM_node *)m_dc, r, r);
+}
+
+// FUNCTION: GAME 0x10002520
+int c_GAM_node::Forward(int code, int a, int b, int c)
+{
+    if (!m_owner)
+        return 0;
+    return m_owner->Notify(code, (c_GAM_node *)a, b, c);
+}
+
+// FUNCTION: GAME 0x10002620
+void c_GAM_node::Func_10002620(int a)
+{
+    if (m_cc && a && m_owner)
+        m_owner->Notify(0x2c, (c_GAM_node *)a, 0, 0);
+}
+
+// FUNCTION: GAME 0x10002710
+c_GAM_nodeOwner *c_GAM_node::GetOwnerRef()
+{
+    c_GAM_nodeOwner *p;
+    if (m_owner) {
+        m_owner->Notify(0x2d, (c_GAM_node *)&p, 0, 0);
+        if (p)
+            p->AddRef();
+        return p;
+    }
+    return NULL;
+}
+
+// FUNCTION: GAME 0x10002b40
+int c_GAM_node::SetSlot2(unsigned int i, int v)
+{
+    if (i >= 9)
+        return 7;
+    if (m_slots2[i] != v) {
+        m_slots2[i] = v;
+        m_flags |= 0x10;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10002b70
+int c_GAM_node::SetSlot3(unsigned int i, int v)
+{
+    if (i >= 9)
+        return 7;
+    if (m_slots3[i] != v) {
+        m_slots3[i] = v;
+        m_flags |= 0x10;
+    }
+    return 0;
+}
+
+struct s_GAM_info3 {
+    int a, b, c;
+};
+
+class c_GAM_info {
+public:
+    int GetInfo(s_GAM_info3 *out);                  // 0x10004390
+
+    unsigned char _00[0x100];
+    int *m_100;                     // +0x100
+    int m_104;                      // +0x104
+    int m_108;                      // +0x108
+};
+
+// FUNCTION: GAME 0x10004390
+int c_GAM_info::GetInfo(s_GAM_info3 *out)
+{
+    if (out) {
+        out->a = *m_100;
+        out->c = m_104;
+        out->b = m_108;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10004a60
+int GAM_PtInRect(const int *r, int x, int y)
+{
+    if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3])
+        return 1;
+    return 0;
+}
