@@ -600,3 +600,207 @@ int g_10770e84;
 
 // FUNCTION: GAME 0x10122e50
 void GAM_10122e50() { g_10770e84 = g_10209734; }
+
+// GLOBAL: GAME 0x1075cde0
+s_GAM_3c g_1075cde0;
+
+// FUNCTION: GAME 0x101259c0
+void GAM_101259c0(const s_GAM_3c *p) { g_1075cde0 = *p; }
+
+// GLOBAL: GAME 0x10776914
+int g_10776914;
+// GLOBAL: GAME 0x1076874c
+int g_1076874c;
+// GLOBAL: GAME 0x10776d1c
+int g_10776d1c;
+// GLOBAL: GAME 0x10768544
+int g_10768544;
+
+// FUNCTION: GAME 0x10125dd0
+void GAM_10125dd0(int a, int b)
+{
+    g_10776914 = a;
+    g_1076874c = b;
+}
+
+// FUNCTION: GAME 0x10125df0
+void GAM_10125df0(int a, int b)
+{
+    g_10776d1c = a;
+    g_10768544 = b;
+}
+
+class c_GAM_740f28 {
+public:
+    void Func_101b4b30();                           // 0x101b4b30
+};
+
+// GLOBAL: GAME 0x10740f28
+c_GAM_740f28 g_10740f28;
+
+// FUNCTION: GAME 0x101264b0
+void GAM_101264b0() { g_10740f28.Func_101b4b30(); }
+
+class c_GAM_104 {
+public:
+    void Clear();                                   // 0x10126d30
+
+    int v[0x41];
+};
+
+// FUNCTION: GAME 0x10126d30
+void c_GAM_104::Clear() { memset(this, 0, sizeof(*this)); }
+
+// GLOBAL: GAME 0x1075c278
+float g_1075c278;
+// GLOBAL: GAME 0x10777d30
+int g_10777d30;
+
+// FUNCTION: GAME 0x10127160
+int GAM_10127160()
+{
+    if (g_1075c278 > 0.0f && !g_10777d30)
+        return 1;
+    return 0;
+}
+
+// GLOBAL: GAME 0x10209624
+float g_10209624;
+
+// FUNCTION: GAME 0x10127190
+void GAM_10127190() { g_10209624 = -1.0f; }
+
+class c_GAM_setters {
+public:
+    void Set00(int v);            // 0x10127b70
+    void Set04(int v);            // 0x10127b80
+    void Set0c(int v);            // 0x10127b90
+    void Set10(int v);            // 0x10127ba0
+    void Set18(int v);            // 0x10127bb0
+    void Set1c(int v);            // 0x10127bc0
+    void Set38(int v);            // 0x10127bf0
+    void Set3c(int v);            // 0x10127c00
+    void Set4c(int v);            // 0x10127c10
+    void Set50(int v);            // 0x10127c20
+    void Set20(int a, int b);                       // 0x10127bd0
+
+    int m_00;                    // +0x00
+    int m_04;                    // +0x04
+    unsigned char _08[0x4];
+    int m_0c;                    // +0x0c
+    int m_10;                    // +0x10
+    unsigned char _14[0x4];
+    int m_18;                    // +0x18
+    int m_1c;                    // +0x1c
+    int m_20;                    // +0x20
+    int m_24;                    // +0x24
+    unsigned char _28[0x10];
+    int m_38;                    // +0x38
+    int m_3c;                    // +0x3c
+    unsigned char _40[0xc];
+    int m_4c;                    // +0x4c
+    int m_50;                    // +0x50
+};
+
+// FUNCTION: GAME 0x10127b70
+void c_GAM_setters::Set00(int v) { m_00 = v; }
+
+// FUNCTION: GAME 0x10127b80
+void c_GAM_setters::Set04(int v) { m_04 = v; }
+
+// FUNCTION: GAME 0x10127b90
+void c_GAM_setters::Set0c(int v) { m_0c = v; }
+
+// FUNCTION: GAME 0x10127ba0
+void c_GAM_setters::Set10(int v) { m_10 = v; }
+
+// FUNCTION: GAME 0x10127bb0
+void c_GAM_setters::Set18(int v) { m_18 = v; }
+
+// FUNCTION: GAME 0x10127bc0
+void c_GAM_setters::Set1c(int v) { m_1c = v; }
+
+// FUNCTION: GAME 0x10127bf0
+void c_GAM_setters::Set38(int v) { m_38 = v; }
+
+// FUNCTION: GAME 0x10127c00
+void c_GAM_setters::Set3c(int v) { m_3c = v; }
+
+// FUNCTION: GAME 0x10127c10
+void c_GAM_setters::Set4c(int v) { m_4c = v; }
+
+// FUNCTION: GAME 0x10127c20
+void c_GAM_setters::Set50(int v) { m_50 = v; }
+
+// FUNCTION: GAME 0x10127bd0
+void c_GAM_setters::Set20(int a, int b)
+{
+    m_20 = a;
+    m_24 = b;
+}
+
+class c_GAM_range2 {
+public:
+    int InRange();                                  // 0x101281f0
+
+    unsigned char _00[0xc];
+    float m_0c;                     // +0x0c
+    float m_10;                     // +0x10
+};
+
+// FUNCTION: GAME 0x101281f0
+int c_GAM_range2::InRange()
+{
+    if (!(m_10 < m_0c))
+        return 1;
+    return 0;
+}
+
+class c_GAM_bufs {
+public:
+    void Free();                                    // 0x10128280
+
+    unsigned char _00[0x40];
+    void *m_40;                     // +0x40
+    unsigned long _44;
+    void *m_48;                     // +0x48
+};
+
+// FUNCTION: GAME 0x10128280
+void c_GAM_bufs::Free()
+{
+    if (m_48)
+        operator delete(m_48);
+    if (m_40)
+        operator delete(m_40);
+}
+
+// GLOBAL: GAME 0x1077816c
+float g_1077816c;
+
+static inline float GAM_FRand() { return rand() * (1.0f / 32767.0f); }
+
+// STUB: GAME 0x10128a10 the two constant multiplies get folded into one
+void GAM_10128a10() { g_1077816c = GAM_FRand() * 20.0f; }
+
+class c_GAM_cam {
+public:
+    void SetMode(int m);                            // 0x10128c80
+    void Toggle08();                                // 0x10128ca0
+
+    unsigned long _00;
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+};
+
+// FUNCTION: GAME 0x10128c80
+void c_GAM_cam::SetMode(int m)
+{
+    if (m != m_04) {
+        COM_SPO_CameraTeleported();
+        m_04 = m;
+    }
+}
+
+// FUNCTION: GAME 0x10128ca0
+void c_GAM_cam::Toggle08() { m_08 = !m_08; }
