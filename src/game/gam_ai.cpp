@@ -202,3 +202,180 @@ float s_GAM_pos::Dist2(c_Vector3 v)
     c_Vector3 d = m_pos - v;
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
+
+struct s_GAM_plRef {
+    void SetFlag80000();                            // 0x100cdf60
+    void ClrFlag80000();                            // 0x100cdf80
+    c_GAM_player *Get();                            // 0x100cdfa0
+    int IsOther();                                  // 0x100cdfb0
+    void Func_100cdfd0();                           // 0x100cdfd0
+
+    int m_type;                     // +0x00
+    c_GAM_player *m_pl;             // +0x04
+};
+
+// FUNCTION: GAME 0x100cdf60
+void s_GAM_plRef::SetFlag80000()
+{
+    if (m_type == 1 && m_pl != g_curPlayer) {
+        m_pl->m_c8 |= 0x80000;
+        Func_100cdfd0();
+    }
+}
+
+// FUNCTION: GAME 0x100cdf80
+void s_GAM_plRef::ClrFlag80000()
+{
+    if (m_type == 1 && m_pl != g_curPlayer) {
+        m_pl->m_c8 &= ~0x80000;
+        Func_100cdfd0();
+    }
+}
+
+// FUNCTION: GAME 0x100cdfa0
+c_GAM_player *s_GAM_plRef::Get()
+{
+    if (m_type == 1)
+        return m_pl;
+    return NULL;
+}
+
+// FUNCTION: GAME 0x100cdfb0
+int s_GAM_plRef::IsOther()
+{
+    if (m_type == 1 && m_pl != g_curPlayer)
+        return 1;
+    return 0;
+}
+
+// GLOBAL: GAME 0x106c2bf0
+void *g_106c2bf0;
+
+// FUNCTION: GAME 0x100ce550
+void GAM_100ce550()
+{
+    if (g_106c2bf0) {
+        HeapFree(g_heap, 0, g_106c2bf0);
+        g_106c2bf0 = NULL;
+    }
+}
+
+// GLOBAL: GAME 0x106c2bf4
+int g_106c2bf4;
+
+// FUNCTION: GAME 0x100d1410
+void GAM_100d1410() { g_106c2bf4 = 0; }
+
+struct s_GAM_d17a0 {
+    void Clear();                                   // 0x100d17a0
+
+    int m_00;
+    unsigned char _04[0x100];
+    int m_104;                      // +0x104
+};
+
+// FUNCTION: GAME 0x100d17a0
+void s_GAM_d17a0::Clear()
+{
+    m_00 = 0;
+    m_104 = 0;
+}
+
+class c_GAM_nop3 {
+public:
+    void Func_100d17c0(int a, int b, int c);        // 0x100d17c0
+};
+
+// FUNCTION: GAME 0x100d17c0
+void c_GAM_nop3::Func_100d17c0(int a, int b, int c) {}
+
+// GLOBAL: GAME 0x106b4608
+int g_106b4608[0x2ac0];
+// GLOBAL: GAME 0x106c1930
+int g_106c1930[0xab];
+
+// FUNCTION: GAME 0x100d1f60
+void GAM_100d1f60()
+{
+    memset(g_106b4608, 0, sizeof(g_106b4608));
+    memset(g_106c1930, 0, sizeof(g_106c1930));
+}
+
+// GLOBAL: GAME 0x106ae1e8
+int g_106ae1e8;
+
+// FUNCTION: GAME 0x100d22d0
+int GAM_100d22d0(int v)
+{
+    int old = g_106ae1e8;
+    g_106ae1e8 = v;
+    return old;
+}
+
+struct s_GAM_d2dd0 {
+    void Clear0c();                                 // 0x100d2dd0
+
+    unsigned char _00[0xc];
+    int m_0c;                       // +0x0c
+};
+
+// FUNCTION: GAME 0x100d2dd0
+void s_GAM_d2dd0::Clear0c() { m_0c = 0; }
+
+// GLOBAL: GAME 0x10718570
+int g_10718570[0xe0];
+
+// FUNCTION: GAME 0x100d3eb0
+void GAM_100d3eb0() { memset(g_10718570, 0, sizeof(g_10718570)); }
+
+class c_GAM_6c7768 {
+public:
+    void Func_100d7780();                           // 0x100d7780
+};
+
+// GLOBAL: GAME 0x106c7768
+c_GAM_6c7768 g_106c7768;
+// GLOBAL: GAME 0x10718a58
+int g_10718a58;
+
+// FUNCTION: GAME 0x100d8be0
+void GAM_100d8be0()
+{
+    g_10718a58 = 0;
+    g_106c7768.Func_100d7780();
+}
+
+void GAM_100d62c0();                                // 0x100d62c0
+
+// FUNCTION: GAME 0x100d8d40
+void GAM_100d8d40() { GAM_100d62c0(); }
+
+struct s_GAM_d9940 {
+    float Get14();                                  // 0x100d9940
+    float Get14Or1();                               // 0x100d9950
+
+    unsigned char _00[0x14];
+    float m_14;                     // +0x14
+    unsigned char _18[0x8];
+    int m_20;                       // +0x20
+};
+
+// FUNCTION: GAME 0x100d9940
+float s_GAM_d9940::Get14() { return m_14; }
+
+// FUNCTION: GAME 0x100d9950
+float s_GAM_d9940::Get14Or1()
+{
+    if (m_20)
+        return m_14;
+    return 1.0f;
+}
+
+// GLOBAL: GAME 0x106c61d8
+int g_106c61d8[0x82];
+
+// FUNCTION: GAME 0x100d9eb0
+void GAM_100d9eb0() { memset(g_106c61d8, 0, sizeof(g_106c61d8)); }
+
+// FUNCTION: GAME 0x100dd1a0
+void GAM_Yield() { Sleep(0); }
