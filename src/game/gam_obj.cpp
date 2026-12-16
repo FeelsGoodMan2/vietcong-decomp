@@ -606,6 +606,8 @@ int GAM_API_1001e880(c_GAM_api *p, int a) { return p->Func_10019e20(a, 0); }
 // FUNCTION: GAME 0x1001ec70
 int GAM_API_1001ec70(c_GAM_api *p, int a, int b) { return p->Func_1001adb0(a, b); }
 
+struct s_GAM_apiEnt;
+
 class c_GAM_apiInner {
 public:
     int Func_1001b680(int a, int b, int c);         // 0x1001b680
@@ -618,6 +620,11 @@ public:
     int Func_1001c9e0(float a, int b);              // 0x1001c9e0
     int Func_1001cca0(int a, int b);                // 0x1001cca0
     int Func_1001d100();                            // 0x1001d100
+
+    unsigned char _00[0x12c];
+    struct s_GAM_apiEnt **m_ents;   // +0x12c
+    unsigned long _130;
+    unsigned int m_numEnts;         // +0x134
 };
 
 class c_GAM_apiNode : public c_GAM_node {
@@ -1766,5 +1773,131 @@ int c_GAM_c210::Set118(int v)
         m_124 = 0;
     }
     m_118 = v;
+    return old;
+}
+
+struct s_GAM_apiTarget {
+    unsigned char _00[0x18];
+    c_GAM_inner *m_18;              // +0x18
+};
+
+struct s_GAM_apiEnt {
+    int m_type;                     // +0x00
+    s_GAM_apiTarget *m_04;          // +0x04
+};
+
+// STUB: GAME 0x1001e6d0 eax/ecx register swap
+int GAM_API_1001e6d0(c_GAM_apiNode *p, unsigned int i, int c)
+{
+    s_GAM_apiEnt *e = p->m_f8->m_ents[i];
+    if (e && i < p->m_f8->m_numEnts && e->m_type == 4)
+        return e->m_04->m_18->Func_1000ede0(c);
+    return 0;
+}
+
+// STUB: GAME 0x1001e760 eax/ecx register swap
+int GAM_API_1001e760(c_GAM_apiNode *p, unsigned int i)
+{
+    s_GAM_apiEnt *e = p->m_f8->m_ents[i];
+    if (e && i < p->m_f8->m_numEnts && e->m_type == 4)
+        return ((c_GAM_misc *)e->m_04->m_18)->GetF4();
+    return 0;
+}
+
+class c_GAM_wnd {
+public:
+    int Func_10010730(int a, int b, int c, int d);  // 0x10010730
+};
+
+// GLOBAL: GAME 0x1021e900
+c_GAM_wnd *g_1021e900;
+
+// FUNCTION: GAME 0x1000fd60
+LRESULT __stdcall GAM_WndProc(int a, int b, int c, int d)
+{
+    if (g_1021e900)
+        return g_1021e900->Func_10010730(a, b, c, d);
+    MessageBoxA(NULL, "Neni komu volat obsluhu window procedury", "Fsecko fpici", 0);
+    return 0;
+}
+
+class c_GAM_10cf0 {
+public:
+    void Func_10010cf0(int a, int b, int c, int d); // 0x10010cf0
+
+    unsigned char _00[0x11c];
+    c_GAM_node *m_11c;              // +0x11c
+};
+
+// FUNCTION: GAME 0x10010cf0
+void c_GAM_10cf0::Func_10010cf0(int a, int b, int c, int d)
+{
+    if (a != 10 && a != 9) {
+        if (m_11c)
+            m_11c->Func_10001d00();
+        m_11c = NULL;
+    }
+}
+
+struct s_GAM_tab12 {
+    int a, b, c;
+};
+
+// GLOBAL: GAME 0x1021e90c
+s_GAM_tab12 g_1021e90c[1001];
+
+// FUNCTION: GAME 0x10012ff0
+int GAM_10012ff0(unsigned int i)
+{
+    if (i > 1000)
+        i = 1000;
+    if (!g_1021e90c[i].a)
+        i = 1000;
+    return g_1021e90c[i].a;
+}
+
+class c_GAM_sized {
+public:
+    void Func_100030a0(int w, int h);               // 0x100030a0
+    void Func_10013c10();                           // 0x10013c10
+    void SetSize(int w, int h);                     // 0x10013a70
+
+    unsigned char _00[0x14];
+    int m_w;                        // +0x14
+    int m_h;                        // +0x18
+};
+
+// FUNCTION: GAME 0x10013a70
+void c_GAM_sized::SetSize(int w, int h)
+{
+    if (w != m_w || h != m_h) {
+        Func_100030a0(w, h);
+        Func_10013c10();
+    }
+}
+
+struct s_GAM_ent16 {
+    int a;
+    unsigned char _04[0xc];
+};
+
+class c_GAM_ent16s {
+public:
+    int SwapA(unsigned int i, int v);               // 0x10017a70
+
+    unsigned char _00[0x11c];
+    s_GAM_ent16 *m_11c;             // +0x11c
+    unsigned long _120;
+    unsigned int m_124;             // +0x124
+};
+
+// FUNCTION: GAME 0x10017a70
+int c_GAM_ent16s::SwapA(unsigned int i, int v)
+{
+    if (i >= m_124)
+        return -1;
+    s_GAM_ent16 *e = &m_11c[i];
+    int old = e->a;
+    e->a = v;
     return old;
 }

@@ -30,6 +30,7 @@ public:
     void Func_10001cd0();                           // 0x10001cd0
     void Func_10002900();                           // 0x10002900
     void Func_10002ae0();                           // 0x10002ae0
+    void Func_10001d00();                           // 0x10001d00
     unsigned long GetFlags();                       // 0x100019b0
     void SetId(int id);                             // 0x100019c0
     unsigned long GetDc();                          // 0x10001a10
