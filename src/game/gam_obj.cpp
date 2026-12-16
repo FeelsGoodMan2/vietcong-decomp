@@ -2019,3 +2019,41 @@ void s_GAM_d0230::Func_100d0230()
         g_10770e58.Func_1011e500(0);
     }
 }
+
+class c_GAM_refG : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_refG();                          // 0x100e3a00
+
+    unsigned char _pad[0x174 - sizeof(c_GAM_refObj)];
+    void *m_174;                    // +0x174
+};
+
+// FUNCTION: GAME 0x100e3a00
+c_GAM_refG::~c_GAM_refG()
+{
+    if (m_174)
+        HeapFree(g_heap, 0, m_174);
+}
+
+struct s_GAM_xf7 {
+    int m_00, m_04, m_08;
+    int m_0c;
+    unsigned char _10[8];
+    float m_18;
+};
+
+// FUNCTION: GAME 0x100e4250
+int GAM_100e4250(unsigned char flags, int a, int b, s_GAM_xf7 *out)
+{
+    if (flags & 8)
+        out->m_18 = 1.0f;
+    if (flags & 2)
+        out->m_0c = 0;
+    if (flags & 1) {
+        out->m_00 = 0;
+        out->m_04 = 0;
+        out->m_08 = 0;
+    }
+    return 1;
+}
+

@@ -422,3 +422,77 @@ void GAM_100d1f80()
     g_106b4500 = 0.0f;
     g_106c2c00 = 0.0f;
 }
+
+// GLOBAL: GAME 0x106b4538
+void *g_106b4538;
+// GLOBAL: GAME 0x106ae1f4
+int g_106ae1f4;
+
+// FUNCTION: GAME 0x100cf1e0
+void GAM_100cf1e0()
+{
+    g_106ae1f4 = 0;
+    if (g_106b4538) {
+        HeapFree(g_heap, 0, g_106b4538);
+        g_106b4538 = NULL;
+    }
+}
+
+struct s_GAM_cfb00e {
+    unsigned char _00[0x10];
+    int m_10;                       // +0x10
+};
+
+struct s_GAM_cfb00 {
+    s_GAM_cfb00e *Find(int v);                      // 0x100cfb00
+
+    unsigned char _00[0xc];
+    unsigned int m_num;             // +0x0c
+    s_GAM_cfb00e **m_items;         // +0x10
+};
+
+// FUNCTION: GAME 0x100cfb00
+s_GAM_cfb00e *s_GAM_cfb00::Find(int v)
+{
+    for (unsigned int i = 0; i < m_num; i++)
+        if (m_items[i]->m_10 == v)
+            return m_items[i];
+    return NULL;
+}
+
+struct s_GAM_d32c0 {
+    void Func_100d32c0();                           // 0x100d32c0
+
+    unsigned char _00[0x10];
+};
+
+struct s_GAM_d3380 {
+    void Extend();                                  // 0x100d3380
+
+    unsigned int m_num;             // +0x00
+    s_GAM_d32c0 *m_items;           // +0x04
+};
+
+// FUNCTION: GAME 0x100d3380
+void s_GAM_d3380::Extend()
+{
+    GAM_SAV_Extend(this, 4);
+    for (unsigned int i = 0; i < m_num; i++)
+        m_items[i].Func_100d32c0();
+}
+
+struct s_GAM_d3b70 {
+    void Remove(int v);                             // 0x100d3b70
+
+    unsigned char _00[0x84];
+    unsigned int m_num;             // +0x84
+    int m_ids[1];                   // +0x88
+};
+
+// FUNCTION: GAME 0x100d3b70
+void s_GAM_d3b70::Remove(int v)
+{
+    for (unsigned int i = 0; i < m_num; i++)
+        if (m_ids[i] == v)
+            m_ids[i] = 0;
+}

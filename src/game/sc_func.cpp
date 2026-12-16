@@ -2535,6 +2535,7 @@ struct s_SC_save {
     void Save();                                    // 0x100d2d00
     void Load();                                    // 0x100d2d30
     void Extend();                                  // 0x100d2d60
+    void Get(char *buf, unsigned long &pos);        // 0x100d2d90
 
     float m_vars[0x1000];           // +0x0000
     unsigned char m_ext[0x54];      // +0x4000
@@ -2563,6 +2564,7 @@ void s_SC_save::Extend()
 
 struct s_SC_save2 {
     void Extend();                                  // 0x100d2f70
+    void Get(char *buf, unsigned long &pos);        // 0x100d2fa0
 
     unsigned char m_00[0xc];
     unsigned char m_0c[4];
@@ -2627,4 +2629,19 @@ int GAM_MP_IsPlayer(s_SC_2f68 *pl)
         if (*p == pl)
             return 1;
     return 0;
+}
+
+// FUNCTION: GAME 0x100d2d90
+void s_SC_save::Get(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(m_vars, buf, pos, sizeof(m_vars));
+    GAM_SAV_Get(m_ext, buf, pos, sizeof(m_ext));
+}
+
+// FUNCTION: GAME 0x100d2fa0
+void s_SC_save2::Get(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(m_00, buf, pos, sizeof(m_00));
+    GAM_SAV_Get(m_0c, buf, pos, sizeof(m_0c));
+    GAM_SAV_Get(m_10, buf, pos, sizeof(m_10));
 }

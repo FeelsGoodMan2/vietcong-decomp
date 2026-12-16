@@ -1992,3 +1992,24 @@ int GAM_Round(float x)
     }
     return r;
 }
+
+void GAM_100eacf0(int a);                           // 0x100eacf0
+
+// GLOBAL: GAME 0x1071bb88
+int g_1071bb88;
+// GLOBAL: GAME 0x1071bb64
+unsigned long g_1071bb64;
+
+void GAM_100e3e50();                                // 0x100e3e50
+
+// FUNCTION: GAME 0x100e6830
+void GAM_100e6830(int a)
+{
+    switch (g_1071bb88) {
+    case 2:
+        GAM_100eacf0(a);
+    }
+    GAM_100e3e50();
+    if (g_1071bb64 != (unsigned long)-1)
+        SNDS_Player_RenderFrame(g_1071bb64);
+}
