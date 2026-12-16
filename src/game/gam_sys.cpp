@@ -1453,7 +1453,7 @@ public:
     virtual unsigned int GetHeight(); // +0x40
     virtual void Vpad17(); // +0x44
     virtual void Vpad18(); // +0x48
-    virtual void Vpad19(); // +0x4c
+    virtual void SetTitle(char *s); // +0x4c
     virtual void Vpad20(); // +0x50
     virtual void Vpad21(); // +0x54
     virtual void Vpad22(); // +0x58
@@ -3487,4 +3487,44 @@ void GAM_101d11a0()
     s_GAM_v3 *v = g_1077748c->V28();
     for (unsigned int i = 0; i < g_1082ed64; i++)
         g_1082cab8[i]->Func_101d1e00(id, v);
+}
+
+void GAM_1013beb0(int a, int b);                    // 0x1013beb0
+void GAM_100e64c0();                                // 0x100e64c0
+
+// GLOBAL: GAME 0x1077846c
+int g_1077846c;
+// GLOBAL: GAME 0x10778340
+char g_10778340[0x100];
+
+class c_GAM_36120 {
+public:
+    void Reset();                                   // 0x10136120
+
+    int m_00;
+    int m_04;
+    unsigned char _08[0x34];
+    int m_3c;
+    unsigned char _40[0x20];
+    int m_60[0x72];
+    unsigned char _228[0x14c];
+    char m_374;
+};
+
+// FUNCTION: GAME 0x10136120
+void c_GAM_36120::Reset()
+{
+    GAM_1013beb0(1, 0);
+    memset(m_60, 0, sizeof(m_60));
+    m_04 = 9;
+    m_00 = 1;
+    m_3c = 0;
+    m_374 = 0;
+    if (g_10777858 == 8) {
+        GAM_100e64c0();
+        g_10777858 = g_1077846c;
+        COM_SndExt_PlayPlayers();
+        sprintf(g_10778340, "%s : Vietcong", "Ptero-Engine-II");
+        g_1077748c->SetTitle(g_10778340);
+    }
 }
