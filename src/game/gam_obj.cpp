@@ -812,6 +812,7 @@ class c_GAM_tree {
 public:
     int IsHidden();                                 // 0x100332c0
     void SetPos(float x, float y, float z);         // 0x10042570
+    int IsFlag8();                                  // 0x10087b80
     void SetRot(float x, float y, float z);         // 0x100425a0
     void SetScale(float x, float y, float z);       // 0x100425d0
 
@@ -1109,3 +1110,119 @@ void GAM_Nop_10187c20() {}
 
 // FUNCTION: GAME 0x101c2960
 void GAM_Nop_101c2960() {}
+
+class c_GAM_list40 {
+public:
+    void *Cur();                                    // 0x10085f10
+
+    unsigned char _000[0x14c];
+    int m_14c;                      // +0x14c
+    unsigned char *m_150;           // +0x150
+    int m_154;                      // +0x154
+};
+
+// FUNCTION: GAME 0x10085f10
+void *c_GAM_list40::Cur()
+{
+    if (!m_14c)
+        return NULL;
+    return m_150 + m_154 * 40;
+}
+
+// FUNCTION: GAME 0x10087b80
+int c_GAM_tree::IsFlag8()
+{
+    c_GAM_tree *t = this;
+    do {
+        if (t->m_64 & 8)
+            return 1;
+        t = t->m_parent;
+    } while (t);
+    return 0;
+}
+
+class c_GAM_rec5 {
+public:
+    unsigned char *At(int i);                       // 0x10088030
+};
+
+// FUNCTION: GAME 0x10088030
+unsigned char *c_GAM_rec5::At(int i) { return (unsigned char *)this + i * 5; }
+
+int GAM_10089e40(s_NOD *root, int a, int b, int c); // 0x10089e40
+void GAM_1008b9b0(s_NOD *root);                     // 0x1008b9b0
+void GAM_1008bb20(s_NOD *root);                     // 0x1008bb20
+
+// FUNCTION: GAME 0x10089f30
+int GAM_10089f30(int a, int b, int c) { return GAM_10089e40(g_1022fc90, a, b, c); }
+
+// FUNCTION: GAME 0x1008b990
+void GAM_SndSwInit() { COM_SndSw_List_Init(g_1022fc90); }
+
+// FUNCTION: GAME 0x1008b9a0
+void GAM_SndSwRelease() { COM_SndSw_List_Release(); }
+
+// FUNCTION: GAME 0x1008bb10
+void GAM_1008bb10() { GAM_1008b9b0(g_1022fc90); }
+
+// FUNCTION: GAME 0x1008bc00
+void GAM_1008bc00()
+{
+    if (g_1022fc90)
+        GAM_1008bb20(g_1022fc90);
+}
+
+// GLOBAL: GAME 0x10253264
+HWND g_10253264;
+
+// FUNCTION: GAME 0x10098960
+void GAM_10098960(int a, char *s) { SendMessageA(g_10253264, 0x180, 0, (LPARAM)(s + 0x14)); }
+
+struct s_GAM_a7aa0 {
+    int Init();                                     // 0x100a7aa0
+
+    int m_00;
+    float m_04;
+    float m_08;
+    int m_0c;
+    float m_10;
+    float m_14;
+};
+
+// STUB: GAME 0x100a7aa0 zero register choice
+int s_GAM_a7aa0::Init()
+{
+    m_08 = 1.0f;
+    m_14 = 1.0f;
+    m_00 = 100;
+    m_04 = 0.0f;
+    m_0c = 100;
+    m_10 = 0.0f;
+    return 0;
+}
+
+class c_GAM_230280 {
+public:
+    void Func_100a49d0();                           // 0x100a49d0
+};
+
+// GLOBAL: GAME 0x10230280
+c_GAM_230280 g_10230280;
+
+// FUNCTION: GAME 0x100a7ad0
+void GAM_100a7ad0() { g_10230280.Func_100a49d0(); }
+
+// GLOBAL: GAME 0x10202f60
+float g_10202f60;
+// GLOBAL: GAME 0x10202f78
+float g_10202f78;
+// GLOBAL: GAME 0x106ad27c
+float g_106ad27c;
+// GLOBAL: GAME 0x106ad1b8
+float g_106ad1b8;
+
+// FUNCTION: GAME 0x100a7e20
+void GAM_100a7e20() { g_106ad27c = g_10202f60 * g_10202f78; }
+
+// FUNCTION: GAME 0x100a7e40
+void GAM_100a7e40() { g_106ad1b8 = g_106ad27c * 3.0f; }
