@@ -177,14 +177,6 @@ void c_GAM_pair::GetPos(int *a, int *b)
     *b = m_08;
 }
 
-class c_GAM_flag01 {
-public:
-    c_GAM_flag01();                                 // 0x10003cf0
-
-    int m_00;                       // +0x00
-    int m_04;                       // +0x04
-};
-
 // FUNCTION: GAME 0x10003cf0
 c_GAM_flag01::c_GAM_flag01()
 {
@@ -538,3 +530,108 @@ int c_GAM_misc::SwapF8(int v)
 
 // FUNCTION: GAME 0x100184a0
 unsigned int c_GAM_misc::Func_100184a0() { return (m_18 - m_fc) / (m_100 + 2); }
+
+// Empty stubs.
+
+// FUNCTION: GAME 0x10020440
+void GAM_Nop_10020440() {}
+
+// FUNCTION: GAME 0x10037390
+void GAM_Nop_10037390() {}
+
+// FUNCTION: GAME 0x100374b0
+void GAM_Nop_100374b0() {}
+
+// FUNCTION: GAME 0x100374c0
+void GAM_Nop_100374c0() {}
+
+// FUNCTION: GAME 0x100374d0
+void GAM_Nop_100374d0() {}
+
+// FUNCTION: GAME 0x100374e0
+void GAM_Nop_100374e0() {}
+
+// FUNCTION: GAME 0x100374f0
+void GAM_Nop_100374f0() {}
+
+// FUNCTION: GAME 0x10037500
+void GAM_Nop_10037500() {}
+
+// FUNCTION: GAME 0x10037510
+void GAM_Nop_10037510() {}
+
+// FUNCTION: GAME 0x10037530
+void GAM_Nop_10037530() {}
+
+// FUNCTION: GAME 0x100390b0
+void GAM_Nop_100390b0() {}
+
+// FUNCTION: GAME 0x100390c0
+void GAM_Nop_100390c0() {}
+
+// FUNCTION: GAME 0x100390d0
+void GAM_Nop_100390d0() {}
+
+// FUNCTION: GAME 0x100390e0
+void GAM_Nop_100390e0() {}
+
+// FUNCTION: GAME 0x10039fd0
+void GAM_Nop_10039fd0() {}
+
+class c_GAM_api {
+public:
+    int Func_10019e20(int a, int b);                // 0x10019e20
+    int Func_1001a550(int a);                       // 0x1001a550
+    int Func_1001a890(int a, int b);                // 0x1001a890
+    int Func_1001aba0(int a);                       // 0x1001aba0
+    int Func_1001adb0(int a, int b);                // 0x1001adb0
+};
+
+// FUNCTION: GAME 0x1001e460
+int GAM_API_1001e460(c_GAM_api *p, int a) { return p->Func_1001aba0(a); }
+
+// FUNCTION: GAME 0x1001e5d0
+int GAM_API_1001e5d0(c_GAM_api *p, int a) { return p->Func_1001a550(a); }
+
+// FUNCTION: GAME 0x1001e5e0
+int GAM_API_1001e5e0(c_GAM_api *p, int a, int b) { return p->Func_1001a890(a, b); }
+
+// FUNCTION: GAME 0x1001e880
+int GAM_API_1001e880(c_GAM_api *p, int a) { return p->Func_10019e20(a, 0); }
+
+// FUNCTION: GAME 0x1001ec70
+int GAM_API_1001ec70(c_GAM_api *p, int a, int b) { return p->Func_1001adb0(a, b); }
+
+class c_GAM_apiInner {
+public:
+    int Func_1001b680(int a, int b, int c);         // 0x1001b680
+    int Func_1001bf80(int a, int b);                // 0x1001bf80
+    int Func_1001c9e0(float a, int b);              // 0x1001c9e0
+    int Func_1001cca0(int a, int b);                // 0x1001cca0
+    int Func_1001d100();                            // 0x1001d100
+};
+
+class c_GAM_apiNode : public c_GAM_node {
+public:
+    unsigned char _e0[0x18];
+    c_GAM_apiInner *m_f8;           // +0xf8
+};
+
+// FUNCTION: GAME 0x1001e840
+int GAM_API_1001e840(c_GAM_apiNode *p, int a, int b) { return p->m_f8->Func_1001bf80(a, b); }
+
+// FUNCTION: GAME 0x1001e8c0
+int GAM_API_1001e8c0(c_GAM_apiNode *p) { return p->m_f8->Func_1001d100(); }
+
+// FUNCTION: GAME 0x1001e8d0
+int GAM_API_1001e8d0(c_GAM_apiNode *p, int v)
+{
+    p->MarkDirty();
+    return p->m_f8->Func_1001c9e0((float)v, 1);
+}
+
+// FUNCTION: GAME 0x1001e900
+int GAM_API_1001e900(c_GAM_apiNode *p, int a, int b) { return p->m_f8->Func_1001cca0(a, b); }
+
+// FUNCTION: GAME 0x1001eac0
+int GAM_API_1001eac0(c_GAM_apiNode *p, int a, int b, int c) { return p->m_f8->Func_1001b680(a, b, c); }

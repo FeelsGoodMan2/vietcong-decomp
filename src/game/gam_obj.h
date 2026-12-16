@@ -90,4 +90,13 @@ public:
     int Func_1000ede0(int i);                       // 0x1000ede0
 };
 
+class c_GAM_flag01 {
+public:
+    c_GAM_flag01();                                 // 0x10003cf0
+    c_GAM_flag01(const c_GAM_flag01 &o);            // 0x10003ed0
+
+    int m_00;                       // +0x00
+    int m_04;                       // +0x04
+};
+
 #endif
