@@ -235,11 +235,19 @@ struct s_SC_obj0c {
 struct s_SC_2f68 {
     void Func_101634e0(int a, int b);               // 0x101634e0
 
-    unsigned char _0000[0x2d7c];
+    int m_00;                       // +0x00
+    unsigned long _04;
+    unsigned long _08;
+    unsigned int m_0c;              // +0x0c
+    unsigned long _10;
+    int m_14;                       // +0x14
+    unsigned char _0018[0x2d64];
     int m_2d7c;                     // +0x2d7c
     unsigned char _2d80[0x8];
     int m_2d88;                     // +0x2d88
-    unsigned char _2d8c[0x1dc];
+    unsigned char _2d8c[0xc];
+    int *m_2d98;                    // +0x2d98
+    unsigned char _2d9c[0x1cc];
     int m_2f68;                     // +0x2f68
     int m_2f6c;                     // +0x2f6c
     int m_2f70;                     // +0x2f70
@@ -2371,4 +2379,37 @@ void SC_P_Ai_Script_WatchPlayer(s_SC_plHandle *h, s_SC_plHandle *target, int a)
     if (t)
         h->m_pl->m_678->Func_101a38c0();
     h->m_pl->m_678->SetDac((int)t, a);
+}
+
+// FUNCTION: GAME 0x101bfef0
+int SC_MP_CountPlayers(int useAlt)
+{
+    int n = 0;
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
+        if (*p && !((*p)->m_0c & 0x20) && (*p)->m_00) {
+            int v;
+            if (useAlt && (*p)->m_2d98)
+                v = *(*p)->m_2d98;
+            else
+                v = (*p)->m_14;
+            if (!v)
+                n++;
+            else
+                n--;
+        }
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x101bb5f0
+void SC_P_SetPhase(s_SC_plHandle *h, unsigned int phase)
+{
+    if (phase < 2) {
+        c_GAM_player *pl = h->m_pl;
+        if (pl->m_sneak)
+            pl->ReleaseSneak(0);
+        pl->ResetPhase((float)phase);
+        if (!phase)
+            pl->m_30c = phase;
+    }
 }
