@@ -42,7 +42,7 @@ void s_SAV_1011e7b0::Get(char *buf, unsigned long &pos)
 }
 
 struct s_GAM_nodRes {
-    int m_ref;
+    unsigned int m_ref;
     void *m_mem;
     struct s_NOD *m_nod;
     void Free()
@@ -61,7 +61,20 @@ struct s_GAM_nodRes {
 struct s_GAM_nodResTab {
     s_GAM_nodRes m_e[64];
     int Release(unsigned int i);
+    void ReleaseAll();                              // 0x10127610
 };
+
+// STUB: GAME 0x10127610 we keep 0 in edi; original stores immediates
+void s_GAM_nodResTab::ReleaseAll()
+{
+    for (int i = 0; i < 64; i++) {
+        if (m_e[i].m_ref > 0) {
+            m_e[i].m_ref = 1;
+            if (--m_e[i].m_ref == 0)
+                m_e[i].Free();
+        }
+    }
+}
 
 // STUB: GAME 0x101275b0 original re-tests m_nod after inc/dec; ours folds it
 int s_GAM_nodResTab::Release(unsigned int i)
@@ -1087,4 +1100,72 @@ void c_GAM_d1d30::Destroy()
     }
     if (this)
         HeapFree(g_heap, 0, this);
+}
+
+// FUNCTION: GAME 0x10126880
+int GAM_GetOrder10(int *out, unsigned int *n)
+{
+    if (!out) {
+        *n = 10;
+        return 0;
+    }
+    if (*n < 10)
+        return 0;
+    out[0] = 0;
+    out[1] = 1;
+    out[2] = 2;
+    out[3] = 3;
+    out[4] = 4;
+    out[5] = 9;
+    out[6] = 6;
+    out[7] = 7;
+    out[8] = 5;
+    out[9] = 8;
+    *n = 10;
+    return 1;
+}
+
+class c_GAM_viewCfg {
+public:
+    c_GAM_viewCfg();                                // 0x10128210
+
+    int m_00;
+    float m_04, m_08, m_0c;
+    int m_10, m_14, m_18;
+    int m_1c;
+    float m_20, m_24;
+    int m_28;
+    float m_2c;
+    int m_30;
+    float m_34;
+    int m_38;
+    float m_3c;
+    int m_40, m_44, m_48;
+    int m_4c, m_50;
+};
+
+// FUNCTION: GAME 0x10128210
+c_GAM_viewCfg::c_GAM_viewCfg()
+{
+    m_00 = 0;
+    m_04 = 1.0f;
+    m_08 = 2.0f;
+    m_0c = 3.0f;
+    m_10 = 0;
+    m_14 = 0;
+    m_18 = 0;
+    m_20 = 800.0f;
+    m_24 = 600.0f;
+    m_28 = 0;
+    m_2c = 1.0f;
+    m_30 = 0;
+    m_34 = 1.0f;
+    m_38 = 0x1e;
+    m_3c = 1.0f;
+    m_1c = -1;
+    m_40 = 0;
+    m_44 = 0;
+    m_48 = 0;
+    m_4c = 1;
+    m_50 = 1;
 }
