@@ -741,6 +741,7 @@ public:
     void Add(float a, float b, float c);            // 0x100264c0
     void Sub(float a, float b, float c);            // 0x10029b50
     float Length();                                 // 0x1002f010
+    float Dot(float a, float b, float c);           // 0x10041d20
 
     float x, y, z;
 };
@@ -767,6 +768,7 @@ float c_GAM_vec::Length() { return (float)sqrt(x * x + y * y + z * z); }
 class c_GAM_mat44 {
 public:
     void Identity();                                // 0x10029b70
+    c_GAM_mat44 &Copy(const c_GAM_mat44 &o);        // 0x10043af0
 
     float m[16];
 };
@@ -800,13 +802,24 @@ public:
 // FUNCTION: GAME 0x10032ba0
 void GAM_Delete24590(c_GAM_24590 *p) { delete p; }
 
+struct s_GAM_xform {
+    float m_pos[3];                 // +0x00
+    float m_rot[3];                 // +0x0c
+    float m_scale[3];               // +0x18
+};
+
 class c_GAM_tree {
 public:
     int IsHidden();                                 // 0x100332c0
+    void SetPos(float x, float y, float z);         // 0x10042570
+    void SetRot(float x, float y, float z);         // 0x100425a0
+    void SetScale(float x, float y, float z);       // 0x100425d0
 
     c_GAM_tree *m_parent;           // +0x00
-    unsigned char _04[0x60];
-    unsigned char m_64;             // +0x64
+    unsigned char _04[0x58];
+    s_GAM_xform *m_xf;              // +0x5c
+    unsigned long _60;
+    unsigned int m_64;              // +0x64
 };
 
 // FUNCTION: GAME 0x100332c0
@@ -873,3 +886,106 @@ int GAM_100367d0()
         return 0;
     return 1;
 }
+
+// STUB: GAME 0x10041d20 x87 operand order
+float c_GAM_vec::Dot(float a, float b, float c) { return z * c + y * b + x * a; }
+
+// FUNCTION: GAME 0x10042570
+void c_GAM_tree::SetPos(float x, float y, float z)
+{
+    m_xf->m_pos[0] = x;
+    m_xf->m_pos[1] = y;
+    m_xf->m_pos[2] = z;
+    m_64 |= 4;
+}
+
+// FUNCTION: GAME 0x100425a0
+void c_GAM_tree::SetRot(float x, float y, float z)
+{
+    m_xf->m_rot[0] = x;
+    m_xf->m_rot[1] = y;
+    m_xf->m_rot[2] = z;
+    m_64 |= 4;
+}
+
+// FUNCTION: GAME 0x100425d0
+void c_GAM_tree::SetScale(float x, float y, float z)
+{
+    m_xf->m_scale[0] = x;
+    m_xf->m_scale[1] = y;
+    m_xf->m_scale[2] = z;
+    m_64 |= 0xc;
+}
+
+// FUNCTION: GAME 0x10043af0
+c_GAM_mat44 &c_GAM_mat44::Copy(const c_GAM_mat44 &o)
+{
+    *this = o;
+    return *this;
+}
+
+struct s_GAM_tree58 {
+    s_GAM_tree58 *m_parent;         // +0x00
+    unsigned char _04[0x54];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0x3c];
+    int m_98;                       // +0x98
+};
+
+// FUNCTION: GAME 0x1004a260
+int GAM_Tree58Find(s_GAM_tree58 *p)
+{
+    do {
+        if (p->m_58 & 8)
+            return p->m_98;
+        p = p->m_parent;
+    } while (p);
+    return -1;
+}
+
+// GLOBAL: GAME 0x106a1fd8
+int g_106a1fd8;
+// GLOBAL: GAME 0x106a1e84
+HWND g_106a1e84;
+
+// FUNCTION: GAME 0x10058160
+void GAM_10058160()
+{
+    if (g_106a1fd8 == 10)
+        SendMessageA(g_106a1e84, 0x46f, 0, 0);
+}
+
+// GLOBAL: GAME 0x106a1fa8
+int g_106a1fa8[12];
+
+// FUNCTION: GAME 0x1005b200
+int GAM_1005b200(int v)
+{
+    for (int *p = g_106a1fa8; p < g_106a1fa8 + 12; p++)
+        if (*p == v)
+            return 1;
+    return 0;
+}
+
+// GLOBAL: GAME 0x1039570c
+HWND g_1039570c;
+
+// FUNCTION: GAME 0x1005baf0
+void GAM_1005baf0(int a, LPARAM b)
+{
+    if (g_1039570c)
+        SendMessageA(g_1039570c, 0x402, a + 0x9d08, b);
+}
+
+extern struct s_NOD *g_1022fc90;
+
+// FUNCTION: GAME 0x10079b80
+void GAM_BuildOct() { COL_BuildOCT_from_NOD_1(g_1022fc90); }
+
+class c_GAM_stub4 {
+public:
+    int Func_10079c80(int a, int b, int c, int d);  // 0x10079c80
+};
+
+// FUNCTION: GAME 0x10079c80
+int c_GAM_stub4::Func_10079c80(int a, int b, int c, int d) { return 0; }
