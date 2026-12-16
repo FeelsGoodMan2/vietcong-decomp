@@ -621,6 +621,7 @@ address,name,size,match
 0x1014b610,GAM_1014b610,48,100.00
 0x1014be90,GAM_BanDlgProc,144,100.00
 0x1014d160,GAM_Free3buf,96,100.00
+0x1014d7b0,GAM_NSP_ServerInit,144,100.00
 0x1014f150,c_GNET_script::RestartMap,144,100.00
 0x1014f2c0,c_GNET_script::RenderHud,144,100.00
 0x1014f350,c_GNET_script::SendMessage,160,100.00

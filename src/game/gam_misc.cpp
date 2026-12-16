@@ -2102,3 +2102,39 @@ void c_GAM_2d8c::FreePairs()
         m_2d8c = 0;
     }
 }
+
+struct s_NSP_ServerInit {
+    int m_00, m_04, m_08;
+    void *m_0c;
+    int m_10, m_14, m_18, m_1c, m_20, m_24, m_28;
+};
+
+// GLOBAL: GAME 0x10777f44
+int g_10777f44;
+void GAM_10162d00();                                // 0x10162d00
+
+// FUNCTION: GAME 0x1014d7b0
+void GAM_NSP_ServerInit(int a)
+{
+    s_NSP_ServerInit si;
+    GAM_ZeroMem(&si, sizeof(si));
+    si.m_10 = a;
+    si.m_00 = 2;
+    si.m_04 = 0x7d;
+    si.m_08 = 0x2b11;
+    si.m_18 = 0x14d;
+    si.m_0c = GAM_10162d00;
+    si.m_28 = 1;
+    switch (g_10777f44) {
+    case 2:
+        si.m_20 = 3;
+        break;
+    default:
+        COM_message("VoiceQuality error");
+    case 1:
+        si.m_20 = 2;
+        break;
+    }
+    si.m_24 = 100;
+    NSP_Server_Init(&si);
+}
