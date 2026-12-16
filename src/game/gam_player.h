@@ -84,6 +84,8 @@ struct s_GAM_PL_stats {
 };
 
 struct s_GAM_c5e00 {
+    int Func_100c7510(int a, int b);                // 0x100c7510
+
     unsigned char _000[0x74c];
     int m_74c;                      // +0x74c
 };
@@ -213,7 +215,7 @@ struct s_GAM_PL_678 {
     int m_32c;                      // +0x32c
     s_GAM_PL_678_pt m_pts[64];      // +0x330
     float m_b30;                    // +0xb30
-    unsigned long _b34;
+    c_GAM_player *m_b34;            // +0xb34
     float m_b38;                    // +0xb38
     unsigned char _b3c[0xc8];
     unsigned int m_c04;             // +0xc04
@@ -585,6 +587,13 @@ public:
     int GetLookPoints(c_Vector3 *out, unsigned char flags); // 0x1018dcf0
     int GetAnimId(int id);                          // 0x1018de00
     void SelectWeapon(unsigned int slot);           // 0x1018e4d0
+    void SetC8Flag(int on, unsigned long bit)
+    {
+        if (on)
+            m_c8 &= ~bit;
+        else
+            m_c8 |= bit;
+    }
     int Func_101ae850(int a, int b);                // 0x101ae850
     int Func_101ae8a0(int a, int b);                // 0x101ae8a0
     int Func_1017cb00();                            // 0x1017cb00
@@ -807,9 +816,15 @@ public:
     float m_ba4;                    // +0xba4
     float m_ba8;                    // +0xba8
     float m_bac;                    // +0xbac
-    unsigned char _bb0[0xb0];
+    unsigned char _bb0[0xa0];
+    int m_c50;                      // +0xc50
+    int m_c54;                      // +0xc54
+    int m_c58;                      // +0xc58
+    unsigned long _c5c;
     c_SPO_Walker *m_c60;            // +0xc60
-    unsigned char _c64[0x48];
+    unsigned char _c64[0x40];
+    int m_ca4;                      // +0xca4
+    unsigned long _ca8;
     float m_cac;                    // +0xcac
     c_Vector3 m_cb0;                // +0xcb0
 };
@@ -858,6 +873,7 @@ public:
     void RemovePlayer(int id);                      // 0x100c5ab0
     int IsGroupValid(int side, int group);          // 0x100c5a70
     struct s_GAM_c5e00 *Func_100c5e00();            // 0x100c5e00
+    struct s_GAM_c5e00 *Find(int side, int group);  // 0x100c5dc0
 
     unsigned char _000[0x1a0];
     s_GAM_side m_sides[1];          // +0x1a0

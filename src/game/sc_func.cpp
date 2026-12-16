@@ -1522,3 +1522,92 @@ int SC_P_101bbad0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae85
 
 // FUNCTION: GAME 0x101bbaf0
 int SC_P_101bbaf0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae8a0(a, b); }
+
+// FUNCTION: GAME 0x101b9040
+int SC_PC_GetPos(c_Vector3 *out)
+{
+    if (g_curPlayer) {
+        *out = g_curPlayer->Get_d0();
+        return 1;
+    }
+    return 0;
+}
+
+// STUB: GAME 0x101b91b0 register choice (player kept in ecx)
+void SC_PC_EnableExit(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableExit() failed");
+        return;
+    }
+    g_curPlayer->SetC8Flag(on, 0x10);
+}
+
+// STUB: GAME 0x101b91f0 register choice (player kept in ecx)
+void SC_PC_EnableEnter(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableEnter() failed");
+        return;
+    }
+    g_curPlayer->SetC8Flag(on, 0x20);
+}
+
+// FUNCTION: GAME 0x101ba090
+void SC_P_SetForceClassName(s_SC_plHandle *h, int v)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_ca4 = v;
+    else
+        COM_message("SC_P_SetForceClassName(%d,%d) failed", h, v);
+}
+
+// FUNCTION: GAME 0x101ba150
+void SC_P_GetPos(s_SC_plHandle *h, c_Vector3 *out)
+{
+    if (h)
+        *out = h->m_pl->Get_d0();
+}
+
+// FUNCTION: GAME 0x101ba280
+void SC_P_GetHeadPos(s_SC_plHandle *h, c_Vector3 *out)
+{
+    if (h)
+        *out = h->m_pl->GetWorldNeckPos();
+}
+
+// FUNCTION: GAME 0x101bc5f0
+s_GAM_PL_10c *SC_P_Ai_GetB34_10c(s_SC_plHandle *h)
+{
+    if (h && h->m_pl && h->m_pl->m_678 && h->m_pl->m_678->m_328 && h->m_pl->m_678->m_b34)
+        return h->m_pl->m_678->m_b34->m_10c;
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101bc830
+void SC_P_SetC50(s_SC_plHandle *h, int a, int b)
+{
+    if (h) {
+        h->m_pl->m_c50 = a;
+        h->m_pl->m_c54 = b;
+        h->m_pl->m_c58 = 0;
+    }
+}
+
+// FUNCTION: GAME 0x101bcd60
+int SC_Ai_GetStealthMode(int side, int group)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        return g->m_74c;
+    COM_message("SC_Ai_GetStealthMode(), group not found %d / %d", side, group);
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bcd30
+void SC_Ai_101bcd30(int side, int group, int a)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g)
+        g->Func_100c7510(a, 1);
+}
