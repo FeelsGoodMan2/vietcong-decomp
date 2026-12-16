@@ -1505,3 +1505,19 @@ int GAM_100f9e50(s_GAM_1c8 *out)
     *out = g_1071bd08;
     return 1;
 }
+
+class c_GAM_refE : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_refE();                          // 0x10103480
+};
+
+// FUNCTION: GAME 0x10103480
+c_GAM_refE::~c_GAM_refE() {}
+
+class c_GAM_refF : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_refF();                          // 0x10105ec0
+};
+
+// FUNCTION: GAME 0x10105ec0
+c_GAM_refF::~c_GAM_refF() {}

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include "logs.h"
 
 struct s_GAM_listItem {
     unsigned char _00[0x3c];
@@ -236,3 +237,197 @@ c_GAM_224320::c_GAM_224320()
 
 // FUNCTION: GAME 0x100896b0
 int GAM_100896b0(unsigned long magic) { return 0; }
+
+// GLOBAL: GAME 0x1071cbac
+extern int g_1071cbac;
+// GLOBAL: GAME 0x1071c228
+int g_1071c228;
+
+// FUNCTION: GAME 0x10102360
+int *GAM_10102360() { return g_1071cbac ? &g_1071c228 : NULL; }
+
+extern HANDLE g_heap;
+
+class c_GAM_heapBuf {
+public:
+    void Free();                                    // 0x10102610
+
+    void *m_00;
+};
+
+// FUNCTION: GAME 0x10102610
+void c_GAM_heapBuf::Free()
+{
+    if (m_00) {
+        HeapFree(g_heap, 0, m_00);
+        m_00 = NULL;
+    }
+}
+
+class c_GAM_cursor {
+public:
+    int Next();                                     // 0x10102630
+    unsigned int Get04();                           // 0x10102d30
+    unsigned int Get0c();                           // 0x10102d40
+
+    unsigned long _00;
+    unsigned int m_04;              // +0x04
+    unsigned long _08;
+    unsigned int m_0c;              // +0x0c
+};
+
+// FUNCTION: GAME 0x10102630
+int c_GAM_cursor::Next()
+{
+    unsigned int n = m_0c + 1;
+    if (n < m_04) {
+        m_0c = n;
+        return 0;
+    }
+    return 13;
+}
+
+// FUNCTION: GAME 0x10102d30
+unsigned int c_GAM_cursor::Get04() { return m_04; }
+
+// FUNCTION: GAME 0x10102d40
+unsigned int c_GAM_cursor::Get0c() { return m_0c; }
+
+class c_GAM_reset1c {
+public:
+    int Reset();                                    // 0x10105100
+
+    int m_00;
+    unsigned char _04[0x18];
+    int m_1c;                       // +0x1c
+};
+
+// FUNCTION: GAME 0x10105100
+int c_GAM_reset1c::Reset()
+{
+    int r = m_00;
+    m_1c = 0;
+    return r;
+}
+
+class c_GAM_10109950 {
+public:
+    void Func_10109950(int a);                      // 0x10109950
+    void Func_1010ab50();                           // 0x1010ab50
+};
+
+class c_GAM_101056c0 {
+public:
+    int Func_101056c0();                            // 0x101056c0
+
+    unsigned char _00[0x24];
+    c_GAM_10109950 *m_24;           // +0x24
+};
+
+// FUNCTION: GAME 0x101056c0
+int c_GAM_101056c0::Func_101056c0()
+{
+    if (m_24) {
+        m_24->Func_10109950(0);
+        m_24->Func_1010ab50();
+    }
+    return 0;
+}
+
+class c_GAM_10110a70 {
+public:
+    int Func_10110a70(int a, int c, int d);         // 0x10110a70
+};
+
+// FUNCTION: GAME 0x10110a50
+int GAM_10110a50(int a, c_GAM_10110a70 *b, int c, int d) { return b->Func_10110a70(a, c, d); }
+
+class c_GAM_sndPl {
+public:
+    void Destroy();                                 // 0x10110d60
+
+    unsigned char _00[0xc];
+    unsigned long m_0c;             // +0x0c
+    int m_10;                       // +0x10
+};
+
+// FUNCTION: GAME 0x10110d60
+void c_GAM_sndPl::Destroy()
+{
+    SNDS_Player_Destroy(m_0c);
+    GAM_10023cb0(m_10, 1, 0);
+}
+
+// GLOBAL: GAME 0x1071d030
+int g_1071d030;
+
+// FUNCTION: GAME 0x101112a0
+void GAM_101112a0() { g_1071d030 = 0; }
+
+class c_GAM_hradba {
+public:
+    int GetPath(char *buf);                         // 0x10111470
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x10111470
+int c_GAM_hradba::GetPath(char *buf)
+{
+    if (!m_00)
+        return 0;
+    sprintf(buf, "hradba\\versions\\HradBa%05d.cbf", m_00);
+    return 1;
+}
+
+class c_GAM_cb {
+public:
+    void Call(int a);                               // 0x10112070
+    void Set08(int v);                              // 0x101120e0
+    int Step();                                     // 0x101120f0
+    int Ready();                                    // 0x10112110
+
+    int m_00;
+    unsigned long _04;
+    int m_08;                       // +0x08
+    union {
+        void (*m_fn)(int);          // +0x0c
+        float m_f;
+    };
+};
+
+// FUNCTION: GAME 0x10112070
+void c_GAM_cb::Call(int a)
+{
+    if (m_fn)
+        m_fn(a);
+}
+
+// FUNCTION: GAME 0x101120e0
+void c_GAM_cb::Set08(int v) { m_08 = v; }
+
+// FUNCTION: GAME 0x101120f0
+int c_GAM_cb::Step()
+{
+    switch (m_00) {
+    case 0:
+        m_00 = 1;
+    case 1:
+        m_f = 0.1f;
+        return 1;
+    }
+    return 0;
+}
+
+// GLOBAL: GAME 0x107bddf8
+int g_107bddf8;
+// GLOBAL: GAME 0x107bf210
+int g_107bf210;
+
+// FUNCTION: GAME 0x10112110
+int c_GAM_cb::Ready()
+{
+    if (m_08 && !g_107bddf8 && !g_107bf210)
+        return 1;
+    return 0;
+}
