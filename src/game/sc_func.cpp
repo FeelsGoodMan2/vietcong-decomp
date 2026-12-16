@@ -2758,3 +2758,115 @@ void SC_101bfae0(int id, char *text)
     else
         GAM_10115f10(UNI_AnsiToUniBuf(text, 0));
 }
+
+void GAM_10119f10(int a);                           // 0x10119f10
+void GAM_10119f90(int a);                           // 0x10119f90
+void GAM_1011a0c0(c_GAM_player *p, int a);          // 0x1011a0c0
+
+// FUNCTION: GAME 0x101bb8e0
+void SC_101bb8e0(s_SC_plHandle *h)
+{
+    switch ((int)h) {
+    case 0:
+        GAM_10119f10(0);
+        break;
+    case 1:
+        GAM_10119f90(0);
+        break;
+    default:
+        GAM_1011a0c0(h->m_pl, 0);
+    }
+}
+
+struct s_SC_side28 {
+    int m_00;
+    int m_04;
+    unsigned char _08[0x14];
+};
+
+// STUB: GAME 0x101bfc30 index arithmetic is folded differently
+void SC_101bfc30(int side, int a, int b)
+{
+    s_SC_side28 *t = (s_SC_side28 *)&g_106adef0;
+    t[side + 15].m_00 = a;
+    t[side + 15].m_04 = b;
+}
+
+void GAM_101d1330(int a);                           // 0x101d1330
+void GAM_101d4460(int a);                           // 0x101d4460
+int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800
+void GAM_100d1f60();                                // 0x100d1f60
+void GAM_100cc8d0();                                // 0x100cc8d0
+
+// FUNCTION: GAME 0x101bffa0
+void SC_101bffa0()
+{
+    char msg;
+    GAM_101d1330(1);
+    GAM_101d4460(1);
+    msg = (char)0x89;
+    GAM_1014b800(2, &msg, 1, 1, 0);
+    GAM_100d1f60();
+    GAM_100cc8d0();
+    GAM_10119f10(1);
+}
+
+struct s_SC_snd3 {
+    int a, b, c;
+};
+
+// GLOBAL: GAME 0x10210e30
+s_SC_snd3 g_10210e30[6];
+
+// FUNCTION: GAME 0x101c0200
+void SC_Set_GoToPC_snd(unsigned int i, int a, int b, int c)
+{
+    if (i >= 6) {
+        COM_message("SC_Set_GoToPC_snd(%d,) failed", i);
+        return;
+    }
+    g_10210e30[i].a = a;
+    g_10210e30[i].b = b;
+    g_10210e30[i].c = c;
+}
+
+// STUB: GAME 0x101c0300 zero argument is materialised in a register
+int SC_101c0300(s_SC_plHandle *h)
+{
+    if (h)
+        return g_10777d28.Func_101366e0((int)h->m_pl);
+    return g_10777d28.Func_101366e0((int)h);
+}
+
+// GLOBAL: GAME 0x1082df44
+char g_1082df44[32];
+
+// FUNCTION: GAME 0x101d0e20
+void GAM_AAE_SetAmmo(unsigned int i, int v)
+{
+    if (i >= 32)
+        COM_message("GAM_AAE_SetAmmo(%d) failed", i);
+    else
+        g_1082df44[i] = v != 0;
+}
+
+struct s_GAM_aae {
+    unsigned char _00[0xaa];
+    short m_aa;                     // +0xaa
+};
+
+// GLOBAL: GAME 0x10830024
+s_GAM_aae *g_10830024[1];
+// GLOBAL: GAME 0x10777d2c
+int g_10777d2c;
+
+// FUNCTION: GAME 0x101d0e50
+int GAM_AAE_HasAmmo(int i)
+{
+    s_GAM_aae *p = g_10830024[i];
+    if (!p)
+        return 0;
+    if (g_10777d2c == 7)
+        return 1;
+    return (unsigned char)g_1082df44[p->m_aa];
+}

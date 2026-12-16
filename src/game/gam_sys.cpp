@@ -1316,6 +1316,7 @@ float c_GAM_c2480::Get()
 
 struct s_GAM_sav8 {
     void Extend();                                  // 0x101c2910
+    void Get(char *buf, unsigned long &pos);        // 0x101c2930
 
     int m_00;
     int m_04;
@@ -1384,6 +1385,7 @@ float s_GAM_cd420::Calc(float a) { return (float)pow(m_18, a * 0.1f) * m_14; }
 
 struct s_GAM_cf730 {
     void Clear();                                   // 0x101cf730
+    void Activate(int v);                           // 0x101cf700
 
     unsigned char _00[0xa4];
     int m_a4;                       // +0xa4
@@ -2832,4 +2834,20 @@ s_GAM_side28 g_106ae090[1];
 void SC_101bcbe0(int side, int grp)
 {
     ((c_GAM_c84d0 *)(g_106ae090[side].m_00 + grp * 0x920 + 0x20))->Func_100c84d0();
+}
+
+// FUNCTION: GAME 0x101c2930
+void s_GAM_sav8::Get(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+}
+
+// FUNCTION: GAME 0x101cf700
+void s_GAM_cf730::Activate(int v)
+{
+    if (m_a4 && m_a4 != v)
+        COM_message("c_GAM_mwp::Activate() failed");
+    else
+        m_a4 = v;
 }
