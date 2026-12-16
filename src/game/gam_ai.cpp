@@ -371,8 +371,13 @@ float s_GAM_d9940::Get14Or1()
     return 1.0f;
 }
 
+struct s_GAM_heapNod {
+    void *m_mem;                    // +0x00
+    s_NOD *m_nod;                   // +0x04
+};
+
 // GLOBAL: GAME 0x106c61d8
-int g_106c61d8[0x82];
+s_GAM_heapNod g_106c61d8[65];
 
 // FUNCTION: GAME 0x100d9eb0
 void GAM_100d9eb0() { memset(g_106c61d8, 0, sizeof(g_106c61d8)); }
@@ -729,4 +734,72 @@ void s_GAM_eqpAtt::Reset()
     m_1c = 0;
     m_20 = 0;
     m_24 = 0;
+}
+
+// FUNCTION: GAME 0x100d9ed0
+void GAM_100d9ed0()
+{
+    for (s_NOD **q = &g_106c61d8[0].m_nod; q <= &g_106c61d8[64].m_nod; q += 2) {
+        if (q[-1]) {
+            HeapFree(g_heap, 0, q[-1]);
+            q[-1] = NULL;
+        }
+        if (*q) {
+            XBES_Remove_Scene(*q);
+            BES_ReleaseNOD(*q);
+            *q = NULL;
+        }
+    }
+}
+
+struct s_GAM_nod12 {
+    void Func_100d9f90();                           // 0x100d9f90
+
+    s_NOD *m_nod;                   // +0x00
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+};
+
+// GLOBAL: GAME 0x106c3128
+s_GAM_nod12 g_106c3128[1];
+// GLOBAL: GAME 0x1071ba90
+unsigned int g_1071ba90;
+
+// FUNCTION: GAME 0x100da580
+void GAM_100da580()
+{
+    for (unsigned int i = 0; i < g_1071ba90; i++)
+        BES_ReleaseNOD(g_106c3128[i].m_nod);
+    g_1071ba90 = 0;
+}
+
+// FUNCTION: GAME 0x100da5d0
+void GAM_100da5d0()
+{
+    COM_EXCP_SetProc(0, 0x49e4f7d);
+    for (unsigned int i = 0; i < g_1071ba90; i++)
+        g_106c3128[i].Func_100d9f90();
+    COM_EXCP_SetProc(0, 0x49e4fdf);
+}
+
+struct s_GAM_txtItem {
+    int m_id;                       // +0x00
+    int m_04;                       // +0x04
+    unsigned short *m_text;         // +0x08
+};
+
+// FUNCTION: GAME 0x100d1c00
+int GAM_GetTxtItems4(s_GAM_txtItem *out, unsigned int *n)
+{
+    if (*n < 4) {
+        *n = 4;
+        return 0;
+    }
+    for (unsigned int i = 0; i < 4; i++) {
+        out[i].m_id = i;
+        out[i].m_04 = 0;
+        out[i].m_text = WTXT_Get(0x88e + i);
+    }
+    *n = 4;
+    return 1;
 }

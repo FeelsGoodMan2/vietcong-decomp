@@ -531,3 +531,20 @@ void ED_ResetView()
     g_1054ef68 = 0;
     g_1054ef6c = 0;
 }
+
+void GAM_10089f50(c_ED_obj *o, int a, int b, int c, int d); // 0x10089f50
+
+// FUNCTION: GAME 0x100d9f30
+c_PHS_do *ED_FindPhys(s_ED_ent *e)
+{
+    if (e->m_88) {
+        GAM_10089f50(e->m_80, 0, 1, 0, 0);
+        return e->m_8c;
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++) {
+        c_PHS_do *r = ED_FindPhys(e->m_kids[i]);
+        if (r)
+            return r;
+    }
+    return NULL;
+}
