@@ -1777,3 +1777,117 @@ done:
     }
     return n;
 }
+
+// FUNCTION: GAME 0x10023580
+int GAM_StrUpr(char *s)
+{
+    int n;
+    __asm {
+        mov n, 0
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, 0xffffffff
+next:
+        mov al, [edi]
+        cmp al, 0x61
+        jb skip
+        cmp al, 0x7a
+        ja skip
+        sub byte ptr [edi], 0x20
+skip:
+        inc edi
+        inc ecx
+        or al, al
+        jne next
+        mov n, ecx
+done:
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x10023610
+int GAM_StrLwr(char *s)
+{
+    int n;
+    __asm {
+        mov n, 0
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, 0xffffffff
+next:
+        mov al, [edi]
+        cmp al, 0x41
+        jb skip
+        cmp al, 0x5a
+        ja skip
+        add byte ptr [edi], 0x20
+skip:
+        inc edi
+        inc ecx
+        or al, al
+        jne next
+        mov n, ecx
+done:
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x10023650
+int GAM_Wait(HANDLE h, DWORD ms)
+{
+    if (h != INVALID_HANDLE_VALUE) {
+        if (ms == (DWORD)-1)
+            ms = INFINITE;
+        DWORD r = WaitForSingleObject(h, ms);
+        if (r != WAIT_OBJECT_0)
+            return (r != WAIT_TIMEOUT) + 2;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10023690
+int GAM_SetEvent(HANDLE h, int set)
+{
+    if (h == INVALID_HANDLE_VALUE)
+        return 0;
+    if (set)
+        return SetEvent(h) ? 0 : 3;
+    return ResetEvent(h) ? 0 : 3;
+}
+
+// FUNCTION: GAME 0x100236e0
+int GAM_CloseEvent(HANDLE h)
+{
+    if (h == INVALID_HANDLE_VALUE)
+        return 0;
+    if (!h)
+        return 3;
+    return CloseHandle(h) ? 0 : 3;
+}
+
+// FUNCTION: GAME 0x10023820
+int GAM_RegSetDword(HKEY k, const char *name, DWORD v)
+{
+    if (!name)
+        return 5;
+    DWORD d = v;
+    return RegSetValueExA(k, name, 0, REG_DWORD, (BYTE *)&d, 4) ? 0xff : 0;
+}
+
+// FUNCTION: GAME 0x10023860
+int GAM_RegSetBin(HKEY k, const char *name, const BYTE *data, DWORD len)
+{
+    if (!name || !data)
+        return 5;
+    return RegSetValueExA(k, name, 0, REG_BINARY, data, len) ? 0xff : 0;
+}
+
+// FUNCTION: GAME 0x100238a0
+int GAM_RegQuery(HKEY k, const char *name, BYTE *data, DWORD len)
+{
+    DWORD type;
+    DWORD l = len;
+    return RegQueryValueExA(k, name, 0, &type, data, &l) ? 0xff : 0;
+}
