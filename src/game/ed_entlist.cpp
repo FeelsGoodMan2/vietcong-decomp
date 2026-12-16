@@ -30,7 +30,9 @@ public:
 struct s_ED_ent {
     unsigned char _00[0x8];
     int m_08;                       // +0x08
-    unsigned char _0c[0x5c];
+    unsigned char _0c[0x4c];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
     unsigned int m_numKids;         // +0x68
     s_ED_ent **m_kids;              // +0x6c
     unsigned char _70[0xc];
@@ -284,4 +286,18 @@ int c_ED_ent_list::ComSel_GetByte1a(char *out)
     if (out)
         *out = c;
     return 1;
+}
+
+// FUNCTION: GAME 0x1004ba00
+void ED_SetLodProp18Tree(s_ED_ent *e, int v)
+{
+    if (e->m_7c == 1 && e->m_80) {
+        unsigned long lod;
+        I3D_obj *d = BES_OBJ_GetCurLodDstr((I3D_obj *)e->m_80, &lod);
+        if (d)
+            ((c_ED_obj *)d)->Prop(0x18, (void *)v);
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        if (!(e->m_kids[i]->m_58 & 8))
+            ED_SetLodProp18Tree(e->m_kids[i], v);
 }

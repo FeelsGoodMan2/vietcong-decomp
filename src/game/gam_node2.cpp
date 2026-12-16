@@ -417,3 +417,58 @@ HMENU GAM_FindMenu(HMENU m, UINT id)
     }
     return NULL;
 }
+
+// FUNCTION: GAME 0x10046990
+void GAM_TreeUnmark(s_GAM_tnode *n)
+{
+    n->m_58 &= ~0x10;
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_TreeUnmark(n->m_kids[i]);
+}
+
+struct s_GAM_hvec {
+    unsigned char _00[0x30];
+    float m_30, m_34, m_38, m_3c;   // +0x30
+};
+
+static const c_GAM_vec3f g_vecZero(0.0f, 0.0f, 0.0f);
+
+// STUB: GAME 0x100499d0 zero result written through a temporary
+c_GAM_vec3f GAM_Dehomogenize(const s_GAM_hvec *h)
+{
+    if (!h)
+        return g_vecZero;
+    c_GAM_vec3f r;
+    float inv = 1.0f / h->m_3c;
+    r.x = inv * h->m_30;
+    r.y = inv * h->m_34;
+    r.z = inv * h->m_38;
+    return r;
+}
+
+extern HANDLE g_heap;
+
+struct s_GAM_lnode {
+    void *m_data;                   // +0x00
+    int m_04;                       // +0x04
+    s_GAM_lnode *m_next;            // +0x08
+    s_GAM_lnode *m_child;           // +0x0c
+};
+
+// FUNCTION: GAME 0x10052e10
+s_GAM_lnode *GAM_FreeLNodes(s_GAM_lnode *n)
+{
+    while (n) {
+        s_GAM_lnode *cur = n;
+        n = n->m_next;
+        if (cur->m_child)
+            GAM_FreeLNodes(cur->m_child);
+        if (cur->m_data) {
+            HeapFree(g_heap, 0, cur->m_data);
+            cur->m_data = NULL;
+        }
+        if (cur)
+            HeapFree(g_heap, 0, cur);
+    }
+    return n;
+}
