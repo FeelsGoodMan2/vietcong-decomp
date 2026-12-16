@@ -1420,7 +1420,8 @@ void GAM_10161b90(s_GAM_msgExpl *m)
 }
 
 struct s_GAM_mpPl {
-    unsigned char _00[0x14];
+    unsigned char _00[0x10];
+    int m_10;
     int m_14;
 };
 
@@ -1892,4 +1893,101 @@ void GAM_MP_LoadIni()
     if (!GAM_101c2b20("ini\\mpfa.txt", 1))
         GAM_101c2b20("ini\\mp.txt", 1);
     g_10797de0.m_00 = 0;
+}
+
+class c_GAM_vote {
+public:
+    void Func_1013fd30(int a, int b, int yes);      // 0x1013fd30
+
+    unsigned char _00[8];
+    int m_08;
+    int *m_0c;
+    unsigned char _10[0x10];
+    int m_20;
+    int m_24;
+    int m_28;
+};
+
+// FUNCTION: GAME 0x1013fd30
+void c_GAM_vote::Func_1013fd30(int a, int b, int yes)
+{
+    int id = m_0c ? *m_0c : 0;
+    if (m_08 == a && id == b) {
+        if (yes)
+            m_20++;
+        else
+            m_24++;
+        m_28 = 0;
+        for (s_GAM_mpPl **p = g_107ae9c8; p < g_107ae9c8 + 64; p++)
+            if (*p && (*p)->m_10 != 2)
+                m_28++;
+        unsigned char m[4];
+        m[0] = 0x5e;
+        m[1] = (unsigned char)m_20;
+        m[2] = (unsigned char)m_24;
+        m[3] = (unsigned char)m_28;
+        GAM_1014b800(2, m, 4, 1, 0);
+    }
+}
+
+// GLOBAL: GAME 0x107c0220
+int g_107c0220;
+// GLOBAL: GAME 0x107bf204
+int g_107bf204;
+extern int g_1020da7c;
+
+// FUNCTION: GAME 0x1014be90
+BOOL CALLBACK GAM_BanDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_INITDIALOG:
+        if (g_1020da7c == 2)
+            EnableWindow(GetDlgItem(hwnd, 0x405), FALSE);
+        break;
+    case WM_COMMAND:
+        switch (LOWORD(wp)) {
+        case 0x402: {
+            HWND item = GetDlgItem(hwnd, 0x402);
+            int r = SendMessageA(item, LB_GETCURSEL, 0, 0);
+            if (r != -1)
+                g_107bf204 = r;
+            break;
+        }
+        case 0x405:
+            g_107c0220 = 1;
+            break;
+        }
+        break;
+    }
+    return 0;
+}
+
+struct s_GAM_ban20 {
+    void Load(FILE *f);                             // 0x101411e0
+    unsigned char _00[0x20];
+};
+
+class c_GAM_banList {
+public:
+    void Load();                                    // 0x10141380
+
+    float m_00;
+    unsigned int m_04;
+    s_GAM_ban20 *m_08;
+};
+
+// FUNCTION: GAME 0x10141380
+void c_GAM_banList::Load()
+{
+    FILE *f = fopen("cfg\\ban2.dat", "rb");
+    if (f) {
+        fread(&m_04, 1, 4, f);
+        if (m_04) {
+            m_08 = (s_GAM_ban20 *)HeapAlloc(g_heap, 0, m_04 << 5);
+            for (unsigned int i = 0; i < m_04; i++)
+                m_08[i].Load(f);
+        }
+        fclose(f);
+    }
+    m_00 = 120.0f;
 }
