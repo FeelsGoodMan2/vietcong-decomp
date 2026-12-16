@@ -2214,3 +2214,88 @@ s_NOD *SC_NOD_GetEx(s_NOD *root, char *name)
         COM_message("SC_NOD_Get() not found: %s", name);
     return n;
 }
+
+// SIZE 0x24
+struct s_SC_5c {
+    c_Vector3 m_pos;                // +0x00
+    unsigned long m_0c, m_10, m_14, m_18, m_1c, m_20;
+};
+
+struct s_SC_obj5c {
+    unsigned char _00[0x5c];
+    s_SC_5c *m_5c;                  // +0x5c
+};
+
+struct s_SC_objHas04 {
+    unsigned long _00;
+    s_SC_obj5c *m_04;               // +0x04
+};
+
+// STUB: GAME 0x101be460 original copies memberwise, ours uses rep movsd
+void SC_Get5c(s_SC_objHas04 *p, s_SC_5c *out) { *out = *p->m_04->m_5c; }
+
+// FUNCTION: GAME 0x101be940
+void SC_DUMMY_Set_DoNotRenHier(char *name, int on)
+{
+    s_NOD *n = BES_GetNod(g_1022fc90, name);
+    if (!n) {
+        COM_message("SC_DUMMY_Set_DoNotRenHier: entity '%s' not found", name);
+        return;
+    }
+    s_SC_flags58 *f = (s_SC_flags58 *)n;
+    if (on)
+        f->m_58 |= 0x8000;
+    else
+        f->m_58 &= ~0x8000;
+}
+
+// FUNCTION: GAME 0x101bf1c0
+void SC_GetLocalTime(int *out)
+{
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    out[0] = st.wHour;
+    out[1] = st.wMinute;
+    out[2] = st.wSecond;
+    out[3] = st.wMilliseconds;
+}
+
+struct s_SC_sph {
+    c_Vector3 m_pos;                // +0x00
+    float m_r;                      // +0x0c
+};
+
+// GLOBAL: GAME 0x1082f940
+int g_1082f940;
+// GLOBAL: GAME 0x1082f944
+s_SC_sph g_1082f944;
+
+// FUNCTION: GAME 0x101bf880
+void SC_Set1082f944(s_SC_sph *s)
+{
+    g_1082f940 = 1;
+    g_1082f944 = *s;
+    g_1082f944.m_r = g_1082f944.m_r * g_1082f944.m_r;
+}
+
+// FUNCTION: GAME 0x101bfe50
+void SC_PC_SetIntel(int *ids)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_SetIntel() failed");
+        return;
+    }
+    for (unsigned int i = 0; i < 10; i++)
+        g_curPlayer->SetWeapon(i + 10, ids[i], 0);
+}
+
+// FUNCTION: GAME 0x101bfe90
+void SC_PC_GetIntel(int *ids)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_GetIntel() failed");
+        return;
+    }
+    for (int i = 0; i < 10; i++)
+        ids[i] = g_curPlayer->m_weaponIds[10 + i];
+}
