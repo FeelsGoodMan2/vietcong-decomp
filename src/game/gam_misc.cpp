@@ -1595,3 +1595,27 @@ void SC_SwitchSceneSCS(char *name, float t)
     BF_FileClose(f);
     g_10718a60.Set(&l, t);
 }
+
+class c_GAM_manm {
+public:
+    int Func_10033970(int idx, int d, c_Matrix *m, int n); // 0x10033970
+};
+
+struct s_GAM_manmTgt {
+    int m_00;
+    c_POS *m_04;
+};
+
+// FUNCTION: GAME 0x101be8d0
+void SC_MANM_Set(c_GAM_manm *m, int idx, s_GAM_manmTgt *t, int d)
+{
+    float mat[16];
+    if (!m) {
+        COM_message("SC_MANM_Set() failed: manm_id==NULL");
+        return;
+    }
+    if (m->Func_10033970(idx, d, (c_Matrix *)mat, 7))
+        BES_POS_FillMoveFromMatrix(t->m_04, (c_Matrix *)mat);
+    else
+        COM_message("SC_MANM_Set() failed, manm_index: %d", idx);
+}
