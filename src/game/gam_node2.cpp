@@ -472,3 +472,46 @@ s_GAM_lnode *GAM_FreeLNodes(s_GAM_lnode *n)
     }
     return n;
 }
+
+struct s_GAM_ent40 {
+    int m[10];
+};
+
+class c_GAM_stack40 {
+public:
+    void Pop();                                     // 0x10085f30
+
+    unsigned char _00[0x14c];
+    unsigned int m_count;           // +0x14c
+    s_GAM_ent40 *m_items;           // +0x150
+    unsigned int m_cur;             // +0x154
+};
+
+// FUNCTION: GAME 0x10085f30
+void c_GAM_stack40::Pop()
+{
+    if (m_count) {
+        m_count--;
+        m_items[m_cur] = m_items[m_count];
+        if (m_cur == m_count)
+            m_cur = m_count - 1;
+    }
+}
+
+struct s_GAM_selfFree {
+    void Free(int self);                            // 0x10085f80
+
+    int m_00;                       // +0x00
+    void *m_04;                     // +0x04
+};
+
+// FUNCTION: GAME 0x10085f80
+void s_GAM_selfFree::Free(int self)
+{
+    if (m_04) {
+        HeapFree(g_heap, 0, m_04);
+        m_04 = NULL;
+    }
+    if (self && this)
+        HeapFree(g_heap, 0, this);
+}

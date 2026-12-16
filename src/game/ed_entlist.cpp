@@ -28,7 +28,8 @@ public:
 };
 
 struct s_ED_ent {
-    unsigned char _00[0x8];
+    unsigned char _00[0x4];
+    int m_04;                       // +0x04
     int m_08;                       // +0x08
     unsigned char _0c[0x4c];
     unsigned int m_58;              // +0x58
@@ -38,6 +39,8 @@ struct s_ED_ent {
     unsigned char _70[0xc];
     int m_7c;                       // +0x7c
     c_ED_obj *m_80;                 // +0x80
+    unsigned char _84[0x4];
+    float *m_88;                    // +0x88
 };
 
 struct s_ED_objF {
@@ -300,4 +303,29 @@ void ED_SetLodProp18Tree(s_ED_ent *e, int v)
     for (unsigned int i = 0; i < e->m_numKids; i++)
         if (!(e->m_kids[i]->m_58 & 8))
             ED_SetLodProp18Tree(e->m_kids[i], v);
+}
+
+void GAM_101aa1d0(const char *name, int id);        // 0x101aa1d0
+
+// FUNCTION: GAME 0x1007b010
+void ED_RegisterNames(s_ED_ent *e)
+{
+    if (e->m_7c == 0x101) {
+        char *name = (char *)e->m_80 + 4;
+        if (*name)
+            GAM_101aa1d0(name, e->m_04);
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        ED_RegisterNames(e->m_kids[i]);
+}
+
+// FUNCTION: GAME 0x1007b350
+int ED_AnyPositive0c(s_ED_ent *e)
+{
+    if (e->m_88 && e->m_88[3] > 0.0f)
+        return 1;
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        if (ED_AnyPositive0c(e->m_kids[i]))
+            return 1;
+    return 0;
 }
