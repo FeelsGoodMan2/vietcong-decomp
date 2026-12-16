@@ -625,3 +625,138 @@ void GAM_GetKeys(char *a, char *b)
     b[2] = '9';
     b[5] = 'E';
 }
+
+struct s_GAM_sav7 {
+    unsigned long m_00, m_04, m_08, m_0c, m_10, m_14, m_18;
+    void Extend();
+};
+
+// FUNCTION: GAME 0x1016ea00
+void s_GAM_sav7::Extend()
+{
+    int ver = 1;
+    GAM_SAV_Extend(&ver, 4);
+    GAM_SAV_Extend(&m_00, 4);
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_08, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+    GAM_SAV_Extend(&m_18, 4);
+}
+
+class c_GAM_ac2f0 {
+public:
+    void Clear();                                   // 0x101ac2f0
+
+    unsigned char _00[0x48];
+    int m_48, m_4c, m_50, m_54, m_58, m_5c, m_60, m_64, m_68;
+    unsigned char _6c[0x48];
+    int m_b4;
+    int m_b8[0x58];
+    int m_218;
+    int m_21c[0x58];
+    int m_37c;
+    int m_380[0x50];
+};
+
+// FUNCTION: GAME 0x101ac2f0
+void c_GAM_ac2f0::Clear()
+{
+    m_48 = 0;
+    m_4c = 0;
+    m_50 = 0;
+    m_54 = 0;
+    m_58 = 0;
+    m_5c = 0;
+    m_60 = 0;
+    m_64 = 0;
+    m_68 = 0;
+    m_b4 = 0;
+    memset(m_b8, 0, sizeof(m_b8));
+    m_218 = 0;
+    memset(m_21c, 0, sizeof(m_21c));
+    m_37c = 0;
+    memset(m_380, 0, sizeof(m_380));
+}
+
+struct s_GAM_selfFree {
+    void Free(int self);                            // 0x10085f80
+
+    int m_00;
+    void *m_04;
+};
+
+class c_GAM_anim {
+public:
+    void Release();                                 // 0x101b04c0
+
+    c_ske_stream *m_00;
+    void *m_04;
+    unsigned char _08[0x14];
+    s_GAM_selfFree *m_1c;
+};
+
+// FUNCTION: GAME 0x101b04c0
+void c_GAM_anim::Release()
+{
+    if (m_04) {
+        if (m_00) {
+            ISKE_Release_c_AnimData(m_00);
+            m_00 = NULL;
+        }
+        if (m_04) {
+            HeapFree(g_heap, 0, m_04);
+            m_04 = NULL;
+        }
+    } else {
+        m_00 = NULL;
+    }
+    if (m_1c) {
+        m_1c->Free(1);
+        m_1c = NULL;
+    }
+}
+
+struct s_GAM_ctrls {
+    int m_00;
+    unsigned char _04[0x1dc];
+};
+
+int GAM_1010ac60(s_GAM_ctrls *c, int *n);           // 0x1010ac60
+void GAM_101b38f0(s_GAM_ctrls *c, int n);           // 0x101b38f0
+
+// FUNCTION: GAME 0x101b41e0
+void GAM_OPT_SetControlsStart()
+{
+    int n = 0x3b;
+    s_GAM_ctrls c;
+    if (!GAM_1010ac60(&c, &n)) {
+        COM_message("GAM_OPT_SetControlsStart() failed 1");
+        return;
+    }
+    GAM_101b38f0(&c, n);
+}
+
+class c_GAM_attObj {
+public:
+    void Detach();                                  // 0x101b4ae0
+
+    unsigned char _00[8];
+    int m_08;
+    void *m_0c;
+    s_NOD *m_10;
+    unsigned char _14[0x56c];
+    c_ISKE *m_580;
+};
+
+// STUB: GAME 0x101b4ae0 original keeps NULL in edi for the compares
+void c_GAM_attObj::Detach()
+{
+    if (m_10 && m_0c) {
+        ISKE_RemAttObjExt(m_580, m_10, m_0c);
+        BES_ReleaseNOD(m_10);
+        EQP_Release(m_0c);
+        m_08 = (int)(m_0c = m_10 = NULL);
+    }
+}

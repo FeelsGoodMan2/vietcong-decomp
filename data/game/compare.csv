@@ -663,6 +663,7 @@ address,name,size,match
 0x1016e8b0,GAM_Nop_1016e8b0,16,100.00
 0x1016e8c0,GAM_Nop_1016e8c0,16,100.00
 0x1016e9e0,s_GAM_1c7::Init,32,100.00
+0x1016ea00,s_GAM_sav7::Extend,96,100.00
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
@@ -828,12 +829,16 @@ address,name,size,match
 0x101abea0,GAM_SetPlMode2,80,100.00
 0x101abef0,GAM_SetPlFollowCur,96,100.00
 0x101abf50,GAM_SetPlMode0,64,100.00
+0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,26.25
 0x101ae8a0,c_GAM_player::LoadAmmo,80,45.00
+0x101b04c0,c_GAM_anim::Release,96,100.00
 0x101b1610,GAM_101b1610,32,100.00
 0x101b38d0,GAM_CopyRgba,32,100.00
+0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
 0x101b42d0,GAM_ReleaseXSet,48,100.00
+0x101b4ae0,c_GAM_attObj::Detach,80,27.50
 0x101b4c20,c_GAM_1080c910::AddTimeEx,32,100.00
 0x101b52c0,GAM_1080c910_Tick,48,100.00
 0x101b5e30,GAM_RemovePlayerFromLists,96,100.00
