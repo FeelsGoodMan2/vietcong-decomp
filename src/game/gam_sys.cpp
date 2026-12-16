@@ -1590,3 +1590,190 @@ void GAM_101ce1c0()
         g_1082ceb8 = 0;
     }
 }
+
+// FUNCTION: GAME 0x10022fc0
+HANDLE GAM_OpenFile(const char *name, unsigned char mode)
+{
+    DWORD access = 0;
+    if (mode & 1)
+        access = GENERIC_READ;
+    if (mode & 2)
+        access |= GENERIC_WRITE;
+    HANDLE h = CreateFileA(name, access, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    return h == INVALID_HANDLE_VALUE ? NULL : h;
+}
+
+// STUB: GAME 0x10023010 switch on GetLastError keeps a dead compare
+int GAM_DeleteFile(const char *name)
+{
+    if (!DeleteFileA(name)) {
+        switch (GetLastError()) {
+        case ERROR_FILE_NOT_FOUND:
+            return 14;
+        case ERROR_ACCESS_DENIED:
+        default:
+            return 255;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10023040
+int GAM_ReadFile(HANDLE h, void *buf, DWORD n)
+{
+    DWORD got;
+    if (!ReadFile(h, buf, n, &got, NULL))
+        return 3;
+    return ((got == n) - 1) & 13;
+}
+
+// FUNCTION: GAME 0x10023080
+int GAM_WriteFile(HANDLE h, const void *buf, DWORD n)
+{
+    DWORD put;
+    if (WriteFile(h, buf, n, &put, NULL) && put == n)
+        return 0;
+    GetLastError();
+    return 3;
+}
+
+// FUNCTION: GAME 0x10023180
+void GAM_ZeroMem(void *p, unsigned int n)
+{
+    __asm {
+        xor eax, eax
+        mov edi, p
+        or edi, edi
+        je done
+        mov ebx, n
+        mov ecx, ebx
+        shr ecx, 2
+        rep stosd
+        and ebx, 3
+        je done
+        mov ecx, ebx
+        rep stosb
+done:
+    }
+}
+
+// FUNCTION: GAME 0x100231b0
+void GAM_CopyMem(void *dst, const void *src, unsigned int n)
+{
+    __asm {
+        mov edi, dst
+        or edi, edi
+        je done
+        mov esi, src
+        or esi, esi
+        je done
+        mov ebx, n
+        mov ecx, ebx
+        shr ecx, 2
+        rep movsd
+        shr ebx, 1
+        jae skip1
+        movsb
+skip1:
+        shr ebx, 1
+        jae done
+        movsw
+done:
+    }
+}
+
+// FUNCTION: GAME 0x10023340
+int GAM_StrLen(const char *s)
+{
+    int n;
+    __asm {
+        xor eax, eax
+        mov n, eax
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, 0xffffffff
+        repne scasb
+        mov n, 0xfffffffe
+        sub n, ecx
+done:
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x10023150
+void GAM_FillMem(void *p, int elsz, unsigned int count, int value)
+{
+    __asm {
+        mov edi, p
+        or edi, edi
+        je done
+        mov ecx, count
+        mov eax, value
+        cmp elsz, 4
+        je fill4
+        cmp elsz, 2
+        je fill2
+        rep stosb
+        jmp done
+fill4:
+        rep stosd
+        jmp done
+fill2:
+        rep stosw
+done:
+    }
+}
+
+// FUNCTION: GAME 0x100231e0
+void GAM_MoveMemBack(void *dst, const void *src, unsigned int n)
+{
+    __asm {
+        pushf
+        mov edi, dst
+        or edi, edi
+        je done
+        add edi, n
+        dec edi
+        mov esi, src
+        or esi, esi
+        je done
+        add esi, n
+        dec esi
+        mov ecx, n
+        std
+        rep movsb
+done:
+        popf
+    }
+}
+
+// FUNCTION: GAME 0x10023210
+int GAM_StrCpy(char *dst, const char *src)
+{
+    int n;
+    __asm {
+        mov n, 0
+        mov edi, dst
+        or edi, edi
+        je done
+        mov ebx, edi
+        mov esi, src
+        or esi, esi
+        jne copy
+        mov byte ptr [edi], 0
+        jmp done
+copy:
+        mov al, [esi]
+        mov [edi], al
+        inc esi
+        inc edi
+        or al, al
+        jne copy
+        sub edi, ebx
+        dec edi
+        mov n, edi
+done:
+    }
+    return n;
+}
