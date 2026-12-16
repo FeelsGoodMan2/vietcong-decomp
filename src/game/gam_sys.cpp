@@ -2435,7 +2435,9 @@ int GAM_1014b340(int a, int b, int c)
 struct s_GAM_ent40b {
     unsigned long _00;
     int m_id;
-    unsigned char _08[0x38];
+    unsigned char _08[0x20];
+    float m_28;                     // +0x28
+    unsigned char _2c[0x14];
 };
 
 // GLOBAL: GAME 0x107bf218
@@ -3200,5 +3202,145 @@ void GAM_1011e020(int a, float b)
     } else {
         g_10777430 = a;
         *(float *)&g_10777434 = 1.0f / b;
+    }
+}
+
+void GAM_101665c0(void *buf, int a, int b);         // 0x101665c0
+
+#pragma pack(push, 1)
+struct s_GAM_msg46 {
+    char m_type;
+    float m_01, m_05, m_09;
+    int m_0d, m_11, m_15;
+};
+struct s_GAM_msg6 {
+    char m_type;
+    char m_01;
+    int m_02;
+};
+struct s_GAM_msg10b {
+    char m_type;
+    char m_01;
+    int m_02;
+    int m_06;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x1079ca90
+s_GAM_msg46 g_1079ca90;
+
+// FUNCTION: GAME 0x10161b30
+int GAM_10161b30(int to, float *v, int a, int b, int c)
+{
+    g_1079ca90.m_type = 0x46;
+    g_1079ca90.m_01 = v[0];
+    g_1079ca90.m_05 = v[1];
+    g_1079ca90.m_09 = v[2];
+    g_1079ca90.m_0d = a;
+    g_1079ca90.m_11 = b;
+    g_1079ca90.m_15 = c;
+    return GAM_1014b640(to, &g_1079ca90, 0x19, 1, 0);
+}
+
+
+class c_GAM_client {
+public:
+    void Send1f(char v);                            // 0x10163310
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x10163310
+void c_GAM_client::Send1f(char v)
+{
+    COM_EXCP_SetProc(0, 0x80f9c1);
+    COM_EXCP_SetProc(1, (unsigned long)this);
+    g_107ad07e.m_type = 0x1f;
+    g_107ad07e.m_01 = v;
+    COM_EXCP_SetProc(0, 0x80f9c2);
+    GAM_1014b640(m_00, &g_107ad07e, 2, 1, 0);
+    COM_EXCP_SetProc(0, 0x80f9c3);
+}
+
+
+// FUNCTION: GAME 0x10166440
+void GAM_10166440(int to, char a, char b, int send, int local)
+{
+    g_1079ca84.m_type = 0x57;
+    g_1079ca84.m_01 = a;
+    g_1079ca84.m_02 = b;
+    if (send)
+        GAM_1014b800(to, &g_1079ca84, 3, 1, 0);
+    if (local)
+        GAM_101665c0(&g_1079ca84, 1, 0);
+}
+
+// GLOBAL: GAME 0x107aedc0
+s_GAM_msg6 g_107aedc0;
+
+// FUNCTION: GAME 0x101664a0
+void GAM_101664a0(int to, char a, int b)
+{
+    g_107aedc0.m_type = 0x57;
+    g_107aedc0.m_01 = a;
+    g_107aedc0.m_02 = b;
+    GAM_1014b800(to, &g_107aedc0, 6, 1, 0);
+    GAM_101665c0(&g_107aedc0, 1, 0);
+}
+
+// GLOBAL: GAME 0x107ad7e0
+s_GAM_msg10b g_107ad7e0;
+
+// FUNCTION: GAME 0x101664f0
+void GAM_101664f0(int to, char a, int b, int c, int remote)
+{
+    g_107ad7e0.m_type = 0x57;
+    g_107ad7e0.m_01 = a;
+    g_107ad7e0.m_02 = b;
+    g_107ad7e0.m_06 = c;
+    GAM_1014b800(to, &g_107ad7e0, 10, 1, 0);
+    if (!remote)
+        GAM_101665c0(&g_107ad7e0, 1, 0);
+}
+
+// GLOBAL: GAME 0x107c0fa0
+int *g_107c0fa0;
+
+// FUNCTION: GAME 0x10165e10
+void GAM_10165e10(int id, float d)
+{
+    if (g_107c0fa0 && *g_107c0fa0 == id)
+        return;
+    for (unsigned int i = 0; i < (unsigned int)g_107bf210; i++) {
+        if (g_107bf218[i].m_id == id) {
+            g_107bf218[i].m_28 += d;
+            if (g_107bf218[i].m_28 < -1.0f)
+                g_107bf218[i].m_28 = -1.0f;
+            return;
+        }
+    }
+}
+
+struct s_GAM_pl20 {
+    int m_00;
+    unsigned char _04[0x1c];
+    unsigned int m_20;              // +0x20
+    unsigned char _24[0xe8];
+    int m_10c;                      // +0x10c
+    int m_110;                      // +0x110
+    float m_114;                    // +0x114
+};
+
+// FUNCTION: GAME 0x10165150
+void GAM_10165150(s_GAM_pl20 *p)
+{
+    if (p && p->m_20 >= 3) {
+        int id = p->m_00;
+        g_107bdc88.m_type = 0xd;
+        g_107bdc88.m_val = id;
+        GAM_1014b800(2, &g_107bdc88, 5, 1, 0);
+        p->m_10c = 1;
+        p->m_110 = 3;
+        p->m_114 = 0.1f;
     }
 }
