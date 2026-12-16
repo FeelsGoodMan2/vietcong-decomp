@@ -1534,10 +1534,10 @@ void SC_P_GetDc(s_SC_plHandle *h, c_Vector3 *out)
 }
 
 // FUNCTION: GAME 0x101bbad0
-int SC_P_101bbad0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae850(a, b); }
+void SC_P_SaveAmmo(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->SaveAmmo(a, b); }
 
 // FUNCTION: GAME 0x101bbaf0
-int SC_P_101bbaf0(s_SC_plHandle *h, int a, int b) { return h->m_pl->Func_101ae8a0(a, b); }
+void SC_P_LoadAmmo(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->LoadAmmo(a, b); }
 
 // FUNCTION: GAME 0x101b9040
 int SC_PC_GetPos(c_Vector3 *out)
@@ -2412,4 +2412,121 @@ void SC_P_SetPhase(s_SC_plHandle *h, unsigned int phase)
         if (!phase)
             pl->m_30c = phase;
     }
+}
+
+// GLOBAL: GAME 0x10803658
+s_NOD *g_10803658;
+
+// FUNCTION: GAME 0x101ae6f0
+void GAM_ReleaseScene()
+{
+    if (g_10803658) {
+        XBES_Remove_Scene(g_10803658);
+        BES_ReleaseNOD(g_10803658);
+        g_10803658 = NULL;
+    }
+}
+
+// SIZE 0x10
+class c_GAM_10802a18 {
+public:
+    void Func_101b1310();                           // 0x101b1310
+
+    unsigned long d[4];
+};
+
+// GLOBAL: GAME 0x10802a18
+c_GAM_10802a18 g_10802a18[64];
+
+// FUNCTION: GAME 0x101b1610
+void GAM_101b1610()
+{
+    for (c_GAM_10802a18 *p = g_10802a18; p < g_10802a18 + 64; p++)
+        p->Func_101b1310();
+}
+
+struct s_GAM_rgba {
+    unsigned char m_0, m_1, m_2, m_3;
+};
+
+// FUNCTION: GAME 0x101b38d0
+void GAM_CopyRgba(s_GAM_rgba *dst, s_GAM_rgba *src)
+{
+    dst->m_2 = src->m_2;
+    dst->m_3 = src->m_3;
+    dst->m_0 = src->m_0;
+    dst->m_1 = src->m_1;
+}
+
+extern void *g_1080d464;
+
+// FUNCTION: GAME 0x101b42d0
+void GAM_ReleaseXSet()
+{
+    if (g_1080d464) {
+        COM_MSHDEF_XSetRelease(g_1080d464);
+        g_1080d464 = NULL;
+    }
+    COM_REN_Xset_Set(g_1080d464);
+}
+
+// SIZE 0x590
+class c_GAM_1080c910 {
+public:
+    void AddTime(float t) { m_578 += t; }
+    void AddTimeEx(float t);                        // 0x101b4c20
+    void Func_101b4c40();                           // 0x101b4c40
+
+    unsigned char _000[0x578];
+    float m_578;                    // +0x578
+    unsigned char _57c[0x14];
+};
+
+// GLOBAL: GAME 0x1080c910
+c_GAM_1080c910 g_1080c910[2];
+
+// FUNCTION: GAME 0x101b4c20
+void c_GAM_1080c910::AddTimeEx(float t) { AddTime(t); }
+
+// FUNCTION: GAME 0x101b52c0
+void GAM_1080c910_Tick(float t)
+{
+    for (unsigned int i = 0; i < 2; i++) {
+        g_1080c910[i].AddTime(t);
+        g_1080c910[i].Func_101b4c40();
+    }
+}
+
+// SIZE 0x30
+class c_GAM_30 {
+public:
+    void Clear();                                   // 0x101b6d40
+
+    unsigned long d[12];
+};
+
+// FUNCTION: GAME 0x101b6d40
+void c_GAM_30::Clear() { memset(this, 0, sizeof(*this)); }
+
+// GLOBAL: GAME 0x1080d488
+char g_1080d488[256];
+// GLOBAL: GAME 0x102535dc
+char g_102535dc[256];
+
+// FUNCTION: GAME 0x101b73f0
+void GAM_SetRelPath(const char *s)
+{
+    strcpy(g_1080d488, s);
+    COM_TXT_ReleativeToDir(g_1080d488, g_102535dc);
+}
+
+// FUNCTION: GAME 0x101b7d30
+int GAM_ReadHeader(char *name, void *buf)
+{
+    if (!BF_FileExist(name))
+        return 0;
+    void *f = BF_FileOpen(name, 0);
+    BF_FileRead(f, buf, 0x28);
+    BF_FileClose(f);
+    return 1;
 }

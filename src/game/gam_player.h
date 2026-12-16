@@ -611,8 +611,8 @@ public:
         else
             m_c8 |= bit;
     }
-    int Func_101ae850(int a, int b);                // 0x101ae850
-    int Func_101ae8a0(int a, int b);                // 0x101ae8a0
+    void SaveAmmo(unsigned int id, unsigned int last); // 0x101ae850
+    void LoadAmmo(unsigned int id, unsigned int last); // 0x101ae8a0
     int Func_1017cb00();                            // 0x1017cb00
     void Func_1017d070(int a);                      // 0x1017d070
     void Func_1017d320(int a, int b);               // 0x1017d320
