@@ -2528,3 +2528,16 @@ int GAM_OkNodeMsg(int id, c_GAM_okNode *n, int msg)
     }
     return r;
 }
+
+// FUNCTION: GAME 0x100e6920
+void GAM_SetMusicName(const char *s)
+{
+    if (g_1071bbd8) {
+        if (g_1071bbcc) {
+            HeapFree(g_heap, 0, g_1071bbcc);
+            g_1071bbcc = NULL;
+        }
+        g_1071bbcc = HeapAlloc(g_heap, 0, GAM_StrLen(s) * 2 + 2);
+        GAM_StrToWcs((unsigned short *)g_1071bbcc, s);
+    }
+}

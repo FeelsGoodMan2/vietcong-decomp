@@ -515,3 +515,17 @@ void s_GAM_selfFree::Free(int self)
     if (self && this)
         HeapFree(g_heap, 0, this);
 }
+
+// STUB: GAME 0x100ea210 exit block laid out differently
+unsigned int GAM_TokenLen(const char *s)
+{
+    unsigned int i = 0;
+    unsigned int n = GAM_StrLen(s);
+    for (;; i++) {
+        if (i < n && (s[i] == ' ' || s[i] == '=' || s[i] == '"'))
+            break;
+        if (s[i] == '(' || s[i] == ')' || s[i] == ',')
+            break;
+    }
+    return i;
+}
