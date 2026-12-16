@@ -780,3 +780,74 @@ void GAM_ReleaseAnimRefs()
     g_1080c874[0] = 0;
     g_1080c874[1] = 0;
 }
+
+#pragma pack(push, 1)
+struct s_GAM_msg42 {
+    char m_00;
+    int m_01;
+    int m_05;
+    float m_09[3];
+    unsigned char _15[0x2d];
+};
+struct s_GAM_msgExpl {
+    char m_00;
+    float m_01[3];
+    int m_0d;
+    int m_11;
+    int m_15;
+};
+#pragma pack(pop)
+
+void GAM_101614f0(int a, s_GAM_msg42 *m, int b, int c); // 0x101614f0
+
+// STUB: GAME 0x101bd070 store scheduling around memset
+void SC_101bd070(int a, float *pos)
+{
+    s_GAM_msg42 m;
+    memset(&m, 0, sizeof(m));
+    m.m_09[0] = pos[0];
+    m.m_01 = a;
+    m.m_09[1] = pos[1];
+    m.m_09[2] = pos[2];
+    GAM_101614f0(0, &m, 0, 0);
+}
+
+void GAM_10161d70(s_GAM_msgExpl *m);                // 0x10161d70
+
+// STUB: GAME 0x101bff40 register swap eax/ecx for zero
+void SC_MP_SRV_DoExplosion(float *pos, int a)
+{
+    s_GAM_msgExpl m;
+    if (g_1020da78[0]) {
+        m.m_0d = a;
+        m.m_01[0] = pos[0];
+        m.m_11 = 0;
+        m.m_15 = 0;
+        m.m_01[1] = pos[1];
+        m.m_01[2] = pos[2];
+        GAM_10161d70(&m);
+    } else {
+        COM_message("SC_MP_SRV_DoExplosion() on client!");
+    }
+}
+
+struct s_GAM_col70 {
+    unsigned char _00[0x70];
+    s_NOD *m_70;
+};
+
+// STUB: GAME 0x101bdfd0 register allocation (esi)
+int SC_NOD_GetCollision2(s_GAM_col70 *p, int clr)
+{
+    int r;
+    if (p->m_70 && p->m_70->m_dobj) {
+        c_PHS_do *d = p->m_70->m_dobj;
+        r = d->m_flags & 0x40;
+        if (clr)
+            d->m_flags &= ~0x40;
+    } else {
+        COM_message("SC_NOD_GetCollision2failed");
+        r = 0;
+    }
+    return r;
+}

@@ -2958,3 +2958,17 @@ void SC_P_SetAmmoInWeap(s_SC_plHandle *h, int slot, unsigned int n)
         *(short *)&w->m_3c = (short)n;
     }
 }
+
+struct s_GAM_heliV {
+    unsigned char _00[8];
+    s_GAM_PL_1c *m_08;
+    unsigned int m_0c;
+};
+
+// FUNCTION: GAME 0x101bf340
+void SC_HELI_ChangeEntryStativ(c_COM_Heli *h, unsigned int i, char *s)
+{
+    COM_HELI_ChangeEntryStativ(h, i, s);
+    s_GAM_heliV *v = (s_GAM_heliV *)h;
+    GAM_PL_Clear_24((c_GAM_PL_18 *)h, i >= v->m_0c ? NULL : &v->m_08[i]);
+}

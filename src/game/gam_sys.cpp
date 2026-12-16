@@ -3435,3 +3435,34 @@ void SC_GetScreenRes(float *w, float *h)
     if (h)
         *h = (float)g_1077748c->GetHeight();
 }
+
+struct s_GAM_cp4 {
+    int m[4];
+};
+
+class c_GAM_grp920 {
+public:
+    int Func_100c7c70(int a, int b, int c, int d, int e); // 0x100c7c70
+};
+
+class c_GAM_PLAY_group_ai {
+public:
+    void CP_Add(const s_GAM_cp4 *cp);               // 0x100c84e0
+};
+
+// FUNCTION: GAME 0x101bcc10
+void SC_Ai_AddCP(int side, int grp, float *pos, int d)
+{
+    s_GAM_cp4 cp;
+    cp.m[1] = *(int *)&pos[0];
+    cp.m[2] = *(int *)&pos[1];
+    cp.m[3] = *(int *)&pos[2];
+    cp.m[0] = d;
+    ((c_GAM_PLAY_group_ai *)(g_106ae090[side].m_00 + grp * 0x920 + 0x20))->CP_Add(&cp);
+}
+
+// FUNCTION: GAME 0x101bcca0
+int SC_101bcca0(int side, int grp, int a, int b, int c, int d, int e)
+{
+    return ((c_GAM_grp920 *)(g_106ae090[side].m_00 + grp * 0x920))->Func_100c7c70(a, b, c, d, e);
+}

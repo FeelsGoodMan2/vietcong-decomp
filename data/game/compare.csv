@@ -1035,6 +1035,8 @@ address,name,size,match
 0x101bcbc0,SC_Ai_SetFormationType,16,100.00
 0x101bcbd0,SC_Ai_SetFormationSize,16,100.00
 0x101bcbe0,SC_101bcbe0,48,100.00
+0x101bcc10,SC_Ai_AddCP,96,100.00
+0x101bcca0,SC_101bcca0,80,100.00
 0x101bccf0,SC_Ai_PointStopDanger,64,100.00
 0x101bcd30,SC_Ai_101bcd30,48,100.00
 0x101bcd60,SC_Ai_GetStealthMode,64,100.00
@@ -1051,6 +1053,7 @@ address,name,size,match
 0x101bcff0,SC_101bcff0,32,100.00
 0x101bd010,SC_101bd010,32,100.00
 0x101bd030,SC_Ai_GetGroup0c,64,100.00
+0x101bd070,SC_101bd070,80,51.25
 0x101bd130,SC_Item_Preload,64,100.00
 0x101bd200,SC_101bd200,32,100.00
 0x101bd220,SC_101bd220,32,100.00
@@ -1077,6 +1080,7 @@ address,name,size,match
 0x101bd870,SC_101bd870,16,100.00
 0x101bdbe0,SC_NOD_ResetDSTR,64,100.00
 0x101bdc20,SC_NOD_Detach,64,100.00
+0x101bdfd0,SC_NOD_GetCollision2,64,50.00
 0x101be090,SC_DOBJ_IsBurning,64,100.00
 0x101be0d0,SC_DOBJ_IsBurningAny,48,100.00
 0x101be100,SC_DOBJ_StopBurning,64,100.00
@@ -1111,6 +1115,7 @@ address,name,size,match
 0x101bf2e0,SC_ShipEntryAdd,32,100.00
 0x101bf300,SC_HeliCreate,32,100.00
 0x101bf320,SC_HeliEntryAdd,32,100.00
+0x101bf340,SC_HELI_ChangeEntryStativ,80,100.00
 0x101bf470,SC_MP_RestartMission,32,100.00
 0x101bf490,SC_Set10c,48,100.00
 0x101bf4c0,SC_101bf4c0,32,100.00
@@ -1161,6 +1166,7 @@ address,name,size,match
 0x101bfe90,SC_PC_GetIntel,80,100.00
 0x101bfee0,SC_Get10777d90,16,100.00
 0x101bfef0,SC_MP_CountPlayers,80,100.00
+0x101bff40,SC_MP_SRV_DoExplosion,96,26.04
 0x101bffa0,SC_101bffa0,64,100.00
 0x101bffe0,SC_Bit4_107c0f44,16,100.00
 0x101c0060,SC_101c0060,16,100.00
