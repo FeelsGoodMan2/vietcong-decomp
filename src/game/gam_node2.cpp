@@ -137,6 +137,7 @@ struct c_GAM_vec3f {
     c_GAM_vec3f Sub(float a, float b, float c) const; // 0x100249b0
     c_GAM_vec3f Cross(float a, float b, float c) const; // 0x10024fc0
     void Normalize();                               // 0x10025020
+    c_GAM_vec3f Div(float s) const;                 // 0x10041cd0
 
     float x, y, z;
 };
@@ -339,4 +340,80 @@ int s_GAM_namedList::Find(const char *name)
                 return i;
     }
     return -1;
+}
+
+// FUNCTION: GAME 0x10041cd0
+c_GAM_vec3f c_GAM_vec3f::Div(float s) const
+{
+    c_GAM_vec3f r;
+    r.x = x / s;
+    r.y = y / s;
+    r.z = z / s;
+    return r;
+}
+
+struct s_GAM_tnode {
+    unsigned char _00[0x50];
+    int m_50;                       // +0x50
+    int m_54;                       // +0x54
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
+    unsigned int m_num;             // +0x68
+    s_GAM_tnode **m_kids;           // +0x6c
+};
+
+int GAM_100430b0(s_GAM_tnode *n);                   // 0x100430b0
+
+// FUNCTION: GAME 0x10043280
+int GAM_TreeAny(s_GAM_tnode *n)
+{
+    if (!GAM_100430b0(n))
+        return 1;
+    for (unsigned int i = 0; i < n->m_num; i++)
+        if (GAM_TreeAny(n->m_kids[i]))
+            return 1;
+    return 0;
+}
+
+// STUB: GAME 0x100432d0 node kept in edi instead of esi
+s_GAM_tnode *GAM_TreeFind(s_GAM_tnode *n, int a, int b)
+{
+    if (a == n->m_50 && b == n->m_54)
+        return n;
+    for (unsigned int i = 0; i < n->m_num; i++) {
+        if (n->m_kids[i]) {
+            s_GAM_tnode *r = GAM_TreeFind(n->m_kids[i], a, b);
+            if (r)
+                return r;
+        }
+    }
+    return NULL;
+}
+
+// FUNCTION: GAME 0x100469d0
+void GAM_TreeMark(s_GAM_tnode *n, int self)
+{
+    n->m_58 |= 0x10;
+    if (!self) {
+        for (unsigned int i = 0; i < n->m_num; i++)
+            if (!(n->m_kids[i]->m_58 & 8))
+                GAM_TreeMark(n->m_kids[i], 0);
+    }
+}
+
+// FUNCTION: GAME 0x10038a30
+HMENU GAM_FindMenu(HMENU m, UINT id)
+{
+    int n = GetMenuItemCount(m);
+    for (int i = 0; i < n; i++) {
+        if (id == GetMenuItemID(m, i))
+            return m;
+        HMENU s = GetSubMenu(m, i);
+        if (s) {
+            HMENU r = GAM_FindMenu(s, id);
+            if (r)
+                return r;
+        }
+    }
+    return NULL;
 }
