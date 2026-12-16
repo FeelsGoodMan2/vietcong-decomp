@@ -2676,3 +2676,17 @@ int GAM_MP_CountRefs(int v)
             n++;
     return n;
 }
+
+// STUB: GAME 0x10169310 the zero register is hoisted out of the loop
+void GAM_MP_ClearStats()
+{
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
+        if (*p) {
+            int *s = &(*p)->m_2d7c;
+            s[0] = 0;
+            s[1] = 0;
+            s[2] = 0;
+            s[3] = 0;
+        }
+    }
+}

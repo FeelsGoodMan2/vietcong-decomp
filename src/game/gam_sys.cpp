@@ -2632,3 +2632,111 @@ int GAM_10165de0(int to, int v)
     g_107bdc88.m_val = v;
     return GAM_1014b640(to, &g_107bdc88, 5, 1, 0);
 }
+
+struct s_GAM_net10c {
+    unsigned char _00[0x10c];
+    int *m_10c;                     // +0x10c
+};
+
+// FUNCTION: GAME 0x10163130
+int GAM_10163130(s_GAM_net10c *to, s_GAM_net10c *who)
+{
+    g_107bdc88.m_type = 0x1e;
+    g_107bdc88.m_val = *who->m_10c;
+    return GAM_1014b640(*to->m_10c, &g_107bdc88, 5, 1, 0);
+}
+
+// FUNCTION: GAME 0x10163d80
+int GAM_10163d80(const int *to, const int *v)
+{
+    g_107bdc88.m_type = 0x24;
+    if (v)
+        g_107bdc88.m_val = *v;
+    else
+        g_107bdc88.m_val = 0;
+    return GAM_1014b640(*to, &g_107bdc88, 5, 1, 0);
+}
+
+#pragma pack(push, 1)
+struct s_GAM_msg9 {
+    char m_type;
+    int m_01;
+    int m_05;
+};
+struct s_GAM_msg3b {
+    char m_type;
+    char m_01;
+    char m_02;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107c0c10
+s_GAM_msg9 g_107c0c10;
+
+// FUNCTION: GAME 0x10165570
+int GAM_10165570(int to, int a, int b)
+{
+    g_107c0c10.m_type = 0x2f;
+    g_107c0c10.m_01 = a;
+    g_107c0c10.m_05 = b;
+    return GAM_1014b640(to, &g_107c0c10, 9, 1, 0);
+}
+
+// FUNCTION: GAME 0x101655b0
+int GAM_101655b0(int a, int b)
+{
+    g_107c0c10.m_type = 0x30;
+    g_107c0c10.m_01 = a;
+    g_107c0c10.m_05 = b;
+    return GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
+}
+
+// GLOBAL: GAME 0x1079ca84
+s_GAM_msg3b g_1079ca84;
+
+// FUNCTION: GAME 0x101655e0
+int GAM_101655e0(int to, float f, char c)
+{
+    g_1079ca84.m_type = 0x4e;
+    g_1079ca84.m_01 = (char)(f * 10.0f);
+    g_1079ca84.m_02 = c;
+    return GAM_1014b640(to, &g_1079ca84, 3, 1, 0);
+}
+
+// FUNCTION: GAME 0x10165da0
+int GAM_10165da0(int to, const int *v)
+{
+    s_GAM_msg9 m;
+    m.m_01 = v[0];
+    m.m_type = 0x53;
+    m.m_05 = v[1];
+    return GAM_1014b640(to, &m, 9, 1, 0);
+}
+
+class c_GAM_7bdcd4 {
+public:
+    void Func_1014f1e0(int a, int b);               // 0x1014f1e0
+};
+
+class c_GAM_797de0 {
+public:
+    void Func_1013ef90(int a);                      // 0x1013ef90
+};
+
+// GLOBAL: GAME 0x107bdcd4
+c_GAM_7bdcd4 g_107bdcd4;
+// GLOBAL: GAME 0x10797de0
+c_GAM_797de0 g_10797de0;
+// GLOBAL: GAME 0x10777f84
+int g_10777f84;
+// GLOBAL: GAME 0x10777f88
+int g_10777f88;
+
+// STUB: GAME 0x10169340 eax/ecx register swap
+void GAM_10169340(int a, int b)
+{
+    g_10777f88 = b;
+    g_10777f84 = a;
+    g_107bdcd4.Func_1014f1e0(a, b);
+    g_10797de0.Func_1013ef90(2);
+}
