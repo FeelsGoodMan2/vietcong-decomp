@@ -3,6 +3,7 @@
 #include <logs.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 extern HANDLE g_heap;
 int GAM_StrCpy(char *dst, const char *src);         // 0x10023210
@@ -1830,4 +1831,43 @@ void GAM_Tree101d1d90(s_GAM_tree *t, s_GAM_blk14 *b)
     }
     for (unsigned int i = 0; i < t->m_count; i++)
         GAM_Tree101d1d90(t->m_child[i], b);
+}
+
+// STUB: GAME 0x101d29b0 register choice for out vs len
+void GAM_TreeCollectName(s_GAM_tree *t, s_GAM_tree **out, unsigned int *n, unsigned int max, char *name, unsigned long len)
+{
+    if (t->m_7c == 0x101 && *n < max && COM_TXT_strings_same_len(name, (char *)t + 8, len)) {
+        out[*n] = t;
+        (*n)++;
+    }
+    for (unsigned int i = 0; i < t->m_count; i++) {
+        if (t->m_child[i]->m_58 & 8)
+            GAM_TreeCollectName(t->m_child[i], out, n, max, name, len);
+    }
+}
+
+HKEY GAM_RegCreate(const char *key);                // 0x100238e0
+int GAM_RegSetDword(HKEY k, const char *name, DWORD v); // 0x10023820
+LONG GAM_RegClose(HKEY h);                          // 0x10023940
+
+class c_GAM_pgst {
+public:
+    void Save();                                    // 0x101d38c0
+
+    unsigned char _00[0x4d1c];
+    DWORD m_4d1c;
+    DWORD m_4d20;
+};
+
+// FUNCTION: GAME 0x101d38c0
+void c_GAM_pgst::Save()
+{
+    char key[0x104];
+    sprintf(key, "%s", LOG_GetRegistryRoot());
+    HKEY h = GAM_RegCreate(key);
+    if (h) {
+        GAM_RegSetDword(h, "Pgst", m_4d1c);
+        GAM_RegSetDword(h, "Pgsti", m_4d20);
+        GAM_RegClose(h);
+    }
 }
