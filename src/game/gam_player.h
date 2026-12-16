@@ -805,6 +805,8 @@ c_GAM_weapon *GAM_WEAP_Create(c_GAM_player *pl, int id, int arg); // 0x101c6940
 class c_GAM_10803618 {
 public:
     float Func_101ac350(int a, int b);              // 0x101ac350
+    int Func_101ad300(int a, int b, int c, int d);  // 0x101ad300
+    int Func_101ad490(int a);                       // 0x101ad490
 };
 class c_GAM_10778120 {
 public:
@@ -842,7 +844,17 @@ struct s_GAM_pickItem {
 extern c_GAM_10803618 g_10803618;
 extern HANDLE g_heap;
 extern int g_10777d2c;
-extern int g_10777d28;
+class c_GAM_10777d28 {
+public:
+    int Func_10136670(int a);                       // 0x10136670
+    int Func_101366b0();                            // 0x101366b0
+    int Func_101366e0(int a);                       // 0x101366e0
+    int Func_10136800();                            // 0x10136800
+
+    int m_00;                       // +0x00
+};
+
+extern c_GAM_10777d28 g_10777d28;
 extern int g_106b4558;
 void GAM_1016ee70(c_ISKE *iske, const char *bes, const char *eqp, int c, int d, int e, int f); // 0x1016ee70
 int GAM_IsAnimId_10173210(unsigned int id);                  // 0x10173210

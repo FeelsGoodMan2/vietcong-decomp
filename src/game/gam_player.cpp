@@ -36,7 +36,7 @@ HANDLE g_heap;
 int g_10777d2c;
 
 // GLOBAL: GAME 0x10777d28
-int g_10777d28;
+c_GAM_10777d28 g_10777d28;
 
 // GLOBAL: GAME 0x10804014
 s_GAM_animEntry *g_plAnims[GAM_ANIM_SETS][GAM_ANIM_IDS];
@@ -940,7 +940,7 @@ int c_GAM_player::FindNear_1017b1c0(c_GAM_player **out)
     c_GAM_player *list[20];
     count = 20;
     FindNear(list, &count, 1.8f, GAM_PI * 0.6f);
-    if (g_10777d28 == 1) {
+    if (g_10777d28.m_00 == 1) {
         if (count) {
             *out = list[0];
             return 1;
