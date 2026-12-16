@@ -46,6 +46,11 @@ class c_GAM_node;
 class c_GAM_nodeOwner {
 public:
     void Notify(int code, c_GAM_node *n, int a, int b); // 0x10001dd0
+    void Notify24(c_GAM_node *n);                   // 0x100026d0
+    void AddRef() { m_c0++; }
+
+    unsigned char _00[0xc0];
+    int m_c0;                       // +0xc0
 };
 
 class c_GAM_node {
@@ -57,14 +62,21 @@ public:
     void Invalidate();                              // 0x10002650
     int SetSlot(unsigned int i, int v);             // 0x10002b20
     void MarkDirty();                               // 0x10003170
+    void Revalidate();                              // 0x10002680
+    void Notify27();                                // 0x100026b0
+    c_GAM_nodeOwner *GetOwner();                    // 0x100026f0
+    int Get20();                                    // 0x10002740
+    int GetSlot2(unsigned int i, int *out);         // 0x10002ff0
 
-    unsigned char _00[0x24];
+    unsigned char _00[0x20];
+    int m_20;                       // +0x20
     c_GAM_nodeOwner *m_owner;       // +0x24
     unsigned long m_flags;          // +0x28
     int m_id;                       // +0x2c
     unsigned char _30[0x8];
     int m_slots[5];                 // +0x38
-    unsigned char _4c[0x90];
+    int m_slots2[9];                // +0x4c
+    unsigned char _70[0x6c];
     unsigned long m_dc;             // +0xdc
 };
 
@@ -132,3 +144,154 @@ int GAM_100031a0(int a, c_GAM_54f0 *p)
     p->Func_100054f0();
     return 1;
 }
+
+// FUNCTION: GAME 0x10002680
+void c_GAM_node::Revalidate()
+{
+    if (m_flags & 2) {
+        m_flags &= ~2;
+        if (m_owner)
+            m_owner->Notify(0xd, this, 0, 0);
+    }
+}
+
+// FUNCTION: GAME 0x100026b0
+void c_GAM_node::Notify27()
+{
+    if (m_owner)
+        m_owner->Notify(0x27, this, 0, 0);
+}
+
+// FUNCTION: GAME 0x100026d0
+void c_GAM_nodeOwner::Notify24(c_GAM_node *n) { Notify(0x24, n, 0, 0); }
+
+// FUNCTION: GAME 0x100026f0
+c_GAM_nodeOwner *c_GAM_node::GetOwner()
+{
+    if (m_owner) {
+        m_owner->AddRef();
+        return m_owner;
+    }
+    return NULL;
+}
+
+// FUNCTION: GAME 0x10002740
+int c_GAM_node::Get20() { return m_20; }
+
+// FUNCTION: GAME 0x10002ff0
+int c_GAM_node::GetSlot2(unsigned int i, int *out)
+{
+    if (i >= 9)
+        return 7;
+    *out = m_slots2[i];
+    return 0;
+}
+
+class c_GAM_pair {
+public:
+    void GetSize(int *a, int *b);                   // 0x10003010
+    void GetPos(int *a, int *b);                    // 0x10003030
+
+    unsigned long _00;
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    unsigned char _0c[0x8];
+    int m_14;                       // +0x14
+    int m_18;                       // +0x18
+};
+
+// FUNCTION: GAME 0x10003010
+void c_GAM_pair::GetSize(int *a, int *b)
+{
+    if (a)
+        *a = m_14;
+    if (b)
+        *b = m_18;
+}
+
+// FUNCTION: GAME 0x10003030
+void c_GAM_pair::GetPos(int *a, int *b)
+{
+    *a = m_04;
+    *b = m_08;
+}
+
+class c_GAM_flag01 {
+public:
+    c_GAM_flag01();                                 // 0x10003cf0
+
+    int m_00;                       // +0x00
+    int m_04;                       // +0x04
+};
+
+// FUNCTION: GAME 0x10003cf0
+c_GAM_flag01::c_GAM_flag01()
+{
+    m_04 = 1;
+    m_00 = 0;
+}
+
+int GAM_10023990(char *s);                          // 0x10023990
+int GAM_100232e0(char *a, char *b);                 // 0x100232e0
+
+class c_GAM_str {
+public:
+    char *Get();                                    // 0x10003df0
+    int Func_10003e00();                            // 0x10003e00
+    int operator==(const c_GAM_str &o);             // 0x10003f30
+
+    char *m_str;                    // +0x00
+};
+
+// FUNCTION: GAME 0x10003df0
+char *c_GAM_str::Get() { return m_str; }
+
+// FUNCTION: GAME 0x10003e00
+int c_GAM_str::Func_10003e00() { return GAM_10023990(m_str); }
+
+// STUB: GAME 0x10003f30 register choice
+int c_GAM_str::operator==(const c_GAM_str &o) { return GAM_100232e0(m_str, o.m_str) == 0; }
+
+void GAM_100896b0(unsigned long magic);             // 0x100896b0
+
+// GLOBAL: GAME 0x1021e8f8
+int g_1021e8f8;
+
+// FUNCTION: GAME 0x10004a40
+void GAM_10004a40()
+{
+    GAM_100896b0(0x12341234);
+    g_1021e8f8 = 0;
+}
+
+class c_GAM_ref8 {
+public:
+    virtual ~c_GAM_ref8();
+
+    int Acquire();                                  // 0x100054e0
+    void Release();                                 // 0x100054f0
+    void Set14(int v);                              // 0x100060f0
+
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    unsigned char _0c[0x8];
+    int m_14;                       // +0x14
+};
+
+// STUB: GAME 0x100054e0 original spills the return value to a stack local
+int c_GAM_ref8::Acquire()
+{
+    int v = m_04;
+    m_08++;
+    return v;
+}
+
+// FUNCTION: GAME 0x100054f0
+void c_GAM_ref8::Release()
+{
+    if (--m_08 == 0)
+        delete this;
+}
+
+// FUNCTION: GAME 0x100060f0
+void c_GAM_ref8::Set14(int v) { m_14 = v; }
