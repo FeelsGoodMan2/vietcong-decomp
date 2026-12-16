@@ -1136,3 +1136,155 @@ int g_1020da7c;
 
 // FUNCTION: GAME 0x1014b580
 void GAM_1014b580(int v) { g_1020da7c = v; }
+
+struct s_GAM_cfc34 {
+    unsigned char _00[0x8c];
+    int m_8c;                       // +0x8c
+};
+
+struct s_GAM_cfc34e {
+    unsigned char _00[0x70];
+    s_GAM_cfc34 *m_70;              // +0x70
+};
+
+// GLOBAL: GAME 0x107cfc2c
+unsigned int g_107cfc2c;
+// GLOBAL: GAME 0x107cfc34
+s_GAM_cfc34e **g_107cfc34;
+
+// FUNCTION: GAME 0x10160930
+int GAM_10160930(unsigned int i)
+{
+    if (i >= g_107cfc2c)
+        return 0;
+    s_GAM_cfc34 *p = g_107cfc34[i]->m_70;
+    if (!p)
+        return 0;
+    return p->m_8c;
+}
+
+#pragma pack(push, 1)
+struct s_GAM_msg5 {
+    char m_type;
+    int m_val;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107bdc88
+s_GAM_msg5 g_107bdc88;
+
+int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800
+
+// FUNCTION: GAME 0x10161b00
+int GAM_10161b00(int v)
+{
+    g_107bdc88.m_type = 0x3b;
+    g_107bdc88.m_val = v;
+    return GAM_1014b800(2, &g_107bdc88, 5, 1, 0);
+}
+
+// FUNCTION: GAME 0x10162300
+void GNET_PROPS_Set_PcSide() { COM_message("GNET_PROPS_Set_PcSide"); }
+
+class c_GAM_6d0f0 {
+public:
+    int Func_1016d0f0();                            // 0x1016d0f0
+};
+
+class c_GAM_6d580 {
+public:
+    int Func_1016d580();                            // 0x1016d580
+
+    unsigned char _00[0xc];
+    c_GAM_6d0f0 *m_0c;              // +0x0c
+};
+
+// FUNCTION: GAME 0x1016d580
+int c_GAM_6d580::Func_1016d580()
+{
+    if (!m_0c)
+        return 0;
+    return m_0c->Func_1016d0f0();
+}
+
+// FUNCTION: GAME 0x1016e880
+int GAM_1016e880(const unsigned char *s, int *out)
+{
+    if (*s >= 'n' && *s <= 'p') {
+        *out = 2;
+        return 0;
+    }
+    return 5;
+}
+
+struct s_GAM_1c7 {
+    void Init(int v);                               // 0x1016e9e0
+
+    int m_00;
+    int m_04;
+    int _08[5];
+};
+
+// FUNCTION: GAME 0x1016e9e0
+void s_GAM_1c7::Init(int v)
+{
+    memset(this, 0, sizeof(*this));
+    m_04 = v;
+}
+
+class c_GAM_plx {
+public:
+    void Inc334();                                  // 0x1016fc00
+    void Clear6c0(int unused);                      // 0x101782e0
+    int Get6b8(int *out);                           // 0x10178cd0
+
+    unsigned char _000[0x334];
+    int m_334;                      // +0x334
+    unsigned char _338[0x380];
+    int m_6b8;                      // +0x6b8
+    int m_6bc;                      // +0x6bc
+    int m_6c0;                      // +0x6c0
+};
+
+// FUNCTION: GAME 0x1016fc00
+void c_GAM_plx::Inc334() { m_334++; }
+
+// FUNCTION: GAME 0x101782e0
+void c_GAM_plx::Clear6c0(int unused) { m_6c0 = 0; }
+
+// FUNCTION: GAME 0x10178cd0
+int c_GAM_plx::Get6b8(int *out)
+{
+    *out = m_6b8;
+    return m_6bc;
+}
+
+// GLOBAL: GAME 0x107ae990
+char g_107ae990;
+
+// FUNCTION: GAME 0x101c0060
+void SC_101c0060(char v) { g_107ae990 = v; }
+
+class c_GAM_776d20 {
+public:
+    int Func_101274b0(int a);                       // 0x101274b0
+    int Func_101275b0(int a);                       // 0x101275b0
+    int Func_10127680(int a, int b);                // 0x10127680
+};
+
+#define g_776d20obj ((c_GAM_776d20 *)g_10776d20)
+
+// FUNCTION: GAME 0x101c01c0
+int SC_101c01c0(int a) { return g_776d20obj->Func_101274b0(a); }
+
+// FUNCTION: GAME 0x101c01d0
+int SC_101c01d0(int a) { return g_776d20obj->Func_101275b0(a); }
+
+// FUNCTION: GAME 0x101c01e0
+int SC_101c01e0(int a, int b) { return g_776d20obj->Func_10127680(a, b); }
+
+// GLOBAL: GAME 0x1077811c
+int g_1077811c;
+
+// FUNCTION: GAME 0x101c0240
+void SC_101c0240(int v) { g_1077811c = v; }

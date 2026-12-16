@@ -2619,3 +2619,12 @@ void s_SC_dc440::Init()
     m_b8 = 1;
     m_bc = g_106a5240;
 }
+
+// FUNCTION: GAME 0x10163d30
+int GAM_MP_IsPlayer(s_SC_2f68 *pl)
+{
+    for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++)
+        if (*p == pl)
+            return 1;
+    return 0;
+}
