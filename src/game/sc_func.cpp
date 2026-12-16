@@ -234,6 +234,7 @@ struct s_SC_obj0c {
 
 struct s_SC_2f68 {
     void Func_101634e0(int a, int b);               // 0x101634e0
+    int Func_10157640(int a);                       // 0x10157640
 
     int m_00;                       // +0x00
     unsigned long _04;
@@ -2869,4 +2870,26 @@ int GAM_AAE_HasAmmo(int i)
     if (g_10777d2c == 7)
         return 1;
     return (unsigned char)g_1082df44[p->m_aa];
+}
+
+// SIZE 0xf4
+class c_GAM_9a410 {
+public:
+    int Func_1014aec0(int a);                       // 0x1014aec0
+
+    unsigned char _00[0xf4];
+};
+
+// GLOBAL: GAME 0x1079a410
+c_GAM_9a410 g_1079a410[0x28];
+
+// FUNCTION: GAME 0x10157640
+int s_SC_2f68::Func_10157640(int a)
+{
+    if (g_10777d28.m_00 == 1 && m_10 != 2) {
+        if ((unsigned int)m_2f68 >= 0x28)
+            return 0;
+        return g_1079a410[m_2f68].Func_1014aec0(a) != 0;
+    }
+    return 1;
 }

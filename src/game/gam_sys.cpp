@@ -2461,6 +2461,16 @@ void GAM_10160960(s_GAM_tree6 *p)
         GAM_10160960(p->m_kids[i]);
 }
 
+// FUNCTION: GAME 0x101609a0
+void GAM_101609a0(s_GAM_tree6 *p)
+{
+    s_GAM_tr8c *d = ((s_GAM_tr74 *)p)->m_8c;
+    if (d && (d->m_10 & 4))
+        GAM_10160760(p);
+    for (unsigned int i = 0; i < p->m_num; i++)
+        GAM_101609a0(p->m_kids[i]);
+}
+
 #pragma pack(push, 1)
 struct s_GAM_msg13 {
     char m_type;

@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <logs.h>
 #include <stdlib.h>
+#include <string.h>
 
 extern HANDLE g_heap;
 int GAM_StrCpy(char *dst, const char *src);         // 0x10023210
@@ -440,4 +441,129 @@ s_GNET_client *GNET_FindClient(int id)
     }
     COM_message("GNET_FindClient(%d) failed", id);
     return NULL;
+}
+
+struct s_GAM_3buf {
+    unsigned char _00[8];
+    void *m_08;
+    void *m_0c;
+    void *m_10;
+};
+
+// FUNCTION: GAME 0x1014d160
+void GAM_Free3buf(s_GAM_3buf *s)
+{
+    if (s->m_08) {
+        HeapFree(g_heap, 0, s->m_08);
+        s->m_08 = NULL;
+    }
+    if (s->m_0c) {
+        HeapFree(g_heap, 0, s->m_0c);
+        s->m_0c = NULL;
+    }
+    if (s->m_10) {
+        HeapFree(g_heap, 0, s->m_10);
+        s->m_10 = NULL;
+    }
+}
+
+class c_GAM_blob260 {
+public:
+    void SetData(void *src, unsigned int n);        // 0x10157ce0
+
+    unsigned char _00[0x260];
+    void *m_260;
+};
+
+// FUNCTION: GAME 0x10157ce0
+void c_GAM_blob260::SetData(void *src, unsigned int n)
+{
+    if (m_260) {
+        HeapFree(g_heap, 0, m_260);
+        m_260 = NULL;
+    }
+    m_260 = HeapAlloc(g_heap, 0, n);
+    memcpy(m_260, src, n);
+}
+
+// GLOBAL: GAME 0x1020da80
+int g_1020da80;
+extern void *g_1020da84;
+int GAM_1015a870(int a);                            // 0x1015a870
+int GAM_1015c370(int a);                            // 0x1015c370
+int GAM_101aa470();                                 // 0x101aa470
+
+class c_GAM_6ad4b8 {
+public:
+    int Func_100c5070();                            // 0x100c5070
+};
+
+extern c_GAM_6ad4b8 g_106ad4b8;
+
+// FUNCTION: GAME 0x10160250
+void GAM_10160250()
+{
+    unsigned int ok = 0;
+    int n = 1000;
+    do {
+        int r;
+        if (g_1020da80)
+            r = GAM_1015a870(0);
+        else
+            r = 0;
+        if (g_1020da84)
+            r |= GAM_1015c370(0);
+        r += GAM_101aa470();
+        r += g_106ad4b8.Func_100c5070();
+        if (r)
+            ok = 0;
+        else
+            ok++;
+    } while (--n && ok < 4);
+}
+
+// GLOBAL: GAME 0x107cfc30
+unsigned int g_107cfc30;
+// GLOBAL: GAME 0x107cfc38
+void *g_107cfc38;
+extern unsigned int g_107cfc2c;
+extern void *g_107cfc34;
+
+// FUNCTION: GAME 0x10160bb0
+void GAM_10160bb0()
+{
+    if (g_107cfc34) {
+        HeapFree(g_heap, 0, g_107cfc34);
+        g_107cfc34 = NULL;
+    }
+    if (g_107cfc38) {
+        HeapFree(g_heap, 0, g_107cfc38);
+        g_107cfc38 = NULL;
+    }
+    g_107cfc2c = 0;
+    g_107cfc30 = 0;
+}
+
+struct s_GAM_static {
+    unsigned char _00[8];
+    float m_08;
+    float m_0c;
+    unsigned char m_10[0x1c];
+    unsigned char m_2c[0x1c];
+};
+
+struct s_GAM_phsdo {
+    unsigned char _00[0xc];
+    s_GAM_static *m_0c;
+};
+
+// FUNCTION: GAME 0x10160c00
+void GAM_SetStatic(c_PHS_do *p)
+{
+    s_GAM_static *c = ((s_GAM_phsdo *)p)->m_0c;
+    float r = c->m_08 / c->m_0c;
+    if (r >= 1.0f)
+        PHS_SetObjectStatic(p, (s_PHS_do_static *)c->m_2c, NULL, 1.0f);
+    else
+        PHS_SetObjectStatic(p, (s_PHS_do_static *)c->m_10, (s_PHS_do_static *)c->m_2c, r);
 }
