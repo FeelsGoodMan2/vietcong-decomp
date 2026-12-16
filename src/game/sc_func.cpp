@@ -1937,6 +1937,32 @@ void SC_PC_EnableMovementAndLooking_90b0(int on)
         g_curPlayer->m_c8 |= 0x4000;
 }
 
+// FUNCTION: GAME 0x101b9130
+void SC_PC_EnablePronePosition(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnablePronePosition() failed");
+        return;
+    }
+    if (on)
+        g_curPlayer->m_c8 &= ~0x100000;
+    else
+        g_curPlayer->m_c8 |= 0x100000;
+}
+
+// FUNCTION: GAME 0x101b9170
+void SC_PC_EnableWeaponsUsing(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableWeaponsUsing() failed");
+        return;
+    }
+    if (on)
+        g_curPlayer->m_cc &= ~0x200;
+    else
+        g_curPlayer->m_cc |= 0x200;
+}
+
 // FUNCTION: GAME 0x101b90f0
 void SC_PC_EnableMovementAndLooking_90f0(int on)
 {
@@ -2892,4 +2918,43 @@ int s_SC_2f68::Func_10157640(int a)
         return g_1079a410[m_2f68].Func_1014aec0(a) != 0;
     }
     return 1;
+}
+
+void GAM_RemovePlayerFromLists(int id);             // 0x101b5e30
+
+struct s_GAM_plEvent {
+    int m_00, m_04, m_08, m_0c, m_10;
+};
+
+void GAM_1014e5a0(s_GAM_plEvent *e, int a);         // 0x1014e5a0
+
+struct s_SC_plHandle0 {
+    int m_00;
+    unsigned char _04[0xf0];
+    c_GAM_player *m_pl;             // +0xf4
+};
+
+// FUNCTION: GAME 0x101baf70
+void SC_P_Remove(s_SC_plHandle0 *h)
+{
+    if (h) {
+        GAM_RemovePlayerFromLists((int)h->m_pl);
+        s_GAM_plEvent e;
+        memset(&e, 0, sizeof(e));
+        e.m_08 = h->m_00;
+        GAM_1014e5a0(&e, 0);
+    }
+}
+
+// FUNCTION: GAME 0x101bbb30
+void SC_P_SetAmmoInWeap(s_SC_plHandle *h, int slot, unsigned int n)
+{
+    c_GAM_weapon *w = h->m_pl->m_weapons[slot];
+    if (w) {
+        if (n > (unsigned int)w->m_def->m_a8) {
+            COM_message("SC_P_SetAmmoInWeap(pl_id,%d,%d) mag size smaller (%d)", slot, n, w->m_def->m_a8);
+            n = w->m_def->m_a8;
+        }
+        *(short *)&w->m_3c = (short)n;
+    }
 }

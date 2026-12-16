@@ -842,6 +842,7 @@ address,name,size,match
 0x101b4c20,c_GAM_1080c910::AddTimeEx,32,100.00
 0x101b52c0,GAM_1080c910_Tick,48,100.00
 0x101b5e30,GAM_RemovePlayerFromLists,96,100.00
+0x101b6730,GAM_ReleaseAnimRefs,96,90.62
 0x101b6d40,c_GAM_30::Clear,16,100.00
 0x101b6fd0,GAM_PTE_EnablePlayersFlashLight,48,100.00
 0x101b7340,GAM_SAV_DoSave,112,100.00
@@ -870,6 +871,8 @@ address,name,size,match
 0x101b90a0,SC_Set1077812c,16,100.00
 0x101b90b0,SC_PC_EnableMovementAndLooking_90b0,64,100.00
 0x101b90f0,SC_PC_EnableMovementAndLooking_90f0,64,100.00
+0x101b9130,SC_PC_EnablePronePosition,64,100.00
+0x101b9170,SC_PC_EnableWeaponsUsing,64,100.00
 0x101b91b0,SC_PC_EnableExit,64,35.94
 0x101b91f0,SC_PC_EnableEnter,64,35.94
 0x101b9270,SC_101b9270,32,100.00
@@ -892,6 +895,7 @@ address,name,size,match
 0x101b95c0,SC_CreatePtcExt1,48,100.00
 0x101b9620,SC_101b9620,32,100.00
 0x101b9670,SC_101b9670,32,100.00
+0x101b9690,SC_GetScreenRes,96,100.00
 0x101b96f0,SC_101b96f0,16,100.00
 0x101b9700,SC_101b9700,16,100.00
 0x101b9710,SC_101b9710,16,100.00
@@ -940,6 +944,7 @@ address,name,size,match
 0x101baf00,SC_P_Get18If1Ex,48,100.00
 0x101baf30,SC_P_Get18If3,32,100.00
 0x101baf50,SC_P_Get18If2,32,100.00
+0x101baf70,SC_P_Remove,80,100.00
 0x101bb030,SC_P_HasWeapon,48,100.00
 0x101bb0d0,SC_P_101bb0d0,32,100.00
 0x101bb0f0,SC_P_101bb0f0,32,100.00
@@ -977,6 +982,7 @@ address,name,size,match
 0x101bbab0,SC_P_LoadGlobals,32,100.00
 0x101bbad0,SC_P_SaveAmmo,32,100.00
 0x101bbaf0,SC_P_LoadAmmo,32,100.00
+0x101bbb30,SC_P_SetAmmoInWeap,80,100.00
 0x101bbb80,SC_P_Set2c30,32,100.00
 0x101bbba0,SC_P_Ai_101bbba0,48,39.58
 0x101bbbd0,SC_P_IsSpecAnim,64,100.00

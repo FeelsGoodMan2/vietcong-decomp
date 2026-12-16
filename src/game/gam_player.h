@@ -522,7 +522,9 @@ struct s_GAM_weapDef {
     int m_animStyle;                // +0x78
     unsigned char _7c[0x08];
     float m_84;                     // +0x84
-    unsigned char _88[0xa8];
+    unsigned char _88[0x20];
+    short m_a8;                     // +0xa8 magazine size
+    unsigned char _aa[0x86];
     float m_130;                    // +0x130
     unsigned char _134[0x68];
     s_GAM_anim *m_19c;              // +0x19c

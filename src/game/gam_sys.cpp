@@ -1449,8 +1449,8 @@ public:
     virtual void Vpad12(); // +0x30
     virtual void Vpad13(); // +0x34
     virtual void Vpad14(); // +0x38
-    virtual void Vpad15(); // +0x3c
-    virtual void Vpad16(); // +0x40
+    virtual unsigned int GetWidth(); // +0x3c
+    virtual unsigned int GetHeight(); // +0x40
     virtual void Vpad17(); // +0x44
     virtual void Vpad18(); // +0x48
     virtual void Vpad19(); // +0x4c
@@ -3425,4 +3425,13 @@ void c_GAM_hits::Add(int id, char c)
             m_count++;
         }
     }
+}
+
+// FUNCTION: GAME 0x101b9690
+void SC_GetScreenRes(float *w, float *h)
+{
+    if (w)
+        *w = (float)g_1077748c->GetWidth();
+    if (h)
+        *h = (float)g_1077748c->GetHeight();
 }

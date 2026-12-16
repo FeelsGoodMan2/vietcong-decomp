@@ -760,3 +760,23 @@ void c_GAM_attObj::Detach()
         m_08 = (int)(m_0c = m_10 = NULL);
     }
 }
+
+struct s_GAM_animRef {
+    c_ske_stream *m_anim;
+    int m_04;
+};
+
+// GLOBAL: GAME 0x1080bf58
+s_GAM_animRef g_1080bf58[2][32];
+// GLOBAL: GAME 0x1080c874
+unsigned int g_1080c874[2];
+
+// STUB: GAME 0x101b6730 zero register ecx vs eax at the end
+void GAM_ReleaseAnimRefs()
+{
+    for (unsigned int j = 0; j < 2; j++)
+        for (unsigned int i = 0; i < g_1080c874[j]; i++)
+            ISKE_Release_c_AnimData(g_1080bf58[j][i].m_anim);
+    g_1080c874[0] = 0;
+    g_1080c874[1] = 0;
+}
