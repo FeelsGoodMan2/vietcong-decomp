@@ -1901,3 +1901,121 @@ int c_GAM_ent16s::SwapA(unsigned int i, int v)
     e->a = v;
     return old;
 }
+
+int GAM_100c3880(int *tab, int a, int b, int c);    // 0x100c3880
+int GAM_100c3cc0(int *tab, int a, int b, int c);    // 0x100c3cc0
+int GAM_100c3de0(int *tab, int a, int c);           // 0x100c3de0
+
+// FUNCTION: GAME 0x100c4430
+int GAM_100c4430(int a, int b)
+{
+    if (g_106ad2a0)
+        return GAM_100c3880(&g_106acec0, a, b, 0x7ff) == 0;
+    return 0;
+}
+
+// FUNCTION: GAME 0x100c4460
+int GAM_100c4460(int a, int b)
+{
+    if (g_106ad2a0)
+        return GAM_100c3cc0(&g_106acec0, a, b, 0x7f0) == 0;
+    return 0;
+}
+
+// FUNCTION: GAME 0x100c4490
+int GAM_100c4490(int a)
+{
+    if (g_106ad2a0)
+        return GAM_100c3de0(&g_106acec0, a, 0x7f0) == 0;
+    return 0;
+}
+
+class c_GAM_PLAY_occ {
+public:
+    void AddOccHD(short v);                         // 0x100c6f40
+    int HasOcc(short v);                            // 0x100c6fe0
+
+    unsigned int m_num;             // +0x00
+    unsigned int m_max;             // +0x04
+    short *m_data;                  // +0x08
+};
+
+// FUNCTION: GAME 0x100c6f40
+void c_GAM_PLAY_occ::AddOccHD(short v)
+{
+    if (m_num == m_max) {
+        if (m_max)
+            COM_message("c_GAM_PLAY_side::AddOccHD failed");
+        return;
+    }
+    m_data[m_num] = v;
+    m_num++;
+}
+
+// FUNCTION: GAME 0x100c6fe0
+int c_GAM_PLAY_occ::HasOcc(short v)
+{
+    for (unsigned int i = 0; i < m_num; i++)
+        if (m_data[i] == v)
+            return 1;
+    return 0;
+}
+
+struct s_GAM_sav3 {
+    void Extend();                                  // 0x100ce330
+
+    unsigned char _00[0xc];
+    int m_0c, m_10, m_14;
+};
+
+// FUNCTION: GAME 0x100ce330
+void s_GAM_sav3::Extend()
+{
+    GAM_SAV_Extend(&m_0c, 4);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+}
+
+// GLOBAL: GAME 0x106ad6c8
+int g_106ad6c8;
+
+void GAM_100cf210(s_NOD *root, int a);              // 0x100cf210
+
+// FUNCTION: GAME 0x100cf6d0
+void GAM_100cf6d0()
+{
+    s_NOD *root = g_1022fc90;
+    int saved = g_106ad6c8;
+    g_106ad6c8 = 0;
+    GAM_100cf210(root, 0);
+    g_106ad6c8 = saved;
+}
+
+extern int g_10779294;
+// GLOBAL: GAME 0x10777374
+float g_10777374;
+
+class c_GAM_770e58 {
+public:
+    void Func_1011e500(int a);                      // 0x1011e500
+};
+
+// GLOBAL: GAME 0x10770e58
+c_GAM_770e58 g_10770e58;
+
+struct s_GAM_d0230 {
+    void Func_100d0230();                           // 0x100d0230
+
+    unsigned char _00[0x80];
+    float m_80;                     // +0x80
+};
+
+// STUB: GAME 0x100d0230 store is scheduled after the argument push
+void s_GAM_d0230::Func_100d0230()
+{
+    m_80 = 0.0f;
+    if (!g_10779294) {
+        g_10777374 = 0.0f;
+        g_10770e58.Func_1011e500(0);
+    }
+}

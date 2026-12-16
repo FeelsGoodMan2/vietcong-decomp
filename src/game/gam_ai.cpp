@@ -393,3 +393,32 @@ void s_GAM_f4a0::Reset()
     if (g_curPlayer)
         g_curPlayer->m_c8 |= 4;
 }
+
+// GLOBAL: GAME 0x106bf108
+unsigned char g_106bf108[1];
+
+// FUNCTION: GAME 0x100d1420
+void GAM_100d1420()
+{
+    GAM_SAV_Extend(&g_106c2bf4, 4);
+    if (g_106c2bf4)
+        GAM_SAV_Extend(g_106bf108, g_106c2bf4 * 20);
+}
+
+// GLOBAL: GAME 0x102039a4
+int g_102039a4;
+// GLOBAL: GAME 0x106c2bfc
+float g_106c2bfc;
+// GLOBAL: GAME 0x106b4500
+float g_106b4500;
+// GLOBAL: GAME 0x106c2c00
+float g_106c2c00;
+
+// FUNCTION: GAME 0x100d1f80
+void GAM_100d1f80()
+{
+    g_106ae1e8 = g_102039a4 = 0xaaaaaaaa;
+    g_106c2bfc = 0.0f;
+    g_106b4500 = 0.0f;
+    g_106c2c00 = 0.0f;
+}
