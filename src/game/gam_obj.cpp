@@ -2276,3 +2276,45 @@ int c_GAM_rangeNode::Handle(unsigned int a, int b, int c)
         return Func_10001b70(a, b, c);
     return 1;
 }
+
+class c_GAM_wndObj {
+public:
+    LRESULT Proc(HWND h, UINT msg, WPARAM w, LPARAM l); // 0x10010250
+};
+
+// FUNCTION: GAME 0x10010200
+LRESULT __stdcall GAM_WndProc(HWND h, UINT msg, WPARAM w, LPARAM l)
+{
+    c_GAM_wndObj *p = (c_GAM_wndObj *)GetWindowLongA(h, GWL_USERDATA);
+    if (p) {
+        LRESULT r = p->Proc(h, msg, w, l);
+        if (r)
+            return r;
+    }
+    return DefWindowProcA(h, msg, w, l);
+}
+
+class c_GAM_btn4 : public c_GAM_node {
+public:
+    unsigned char _e4[0x18];
+    int m_ids[4];                   // +0xfc
+};
+
+// GLOBAL: GAME 0x101fa484
+extern c_GAM_node *g_101fa484[4];
+
+// STUB: GAME 0x100126b0 message loaded into ecx before the prologue
+int GAM_Btn4Msg(int id, c_GAM_btn4 *n, int msg)
+{
+    int r = 0;
+    if (msg == 0x101) {
+        for (unsigned int i = 0; i < 4; i++) {
+            if (id == n->m_ids[i]) {
+                n->Func_100027c0(0x500000, g_101fa484[i], 0);
+                n->V6();
+                return 1;
+            }
+        }
+    }
+    return r;
+}
