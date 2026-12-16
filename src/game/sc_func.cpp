@@ -2098,3 +2098,63 @@ void SC_Ai_PointStopDanger(int side, int group)
     else
         COM_message("SC_Ai_PointStopDanger(), group not found %d / %d", side, group);
 }
+
+// FUNCTION: GAME 0x101bcde0
+void SC_Ai_SetStealthModeOff(int side, int group, int v)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g) {
+        g->m_74c = 0;
+        g->m_898 = v;
+    } else
+        COM_message("SC_Ai_SetStealthModeOff(), group not found %d / %d", side, group);
+}
+
+// FUNCTION: GAME 0x101bce70
+void SC_Ai_EnableRelaxWalk(int side, int group, int on)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (g) {
+        if (!on)
+            g->m_04 |= 1;
+        else
+            g->m_04 &= ~1;
+    } else
+        COM_message("SC_Ai_EnableRelaxWalk(), group not found %d / %d", side, group);
+}
+
+// FUNCTION: GAME 0x101bcef0
+void SC_Ai_FakeEnemy_Add(int side, int group, int a, int b, int c)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (!g) {
+        COM_message("SC_Ai_FakeEnemy_Add(%d,%d,...) failed", side, group);
+        return;
+    }
+    g->Func_100c7df0(a, b, c);
+}
+
+// FUNCTION: GAME 0x101bcf40
+void SC_Ai_FakeEnemy_Remove(int side, int group, int a)
+{
+    s_GAM_c5e00 *g = g_106adef0.Find(side, group);
+    if (!g) {
+        COM_message("SC_Ai_FakeEnemy_Remove(%d,%d,...) failed", side, group);
+        return;
+    }
+    g->Func_100c7eb0(a);
+}
+
+// FUNCTION: GAME 0x101bcfa0
+void SC_SetSideAlly(unsigned int s1, unsigned int s2, int v)
+{
+    if (s1 >= 10) {
+        COM_message("SC_SetSideAlly: s1>=%d", 10);
+        return;
+    }
+    if (s2 >= 10) {
+        COM_message("SC_SetSideAlly: s2>=%d", 10);
+        return;
+    }
+    g_106adef0.SetSideAlly(s1, s2, v);
+}

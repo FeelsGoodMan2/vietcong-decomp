@@ -335,10 +335,15 @@ address,name,size,match
 0x101bcd30,SC_Ai_101bcd30,48,100.00
 0x101bcd60,SC_Ai_GetStealthMode,64,100.00
 0x101bcda0,SC_Ai_SetStealthMode,64,100.00
+0x101bcde0,SC_Ai_SetStealthModeOff,80,100.00
 0x101bce30,SC_Ai_SetGroupEnemyUpdate,64,100.00
+0x101bce70,SC_Ai_EnableRelaxWalk,80,100.00
 0x101bcec0,SC_WP_BlockerCreate,32,100.00
 0x101bcee0,SC_WP_BlockerRelease,16,100.00
+0x101bcef0,SC_Ai_FakeEnemy_Add,80,100.00
+0x101bcf40,SC_Ai_FakeEnemy_Remove,64,100.00
 0x101bcf80,SC_101bcf80,32,100.00
+0x101bcfa0,SC_SetSideAlly,80,100.00
 0x101bcff0,SC_101bcff0,32,100.00
 0x101bd010,SC_101bd010,32,100.00
 0x101bd030,SC_Ai_GetGroup0c,64,100.00

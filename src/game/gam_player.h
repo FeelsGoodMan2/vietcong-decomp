@@ -85,6 +85,8 @@ struct s_GAM_PL_stats {
 
 struct s_GAM_c5e00 {
     int Func_100c7510(float a, int b);              // 0x100c7510
+    int Func_100c7df0(int a, int b, int c);         // 0x100c7df0
+    int Func_100c7eb0(int a);                       // 0x100c7eb0
 
     unsigned long _000;
     unsigned int m_04;              // +0x004
@@ -93,6 +95,8 @@ struct s_GAM_c5e00 {
     unsigned char _010[0x73c];
     int m_74c;                      // +0x74c
     int m_750;                      // +0x750
+    unsigned char _754[0x144];
+    int m_898;                      // +0x898
 };
 
 struct s_GAM_PL_678_slot {
@@ -883,6 +887,7 @@ public:
     int IsGroupValid(int side, int group);          // 0x100c5a70
     struct s_GAM_c5e00 *Func_100c5e00();            // 0x100c5e00
     struct s_GAM_c5e00 *Find(int side, int group);  // 0x100c5dc0
+    void SetSideAlly(unsigned int s1, unsigned int s2, int v); // 0x100c58f0
 
     unsigned char _000[0x1a0];
     s_GAM_side m_sides[1];          // +0x1a0
