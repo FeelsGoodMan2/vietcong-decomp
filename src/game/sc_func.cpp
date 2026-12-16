@@ -943,3 +943,87 @@ void SC_P_SaveGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->SaveG
 
 // FUNCTION: GAME 0x101bbab0
 void SC_P_LoadGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->LoadGlobals(id); }
+
+int GAM_101b07b0(int a, int b, int c);              // 0x101b07b0
+
+// GLOBAL: GAME 0x106b4514
+int g_106b4514;
+// GLOBAL: GAME 0x106b4518
+int g_106b4518;
+
+// FUNCTION: GAME 0x101bb1c0
+int SC_P_101bb1c0(s_SC_plHandle *h) { return h->m_pl->Func_1017cb00(); }
+
+// FUNCTION: GAME 0x101bb200
+int SC_P_GetCurWeaponId(s_SC_plHandle *h) { return h->m_pl->m_curWeaponId; }
+
+// FUNCTION: GAME 0x101bb5a0
+void SC_P_SelectWeapon(s_SC_plHandle *h, unsigned int slot) { h->m_pl->SelectWeapon(slot); }
+
+// FUNCTION: GAME 0x101bb780
+int SC_P_GetFlagCc1(s_SC_plHandle *h) { return h->m_pl->m_cc & 1; }
+
+// FUNCTION: GAME 0x101bb990
+int SC_P_GetFlag20000(s_SC_plHandle *h) { return (h->m_pl->m_c8 >> 17) & 1; }
+
+// FUNCTION: GAME 0x101bb0d0
+void SC_P_101bb0d0(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->Func_1017d070(a);
+}
+
+// FUNCTION: GAME 0x101bb0f0
+void SC_P_101bb0f0(s_SC_plHandle *h, int a)
+{
+    if (h)
+        h->m_pl->Func_1017d320(1, a);
+}
+
+// FUNCTION: GAME 0x101bac10
+void SC_P_Set6a8(s_SC_plHandle *h, int v)
+{
+    if (h && h->m_pl)
+        h->m_pl->m_6a8 = v;
+}
+
+// FUNCTION: GAME 0x101babf0
+void SC_P_Set6dc(s_SC_plHandle *h, int v)
+{
+    if (h)
+        h->m_pl->m_6dc = v;
+}
+
+// FUNCTION: GAME 0x101bad60
+void SC_Clear106b4514(int v)
+{
+    if (!g_106b4518 && g_106b4514 == v)
+        g_106b4514 = 0;
+}
+
+// FUNCTION: GAME 0x101badf0
+int SC_101badf0(int a, int b, int c) { return GAM_101b07b0(a, b, c); }
+
+// FUNCTION: GAME 0x101baee0
+c_GAM_PL_18 *SC_P_Get18If1(s_SC_plHandle *h)
+{
+    if (h && h->m_pl->m_14 == 1)
+        return h->m_pl->m_18;
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101baf30
+c_GAM_PL_18 *SC_P_Get18If3(s_SC_plHandle *h)
+{
+    if (h && h->m_pl->m_14 == 3)
+        return h->m_pl->m_18;
+    return NULL;
+}
+
+// FUNCTION: GAME 0x101baf50
+c_GAM_PL_18 *SC_P_Get18If2(s_SC_plHandle *h)
+{
+    if (h && h->m_pl->m_14 == 2)
+        return h->m_pl->m_18;
+    return NULL;
+}
