@@ -146,6 +146,8 @@ struct s_GAM_PL_678 {
     void Func_101a38c0();                           // 0x101a38c0
     void Func_101a4040();                           // 0x101a4040
     void Func_101a4240();                           // 0x101a4240
+    void Func_101a3960(int a, int b, int c);        // 0x101a3960
+    void Func_101a9fb0(int a, int b, int c, int d); // 0x101a9fb0
     void Func_101a4610(int a);                      // 0x101a4610
     void Func_101a4d10(int a);                      // 0x101a4d10
     void Func_101a4eb0(int a);                      // 0x101a4eb0
@@ -209,11 +211,17 @@ struct s_GAM_PL_678 {
     unsigned int m_328;             // +0x328
     int m_32c;                      // +0x32c
     s_GAM_PL_678_pt m_pts[64];      // +0x330
-    unsigned char _b30[0xd4];
+    float m_b30;                    // +0xb30
+    unsigned long _b34;
+    float m_b38;                    // +0xb38
+    unsigned char _b3c[0xc8];
     unsigned int m_c04;             // +0xc04
-    unsigned char _c08[0x38];
+    unsigned char _c08[0x28];
+    c_Vector3 m_c30;                // +0xc30
+    unsigned long _c3c;
     s_GAM_PL_678_slot m_slots[3];   // +0xc40
-    unsigned char _c64[0x8];
+    int m_c64;                      // +0xc64
+    int m_c68;                      // +0xc68
     int m_c6c;                      // +0xc6c
     int m_c70;                      // +0xc70
     unsigned char _c74[0x50];
@@ -654,7 +662,9 @@ public:
     s_GAM_PL_1c *m_1c;              // +0x01c
     unsigned long _20;
     int m_24;                       // +0x024
-    unsigned char _028[0x0c];
+    unsigned long _28;
+    int m_2c;                       // +0x02c
+    int m_30;                       // +0x030
     c_Vector3 m_34;                 // +0x034
     unsigned char _040[0x88];
     unsigned long m_c8;             // +0x0c8

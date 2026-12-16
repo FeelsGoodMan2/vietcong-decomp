@@ -842,3 +842,104 @@ void SC_P_Ai_SetE94(s_SC_plHandle *h, float v)
     if (ai)
         ai->SetE94Sq(v);
 }
+
+// STUB: GAME 0x101bc240 load scheduling
+int SC_P_Ai_HasPt(s_SC_plHandle *h, s_SC_plHandle *other)
+{
+    if (!h)
+        return 0;
+    return h->m_pl->m_678->FindPt((int)other->m_pl, NULL);
+}
+
+// FUNCTION: GAME 0x101bc300
+float SC_P_Ai_GetB38(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0.0f;
+    return h->m_pl->m_678->m_b38;
+}
+
+// FUNCTION: GAME 0x101bc410
+void SC_P_Ai_101bc410(s_SC_plHandle *h, int a, int b)
+{
+    if (h)
+        h->m_pl->m_678->Func_101a9fb0(a, b, 0, 10);
+}
+
+// FUNCTION: GAME 0x101bc2c0
+int SC_P_Ai_GetC64(s_SC_plHandle *h, int *out)
+{
+    if (!h)
+        return 0;
+    *out = h->m_pl->m_678->m_c68;
+    return h->m_pl->m_678->m_c64;
+}
+
+// FUNCTION: GAME 0x101bc440
+void SC_P_Ai_SetC70(s_SC_plHandle *h, int v)
+{
+    if (h) {
+        h->m_pl->m_678->m_c70 = v;
+        if (v)
+            h->m_pl->m_678->Func_101a38c0();
+    }
+}
+
+// FUNCTION: GAME 0x101bc5b0
+float SC_P_Ai_GetB30(s_SC_plHandle *h)
+{
+    if (h && h->m_pl && h->m_pl->m_678 && h->m_pl->m_678->m_328)
+        return h->m_pl->m_678->m_b30;
+    return 3.4028235e+38f;
+}
+
+// STUB: GAME 0x101bc7f0 load scheduling
+void SC_P_SetFlag800000Off(s_SC_plHandle *h, int on)
+{
+    if (h) {
+        if (on)
+            h->m_pl->m_c8 &= ~0x800000;
+        else
+            h->m_pl->m_c8 |= 0x800000;
+    }
+}
+
+// FUNCTION: GAME 0x101bc870
+void SC_P_SetFlagCc100(s_SC_plHandle *h, int on)
+{
+    if (h) {
+        if (on)
+            h->m_pl->m_cc |= 0x100;
+        else
+            h->m_pl->m_cc &= ~0x100;
+    }
+}
+
+// FUNCTION: GAME 0x101bc050
+void SC_P_Ai_101bc050(s_SC_plHandle *h, int a)
+{
+    if (h) {
+        h->m_pl->m_678->Func_101a76b0();
+        h->m_pl->m_678->Func_101a3960(a, -1, 0);
+    }
+}
+
+// FUNCTION: GAME 0x101bc0f0
+void SC_P_Ai_GetC30(s_SC_plHandle *h, c_Vector3 *out)
+{
+    if (h)
+        *out = h->m_pl->m_678->m_c30;
+}
+
+// FUNCTION: GAME 0x101bbb80
+void SC_P_Set2c30(s_SC_plHandle *h, int b, int c)
+{
+    h->m_pl->m_2c = c;
+    h->m_pl->m_30 = b;
+}
+
+// FUNCTION: GAME 0x101bba90
+void SC_P_SaveGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->SaveGlobals(id); }
+
+// FUNCTION: GAME 0x101bbab0
+void SC_P_LoadGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->LoadGlobals(id); }
