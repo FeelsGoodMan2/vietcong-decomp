@@ -630,6 +630,8 @@ public:
     float Get_fc();                                 // 0x1018ba30
     float Get_f4();                                 // 0x1018ba40
     float GetPhaseTime();                           // 0x1018c880
+    void Func_1017ba70(int a, int b, int c, float d, float e); // 0x1017ba70
+    void Func_10187fe0(int a, int b);               // 0x10187fe0
     float Get_2ec();                                // 0x1018c920
     float Get_324();                                // 0x1018d5e0
     float Get_320();                                // 0x1018d5f0
@@ -747,7 +749,7 @@ public:
     float m_sareaBlend;             // +0x674
     s_GAM_PL_678 *m_678;            // +0x678
     unsigned char _67c[0x2c];
-    int m_6a8;                      // +0x6a8
+    float m_6a8;                    // +0x6a8
     unsigned char _6ac[0x18];
     short m_pickAmmo[2];            // +0x6c4
     int m_6c8;                      // +0x6c8
@@ -772,7 +774,10 @@ public:
     unsigned long _9c4;
     s_GAM_PL_hand m_hands[2];       // +0x9c8
     s_GAM_PL_eqp m_eqp[4];          // +0x9d8
-    unsigned char _a18[0x5c];
+    unsigned long _a18;
+    int m_a1c;                      // +0xa1c
+    int m_a20;                      // +0xa20
+    unsigned char _a24[0x50];
     int m_a74;                      // +0xa74
     float m_a78;                    // +0xa78
     unsigned char _a7c[0x8];

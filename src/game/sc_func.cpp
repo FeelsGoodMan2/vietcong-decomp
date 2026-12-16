@@ -981,7 +981,7 @@ void SC_P_101bb0f0(s_SC_plHandle *h, int a)
 }
 
 // FUNCTION: GAME 0x101bac10
-void SC_P_Set6a8(s_SC_plHandle *h, int v)
+void SC_P_Set6a8(s_SC_plHandle *h, float v)
 {
     if (h && h->m_pl)
         h->m_pl->m_6a8 = v;
@@ -1192,4 +1192,116 @@ c_GAM_PL_18 *SC_P_Get18If1Ex(s_SC_plHandle *h, int *out)
         return h->m_pl->m_18;
     }
     return NULL;
+}
+
+void GAM_10163d80(s_SC_plHandle *h, int a);         // 0x10163d80
+
+// FUNCTION: GAME 0x101bb380
+void SC_P_SetFaceStatus(s_SC_plHandle *h, int a, int b)
+{
+    if (h && h->m_pl)
+        h->m_pl->Func_1017ba70(a, 200, b, 0.2f, 0.2f);
+    else
+        COM_message("SC_P_SetFaceStatus() failed");
+}
+
+// FUNCTION: GAME 0x101bb3c0
+void SC_P_SetHandVariation(s_SC_plHandle *h, unsigned int hand, char var, float f)
+{
+    if (h && h->m_pl)
+        h->m_pl->SetHandVariation(hand, var, f);
+    else
+        COM_message("SC_P_SetHandVariation() failed");
+}
+
+// FUNCTION: GAME 0x101bb400
+void SC_P_Link3pvEqp(s_SC_plHandle *h, unsigned int slot, int type, const char *name)
+{
+    if (h && h->m_pl)
+        h->m_pl->Eqp3pv_Add(slot, type, name);
+    else
+        COM_message("SC_P_Link3pvEqp() failed");
+}
+
+// FUNCTION: GAME 0x101bb4a0
+void SC_P_AddAllAmmo(s_SC_plHandle *h)
+{
+    if (h && h->m_pl) {
+        GAM_10163d80(h, 0);
+        h->m_pl->Func_10187fe0(1, 0);
+    } else
+        COM_message("SC_P_AddAllAmmo() failed");
+}
+
+// FUNCTION: GAME 0x101bb4e0
+void SC_P_AddAmmoNoGrenade(s_SC_plHandle *h)
+{
+    if (h && h->m_pl) {
+        GAM_10163d80(h, 0);
+        h->m_pl->Func_10187fe0(0, 0);
+    } else
+        COM_message("SC_P_AddAmmoNoGrenade() failed");
+}
+
+// FUNCTION: GAME 0x101bb5c0
+float SC_P_GetPhase(s_SC_plHandle *h)
+{
+    if (h && h->m_pl)
+        return h->m_pl->GetPhaseTime();
+    COM_message("SC_P_GetPhase() failed");
+    return 0.0f;
+}
+
+// FUNCTION: GAME 0x101bbbd0
+int SC_P_IsSpecAnim(s_SC_plHandle *h)
+{
+    if (h && h->m_pl) {
+        if (h->m_pl->m_a1c && !h->m_pl->m_a20)
+            return 1;
+    } else
+        COM_message("SC_P_SetSpecAnims() failed");
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bb030
+int SC_P_HasWeapon(s_SC_plHandle *h, int id)
+{
+    if (h) {
+        for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++)
+            if (h->m_pl->m_weaponIds[i] == id)
+                return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bb1d0
+unsigned long SC_P_TakeFlag80(s_SC_plHandle *h)
+{
+    if (!h)
+        return 0;
+    c_GAM_player *pl = h->m_pl;
+    unsigned long f = pl->m_c8;
+    pl->m_c8 = f & ~0x80;
+    return f & 0x80;
+}
+
+// FUNCTION: GAME 0x101bac30
+int SC_P_Is6a8Zero(s_SC_plHandle *h)
+{
+    if (h && h->m_pl && h->m_pl->m_6a8 <= 0.0f)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bac90
+void SC_P_101bac90(s_SC_plHandle *h)
+{
+    if (h && h->m_pl) {
+        c_GAM_player *pl = h->m_pl;
+        pl->m_2d0->Func_10192000();
+        pl->m_2d0->Func_10192000();
+        pl->m_2d0->Func_10192000();
+        pl->m_2d0->Func_10192000();
+        pl->m_2d0->Func_10192000();
+    }
 }
