@@ -528,7 +528,11 @@ struct s_GAM_weapDef {
     short m_a8;                     // +0xa8 magazine size
     unsigned char _aa[0x86];
     float m_130;                    // +0x130
-    unsigned char _134[0x68];
+    unsigned char _134[0x20];
+    void *m_154;                    // +0x154
+    unsigned long _158;
+    void *m_15c;                    // +0x15c
+    unsigned char _160[0x3c];
     s_GAM_anim *m_19c;              // +0x19c
 };
 
@@ -546,12 +550,18 @@ public:
 
     s_GAM_weapDef *m_def;           // +0x00
     class c_GAM_player *m_owner;    // +0x04
-    unsigned char _08[0x10];
+    unsigned long _08;
+    s_NOD *m_0c;                    // +0x0c
+    s_NOD *m_10;                    // +0x10
+    unsigned long _14;
     s_NOD *m_nod;                   // +0x18
     void *m_eqp;                    // +0x1c
     unsigned char _20[0x1c];
     int m_3c;                       // +0x3c
-    unsigned char _40[0x60];
+    unsigned char _40[0x1c];
+    unsigned char m_5c;             // +0x5c
+    unsigned char m_5d;             // +0x5d
+    unsigned char _5e[0x42];
     float m_a0;                     // +0x0a0
     float m_a4;                     // +0x0a4
     unsigned char _a8[0x20];

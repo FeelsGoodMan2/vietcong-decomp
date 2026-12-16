@@ -3240,3 +3240,19 @@ int SC_P_Get3a8(s_SC_plHandle *h, s_GAM_out28 *out)
     out->m[9] = p->m[9];
     return 1;
 }
+
+// GLOBAL: GAME 0x1080365c
+c_ISKE *g_1080365c;
+
+// FUNCTION: GAME 0x101c6bf0
+void c_GAM_weapon::Func_101c6bf0()
+{
+    if (!m_5d && m_10) {
+        m_5d = 1;
+        ISKE_AddAttObjExt(m_owner->m_iske, m_10, m_def->m_15c, 1);
+    }
+    if (m_owner->m_04 == 1 && !m_5c && m_0c) {
+        m_5c = 1;
+        ISKE_AddAttObjExt(g_1080365c, m_0c, m_def->m_154, 0);
+    }
+}

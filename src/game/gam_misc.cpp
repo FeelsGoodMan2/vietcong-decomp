@@ -1619,3 +1619,94 @@ void SC_MANM_Set(c_GAM_manm *m, int idx, s_GAM_manmTgt *t, int d)
     else
         COM_message("SC_MANM_Set() failed, manm_index: %d", idx);
 }
+
+// GLOBAL: GAME 0x10777f08
+unsigned int g_10777f08;
+// GLOBAL: GAME 0x10777f0c
+unsigned int g_10777f0c;
+// GLOBAL: GAME 0x10777f10
+unsigned int g_10777f10;
+// GLOBAL: GAME 0x10777f14
+unsigned int g_10777f14;
+
+// FUNCTION: GAME 0x101bfff0
+void SC_GetTimes(float *out)
+{
+    out[0] = (float)g_10777f08 * 60.0f;
+    out[1] = (float)g_10777f10;
+    out[2] = (float)g_10777f0c * 60.0f;
+    out[3] = (float)g_10777f14;
+}
+
+class c_GAM_24590;
+void GAM_Delete24590(c_GAM_24590 *p);               // 0x10032ba0
+c_GAM_24590 *GAM_10031f40(char *name);              // 0x10031f40
+
+struct s_GAM_curveSnd {
+    int m_ref;
+    c_GAM_24590 *m_04;
+    int m_08, m_0c, m_10, m_14, m_18;
+    unsigned char _1c[0xc];
+
+    void Release()
+    {
+        if (--m_ref == 0) {
+            if (m_04) {
+                GAM_Delete24590(m_04);
+                m_04 = NULL;
+            }
+            if (this)
+                HeapFree(g_heap, 0, this);
+        }
+    }
+};
+
+// GLOBAL: GAME 0x10826d78
+unsigned int g_10826d78;
+// GLOBAL: GAME 0x108125f8
+s_GAM_curveSnd *g_108125f8[0x20];
+
+// FUNCTION: GAME 0x101c24a0
+void GAM_CurveSnd_Create(char *name, int b, int c, int d)
+{
+    if (g_10826d78 == 0x20) {
+        COM_message("GAM_CurveSnd_Create() failed");
+        return;
+    }
+    s_GAM_curveSnd *p = (s_GAM_curveSnd *)HeapAlloc(g_heap, 0, 0x28);
+    p->m_04 = GAM_10031f40(name);
+    if (p->m_04) {
+        p->m_08 = b;
+        p->m_0c = c;
+        p->m_10 = d;
+        p->m_14 = 0;
+        p->m_18 = 0;
+        p->m_ref = 1;
+        g_108125f8[g_10826d78++] = p;
+    }
+}
+
+// FUNCTION: GAME 0x101c2690
+void GAM_CurveSnds_Release()
+{
+    for (unsigned int i = 0; i < g_10826d78; i++)
+        g_108125f8[i]->Release();
+    g_10826d78 = 0;
+}
+
+// FUNCTION: GAME 0x101c2700
+void GAM_CurveSnds_Fce(s_GAM_curveSnd *p, int op)
+{
+    switch (op) {
+    case 1:
+        p->m_ref++;
+        break;
+    case 2:
+        p->m_14 = 0;
+        p->Release();
+        break;
+    default:
+        COM_message("GAM_CurveSnds_Fce() undefined type: %d", op);
+        break;
+    }
+}
