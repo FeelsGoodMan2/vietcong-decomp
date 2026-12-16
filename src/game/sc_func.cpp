@@ -1,5 +1,6 @@
 // Script API (SC_*) functions implemented in game.dll.
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <logs.h>
 #include "gam_player.h"
@@ -184,3 +185,124 @@ int SC_101b9290(int a, int b, int c, int d) { return g_10803618.Func_101ad300(a,
 
 // FUNCTION: GAME 0x101b9500
 int SC_101b9500(int a, int b, int c, int d) { return SC_101b9400(a, b, c, d, 0); }
+
+// FUNCTION: GAME 0x101b8f70
+float SC_VectorLen(c_Vector3 *v) { return v->Length(); }
+
+// FUNCTION: GAME 0x101b8fa0
+float SC_VectorLen2(c_Vector3 *v) { return v->x * v->x + v->y * v->y + v->z * v->z; }
+
+// FUNCTION: GAME 0x101b8fd0
+float SC_rndf(float max) { return (rand() * (2.0f / 32767.0f) - 1.0f) * max; }
+
+// FUNCTION: GAME 0x101b9c00
+int SC_PreloadSound(unsigned long id, int a) { return SNDS_PreloadSound(id, a); }
+
+// FUNCTION: GAME 0x101b9c20
+void SC_PlayerFade(unsigned long a, float b, float c) { COM_SndExt_PlayerFade_Set(a, 0, b, c); }
+
+// FUNCTION: GAME 0x101b9540
+s_EFF *SC_CreatePtc(unsigned long id, c_Vector3 *pos) { return PTC_Create_Static(id, pos, 1.0f, 1.0f); }
+
+// SIZE 0x2c
+struct s_SC_106b4580 {
+    unsigned long d[11];
+};
+
+// GLOBAL: GAME 0x106b4580
+s_SC_106b4580 g_106b4580;
+
+// FUNCTION: GAME 0x101b9830
+void SC_Set106b4580(s_SC_106b4580 *p) { g_106b4580 = *p; }
+
+// GLOBAL: GAME 0x107790e8
+c_Vector3 g_107790e8;
+
+// FUNCTION: GAME 0x101b9790
+void SC_Set107790e8(c_Vector3 *v) { g_107790e8 = *v; }
+
+void GAM_100c4490(int a);                           // 0x100c4490
+int GAM_100c4430(void *p, int b);                   // 0x100c4430
+int GAM_101aa1d0(int a, int b);                     // 0x101aa1d0
+void GAM_10115f10(int a);                           // 0x10115f10
+
+struct s_SC_obj0c {
+    unsigned char _00[0xc];
+    int m_0c;                       // +0x0c
+};
+
+struct s_SC_2f68 {
+    unsigned char _0000[0x2f68];
+    int m_2f68;                     // +0x2f68
+    int m_2f6c;                     // +0x2f6c
+};
+
+// GLOBAL: GAME 0x10777fd0
+int g_10777fd0;
+// GLOBAL: GAME 0x10777330
+int g_10777330;
+// GLOBAL: GAME 0x10800a4c
+float g_10800a4c;
+// GLOBAL: GAME 0x10800a54
+float g_10800a54;
+// GLOBAL: GAME 0x107cfc4c
+int g_107cfc4c;
+// GLOBAL: GAME 0x107cfc50
+int g_107cfc50;
+// GLOBAL: GAME 0x107c0f44
+unsigned int g_107c0f44;
+// GLOBAL: GAME 0x10777d90
+int g_10777d90;
+
+// FUNCTION: GAME 0x101bf1a0
+void SC_SetNot10777fd0(int v) { g_10777fd0 = v == 0; }
+
+// FUNCTION: GAME 0x101bf210
+void SC_101bf210(int a) { GAM_100c4490(a); }
+
+// FUNCTION: GAME 0x101bf220
+int SC_101bf220(s_SC_obj0c *p) { return GAM_100c4430(p, p->m_0c); }
+
+// FUNCTION: GAME 0x101bf240
+c_COM_Car *SC_CarCreate(s_NOD *nod, s_SC_Car_Init *init) { return COM_Car_Create(nod, init); }
+
+// FUNCTION: GAME 0x101bf4e0
+int SC_Get2f68(s_SC_2f68 *p) { return p->m_2f68; }
+
+// FUNCTION: GAME 0x101bf4f0
+int SC_Get2f6c(s_SC_2f68 *p) { return p->m_2f6c; }
+
+// FUNCTION: GAME 0x101bf500
+int SC_101bf500(int a) { return GAM_101aa1d0(a, 0); }
+
+// FUNCTION: GAME 0x101bf8d0
+void SC_Set10777330(int v) { g_10777330 = v; }
+
+// FUNCTION: GAME 0x101bf8e0
+float SC_Get10800a4c() { return g_10800a4c; }
+
+// FUNCTION: GAME 0x101bf8f0
+float SC_Get10800a54() { return g_10800a54; }
+
+// FUNCTION: GAME 0x101bfc80
+void SC_Set107cfc4c(int v) { g_107cfc4c = v; }
+
+// FUNCTION: GAME 0x101bfc90
+void SC_Set107cfc50(int v) { g_107cfc50 = v; }
+
+// FUNCTION: GAME 0x101bfb10
+void SC_101bfb10(int a) { GAM_10115f10(a); }
+
+// FUNCTION: GAME 0x101bfbe0
+int SC_Deref(int *p)
+{
+    if (!p)
+        return 0;
+    return *p;
+}
+
+// FUNCTION: GAME 0x101bffe0
+int SC_Bit4_107c0f44() { return (g_107c0f44 >> 4) & 1; }
+
+// FUNCTION: GAME 0x101bfee0
+int SC_Get10777d90() { return g_10777d90; }

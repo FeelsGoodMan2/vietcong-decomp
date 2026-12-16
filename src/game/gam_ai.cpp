@@ -189,3 +189,16 @@ void GAM_ResetGroupPts(c_GAM_player *pl)
             ai->ResetPts();
     }
 }
+
+struct s_GAM_pos {
+    c_Vector3 m_pos;                // +0x00
+
+    float Dist2(c_Vector3 v);                       // 0x10193cb0
+};
+
+// FUNCTION: GAME 0x10193cb0
+float s_GAM_pos::Dist2(c_Vector3 v)
+{
+    c_Vector3 d = m_pos - v;
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
