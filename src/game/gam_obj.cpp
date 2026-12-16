@@ -2407,3 +2407,124 @@ void c_GAM_skeScene::Release()
         m_04 = 0;
     }
 }
+
+// GLOBAL: GAME 0x1071bbd0
+int g_1071bbd0;
+
+// FUNCTION: GAME 0x100e3c60
+void GAM_MusicPause(int resume)
+{
+    if (!g_1071bbd0)
+        return;
+    if (!resume) {
+        if (g_1071bbd4 & 0x40) {
+            if (g_1071bbd4 & 1)
+                SNDS_Music_StopFade(g_1071bbac, 2000);
+            g_1071bbd4 &= ~0x40;
+        }
+    } else if (!(g_1071bbd4 & 0x40)) {
+        g_1071bbd4 |= 0x40;
+    }
+}
+
+// GLOBAL: GAME 0x1071bbd8
+int g_1071bbd8;
+// GLOBAL: GAME 0x1071bbcc
+void *g_1071bbcc;
+
+void GAM_101022a0();                                // 0x101022a0
+void GAM_100896b0(int magic);                       // 0x100896b0
+
+// FUNCTION: GAME 0x100e4390
+void GAM_100e4390()
+{
+    if (g_1071bbd8) {
+        GAM_101022a0();
+        if (g_1071bbcc) {
+            HeapFree(g_heap, 0, g_1071bbcc);
+            g_1071bbcc = NULL;
+        }
+        GAM_100896b0(0x66112233);
+        g_1071bbd8 = 0;
+    }
+}
+
+struct s_GAM_lig88 {
+    int m[9];
+    int m_fog[13];                  // +0x24
+};
+
+// GLOBAL: GAME 0x106a5240
+s_GAM_lig88 g_sceneLig;
+
+class c_GAM_ligBlend {
+public:
+    void Set(const s_GAM_lig88 *l, float t);        // 0x100dc5d0
+
+    int m_00;                       // +0x00
+    float m_04;                     // +0x04
+    s_GAM_lig88 m_from;             // +0x08
+    s_GAM_lig88 m_to;               // +0x60
+};
+
+// FUNCTION: GAME 0x100dc5d0
+void c_GAM_ligBlend::Set(const s_GAM_lig88 *l, float t)
+{
+    if (t <= 0.0f) {
+        g_sceneLig = *l;
+        return;
+    }
+    m_from = g_sceneLig;
+    m_to = *l;
+    m_00 = 0;
+    m_04 = t;
+}
+
+class c_GAM_ligPending {
+public:
+    void Apply();                                   // 0x100dc470
+
+    unsigned char _00[0xb8];
+    int m_pending;                  // +0xb8
+    s_GAM_lig88 m_lig;              // +0xbc
+};
+
+// FUNCTION: GAME 0x100dc470
+void c_GAM_ligPending::Apply()
+{
+    if (m_pending) {
+        g_sceneLig = m_lig;
+        COM_REN_SetSceneLighting((s_lig_scene_lighting *)&g_sceneLig);
+        COM_REN_SetSceneLightFog((s_COM_SceneLightFog *)g_sceneLig.m_fog);
+        m_pending = 0;
+    }
+}
+
+class c_GAM_okNode : public c_GAM_node {
+public:
+    unsigned char _e4[0x28];
+    int m_10c;                      // +0x10c
+    int m_110;                      // +0x110
+    unsigned char _114[0xcc];
+    char *m_1e0;                    // +0x1e0
+    int *m_1e4;                     // +0x1e4
+    char **m_1e8;                   // +0x1e8
+};
+
+// FUNCTION: GAME 0x100e0ee0
+int GAM_OkNodeMsg(int id, c_GAM_okNode *n, int msg)
+{
+    int r = 0;
+    if (msg == 0x101) {
+        if (id == n->m_110) {
+            n->V6();
+            r = 1;
+        }
+        if (id == n->m_10c) {
+            *n->m_1e8 = n->m_1e0 + 0x8c;
+            *n->m_1e4 = 13;
+            r = 1;
+        }
+    }
+    return r;
+}
