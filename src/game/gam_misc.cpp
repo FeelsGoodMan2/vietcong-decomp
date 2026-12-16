@@ -405,6 +405,7 @@ public:
     float m_88;
     float m_8c;
     int m_90;
+    unsigned char _94[0x60];
 };
 
 // FUNCTION: GAME 0x1014afa0
@@ -1870,4 +1871,25 @@ void c_GAM_pgst::Save()
         GAM_RegSetDword(h, "Pgsti", m_4d20);
         GAM_RegClose(h);
     }
+}
+
+// GLOBAL: GAME 0x107965d8
+int g_107965d8;
+// GLOBAL: GAME 0x10797df0
+c_GAM_14afa0 g_10797df0[2][40];
+
+int GAM_101c2b20(char *name, int a);                // 0x101c2b20
+extern c_GAM_797de0 g_10797de0;
+
+// STUB: GAME 0x1013cc90 induction base pointer and epilogue scheduling
+void GAM_MP_LoadIni()
+{
+    g_107965d8 = 0;
+    for (unsigned int j = 0; j < 2; j++)
+        for (unsigned int i = 0; i < 40; i++)
+            g_10797df0[j][i].Reset();
+    GAM_101c2b20("ini\\mp.txt", 0);
+    if (!GAM_101c2b20("ini\\mpfa.txt", 1))
+        GAM_101c2b20("ini\\mp.txt", 1);
+    g_10797de0.m_00 = 0;
 }
