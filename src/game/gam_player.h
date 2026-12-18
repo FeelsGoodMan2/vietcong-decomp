@@ -178,6 +178,7 @@ struct s_GAM_PL_678 {
     void Func_101a38e0(int a, int b);               // 0x101a38e0
     int Func_101a37d0();                            // 0x101a37d0
     void Func_10199bc0();                           // 0x10199bc0
+    int Func_101a5ac0(int a, int b);                // 0x101a5ac0
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
     void Set304(int v);                             // 0x101a4cf0

@@ -932,3 +932,45 @@ void s_GAM_PL_678::Func_10199bc0()
     o->SelectWeapon(sel);
     m_e60 = 5.0f;
 }
+
+class c_GAM_plGroup {
+public:
+    int AnyOther(c_GAM_player *excl, int a, int b); // 0x100c7d90
+
+    unsigned char _00[0xc];
+    unsigned int m_count;
+    c_GAM_player **m_pl;
+};
+
+// FUNCTION: GAME 0x100c7d90
+int c_GAM_plGroup::AnyOther(c_GAM_player *excl, int a, int b)
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        c_GAM_player *p = m_pl[i];
+        if (p != excl && p->m_678 && p->m_678->Func_101a5ac0(a, b))
+            return 1;
+    }
+    return 0;
+}
+
+struct s_GAM_spcEnt {
+    int m_00;
+    c_POS *m_04;
+};
+
+struct s_GAM_spc1c {
+    unsigned char _00[0x10];
+    unsigned int m_count;
+    unsigned long _14;
+    s_GAM_spcEnt *m_ents;
+};
+
+// FUNCTION: GAME 0x100dd150
+void GAM_RenderSpecials()
+{
+    for (unsigned int j = 0; j < 32; j++) {
+        s_GAM_spc1c *g = &((s_GAM_spc1c *)g_10718570)[j];
+        for (unsigned int i = 0; i < ((s_GAM_spc1c *)g_10718570)[j].m_count; i++)
+            BES_RenderSpecial(((s_GAM_spc1c *)g_10718570)[j].m_ents[i].m_04, 0x16, (s_NOD *)g, i);
+    }
+}
