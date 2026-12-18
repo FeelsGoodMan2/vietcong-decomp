@@ -748,6 +748,8 @@ struct s_GAM_parArr {
 class c_GAM_par2 {
 public:
     int SetA(const s_GAM_par20 *p, int mask);       // 0x10025f80
+    int GetA(s_GAM_par20 *out);                     // 0x10025f50
+    int GetB(s_GAM_par20 *out);                     // 0x10025ff0
     int SetB(const s_GAM_par20 *p, int mask);       // 0x10026020
 
     unsigned char _00[0x160];
@@ -1063,6 +1065,8 @@ void GAM_100e5d60()
 class c_GAM_mat44 {
 public:
     void SetTranslate(const c_Vector3 *v);          // 0x10031f00
+    c_GAM_mat44 *Init(int ident);                   // 0x10041d40
+    void SetTranslate(float x, float y, float z);   // 0x10041d80
 
     float m[16];
 };
@@ -1137,4 +1141,50 @@ int c_GAM_grid::SetColName(unsigned int col, const c_GAM_flag01 &s)
         return -1;
     m_cols[col].m_name = s;
     return 0;
+}
+
+// FUNCTION: GAME 0x10025f50
+int c_GAM_par2::GetA(s_GAM_par20 *out)
+{
+    if (out && m_1a4 == 2) {
+        *out = m_160;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10025ff0
+int c_GAM_par2::GetB(s_GAM_par20 *out)
+{
+    if (out && m_1a4 == 2) {
+        *out = m_174;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10041d40
+c_GAM_mat44 *c_GAM_mat44::Init(int ident)
+{
+    if (ident) {
+        memset(this, 0, sizeof(*this));
+        m[15] = 1.0f;
+        m[10] = 1.0f;
+        m[5] = 1.0f;
+        m[0] = 1.0f;
+    }
+    return this;
+}
+
+// FUNCTION: GAME 0x10041d80
+void c_GAM_mat44::SetTranslate(float x, float y, float z)
+{
+    memset(this, 0, sizeof(*this));
+    m[15] = 1.0f;
+    m[10] = 1.0f;
+    m[5] = 1.0f;
+    m[0] = 1.0f;
+    m[12] = x;
+    m[13] = y;
+    m[14] = z;
 }

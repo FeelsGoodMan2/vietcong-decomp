@@ -4112,3 +4112,90 @@ void GAM_MenuCheck(HMENU menu, UINT item, int on)
     mi.fMask = MIIM_STATE;
     SetMenuItemInfoA(menu, item, FALSE, &mi);
 }
+
+struct s_GAM_btree {
+    unsigned long _00;
+    s_GAM_btree *m_04;
+    s_GAM_btree *m_08;
+};
+
+// FUNCTION: GAME 0x10056360
+void GAM_FreeBTree(s_GAM_btree *n)
+{
+    if (n) {
+        if (n->m_04)
+            GAM_FreeBTree(n->m_04);
+        if (n->m_08)
+            GAM_FreeBTree(n->m_08);
+        HeapFree(g_heap, 0, n);
+    }
+}
+
+struct s_GAM_v3d {
+    float x, y, z;
+};
+
+struct s_GAM_xf5c {
+    unsigned char _00[0xc];
+    s_GAM_v3d m_0c;
+    s_GAM_v3d m_18;
+};
+
+class c_GAM_xfHold {
+public:
+    s_GAM_v3d GetA();                               // 0x1005e4e0
+    s_GAM_v3d GetB();                               // 0x1005e520
+
+    unsigned char _00[0x5c];
+    s_GAM_xf5c *m_5c;
+};
+
+// FUNCTION: GAME 0x1005e4e0
+s_GAM_v3d c_GAM_xfHold::GetA()
+{
+    s_GAM_v3d r;
+    r.x = m_5c->m_0c.x;
+    r.y = m_5c->m_0c.y;
+    r.z = m_5c->m_0c.z;
+    return r;
+}
+
+// FUNCTION: GAME 0x1005e520
+s_GAM_v3d c_GAM_xfHold::GetB()
+{
+    s_GAM_v3d r;
+    r.x = m_5c->m_18.x;
+    r.y = m_5c->m_18.y;
+    r.z = m_5c->m_18.z;
+    return r;
+}
+
+class c_GAM_dlistF {
+public:
+    void FreeChain(s_GAM_dlnk *p);                  // 0x1005fe20
+};
+
+// FUNCTION: GAME 0x1005fe20
+void c_GAM_dlistF::FreeChain(s_GAM_dlnk *p)
+{
+    if (p) {
+        do {
+            s_GAM_dlnk *n = p->m_next;
+            if (p)
+                HeapFree(g_heap, 0, p);
+            p = n;
+        } while (p);
+    }
+}
+
+// GLOBAL: GAME 0x1054bae0
+unsigned int g_1054bae0;
+
+// FUNCTION: GAME 0x10085490
+void GAM_ReadChk419()
+{
+    if (IsDlgButtonChecked(g_104f59b0, 0x419) == 1)
+        g_1054bae0 |= 1;
+    else
+        g_1054bae0 &= ~1;
+}

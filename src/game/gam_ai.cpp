@@ -1218,3 +1218,19 @@ c_GAM_player *c_GAM_follow::GetLeader(c_GAM_player *p)
     }
     return NULL;
 }
+
+struct s_GAM_wnode2 {
+    unsigned char _00[0x58];
+    unsigned int m_58;
+    unsigned char _5c[0xc];
+    unsigned int m_num;
+    s_GAM_wnode2 **m_kids;
+};
+
+// FUNCTION: GAME 0x10079fb0
+void GAM_10079fb0(s_GAM_wnode2 *n)
+{
+    n->m_58 &= ~0x8000;
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_10079fb0(n->m_kids[i]);
+}
