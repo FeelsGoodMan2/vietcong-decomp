@@ -4417,3 +4417,84 @@ void GAM_LinkSelf(s_GAM_lnode70 *n)
     for (unsigned int i = 0; i < n->m_num; i++)
         GAM_LinkSelf(n->m_kids[i]);
 }
+
+// FUNCTION: GAME 0x100ea260
+unsigned int GAM_TokLen(char *s)
+{
+    unsigned int i = 0;
+    unsigned int n = GAM_StrLen(s);
+    for (; i < n; i++) {
+        char c = s[i];
+        if (c == ' ' || c == '"' || c == ',' || c == ')')
+            break;
+    }
+    return i;
+}
+
+struct s_GAM_q16 {
+    int v[4];
+};
+
+class c_GAM_q16 {
+public:
+    void Rewind();                                  // 0x10102cf0
+
+    s_GAM_q16 *m_00;
+    int m_04;
+    unsigned long _08;
+    unsigned int m_0c;
+};
+
+// STUB: GAME 0x10102cf0 16-byte copy register schedule
+void c_GAM_q16::Rewind()
+{
+    s_GAM_q16 *base = m_00;
+    *base = base[m_0c];
+    m_04 = 1;
+    m_0c = 0;
+}
+
+float GAM_10023d50(float x);                        // 0x10023d50
+
+// FUNCTION: GAME 0x1014b3c0
+int GAM_AngleToByte(float a)
+{
+    a *= 0.15915494f;
+    return (int)((a - GAM_10023d50(a)) * 256.0f);
+}
+
+// GLOBAL: GAME 0x106ad6c8
+int g_106ad6c8;
+
+void GAM_100cf210(s_NOD *n, int a);                 // 0x100cf210
+
+// FUNCTION: GAME 0x100cf690
+void GAM_100cf690()
+{
+    int save = g_106ad6c8;
+    g_106ad6c8 = 0;
+    GAM_100cf210(g_1022fc90, g_1020da78[0] != 0);
+    g_106ad6c8 = save;
+}
+
+// GLOBAL: GAME 0x1071bbb4
+int *g_1071bbb4;
+// GLOBAL: GAME 0x1071bb8c
+int *g_1071bb8c;
+
+// FUNCTION: GAME 0x100e58c0
+int GAM_100e58c0(int a, int b, int code, int v)
+{
+    int r = 0;
+    switch (code) {
+    case 0x6604:
+        *g_1071bbb4 = 0x18;
+        break;
+    case 0x6605:
+        *g_1071bbb4 = 5;
+        *g_1071bb8c = v;
+        r = 1;
+        break;
+    }
+    return r;
+}

@@ -1440,7 +1440,10 @@ void *c_GAM_ptrVec::Get(unsigned int i)
 
 class c_GAM_1071bbe8 {
 public:
+    ~c_GAM_1071bbe8();                              // 0x100e6b90
     void Func_100e6e10(int a);                      // 0x100e6e10
+
+    int *m_00;
 };
 
 // GLOBAL: GAME 0x1071bbe8
@@ -1451,6 +1454,16 @@ void GAM_100eacf0(int a)
 {
     if (g_1071bbe8)
         g_1071bbe8->Func_100e6e10(a);
+}
+
+// FUNCTION: GAME 0x100eacb0
+void GAM_100eacb0()
+{
+    if (g_1071bbe8) {
+        *g_1071bbe8->m_00 = 0;
+        delete g_1071bbe8;
+        g_1071bbe8 = NULL;
+    }
 }
 
 class c_GAM_ee9d0 {
