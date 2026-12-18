@@ -4102,3 +4102,13 @@ int GAM_NetSend64(int code, int to, s_GAM_netOut *o)
     }
     return 1;
 }
+
+// FUNCTION: GAME 0x10065e50
+void GAM_MenuCheck(HMENU menu, UINT item, int on)
+{
+    MENUITEMINFOA mi;
+    mi.fState = on ? MFS_CHECKED : 0;
+    mi.cbSize = sizeof(mi);
+    mi.fMask = MIIM_STATE;
+    SetMenuItemInfoA(menu, item, FALSE, &mi);
+}

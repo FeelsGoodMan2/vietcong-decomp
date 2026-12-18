@@ -2974,3 +2974,48 @@ int c_GAM_nodeSl::Handle(unsigned int code, int a, int b)
     }
     return Func_10001b70(code, a, b);
 }
+
+class c_GAM_bufSink {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void SetBuf(s_GAM_rcbuf *b);
+};
+
+class c_GAM_twoSink : public c_GAM_node {
+public:
+    void SetBufAll(s_GAM_rcbuf *b);                 // 0x1000b620
+
+    unsigned char _e4[0x10];
+    c_GAM_bufSink *m_f4;            // +0xf4
+    unsigned long _f8;
+    c_GAM_bufSink *m_fc;            // +0xfc
+};
+
+// FUNCTION: GAME 0x1000b620
+void c_GAM_twoSink::SetBufAll(s_GAM_rcbuf *b)
+{
+    m_f4->SetBuf(b);
+    m_fc->SetBuf(b);
+    SetBuf(b);
+}
+
+class c_GAM_twoSinkB : public c_GAM_node {
+public:
+    void SetBufAll(s_GAM_rcbuf *b);                 // 0x100133f0
+
+    unsigned char _e4[0xc];
+    c_GAM_bufSink *m_f0;            // +0xf0
+    c_GAM_bufSink *m_f4;            // +0xf4
+};
+
+// FUNCTION: GAME 0x100133f0
+void c_GAM_twoSinkB::SetBufAll(s_GAM_rcbuf *b)
+{
+    if (m_f0)
+        m_f0->SetBuf(b);
+    if (m_f4)
+        m_f4->SetBuf(b);
+    SetBuf(b);
+}

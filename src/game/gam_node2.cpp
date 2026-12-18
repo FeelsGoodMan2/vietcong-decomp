@@ -72,16 +72,23 @@ struct s_GAM_cellRow {
     s_GAM_cell **m_cells;           // +0x00
 };
 
+struct s_GAM_colHdr {
+    unsigned char _00[8];
+    c_GAM_flag01 m_name;            // +0x08
+};
+
 class c_GAM_grid {
 public:
     int GetCell(unsigned int row, unsigned int col, s_GAM_cell *out); // 0x10017ad0
     int GetMetric(int which);                       // 0x100184c0
+    int SetColName(unsigned int col, const c_GAM_flag01 &s); // 0x10017aa0
 
     unsigned char _00[0x110];
     s_GAM_cellRow **m_rows;         // +0x110
     unsigned char _114[0x4];
     unsigned int m_numRows;         // +0x118
-    unsigned char _11c[0x8];
+    s_GAM_colHdr *m_cols;           // +0x11c
+    unsigned char _120[0x4];
     unsigned int m_numCols;         // +0x124
     unsigned char _128[0x10];
     int m_138;                      // +0x138
@@ -1051,4 +1058,83 @@ void GAM_100e5d60()
             g_1071bbdc = NULL;
         }
     }
+}
+
+class c_GAM_mat44 {
+public:
+    void SetTranslate(const c_Vector3 *v);          // 0x10031f00
+
+    float m[16];
+};
+
+// FUNCTION: GAME 0x10031f00
+void c_GAM_mat44::SetTranslate(const c_Vector3 *v)
+{
+    memset(this, 0, sizeof(*this));
+    m[15] = 1.0f;
+    m[10] = 1.0f;
+    m[5] = 1.0f;
+    m[0] = 1.0f;
+    m[12] = v->x;
+    m[13] = v->y;
+    m[14] = v->z;
+}
+
+struct s_GAM_manmSeg {
+    unsigned char _00[0x14];
+    int m_14;
+    int m_18;
+    int m_1c;
+};
+
+class c_GAM_manm2 {
+public:
+    float GetDur(unsigned int i);                   // 0x10033940
+
+    s_GAM_manmSeg ***m_00;
+    unsigned long _04;
+    unsigned int m_08;
+};
+
+// STUB: GAME 0x10033940 register naming (eax/edx)
+float c_GAM_manm2::GetDur(unsigned int i)
+{
+    if (i >= m_08)
+        return 0.0f;
+    return (float)((*m_00[i])->m_18 - (*m_00[i])->m_14 + 1) / (*m_00[i])->m_1c;
+}
+
+struct s_GAM_out5 {
+    int m_00, m_04, m_08, m_0c, m_10;
+};
+
+class c_GAM_sl5 {
+public:
+    void Get(s_GAM_out5 *o);                        // 0x10014c60
+
+    unsigned char _00[0xfc];
+    int m_fc, m_100, m_104;
+    unsigned char _108[8];
+    int m_110;
+    unsigned char _114[0x1c];
+    int m_130;
+};
+
+// FUNCTION: GAME 0x10014c60
+void c_GAM_sl5::Get(s_GAM_out5 *o)
+{
+    o->m_00 = m_fc;
+    o->m_04 = m_100;
+    o->m_08 = m_104;
+    o->m_0c = m_110;
+    o->m_10 = m_130;
+}
+
+// FUNCTION: GAME 0x10017aa0
+int c_GAM_grid::SetColName(unsigned int col, const c_GAM_flag01 &s)
+{
+    if (col >= m_numCols)
+        return -1;
+    m_cols[col].m_name = s;
+    return 0;
 }

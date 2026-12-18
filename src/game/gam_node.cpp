@@ -409,3 +409,12 @@ int c_GAM_inner::SetRangeFlag(int a, int b, int on)
     }
     return n;
 }
+
+// FUNCTION: GAME 0x1000ed70
+int c_GAM_inner::GetItemText(unsigned int i, c_GAM_flag01 *out)
+{
+    if (i >= m_numItems)
+        return -1;
+    *out = *(c_GAM_flag01 *)((char *)m_items[i] + 8);
+    return out->Func_10003e00();
+}

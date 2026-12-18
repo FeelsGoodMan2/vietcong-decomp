@@ -139,6 +139,7 @@ public:
     int CountFlagged();                             // 0x1000df00
     int GetFlagged(unsigned int max, unsigned int *out); // 0x1000df30
     int SetRangeFlag(int a, int b, int on);         // 0x1000de80
+    int GetItemText(unsigned int i, class c_GAM_flag01 *out); // 0x1000ed70
     int Func_1000ede0(int i);                       // 0x1000ede0
 };
 
@@ -151,6 +152,7 @@ public:
     c_GAM_flag01 &operator=(const char *s);         // 0x10003e10
     c_GAM_flag01 &operator=(const unsigned short *s); // 0x10003e70
     c_GAM_flag01 &operator=(const c_GAM_flag01 &o); // 0x10003ed0
+    int Func_10003e00();                            // 0x10003e00
 
     unsigned short *m_00;           // +0x00
     int m_04;                       // +0x04

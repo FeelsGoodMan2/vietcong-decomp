@@ -104,6 +104,7 @@ address,name,size,match
 0x1000b580,c_GAM_outer::Func_1000b580,32,100.00
 0x1000b5a0,c_GAM_outer::Func_1000b5a0,32,100.00
 0x1000b5c0,c_GAM_nodeSl::Handle,96,100.00
+0x1000b620,c_GAM_twoSink::SetBufAll,48,100.00
 0x1000b650,c_GAM_scrollView::SetDims,96,100.00
 0x1000b790,GAM_FreeHeapObj,64,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
@@ -122,6 +123,7 @@ address,name,size,match
 0x1000dff0,c_GAM_inner::Func_1000dff0,48,100.00
 0x1000e110,c_GAM_inner::Func_1000e110,16,100.00
 0x1000e120,c_GAM_inner::Get11c,16,100.00
+0x1000ed70,c_GAM_inner::GetItemText,64,100.00
 0x1000edb0,c_GAM_inner::Func_1000edb0,48,100.00
 0x1000ede0,c_GAM_inner::Func_1000ede0,48,100.00
 0x1000ee10,c_GAM_inner::SetItem14,48,100.00
@@ -139,7 +141,9 @@ address,name,size,match
 0x10012ff0,GAM_10012ff0,48,100.00
 0x100131e0,GAM_100131e0,48,100.00
 0x10013350,c_GAM_refC::~c_GAM_refC,16,100.00
+0x100133f0,c_GAM_twoSinkB::SetBufAll,64,100.00
 0x10013a70,c_GAM_sized::SetSize,48,100.00
+0x10014c60,c_GAM_sl5::Get,64,100.00
 0x10014ca0,c_GAM_slider::SetValue,112,100.00
 0x10014d10,c_GAM_misc::Get104,16,100.00
 0x10015090,c_GAM_rangeCtl::SetCfg,112,100.00
@@ -150,6 +154,7 @@ address,name,size,match
 0x100160f0,c_GAM_misc::Func_100160f0,32,100.00
 0x10016c90,c_GAM_misc::Func_10016c90,32,87.50
 0x10017a70,c_GAM_ent16s::SwapA,48,100.00
+0x10017aa0,c_GAM_grid::SetColName,48,100.00
 0x10017ad0,c_GAM_grid::GetCell,96,100.00
 0x10017ed0,c_GAM_misc::Get118,16,100.00
 0x10017ee0,c_GAM_misc::GetF4,16,100.00
@@ -277,6 +282,7 @@ address,name,size,match
 0x1002aa20,GAM_ListSelData,80,100.00
 0x1002f010,c_GAM_vec::Length,48,100.00
 0x1002f040,GAM_VecScaleR,80,100.00
+0x10031f00,c_GAM_mat44::SetTranslate,64,100.00
 0x10031f40,GAM_LoadAnimFile,128,100.00
 0x10032b80,GAM_RangePos,32,100.00
 0x10032ba0,GAM_Delete24590,32,100.00
@@ -285,6 +291,7 @@ address,name,size,match
 0x10033250,GAM_MatMul,112,52.68
 0x100332c0,c_GAM_tree::IsHidden,32,100.00
 0x100338e0,s_GAM_namedList::Find,96,100.00
+0x10033940,c_GAM_manm2::GetDur,48,87.50
 0x10034850,c_GAM_ptrArr::Count,16,100.00
 0x10034860,c_GAM_ptrArr::Get20,32,59.38
 0x10034880,s_GAM_arr8::RemoveAt,96,100.00
@@ -370,6 +377,7 @@ address,name,size,match
 0x1005d3a0,GAM_SetDlgFloat,128,100.00
 0x1005fe50,c_GAM_dlist::Append,128,96.88
 0x100643a0,GAM_SceneWiz3Proc,128,100.00
+0x10065e50,GAM_MenuCheck,64,100.00
 0x100677e0,GAM_DeleteEmptyPtl,128,100.00
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00
