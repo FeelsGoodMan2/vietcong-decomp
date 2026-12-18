@@ -3935,7 +3935,11 @@ void c_GAM_replayShot::Shot()
 
 struct s_GAM_snd4c {
     void Stop(int a, int b);                        // 0x10118c30
-    unsigned char _00[0x38];
+    unsigned char _00[0x14];
+    int m_14;
+    unsigned long _18;
+    int m_1c;
+    unsigned char _20[0x18];
     float m_38;
     float m_3c;
     int m_40;
@@ -4018,4 +4022,55 @@ float GAM_SpeechMaxTimeId(int id)
         }
     }
     return best;
+}
+
+// FUNCTION: GAME 0x1011bcf0
+void GAM_SetRadioQueue(unsigned int n, void *src)
+{
+    if (n > 15)
+        n = 15;
+    g_1072341c = n;
+    memcpy(g_107632f0, src, n * 8);
+    g_10763368 = 0x84c;
+    g_1075ca54 = 4.0f;
+    SNDS_PlaySound(0, 0x2ad1, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+}
+
+// GLOBAL: GAME 0x1075cdb0
+unsigned int g_1075cdb0;
+// GLOBAL: GAME 0x1075cdb4
+unsigned int g_1075cdb4;
+
+class c_GAM_dlgQ {
+public:
+    void Init(int a);                               // 0x1011e8a0
+};
+
+// FUNCTION: GAME 0x1011ec20
+void GAM_DlgQNext()
+{
+    if (!g_1075cda0)
+        ((c_GAM_dlgQ *)&g_1075cda0)->Init(1);
+    if (g_1075cda0 && (unsigned int)g_1075cda4 > 0 && (unsigned int)g_1075cda4 <= 2
+        && g_1075cdb0 < g_1075cdb4 - 1) {
+        SNDS_PlaySound(0, 0x785, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+        g_1075cdb0++;
+    }
+}
+
+extern int g_10768770;
+extern int g_10768778;
+
+// FUNCTION: GAME 0x1011a8f0
+void HUD_SPCH_RadioEnd()
+{
+    if (!g_10768770)
+        COM_message("HUD_SPCH_RadioEnd() error");
+    int i;
+    for (i = g_10770d54 - 1; i != -1; i--)
+        if (g_10775d00[i].m_14 == g_10768770)
+            break;
+    g_10775d00[i].m_1c = 1;
+    g_10768770 = 0;
+    g_10768778 = 0;
 }
