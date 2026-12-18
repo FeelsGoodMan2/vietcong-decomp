@@ -2330,3 +2330,59 @@ int GAM_AddLine(int a, int b, int c, int d, int col)
     }
     return -1;
 }
+
+struct s_SAV_10126420 {
+    unsigned long m_00;
+    unsigned long m_04;
+    unsigned long m_08;
+    unsigned long m_0c;
+    unsigned long m_10;
+    unsigned long m_14;
+    unsigned long m_18;
+    unsigned long m_1c;
+    unsigned long m_20;
+    unsigned long m_24;
+    unsigned long m_28;
+    void Get(char *buf, unsigned long &pos);
+};
+
+// FUNCTION: GAME 0x10126420
+void s_SAV_10126420::Get(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(&m_10, buf, pos, 4);
+    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    GAM_SAV_Get(&m_24, buf, pos, 4);
+    GAM_SAV_Get(&m_28, buf, pos, 4);
+    m_0c = 0;
+}
+
+void GAM_1013a340(UINT a, UINT b);                  // 0x1013a340
+
+// STUB: GAME 0x1013ab60 ebx push placement (callee-save shrink-wrap)
+BOOL CALLBACK GAM_OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_INITDIALOG:
+        CheckDlgButton(hwnd, 0x4a1, 0);
+        CheckDlgButton(hwnd, 0x4a2, 0);
+        SetFocus(GetDlgItem(hwnd, 0x4a3));
+        return 0;
+    case WM_COMMAND:
+        switch (LOWORD(wp)) {
+        case 0x4a3: {
+            UINT a = IsDlgButtonChecked(hwnd, 0x4a1);
+            GAM_1013a340(a, IsDlgButtonChecked(hwnd, 0x4a2));
+        }
+        case 2:
+            EndDialog(hwnd, 0);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
