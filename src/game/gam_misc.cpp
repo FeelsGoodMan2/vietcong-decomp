@@ -4607,3 +4607,26 @@ void c_GAM_e920Own::Dispatch(s_GAM_e920Ref *r)
 {
     m_10[r->m_04].Func_100c71c0(this, r);
 }
+
+class c_GAM_ev12b {
+public:
+    void Func_10112310(int a, int b);               // 0x10112310
+};
+
+// FUNCTION: GAME 0x101122f0
+int GAM_101122f0(int a, int b, c_GAM_ev12b *o)
+{
+    o->Func_10112310(a, b);
+    return 1;
+}
+
+class c_GAM_d60 {
+public:
+    void Func_10103d60(int a, int b, int c, int d); // 0x10103d60
+};
+
+// FUNCTION: GAME 0x10103970
+void GAM_10103970(int a, int b, int c, int d, c_GAM_d60 *o)
+{
+    o->Func_10103d60(a, b, c, d);
+}

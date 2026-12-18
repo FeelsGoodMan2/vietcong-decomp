@@ -2503,6 +2503,7 @@ public:
     void AddTime(float t) { m_578 += t; }
     void AddTimeEx(float t);                        // 0x101b4c20
     void Func_101b4c40();                           // 0x101b4c40
+    void Func_101b4300(int a);                      // 0x101b4300
 
     unsigned char _000[0x578];
     float m_578;                    // +0x578
@@ -3348,4 +3349,32 @@ void SC_PC_EnableRadioBreak(int on)
 void SC_PC_EnableFlashLight(int on)
 {
     g_curPlayer->EnableC8Bit(on, 0x10000, "SC_PC_EnableFlashLight() failed");
+}
+
+// FUNCTION: GAME 0x1013ac30
+void GAM_1013ac30(unsigned int i, int a)
+{
+    if (i < 2)
+        g_1080c910[i].Func_101b4300(a);
+}
+
+// FUNCTION: GAME 0x101bbb10
+int SC_P_GetWeaponSlotType(s_SC_plHandle *h, int i)
+{
+    c_GAM_weapon *w = h->m_pl->m_weapons[i];
+    if (!w)
+        return 0;
+    return (short)w->m_3c;
+}
+
+class c_GAM_pl318 {
+public:
+    void Func_101927d0();                           // 0x101927d0
+};
+
+// FUNCTION: GAME 0x101bc3a0
+void SC_101bc3a0(s_SC_plHandle *h)
+{
+    if (h)
+        ((c_GAM_pl318 *)&h->m_pl->m_678->m_318)->Func_101927d0();
 }

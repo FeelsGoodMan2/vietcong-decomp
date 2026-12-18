@@ -2535,6 +2535,20 @@ void c_GAM_ae40::Set(int i, unsigned int v) { m_14[i] = (v + m_88) * m_8c; }
 // FUNCTION: GAME 0x1014ae80
 void c_GAM_ae40::Set2(int i, unsigned int v) { m_14[i + 20] = (v + m_88) * m_8c; }
 
+// FUNCTION: GAME 0x1014b3a0
+float GAM_1014b3a0(int a, int b)
+{
+    GAM_1014b240(a, b, (char *)&b, 0x20);
+    return *(float *)&b;
+}
+
+// FUNCTION: GAME 0x1014b3f0
+float GAM_ByteToAngle(int b)
+{
+    float f = (float)(b & 0xff) * 0.00390625f;
+    return f * 6.2831855f;
+}
+
 // FUNCTION: GAME 0x1014b340
 int GAM_1014b340(int a, int b, int c)
 {
@@ -4173,4 +4187,37 @@ void GAM_OpenDedicated()
         SetFocus(g_10797dd0);
         g_1079ca70 = 1;
     }
+}
+
+// GLOBAL: GAME 0x107778f8
+int g_107778f8;
+// GLOBAL: GAME 0x107778fc
+int g_107778fc;
+
+// FUNCTION: GAME 0x1012e3e0
+void GAM_1012e3e0()
+{
+    g_107778f8 = 2;
+    g_107778fc = 0;
+}
+
+class c_GAM_ev12 {
+public:
+    void Set(int a, int b);                         // 0x10112090
+    void Func_10112310(int a, int b);               // 0x10112310
+
+    int m_00;
+    unsigned long _04;
+    int m_08;
+    int m_0c;
+    int m_10;
+};
+
+// FUNCTION: GAME 0x10112090
+void c_GAM_ev12::Set(int a, int b)
+{
+    m_0c = b;
+    m_10 = a;
+    m_00 = 1;
+    m_08 = 0;
 }
