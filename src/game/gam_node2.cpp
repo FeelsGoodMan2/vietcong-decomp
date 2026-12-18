@@ -1223,3 +1223,65 @@ int GAM_PushEvt9(int v)
     ((c_GAM_evtQ *)&g_1071d050)->Push(&e);
     return 1;
 }
+
+class c_GAM_wtext {
+public:
+    unsigned int Copy(unsigned short *out, unsigned int n); // 0x1000c410
+
+    unsigned char _00[0xf0];
+    unsigned short *m_f0;
+    unsigned int m_f4;
+};
+
+// FUNCTION: GAME 0x1000c410
+unsigned int c_GAM_wtext::Copy(unsigned short *out, unsigned int n)
+{
+    GAM_CopyMem(out, m_f0, n < m_f4 ? n * 2 : m_f4 * 2);
+    return n < m_f4 ? n : m_f4;
+}
+
+class c_GAM_sl6 {
+public:
+    void Get(int *o);                               // 0x10014830
+
+    unsigned char _00[0xfc];
+    int m_fc, m_100, m_104, m_108, m_10c;
+    unsigned char _110[0x20];
+    int m_130;
+};
+
+// FUNCTION: GAME 0x10014830
+void c_GAM_sl6::Get(int *o)
+{
+    o[0] = m_fc;
+    o[1] = m_100;
+    o[3] = m_10c;
+    o[2] = m_104;
+    o[5] = m_130;
+    o[4] = m_108;
+}
+
+class c_GAM_hnode2 : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Func_100185e0(unsigned int code, int a, int b); // 0x100185e0
+    int Handle(unsigned int code, int a, int b);    // 0x10018590
+};
+
+// STUB: GAME 0x10018590 return-1 block placed last in original
+int c_GAM_hnode2::Handle(unsigned int code, int a, int b)
+{
+    if (code >= 0x10 && code <= 0x11 && Func_100185e0(code, a, b))
+        return 1;
+    return Func_10001b70(code, a, b);
+}
+
+struct s_GAM_stamp {
+    int y, mo, d, h, mi, s;
+};
+
+// FUNCTION: GAME 0x10023ab0
+int GAM_StampToSec(s_GAM_stamp *t)
+{
+    return ((((t->y * 12 + t->mo) * 31 + t->d) * 24 + t->h) * 60 + t->mi + 0x1bc5500) * 60 + t->s;
+}

@@ -110,6 +110,7 @@ address,name,size,match
 0x1000b790,GAM_FreeHeapObj,64,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
 0x1000c3a0,c_GAM_editBox::SetText,112,100.00
+0x1000c410,c_GAM_wtext::Copy,64,100.00
 0x1000c450,c_GAM_textNode::GetText,80,100.00
 0x1000c4a0,c_GAM_nodeS::SetChar,32,100.00
 0x1000c4c0,c_GAM_c210::SetPos,80,100.00
@@ -144,6 +145,7 @@ address,name,size,match
 0x10013350,c_GAM_refC::~c_GAM_refC,16,100.00
 0x100133f0,c_GAM_twoSinkB::SetBufAll,64,100.00
 0x10013a70,c_GAM_sized::SetSize,48,100.00
+0x10014830,c_GAM_sl6::Get,64,100.00
 0x10014c60,c_GAM_sl5::Get,64,100.00
 0x10014ca0,c_GAM_slider::SetValue,112,100.00
 0x10014d10,c_GAM_misc::Get104,16,100.00
@@ -164,6 +166,7 @@ address,name,size,match
 0x100184a0,c_GAM_misc::Func_100184a0,32,100.00
 0x100184c0,c_GAM_grid::GetMetric,96,100.00
 0x10018520,c_GAM_grid::SetColor,112,100.00
+0x10018590,c_GAM_hnode2::Handle,80,68.75
 0x10018dd0,c_GAM_listBox::Resize,80,100.00
 0x10019950,c_GAM_flagPair::c_GAM_flagPair,16,100.00
 0x10019960,c_GAM_flagPair::operator=,48,100.00
@@ -246,6 +249,7 @@ address,name,size,match
 0x100239b0,GAM_StrToWcs,64,100.00
 0x100239f0,GAM_WcsToStr,64,100.00
 0x10023a40,GAM_GetSysTime,112,100.00
+0x10023ab0,GAM_StampToSec,64,100.00
 0x10023af0,GAM_10023af0,32,100.00
 0x10023b10,GAM_10023b10,48,100.00
 0x10023b40,GAM_10023b40,32,100.00
