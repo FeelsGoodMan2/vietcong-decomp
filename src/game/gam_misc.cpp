@@ -3841,3 +3841,49 @@ int GAM_IsIpAddr(char *s)
 fail:
     return 0;
 }
+
+struct s_GAM_v3c {
+    float x, y, z;
+};
+
+struct s_GAM_visOut {
+    int m_id;
+    s_GAM_v3c m_pos;
+    int m_val;
+};
+
+struct s_GAM_visItem {
+    s_GAM_v3c m_pos;                // +0x00
+    int m_id;                       // +0x0c
+    float m_t;                      // +0x10
+    unsigned long _14;
+    int m_val;                      // +0x18
+    unsigned long _1c;
+};
+
+class c_GAM_visList {
+public:
+    void Collect(s_GAM_visOut *out, unsigned int *n); // 0x101939a0
+
+    unsigned char _00[0xc];
+    unsigned int m_count;           // +0x0c
+    unsigned char _10[8];
+    s_GAM_visItem m_items[1];       // +0x18
+};
+
+// STUB: GAME 0x101939a0 register allocation (n pointer reload)
+void c_GAM_visList::Collect(s_GAM_visOut *out, unsigned int *n)
+{
+    unsigned int cnt = 0;
+    for (unsigned int i = 0; i < m_count; i++) {
+        if (m_items[i].m_t < 0.0f) {
+            out[cnt].m_id = m_items[i].m_id;
+            out[cnt].m_pos = m_items[i].m_pos;
+            out[cnt].m_val = m_items[i].m_val;
+            cnt++;
+            if (cnt == *n)
+                break;
+        }
+    }
+    *n = cnt;
+}
