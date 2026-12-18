@@ -358,6 +358,7 @@ address,name,size,match
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00
 0x1007b010,ED_RegisterNames,80,100.00
 0x1007b350,ED_AnyPositive0c,96,100.00
+0x10083e30,c_GAM_intVec::Add,128,100.00
 0x100855a0,GAM_ReadSpeedEdit,96,100.00
 0x10085f10,c_GAM_list40::Cur,32,100.00
 0x10085f30,c_GAM_stack40::Pop,80,100.00
@@ -366,6 +367,7 @@ address,name,size,match
 0x10087b80,c_GAM_tree::IsFlag8,32,100.00
 0x10088030,c_GAM_rec5::At,16,100.00
 0x10088040,ED_FindType1,80,100.00
+0x10088420,c_GAM_hgrps::Reset,128,55.47
 0x100884a0,c_ED_groups::RemoveAt,112,26.79
 0x10088830,c_GAM_hgrps::HideBelow,112,46.43
 0x100888a0,c_ED_groups::ClearMark8000,96,64.58
@@ -379,6 +381,7 @@ address,name,size,match
 0x1008c210,ED_RenderBurn,80,100.00
 0x1008c260,ED_RenderBurnAll,80,100.00
 0x1008e760,s_ED_flags4::AnySet,96,100.00
+0x10097640,GAM_NewCam54,128,100.00
 0x10098960,GAM_10098960,32,100.00
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b20,ED_FindByType,96,40.62
@@ -390,6 +393,7 @@ address,name,size,match
 0x100a7e20,GAM_100a7e20,32,100.00
 0x100a7e40,GAM_100a7e40,32,100.00
 0x100a97f0,GAM_MatFromAxes,112,13.39
+0x100abaa0,GAM_InitColTab2,128,100.00
 0x100adc50,GAM_InitColTab,128,100.00
 0x100b0810,GAM_FreeLk4,128,100.00
 0x100b0fc0,c_GAM_anims::Load,48,100.00

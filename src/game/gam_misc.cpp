@@ -2908,6 +2908,7 @@ extern s_GAM_hobj **g_1022fc94;
 class c_GAM_hgrps {
 public:
     void HideBelow(int level);                      // 0x10088830
+    void Reset(int idx);                            // 0x10088420
 
     unsigned int m_num;
     s_GAM_hgrp m_grps[1];
@@ -3120,4 +3121,115 @@ int GAM_ColHoldRelease(s_GAM_colHold *p)
     p->m_124 = 0;
     p->m_11c = 1.0f;
     return 0;
+}
+
+// GLOBAL: GAME 0x106ad248
+float g_106ad248[12];
+
+// FUNCTION: GAME 0x100abaa0
+void GAM_InitColTab2()
+{
+    g_106ad248[0] = 0.7921f;
+    g_106ad248[1] = 0.6774f;
+    g_106ad248[2] = 0.7921f;
+    g_106ad248[3] = 0;
+    g_106ad248[4] = 0.8588f;
+    g_106ad248[5] = 0;
+    g_106ad248[6] = 0.7921f;
+    g_106ad248[7] = 0.6774f;
+    g_106ad248[8] = 0.8588f;
+    g_106ad248[9] = 0;
+    g_106ad248[10] = 0.8588f;
+    g_106ad248[11] = 0.6774f;
+}
+
+struct s_GAM_cam54 {
+    int m_00, m_04, m_08, m_0c, m_10;
+    int m_14;
+    int m_18;
+    float m_1c, m_20, m_24;
+    int m_28;
+    float m_2c, m_30, m_34;
+    int m_38;
+    float m_3c, m_40, m_44;
+    int m_48, m_4c;
+    int m_50;
+};
+
+// FUNCTION: GAME 0x10097640
+s_GAM_cam54 *GAM_NewCam54()
+{
+    s_GAM_cam54 *c = (s_GAM_cam54 *)HeapAlloc(g_heap, 0, 0x54);
+    if (!c)
+        return NULL;
+    c->m_00 = 0;
+    c->m_04 = 0;
+    c->m_08 = 0;
+    c->m_0c = 0;
+    c->m_10 = 0;
+    c->m_18 = 0;
+    c->m_28 = 0;
+    c->m_38 = 0;
+    c->m_48 = 0;
+    c->m_4c = 0;
+    c->m_14 = 0x40;
+    c->m_1c = 1.0f;
+    c->m_20 = 60.0f;
+    c->m_24 = 20.0f;
+    c->m_2c = 1.0f;
+    c->m_30 = 100.0f;
+    c->m_34 = 20.0f;
+    c->m_3c = 1.0f;
+    c->m_40 = 30.0f;
+    c->m_44 = 10.0f;
+    c->m_50 = -1;
+    return c;
+}
+
+class c_GAM_intVec {
+public:
+    void Add(int v);                                // 0x10083e30
+
+    unsigned long _00;
+    unsigned int m_04;
+    int *m_08;
+    unsigned char _0c[0x54];
+    int m_60;
+};
+
+// FUNCTION: GAME 0x10083e30
+void c_GAM_intVec::Add(int v)
+{
+    if (v) {
+        unsigned int n = m_04;
+        m_04 = n + 1;
+        int *p = (int *)HeapAlloc(g_heap, 0, (n + 1) * 4);
+        if (m_08) {
+            memcpy(p, m_08, n * 4);
+            if (m_08) {
+                HeapFree(g_heap, 0, m_08);
+                m_08 = NULL;
+            }
+        }
+        m_08 = p;
+        p[n] = v;
+    }
+    m_60++;
+}
+
+extern unsigned int g_1022fca0;
+extern s_GAM_hent *g_1022fc9c;
+
+// STUB: GAME 0x10088420 size computation / store scheduling
+void c_GAM_hgrps::Reset(int idx)
+{
+    s_GAM_hgrp *g = &m_grps[idx];
+    if (g->m_ents) {
+        HeapFree(g_heap, 0, g->m_ents);
+        g->m_ents = NULL;
+    }
+    g->m_count = g_1022fca0;
+    g->m_ents = (s_GAM_hent *)HeapAlloc(g_heap, 0, g_1022fca0 * sizeof(s_GAM_hent));
+    memcpy(g->m_ents, g_1022fc9c, g->m_count * sizeof(s_GAM_hent));
+    g->m_level = 10;
 }
