@@ -974,3 +974,51 @@ void GAM_RenderSpecials()
             BES_RenderSpecial(((s_GAM_spc1c *)g_10718570)[j].m_ents[i].m_04, 0x16, (s_NOD *)g, i);
     }
 }
+
+class c_GAM_ent920sub {
+public:
+    void Func_100c8570(c_Vector3 *pos, int a);      // 0x100c8570
+};
+
+struct s_GAM_ent920 {
+    unsigned char _00[0x20];
+    c_GAM_ent920sub m_20;
+    unsigned char _21[0x8ff];
+};
+
+struct s_GAM_teamSlot {
+    unsigned int m_count;
+    s_GAM_ent920 *m_ents;
+    unsigned char _08[0x14];
+};
+
+class c_GAM_teamTab {
+public:
+    void Func_100c5d70(c_GAM_player *p);            // 0x100c5d70
+    s_GAM_ent920 *Func_100c5e00();                  // 0x100c5e00
+
+    unsigned char _00[0x19c];
+    s_GAM_teamSlot m_slots[1];
+};
+
+// STUB: GAME 0x100c5d70 this kept in esi vs edx (register allocation)
+void c_GAM_teamTab::Func_100c5d70(c_GAM_player *p)
+{
+    if (!p)
+        return;
+    if (p->m_0c >= m_slots[p->m_08].m_count)
+        return;
+    s_GAM_ent920 *e = &m_slots[p->m_08].m_ents[p->m_0c];
+    e->m_20.Func_100c8570(p->GetPos(), 0);
+}
+
+// FUNCTION: GAME 0x100c5e00
+s_GAM_ent920 *c_GAM_teamTab::Func_100c5e00()
+{
+    c_GAM_player *p = g_curPlayer;
+    if (!p)
+        return NULL;
+    if (p->m_0c >= m_slots[p->m_08].m_count)
+        return NULL;
+    return &m_slots[p->m_08].m_ents[p->m_0c];
+}
