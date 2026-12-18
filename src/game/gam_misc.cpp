@@ -2831,3 +2831,102 @@ int GAM_InSphere(const c_Vector3 *p, const c_Vector3 *c, float r)
         return 1;
     return 0;
 }
+
+struct s_GAM_profile {
+    int m_00;
+    char *m_name;
+    int m_08;
+};
+
+struct s_GAM_profInfo {
+    unsigned int m_idx;
+    int m_id;
+    int m_08;
+    int m_0c;
+};
+
+extern unsigned int g_10225408;
+extern s_GAM_profile *g_1022540c;
+extern int g_10225410;
+// GLOBAL: GAME 0x106adbf4
+char g_106adbf4[0x104];
+
+// FUNCTION: GAME 0x100ce580
+char *GAM_GetSaveDir()
+{
+    char *n = g_1022540c[g_10225410].m_name;
+    if (n) {
+        sprintf(g_106adbf4, "%s\\%s", "Saves", n);
+        COM_CreateDirectory(g_106adbf4);
+        return g_106adbf4;
+    }
+    strcpy(g_106adbf4, "Saves");
+    return g_106adbf4;
+}
+
+// FUNCTION: GAME 0x100cef90
+int GAM_GetProfiles(s_GAM_profInfo *out, unsigned int *count, int *cur)
+{
+    if (!out) {
+        *count = g_10225408;
+        return 0;
+    }
+    for (unsigned int i = 0; i < g_10225408; i++) {
+        out[i].m_08 = 0;
+        out[i].m_idx = i;
+        out[i].m_id = g_1022540c[i].m_00;
+        out[i].m_0c = g_1022540c[i].m_08;
+    }
+    *cur = g_10225410;
+    return 1;
+}
+
+struct s_GAM_hnode {
+    unsigned char _00[0x58];
+    unsigned int m_58;
+};
+
+struct s_GAM_hobj {
+    unsigned char _00[8];
+    s_GAM_hnode *m_08;
+};
+
+struct s_GAM_hent {
+    int m_id;
+    int m_04;
+};
+
+struct s_GAM_hgrp {
+    unsigned char _00[0x20];
+    unsigned int m_count;           // +0x20
+    s_GAM_hent *m_ents;             // +0x24
+    int m_level;                    // +0x28
+};
+
+extern s_GAM_hobj **g_1022fc94;
+
+class c_GAM_hgrps {
+public:
+    void HideBelow(int level);                      // 0x10088830
+
+    unsigned int m_num;
+    s_GAM_hgrp m_grps[1];
+};
+
+// STUB: GAME 0x10088830 group base pointer / register allocation
+void c_GAM_hgrps::HideBelow(int level)
+{
+    for (unsigned int i = 0; i < m_num; i++) {
+        s_GAM_hgrp *g = &m_grps[i];
+        if (g->m_level < level) {
+            for (unsigned int j = 0; j < g->m_count; j++) {
+                s_GAM_hent *e = &g->m_ents[j];
+                if (!e->m_04) {
+                    s_GAM_hobj *o = g_1022fc94[e->m_id];
+                    if (o && o->m_08)
+                        o->m_08->m_58 |= 0x8000;
+                }
+            }
+        }
+    }
+}
