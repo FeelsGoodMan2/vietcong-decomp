@@ -741,7 +741,10 @@ public:
     unsigned char _00[0x160];
     s_GAM_par20 m_160;              // +0x160
     s_GAM_par20 m_174;              // +0x174
-    unsigned char _188[0x1c];
+    int m_188;                      // +0x188
+    unsigned char _18c[0x10];
+    float m_19c;                    // +0x19c
+    unsigned long _1a0;
     int m_1a4;                      // +0x1a4
     unsigned char _1a8[8];
     int **m_1b0;                    // +0x1b0
@@ -965,4 +968,16 @@ void c_GAM_posObj::GetPos(c_Vector3 *out)
     s_GAM_m16 tmp;
     Func_10032ee0(&tmp);
     GAM_MatPos(out, &m_0c);
+}
+
+// FUNCTION: GAME 0x10032be0
+float GAM_ParRange(c_GAM_par2 *p, float *a, float *b)
+{
+    float f0 = (float)(p->GetId(0, 1) - p->m_188) / p->m_19c;
+    float f1 = (float)(p->GetId(p->m_1b8 - 1, 1) - p->m_188) / p->m_19c;
+    if (a)
+        *a = f0;
+    if (b)
+        *b = f1;
+    return f1 - f0;
 }

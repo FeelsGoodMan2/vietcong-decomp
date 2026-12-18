@@ -274,6 +274,7 @@ address,name,size,match
 0x10032b80,GAM_RangePos,32,100.00
 0x10032ba0,GAM_Delete24590,32,100.00
 0x10032bc0,GAM_RangeLen,32,100.00
+0x10032be0,GAM_ParRange,128,100.00
 0x10033250,GAM_MatMul,112,52.68
 0x100332c0,c_GAM_tree::IsHidden,32,100.00
 0x100338e0,s_GAM_namedList::Find,96,100.00
