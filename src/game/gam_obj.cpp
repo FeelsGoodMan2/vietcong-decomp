@@ -620,8 +620,13 @@ public:
     int Func_1001c9e0(float a, int b);              // 0x1001c9e0
     int Func_1001cca0(int a, int b);                // 0x1001cca0
     int Func_1001d100();                            // 0x1001d100
+    void ClearRanges();                             // 0x1001cd50
 
-    unsigned char _00[0x12c];
+    unsigned char _00[0x100];
+    struct s_GAM_apiRange *m_100;   // +0x100
+    unsigned long _104;
+    unsigned int m_108;             // +0x108
+    unsigned char _10c[0x20];
     inline struct s_GAM_apiEnt *Ent(unsigned int i, int type);
 
     struct s_GAM_apiEnt **m_ents;   // +0x12c
@@ -1820,7 +1825,9 @@ int c_GAM_c210::Set118(int v)
 }
 
 struct s_GAM_apiTarget {
-    unsigned char _00[0x18];
+    unsigned char _00[0xc];
+    c_GAM_node *m_0c;               // +0x0c
+    unsigned char _10[0x8];
     c_GAM_inner *m_18;              // +0x18
 };
 
@@ -2682,5 +2689,80 @@ void c_GAM_scrollView::SetDims(int a, int b)
         r.m_04 = m_18;
         Func_100026d0(&r);
         m_f8->SetRange(r.m_00, r.m_04 - 1);
+    }
+}
+
+struct s_GAM_gridCell {
+    unsigned int m_00;
+    unsigned char _04[0xc];
+    int m_10;
+};
+
+struct s_GAM_gridRow {
+    s_GAM_gridCell **m_cells;
+};
+
+class c_GAM_grid {
+public:
+    int SetRowFlag(unsigned int row, int on);       // 0x10018020
+    void SetColor(int firstOnly);                   // 0x10018520
+
+    unsigned char _00[0xf0];
+    short m_f0;                     // +0xf0
+    unsigned char _f2[0x1e];
+    s_GAM_gridRow **m_rows;         // +0x110
+    unsigned long _114;
+    unsigned int m_numRows;         // +0x118
+    unsigned char _11c[8];
+    unsigned int m_numCols;         // +0x124
+    unsigned char _128[0x10];
+    int m_138;                      // +0x138
+};
+
+// FUNCTION: GAME 0x10018020
+int c_GAM_grid::SetRowFlag(unsigned int row, int on)
+{
+    if (row >= m_numRows)
+        return -1;
+    if (m_f0 == 1)
+        return -1;
+    for (unsigned int c = 0; c < m_numCols; c++) {
+        s_GAM_gridCell *cell = m_rows[row]->m_cells[c];
+        if (cell) {
+            if (on)
+                cell->m_00 |= 1;
+            else
+                cell->m_00 &= ~1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10018520
+void c_GAM_grid::SetColor(int firstOnly)
+{
+    for (unsigned int r = 0; r < m_numRows; r++) {
+        m_rows[r]->m_cells[0]->m_10 = m_138;
+        if (!firstOnly)
+            for (unsigned int c = 1; c < m_numCols; c++)
+                m_rows[r]->m_cells[c]->m_10 = m_138;
+    }
+}
+
+struct s_GAM_apiRange {
+    unsigned int m_00;
+    unsigned char _04[8];
+};
+
+// FUNCTION: GAME 0x1001cd50
+void c_GAM_apiInner::ClearRanges()
+{
+    for (unsigned int i = 0; i < m_108; i++) {
+        unsigned int end = i + 1 < m_108 ? m_100[i + 1].m_00 : m_100[i].m_00;
+        for (unsigned int j = m_100[i].m_00; j <= end; j++) {
+            s_GAM_apiEnt *e = m_ents[j];
+            if (e && e->m_type == 6)
+                e->m_04->m_0c->ClrFlagBits(0x20);
+        }
     }
 }

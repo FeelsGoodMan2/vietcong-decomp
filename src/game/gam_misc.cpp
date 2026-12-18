@@ -2595,3 +2595,40 @@ int GAM_ScrKeyHandler(int a, int key, int msg)
         SCR_ExecScript(g_1071bbc8, &m);
     return 0;
 }
+
+static inline int GAM_IsDelim(char c, const char *d)
+{
+    for (; *d; d++)
+        if (c == *d)
+            return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x10021e80
+int GAM_Tokenize(char *out, const char *src, const char *delims)
+{
+    if (!*src) {
+        out[0] = 0;
+        out[1] = 0;
+        return 0;
+    }
+    int inTok = 0;
+    int n = 0;
+    do {
+        if (GAM_IsDelim(*src, delims)) {
+            if (inTok) {
+                n++;
+                *out++ = 0;
+                inTok = 0;
+            }
+        } else {
+            *out = *src;
+            inTok = 1;
+            out++;
+        }
+    } while (*++src);
+    if (inTok)
+        n++;
+    *out = 0;
+    return n;
+}

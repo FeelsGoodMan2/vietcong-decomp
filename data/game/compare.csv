@@ -139,14 +139,17 @@ address,name,size,match
 0x10017ad0,c_GAM_grid::GetCell,96,100.00
 0x10017ed0,c_GAM_misc::Get118,16,100.00
 0x10017ee0,c_GAM_misc::GetF4,16,100.00
+0x10018020,c_GAM_grid::SetRowFlag,112,100.00
 0x10018280,c_GAM_misc::SwapF8,32,100.00
 0x100184a0,c_GAM_misc::Func_100184a0,32,100.00
 0x100184c0,c_GAM_grid::GetMetric,96,100.00
+0x10018520,c_GAM_grid::SetColor,112,100.00
 0x10018dd0,c_GAM_listBox::Resize,80,100.00
 0x10019950,c_GAM_flagPair::c_GAM_flagPair,16,100.00
 0x10019960,c_GAM_flagPair::operator=,48,100.00
 0x1001aab0,GAM_ScrKeyHandler,96,100.00
 0x1001c0c0,c_GAM_escNode2::Handle,96,25.00
+0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
 0x1001e460,GAM_API_1001e460,16,100.00
 0x1001e5d0,GAM_API_1001e5d0,16,100.00
 0x1001e5e0,GAM_API_1001e5e0,32,100.00
@@ -176,6 +179,7 @@ address,name,size,match
 0x10020a10,c_GAM_vec3f::Add,80,100.00
 0x10020f80,GAM_VecScale,80,100.00
 0x10021ce0,c_GAM_list::Set3c,48,100.00
+0x10021e80,GAM_Tokenize,112,100.00
 0x10021fb0,GAM_StripComments,96,100.00
 0x100220c0,GAM_GetFileName,80,100.00
 0x10022f90,GAM_CreateFile,48,100.00
