@@ -733,6 +733,11 @@ struct s_GAM_par20 {
     int m_10;
 };
 
+struct s_GAM_parArr {
+    void Get(unsigned int idx, void *out, int n);   // 0x10020fd0
+    unsigned char _00[0x10];
+};
+
 class c_GAM_par2 {
 public:
     int SetA(const s_GAM_par20 *p, int mask);       // 0x10025f80
@@ -753,6 +758,8 @@ public:
     int **m_1bc;                    // +0x1bc
     unsigned long _1c0;
     unsigned int m_1c4;             // +0x1c4
+    s_GAM_parArr m_1c8;             // +0x1c8
+    s_GAM_parArr m_1d8;             // +0x1d8
 
     unsigned int Count(int type)
     {
@@ -767,6 +774,7 @@ public:
     }
     int GetId(unsigned int idx, int type);          // 0x10025d50
     int Find(int id, int type);                     // 0x10025dc0
+    int GetItem(unsigned int idx, void *out, int type); // 0x10024f40
 };
 
 // FUNCTION: GAME 0x10025d50
@@ -980,4 +988,22 @@ float GAM_ParRange(c_GAM_par2 *p, float *a, float *b)
     if (b)
         *b = f1;
     return f1 - f0;
+}
+
+// FUNCTION: GAME 0x10024f40
+int c_GAM_par2::GetItem(unsigned int idx, void *out, int type)
+{
+    if (!out)
+        return 0;
+    if (idx >= Count(type))
+        return 0;
+    switch (type) {
+    case 1:
+        m_1c8.Get(idx, out, 5);
+        return 1;
+    case 2:
+        m_1d8.Get(idx, out, 5);
+        return 1;
+    }
+    return 1;
 }
