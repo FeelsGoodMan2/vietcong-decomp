@@ -294,3 +294,75 @@ int c_GAM_node::GetRes(unsigned int i, c_GAM_ref8 **out)
 
 
 
+
+int GAM_10023b60(int tab, int key, void *out);      // 0x10023b60
+
+class c_GAM_refTab {
+public:
+    int Get(int key, c_GAM_ref8 **out);             // 0x10003ca0
+
+    unsigned char _00[0xa0];
+    int m_a0;
+};
+
+// FUNCTION: GAME 0x10003ca0
+int c_GAM_refTab::Get(int key, c_GAM_ref8 **out)
+{
+    c_GAM_ref8 *p;
+    int r = GAM_10023b60(m_a0, key, &p);
+    if (r)
+        return r;
+    p->Acquire();
+    *out = p;
+    GAM_10023ba0(m_a0, key);
+    return 0;
+}
+
+struct s_GAM_sysWnd {
+    unsigned char _00[0xc0];
+    int m_c0;
+};
+
+class c_GUI_SystemMaster {
+public:
+    s_GAM_sysWnd *GetWindowPointer(int key);        // 0x100032c0
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x100032c0
+s_GAM_sysWnd *c_GUI_SystemMaster::GetWindowPointer(int key)
+{
+    s_GAM_sysWnd *p;
+    if (!GAM_10023b60(m_00, key, &p)) {
+        p->m_c0++;
+        GAM_10023ba0(m_00, key);
+        return p;
+    }
+    LG(3, "!c_GUI_SystemMaster::GetWindowPointer - window doesn't exist");
+    return NULL;
+}
+
+class c_GAM_rectNode {
+public:
+    int Invalidate(const RECT *r);                  // 0x10001a20
+
+    unsigned long _00;
+    int m_04;
+    int m_08;
+    unsigned char _0c[0x18];
+    c_GAM_nodeOwner *m_24;
+};
+
+// FUNCTION: GAME 0x10001a20
+int c_GAM_rectNode::Invalidate(const RECT *r)
+{
+    RECT rc;
+    rc.left = r->left + m_04;
+    rc.top = r->top + m_08;
+    rc.right = r->right + m_04;
+    rc.bottom = r->bottom + m_08;
+    if (!m_24)
+        return 0;
+    return m_24->Notify(0x21, NULL, (int)&rc, 4);
+}
