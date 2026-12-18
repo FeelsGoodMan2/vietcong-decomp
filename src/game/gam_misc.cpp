@@ -2568,3 +2568,30 @@ void GAM_ReadSpeedEdit()
         g_1054bae8 = g_1054baf0 = f * 0.01f;
     }
 }
+
+struct s_GAM_keyMsg {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+};
+
+// GLOBAL: GAME 0x1071bbc0
+int g_1071bbc0;
+// GLOBAL: GAME 0x1071bbc8
+int g_1071bbc8;
+
+// FUNCTION: GAME 0x1001aab0
+int GAM_ScrKeyHandler(int a, int key, int msg)
+{
+    s_GAM_keyMsg m;
+    memset(&m, 0, sizeof(m));
+    m.m_00 = g_1071bbc0;
+    if (msg == WM_KEYUP) {
+        m.m_04 = 0x10000001;
+        m.m_08 = key;
+    }
+    if (m.m_04)
+        SCR_ExecScript(g_1071bbc8, &m);
+    return 0;
+}

@@ -2554,3 +2554,32 @@ void GAM_SetMusicName(const char *s)
         GAM_StrToWcs((unsigned short *)g_1071bbcc, s);
     }
 }
+
+class c_GAM_scrollBar {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void SetRange(int n, int a);
+    void Func_10003010(int *a, int *b);             // 0x10003010
+};
+
+class c_GAM_listBox {
+public:
+    void Func_100030a0(int w, int h);               // 0x100030a0
+    void Resize(int w, int h);                      // 0x10018dd0
+
+    unsigned char _00[0x14];
+    int m_14;                       // +0x14
+    unsigned char _18[0x11c];
+    c_GAM_scrollBar *m_134;         // +0x134
+};
+
+// FUNCTION: GAME 0x10018dd0
+void c_GAM_listBox::Resize(int w, int h)
+{
+    Func_100030a0(w, h);
+    m_134->Func_10003010(&h, &w);
+    m_134->SetRange(m_14 - h + 1, 0);
+}
