@@ -3345,3 +3345,52 @@ void c_GAM_dlist::Append(s_GAM_dlnk *e)
     }
     m_flags |= 3;
 }
+
+// FUNCTION: GAME 0x100643a0
+BOOL CALLBACK GAM_SceneWiz3Proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_INITDIALOG:
+        return 0;
+    case WM_COMMAND:
+        if (LOWORD(wp) == 0x542) {
+            HDC dc = GetDC(GetDlgItem(hwnd, 0x53f));
+            COM_DrawImageHDC(dc, "dev\\editor\\new_scene_wizard3.tga", 0, 0);
+            ReleaseDC(GetDlgItem(hwnd, 0x53f), dc);
+            SetWindowTextA(GetDlgItem(hwnd, 0x542), (char *)lp);
+        }
+        break;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1005d3a0
+void GAM_SetDlgFloat(HWND hwnd, int id, int focus, float v)
+{
+    char buf[0x64];
+    sprintf(buf, "%1.4f", v);
+    SetDlgItemTextA(hwnd, id, buf);
+    HWND item = GetDlgItem(hwnd, id);
+    EnableWindow(item, focus);
+    if (focus && GetFocus() == item)
+        SendMessageA(item, EM_SETSEL, 0, -1);
+}
+
+struct s_GAM_findFile {
+    int v[4];
+};
+
+// FUNCTION: GAME 0x100677e0
+void GAM_DeleteEmptyPtl()
+{
+    s_GAM_findFile ff;
+    char buf[0x100];
+    sprintf(buf, "%s\\*.ptl", "dev\\libs");
+    for (char *name = BF_FindFirstFile(buf, 0, (s_BF_FindFile *)&ff); name;
+         name = BF_FindNextFile((s_BF_FindFile *)&ff)) {
+        if (BF_FileSize(name) == 0) {
+            SetFileAttributesA(name, FILE_ATTRIBUTE_NORMAL);
+            DeleteFileA(name);
+        }
+    }
+}
