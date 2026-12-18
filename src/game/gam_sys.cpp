@@ -3932,3 +3932,90 @@ void c_GAM_replayShot::Shot()
     }
     m_8c++;
 }
+
+struct s_GAM_snd4c {
+    void Stop(int a, int b);                        // 0x10118c30
+    unsigned char _00[0x38];
+    float m_38;
+    float m_3c;
+    int m_40;
+    int m_44;
+    unsigned long _48;
+};
+
+// GLOBAL: GAME 0x1071d078
+s_GAM_snd4c g_1071d078[1];
+// GLOBAL: GAME 0x10775d00
+s_GAM_snd4c g_10775d00[1];
+// GLOBAL: GAME 0x10770d54
+unsigned int g_10770d54;
+extern int g_10768760;
+
+// FUNCTION: GAME 0x10119f10
+void GAM_StopSpeech(int all)
+{
+    unsigned int i;
+    for (i = 0; i < g_10770d54; i++)
+        g_10775d00[i].Stop(1, 1);
+    g_10770d54 = 0;
+    if (all) {
+        for (i = 0; i < g_1071d06c; i++)
+            g_1071d078[i].Stop(1, 1);
+        g_1071d06c = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1011a1c0
+void GAM_ResetSpeech()
+{
+    unsigned int i;
+    for (i = 0; i < g_1071d06c; i++)
+        g_1071d078[i].Stop(0, 1);
+    g_1071d06c = 0;
+    for (i = 0; i < g_10770d54; i++)
+        g_10775d00[i].Stop(0, 1);
+    g_10770d54 = 0;
+    memset(&g_10768760, 0, 11 * 4);
+}
+
+// STUB: GAME 0x10118db0 induction pointer base in second loop
+float GAM_SpeechMaxTime()
+{
+    float best = 0.0f;
+    unsigned int i;
+    for (i = 0; i < g_1071d06c; i++) {
+        s_GAM_snd4c *e = &g_1071d078[i];
+        if (!e->m_44 && !e->m_40 && best < e->m_38)
+            best = e->m_38;
+    }
+    for (i = 0; i < g_10770d54; i++) {
+        s_GAM_snd4c *e = &g_10775d00[i];
+        if (!e->m_44 && !e->m_40) {
+            float t = e->m_38 + e->m_3c;
+            if (best < t)
+                best = t;
+        }
+    }
+    return best;
+}
+
+// FUNCTION: GAME 0x10118e30
+float GAM_SpeechMaxTimeId(int id)
+{
+    float best = 0.0f;
+    unsigned int i;
+    for (i = 0; i < g_1071d06c; i++) {
+        s_GAM_snd4c *e = &g_1071d078[i];
+        if (e->m_44 == id && best < e->m_38)
+            best = e->m_38;
+    }
+    for (i = 0; i < g_10770d54; i++) {
+        s_GAM_snd4c *e = &g_10775d00[i];
+        if (e->m_44 == id) {
+            float t = e->m_38 + e->m_3c;
+            if (best < t)
+                best = t;
+        }
+    }
+    return best;
+}
