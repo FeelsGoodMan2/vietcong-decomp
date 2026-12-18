@@ -64,6 +64,42 @@ int GAM_10021ef0(int a, int b, int c, int d);       // 0x10021ef0
 // FUNCTION: GAME 0x100233d0
 int GAM_100233d0(int a, int b) { return GAM_10022010(a, b); }
 
+static inline unsigned int GAM_WLen(unsigned short *ws)
+{
+    unsigned int n = 0;
+    if (ws)
+        while (ws[n])
+            n++;
+    return n;
+}
+
+// STUB: GAME 0x100233f0 register allocation (ws kept in esi)
+int GAM_100233f0(int *out, unsigned short *ws)
+{
+    char *buf = (char *)operator new(GAM_WLen(ws) + 1);
+    if (buf) {
+        if (!ws) {
+            *buf = 0;
+        } else {
+            char *d = buf - 1;
+            unsigned short *s = ws - 1;
+            unsigned short c;
+            do {
+                c = *++s;
+                ++d;
+                if (c & 0xff00)
+                    *d = '?';
+                else
+                    *d = (char)c;
+            } while (c);
+        }
+    }
+    int r = GAM_10022010((int)&ws, (int)buf);
+    operator delete(buf);
+    *out = (int)ws;
+    return r;
+}
+
 // FUNCTION: GAME 0x10023540
 int GAM_10023540(int a, int b, int c) { return GAM_10021e80(a, b, c); }
 

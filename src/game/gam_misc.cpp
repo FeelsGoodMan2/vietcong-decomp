@@ -3464,3 +3464,26 @@ unsigned int GAM_SelFlags()
             r &= GAM_1004e380(g_1022fc94[g_1022fc9c[i].m_id]->m_08);
     return r;
 }
+
+int GAM_10031fc0(char *name);                       // 0x10031fc0
+int GAM_10032240(char *name);                       // 0x10032240
+
+// FUNCTION: GAME 0x10031f40
+int GAM_LoadAnimFile(char *name)
+{
+    if (!BF_FileExist(name))
+        return 0;
+    void *f = BF_FileOpen(name, 0x80000000);
+    if (!f)
+        return 0;
+    unsigned int magic;
+    BF_FileRead(f, &magic, 4);
+    BF_FileClose(f);
+    switch (magic) {
+    case 0x325f4142:
+        return GAM_10032240(name);
+    case 0x6d6e4142:
+        return GAM_10031fc0(name);
+    }
+    return 0;
+}
