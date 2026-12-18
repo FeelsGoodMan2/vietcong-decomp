@@ -1168,3 +1168,45 @@ void c_GAM_srvSlot::Leave(int id, const char *name)
         g_107793b0.Send(id, &m, 1, 0);
     }
 }
+
+struct s_GAM_idList {
+    unsigned int m_count;
+    unsigned char _04[8];
+    int *m_ids;
+
+    int Find(int id)
+    {
+        for (unsigned int i = 0; i < m_count; i++)
+            if (m_ids[i] == id)
+                return i;
+        return -1;
+    }
+};
+
+class c_GAM_follow {
+public:
+    c_GAM_player *GetLeader(c_GAM_player *p);       // 0x100c81a0
+
+    unsigned char _00[0xc];
+    unsigned int m_num;             // +0x0c
+    c_GAM_player **m_pl;            // +0x10
+    unsigned char _14[0x890];
+    s_GAM_idList m_8a4;             // +0x8a4
+    unsigned char _8b4[4];
+    s_GAM_idList m_8b8;             // +0x8b8
+};
+
+// FUNCTION: GAME 0x100c81a0
+c_GAM_player *c_GAM_follow::GetLeader(c_GAM_player *p)
+{
+    s_GAM_idList *l = p->m_678->m_238 == 2 ? &m_8a4 : &m_8b8;
+    int id = p->m_10;
+    unsigned int idx = l->Find(id);
+    if (idx && idx < l->m_count) {
+        int prev = l->m_ids[idx - 1];
+        for (unsigned int i = 0; i < m_num; i++)
+            if (m_pl[i]->m_10 == prev)
+                return m_pl[i];
+    }
+    return NULL;
+}

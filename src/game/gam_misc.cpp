@@ -3020,3 +3020,104 @@ void GAM_CollectLights(s_GAM_lnode *n)
         if (n->m_kids[i])
             GAM_CollectLights(n->m_kids[i]);
 }
+
+// GLOBAL: GAME 0x106ad1c0
+float g_106ad1c0[12];
+
+// FUNCTION: GAME 0x100adc50
+void GAM_InitColTab()
+{
+    g_106ad1c0[0] = 0.8666f;
+    g_106ad1c0[1] = 0.6774f;
+    g_106ad1c0[2] = 0.8666f;
+    g_106ad1c0[3] = 0;
+    g_106ad1c0[4] = 0.9372f;
+    g_106ad1c0[5] = 0;
+    g_106ad1c0[6] = 0.8666f;
+    g_106ad1c0[7] = 0.6774f;
+    g_106ad1c0[8] = 0.9372f;
+    g_106ad1c0[9] = 0;
+    g_106ad1c0[10] = 0.9372f;
+    g_106ad1c0[11] = 0.6774f;
+}
+
+void GAM_101d59e6(void *p);                         // 0x101d59e6
+
+struct s_GAM_lk68 {
+    unsigned char _00[0x64];
+    s_GAM_lk68 *m_64;
+    s_GAM_lk68 *m_68;
+};
+
+struct s_GAM_lk4 {
+    unsigned char _00[0x10];
+    s_GAM_lk68 *m_10;
+    unsigned long _14;
+    s_GAM_lk68 *m_18;
+    unsigned long _1c;
+    s_GAM_lk68 *m_20;
+    unsigned long _24;
+    s_GAM_lk68 *m_28;
+};
+
+// FUNCTION: GAME 0x100b0810
+int GAM_FreeLk4(s_GAM_lk4 *p)
+{
+    s_GAM_lk68 *n;
+    while ((n = p->m_10) != NULL) {
+        p->m_10 = n->m_68;
+        GAM_101d59e6(n);
+    }
+    while ((n = p->m_18) != NULL) {
+        p->m_18 = n->m_68;
+        GAM_101d59e6(n);
+    }
+    while ((n = p->m_20) != NULL) {
+        p->m_20 = n->m_64;
+        GAM_101d59e6(n);
+    }
+    while ((n = p->m_28) != NULL) {
+        p->m_28 = n->m_64;
+        GAM_101d59e6(n);
+    }
+    return 0;
+}
+
+struct s_GAM_colHold {
+    s_COL_obj *m_00;
+    unsigned char _04[0xdc];
+    s_COL_obj *m_e0;                // +0xe0
+    int m_e4, m_e8, m_ec, m_f0, m_f4, m_f8;
+    unsigned char _fc[0xc];
+    int m_108;                      // +0x108
+    int m_10c;                      // +0x10c
+    unsigned char _110[0xc];
+    float m_11c;                    // +0x11c
+    int m_120;                      // +0x120
+    int m_124;                      // +0x124
+};
+
+// GLOBAL: GAME 0x106ad298
+int g_106ad298;
+
+// FUNCTION: GAME 0x100b34b0
+int GAM_ColHoldRelease(s_GAM_colHold *p)
+{
+    COL_OBJ_Release(p->m_00);
+    if (p->m_e0) {
+        COL_OBJ_Release(p->m_e0);
+        p->m_e0 = NULL;
+    }
+    p->m_e4 = 0;
+    p->m_e8 = 0;
+    p->m_ec = 0;
+    p->m_f0 = 0;
+    p->m_f4 = 0;
+    p->m_f8 = 0;
+    p->m_108 = g_106ad298;
+    p->m_10c = 0;
+    p->m_120 = 0;
+    p->m_124 = 0;
+    p->m_11c = 1.0f;
+    return 0;
+}
