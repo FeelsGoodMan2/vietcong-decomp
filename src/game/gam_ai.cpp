@@ -706,6 +706,8 @@ struct s_GAM_eqpAtt {
     void Reset();                                   // 0x100cdbf0
     void Func_100cdfd0();                           // 0x100cdfd0
     void Detach(s_GAM_eqpOwner *pl);                // 0x100cdc50
+    void OnPlayer(s_GAM_eqpOwner *pl);              // 0x100cdcc0
+    void Load(char *buf, unsigned int *pos);        // 0x100ce360
 
     int m_00;                       // +0x00
     s_GAM_eqpOwner *m_owner;        // +0x04
@@ -1096,7 +1098,8 @@ struct s_REN_VideoOpt {
 
 struct s_GAM_glowEnt {
     unsigned int m_00;
-    unsigned char _04[8];
+    int m_04;
+    int m_08;
     s_NOD *m_0c;                    // +0x0c
     unsigned char _10[0x28];
     int m_38;                       // +0x38
@@ -1233,4 +1236,60 @@ void GAM_10079fb0(s_GAM_wnode2 *n)
     n->m_58 &= ~0x8000;
     for (unsigned int i = 0; i < n->m_num; i++)
         GAM_10079fb0(n->m_kids[i]);
+}
+
+// FUNCTION: GAME 0x100cd590
+s_GAM_glowEnt *GAM_GlowFind(int id)
+{
+    for (unsigned int i = 0; i < g_106aff10; i++)
+        if (g_106ad2a8[i]->m_04 == id)
+            return g_106ad2a8[i];
+    return NULL;
+}
+
+// FUNCTION: GAME 0x100cd5d0
+int GAM_GlowFindB(int v)
+{
+    for (unsigned int i = 0; i < g_106aff10; i++)
+        if (g_106ad2a8[i]->m_08 == v)
+            return g_106ad2a8[i]->m_04;
+    return 0;
+}
+
+void GAM_100cc760(int id, int a, int b);            // 0x100cc760
+
+// FUNCTION: GAME 0x100cc8d0
+void GAM_GlowPurge()
+{
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_GAM_glowEnt *e = g_106ad2a8[i];
+        if (!(e->m_00 & 1)) {
+            GAM_100cc760(e->m_04, 0, 0);
+            i--;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x100cdcc0
+void s_GAM_eqpAtt::OnPlayer(s_GAM_eqpOwner *pl)
+{
+    if (g_1020da7c == 2) {
+        if (m_00 == 1)
+            COM_message("c_GAM_Radio::OnPlayer: reinit");
+        m_00 = 1;
+        m_owner = pl;
+        Func_100cdfd0();
+    }
+}
+
+// FUNCTION: GAME 0x100ce360
+void s_GAM_eqpAtt::Load(char *buf, unsigned int *pos)
+{
+    m_00 = 0;
+    m_0c = *(int *)(buf + *pos);
+    *pos += 4;
+    m_10 = *(int *)(buf + *pos);
+    *pos += 4;
+    m_14 = *(int *)(buf + *pos);
+    *pos += 4;
 }

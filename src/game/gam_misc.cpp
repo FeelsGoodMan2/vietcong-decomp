@@ -2909,6 +2909,7 @@ class c_GAM_hgrps {
 public:
     void HideBelow(int level);                      // 0x10088830
     void Reset(int idx);                            // 0x10088420
+    void Apply(int idx);                            // 0x10088500
 
     unsigned int m_num;
     s_GAM_hgrp m_grps[1];
@@ -4358,4 +4359,61 @@ void GAM_1008a7b0()
     g_1054cab8 = 0;
     g_1022db34 = 0;
     g_10253270 = 0;
+}
+
+class c_GAM_selSet {
+public:
+    void Add(s_GAM_hent *e);                        // 0x1004ac10
+};
+
+// GLOBAL: GAME 0x1022fc70
+c_GAM_selSet g_1022fc70;
+
+// FUNCTION: GAME 0x10088500
+void c_GAM_hgrps::Apply(int idx)
+{
+    s_GAM_hgrp *g = &m_grps[idx];
+    for (unsigned int i = 0; i < g->m_count; i++)
+        g_1022fc70.Add(&g->m_ents[i]);
+}
+
+struct s_GAM_e158 {
+    float m_f;
+    unsigned char _04[0x154];
+};
+
+class c_GAM_e158Tab {
+public:
+    float GetCur();                                 // 0x10086bb0
+
+    unsigned char _00[0x124];
+    unsigned int m_124;
+    unsigned char _128[0x14c];
+    s_GAM_e158 m_ents[0x400];       // +0x274
+};
+
+// FUNCTION: GAME 0x10086bb0
+float c_GAM_e158Tab::GetCur()
+{
+    if (m_124 < 0x400)
+        return m_ents[m_124].m_f;
+    return 1.0f;
+}
+
+struct s_GAM_lnode70 {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_lnode70 **m_kids;           // +0x6c
+    s_GAM_lnode70 *m_70;              // +0x70
+};
+
+void GAM_1008be50(s_GAM_lnode70 *a, s_GAM_lnode70 *b, int c); // 0x1008be50
+
+// FUNCTION: GAME 0x1008abb0
+void GAM_LinkSelf(s_GAM_lnode70 *n)
+{
+    if (n->m_70 != n)
+        GAM_1008be50(n, n, 0);
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_LinkSelf(n->m_kids[i]);
 }
