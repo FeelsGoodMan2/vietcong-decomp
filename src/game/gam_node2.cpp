@@ -929,3 +929,40 @@ void c_GAM_ccoll::Collect(s_GAM_cnode *n)
             Collect(k);
     }
 }
+
+struct s_GAM_m16 {
+    float m[16];
+};
+
+static inline void GAM_MatPos(c_Vector3 *out, const s_GAM_m16 *m)
+{
+    if (!m) {
+        out->x = 0;
+        out->y = 0;
+        out->z = 0;
+        return;
+    }
+    float w = 1.0f / m->m[15];
+    c_Vector3 r;
+    r.x = w * m->m[12];
+    r.y = w * m->m[13];
+    r.z = w * m->m[14];
+    *out = r;
+}
+
+class c_GAM_posObj {
+public:
+    void Func_10032ee0(s_GAM_m16 *m);               // 0x10032ee0
+    void GetPos(c_Vector3 *out);                    // 0x100427e0
+
+    unsigned char _00[0xc];
+    s_GAM_m16 m_0c;
+};
+
+// STUB: GAME 0x100427e0 zero-vector path codegen
+void c_GAM_posObj::GetPos(c_Vector3 *out)
+{
+    s_GAM_m16 tmp;
+    Func_10032ee0(&tmp);
+    GAM_MatPos(out, &m_0c);
+}
