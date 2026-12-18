@@ -31,7 +31,9 @@ struct s_ED_ent {
     unsigned char _00[0x4];
     int m_04;                       // +0x04
     int m_08;                       // +0x08
-    unsigned char _0c[0x4c];
+    unsigned char _0c[0x44];
+    int m_50;                       // +0x50
+    int m_54;                       // +0x54
     unsigned int m_58;              // +0x58
     unsigned char _5c[0xc];
     unsigned int m_numKids;         // +0x68
@@ -81,6 +83,9 @@ public:
     void ComSel_SetObj_DBType(int v);               // 0x1004b590
     int ComSel_GetObj_14();                         // 0x1004b5f0
     int ComSel_GetObj_0b();                         // 0x1004b3f0
+    s_ED_ent *FindInSlot(unsigned int idx, int a, int b); // 0x1004a1f0
+    float ComSel_GetObjF_10();                      // 0x1004b450
+    float ComSel_GetObjF_1e();                      // 0x1004b4c0
     int ComSel_GetF04(float *out);                 // 0x1004bb70
     int ComSel_GetF10(float *out);                 // 0x1004bc40
     int ComSel_GetF14(float *out);                 // 0x1004bcb0
@@ -722,4 +727,64 @@ float c_ED_ent_list::ComSel_GetObjF14(float *out)
     if (out)
         *out = r;
     return r;
+}
+
+// FUNCTION: GAME 0x1004b450
+float c_ED_ent_list::ComSel_GetObjF_10()
+{
+    float v;
+    float r;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        s_ED_ent *e = m_sel[i].m_ent;
+        if (e) {
+            e->m_80->Prop(0x10, &v);
+            if (i == 0)
+                r = v;
+            else if (r != v)
+                return -0.1f;
+        }
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x1004b4c0
+float c_ED_ent_list::ComSel_GetObjF_1e()
+{
+    float v;
+    float r;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        s_ED_ent *e = m_sel[i].m_ent;
+        if (e && e->m_80) {
+            e->m_80->Prop(0x1e, &v);
+            if (i == 0)
+                r = v;
+            else if (r != v)
+                return -0.1f;
+        }
+    }
+    return r;
+}
+
+s_ED_ent *ED_FindEnt(s_ED_ent *e, int a, int b);     // 0x100432d0
+
+// STUB: GAME 0x1004a1f0 callee-save pushes placed after null checks in original
+s_ED_ent *c_ED_ent_list::FindInSlot(unsigned int idx, int a, int b)
+{
+    s_ED_entSlot *slot = m_slots[idx];
+    if (slot) {
+        s_ED_ent *e = slot->m_ent;
+        if (e) {
+            if (a == e->m_50 && b == e->m_54)
+                return e;
+            for (unsigned int i = 0; i < e->m_numKids; i++) {
+                if (e->m_kids[i]) {
+                    s_ED_ent *r = ED_FindEnt(e->m_kids[i], a, b);
+                    if (r)
+                        return r;
+                }
+            }
+            return NULL;
+        }
+    }
+    return NULL;
 }
