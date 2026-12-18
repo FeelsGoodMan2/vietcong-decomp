@@ -743,7 +743,60 @@ public:
     s_GAM_par20 m_174;              // +0x174
     unsigned char _188[0x1c];
     int m_1a4;                      // +0x1a4
+    unsigned char _1a8[8];
+    int **m_1b0;                    // +0x1b0
+    unsigned long _1b4;
+    unsigned int m_1b8;             // +0x1b8
+    int **m_1bc;                    // +0x1bc
+    unsigned long _1c0;
+    unsigned int m_1c4;             // +0x1c4
+
+    unsigned int Count(int type)
+    {
+        switch (type) {
+        case 1:
+            return m_1b8;
+        case 2:
+            if (m_1a4 == 2)
+                return m_1c4;
+        }
+        return 0;
+    }
+    int GetId(unsigned int idx, int type);          // 0x10025d50
+    int Find(int id, int type);                     // 0x10025dc0
 };
+
+// FUNCTION: GAME 0x10025d50
+int c_GAM_par2::GetId(unsigned int idx, int type)
+{
+    if (idx >= Count(type))
+        return -6;
+    switch (type) {
+    case 1:
+        return *m_1b0[idx];
+    case 2:
+        return *m_1bc[idx];
+    }
+    return -1;
+}
+
+// FUNCTION: GAME 0x10025dc0
+int c_GAM_par2::Find(int id, int type)
+{
+    for (unsigned int i = 0; i < Count(type); i++) {
+        switch (type) {
+        case 1:
+            if (*m_1b0[i] == id)
+                return i;
+            break;
+        case 2:
+            if (*m_1bc[i] == id)
+                return i;
+            break;
+        }
+    }
+    return 0x80000001;
+}
 
 // FUNCTION: GAME 0x10025f80
 int c_GAM_par2::SetA(const s_GAM_par20 *p, int mask)

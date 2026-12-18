@@ -3705,3 +3705,40 @@ void GAM_101d1400(int to)
         GAM_1014b800(to, &m, 0x29, 1, 0);
     }
 }
+
+static inline int GAM_FileSeek(HANDLE h, LONG off, DWORD mode, DWORD *pos)
+{
+    DWORD r = SetFilePointer(h, off, NULL, mode);
+    if (r == 0xffffffff)
+        return 3;
+    if (pos)
+        *pos = r;
+    return 0;
+}
+
+// FUNCTION: GAME 0x100230c0
+int GAM_FileSize(HANDLE h, DWORD *size)
+{
+    DWORD cur, end;
+    if (GAM_FileSeek(h, 0, FILE_CURRENT, &cur))
+        return 3;
+    if (GAM_FileSeek(h, 0, FILE_END, &end))
+        return 3;
+    if (GAM_FileSeek(h, cur, FILE_BEGIN, NULL))
+        return 3;
+    *size = end;
+    return 0;
+}
+
+// FUNCTION: GAME 0x10023a40
+void GAM_GetSysTime(int *out)
+{
+    SYSTEMTIME t;
+    GetSystemTime(&t);
+    out[0] = t.wYear;
+    out[1] = t.wMonth;
+    out[2] = t.wDay;
+    out[3] = t.wHour;
+    out[4] = t.wMinute;
+    out[5] = t.wSecond;
+}
