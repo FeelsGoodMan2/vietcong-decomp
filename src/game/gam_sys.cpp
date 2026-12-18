@@ -502,6 +502,22 @@ int g_1071d8c0[1];
 // FUNCTION: GAME 0x10112a30
 void GAM_10112a30(int i) { g_1071d8c0[i] = g_1020963c[i]; }
 
+// FUNCTION: GAME 0x10112a50
+int GAM_10112a50(int i, int mode)
+{
+    float v;
+    if (!mode) {
+        v = (((float *)g_1071d8c0)[i] + 1.0f) * 0.5f;
+        if (v > 1.0f)
+            v = 1.0f;
+    } else {
+        v = ((float *)g_1071d8c0)[i] * 0.7f;
+        if (v > 1.0f)
+            v = 1.0f;
+    }
+    return (int)(v * 255.0f) << 24;
+}
+
 // GLOBAL: GAME 0x1075ca54
 float g_1075ca54;
 // GLOBAL: GAME 0x10768548
@@ -1594,6 +1610,45 @@ public:
     virtual void Vpad121(); // +0x1e4
     virtual void Vpad122(); // +0x1e8
     virtual void V123(int a); // +0x1ec
+    virtual void Vpad124(); // +0x1f0
+    virtual void Vpad125(); // +0x1f4
+    virtual void Vpad126(); // +0x1f8
+    virtual void Vpad127(); // +0x1fc
+    virtual void Vpad128(); // +0x200
+    virtual void Vpad129(); // +0x204
+    virtual void Vpad130(); // +0x208
+    virtual void Vpad131(); // +0x20c
+    virtual void Vpad132(); // +0x210
+    virtual void Vpad133(); // +0x214
+    virtual void Vpad134(); // +0x218
+    virtual void Vpad135(); // +0x21c
+    virtual void Vpad136(); // +0x220
+    virtual void Vpad137(); // +0x224
+    virtual void Vpad138(); // +0x228
+    virtual void Vpad139(); // +0x22c
+    virtual void V140(char *name, int a, int b); // +0x230
+    virtual void Vpad141(); // +0x234
+    virtual void Vpad142(); // +0x238
+    virtual void Vpad143(); // +0x23c
+    virtual void Vpad144(); // +0x240
+    virtual void Vpad145(); // +0x244
+    virtual void Vpad146(); // +0x248
+    virtual void Vpad147(); // +0x24c
+    virtual void Vpad148(); // +0x250
+    virtual void Vpad149(); // +0x254
+    virtual void Vpad150(); // +0x258
+    virtual void Vpad151(); // +0x25c
+    virtual void Vpad152(); // +0x260
+    virtual void Vpad153(); // +0x264
+    virtual void Vpad154(); // +0x268
+    virtual void Vpad155(); // +0x26c
+    virtual void Vpad156(); // +0x270
+    virtual void Vpad157(); // +0x274
+    virtual void Vpad158(); // +0x278
+    virtual void Vpad159(); // +0x27c
+    virtual void Vpad160(); // +0x280
+    virtual void Vpad161(); // +0x284
+    virtual void V162(int *v); // +0x288
 };
 
 // GLOBAL: GAME 0x1077748c
@@ -3777,4 +3832,57 @@ void GAM_GetSysTime(int *out)
     out[3] = t.wHour;
     out[4] = t.wMinute;
     out[5] = t.wSecond;
+}
+
+struct s_REN_spwiz {
+    float r, r2;
+    float s, s2;
+    float t;
+};
+
+class c_GAM_spwiz {
+public:
+    void Apply();                                   // 0x100d9ca0
+
+    unsigned long _00[2];
+    float m_08;
+    float m_0c;
+    unsigned char _10[0xc];
+    int m_1c;
+};
+
+// FUNCTION: GAME 0x100d9ca0
+void c_GAM_spwiz::Apply()
+{
+    s_REN_spwiz sw;
+    sw.r = m_08;
+    sw.r2 = sw.r * sw.r;
+    sw.s = m_0c;
+    sw.s2 = sw.s * sw.s;
+    REN_SetSpWiz(&sw);
+    int v = m_1c;
+    if (g_1077748c)
+        g_1077748c->V162(&v);
+}
+
+class c_GAM_replayShot {
+public:
+    void Shot();                                    // 0x101493d0
+
+    unsigned long _00[2];
+    char m_name[0x80];              // +0x08
+    int m_88;                       // +0x88
+    unsigned int m_8c;              // +0x8c
+};
+
+// FUNCTION: GAME 0x101493d0
+void c_GAM_replayShot::Shot()
+{
+    char buf[0x100];
+    if (m_8c > 0) {
+        sprintf(buf, "replay\\bmp\\%s_%02d_%04d.bmp", m_name, m_88, m_8c);
+        COM_CreateDirForFile(buf);
+        g_1077748c->V140(buf, 0, 0);
+    }
+    m_8c++;
 }

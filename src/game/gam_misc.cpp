@@ -3555,3 +3555,33 @@ unsigned char c_GAM_bmap::GetB(float x, float y)
         return m_34[m_w * iy + ix];
     return 0;
 }
+
+class c_GAM_mapProj {
+public:
+    int Project(float *ox, float *oy);              // 0x1011b960
+
+    int m_00;
+    unsigned long _04;
+    float m_08, m_0c;
+    unsigned long _10;
+    float m_14, m_18;
+    unsigned char _1c[0x10];
+    float m_2c, m_30;
+    unsigned char _34[0x50];
+    float m_84, m_88, m_8c, m_90;
+};
+
+// FUNCTION: GAME 0x1011b960
+int c_GAM_mapProj::Project(float *ox, float *oy)
+{
+    if (!m_00)
+        return 0;
+    float dx = m_08 - m_14;
+    float dy = m_0c - m_18;
+    float r[2];
+    r[0] = dy * m_88 + dx * m_84;
+    r[1] = dy * m_90 + dx * m_8c;
+    *ox = r[0] + m_2c;
+    *oy = r[1] + m_30;
+    return 1;
+}
