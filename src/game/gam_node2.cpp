@@ -1308,3 +1308,31 @@ c_GAM_mat44 *GAM_MatFromAxes(const c_Vector3 *x, const c_Vector3 *y, const c_Vec
     f[15] = 1.0f;
     return m;
 }
+
+class c_GAM_escNode : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Handle(unsigned int code, int a, int b);    // 0x1001afc0
+
+    unsigned char _e4[0xc];
+    int *m_f0;
+    int *m_f4;
+};
+
+// STUB: GAME 0x1001afc0 redundant range check folded (original keeps jb/ja/cmp)
+int c_GAM_escNode::Handle(unsigned int code, int a, int b)
+{
+    if (code >= 0x10 && code <= 0x11) {
+        switch (code) {
+        case 0x10:
+            if ((short)a == 0x1b) {
+                Sleep(0);
+                *m_f0 = 0x1e;
+                *m_f4 = 0;
+                return 1;
+            }
+            break;
+        }
+    }
+    return Func_10001b70(code, a, b);
+}

@@ -171,6 +171,7 @@ address,name,size,match
 0x10019950,c_GAM_flagPair::c_GAM_flagPair,16,100.00
 0x10019960,c_GAM_flagPair::operator=,48,100.00
 0x1001aab0,GAM_ScrKeyHandler,96,100.00
+0x1001afc0,c_GAM_escNode::Handle,96,30.21
 0x1001bf00,c_GAM_cellGrid::SetCellSlot,112,29.46
 0x1001c0c0,c_GAM_escNode2::Handle,96,25.00
 0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
@@ -1335,6 +1336,7 @@ address,name,size,match
 0x101bd010,SC_101bd010,32,100.00
 0x101bd030,SC_Ai_GetGroup0c,64,100.00
 0x101bd070,SC_101bd070,80,51.25
+0x101bd0c0,GAM_SendPos,112,100.00
 0x101bd130,SC_Item_Preload,64,100.00
 0x101bd200,SC_101bd200,32,100.00
 0x101bd220,SC_101bd220,32,100.00

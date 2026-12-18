@@ -4715,3 +4715,31 @@ next:
     (*cnt)++;
     goto again;
 }
+
+#pragma pack(push, 1)
+struct s_GAM_v3pk {
+    float x, y, z;
+};
+
+struct s_GAM_pkt3v {
+    char m_type;
+    int m_id;
+    int m_05;
+    s_GAM_v3pk m_a;
+    s_GAM_v3pk m_b;
+    unsigned char _21[0x21];
+};
+#pragma pack(pop)
+
+void GAM_101614f0(int a, void *p, int b, int c);    // 0x101614f0
+
+// FUNCTION: GAME 0x101bd0c0
+void GAM_SendPos(int id, const s_GAM_v3pk *a, const s_GAM_v3pk *b)
+{
+    s_GAM_pkt3v p;
+    memset(&p, 0, sizeof(p));
+    p.m_id = id;
+    p.m_a = *a;
+    p.m_b = *b;
+    GAM_101614f0(0, &p, 0, 0);
+}
