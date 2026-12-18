@@ -878,3 +878,37 @@ void c_GAM_weapon::Func_101c6c60()
         m_60 = 0;
     }
 }
+
+struct s_GAM_mobj {
+    int m_00;
+    int m_04;
+    unsigned char _08[0xc];
+    int m_14;
+};
+
+extern unsigned int g_1082ed64;
+extern s_GAM_mobj *g_1082cab8[1];
+int GAM_10165570(int to, int a, int b);             // 0x10165570
+
+// FUNCTION: GAME 0x101ca7f0
+void c_GAM_weapon::Func_101ca7f0()
+{
+    if (m_def->m_type != 8)
+        return;
+    switch (m_c0) {
+    case 2: {
+        m_c0 = 0;
+        int id = m_owner->m_10c->m_00;
+        for (unsigned int i = 0; i < g_1082ed64; i++) {
+            if (g_1082cab8[i]->m_14 == id && g_1082cab8[i]->m_04 == m_c8) {
+                s_GAM_mobj *o = g_1082cab8[i];
+                if (o && o->m_00)
+                    GAM_10165570(id, o->m_00, 0);
+                break;
+            }
+        }
+        m_c8 = 0;
+        break;
+    }
+    }
+}

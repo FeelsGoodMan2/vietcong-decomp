@@ -410,7 +410,8 @@ struct s_GAM_timedVec {
 };
 
 struct s_GAM_PL_10c {
-    unsigned char _00[0x28];
+    int m_00;                       // +0x00
+    unsigned char _04[0x24];
     c_Vector3 m_28;                 // +0x28
     unsigned char _34[0x14];
     c_Vector3 m_48;                 // +0x48
@@ -584,7 +585,9 @@ public:
     unsigned char _64[0x3c];
     float m_a0;                     // +0x0a0
     float m_a4;                     // +0x0a4
-    unsigned char _a8[0x20];
+    unsigned char _a8[0x18];
+    int m_c0;                       // +0x0c0
+    unsigned long _c4;
     int m_c8;                       // +0x0c8
     unsigned char _cc[0x2c];
     int m_f8;                       // +0x0f8
