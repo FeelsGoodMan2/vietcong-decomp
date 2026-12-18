@@ -2386,3 +2386,78 @@ BOOL CALLBACK GAM_OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     }
     return 0;
 }
+
+class c_GAM_6b4508 {
+public:
+    void Func_100cdee0();                           // 0x100cdee0
+};
+
+extern c_GAM_6b4508 g_106b4508;
+
+// GLOBAL: GAME 0x10768760
+int g_10768760;
+// GLOBAL: GAME 0x10768768
+float g_10768768;
+// GLOBAL: GAME 0x10768770
+int g_10768770;
+// GLOBAL: GAME 0x10768774
+int g_10768774;
+// GLOBAL: GAME 0x10768778
+int g_10768778;
+// GLOBAL: GAME 0x10768788
+int g_10768788;
+
+// FUNCTION: GAME 0x1011a8b0
+void HUD_SPCH_RadioBegin()
+{
+    if (g_10768770)
+        COM_message("HUD_SPCH_RadioBegin() error");
+    g_10768770 = g_10768788 = ++g_10768774;
+    g_10768778 = 1;
+    g_106b4508.Func_100cdee0();
+}
+
+struct s_GAM_PL_10c;
+class c_GAM_player;
+extern c_GAM_player *g_curPlayer;
+struct s_GAM_cp {
+    unsigned char _00[0x10c];
+    s_GAM_PL_10c *m_10c;
+};
+extern int g_10770e88;
+extern int g_10770e8c;
+void GAM_101ba340(s_GAM_PL_10c *pl, int a, int b, float *t, int c); // 0x101ba340
+
+// FUNCTION: GAME 0x1011a850
+void HUD_SPCH_Speak()
+{
+    g_10768760 = 2;
+    g_10768768 = 0;
+    GAM_101ba340(((s_GAM_cp *)g_curPlayer)->m_10c, g_10770e88, g_10770e8c, &g_10768768, 0);
+    g_10768768 += 0.5f;
+    g_106b4508.Func_100cdee0();
+}
+
+extern int g_107cfc58;
+struct s_GAM_teamPl {
+    unsigned char _00[8];
+    int m_08;
+    int m_0c;
+};
+// GLOBAL: GAME 0x10723420
+s_GAM_teamPl *g_10723420;
+// GLOBAL: GAME 0x10770edc
+float g_10770edc;
+
+static inline int GAM_IsCoop() { return g_107cfc58 || g_1020da7c == 2; }
+
+// FUNCTION: GAME 0x10112e20
+void GAM_10112e20(s_GAM_teamPl *a, s_GAM_teamPl *b)
+{
+    if (!GAM_IsCoop() || (a->m_08 == b->m_08 && a->m_0c == b->m_0c)) {
+        if (GAM_IsCoop()) {
+            g_10723420 = b;
+            g_10770edc = 1.5f;
+        }
+    }
+}
