@@ -366,3 +366,23 @@ int c_GAM_rectNode::Invalidate(const RECT *r)
         return 0;
     return m_24->Notify(0x21, NULL, (int)&rc, 4);
 }
+
+// FUNCTION: GAME 0x1000df30
+int c_GAM_inner::GetFlagged(unsigned int max, unsigned int *out)
+{
+    int n = 0;
+    if (max < 1 || !out)
+        return -1;
+    if ((short)m_f0 == 1)
+        return 0;
+    for (unsigned int i = 0; i < m_numItems; i++) {
+        if (m_items[i]->m_flags & 1) {
+            *out = i;
+            n++;
+            out++;
+            if (n >= max)
+                break;
+        }
+    }
+    return n;
+}

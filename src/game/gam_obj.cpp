@@ -2766,3 +2766,95 @@ void c_GAM_apiInner::ClearRanges()
         }
     }
 }
+
+class c_GAM_slider : public c_GAM_node {
+public:
+    void Func_10013c10();                           // 0x10013c10
+    int SetValue(float v);                          // 0x10014ca0
+
+    unsigned char _e4[0x18];
+    float m_fc;                     // +0xfc
+    float m_100;                    // +0x100
+    float m_104;                    // +0x104
+};
+
+// FUNCTION: GAME 0x10014ca0
+int c_GAM_slider::SetValue(float v)
+{
+    if (v < m_fc || v > m_100)
+        return 0xd;
+    if (m_104 == v)
+        return 0;
+    m_104 = v;
+    Func_10013c10();
+    MarkDirty();
+    return 0;
+}
+
+struct s_GAM_rangeCfg {
+    int m_type;
+    int m_min;
+    int m_max;
+    int m_val;
+    int m_10;
+    int m_14;
+};
+
+class c_GAM_rangeCtl {
+public:
+    int SetCfg(const s_GAM_rangeCfg *p);            // 0x10015090
+
+    unsigned char _00[0x100];
+    s_GAM_rangeCfg m_100;           // +0x100
+};
+
+// FUNCTION: GAME 0x10015090
+int c_GAM_rangeCtl::SetCfg(const s_GAM_rangeCfg *p)
+{
+    int t = p->m_val;
+    int v = t;
+    if (p->m_type != 1 && p->m_type != 2)
+        return 5;
+    if (p->m_max < p->m_min)
+        return 0xd;
+    if (t > p->m_max)
+        v = p->m_max;
+    if (t < p->m_min)
+        v = p->m_min;
+    m_100 = *p;
+    m_100.m_val = v;
+    return 0;
+}
+
+struct s_GAM_tabItem {
+    unsigned char _00[8];
+    unsigned int m_08;
+};
+
+int GAM_10023b80(int tab, int key, int *h, s_GAM_tabItem **out); // 0x10023b80
+int GAM_10023ba0(int tab, int h);                   // 0x10023ba0
+
+class c_GAM_tabCtl : public c_GAM_node {
+public:
+    int Select(int key);                            // 0x10015e10
+
+    unsigned char _e4[0x18];
+    int m_fc;                       // +0xfc
+    int m_100;                      // +0x100
+};
+
+// FUNCTION: GAME 0x10015e10
+int c_GAM_tabCtl::Select(int key)
+{
+    int h;
+    s_GAM_tabItem *it;
+    if (GAM_10023b80(m_100, key, &h, &it))
+        return 0;
+    if (!(it->m_08 & 1)) {
+        if (it->m_08 & 2)
+            m_fc = key;
+        it->m_08 |= 1;
+        MarkDirty();
+    }
+    return GAM_10023ba0(m_100, h) == 0;
+}
