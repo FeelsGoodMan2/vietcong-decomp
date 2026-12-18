@@ -2837,6 +2837,7 @@ int GAM_10023ba0(int tab, int h);                   // 0x10023ba0
 class c_GAM_tabCtl : public c_GAM_node {
 public:
     int Select(int key);                            // 0x10015e10
+    int Deselect(int key);                          // 0x10015e80
 
     unsigned char _e4[0x18];
     int m_fc;                       // +0xfc
@@ -2854,6 +2855,22 @@ int c_GAM_tabCtl::Select(int key)
         if (it->m_08 & 2)
             m_fc = key;
         it->m_08 |= 1;
+        MarkDirty();
+    }
+    return GAM_10023ba0(m_100, h) == 0;
+}
+
+// FUNCTION: GAME 0x10015e80
+int c_GAM_tabCtl::Deselect(int key)
+{
+    int h;
+    s_GAM_tabItem *it;
+    if (GAM_10023b80(m_100, key, &h, &it))
+        return 0;
+    if (it->m_08 & 1) {
+        if (m_fc == key)
+            m_fc = -1;
+        it->m_08 &= ~1;
         MarkDirty();
     }
     return GAM_10023ba0(m_100, h) == 0;
@@ -2884,5 +2901,50 @@ int GAM_NetTabInit()
         g_106ad2a0 = 1;
         return 1;
     }
+    return 0;
+}
+
+struct s_GAM_cellObj {
+    unsigned char _00[0x20];
+    c_GAM_node *m_20;
+
+    int Set(int which, int v)
+    {
+        switch (which) {
+        case 0:
+            m_20->SetSlot(0, v);
+            return 1;
+        case 1:
+            m_20->SetSlot(1, v);
+            return 1;
+        case 2:
+            m_20->SetSlot(2, v);
+            return 1;
+        }
+        return 1;
+    }
+};
+
+struct s_GAM_cell {
+    int m_type;
+    s_GAM_cellObj *m_04;
+};
+
+class c_GAM_cellGrid {
+public:
+    int SetCellSlot(unsigned int idx, int which, int v); // 0x1001bf00
+
+    unsigned char _00[0x12c];
+    s_GAM_cell **m_cells;           // +0x12c
+    unsigned long _130;
+    unsigned int m_numCells;        // +0x134
+};
+
+// STUB: GAME 0x1001bf00 switch register choice / tail duplication
+int c_GAM_cellGrid::SetCellSlot(unsigned int idx, int which, int v)
+{
+    s_GAM_cell *c = m_cells[idx];
+    if (c && idx < m_numCells && c->m_type == 3)
+        return c->m_04->Set(which, v);
     return 0;
 }

@@ -386,3 +386,26 @@ int c_GAM_inner::GetFlagged(unsigned int max, unsigned int *out)
     }
     return n;
 }
+
+// STUB: GAME 0x1000de80 register allocation (ebx/edi swap)
+int c_GAM_inner::SetRangeFlag(int a, int b, int on)
+{
+    if ((unsigned int)a >= m_numItems || (unsigned int)b >= m_numItems)
+        return -1;
+    if ((short)m_f0 == 1 || (short)m_f0 == 2)
+        return -1;
+    if (b < a) {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    int n = abs(b - a);
+    for (int i = 0; i <= n; i++) {
+        s_GAM_innerItem *it = m_items[a + i];
+        if (on)
+            it->m_flags |= 1;
+        else
+            it->m_flags &= ~1;
+    }
+    return n;
+}
