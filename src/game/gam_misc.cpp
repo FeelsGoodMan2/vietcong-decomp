@@ -2632,3 +2632,123 @@ int GAM_Tokenize(char *out, const char *src, const char *delims)
     *out = 0;
     return n;
 }
+
+void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
+void GAM_CopyMem(void *dst, const void *src, unsigned int n); // 0x100231b0
+
+class c_GAM_str {
+public:
+    char *Get();                                    // 0x10003df0
+    int Func_10003e00();                            // 0x10003e00
+};
+
+class c_GAM_editBox {
+public:
+    void MarkDirty();                               // 0x10003170
+    int SetText(c_GAM_str *s);                      // 0x1000c3a0
+
+    unsigned char _00[0xf0];
+    unsigned short *m_f0;           // +0xf0
+    unsigned int m_f4;              // +0xf4
+    unsigned char _f8[0xc];
+    unsigned int m_104;             // +0x104
+};
+
+// FUNCTION: GAME 0x1000c3a0
+int c_GAM_editBox::SetText(c_GAM_str *s)
+{
+    unsigned int n = s->Func_10003e00();
+    GAM_ZeroMem(m_f0, m_f4 * 2);
+    GAM_CopyMem(m_f0, s->Get(), n > m_f4 ? m_f4 * 2 : n * 2);
+    m_104 = n;
+    MarkDirty();
+    return 1;
+}
+
+class c_GAM_vbuf {
+public:
+    void *Append(const void *data, unsigned int len); // 0x10009b50
+
+    unsigned char _00[0x10];
+    char *m_base;                   // +0x10
+    unsigned int m_used;            // +0x14
+    unsigned int m_committed;       // +0x18
+};
+
+// FUNCTION: GAME 0x10009b50
+void *c_GAM_vbuf::Append(const void *data, unsigned int len)
+{
+    if (m_used + len > m_committed) {
+        unsigned int grow = ((m_used - m_committed + len) / 0x1000 + 1) * 0x1000;
+        if (!VirtualAlloc(m_base + m_committed, grow, MEM_COMMIT, PAGE_READWRITE))
+            return NULL;
+        m_committed += grow;
+    }
+    char *dst = m_base + m_used;
+    GAM_CopyMem(dst, data, len);
+    m_used += len;
+    return dst;
+}
+
+class c_GAM_listInner {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void SetSize(int w, int h);
+    void GetSize(int *w, int *h);                   // 0x10003010
+    unsigned int Func_1000dc90();                   // 0x1000dc90
+    int Func_1000e250();                            // 0x1000e250
+};
+
+class c_GAM_combo {
+public:
+    void SetVisRows(unsigned int n);                // 0x1000b1f0
+
+    unsigned char _00[0xf8];
+    c_GAM_listInner *m_f8;          // +0xf8
+    unsigned char _fc[8];
+    unsigned int m_104;             // +0x104
+};
+
+// FUNCTION: GAME 0x1000b1f0
+void c_GAM_combo::SetVisRows(unsigned int n)
+{
+    m_104 = n;
+    c_GAM_listInner *in = m_f8;
+    unsigned int rows = in->Func_1000dc90();
+    if (rows > m_104)
+        rows = m_104;
+    if (!rows)
+        rows = 1;
+    int w, h;
+    in->GetSize(&w, &h);
+    h = in->Func_1000e250() * rows + 1;
+    in->SetSize(w, h);
+}
+
+int GAM_10004a60(const RECT *r, int x, int y);      // 0x10004a60
+
+class c_GAM_hitWnd {
+public:
+    int HitTest(int x, int y);                      // 0x1000a880
+
+    unsigned char _00[0xc];
+    RECT m_0c;                      // +0x0c
+    unsigned char _1c[0xe0];
+    RECT m_fc;                      // +0xfc
+    RECT m_10c;                     // +0x10c
+};
+
+// FUNCTION: GAME 0x1000a880
+int c_GAM_hitWnd::HitTest(int x, int y)
+{
+    int r = GAM_10004a60(&m_0c, x, y);
+    if (!r)
+        return r;
+    if (GAM_10004a60(&m_10c, x, y))
+        return 1;
+    return GAM_10004a60(&m_fc, x, y) != 0;
+}
