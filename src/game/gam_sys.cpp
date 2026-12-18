@@ -4241,3 +4241,31 @@ int GAM_EditAnimEvent(s_GAM_animEvt *e)
     }
     return 0;
 }
+
+class c_GNET_replay {
+public:
+    int IsMsgForMain(char *msg, int len);           // 0x1016a400
+};
+
+// FUNCTION: GAME 0x1016a400
+int c_GNET_replay::IsMsgForMain(char *msg, int len)
+{
+    if (len == 4)
+        return 1;
+    switch ((unsigned char)*msg) {
+    case 2: case 8: case 14: case 16: case 22: case 24: case 29: case 35: case 39: case 41: case 42:
+    case 43: case 44: case 49: case 51: case 52: case 54: case 55: case 57: case 58: case 59:
+    case 63: case 64: case 65: case 68: case 71: case 73: case 77: case 81: case 84: case 85:
+    case 87: case 92: case 93: case 94: case 95: case 99: case 100: case 102: case 103: case 105:
+    case 107: case 110: case 111: case 112: case 128: case 130: case 131: case 134: case 136:
+        return 0;
+    case 4: case 5: case 6: case 9: case 10: case 12: case 13: case 17: case 19: case 21: case 26:
+    case 28: case 32: case 33: case 37: case 38: case 46: case 48: case 61: case 67: case 69:
+    case 76: case 80: case 90: case 91: case 97: case 109: case 121: case 123: case 125: case 127:
+    case 137: case 138: case 139: case 140:
+        return 1;
+    default:
+        COM_message("c_GNET_replay::IsMsgForMain() : unknown message: %d", *msg);
+        return 1;
+    }
+}

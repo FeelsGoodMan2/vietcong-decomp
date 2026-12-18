@@ -1285,3 +1285,26 @@ int GAM_StampToSec(s_GAM_stamp *t)
 {
     return ((((t->y * 12 + t->mo) * 31 + t->d) * 24 + t->h) * 60 + t->mi + 0x1bc5500) * 60 + t->s;
 }
+
+// FUNCTION: GAME 0x10028c80
+c_GAM_mat44 *GAM_MatFromAxes(const c_Vector3 *x, const c_Vector3 *y, const c_Vector3 *z, c_GAM_mat44 *m)
+{
+    float *f = (float *)m;
+    f[0] = x->x;
+    f[1] = x->y;
+    f[2] = x->z;
+    f[3] = 0.0f;
+    f[4] = y->x;
+    f[5] = y->y;
+    f[6] = y->z;
+    f[7] = 0.0f;
+    f[8] = z->x;
+    f[9] = z->y;
+    f[10] = z->z;
+    f[11] = 0.0f;
+    f[12] = 0.0f;
+    f[13] = 0.0f;
+    f[14] = 0.0f;
+    f[15] = 1.0f;
+    return m;
+}

@@ -1889,6 +1889,16 @@ int GAM_API_1001e760(c_GAM_apiNode *p, unsigned int i)
     return 0;
 }
 
+// STUB: GAME 0x1001e600 eax/ecx register swap (1001e6d0 family)
+int GAM_API_1001e600(c_GAM_apiNode *p, unsigned int i, int c)
+{
+    c_GAM_apiInner *f = p->m_f8;
+    s_GAM_apiEnt *e = f->m_ents[i];
+    if (e && i < f->m_numEnts && e->m_type == 4 && c)
+        return e->m_04->m_18->Func_1000e5b0(c);
+    return 0;
+}
+
 class c_GAM_wnd {
 public:
     int Func_10010730(int a, int b, int c, int d);  // 0x10010730

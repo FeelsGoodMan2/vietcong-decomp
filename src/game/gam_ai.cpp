@@ -1293,3 +1293,43 @@ void s_GAM_eqpAtt::Load(char *buf, unsigned int *pos)
     m_14 = *(int *)(buf + *pos);
     *pos += 4;
 }
+
+struct s_GAM_netCl {
+    unsigned char _00[4];
+    int m_04;
+};
+
+struct s_GAM_netOwn {
+    int m_id;
+    unsigned char _04[0xf0];
+    s_GAM_netCl *m_f4;
+};
+
+class c_GAM_netPing {
+public:
+    void Tick();                                    // 0x10169040
+
+    s_GAM_netOwn *m_00;
+    unsigned char _04[0xa0];
+    char m_a4;
+    unsigned char _a5[0x117];
+    short m_1bc;
+};
+
+// FUNCTION: GAME 0x10169040
+void c_GAM_netPing::Tick()
+{
+    char buf[0x14];
+    if (g_10777d28.m_00 != 1)
+        return;
+    s_GAM_netOwn *o = m_00;
+    if (!o || !o->m_f4 || o->m_f4->m_04 == 3)
+        return;
+    if (!m_1bc) {
+        buf[1] = m_a4;
+        buf[0] = 8;
+        g_107793b0.Send(o->m_id, buf, 2, 0);
+    } else {
+        m_1bc--;
+    }
+}

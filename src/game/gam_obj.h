@@ -138,6 +138,7 @@ public:
     int Func_1000ed70(int a, int b);                // 0x1000ed70
     int Func_1000edb0(int a, int b);                // 0x1000edb0
     int SetItem14(unsigned int i, int v);           // 0x1000ee10
+    int Func_1000e5b0(int c);                       // 0x1000e5b0
     int CountFlagged();                             // 0x1000df00
     int GetFlagged(unsigned int max, unsigned int *out); // 0x1000df30
     int SetRangeFlag(int a, int b, int on);         // 0x1000de80
