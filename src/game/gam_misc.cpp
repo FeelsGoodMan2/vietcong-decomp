@@ -3233,3 +3233,29 @@ void c_GAM_hgrps::Reset(int idx)
     memcpy(g->m_ents, g_1022fc9c, g->m_count * sizeof(s_GAM_hent));
     g->m_level = 10;
 }
+
+struct s_GAM_wnode {
+    unsigned char _00[0x58];
+    unsigned int m_58;
+    unsigned char _5c[0xc];
+    unsigned int m_num;
+    s_NOD **m_kids;
+};
+
+void GAM_10079fb0(s_NOD *n);                        // 0x10079fb0
+
+// FUNCTION: GAME 0x10079ff0
+void GAM_UnhideLevel()
+{
+    if (g_1022fc90) {
+        s_GAM_wnode *n = (s_GAM_wnode *)BES_FindNodNameBegin(g_1022fc90, "NiG", 3, 1, 0);
+        if (n)
+            n->m_58 &= ~0x8000;
+        s_GAM_wnode *r = (s_GAM_wnode *)g_1022fc90;
+        r->m_58 &= ~0x8000;
+        for (unsigned int i = 0; i < r->m_num; i++)
+            GAM_10079fb0(r->m_kids[i]);
+        BES_NOD_ClearAllStaticBounds(g_1022fc90);
+        BES_NOD_DeinicializeWobble(g_1022fc90);
+    }
+}
