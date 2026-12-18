@@ -2013,3 +2013,49 @@ void c_GAM_player::LoadAmmo(unsigned int id, unsigned int last)
     }
 }
 
+
+struct s_GAM_hitQ5 {
+    unsigned char _00[4];
+    int m_04;
+    unsigned char _08[0xc];
+};
+
+struct s_GAM_hitEnt {
+    int m_id;
+    unsigned long _04;
+    float m_t;
+    int m_10;
+    unsigned long _14;
+};
+
+struct s_GAM_hitOwn {
+    unsigned char _00[0xf4];
+    s_GAM_hitQ5 *m_f4;
+};
+
+class c_GAM_hitList {
+public:
+    void Remove(unsigned int i);                    // 0x10168670
+    void Touch(float t, int id);                    // 0x10168600
+
+    s_GAM_hitOwn *m_00;
+    s_GAM_hitEnt m_ents[20];        // +0x04
+};
+
+// FUNCTION: GAME 0x10168600
+void c_GAM_hitList::Touch(float t, int id)
+{
+    if (g_10777d28.m_00 == 1 && m_00 && m_00->m_f4 && m_00->m_f4->m_04 != 3) {
+        for (unsigned int i = 0; i < 20; i++) {
+            s_GAM_hitEnt *e = &m_ents[i];
+            if (m_ents[i].m_id == id) {
+                m_ents[i].m_10 = 0;
+                m_ents[i].m_t = t - 0.5f;
+                if (m_ents[i].m_t <= 0.0f) {
+                    Remove(i);
+                    return;
+                }
+            }
+        }
+    }
+}
