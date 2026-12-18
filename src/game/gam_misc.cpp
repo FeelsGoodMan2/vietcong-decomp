@@ -2461,3 +2461,53 @@ void GAM_10112e20(s_GAM_teamPl *a, s_GAM_teamPl *b)
         }
     }
 }
+
+HANDLE GAM_CreateFile(const char *name);            // 0x10022f90
+BOOL GAM_CloseHandle(HANDLE h);                     // 0x10023000
+int GAM_WriteFile(HANDLE h, const void *buf, DWORD n); // 0x10023080
+int GAM_10023a30();                                 // 0x10023a30
+
+// GLOBAL: GAME 0x1071cbd4
+float g_1071cbd4;
+// GLOBAL: GAME 0x1071bbf0
+int g_1071bbf0[4];
+
+// FUNCTION: GAME 0x10104ed0
+void GAM_PtfSave(float dt)
+{
+    g_1071cbd4 += dt;
+    if (g_1071cbd4 >= 60.0f) {
+        g_1071cbd4 = 0.1f;
+        HANDLE h = GAM_CreateFile("Cfg\\ptf.cfg");
+        if (h) {
+            g_1071bbf0[3] = GAM_10023a30();
+            GAM_WriteFile(h, g_1071bbf0, 0x10);
+            GAM_CloseHandle(h);
+        }
+    }
+}
+
+// GLOBAL: GAME 0x1071bb70
+int g_1071bb70[6];
+// GLOBAL: GAME 0x102059b0
+char *g_102059b0[6];
+// GLOBAL: GAME 0x1071bb08
+char *g_1071bb08;
+// GLOBAL: GAME 0x1071badc
+int g_1071badc;
+
+// FUNCTION: GAME 0x100e4fc0
+int GAM_100e4fc0(int key, int b, int msg)
+{
+    int r = 0;
+    if (msg == WM_KEYUP) {
+        for (unsigned int i = 0; i < 6; i++) {
+            if (g_1071bb70[i] == key) {
+                GAM_StrCpy(g_1071bb08, g_102059b0[i]);
+                g_1071badc = 0;
+            }
+        }
+        r = 1;
+    }
+    return r;
+}
