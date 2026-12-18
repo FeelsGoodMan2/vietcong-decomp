@@ -3259,3 +3259,89 @@ void GAM_UnhideLevel()
         BES_NOD_DeinicializeWobble(g_1022fc90);
     }
 }
+
+class c_GAM_szObj {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void GetCounts(int *a, int *b);
+};
+
+struct s_GAM_sznode {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_sznode **m_kids;          // +0x6c
+    unsigned char _70[0xc];
+    int m_type;                     // +0x7c
+    c_GAM_szObj *m_80;              // +0x80
+};
+
+// FUNCTION: GAME 0x1005a6c0
+void GAM_MaxCounts(s_GAM_sznode *n, int *pa, int *pb)
+{
+    if (n->m_type == 1 || n->m_type == 0) {
+        if (n->m_80) {
+            int a, b;
+            n->m_80->GetCounts(&a, &b);
+            if (*pa < a)
+                *pa = a;
+            if (*pb < b)
+                *pb = b;
+        }
+    }
+    for (unsigned int i = 0; i < n->m_num; i++)
+        if (n->m_kids[i])
+            GAM_MaxCounts(n->m_kids[i], pa, pb);
+}
+
+struct s_GAM_dlnk {
+    unsigned long _00;
+    s_GAM_dlnk *m_next;
+    s_GAM_dlnk *m_prev;
+    unsigned long _0c;
+    int m_10;
+};
+
+// GLOBAL: GAME 0x1025324c
+int g_1025324c;
+
+class c_GAM_dlist {
+public:
+    void Append(s_GAM_dlnk *e);                     // 0x1005fe50
+
+    unsigned int m_flags;
+    unsigned char _04[0xc];
+    s_GAM_dlnk *m_head;             // +0x10
+    s_GAM_dlnk *m_tail;             // +0x14
+    s_GAM_dlnk *m_free;             // +0x18
+};
+
+// STUB: GAME 0x1005fe50 epilogue pop vs store order
+void c_GAM_dlist::Append(s_GAM_dlnk *e)
+{
+    s_GAM_dlnk *p = m_free;
+    if (p) {
+        do {
+            s_GAM_dlnk *n = p->m_next;
+            if (p)
+                HeapFree(g_heap, 0, p);
+            p = n;
+        } while (p);
+        m_free = NULL;
+    }
+    e->m_10 = g_1025324c;
+    if (m_head) {
+        m_tail->m_next = e;
+        s_GAM_dlnk *t = m_tail;
+        e->m_next = NULL;
+        e->m_prev = t;
+        m_tail = e;
+    } else {
+        m_tail = e;
+        m_head = e;
+        e->m_next = NULL;
+        e->m_prev = NULL;
+    }
+    m_flags |= 3;
+}
