@@ -1336,3 +1336,23 @@ int c_GAM_escNode::Handle(unsigned int code, int a, int b)
     }
     return Func_10001b70(code, a, b);
 }
+
+// GLOBAL: GAME 0x106c91b8
+float g_106c91b8[12];
+
+// FUNCTION: GAME 0x100db610
+void GAM_InitAxes()
+{
+    g_106c91b8[0] = -1.0f;
+    g_106c91b8[1] = 0.0f;
+    g_106c91b8[2] = 0.0f;
+    g_106c91b8[3] = 1.0f;
+    g_106c91b8[4] = 0.0f;
+    g_106c91b8[5] = 0.0f;
+    g_106c91b8[6] = 0.0f;
+    g_106c91b8[7] = -1.0f;
+    g_106c91b8[8] = 0.0f;
+    g_106c91b8[9] = 0.0f;
+    g_106c91b8[10] = 1.0f;
+    g_106c91b8[11] = 0.0f;
+}

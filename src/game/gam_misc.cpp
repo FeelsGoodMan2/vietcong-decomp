@@ -4743,3 +4743,83 @@ void GAM_SendPos(int id, const s_GAM_v3pk *a, const s_GAM_v3pk *b)
     p.m_b = *b;
     GAM_101614f0(0, &p, 0, 0);
 }
+
+struct s_GAM_pe8 {
+    void *m_00;
+    void *m_04;
+};
+
+// GLOBAL: GAME 0x106ad2ac
+s_GAM_pe8 *g_106ad2ac[1];
+// GLOBAL: GAME 0x106c2be4
+unsigned int g_106c2be4;
+void GAM_10032ba0(void *p);                         // 0x10032ba0
+
+// FUNCTION: GAME 0x100cfbd0
+void GAM_FreePe8()
+{
+    for (unsigned int i = 0; i < g_106c2be4; i++) {
+        s_GAM_pe8 *e = g_106ad2ac[i];
+        if (e->m_00) {
+            HeapFree(g_heap, 0, e->m_00);
+            e->m_00 = NULL;
+        }
+        if (e->m_04) {
+            GAM_10032ba0(e->m_04);
+            e->m_04 = NULL;
+        }
+        if (g_106ad2ac[i]) {
+            HeapFree(g_heap, 0, g_106ad2ac[i]);
+            g_106ad2ac[i] = NULL;
+        }
+    }
+    g_106c2be4 = 0;
+}
+
+struct s_GAM_txtSlot {
+    unsigned long m_id;
+    unsigned char _04[0x1c];
+};
+
+struct s_GAM_txtRow {
+    s_GAM_txtSlot m_s[4];
+};
+
+struct s_GAM_txtGrp {
+    s_GAM_txtRow m_r[2];
+    unsigned char _100[0x14];
+};
+
+// GLOBAL: GAME 0x10829528
+s_GAM_txtGrp g_10829528[1];
+
+struct s_GAM_txtOut {
+    int m_idx;
+    int m_04;
+    unsigned short *m_txt;
+};
+
+// FUNCTION: GAME 0x100d1b70
+int GAM_GetTexts(int row, int grp, s_GAM_txtOut *out, unsigned int *cnt)
+{
+    unsigned short **p = &out->m_txt;
+    unsigned int n = 0;
+    for (unsigned int i = 0; i < 4; i++) {
+        s_GAM_txtSlot *s = &g_10829528[grp].m_r[row].m_s[i];
+        if (s->m_id) {
+            if (out && n < *cnt) {
+                ((int *)p)[-2] = i;
+                ((int *)p)[-1] = 0;
+                *p = WTXT_Get(s->m_id);
+            }
+            n++;
+            p += 3;
+        }
+    }
+    if (n > *cnt) {
+        *cnt = n;
+        return 0;
+    }
+    *cnt = n;
+    return 1;
+}
