@@ -3639,3 +3639,84 @@ s_GAM_mat4 GAM_RotZ(float a)
     m.m[4] = s;
     return m;
 }
+
+// STUB: GAME 0x100ea1a0 register allocation
+void GAM_SquashLine(char *out, char *in)
+{
+    unsigned int n = GAM_StrLen(in);
+    int o = 0;
+    unsigned int i;
+    int sp = 1;
+    for (i = 0; i < n; i++) {
+        char c = in[i];
+        if (c == ' ' || c == '\t') {
+            if (sp) {
+                out[o++] = ' ';
+                sp = 0;
+            }
+        } else {
+            if (c == ';') {
+                out[o] = 0;
+                return;
+            }
+            out[o++] = c;
+            sp = 1;
+        }
+    }
+    out[o] = 0;
+}
+
+struct s_GAM_free3 {
+    void *m_00;
+    void *m_04;
+    void *m_08;
+};
+
+// FUNCTION: GAME 0x100ebb40
+int GAM_FreeFree3(int unused, s_GAM_free3 *p)
+{
+    if (p->m_08) {
+        HeapFree(g_heap, 0, p->m_08);
+        p->m_08 = NULL;
+    }
+    if (p->m_00) {
+        HeapFree(g_heap, 0, p->m_00);
+        p->m_00 = NULL;
+    }
+    if (p->m_04) {
+        HeapFree(g_heap, 0, p->m_04);
+        p->m_04 = NULL;
+    }
+    if (p)
+        HeapFree(g_heap, 0, p);
+    return 1;
+}
+
+struct s_GAM_free4 {
+    void *m_00;
+    void *m_04;
+    void *m_08;
+    unsigned long _0c[2];
+    void *m_14;
+};
+
+// FUNCTION: GAME 0x100f9cd0
+void GAM_FreeFree4(s_GAM_free4 *p)
+{
+    if (p->m_08) {
+        HeapFree(g_heap, 0, p->m_08);
+        p->m_08 = NULL;
+    }
+    if (p->m_14) {
+        HeapFree(g_heap, 0, p->m_14);
+        p->m_14 = NULL;
+    }
+    if (p->m_04) {
+        HeapFree(g_heap, 0, p->m_04);
+        p->m_04 = NULL;
+    }
+    if (p->m_00) {
+        HeapFree(g_heap, 0, p->m_00);
+        p->m_00 = NULL;
+    }
+}
