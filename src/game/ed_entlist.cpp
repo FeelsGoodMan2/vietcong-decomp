@@ -80,6 +80,16 @@ public:
     void ComSel_SetObj_ReflType(int v);             // 0x1004b530
     void ComSel_SetObj_DBType(int v);               // 0x1004b590
     int ComSel_GetObj_14();                         // 0x1004b5f0
+    int ComSel_GetObj_0b();                         // 0x1004b3f0
+    int ComSel_GetF04(float *out);                 // 0x1004bb70
+    int ComSel_GetF10(float *out);                 // 0x1004bc40
+    int ComSel_GetF14(float *out);                 // 0x1004bcb0
+    int ComSel_GetF18(float *out);                 // 0x1004bd20
+    int ComSel_GetF1c(float *out);                 // 0x1004bd90
+    int ComSel_GetF20(float *out);                 // 0x1004be00
+    float ComSel_GetObjF0c(float *out);             // 0x1004bf00
+    float ComSel_GetObjF10(float *out);             // 0x1004bf70
+    float ComSel_GetObjF14(float *out);             // 0x1004bfe0
     int ComSel_GetId(int *out);                     // 0x1004bbe0
     unsigned int ComSel_ClearFlags(unsigned int f); // 0x1004beb0
     int ComSel_GetByte18(char *out);                // 0x1004c050
@@ -547,4 +557,169 @@ c_PHS_do *ED_FindPhys(s_ED_ent *e)
             return r;
     }
     return NULL;
+}
+
+// FUNCTION: GAME 0x1004b3f0
+int c_ED_ent_list::ComSel_GetObj_0b()
+{
+    int v;
+    int r = v; // the original also starts from the uninitialised value
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        s_ED_ent *e = m_sel[i].m_ent;
+        if (e) {
+            e->m_80->Prop(0xb, &v);
+            if (i == 0)
+                r = v;
+            else if (r != v)
+                return 0;
+        }
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x1004bb70
+int c_ED_ent_list::ComSel_GetF04(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[1];
+        else if (f[1] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004bc40
+int c_ED_ent_list::ComSel_GetF10(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[4];
+        else if (f[4] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004bcb0
+int c_ED_ent_list::ComSel_GetF14(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[5];
+        else if (f[5] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004bd20
+int c_ED_ent_list::ComSel_GetF18(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[6];
+        else if (f[6] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004bd90
+int c_ED_ent_list::ComSel_GetF1c(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[7];
+        else if (f[7] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004be00
+int c_ED_ent_list::ComSel_GetF20(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_slots[m_sel[i].m_idx]->m_ent->m_80;
+        if (r < 0.0f)
+            r = f[8];
+        else if (f[8] != r)
+            return 0;
+    }
+    *out = r;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1004bf00
+float c_ED_ent_list::ComSel_GetObjF0c(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_sel[i].m_ent->m_80;
+        if (r < 0.0f) {
+            r = f[3];
+        } else if (f[3] != r) {
+            if (out)
+                *out = -1.0f;
+            return -1.0f;
+        }
+    }
+    if (out)
+        *out = r;
+    return r;
+}
+
+// FUNCTION: GAME 0x1004bf70
+float c_ED_ent_list::ComSel_GetObjF10(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_sel[i].m_ent->m_80;
+        if (r < 0.0f) {
+            r = f[4];
+        } else if (f[4] != r) {
+            if (out)
+                *out = -1.0f;
+            return -1.0f;
+        }
+    }
+    if (out)
+        *out = r;
+    return r;
+}
+
+// FUNCTION: GAME 0x1004bfe0
+float c_ED_ent_list::ComSel_GetObjF14(float *out)
+{
+    float r = -1.0f;
+    for (unsigned int i = 0; i < m_numSel; i++) {
+        float *f = (float *)m_sel[i].m_ent->m_80;
+        if (r < 0.0f) {
+            r = f[5];
+        } else if (f[5] != r) {
+            if (out)
+                *out = -1.0f;
+            return -1.0f;
+        }
+    }
+    if (out)
+        *out = r;
+    return r;
 }

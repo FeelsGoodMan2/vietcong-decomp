@@ -296,6 +296,7 @@ address,name,size,match
 0x1004ab80,c_ED_ent_list::GetFirstSel,32,100.00
 0x1004aba0,c_ED_ent_list::GetFirstSel08,48,100.00
 0x1004abd0,c_ED_ent_list::ClearSel,64,100.00
+0x1004b3f0,c_ED_ent_list::ComSel_GetObj_0b,96,100.00
 0x1004b530,c_ED_ent_list::ComSel_SetObj_ReflType,96,100.00
 0x1004b590,c_ED_ent_list::ComSel_SetObj_DBType,96,100.00
 0x1004b5f0,c_ED_ent_list::ComSel_GetObj_14,96,100.00
@@ -305,9 +306,18 @@ address,name,size,match
 0x1004b8a0,c_ED_ent_list::GetF1c,32,100.00
 0x1004b9d0,ED_SetLodProp18,48,100.00
 0x1004ba00,ED_SetLodProp18Tree,112,100.00
+0x1004bb70,c_ED_ent_list::ComSel_GetF04,112,100.00
 0x1004bbe0,c_ED_ent_list::ComSel_GetId,96,100.00
+0x1004bc40,c_ED_ent_list::ComSel_GetF10,112,100.00
+0x1004bcb0,c_ED_ent_list::ComSel_GetF14,112,100.00
+0x1004bd20,c_ED_ent_list::ComSel_GetF18,112,100.00
+0x1004bd90,c_ED_ent_list::ComSel_GetF1c,112,100.00
+0x1004be00,c_ED_ent_list::ComSel_GetF20,112,100.00
 0x1004be70,c_ED_ent_list::ComSel_SetFlags,64,100.00
 0x1004beb0,c_ED_ent_list::ComSel_ClearFlags,80,100.00
+0x1004bf00,c_ED_ent_list::ComSel_GetObjF0c,112,100.00
+0x1004bf70,c_ED_ent_list::ComSel_GetObjF10,112,100.00
+0x1004bfe0,c_ED_ent_list::ComSel_GetObjF14,112,100.00
 0x1004c050,c_ED_ent_list::ComSel_GetByte18,96,100.00
 0x1004c0b0,c_ED_ent_list::ComSel_GetByte19,96,100.00
 0x1004c110,c_ED_ent_list::ComSel_GetByte1a,96,100.00
