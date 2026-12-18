@@ -884,3 +884,48 @@ s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b)
                 r.m[i][j] += a.m[k][j] * b.m[i][k];
     return r;
 }
+
+struct s_GAM_cnode;
+
+struct s_GAM_cnodeObj {
+    unsigned long _00;
+    char *m_04;
+};
+
+struct s_GAM_cnode {
+    unsigned char _00[0x58];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
+    unsigned int m_num;             // +0x68
+    s_GAM_cnode **m_kids;           // +0x6c
+    unsigned char _70[0xc];
+    int m_type;                     // +0x7c
+    s_GAM_cnodeObj *m_80;           // +0x80
+};
+
+struct s_GAM_cent {
+    int Set(s_GAM_cnode *n);                        // 0x100d2fe0
+    unsigned char _00[0x10];
+};
+
+class c_GAM_ccoll {
+public:
+    void Collect(s_GAM_cnode *n);                   // 0x100d3250
+
+    unsigned int m_count;
+    s_GAM_cent *m_ents;
+};
+
+// STUB: GAME 0x100d3250 node in esi vs edi (register allocation)
+void c_GAM_ccoll::Collect(s_GAM_cnode *n)
+{
+    if (n->m_type == 0x10 && n->m_80 && n->m_80->m_04 && *n->m_80->m_04) {
+        if (!m_ents || m_ents[m_count].Set(n))
+            m_count++;
+    }
+    for (unsigned int i = 0; i < n->m_num; i++) {
+        s_GAM_cnode *k = n->m_kids[i];
+        if (k->m_58 & 8)
+            Collect(k);
+    }
+}
