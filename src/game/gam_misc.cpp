@@ -3720,3 +3720,36 @@ void GAM_FreeFree4(s_GAM_free4 *p)
         p->m_00 = NULL;
     }
 }
+
+struct s_GAM_lim {
+    unsigned char _00[0x34];
+    unsigned int m_34, m_38;
+    unsigned long _3c;
+    unsigned int m_40, m_44;
+    unsigned long _48;
+    unsigned int m_4c, m_50;
+};
+
+static inline unsigned int GAM_ClampU(unsigned int v, unsigned int lo, unsigned int hi)
+{
+    if (v < lo)
+        v = lo;
+    if (v > hi)
+        v = hi;
+    return v;
+}
+
+// STUB: GAME 0x10102e10 switch case block order
+unsigned int GAM_LimClamp(s_GAM_lim *l, int type, unsigned int v)
+{
+    switch (type) {
+    case 1:
+        return GAM_ClampU(v, l->m_34, l->m_38);
+    case 2:
+        return GAM_ClampU(v, l->m_40, l->m_44);
+    case 4:
+        return GAM_ClampU(v, l->m_4c, l->m_50);
+    default:
+        return v;
+    }
+}
