@@ -61,6 +61,7 @@ address,name,size,match
 0x100057c0,c_GAM_bitmap::BlitMasked,96,100.00
 0x10005820,c_GAM_bitmap::Func_10005820,80,100.00
 0x10005b00,c_GAM_5a60::Func_10005b00,64,100.00
+0x10005b40,c_GAM_canvas::FrameRect,96,100.00
 0x100060f0,c_GAM_ref8::Set14,16,100.00
 0x10006500,c_GAM_fwd::GetRange,32,100.00
 0x10006820,c_GAM_bitmap::SetPixel,48,100.00
@@ -84,6 +85,7 @@ address,name,size,match
 0x1000a700,c_GAM_nodeEx::SetMode,32,100.00
 0x1000a720,c_GAM_nodeEx::Func_1000a720,32,100.00
 0x1000a740,c_GAM_nodeEx::GetMode,16,100.00
+0x1000afe0,GAM_1000afe0,80,100.00
 0x1000b3a0,c_GAM_outer::Func_1000b3a0,32,100.00
 0x1000b3c0,c_GAM_outer::Func_1000b3c0,32,100.00
 0x1000b3e0,c_GAM_outer::Func_1000b3e0,32,100.00
@@ -92,6 +94,7 @@ address,name,size,match
 0x1000b430,c_GAM_outer::Get108,16,100.00
 0x1000b580,c_GAM_outer::Func_1000b580,32,100.00
 0x1000b5a0,c_GAM_outer::Func_1000b5a0,32,100.00
+0x1000b650,c_GAM_scrollView::SetDims,96,100.00
 0x1000b790,GAM_FreeHeapObj,64,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
 0x1000c450,c_GAM_textNode::GetText,80,100.00

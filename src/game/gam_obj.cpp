@@ -2621,3 +2621,66 @@ void c_GAM_listBox::Resize(int w, int h)
     m_134->Func_10003010(&h, &w);
     m_134->SetRange(m_14 - h + 1, 0);
 }
+
+class c_GAM_canvas {
+public:
+    void Line(int x0, int y0, int x1, int y1);      // 0x10006400
+    void FrameRect(const RECT *r);                  // 0x10005b40
+};
+
+// FUNCTION: GAME 0x10005b40
+void c_GAM_canvas::FrameRect(const RECT *r)
+{
+    Line(r->left, r->top, r->right - 1, r->top);
+    Line(r->right - 1, r->top, r->right - 1, r->bottom - 1);
+    Line(r->right - 1, r->bottom - 1, r->left, r->bottom - 1);
+    Line(r->left, r->bottom - 1, r->left, r->top);
+}
+
+class c_GAM_btn {
+public:
+    unsigned char Func_10017ed0();                  // 0x10017ed0
+};
+
+int GAM_1000ae50(c_GAM_btn *p, int a, int msg, int b, int c); // 0x1000ae50
+
+// FUNCTION: GAME 0x1000afe0
+int GAM_1000afe0(c_GAM_btn *p, int a, int msg, int b, int c)
+{
+    if (msg == 0x804 && b == 1 && c == 1 && (p->Func_10017ed0() & 2))
+        GAM_1000ae50(p, a, 0x101, 0, 0);
+    return 0;
+}
+
+struct s_GAM_range2 {
+    int m_00;
+    int m_04;
+};
+
+class c_GAM_scrollView {
+public:
+    void Func_10003050(int a, int b);               // 0x10003050
+    void Func_100026d0(s_GAM_range2 *r);            // 0x100026d0
+    void SetDims(int a, int b);                     // 0x1000b650
+
+    unsigned char _00[4];
+    int m_04;
+    int m_08;
+    unsigned char _0c[0xc];
+    int m_18;
+    unsigned char _1c[0xdc];
+    c_GAM_scrollBar *m_f8;
+};
+
+// FUNCTION: GAME 0x1000b650
+void c_GAM_scrollView::SetDims(int a, int b)
+{
+    if (m_04 != a || m_08 != b) {
+        Func_10003050(a, b);
+        s_GAM_range2 r;
+        r.m_00 = 0;
+        r.m_04 = m_18;
+        Func_100026d0(&r);
+        m_f8->SetRange(r.m_00, r.m_04 - 1);
+    }
+}
