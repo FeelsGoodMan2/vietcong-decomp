@@ -696,6 +696,8 @@ struct s_GAM_eqpOwner {
 struct s_GAM_eqpAtt {
     void Release();                                 // 0x100ce2e0
     void Reset();                                   // 0x100cdbf0
+    void Func_100cdfd0();                           // 0x100cdfd0
+    void Detach(s_GAM_eqpOwner *pl);                // 0x100cdc50
 
     int m_00;                       // +0x00
     s_GAM_eqpOwner *m_owner;        // +0x04
@@ -1021,4 +1023,58 @@ s_GAM_ent920 *c_GAM_teamTab::Func_100c5e00()
     if (p->m_0c >= m_slots[p->m_08].m_count)
         return NULL;
     return &m_slots[p->m_08].m_ents[p->m_0c];
+}
+
+struct s_GAM_e920 {
+    void Release();                                 // 0x100c7280
+    unsigned char _00[0x920];
+};
+
+class c_GAM_e920List {
+public:
+    void Free();                                    // 0x100c6ea0
+
+    int m_00;
+    int m_04;
+    void *m_08;
+    unsigned int m_0c;
+    s_GAM_e920 *m_10;
+};
+
+// FUNCTION: GAME 0x100c6ea0
+void c_GAM_e920List::Free()
+{
+    if (m_08) {
+        HeapFree(g_heap, 0, m_08);
+        m_08 = NULL;
+    }
+    m_04 = 0;
+    m_00 = 0;
+    for (unsigned int i = 0; i < m_0c; i++)
+        m_10[i].Release();
+    if (m_10) {
+        HeapFree(g_heap, 0, m_10);
+        m_10 = NULL;
+    }
+    m_0c = 0;
+}
+
+extern int g_1020da7c;
+
+// FUNCTION: GAME 0x100cdc50
+void s_GAM_eqpAtt::Detach(s_GAM_eqpOwner *pl)
+{
+    if (g_1020da7c != 2)
+        return;
+    if (m_00 == 1 && m_owner == pl) {
+        if (m_nod) {
+            ISKE_RemAttObjExt(m_owner->m_iske, m_nod, m_eqp);
+            BES_ReleaseNOD(m_nod);
+            m_nod = NULL;
+            EQP_Release(m_eqp);
+            m_eqp = NULL;
+        }
+        m_00 = 0;
+    }
+    Func_100cdfd0();
 }
