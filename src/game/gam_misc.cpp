@@ -4041,3 +4041,64 @@ void GAM_SzBroadcast1b(s_GAM_sznode *n)
     for (unsigned int i = 0; i < n->m_num; i++)
         GAM_SzBroadcast1b(n->m_kids[i]);
 }
+
+class c_GAM_pair {
+public:
+    void Free();                                    // 0x101d2970
+
+    void *m_00;
+    void *m_04;
+};
+
+// FUNCTION: GAME 0x101d2970
+void c_GAM_pair::Free()
+{
+    if (m_00) {
+        HeapFree(g_heap, 0, m_00);
+        m_00 = NULL;
+    }
+    if (m_04) {
+        HeapFree(g_heap, 0, m_04);
+        m_04 = NULL;
+    }
+}
+
+struct s_GAM_rec24 {
+    int v[6];
+};
+
+class c_GAM_rec24s {
+public:
+    void Set(unsigned int n, s_GAM_rec24 *src);     // 0x10127680
+
+    unsigned char _00[0x300];
+    unsigned int m_300;
+    s_GAM_rec24 m_304[32];
+};
+
+// FUNCTION: GAME 0x10127680
+void c_GAM_rec24s::Set(unsigned int n, s_GAM_rec24 *src)
+{
+    if (n > 32)
+        n = 32;
+    m_300 = n;
+    if (n)
+        memcpy(m_304, src, n * sizeof(s_GAM_rec24));
+}
+
+struct s_GAM_netOut {
+    unsigned char *m_buf;
+    int m_len;
+    unsigned long _08;
+    int m_reliable;
+};
+
+// FUNCTION: GAME 0x10162d00
+int GAM_NetSend64(int code, int to, s_GAM_netOut *o)
+{
+    if (code == 0x100) {
+        o->m_buf[0] = 0x64;
+        GAM_1014b800(to, o->m_buf, o->m_len, o->m_reliable ? 1 : 4, 0);
+    }
+    return 1;
+}

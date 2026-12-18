@@ -617,6 +617,24 @@ struct s_GAM_PL_49c {
 // Names without a source string are provisional and say which fields they touch.
 class c_GAM_player {
 public:
+    void EnableC8Bit(int on, unsigned long bit, char *err)
+    {
+        if (!this) {
+            COM_message(err);
+            return;
+        }
+        if (on)
+            m_c8 |= bit;
+        else
+            m_c8 &= ~bit;
+    }
+    void SetC8Bit(int on, unsigned long bit)
+    {
+        if (on)
+            m_c8 |= bit;
+        else
+            m_c8 &= ~bit;
+    }
     void RemoveAmmo(short type, int count);         // 0x10188360
     short GetAmmo(short type);                      // 0x101883a0
     void SetAmmo(unsigned int type, int count);     // 0x101883b0

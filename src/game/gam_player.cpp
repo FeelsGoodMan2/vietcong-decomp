@@ -2037,6 +2037,7 @@ class c_GAM_hitList {
 public:
     void Remove(unsigned int i);                    // 0x10168670
     void Touch(float t, int id);                    // 0x10168600
+    void Reset();                                   // 0x101685c0
 
     s_GAM_hitOwn *m_00;
     s_GAM_hitEnt m_ents[20];        // +0x04
@@ -2055,6 +2056,19 @@ void c_GAM_hitList::Touch(float t, int id)
                     Remove(i);
                     return;
                 }
+            }
+        }
+    }
+}
+
+// FUNCTION: GAME 0x101685c0
+void c_GAM_hitList::Reset()
+{
+    if (g_10777d28.m_00 == 1 && m_00 && m_00->m_f4 && m_00->m_f4->m_04 != 3) {
+        for (unsigned int i = 0; i < 20; i++) {
+            if (m_ents[i].m_id) {
+                m_ents[i].m_t = 2.0f;
+                m_ents[i].m_10 = 0;
             }
         }
     }

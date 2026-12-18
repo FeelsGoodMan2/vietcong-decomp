@@ -2805,6 +2805,21 @@ void SC_101bb8e0(s_SC_plHandle *h)
     }
 }
 
+// FUNCTION: GAME 0x101bb920
+void SC_101bb920(s_SC_plHandle *h, int a)
+{
+    switch ((int)h) {
+    case 0:
+        GAM_10119f10(a);
+        break;
+    case 1:
+        GAM_10119f90(a);
+        break;
+    default:
+        GAM_1011a0c0(h->m_pl, a);
+    }
+}
+
 struct s_SC_side28 {
     int m_00;
     int m_04;
@@ -3321,4 +3336,16 @@ void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode)
     }
     s_GAM_PL_678 *a = h->m_pl->m_678;
     a->m_20c = v;
+}
+
+// STUB: GAME 0x101b9230 eax/ecx swap
+void SC_PC_EnableRadioBreak(int on)
+{
+    g_curPlayer->EnableC8Bit(on, 0x800, "SC_PC_EnableRadioBreak() failed");
+}
+
+// STUB: GAME 0x101b92c0 eax/ecx swap
+void SC_PC_EnableFlashLight(int on)
+{
+    g_curPlayer->EnableC8Bit(on, 0x10000, "SC_PC_EnableFlashLight() failed");
 }
