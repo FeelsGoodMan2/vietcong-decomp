@@ -177,6 +177,7 @@ struct s_GAM_PL_678 {
     void EnterHeli(c_COM_Heli *h, int a);           // 0x101a4270
     void Func_101a38e0(int a, int b);               // 0x101a38e0
     int Func_101a37d0();                            // 0x101a37d0
+    void Func_10199bc0();                           // 0x10199bc0
     int Get27c();                                   // 0x101a4cd0
     void Set2b0(int v);                             // 0x101a4ce0
     void Set304(int v);                             // 0x101a4cf0
@@ -266,7 +267,9 @@ struct s_GAM_PL_678 {
     int m_db4;                      // +0xdb4
     unsigned char _db8[0x54];
     int m_e0c;                      // +0xe0c
-    unsigned char _e10[0x7c];
+    unsigned char _e10[0x50];
+    float m_e60;                    // +0xe60
+    unsigned char _e64[0x28];
     float m_e8c;                    // +0xe8c
     unsigned long _e90;
     float m_e94;                    // +0xe94
@@ -553,6 +556,8 @@ struct s_GAM_weapDef {
     void *m_164;                    // +0x164
     unsigned char _168[0x34];
     s_GAM_anim *m_19c;              // +0x19c
+    unsigned char _1a0[0xac];
+    float m_24c;                    // +0x24c
 };
 
 // Weapon instance held by a player (only the fields used so far).
