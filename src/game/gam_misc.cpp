@@ -4658,3 +4658,60 @@ void GAM_100b6c70() { g_106ac568 = g_106ad240 * 9.424778f; }
 
 // FUNCTION: GAME 0x100b99e0
 void GAM_100b99e0() { g_106ad288 = g_106ad1f0 * 9.424778f; }
+
+// GLOBAL: GAME 0x10777738
+int g_10777738;
+// GLOBAL: GAME 0x10777854
+unsigned int g_10777854;
+// GLOBAL: GAME 0x10778164
+unsigned int g_10778164;
+
+void GAM_1013b0c0(char *msg);                       // 0x1013b0c0
+
+struct s_GAM_fileHit {
+    unsigned char _00[0x10];
+    unsigned int m_size;
+};
+
+// FUNCTION: GAME 0x1013b470
+void GAM_OnFileFound(int a, s_GAM_fileHit *f)
+{
+    g_10777738++;
+    g_10777854 += f->m_size;
+    if (g_10777854 > g_10778164 + 300000) {
+        g_10778164 = g_10777854;
+        GAM_1013b0c0("Searching files...");
+    }
+}
+
+struct s_GAM_i3n {
+    unsigned char _00[0x58];
+    unsigned int m_58;
+    unsigned char _5c[0xc];
+    unsigned int m_num;             // +0x68
+    s_GAM_i3n **m_kids;             // +0x6c
+    unsigned long _70;
+    s_GAM_i3n *m_74;                // +0x74
+    unsigned char _78[8];
+    I3D_obj *m_80;                  // +0x80
+};
+
+// FUNCTION: GAME 0x1008bc20
+void GAM_CollectI3D(s_GAM_i3n *n, I3D_obj **out, int *cnt)
+{
+    unsigned int i;
+again:
+    i = 0;
+next:
+    if (i >= n->m_num)
+        return;
+    if (!(n->m_kids[i]->m_58 & 0x20)) {
+        i++;
+        goto next;
+    }
+    n = n->m_kids[i];
+    n->m_80 = BES_CreateI3DObject_Instance(n->m_74->m_80, (s_NOD *)n);
+    out[*cnt] = n->m_80;
+    (*cnt)++;
+    goto again;
+}

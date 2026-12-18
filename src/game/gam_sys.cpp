@@ -4221,3 +4221,23 @@ void c_GAM_ev12::Set(int a, int b)
     m_00 = 1;
     m_08 = 0;
 }
+
+struct s_GAM_animEvt {
+    int v[10];
+};
+
+// GLOBAL: GAME 0x1022cfa0
+s_GAM_animEvt g_1022cfa0;
+extern HWND g_104f59b0;
+BOOL CALLBACK GAM_10085b30(HWND, UINT, WPARAM, LPARAM); // 0x10085b30
+
+// FUNCTION: GAME 0x10085e00
+int GAM_EditAnimEvent(s_GAM_animEvt *e)
+{
+    g_1022cfa0 = *e;
+    if (DialogBoxParamA(g_1077748c->V25(), "IDD_ED_ANIMED_EVENTPROPS", g_104f59b0, GAM_10085b30, 0)) {
+        *e = g_1022cfa0;
+        return 1;
+    }
+    return 0;
+}
