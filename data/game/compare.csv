@@ -349,6 +349,9 @@ address,name,size,match
 0x1004c050,c_ED_ent_list::ComSel_GetByte18,96,100.00
 0x1004c0b0,c_ED_ent_list::ComSel_GetByte19,96,100.00
 0x1004c110,c_ED_ent_list::ComSel_GetByte1a,96,100.00
+0x1004e610,GAM_SelFlags,144,27.08
+0x1004fa40,GAM_FillSelList,128,52.34
+0x1004fc70,GAM_PropPageProc,128,41.41
 0x10052e10,GAM_FreeLNodes,96,100.00
 0x10058160,GAM_10058160,32,100.00
 0x1005a6c0,GAM_MaxCounts,128,100.00

@@ -3394,3 +3394,73 @@ void GAM_DeleteEmptyPtl()
         }
     }
 }
+
+// GLOBAL: GAME 0x10250b48
+unsigned int g_10250b48;
+// GLOBAL: GAME 0x10250b8c
+char g_10250b8c[1000];
+// GLOBAL: GAME 0x10250f74
+char *g_10250f74[1000];
+// GLOBAL: GAME 0x10251f14
+char *g_10251f14[1000];
+
+// STUB: GAME 0x1004fa40 register allocation (pointer-walk of name array)
+void GAM_FillSelList(HWND hwnd)
+{
+    HWND lb = GetDlgItem(hwnd, 0x42a);
+    SendMessageA(lb, LB_RESETCONTENT, 0, 0);
+    for (unsigned int i = 0; i < g_10250b48; i++) {
+        SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)(g_10251f14[i] ? g_10251f14[i] : g_10250f74[i]));
+        if (g_10250b8c[i])
+            SendMessageA(lb, LB_SETSEL, 1, i);
+    }
+}
+
+// GLOBAL: GAME 0x1022cc40
+char g_1022cc40[0x100];
+void GAM_1004fb50(HWND hwnd);                       // 0x1004fb50
+
+// STUB: GAME 0x1004fc70 switch block layout
+BOOL CALLBACK GAM_PropPageProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    default:
+        return 0;
+    case WM_NOTIFY:
+        if (((NMHDR *)lp)->code == (UINT)-602) {
+            SendMessageA(GetParent(hwnd), 0x464, 0x100, (LPARAM)g_1022cc40);
+            GAM_1004fb50(hwnd);
+            return 1;
+        }
+        break;
+    case WM_DRAWITEM:
+        if (((int *)lp)[1] == 0x40c) {
+            GAM_1004fb50(hwnd);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+unsigned int GAM_1004e380(s_GAM_hnode *n);          // 0x1004e380
+
+// STUB: GAME 0x1004e610 switch prologue (xor eax hoisted)
+unsigned int GAM_SelFlags()
+{
+    switch (g_1022fca0) {
+    case 0:
+        return 0;
+    case 1: {
+        unsigned int v = g_1022fc9c[0].m_04;
+        if (v)
+            return v;
+        return GAM_1004e380(g_1022fc94[g_1022fc9c[0].m_id]->m_08);
+    }
+    }
+    unsigned int r = 0x73ee;
+    for (unsigned int i = 0; i < g_1022fca0; i++)
+        if (!g_1022fc9c[i].m_04)
+            r &= GAM_1004e380(g_1022fc94[g_1022fc9c[i].m_id]->m_08);
+    return r;
+}
