@@ -2858,3 +2858,31 @@ int c_GAM_tabCtl::Select(int key)
     }
     return GAM_10023ba0(m_100, h) == 0;
 }
+
+// FUNCTION: GAME 0x100c43c0
+int GAM_NetTabInit()
+{
+    if (!g_106ad2a0) {
+        int *p = &g_106acec0;
+        p[0] = 0;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        p[4] = 0;
+        p[27] = 0;
+        p[28] = 0;
+        p[73] = 0;
+        p[74] = 0;
+        p[75] = 0;
+        p[98] = 0;
+        p[99] = 0;
+        p[122] = 0;
+        p[123] = 0;
+        p[146] = 0;
+        p[147] = 0;
+        p[170] = 0;
+        g_106ad2a0 = 1;
+        return 1;
+    }
+    return 0;
+}

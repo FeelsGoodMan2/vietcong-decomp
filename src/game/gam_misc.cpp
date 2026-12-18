@@ -2822,3 +2822,12 @@ int c_GAM_nameNode::AddPair(int a, int b)
     }
     return 0;
 }
+
+// FUNCTION: GAME 0x100a7bb0
+int GAM_InSphere(const c_Vector3 *p, const c_Vector3 *c, float r)
+{
+    c_Vector3 d = *p - *c;
+    if (d.x * d.x + d.y * d.y + d.z * d.z <= r * r)
+        return 1;
+    return 0;
+}
