@@ -2261,3 +2261,72 @@ void GAM_SetBesFromAnm(s_GAM_ntree *t, c_GAM_manm *m, int d)
     for (unsigned int i = 0; i < t->m_count; i++)
         GAM_SetBesFromAnm(t->m_child[i], m, d);
 }
+
+struct s_GAM_pickItem;
+s_GAM_pickItem *GAM_100cd590(int id);               // 0x100cd590
+
+struct s_SAV_101d46d0 {
+    unsigned long m_00;
+    unsigned long m_04;
+    unsigned long m_08;
+    float m_0c[3];
+    s_GAM_pickItem *m_18;
+    unsigned long m_1c;
+    unsigned long m_20;
+    void Get(char *buf, unsigned long &pos);
+};
+
+// FUNCTION: GAME 0x101d46d0
+void s_SAV_101d46d0::Get(char *buf, unsigned long &pos)
+{
+    unsigned long ver;
+    int id;
+    GAM_SAV_Get(&ver, buf, pos, 4);
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(m_0c, buf, pos, 12);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    GAM_SAV_Get(&id, buf, pos, 4);
+    if (id == -1)
+        m_18 = NULL;
+    else
+        m_18 = GAM_100cd590(id);
+}
+
+struct s_GAM_line14 {
+    int m_00;
+    int m_04;
+    int m_08;
+    float m_0c;
+    int m_10;
+};
+
+// GLOBAL: GAME 0x10777468
+unsigned int g_10777468;
+// GLOBAL: GAME 0x10723428
+s_GAM_line14 g_10723428[1000];
+
+// FUNCTION: GAME 0x101229d0
+int GAM_AddLine(int a, int b, int c, int d, int col)
+{
+    unsigned int n = g_10777468;
+    if (n + 2 < 1000) {
+        g_10723428[n].m_00 = a;
+        g_10723428[n].m_04 = b;
+        g_10723428[n].m_08 = 0;
+        g_10723428[n].m_0c = 1.0f;
+        g_10723428[n].m_10 = col;
+        n++;
+        g_10723428[n].m_00 = c;
+        g_10723428[n].m_04 = d;
+        g_10723428[n].m_08 = 0;
+        g_10723428[n].m_0c = 1.0f;
+        g_10723428[n].m_10 = col;
+        n++;
+        g_10777468 = n;
+        return 0;
+    }
+    return -1;
+}
