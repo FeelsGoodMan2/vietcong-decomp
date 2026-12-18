@@ -1761,13 +1761,51 @@ int GAM_FreeHeapObj(int unused, s_GAM_heapObj *p)
 class c_GAM_c210 {
 public:
     int Set118(int v);                              // 0x1000c210
+    int SetPos(int v);                              // 0x1000c4c0
+    int GetSel(unsigned int *a, unsigned int *b);   // 0x1000c5c0
 
-    unsigned char _00[0x118];
+    unsigned char _00[0x104];
+    int m_104;                      // +0x104
+    int m_108;                      // +0x108
+    unsigned int m_10c;             // +0x10c
+    unsigned int m_110;             // +0x110
+    unsigned long _114;
     int m_118;                      // +0x118
     int m_11c;                      // +0x11c
-    unsigned long _120;
+    int m_120;                      // +0x120
     int m_124;                      // +0x124
 };
+
+int GAM_10023a30();                                 // 0x10023a30
+
+// FUNCTION: GAME 0x1000c4c0
+int c_GAM_c210::SetPos(int v)
+{
+    if (v <= m_104 && v >= 0) {
+        m_108 = v;
+        m_120 = GAM_10023a30();
+        m_11c = m_118 != 2;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1000c5c0
+int c_GAM_c210::GetSel(unsigned int *a, unsigned int *b)
+{
+    unsigned int s = m_10c;
+    unsigned int e = m_110;
+    if (s == e && !s)
+        return 0;
+    if (*a < *b) {
+        *a = s;
+        *b = m_110;
+    } else {
+        *a = e;
+        *b = m_10c;
+    }
+    return 1;
+}
 
 // FUNCTION: GAME 0x1000c210
 int c_GAM_c210::Set118(int v)
