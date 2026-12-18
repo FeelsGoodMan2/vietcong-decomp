@@ -418,3 +418,25 @@ int c_GAM_inner::GetItemText(unsigned int i, c_GAM_flag01 *out)
     *out = *(c_GAM_flag01 *)((char *)m_items[i] + 8);
     return out->Func_10003e00();
 }
+
+class c_GAM_1071bbe8 {
+public:
+    void Func_100ea0f0(int a);                      // 0x100ea0f0
+};
+
+extern c_GAM_1071bbe8 *g_1071bbe8;
+
+void GAM_100ead70(int a, int b, int c);             // 0x100ead70
+
+class c_GAM_closeNode : public c_GAM_node {
+public:
+    void Close();                                   // 0x100e2080
+};
+
+// FUNCTION: GAME 0x100e2080
+void c_GAM_closeNode::Close()
+{
+    g_1071bbe8->Func_100ea0f0(1);
+    GAM_100ead70(2, 0, 0);
+    Func_100018c0();
+}

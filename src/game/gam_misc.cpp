@@ -4265,6 +4265,7 @@ void c_GAM_LevelScript::Message(int a, int b)
 }
 
 struct s_GAM_e920 {
+    void Func_100c71c0(void *owner, void *p);       // 0x100c71c0
     unsigned char _00[0x920];
 };
 
@@ -4497,4 +4498,112 @@ int GAM_100e58c0(int a, int b, int code, int v)
         break;
     }
     return r;
+}
+
+// GLOBAL: GAME 0x102030f4
+float g_102030f4 = 0.1f;
+// GLOBAL: GAME 0x10203134
+float g_10203134 = 0.8f;
+// GLOBAL: GAME 0x106ad280
+float g_106ad280;
+
+// FUNCTION: GAME 0x100b4030
+void GAM_100b4030()
+{
+    float t = g_102030f4 * g_102030f4 * g_10203134;
+    g_106ad280 = (t + t) * 0.2f;
+}
+
+// GLOBAL: GAME 0x10203174
+float g_10203174 = 0.2f;
+// GLOBAL: GAME 0x102031c8
+float g_102031c8 = 1.5f;
+// GLOBAL: GAME 0x106ad240
+float g_106ad240;
+
+// FUNCTION: GAME 0x100b6c40
+void GAM_100b6c40()
+{
+    float t = g_10203174 * g_10203174 * g_102031c8;
+    g_106ad240 = (t + t) * 0.2f;
+}
+
+// GLOBAL: GAME 0x10203210
+float g_10203210 = 0.15f;
+// GLOBAL: GAME 0x10203264
+float g_10203264 = 1.5f;
+// GLOBAL: GAME 0x106ad1f0
+float g_106ad1f0;
+
+// FUNCTION: GAME 0x100b99b0
+void GAM_100b99b0()
+{
+    float t = g_10203210 * g_10203210 * g_10203264;
+    g_106ad1f0 = (t + t) * 0.2f;
+}
+
+class c_GAM_mat10 {
+public:
+    void SetPair(int i, int j, float v);            // 0x100c58f0
+
+    float m[10][10];
+};
+
+// FUNCTION: GAME 0x100c58f0
+void c_GAM_mat10::SetPair(int i, int j, float v)
+{
+    m[i][j] = v;
+    m[j][i] = v;
+}
+
+// GLOBAL: GAME 0x106c4e38
+int g_106c4e38;
+char *GAM_10139390(int a, int b, int c);            // 0x10139390
+
+// STUB: GAME 0x10079b90 import call takes the helper's args left on the stack (deferred pop)
+void GAM_BuildOct(int a)
+{
+    COL_BuildOCT_from_NOD_2(GAM_10139390(0, a, g_106c4e38), a, g_106c4e38, 0);
+    COL_OCT_Fill_ColMats();
+}
+
+class c_GAM_efe70 {
+public:
+    void Func_100efe70(int a, int b, int c, int d); // 0x100efe70
+};
+
+struct s_GAM_efArgs {
+    c_GAM_efe70 *m_obj;
+    int m_04;
+    int m_08;
+};
+
+class c_GAM_efCall {
+public:
+    void Call(int a, int b, s_GAM_efArgs *p);       // 0x100eeb10
+};
+
+// FUNCTION: GAME 0x100eeb10
+void c_GAM_efCall::Call(int a, int b, s_GAM_efArgs *p)
+{
+    p->m_obj->Func_100efe70(p->m_04, a, b, p->m_08);
+}
+
+struct s_GAM_e920Ref {
+    unsigned long _00;
+    int m_04;
+};
+
+class c_GAM_e920Own {
+public:
+    void Dispatch(s_GAM_e920Ref *r);                // 0x100c6f10
+
+    unsigned char _00[0x10];
+    s_GAM_e920 *m_10;
+};
+
+// FUNCTION: GAME 0x100c6f10
+void c_GAM_e920Own::Dispatch(s_GAM_e920Ref *r)
+{
+    m_10[r->m_04].Func_100c71c0(this, r);
 }

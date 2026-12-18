@@ -1442,6 +1442,7 @@ class c_GAM_1071bbe8 {
 public:
     ~c_GAM_1071bbe8();                              // 0x100e6b90
     void Func_100e6e10(int a);                      // 0x100e6e10
+    void Func_100ea0f0(int a);                      // 0x100ea0f0
 
     int *m_00;
 };
@@ -3032,3 +3033,4 @@ void c_GAM_twoSinkB::SetBufAll(s_GAM_rcbuf *b)
         m_f4->SetBuf(b);
     SetBuf(b);
 }
+
