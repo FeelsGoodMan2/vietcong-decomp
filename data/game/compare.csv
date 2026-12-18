@@ -25,6 +25,7 @@ address,name,size,match
 0x100026f0,c_GAM_node::GetOwner,32,100.00
 0x10002710,c_GAM_node::GetOwnerRef,48,100.00
 0x10002740,c_GAM_node::Get20,16,100.00
+0x10002750,c_GAM_nameNode::AddPair,112,100.00
 0x100028c0,c_GAM_node::Func_100028c0,64,100.00
 0x10002900,c_GAM_node::Func_10002900,64,100.00
 0x10002a80,c_GAM_node::Func_10002a80,96,100.00
@@ -32,6 +33,7 @@ address,name,size,match
 0x10002b20,c_GAM_node::SetSlot,32,100.00
 0x10002b40,c_GAM_node::SetSlot2,48,100.00
 0x10002b70,c_GAM_node::SetSlot3,48,100.00
+0x10002ce0,c_GAM_nameNode::GetName,112,100.00
 0x10002ef0,c_GAM_node::SetBuf,96,100.00
 0x10002f50,c_GAM_node::SetRes,80,100.00
 0x10002fa0,c_GAM_node::GetRes,80,100.00
@@ -58,6 +60,7 @@ address,name,size,match
 0x10004a00,GAM_GuibInit,48,97.92
 0x10004a40,GAM_10004a40,32,100.00
 0x10004a60,GAM_PtInRect,48,100.00
+0x10004a90,GAM_ClipRect,112,100.00
 0x100054e0,c_GAM_ref8::Acquire,16,18.75
 0x100054f0,c_GAM_ref8::Release,16,100.00
 0x10005770,c_GAM_bitmap::Blit,80,100.00

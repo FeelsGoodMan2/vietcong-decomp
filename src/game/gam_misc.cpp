@@ -2752,3 +2752,73 @@ int c_GAM_hitWnd::HitTest(int x, int y)
         return 1;
     return GAM_10004a60(&m_fc, x, y) != 0;
 }
+
+// FUNCTION: GAME 0x10004a90
+int GAM_ClipRect(RECT *d, const RECT *c)
+{
+    if (d->left < c->right && c->left < d->right && d->top < c->bottom && c->top < d->bottom) {
+        if (d->left < c->left)
+            d->left = c->left;
+        if (d->top < c->top)
+            d->top = c->top;
+        if (d->right > c->right)
+            d->right = c->right;
+        if (d->bottom > c->bottom)
+            d->bottom = c->bottom;
+        return 1;
+    }
+    return 0;
+}
+
+int GAM_10023990(const char *s);                    // 0x10023990
+int GAM_10023950(char *d, const char *s);           // 0x10023950
+int GAM_10023b10(int tab, int key, void *v, int a, int b); // 0x10023b10
+
+class c_GAM_nameNode {
+public:
+    int GetName(char *out, unsigned int *size);     // 0x10002ce0
+    int AddPair(int a, int b);                      // 0x10002750
+
+    unsigned char _00[0xb8];
+    char *m_b8;                     // +0xb8
+    unsigned char _bc[0x28];
+    int m_e4;                       // +0xe4
+};
+
+// FUNCTION: GAME 0x10002ce0
+int c_GAM_nameNode::GetName(char *out, unsigned int *size)
+{
+    if (!out)
+        return 5;
+    if (!m_b8)
+        return 9;
+    if (size) {
+        unsigned int n = GAM_10023990(m_b8);
+        if (*size < n)
+            return 0xa;
+        *size = n + 2;
+    }
+    GAM_10023950(out, m_b8);
+    return 0;
+}
+
+struct s_GAM_pair {
+    int a;
+    int b;
+};
+
+// FUNCTION: GAME 0x10002750
+int c_GAM_nameNode::AddPair(int a, int b)
+{
+    s_GAM_pair *p = (s_GAM_pair *)HeapAlloc(g_heap, 0, 8);
+    if (!p)
+        return 6;
+    p->a = a;
+    p->b = b;
+    int r = GAM_10023b10(m_e4, a, p, -1, 0);
+    if (r) {
+        HeapFree(g_heap, 0, p);
+        return r;
+    }
+    return 0;
+}
