@@ -3928,3 +3928,44 @@ void GAM_PlayRadioSnd(unsigned long id, void *pos, int kind)
     else
         SNDS_PlaySound(pl, id, COM_SndCtrl_Create(pos, 1, 0), 1, 0, 0x80001000, 0, 0);
 }
+
+struct s_GAM_v3p {
+    float x, y, z;
+};
+
+#pragma pack(push, 1)
+struct s_GAM_msg7d {
+    unsigned char m_type;
+    s_GAM_v3p m_a;
+    s_GAM_v3p m_b;
+    float m_f;
+};
+#pragma pack(pop)
+
+struct s_GAM_syncEnt {
+    s_GAM_v3p m_a;
+    s_GAM_v3p m_b;
+    unsigned long _18;
+    float m_1c;
+};
+
+// GLOBAL: GAME 0x1082ed68
+unsigned int g_1082ed68;
+// GLOBAL: GAME 0x1082ed6c
+s_GAM_syncEnt *g_1082ed6c[1];
+
+// STUB: GAME 0x101d4490 push scheduling around struct copy
+void GAM_SendSyncEnts(int to)
+{
+    for (unsigned int i = 0; i < g_1082ed68; i++) {
+        s_GAM_syncEnt *e = g_1082ed6c[i];
+        s_GAM_msg7d m;
+        m.m_type = 0x7d;
+        m.m_a.x = e->m_a.x;
+        m.m_a.y = e->m_a.y;
+        m.m_a.z = e->m_a.z;
+        m.m_b = e->m_b;
+        m.m_f = e->m_1c;
+        GAM_1014b800(to, &m, 0x1d, 1, 0);
+    }
+}

@@ -1421,4 +1421,5 @@ address,name,size,match
 0x101d29b0,GAM_TreeCollectName,128,74.22
 0x101d38c0,c_GAM_pgst::Save,112,100.00
 0x101d4460,GAM_101d4460,48,100.00
+0x101d4490,GAM_SendSyncEnts,128,78.12
 0x101d46d0,s_SAV_101d46d0::Get,160,100.00
