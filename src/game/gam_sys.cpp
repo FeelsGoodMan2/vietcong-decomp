@@ -1613,8 +1613,8 @@ public:
     virtual void Vpad124(); // +0x1f0
     virtual void Vpad125(); // +0x1f4
     virtual void Vpad126(); // +0x1f8
-    virtual void Vpad127(); // +0x1fc
-    virtual void Vpad128(); // +0x200
+    virtual void LoadTexDB(const char *name); // +0x1fc
+    virtual void ClearTexDB(); // +0x200
     virtual void Vpad129(); // +0x204
     virtual void Vpad130(); // +0x208
     virtual void Vpad131(); // +0x20c
@@ -4267,5 +4267,18 @@ int c_GNET_replay::IsMsgForMain(char *msg, int len)
     default:
         COM_message("c_GNET_replay::IsMsgForMain() : unknown message: %d", *msg);
         return 1;
+    }
+}
+
+// FUNCTION: GAME 0x10036f10
+void GAM_LoadTexDBs()
+{
+    unsigned char ff[0x10];
+    g_1077748c->ClearTexDB();
+    g_1077748c->LoadTexDB("dev\\TexDB.dat");
+    char *n = BF_FindFirstFile("dev\\texdb_*.dat", 0, (s_BF_FindFile *)ff);
+    while (n) {
+        g_1077748c->LoadTexDB(n);
+        n = BF_FindNextFile((s_BF_FindFile *)ff);
     }
 }

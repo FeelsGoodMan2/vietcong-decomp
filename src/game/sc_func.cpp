@@ -3378,3 +3378,30 @@ void SC_101bc3a0(s_SC_plHandle *h)
     if (h)
         ((c_GAM_pl318 *)&h->m_pl->m_678->m_318)->Func_101927d0();
 }
+
+class c_GAM_sav58 {
+public:
+    void Save();                                    // 0x100dc4c0
+
+    float m_00;
+    float m_04;
+    s_SC_58 m_08;
+    s_SC_58 m_60;
+    int m_b8;
+    s_SC_58 m_bc;
+};
+
+// FUNCTION: GAME 0x100dc4c0
+void c_GAM_sav58::Save()
+{
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_b8, 4);
+    GAM_SAV_Extend(&m_bc, 0x58);
+    if (m_04 != 0.0f) {
+        GAM_SAV_Extend(this, 4);
+        GAM_SAV_Extend(&m_08, 0x58);
+        GAM_SAV_Extend(&m_60, 0x58);
+    } else {
+        GAM_SAV_Extend(&g_106a5240, 0x58);
+    }
+}

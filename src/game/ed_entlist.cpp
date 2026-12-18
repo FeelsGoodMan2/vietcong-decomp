@@ -788,3 +788,15 @@ s_ED_ent *c_ED_ent_list::FindInSlot(unsigned int idx, int a, int b)
     }
     return NULL;
 }
+
+// GLOBAL: GAME 0x106a2c24
+int g_106a2c24;
+extern int g_1020da78[0x47];
+
+// FUNCTION: GAME 0x1007b060
+void ED_RegisterAllNames(int force)
+{
+    if (!force && !g_106a2c24 || !g_1020da78[0])
+        return;
+    ED_RegisterNames(g_edRoot);
+}
