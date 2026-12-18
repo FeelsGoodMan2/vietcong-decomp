@@ -1510,8 +1510,8 @@ public:
     virtual void Vpad21(); // +0x54
     virtual void Vpad22(); // +0x58
     virtual void Vpad23(); // +0x5c
-    virtual void Vpad24(); // +0x60
-    virtual void Vpad25(); // +0x64
+    virtual HWND V24(); // +0x60
+    virtual HINSTANCE V25(); // +0x64
     virtual void Vpad26(); // +0x68
     virtual void Vpad27(); // +0x6c
     virtual s_GAM_v3 *V28(); // +0x70
@@ -4073,4 +4073,104 @@ void HUD_SPCH_RadioEnd()
     g_10775d00[i].m_1c = 1;
     g_10768770 = 0;
     g_10768778 = 0;
+}
+
+struct s_GAM_cmpXf {
+    unsigned char _00[0x14];
+    float m_14;
+};
+
+struct s_GAM_cmpObj {
+    unsigned char _00[0x5c];
+    s_GAM_cmpXf *m_5c;
+    unsigned long _60;
+    unsigned int m_64;
+};
+
+struct s_GAM_cmpNod {
+    unsigned long _00;
+    s_GAM_cmpObj *m_04;
+};
+
+class c_GAM_fpv_compas {
+public:
+    void Set(s_NOD *root);                          // 0x1011bac0
+
+    s_GAM_cmpNod *m_00;
+    s_NOD *m_04;
+    float m_08;
+    float m_0c;
+};
+
+// FUNCTION: GAME 0x1011bac0
+void c_GAM_fpv_compas::Set(s_NOD *root)
+{
+    if (!m_00) {
+        m_00 = (s_GAM_cmpNod *)BES_GetNod(root, "Strelka");
+        if (!m_00) {
+            OSI_Set("c_GAM_fpv_compas::Set() failed");
+            return;
+        }
+        m_04 = BES_GetNod(root, "sipka");
+        m_08 = 0;
+        m_0c = 0;
+    }
+    s_GAM_cmpObj *o = m_00->m_04;
+    o->m_5c->m_14 = -m_08;
+    o->m_64 |= 4;
+}
+
+unsigned short *GAM_101d7632(unsigned short *s);    // 0x101d7632
+
+class c_GAM_txt3 {
+public:
+    void Set(unsigned long *ids);                   // 0x1011e500
+
+    int m_00;
+    unsigned long m_04[3];
+    unsigned short *m_10[3];
+    int m_1c, m_20, m_24;
+};
+
+// FUNCTION: GAME 0x1011e500
+void c_GAM_txt3::Set(unsigned long *ids)
+{
+    if (ids) {
+        for (int i = 0; i < 3; i++) {
+            m_04[i] = ids[i];
+            if (ids[i])
+                m_10[i] = GAM_101d7632(WTXT_Get(ids[i]));
+            else
+                m_10[i] = NULL;
+        }
+        m_1c = 0;
+        m_20 = 0;
+        m_24 = 0;
+        m_00 = 1;
+    } else {
+        m_00 = 0;
+    }
+}
+
+// GLOBAL: GAME 0x10797dd0
+HWND g_10797dd0;
+// GLOBAL: GAME 0x10795fd0
+int g_10795fd0[0x180];
+// GLOBAL: GAME 0x1079ca70
+int g_1079ca70;
+
+BOOL CALLBACK GAM_10140090(HWND, UINT, WPARAM, LPARAM); // 0x10140090
+void GAM_1013ff50();                                // 0x1013ff50
+
+// FUNCTION: GAME 0x10140ac0
+void GAM_OpenDedicated()
+{
+    if (!g_10797dd0) {
+        memset(g_10795fd0, 0, sizeof(g_10795fd0));
+        CreateDialogParamA(g_1077748c->V25(), "IDD_GAM_DEDICATED", g_1077748c->V24(), GAM_10140090,
+                           (LPARAM)GAM_1013ff50);
+        ShowWindow(g_10797dd0, SW_SHOW);
+        SetFocus(g_10797dd0);
+        g_1079ca70 = 1;
+    }
 }
