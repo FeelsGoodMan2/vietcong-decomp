@@ -3753,3 +3753,91 @@ unsigned int GAM_LimClamp(s_GAM_lim *l, int type, unsigned int v)
         return v;
     }
 }
+
+class c_GAM_wpnAnim {
+public:
+    int GetWeapA(int i);                            // 0x1014aec0
+    int GetWeapB(int i);                            // 0x1014af30
+
+    unsigned char _00[0x14];
+    float m_14[20];                 // +0x14
+    float m_64[9];                  // +0x64
+    float m_88;                     // +0x88
+    float m_8c;                     // +0x8c
+};
+
+// FUNCTION: GAME 0x1014aec0
+int c_GAM_wpnAnim::GetWeapA(int i)
+{
+    float f = m_14[i] / m_8c - m_88;
+    float r = (float)fmod(f, 1.0);
+    if (r < 0.2f)
+        return (int)f;
+    if (r > 0.8f)
+        return (int)f + 1;
+    COM_message("GetWeap() failed");
+    return 0;
+}
+
+// FUNCTION: GAME 0x1014af30
+int c_GAM_wpnAnim::GetWeapB(int i)
+{
+    float f = m_64[i] / m_8c - m_88;
+    float r = (float)fmod(f, 1.0);
+    if (r < 0.2f)
+        return (int)f;
+    if (r > 0.8f)
+        return (int)f + 1;
+    COM_message("GetWeap() failed");
+    return 0;
+}
+
+class c_GAM_gnWpn {
+public:
+    int GNGetWeap(int i);                           // 0x1016da80
+
+    unsigned char _00[0x264];
+    float m_264;                    // +0x264
+    float m_268;                    // +0x268
+    unsigned char _26c[0x2abc];
+    float m_2d28[1];                // +0x2d28
+};
+
+// FUNCTION: GAME 0x1016da80
+int c_GAM_gnWpn::GNGetWeap(int i)
+{
+    float f = m_2d28[i] / m_268 - m_264;
+    float r = (float)fmod(f, 1.0);
+    if (r < 0.2f)
+        return (int)f;
+    if (r > 0.8f)
+        return (int)f + 1;
+    COM_message("GNGetWeap() failed");
+    return 0;
+}
+
+// STUB: GAME 0x10144470 one jump target (empty-segment early exit)
+int GAM_IsIpAddr(char *s)
+{
+    unsigned int n = 0;
+    if (strlen(s) <= 20) {
+        unsigned int i = 0;
+        unsigned int start = 0;
+        do {
+            while (s[i] && s[i] != '.')
+                i++;
+            if (s[i] == '.' && n > 2)
+                goto fail;
+            if ((unsigned int)atoi(s + start) > 255)
+                goto fail;
+            n++;
+            if (s[i])
+                i++;
+            start = i;
+        } while (n < 4);
+        if (s[i] == 0 && n == 4)
+            return 1;
+    }
+fail:
+    return 0;
+}
