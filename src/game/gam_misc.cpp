@@ -4823,3 +4823,65 @@ int GAM_GetTexts(int row, int grp, s_GAM_txtOut *out, unsigned int *cnt)
     *cnt = n;
     return 1;
 }
+
+class c_GAM_scnObj {
+public:
+    void Release();                                 // 0x100ca440
+
+    unsigned char _00[8];
+    void *m_08;
+    s_NOD *m_0c;
+    s_NOD *m_10;
+    unsigned char _14[0x14];
+    int m_28;
+};
+
+// FUNCTION: GAME 0x100ca440
+void c_GAM_scnObj::Release()
+{
+    if (m_0c) {
+        XBES_Remove_Scene(m_0c);
+        BES_ReleaseNOD(m_0c);
+        m_0c = NULL;
+    }
+    if (m_10) {
+        XBES_Remove_Scene(m_10);
+        BES_ReleaseNOD(m_10);
+        m_10 = NULL;
+    }
+    if (m_28) {
+        SCR_DeleteScript(m_28);
+        SCR_MakeException(0, 0x10001, m_28, 0);
+        m_28 = 0;
+    }
+    if (m_08) {
+        HeapFree(g_heap, 0, m_08);
+        m_08 = NULL;
+    }
+}
+
+struct s_GAM_snd14 {
+    s_GAM_v3p m_pos;
+    float m_f;
+    int m_a;
+};
+
+class c_GAM_sndList {
+public:
+    void Add(int a, s_GAM_v3p *pos, float f);       // 0x100d0530
+
+    unsigned char _00[0x24];
+    int m_24;
+    s_GAM_snd14 m_e[1];
+};
+
+// FUNCTION: GAME 0x100d0530
+void c_GAM_sndList::Add(int a, s_GAM_v3p *pos, float f)
+{
+    m_e[m_24].m_pos = *pos;
+    SNDS_PlaySound(0, 0x256, COM_SndCtrl_Create(&pos, 1, 0), 1, 0, 0x80004000, 0, 0);
+    m_e[m_24].m_f = f;
+    m_e[m_24].m_a = a;
+    m_24++;
+}
+

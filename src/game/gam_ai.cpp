@@ -770,13 +770,26 @@ struct s_GAM_nod12 {
 
     s_NOD *m_nod;                   // +0x00
     int m_04;                       // +0x04
-    int m_08;                       // +0x08
+    float m_t;                      // +0x08
 };
 
 // GLOBAL: GAME 0x106c3128
 s_GAM_nod12 g_106c3128[1];
 // GLOBAL: GAME 0x1071ba90
 unsigned int g_1071ba90;
+
+// FUNCTION: GAME 0x100da500
+void GAM_TickTimedNods(float dt)
+{
+    for (unsigned int i = 0; i < g_1071ba90; i++) {
+        if ((g_106c3128[i].m_t -= dt) <= 0.0f) {
+            BES_ReleaseNOD(g_106c3128[i].m_nod);
+            g_1071ba90--;
+            g_106c3128[i] = g_106c3128[g_1071ba90];
+            i--;
+        }
+    }
+}
 
 // FUNCTION: GAME 0x100da580
 void GAM_100da580()
