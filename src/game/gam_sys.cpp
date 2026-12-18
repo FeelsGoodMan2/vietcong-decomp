@@ -3843,13 +3843,59 @@ struct s_REN_spwiz {
 class c_GAM_spwiz {
 public:
     void Apply();                                   // 0x100d9ca0
+    void Reset();                                   // 0x100d9970
+    void ResetOff();                                // 0x100d99e0
 
-    unsigned long _00[2];
+    int m_00;
+    float m_04;
     float m_08;
     float m_0c;
-    unsigned char _10[0xc];
+    float m_10;
+    float m_14;
+    unsigned long _18;
     int m_1c;
+    int m_20;
+    unsigned long _24;
+    int m_28;
+
+    void ResetCommon(s_REN_spwiz *sw)
+    {
+        m_04 = 1.0f;
+        m_08 = 1.0f;
+        m_0c = 1.0f;
+        m_10 = 1.0f;
+        m_14 = 1.0f;
+        sw->r = 1.0f;
+        sw->r2 = 1.0f;
+        sw->s = 1.0f;
+        sw->s2 = 1.0f;
+        m_20 = 0;
+        m_28 = 0;
+        m_00 = 1;
+        REN_SetSpWiz(sw);
+    }
 };
+
+// FUNCTION: GAME 0x100d9970
+void c_GAM_spwiz::Reset()
+{
+    s_REN_spwiz sw;
+    ResetCommon(&sw);
+    int v = m_1c;
+    if (g_1077748c)
+        g_1077748c->V162(&v);
+}
+
+// FUNCTION: GAME 0x100d99e0
+void c_GAM_spwiz::ResetOff()
+{
+    s_REN_spwiz sw;
+    ResetCommon(&sw);
+    int v = m_1c;
+    if (g_1077748c)
+        g_1077748c->V162(&v);
+    m_00 = 0;
+}
 
 // FUNCTION: GAME 0x100d9ca0
 void c_GAM_spwiz::Apply()

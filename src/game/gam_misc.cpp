@@ -3520,6 +3520,7 @@ class c_GAM_bmap {
 public:
     unsigned char GetA(float x, float y);           // 0x100d94a0
     unsigned char GetB(float x, float y);           // 0x100d9500
+    void Free(unsigned char mask);                  // 0x100d9420
 
     unsigned int m_flags;           // +0x00
     int m_w;                        // +0x04
@@ -3528,7 +3529,7 @@ public:
     int m_oy;                       // +0x10
     unsigned char _14[0x18];
     unsigned char *m_2c;            // +0x2c
-    unsigned long _30;
+    unsigned char *m_30;            // +0x30
     unsigned char *m_34;            // +0x34
 };
 
@@ -3584,4 +3585,57 @@ int c_GAM_mapProj::Project(float *ox, float *oy)
     *ox = r[0] + m_2c;
     *oy = r[1] + m_30;
     return 1;
+}
+
+// FUNCTION: GAME 0x100d9420
+void c_GAM_bmap::Free(unsigned char mask)
+{
+    if (mask & 1) {
+        if (m_2c) {
+            HeapFree(g_heap, 0, m_2c);
+            m_2c = NULL;
+        }
+        m_flags &= ~1;
+    }
+    if (mask & 2) {
+        if (m_30) {
+            HeapFree(g_heap, 0, m_30);
+            m_30 = NULL;
+        }
+        m_flags &= ~2;
+    }
+    if (mask & 4) {
+        if (m_34) {
+            HeapFree(g_heap, 0, m_34);
+            m_34 = NULL;
+        }
+        m_flags &= ~4;
+    }
+}
+
+struct s_GAM_mat4 {
+    float m[16];
+};
+
+static inline s_GAM_mat4 GAM_Ident4()
+{
+    s_GAM_mat4 r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        r.m[i * 5] = 1.0f;
+    return r;
+}
+
+// FUNCTION: GAME 0x100d6f60
+s_GAM_mat4 GAM_RotZ(float a)
+{
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    s_GAM_mat4 m;
+    m = GAM_Ident4();
+    m.m[0] = c;
+    m.m[5] = c;
+    m.m[1] = -s;
+    m.m[4] = s;
+    return m;
 }
