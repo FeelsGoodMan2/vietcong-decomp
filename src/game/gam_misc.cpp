@@ -2511,3 +2511,60 @@ int GAM_100e4fc0(int key, int b, int msg)
     }
     return r;
 }
+
+// STUB: GAME 0x100a97f0 zero stores via edx and copy register choice
+void GAM_MatFromAxes(const c_Vector3 *x, const c_Vector3 *y, const c_Vector3 *z, float (*m)[4])
+{
+    *(c_Vector3 *)m[0] = *x;
+    m[0][3] = 0;
+    *(c_Vector3 *)m[1] = *y;
+    m[1][3] = 0;
+    *(c_Vector3 *)m[2] = *z;
+    m[2][3] = 0;
+    m[3][0] = 0;
+    m[3][1] = 0;
+    m[3][2] = 0;
+    m[3][3] = 1.0f;
+}
+
+// GLOBAL: GAME 0x104f5ad4
+unsigned int g_104f5ad4;
+// GLOBAL: GAME 0x1054badc
+int g_1054badc;
+// GLOBAL: GAME 0x1054bae8
+float g_1054bae8;
+void GAM_10085a10(float v);                         // 0x10085a10
+void GAM_10085340();                                // 0x10085340
+
+// FUNCTION: GAME 0x10086ea0
+void GAM_10086ea0(float dt)
+{
+    if (g_104f5ad4 >= 0x400)
+        g_1054badc = 0;
+    switch (g_1054badc) {
+    case 1:
+        GAM_10085a10(g_1054bae8 * dt);
+        break;
+    case 2:
+        GAM_10085a10(-(g_1054bae8 * dt));
+        break;
+    }
+    GAM_10085340();
+}
+
+// GLOBAL: GAME 0x104f59b0
+HWND g_104f59b0;
+// GLOBAL: GAME 0x1054baf0
+float g_1054baf0;
+
+// FUNCTION: GAME 0x100855a0
+void GAM_ReadSpeedEdit()
+{
+    char buf[0x40];
+    if (GetDlgItemTextA(g_104f59b0, 0x41d, buf, 0x3f)) {
+        float f = (float)atof(buf);
+        if (f < 1.0f)
+            f = 1.0f;
+        g_1054bae8 = g_1054baf0 = f * 0.01f;
+    }
+}
