@@ -103,6 +103,7 @@ address,name,size,match
 0x1000b430,c_GAM_outer::Get108,16,100.00
 0x1000b580,c_GAM_outer::Func_1000b580,32,100.00
 0x1000b5a0,c_GAM_outer::Func_1000b5a0,32,100.00
+0x1000b5c0,c_GAM_nodeSl::Handle,96,100.00
 0x1000b650,c_GAM_scrollView::SetDims,96,100.00
 0x1000b790,GAM_FreeHeapObj,64,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
@@ -496,6 +497,8 @@ address,name,size,match
 0x100d61d0,GAM_Nop_100d61d0,16,100.00
 0x100d8be0,GAM_100d8be0,32,100.00
 0x100d8d40,GAM_100d8d40,16,100.00
+0x100d94a0,c_GAM_bmap::GetA,96,100.00
+0x100d9500,c_GAM_bmap::GetB,112,100.00
 0x100d9940,s_GAM_d9940::Get14,16,100.00
 0x100d9950,s_GAM_d9940::Get14Or1,32,100.00
 0x100d9eb0,GAM_100d9eb0,32,100.00
@@ -526,6 +529,7 @@ address,name,size,match
 0x100ea380,c_GAM_ptrVec::Free,16,100.00
 0x100eaa30,c_GAM_ptrVec::Get,32,100.00
 0x100eacf0,GAM_100eacf0,32,100.00
+0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100ee1d0,GAM_100ee1d0,32,100.00
 0x100ee9d0,c_GAM_ee9d0::Get34,16,100.00
 0x100ee9e0,GAM_100ee9e0,32,100.00
@@ -972,6 +976,7 @@ address,name,size,match
 0x101abea0,GAM_SetPlMode2,80,100.00
 0x101abef0,GAM_SetPlFollowCur,96,100.00
 0x101abf50,GAM_SetPlMode0,64,100.00
+0x101ac010,GAM_ResetAiList,112,100.00
 0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
 0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ae6f0,GAM_ReleaseScene,48,100.00

@@ -3487,3 +3487,71 @@ int GAM_LoadAnimFile(char *name)
     }
     return 0;
 }
+
+int GAM_10023cb0(int a, int b, int c);              // 0x10023cb0
+
+struct s_GAM_tri3 {
+    void *m_00;
+    void *m_04;
+    int m_08;
+};
+
+// FUNCTION: GAME 0x100eb9d0
+int GAM_FreeTri3(int unused, s_GAM_tri3 *p)
+{
+    if (p->m_00) {
+        HeapFree(g_heap, 0, p->m_00);
+        p->m_00 = NULL;
+    }
+    if (p->m_04) {
+        HeapFree(g_heap, 0, p->m_04);
+        p->m_04 = NULL;
+    }
+    GAM_10023cb0(p->m_08, 1, 0);
+    if (p)
+        HeapFree(g_heap, 0, p);
+    return 1;
+}
+
+// GLOBAL: GAME 0x106aa31c
+float g_106aa31c;
+
+class c_GAM_bmap {
+public:
+    unsigned char GetA(float x, float y);           // 0x100d94a0
+    unsigned char GetB(float x, float y);           // 0x100d9500
+
+    unsigned int m_flags;           // +0x00
+    int m_w;                        // +0x04
+    int m_h;                        // +0x08
+    int m_ox;                       // +0x0c
+    int m_oy;                       // +0x10
+    unsigned char _14[0x18];
+    unsigned char *m_2c;            // +0x2c
+    unsigned long _30;
+    unsigned char *m_34;            // +0x34
+};
+
+// FUNCTION: GAME 0x100d94a0
+unsigned char c_GAM_bmap::GetA(float x, float y)
+{
+    if (m_flags & 1) {
+        int ix = (int)(g_106aa31c * x) + m_ox;
+        int iy = m_oy - (int)(g_106aa31c * y);
+        if (ix >= 0 && ix < m_w && iy >= 0 && iy < m_h)
+            return m_2c[m_w * iy + ix];
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x100d9500
+unsigned char c_GAM_bmap::GetB(float x, float y)
+{
+    if (!(m_flags & 4))
+        return 0xfe;
+    int ix = (int)(g_106aa31c * x) + m_ox;
+    int iy = m_oy - (int)(g_106aa31c * y);
+    if (ix >= 0 && ix < m_w && iy >= 0 && iy < m_h)
+        return m_34[m_w * iy + ix];
+    return 0;
+}

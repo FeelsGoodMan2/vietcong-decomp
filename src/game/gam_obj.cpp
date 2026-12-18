@@ -2948,3 +2948,29 @@ int c_GAM_cellGrid::SetCellSlot(unsigned int idx, int which, int v)
         return c->m_04->Set(which, v);
     return 0;
 }
+
+class c_GAM_nodeSl : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Handle(unsigned int code, int a, int b);    // 0x1000b5c0
+
+    unsigned char _e4[0x14];
+    c_GAM_node *m_f8;               // +0xf8
+};
+
+// FUNCTION: GAME 0x1000b5c0
+int c_GAM_nodeSl::Handle(unsigned int code, int a, int b)
+{
+    if (code >= 0x10) {
+        if (code > 0x11) {
+            if (code == 0xc2) {
+                if (!a)
+                    m_f8->ClrFlagBits(0x20);
+                return 1;
+            }
+        } else if (code == 0x10) {
+            Sleep(0);
+        }
+    }
+    return Func_10001b70(code, a, b);
+}

@@ -3271,3 +3271,18 @@ int GAM_101abdc0(c_GAM_player *self)
     }
     return r;
 }
+
+// FUNCTION: GAME 0x101ac010
+void GAM_ResetAiList(c_GAM_player **list, unsigned int n)
+{
+    for (unsigned int i = 0; i < n; i++) {
+        s_GAM_PL_678 *a = list[i]->m_678;
+        if (a) {
+            a->m_cc4 = 0;
+            a->ResetMove();
+            a->ResetState4();
+            a->ClearCC4();
+            a->m_238 = 0;
+        }
+    }
+}
