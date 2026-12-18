@@ -1013,6 +1013,7 @@ address,name,size,match
 0x101b04c0,c_GAM_anim::Release,96,100.00
 0x101b07b0,GAM_101b07b0,112,100.00
 0x101b1610,GAM_101b1610,32,100.00
+0x101b1630,GAM_InitDirTab,128,100.00
 0x101b38d0,GAM_CopyRgba,32,100.00
 0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
 0x101b42d0,GAM_ReleaseXSet,48,100.00
@@ -1177,6 +1178,7 @@ address,name,size,match
 0x101bbc10,SC_P_DisableSpeaking,96,100.00
 0x101bbc70,SC_P_Ai_SetMode,96,100.00
 0x101bbcd0,SC_P_Ai_GetMode,80,100.00
+0x101bbde0,SC_P_Ai_SetBattleMode,144,98.61
 0x101bbf60,SC_P_Ai_GetPeaceMode,96,100.00
 0x101bbfc0,SC_P_Ai_GetState,48,100.00
 0x101bbff0,SC_P_Ai_Set2b0,32,100.00
@@ -1259,6 +1261,7 @@ address,name,size,match
 0x101bd580,SC_SND_PlaySound3D,96,100.00
 0x101bd680,SC_SND_PlaySound2D,32,100.00
 0x101bd6a0,SC_SND_PlaySoundPl,80,100.00
+0x101bd6f0,GAM_PlayRadioSnd,128,100.00
 0x101bd770,SC_SND_PlaySoundSide,64,100.00
 0x101bd7b0,SC_SND_SetHearableRatio,16,100.00
 0x101bd7c0,SC_SND_PlayMusic,32,100.00

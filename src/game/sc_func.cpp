@@ -3286,3 +3286,39 @@ void GAM_ResetAiList(c_GAM_player **list, unsigned int n)
         }
     }
 }
+
+extern c_GAM_player *g_curPlayer;
+
+// STUB: GAME 0x101bbde0 final store register (ecx vs edx)
+void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode)
+{
+    if (!h)
+        return;
+    int v;
+    switch (mode) {
+    case 0:
+        v = 0;
+        break;
+    case 1:
+        v = 1;
+        break;
+    case 5:
+        v = 5;
+        break;
+    case 2:
+        v = 2;
+        break;
+    case 3:
+        v = 4;
+        break;
+    case 4:
+        h->m_pl->m_678->m_218 = g_curPlayer;
+        v = 3;
+        break;
+    default:
+        COM_message("SC_P_Ai_SetBattleMode: unknown mode: %d", mode);
+        return;
+    }
+    s_GAM_PL_678 *a = h->m_pl->m_678;
+    a->m_20c = v;
+}

@@ -3887,3 +3887,44 @@ void c_GAM_visList::Collect(s_GAM_visOut *out, unsigned int *n)
     }
     *n = cnt;
 }
+
+// GLOBAL: GAME 0x10803b28
+float g_10803b28[12];
+
+// FUNCTION: GAME 0x101b1630
+void GAM_InitDirTab()
+{
+    g_10803b28[0] = 1.0f;
+    g_10803b28[1] = 0;
+    g_10803b28[2] = 0;
+    g_10803b28[3] = -1.0f;
+    g_10803b28[4] = 0;
+    g_10803b28[5] = 0;
+    g_10803b28[6] = 0;
+    g_10803b28[7] = 1.0f;
+    g_10803b28[8] = 0;
+    g_10803b28[9] = 0;
+    g_10803b28[10] = -1.0f;
+    g_10803b28[11] = 0;
+}
+
+// FUNCTION: GAME 0x101bd6f0
+void GAM_PlayRadioSnd(unsigned long id, void *pos, int kind)
+{
+    unsigned long pl;
+    switch (kind) {
+    case 0:
+        pl = COM_SndExt_GetPlayer(6);
+        break;
+    case 1:
+        pl = COM_SndExt_GetPlayer(7);
+        break;
+    default:
+        pl = 0;
+        break;
+    }
+    if (!pos)
+        SNDS_PlaySound(pl, id, 0, 0xe, 0, 0xc0001000, 0, 0);
+    else
+        SNDS_PlaySound(pl, id, COM_SndCtrl_Create(pos, 1, 0), 1, 0, 0x80001000, 0, 0);
+}
