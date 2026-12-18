@@ -287,6 +287,8 @@ address,name,size,match
 0x10043280,GAM_TreeAny,80,100.00
 0x100432d0,GAM_TreeFind,96,80.21
 0x10043af0,c_GAM_mat44::Copy,32,100.00
+0x10043b10,c_GAM_rayTree::Query,112,100.00
+0x10043b80,GAM_CollectSectorSpheres,112,100.00
 0x10046990,GAM_TreeUnmark,64,100.00
 0x100469d0,GAM_TreeMark,80,100.00
 0x100499d0,GAM_Dehomogenize,112,25.89

@@ -672,3 +672,57 @@ void GAM_UnloadPlugin()
     }
     g_1071d050 = 0;
 }
+
+struct s_GAM_snode {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_snode **m_kids;           // +0x6c
+    unsigned char _70[0xc];
+    int m_type;                     // +0x7c
+};
+
+// FUNCTION: GAME 0x10043b80
+int GAM_CollectSectorSpheres(s_GAM_snode *n, c_Vector3 *pos, float *rad)
+{
+    int r = 0;
+    if (n->m_type == 0xd)
+        r = COM_SPO_GetSectorBoundingSphere((s_NOD *)n, pos, rad);
+    for (unsigned int i = 0; i < n->m_num; i++)
+        r += GAM_CollectSectorSpheres(n->m_kids[i], &pos[r], &rad[r]);
+    return r;
+}
+
+struct s_GAM_rayQ {
+    unsigned char _00[0xc];
+    c_Vector3 m_0c;                 // +0x0c
+    float m_18;                     // +0x18
+    int m_1c;                       // +0x1c
+    c_Vector3 m_20;                 // +0x20
+    int m_2c;                       // +0x2c
+    int m_30;                       // +0x30
+};
+
+int GAM_100435d0(s_GAM_tnode *n, s_GAM_rayQ *q, c_Vector3 *a, float *d, int *hit, c_Vector3 *b, int c, int e); // 0x100435d0
+
+class c_GAM_rayTree {
+public:
+    void Query(s_GAM_rayQ *q);                      // 0x10043b10
+
+    unsigned char _00[8];
+    s_GAM_tnode *m_08;
+};
+
+// FUNCTION: GAME 0x10043b10
+void c_GAM_rayTree::Query(s_GAM_rayQ *q)
+{
+    if (m_08->m_58 & 0x200) {
+        q->m_18 = 3.402823466e+38f;
+        q->m_1c = 0;
+        return;
+    }
+    float d = 3.402823466e+38f;
+    int hit;
+    GAM_100435d0(m_08, q, &q->m_0c, &d, &hit, &q->m_20, q->m_2c, q->m_30);
+    q->m_18 = d;
+    q->m_1c = hit;
+}
