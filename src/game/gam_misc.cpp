@@ -3266,6 +3266,14 @@ public:
     virtual void V1();
     virtual void V2();
     virtual void GetCounts(int *a, int *b);
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void Msg(int code, int a);              // +0x2c
 };
 
 struct s_GAM_sznode {
@@ -3968,4 +3976,68 @@ void GAM_SendSyncEnts(int to)
         m.m_f = e->m_1c;
         GAM_1014b800(to, &m, 0x1d, 1, 0);
     }
+}
+
+struct s_GAM_rec5 {
+    unsigned char b[5];
+};
+
+class c_GAM_pk5 {
+public:
+    void Pack(struct s_GAM_pk34 *p, int i);         // 0x10087ff0
+
+    s_GAM_rec5 m_recs[1];
+};
+
+struct s_GAM_pk34 {
+    unsigned char _00[0x34];
+    unsigned int m_34;
+};
+
+// FUNCTION: GAME 0x10087ff0
+void c_GAM_pk5::Pack(s_GAM_pk34 *p, int i)
+{
+    if (!p) {
+        m_recs[i].b[0] = 0;
+        return;
+    }
+    s_GAM_rec5 *d = &m_recs[i];
+    d->b[0] = (unsigned char)p->m_34;
+    d->b[1] = (unsigned char)(p->m_34 >> 8);
+    d->b[2] = (unsigned char)(p->m_34 >> 16);
+    d->b[3] = (unsigned char)(p->m_34 >> 24);
+    d->b[4] = 0;
+}
+
+struct s_GAM_hitInfo {
+    unsigned char _00[0x18];
+    float m_18;
+};
+
+static inline unsigned char GAM_Bit8(unsigned int f)
+{
+    return (unsigned char)(f & 8);
+}
+
+// STUB: GAME 0x10094040 and eax,8 / test al,al form
+int GAM_HitFilter(unsigned int flags, int *a, int *out, s_GAM_hitInfo *hi)
+{
+    if (flags & 0x80000000) {
+        *out = 1;
+        return 1;
+    }
+    if (!*a)
+        return 0;
+    if (GAM_Bit8(flags))
+        hi->m_18 = 100.0f;
+    return 1;
+}
+
+// FUNCTION: GAME 0x100d5ba0
+void GAM_SzBroadcast1b(s_GAM_sznode *n)
+{
+    if (n->m_type == 1)
+        n->m_80->Msg(0x1b, 0);
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_SzBroadcast1b(n->m_kids[i]);
 }

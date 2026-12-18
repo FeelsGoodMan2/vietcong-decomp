@@ -1007,3 +1007,48 @@ int c_GAM_par2::GetItem(unsigned int idx, void *out, int type)
     }
     return 1;
 }
+
+struct s_GAM_ent40c {
+    void Clear();                                   // 0x100d5a30
+    unsigned char _00[0x40];
+};
+
+// GLOBAL: GAME 0x1071ba88
+unsigned int g_1071ba88;
+// GLOBAL: GAME 0x106c91e8
+s_GAM_ent40c g_106c91e8[1];
+
+// FUNCTION: GAME 0x100d4d10
+void GAM_ClearEnt40()
+{
+    for (unsigned int i = 0; i < g_1071ba88; i++)
+        g_106c91e8[i].Clear();
+    g_1071ba88 = 0;
+}
+
+// GLOBAL: GAME 0x1071bbe4
+int g_1071bbe4;
+// GLOBAL: GAME 0x1071bbe0
+int g_1071bbe0;
+// GLOBAL: GAME 0x1071bad4
+c_GAM_refObj *g_1071bad4;
+// GLOBAL: GAME 0x1071bbdc
+struct s_GAM_free4 *g_1071bbdc;
+
+void GAM_100011b0();                                // 0x100011b0
+void GAM_FreeFree4(struct s_GAM_free4 *p);          // 0x100f9cd0
+
+// FUNCTION: GAME 0x100e5d60
+void GAM_100e5d60()
+{
+    if (g_1071bbe4) {
+        if (g_1071bbe0) {
+            g_1071bad4->Release();
+            GAM_100011b0();
+        }
+        if (g_1071bbdc) {
+            GAM_FreeFree4(g_1071bbdc);
+            g_1071bbdc = NULL;
+        }
+    }
+}

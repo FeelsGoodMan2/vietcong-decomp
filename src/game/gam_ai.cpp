@@ -410,6 +410,14 @@ void GAM_100d1420()
         GAM_SAV_Extend(g_106bf108, g_106c2bf4 * 20);
 }
 
+// FUNCTION: GAME 0x100d1450
+void GAM_100d1450(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&g_106c2bf4, buf, pos, 4);
+    if (g_106c2bf4)
+        GAM_SAV_Get(g_106bf108, buf, pos, g_106c2bf4 * 20);
+}
+
 // GLOBAL: GAME 0x102039a4
 int g_102039a4;
 // GLOBAL: GAME 0x106c2bfc
