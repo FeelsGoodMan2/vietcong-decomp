@@ -1078,3 +1078,34 @@ void s_GAM_eqpAtt::Detach(s_GAM_eqpOwner *pl)
     }
     Func_100cdfd0();
 }
+
+struct s_REN_VideoOpt {
+    unsigned char _00[0x1c];
+    float m_1c;                     // +0x1c
+    unsigned char _20[0x18];
+    float m_38;                     // +0x38
+};
+
+struct s_GAM_glowEnt {
+    unsigned int m_00;
+    unsigned char _04[8];
+    s_NOD *m_0c;                    // +0x0c
+    unsigned char _10[0x28];
+    int m_38;                       // +0x38
+};
+
+extern s_GAM_glowEnt **g_106ad2a8;
+// GLOBAL: GAME 0x106aff10
+unsigned int g_106aff10;
+
+// FUNCTION: GAME 0x100cc860
+void GAM_RenderGlows()
+{
+    REN_GetVideoOpt()->m_38 = REN_GetVideoOpt()->m_1c * REN_GetVideoOpt()->m_1c;
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_GAM_glowEnt *e = g_106ad2a8[i];
+        if (!(e->m_00 & 2) && e->m_38)
+            BES_RenderNOD(e->m_0c, 0xcffadc);
+    }
+    REN_GetVideoOpt()->m_38 = 1.0f;
+}
