@@ -62,6 +62,7 @@ public:
     c_GAM_nodeOwner *GetOwnerRef();                 // 0x10002710
     int SetSlot2(unsigned int i, int v);            // 0x10002b40
     int SetSlot3(unsigned int i, int v);            // 0x10002b70
+    void Set30(int v);                              // 0x100019f0
 
     int m_04;                       // +0x04
     int m_08;                       // +0x08
@@ -70,7 +71,8 @@ public:
     c_GAM_nodeOwner *m_owner;       // +0x24
     unsigned long m_flags;          // +0x28
     int m_id;                       // +0x2c
-    unsigned char _30[0x8];
+    int m_30;                       // +0x30
+    unsigned char _34[0x4];
     int m_slots[5];                 // +0x38
     int m_slots2[9];                // +0x4c
     int m_slots3[9];                // +0x70

@@ -4630,3 +4630,31 @@ void GAM_10103970(int a, int b, int c, int d, c_GAM_d60 *o)
 {
     o->Func_10103d60(a, b, c, d);
 }
+
+// GLOBAL: GAME 0x106a2cb0
+int g_106a2cb0;
+
+// FUNCTION: GAME 0x10037520
+void GAM_10037520() { g_106a2cb0 = 0; }
+
+// GLOBAL: GAME 0x106aa0c8
+int g_106aa0c8;
+
+// FUNCTION: GAME 0x10037560
+void GAM_10037560() { g_106aa0c8 = 0; }
+
+// GLOBAL: GAME 0x106ac564
+float g_106ac564;
+// GLOBAL: GAME 0x106ac568
+float g_106ac568;
+// GLOBAL: GAME 0x106ad288
+float g_106ad288;
+
+// FUNCTION: GAME 0x100b4060
+void GAM_100b4060() { g_106ac564 = g_106ad280 * 9.424778f; }
+
+// FUNCTION: GAME 0x100b6c70
+void GAM_100b6c70() { g_106ac568 = g_106ad240 * 9.424778f; }
+
+// FUNCTION: GAME 0x100b99e0
+void GAM_100b99e0() { g_106ad288 = g_106ad1f0 * 9.424778f; }

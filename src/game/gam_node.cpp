@@ -440,3 +440,12 @@ void c_GAM_closeNode::Close()
     GAM_100ead70(2, 0, 0);
     Func_100018c0();
 }
+
+// FUNCTION: GAME 0x100019f0
+void c_GAM_node::Set30(int v)
+{
+    if (v == m_30)
+        return;
+    m_30 = v;
+    m_flags |= 0x10;
+}
