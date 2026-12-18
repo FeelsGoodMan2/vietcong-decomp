@@ -3646,3 +3646,42 @@ void GAM_1016d6f0(int to, int on)
         GAM_1014b800(to, &g_107c104c, 2, 1, 0);
     }
 }
+
+struct s_GAM_d14e0_info {
+    int m_00;
+    int m_04;
+    int m_08;
+    unsigned char _0c[8];
+    int m_14;
+    c_Vector3 m_18;
+    c_Vector3 m_24;
+};
+
+#pragma pack(push, 1)
+struct s_GAM_msg29 {
+    char m_type;
+    int m_00;
+    int m_04;
+    int m_14;
+    int m_08;
+    c_Vector3 m_18;
+    c_Vector3 m_24;
+};
+#pragma pack(pop)
+
+// FUNCTION: GAME 0x101d1400
+void GAM_101d1400(int to)
+{
+    for (unsigned int i = 0; i < g_1082ed64; i++) {
+        s_GAM_d14e0_info *e = (s_GAM_d14e0_info *)g_1082cab8[i];
+        s_GAM_msg29 m;
+        m.m_type = 0x2e;
+        m.m_00 = e->m_00;
+        m.m_04 = e->m_04;
+        m.m_14 = e->m_14;
+        m.m_08 = e->m_08;
+        m.m_18 = e->m_18;
+        m.m_24 = e->m_24;
+        GAM_1014b800(to, &m, 0x29, 1, 0);
+    }
+}

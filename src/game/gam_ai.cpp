@@ -857,3 +857,24 @@ void s_GAM_PL_678::Func_101a38e0(int a, int b)
         m_owner->m_778 = 0;
     }
 }
+
+extern c_ISKE *g_1080365c;
+
+// STUB: GAME 0x101c6c60 register allocation in first ISKE call
+void c_GAM_weapon::Func_101c6c60()
+{
+    if (m_def->m_type == 4 && (m_owner->m_c8 & 2))
+        m_owner->Func_1011a6a0();
+    if (m_5c) {
+        m_5c = 0;
+        ISKE_RemAttObjExt(g_1080365c, m_0c, m_def->m_154);
+    }
+    if (m_5d) {
+        m_5d = 0;
+        ISKE_RemAttObjExt(m_owner->m_iske, m_10, m_def->m_15c);
+    }
+    if (m_14 && m_60) {
+        ISKE_RemAttObjExt(g_1080365c, m_14, m_def->m_164);
+        m_60 = 0;
+    }
+}
