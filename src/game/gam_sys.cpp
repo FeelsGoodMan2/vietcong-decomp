@@ -1870,6 +1870,26 @@ int GAM_CloseEvent(HANDLE h)
     return CloseHandle(h) ? 0 : 3;
 }
 
+static inline int GAM_WLen(const unsigned short *s)
+{
+    int n = 0;
+    if (s)
+        for (const unsigned short *p = s; *p; p++)
+            n++;
+    return n;
+}
+
+// STUB: GAME 0x100237c0 first wcslen test uses cx instead of imm 0
+int GAM_RegSetWStr(HKEY k, const char *name, const unsigned short *str)
+{
+    DWORD empty = 0;
+    if (!name)
+        return 5;
+    if (!str)
+        str = (const unsigned short *)&empty;
+    return RegSetValueExA(k, name, 0, REG_EXPAND_SZ, (const BYTE *)str, GAM_WLen(str) * 2 + 2) ? 0xff : 0;
+}
+
 // FUNCTION: GAME 0x10023820
 int GAM_RegSetDword(HKEY k, const char *name, DWORD v)
 {
