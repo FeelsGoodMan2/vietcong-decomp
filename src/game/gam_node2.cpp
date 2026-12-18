@@ -726,3 +726,108 @@ void c_GAM_rayTree::Query(s_GAM_rayQ *q)
     q->m_18 = d;
     q->m_1c = hit;
 }
+
+struct s_GAM_par20 {
+    int m_00;
+    c_Vector3 m_04;
+    int m_10;
+};
+
+class c_GAM_par2 {
+public:
+    int SetA(const s_GAM_par20 *p, int mask);       // 0x10025f80
+    int SetB(const s_GAM_par20 *p, int mask);       // 0x10026020
+
+    unsigned char _00[0x160];
+    s_GAM_par20 m_160;              // +0x160
+    s_GAM_par20 m_174;              // +0x174
+    unsigned char _188[0x1c];
+    int m_1a4;                      // +0x1a4
+};
+
+// FUNCTION: GAME 0x10025f80
+int c_GAM_par2::SetA(const s_GAM_par20 *p, int mask)
+{
+    if (p && m_1a4 == 2) {
+        if (mask == 0xf) {
+            m_160 = *p;
+            return 1;
+        }
+        if (mask & 1)
+            m_160.m_00 = p->m_00;
+        if (mask & 2)
+            m_160.m_04 = p->m_04;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10026020
+int c_GAM_par2::SetB(const s_GAM_par20 *p, int mask)
+{
+    if (p && m_1a4 == 2) {
+        if (mask == 0xf) {
+            m_174 = *p;
+            return 1;
+        }
+        if (mask & 1)
+            m_174.m_00 = p->m_00;
+        if (mask & 2)
+            m_174.m_04 = p->m_04;
+        return 1;
+    }
+    return 0;
+}
+
+struct s_GAM_lnk {
+    unsigned long _00;
+    s_GAM_lnk *m_next;
+};
+
+struct s_GAM_lnkOwner {
+    unsigned char _00[0x3c];
+    s_GAM_lnk *m_3c;
+};
+
+struct s_GAM_fnode {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_fnode **m_kids;           // +0x6c
+    unsigned char _70[0xc];
+    int m_type;                     // +0x7c
+    s_GAM_lnkOwner *m_80;           // +0x80
+};
+
+// FUNCTION: GAME 0x10039780
+void GAM_FreeNodeLinks(s_GAM_fnode *n)
+{
+    if (n->m_type == 1) {
+        s_GAM_lnkOwner *o = n->m_80;
+        if (o && o->m_3c) {
+            do {
+                s_GAM_lnk *p = o->m_3c;
+                o->m_3c = p->m_next;
+                if (p)
+                    HeapFree(g_heap, 0, p);
+            } while (o->m_3c);
+        }
+    }
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_FreeNodeLinks(n->m_kids[i]);
+}
+
+struct s_GAM_mat44 {
+    float m[4][4];
+};
+
+// STUB: GAME 0x10033250 fmul operand order in inner loop
+s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b)
+{
+    s_GAM_mat44 r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++)
+                r.m[i][j] += a.m[k][j] * b.m[i][k];
+    return r;
+}

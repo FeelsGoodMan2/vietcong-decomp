@@ -244,6 +244,8 @@ address,name,size,match
 0x10024fc0,c_GAM_vec3f::Cross,96,100.00
 0x10025020,c_GAM_vec3f::Normalize,80,100.00
 0x100256e0,c_GAM_self::c_GAM_self,16,100.00
+0x10025f80,c_GAM_par2::SetA,112,100.00
+0x10026020,c_GAM_par2::SetB,112,100.00
 0x100264c0,c_GAM_vec::Add,32,100.00
 0x10029b50,c_GAM_vec::Sub,32,100.00
 0x10029b70,c_GAM_mat44::Identity,32,100.00
@@ -253,6 +255,7 @@ address,name,size,match
 0x10032b80,GAM_RangePos,32,100.00
 0x10032ba0,GAM_Delete24590,32,100.00
 0x10032bc0,GAM_RangeLen,32,100.00
+0x10033250,GAM_MatMul,112,52.68
 0x100332c0,c_GAM_tree::IsHidden,32,100.00
 0x100338e0,s_GAM_namedList::Find,96,100.00
 0x10034850,c_GAM_ptrArr::Count,16,100.00
@@ -278,6 +281,7 @@ address,name,size,match
 0x100390c0,GAM_Nop_100390c0,16,100.00
 0x100390d0,GAM_Nop_100390d0,16,100.00
 0x100390e0,GAM_Nop_100390e0,16,100.00
+0x10039780,GAM_FreeNodeLinks,112,100.00
 0x10039fd0,GAM_Nop_10039fd0,16,100.00
 0x10041cd0,c_GAM_vec3f::Div,80,100.00
 0x10041d20,c_GAM_vec::Dot,32,87.50
