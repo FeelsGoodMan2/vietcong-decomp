@@ -1203,3 +1203,23 @@ void c_GAM_mat44::SetRotZ(float a)
     m[4] = s;
     m[5] = c;
 }
+
+struct s_GAM_evt8 {
+    int m_type;
+    int m_val;
+};
+
+class c_GAM_evtQ {
+public:
+    void Push(s_GAM_evt8 *e);                       // 0x10112070
+};
+
+// FUNCTION: GAME 0x101314d0
+int GAM_PushEvt9(int v)
+{
+    s_GAM_evt8 e;
+    e.m_type = 9;
+    e.m_val = v;
+    ((c_GAM_evtQ *)&g_1071d050)->Push(&e);
+    return 1;
+}
