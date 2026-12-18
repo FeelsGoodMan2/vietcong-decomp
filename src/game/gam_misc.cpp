@@ -3240,6 +3240,8 @@ struct s_GAM_wnode {
     unsigned char _5c[0xc];
     unsigned int m_num;
     s_NOD **m_kids;
+    unsigned char _70[0x28];
+    int m_98;
 };
 
 void GAM_10079fb0(s_NOD *n);                        // 0x10079fb0
@@ -4198,4 +4200,43 @@ void GAM_ReadChk419()
         g_1054bae0 |= 1;
     else
         g_1054bae0 &= ~1;
+}
+
+void GAM_10079ef0();                                // 0x10079ef0
+
+// FUNCTION: GAME 0x10079f80
+void GAM_BuildStaticBounds()
+{
+    BES_NOD_CreateStaticBounds_Init();
+    BES_NOD_CreateStaticBounds(g_1022fc90);
+    BES_NOD_CreateStaticBounds_Release();
+    BES_NOD_ClearNoSenceStaticBounds(g_1022fc90);
+    GAM_10079ef0();
+}
+
+// FUNCTION: GAME 0x1007c4d0
+void GAM_1007c4d0(s_GAM_wnode *n)
+{
+    n->m_98 = 0;
+    n->m_58 &= ~8;
+    for (unsigned int i = 0; i < n->m_num; i++)
+        GAM_1007c4d0((s_GAM_wnode *)n->m_kids[i]);
+}
+
+struct s_GAM_wbuf {
+    unsigned long _00;
+    unsigned int m_04;
+};
+
+// GLOBAL: GAME 0x1022fc68
+s_GAM_wbuf *g_1022fc68;
+// GLOBAL: GAME 0x102536e8
+unsigned int g_102536e8;
+
+// FUNCTION: GAME 0x1007c730
+void GAM_FlushWBuf(FILE *fp)
+{
+    g_1022fc68->m_04 = g_102536e8;
+    fwrite_safe(g_1022fc68, 1, g_102536e8, fp);
+    g_102536e8 = 0;
 }
