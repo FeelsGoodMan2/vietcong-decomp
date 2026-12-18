@@ -434,6 +434,7 @@ address,name,size,match
 0x100d1320,GAM_FEDA_Add,96,100.00
 0x100d1410,GAM_100d1410,16,100.00
 0x100d1420,GAM_100d1420,48,100.00
+0x100d16e0,GAM_StopAllPhys,112,100.00
 0x100d1750,s_GAM_HackLog::MissionInit,80,100.00
 0x100d17a0,s_GAM_d17a0::Clear,32,100.00
 0x100d17c0,GAM_Nop_100d17c0,16,100.00
@@ -452,6 +453,7 @@ address,name,size,match
 0x100d3250,c_GAM_ccoll::Collect,112,83.93
 0x100d3380,s_GAM_d3380::Extend,64,100.00
 0x100d35d0,s_SC_trip5::Set,48,100.00
+0x100d3a20,c_GAM_srvSlot::Leave,112,100.00
 0x100d3b70,s_GAM_d3b70::Remove,64,100.00
 0x100d3e90,GAM_Nop_100d3e90,16,100.00
 0x100d3ea0,GAM_Nop_100d3ea0,16,100.00

@@ -1109,3 +1109,62 @@ void GAM_RenderGlows()
     }
     REN_GetVideoOpt()->m_38 = 1.0f;
 }
+
+struct s_GAM_dynamo {
+    unsigned char _00[0xc];
+    int m_0c;
+    unsigned char _10[0x15c];
+};
+
+struct s_GAM_physEnt {
+    unsigned char _00[0x18];
+    c_PHS_do *m_18;
+};
+
+// FUNCTION: GAME 0x100d16e0
+void GAM_StopAllPhys()
+{
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_GAM_dynamo d;
+        PHS_GetObjectKinetics(((s_GAM_physEnt *)g_106ad2a8[i])->m_18, (c_PHS_dynamo *)&d);
+        d.m_0c = 0;
+        PHS_SetObjectKinetics(((s_GAM_physEnt *)g_106ad2a8[i])->m_18, (c_PHS_dynamo *)&d);
+    }
+}
+
+class c_GAM_7793b0 {
+public:
+    void Send(int to, void *msg, int len, int flags); // 0x10149c80
+};
+
+extern c_GAM_7793b0 g_107793b0;
+
+class c_GAM_srvSlot {
+public:
+    void Leave(int id, const char *name);           // 0x100d3a20
+
+    unsigned char _00[0x6e];
+    char m_6e[0x14];                // +0x6e
+    unsigned char _82[2];
+    unsigned int m_84;              // +0x84
+    int m_88[1];                    // +0x88
+};
+
+// FUNCTION: GAME 0x100d3a20
+void c_GAM_srvSlot::Leave(int id, const char *name)
+{
+    unsigned int i;
+    for (i = 0; i < m_84; i++) {
+        if (m_88[i] == id) {
+            m_88[i] = 0;
+            break;
+        }
+    }
+    for (i = 0; i < 0x14; i++)
+        if (name[i] != m_6e[i])
+            break;
+    if (i != 0x14) {
+        char m = 0x1c;
+        g_107793b0.Send(id, &m, 1, 0);
+    }
+}
