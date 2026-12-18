@@ -1066,6 +1066,7 @@ class c_GAM_mat44 {
 public:
     void SetTranslate(const c_Vector3 *v);          // 0x10031f00
     c_GAM_mat44 *Init(int ident);                   // 0x10041d40
+    void SetRotZ(float a);                          // 0x100b31e0
     void SetTranslate(float x, float y, float z);   // 0x10041d80
 
     float m[16];
@@ -1187,4 +1188,18 @@ void c_GAM_mat44::SetTranslate(float x, float y, float z)
     m[12] = x;
     m[13] = y;
     m[14] = z;
+}
+
+// FUNCTION: GAME 0x100b31e0
+void c_GAM_mat44::SetRotZ(float a)
+{
+    float c = (float)cos(a);
+    memset(this, 0, sizeof(*this));
+    m[15] = 1.0f;
+    m[10] = 1.0f;
+    float s = (float)sin(a);
+    m[0] = c;
+    m[1] = -s;
+    m[4] = s;
+    m[5] = c;
 }

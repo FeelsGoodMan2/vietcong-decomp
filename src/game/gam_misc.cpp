@@ -4240,3 +4240,122 @@ void GAM_FlushWBuf(FILE *fp)
     fwrite_safe(g_1022fc68, 1, g_102536e8, fp);
     g_102536e8 = 0;
 }
+
+class c_GAM_LevelScript {
+public:
+    void Message(int a, int b);                     // 0x100c5030
+
+    unsigned char _00[0xc];
+    int m_0c;
+    int m_10[64];
+    int m_110[64];
+};
+
+// FUNCTION: GAME 0x100c5030
+void c_GAM_LevelScript::Message(int a, int b)
+{
+    if (m_0c == 64) {
+        COM_message("c_GAM_LevelScript::Message() failed - list full");
+        return;
+    }
+    m_10[m_0c] = a;
+    m_110[m_0c] = b;
+    m_0c++;
+}
+
+struct s_GAM_e920 {
+    unsigned char _00[0x920];
+};
+
+struct s_GAM_e920Set {
+    unsigned int m_num;
+    s_GAM_e920 *m_items;
+    unsigned char _08[0x14];
+};
+
+class c_GAM_e920Tab {
+public:
+    int Has(int side, unsigned int i);              // 0x100c5a70
+    s_GAM_e920 *Get(int side, unsigned int i);      // 0x100c5dc0
+
+    unsigned char _00[0x19c];
+    s_GAM_e920Set m_sets[1];        // +0x19c
+};
+
+// FUNCTION: GAME 0x100c5a70
+int c_GAM_e920Tab::Has(int side, unsigned int i)
+{
+    if (m_sets[side].m_num <= i)
+        return 0;
+    return &m_sets[side].m_items[i] != NULL;
+}
+
+// FUNCTION: GAME 0x100c5dc0
+s_GAM_e920 *c_GAM_e920Tab::Get(int side, unsigned int i)
+{
+    if (i >= m_sets[side].m_num)
+        return NULL;
+    return &m_sets[side].m_items[i];
+}
+
+struct s_GAM_v4p {
+    float x, y, z, w;
+};
+
+class c_GAM_ptQ {
+public:
+    int Peek(s_GAM_v3d *out);                       // 0x100c8530
+
+    unsigned char _00[0x328];
+    s_GAM_v4p m_pts[63];            // +0x328
+    unsigned char _718[0xc];
+    unsigned int m_724;
+    unsigned int m_728;
+};
+
+// FUNCTION: GAME 0x100c8530
+int c_GAM_ptQ::Peek(s_GAM_v3d *out)
+{
+    if (m_728 < m_724) {
+        *out = *(s_GAM_v3d *)&m_pts[m_728];
+        return 1;
+    }
+    return 0;
+}
+
+// GLOBAL: GAME 0x104f5ac8
+unsigned int g_104f5ac8;
+
+// FUNCTION: GAME 0x10085600
+void GAM_ReadInt463()
+{
+    BOOL ok;
+    unsigned int v = GetDlgItemInt(g_104f59b0, 0x463, &ok, FALSE);
+    if (ok) {
+        g_104f5ac8 = v;
+        if (v < 8)
+            return;
+    }
+    g_104f5ac8 = 0;
+}
+
+// GLOBAL: GAME 0x106a2c4c
+void *g_106a2c4c;
+// GLOBAL: GAME 0x1054cab8
+int g_1054cab8;
+// GLOBAL: GAME 0x1022db34
+int g_1022db34;
+// GLOBAL: GAME 0x10253270
+int g_10253270;
+
+// FUNCTION: GAME 0x1008a7b0
+void GAM_1008a7b0()
+{
+    if (g_106a2c4c) {
+        HeapFree(g_heap, 0, g_106a2c4c);
+        g_106a2c4c = NULL;
+    }
+    g_1054cab8 = 0;
+    g_1022db34 = 0;
+    g_10253270 = 0;
+}
