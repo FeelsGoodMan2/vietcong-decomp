@@ -122,7 +122,9 @@ public:
     c_GAM_8sub m_08;                // +0x08
     unsigned char _09[0xe7];
     int m_f0;                       // +0xf0
-    unsigned char _f4[0x1c];
+    unsigned char _f4[0x14];
+    int m_108;                      // +0x108
+    unsigned long _10c;
     int m_110;                      // +0x110
     c_GAM_str2 m_114;               // +0x114
     unsigned long _118;

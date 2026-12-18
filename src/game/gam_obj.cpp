@@ -1808,6 +1808,19 @@ int GAM_API_1001e6d0(c_GAM_apiNode *p, unsigned int i, int c)
     return 0;
 }
 
+// STUB: GAME 0x1001e7f0 eax/ecx register swap (same as 1001e6d0 family)
+int GAM_API_1001e7f0(c_GAM_apiNode *p, unsigned int i, int v)
+{
+    s_GAM_apiEnt *e = p->m_f8->Ent(i, 4);
+    if (e) {
+        c_GAM_inner *in = e->m_04->m_18;
+        in->m_108 = v;
+        ((c_GAM_node *)in)->MarkDirty();
+        return 1;
+    }
+    return 0;
+}
+
 // STUB: GAME 0x1001e760 eax/ecx register swap
 int GAM_API_1001e760(c_GAM_apiNode *p, unsigned int i)
 {
