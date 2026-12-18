@@ -2930,3 +2930,93 @@ void c_GAM_hgrps::HideBelow(int level)
         }
     }
 }
+
+class c_GAM_SoundScript {
+public:
+    void SceneInit();                               // 0x100d1a50
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x100d1a50
+void c_GAM_SoundScript::SceneInit()
+{
+    if (m_00) {
+        int m = 1;
+        COM_EXCP_SetProc(0, 0x63d6c8);
+        COM_EXCP_SetProc(7, 0x63d6c8);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6c9);
+        COM_EXCP_SetProc(7, 0x63d6c9);
+        if (!r)
+            COM_message("c_GAM_SoundScript::SceneInit: %s", SCR_GetExecError(m_00));
+    }
+}
+
+struct s_SAV_ent14 {
+    float m_v[3];
+    unsigned long m_0c;
+    unsigned long m_10;
+};
+
+struct s_SAV_100d0a30 {
+    unsigned long m_00;
+    float m_04[3];
+    unsigned long m_10, m_14, m_18, m_1c, m_20;
+    unsigned int m_count;
+    s_SAV_ent14 m_ents[1];
+    void Extend();
+};
+
+// FUNCTION: GAME 0x100d0a30
+void s_SAV_100d0a30::Extend()
+{
+    GAM_SAV_Extend(&m_00, 4);
+    GAM_SAV_Extend(m_04, 12);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+    GAM_SAV_Extend(&m_18, 4);
+    GAM_SAV_Extend(&m_1c, 4);
+    GAM_SAV_Extend(&m_20, 4);
+    GAM_SAV_Extend(&m_count, 4);
+    for (unsigned int i = 0; i < m_count; i++) {
+        GAM_SAV_Extend(m_ents[i].m_v, 12);
+        GAM_SAV_Extend(&m_ents[i].m_0c, 4);
+    }
+}
+
+class c_GAM_lightObj {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual int Collect(int a, int *out, int max);
+};
+
+struct s_GAM_lnode {
+    unsigned char _00[0x68];
+    unsigned int m_num;             // +0x68
+    s_GAM_lnode **m_kids;           // +0x6c
+    unsigned char _70[0xc];
+    int m_type;                     // +0x7c
+    c_GAM_lightObj *m_80;           // +0x80
+};
+
+// GLOBAL: GAME 0x1054eed0
+int g_1054eed0;
+// GLOBAL: GAME 0x1022ef0c
+int g_1022ef0c[500];
+
+// FUNCTION: GAME 0x1005a880
+void GAM_CollectLights(s_GAM_lnode *n)
+{
+    if (n->m_type == 1 || n->m_type == 0) {
+        c_GAM_lightObj *o = n->m_80;
+        if (o)
+            g_1054eed0 += o->Collect(1, &g_1022ef0c[g_1054eed0], 500 - g_1054eed0);
+    }
+    for (unsigned int i = 0; i < n->m_num; i++)
+        if (n->m_kids[i])
+            GAM_CollectLights(n->m_kids[i]);
+}
