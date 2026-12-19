@@ -5317,3 +5317,51 @@ void c_GAM_cbHook::Fire(int v)
     }
     COM_EXCP_SetProc(0, 0x14c5c1b7);
 }
+
+struct s_GAM_rc16 {
+    int l, t, r, b;
+};
+
+class c_GAM_surf1c {
+public:
+    void Set14(int v);                              // 0x100060f0
+    int Func_10005b00(int a, int b, int c, int d);  // 0x10005b00
+};
+
+class c_GAM_panelF4 {
+public:
+    void Func_10001a20(s_GAM_rc16 *r);              // 0x10001a20
+    void Func_1001c5f0();                           // 0x1001c5f0
+    void Func_1001c690();                           // 0x1001c690
+    void Layout();                                  // 0x1001c120
+
+    unsigned char _00[0x14];
+    int m_14;
+    int m_18;
+    c_GAM_surf1c *m_1c;
+    unsigned char _20[0x30];
+    int m_50;
+    unsigned char _54[0xa0];
+    int m_f4;
+};
+
+// FUNCTION: GAME 0x1001c120
+void c_GAM_panelF4::Layout()
+{
+    m_1c->Set14(m_50);
+    m_1c->Func_10005b00(0, 0, m_14, m_18);
+    switch (m_f4) {
+    case 1:
+        Func_1001c5f0();
+        break;
+    case 2:
+        Func_1001c690();
+        break;
+    }
+    s_GAM_rc16 r;
+    r.l = 0;
+    r.t = 0;
+    r.r = m_14;
+    r.b = m_18;
+    Func_10001a20(&r);
+}
