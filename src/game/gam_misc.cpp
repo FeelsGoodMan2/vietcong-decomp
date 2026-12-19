@@ -5018,3 +5018,58 @@ void GAM_CamToSpectator()
     g_10777648 = -(float)atan2(g_10800a38.m_dir[2],
         sqrt(g_10800a38.m_dir[0] * g_10800a38.m_dir[0] + g_10800a38.m_dir[1] * g_10800a38.m_dir[1]));
 }
+
+static inline void GAM_Cross(const c_Vector3 &a, c_Vector3 v, float &x, float &y, float &z)
+{
+    x = v.z * a.y - v.y * a.z;
+    y = v.x * a.z - v.z * a.x;
+    z = v.y * a.x - v.x * a.y;
+}
+
+// STUB: GAME 0x1012ce30 copied vector: fpu load order differs
+int GAM_MatFromDirUpT(const c_Vector3 *a, const c_Vector3 *b, float *f)
+{
+    float cx, cy, cz;
+    GAM_Cross(*a, *b, cx, cy, cz);
+    f[0] = cx;
+    f[1] = a->x;
+    f[2] = b->x;
+    f[3] = 0.0f;
+    f[4] = cy;
+    f[5] = a->y;
+    f[6] = b->y;
+    f[7] = 0.0f;
+    f[8] = cz;
+    f[9] = a->z;
+    f[10] = b->z;
+    f[11] = 0.0f;
+    f[12] = 0.0f;
+    f[13] = 0.0f;
+    f[14] = 0.0f;
+    f[15] = 1.0f;
+    return 0;
+}
+
+// STUB: GAME 0x1012db90 copied vector: fpu load order differs
+int GAM_MatFromDirUp(const c_Vector3 *a, const c_Vector3 *b, float *f)
+{
+    float cx, cy, cz;
+    GAM_Cross(*a, *b, cx, cy, cz);
+    f[0] = cx;
+    f[1] = cy;
+    f[2] = cz;
+    f[3] = 0.0f;
+    f[4] = a->x;
+    f[5] = a->y;
+    f[6] = a->z;
+    f[7] = 0.0f;
+    f[8] = b->x;
+    f[9] = b->y;
+    f[10] = b->z;
+    f[11] = 0.0f;
+    f[12] = 0.0f;
+    f[13] = 0.0f;
+    f[14] = 0.0f;
+    f[15] = 1.0f;
+    return 0;
+}

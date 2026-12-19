@@ -4835,3 +4835,65 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
     }
     return TRUE;
 }
+
+extern unsigned char g_10210e30[0x48];
+
+class c_GAM_saveObj {
+public:
+    void Save();                                    // 0x10136490
+    void Load(char *buf, unsigned long &pos);       // 0x10136560
+
+    int m_00;
+};
+
+#define SOFS(o) ((char *)this + (o))
+
+// FUNCTION: GAME 0x10136490
+void c_GAM_saveObj::Save()
+{
+    int v = m_00 + 0x10000;
+    GAM_SAV_Extend(&v, 4);
+    GAM_SAV_Extend(SOFS(0x04), 4);
+    GAM_SAV_Extend(SOFS(0x08), 4);
+    GAM_SAV_Extend(SOFS(0x0c), 4);
+    GAM_SAV_Extend(SOFS(0x10), 4);
+    GAM_SAV_Extend(SOFS(0x14), 4);
+    GAM_SAV_Extend(SOFS(0x18), 4);
+    GAM_SAV_Extend(SOFS(0x1c), 4);
+    GAM_SAV_Extend(SOFS(0x20), 4);
+    GAM_SAV_Extend(SOFS(0x290), 4);
+    GAM_SAV_Extend(SOFS(0x298), 4);
+    GAM_SAV_Extend(SOFS(0x29c), 4);
+    GAM_SAV_Extend(SOFS(0x2a0), 4);
+    GAM_SAV_Extend(SOFS(0x2a4), 4);
+    GAM_SAV_Extend(SOFS(0x35c), 4);
+    GAM_SAV_Extend(SOFS(0x3f4), 4);
+    GAM_SAV_Extend(g_10210e30, 0x48);
+}
+
+// FUNCTION: GAME 0x10136560
+void c_GAM_saveObj::Load(char *buf, unsigned long &pos)
+{
+    unsigned int v;
+    GAM_SAV_Get(&v, buf, pos, 4);
+    m_00 = v & 0xff;
+    unsigned int ver = v >> 16;
+    GAM_SAV_Get(SOFS(0x04), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x08), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x0c), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x10), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x14), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x18), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x1c), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x20), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x290), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x298), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x29c), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x2a0), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x2a4), buf, pos, 4);
+    GAM_SAV_Get(SOFS(0x35c), buf, pos, 4);
+    if (ver >= 1) {
+        GAM_SAV_Get(SOFS(0x3f4), buf, pos, 4);
+        GAM_SAV_Get(g_10210e30, buf, pos, 0x48);
+    }
+}
