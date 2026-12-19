@@ -5970,3 +5970,75 @@ int c_GAM_ptrArr::Resize(unsigned int n, int keep)
     m_00 = p;
     return 1;
 }
+
+struct s_GAM_fnt18 {
+    unsigned char _00[0x18];
+    int m_18;
+};
+
+class c_GAM_lbInner {
+public:
+    int SwapF0(int v);                              // 0x1000dc60
+    int GetF0();                                    // 0x1000dc80
+    s_GAM_fnt18 *Func_1000e120();                   // 0x1000e120
+    void Set110(int v);                             // 0x1000ee40
+    void Func_1000ee50(int a);                      // 0x1000ee50
+    void Func_1000ee70(int a);                      // 0x1000ee70
+};
+
+struct s_GAM_lbCtl {
+    unsigned char _00[0x18];
+    c_GAM_lbInner *m_18;
+};
+
+struct s_GAM_dlgItem {
+    int m_00;
+    s_GAM_lbCtl *m_04;
+};
+
+class c_GAM_dlgItems {
+public:
+    int SetItemTextA(unsigned int i, int s);        // 0x1001bf80
+    int SetItemTextB(unsigned int i, int s);        // 0x1001c020
+
+    unsigned char _00[0x12c];
+    s_GAM_dlgItem **m_12c;
+    int _130;
+    unsigned int m_134;
+};
+
+// FUNCTION: GAME 0x1001bf80
+int c_GAM_dlgItems::SetItemTextA(unsigned int i, int s)
+{
+    s_GAM_dlgItem *it = m_12c[i];
+    if (!it || i >= m_134 || it->m_00 != 4)
+        return 0;
+    s_GAM_lbCtl *c = it->m_04;
+    if (!s) {
+        c->m_18->SwapF0(c->m_18->GetF0() & ~0x80000);
+        c->m_18->Set110(0);
+        return 1;
+    }
+    c->m_18->SwapF0(c->m_18->GetF0() | 0x80000);
+    c->m_18->Set110(c->m_18->Func_1000e120()->m_18 + 2);
+    c->m_18->Func_1000ee50(s);
+    return 1;
+}
+
+// FUNCTION: GAME 0x1001c020
+int c_GAM_dlgItems::SetItemTextB(unsigned int i, int s)
+{
+    s_GAM_dlgItem *it = m_12c[i];
+    if (!it || i >= m_134 || it->m_00 != 4)
+        return 0;
+    s_GAM_lbCtl *c = it->m_04;
+    if (!s) {
+        c->m_18->SwapF0(c->m_18->GetF0() & ~0x80000);
+        c->m_18->Set110(0);
+        return 1;
+    }
+    c->m_18->SwapF0(c->m_18->GetF0() | 0x80000);
+    c->m_18->Set110(c->m_18->Func_1000e120()->m_18 + 2);
+    c->m_18->Func_1000ee70(s);
+    return 1;
+}
