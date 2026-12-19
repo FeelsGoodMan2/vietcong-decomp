@@ -3,6 +3,7 @@
 #include <logs.h>
 #include <stdlib.h>
 #include <string.h>
+#include <io.h>
 #include <stdio.h>
 
 extern HANDLE g_heap;
@@ -5072,4 +5073,30 @@ int GAM_MatFromDirUp(const c_Vector3 *a, const c_Vector3 *b, float *f)
     f[14] = 0.0f;
     f[15] = 1.0f;
     return 0;
+}
+
+typedef void (*t_GAM_findCb)(const char *dir, struct _finddata_t *fd);
+
+// FUNCTION: GAME 0x1013b4b0
+void GAM_FindFilesRec(const char *dir, const char *mask, t_GAM_findCb cb)
+{
+    char path[0x100];
+    char sub[0x100];
+    struct _finddata_t fd;
+    long h;
+    sprintf(path, "%s\\%s", dir, mask);
+    h = _findfirst(path, &fd);
+    if (h == -1)
+        return;
+    do {
+        if (fd.name[0] != '.') {
+            if (fd.attrib & _A_SUBDIR) {
+                sprintf(sub, "%s\\%s", dir, fd.name);
+                GAM_FindFilesRec(sub, mask, cb);
+            } else {
+                cb(dir, &fd);
+            }
+        }
+    } while (_findnext(h, &fd) != -1);
+    _findclose(h);
 }
