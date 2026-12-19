@@ -3953,3 +3953,33 @@ void SC_AddExLight(s_SC_lightDef *d)
         fl |= 1;
     COM_ExLight_Add((s_lig_light *)&l, d->m_1c, fl);
 }
+
+
+struct s_SC_nodEnt {
+    int _00;
+    c_SC_posObj *m_04;
+    unsigned char _08[0x74];
+    int m_7c;
+    int *m_80;
+};
+
+struct s_SC_entPos {
+    c_Vector3 m_pos;
+    int m_0c;
+};
+
+// STUB: GAME 0x101c0250 register allocation differs (same matrix-pos inline as 0x101bd880)
+int SC_GetEntityPos(char *name, s_SC_entPos *out)
+{
+    if (!g_1022fc90)
+        return 0;
+    s_SC_nodEnt *e = (s_SC_nodEnt *)BES_GetNodEntity(g_1022fc90, name);
+    if (!e || e->m_7c != 0x10)
+        return 0;
+    c_SC_posObj *p = e->m_04;
+    s_SC_m16 tmp;
+    p->Func_10032ee0(&tmp);
+    SC_MatPos(&out->m_pos, &p->m_0c);
+    out->m_0c = *e->m_80;
+    return 1;
+}
