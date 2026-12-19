@@ -3548,3 +3548,23 @@ void SC_P_Teleport(s_SC_plRef *pl, c_Vector3 *pos)
         g_10778140 = 2;
     }
 }
+
+extern void *g_1080d464;
+extern int g_10777710;
+
+// FUNCTION: GAME 0x101b4240
+void SC_InitXset()
+{
+    char buf[0x100];
+    if (!g_1080d464)
+        g_1080d464 = COM_MSHDEF_XLoadSet("G\\Characters\\xset_01.xst");
+    COM_REN_Xset_Set(g_1080d464);
+    sprintf(buf, "de%sersi%sfam%smo%sg", "v\\v", "on\\", "pde", ".jp");
+    if (BF_FileExist(buf)) {
+        if (!g_10777710)
+            g_10777710 = 2;
+    } else {
+        if (g_10777710)
+            g_10777710 = 2;
+    }
+}
