@@ -1487,3 +1487,59 @@ void c_GAM_ammoInv::AddAmmo(c_GAM_pickup *w)
         }
     }
 }
+
+struct s_GAM_aiItem {
+    int _00;
+    int _04;
+    int m_08;
+    unsigned int m_0c;
+    int _10;
+    int m_14;
+};
+
+class c_GAM_aiMask {
+public:
+    int Accepts(s_GAM_aiItem *it);                  // 0x101928c0
+
+    int _00;
+    int _04;
+    unsigned int m_08;
+};
+
+// FUNCTION: GAME 0x101928c0
+int c_GAM_aiMask::Accepts(s_GAM_aiItem *it)
+{
+    if (!it)
+        return 0;
+    unsigned int f = 0;
+    switch (it->m_14) {
+    case 1:
+        f = 1;
+        break;
+    case 2:
+        f = 4;
+        break;
+    case 3:
+        f = 2;
+        break;
+    case 4:
+        f = 8;
+        break;
+    }
+    unsigned int b = 0;
+    switch (it->m_08) {
+    case 0:
+        if (it->m_0c < 4)
+            b = 0x10 << it->m_0c;
+        break;
+    case 1:
+        if (it->m_0c < 4)
+            b = 0x100 << it->m_0c;
+        break;
+    case 2:
+        if (it->m_0c < 4)
+            b = 0x1000 << it->m_0c;
+        break;
+    }
+    return ((b | f) & m_08) != 0;
+}
