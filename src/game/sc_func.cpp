@@ -3470,3 +3470,45 @@ int SC_NOD_GetCollision(s_NOD *root, char *name, int clear)
     }
     return r;
 }
+
+struct s_SC_m16 {
+    float m[16];
+};
+
+class c_SC_posObj {
+public:
+    void Func_10032ee0(s_SC_m16 *m);                // 0x10032ee0
+
+    unsigned char _00[0xc];
+    s_SC_m16 m_0c;
+};
+
+struct s_SC_posRef {
+    int _00;
+    c_SC_posObj *m_04;
+};
+
+static inline void SC_MatPos(c_Vector3 *out, const s_SC_m16 *m)
+{
+    c_Vector3 r;
+    if (!m) {
+        *(int *)&r.x = (int)m;
+        *(int *)&r.y = (int)m;
+        *(int *)&r.z = (int)m;
+    } else {
+        float w = 1.0f / m->m[15];
+        r.x = w * m->m[12];
+        r.y = w * m->m[13];
+        r.z = w * m->m[14];
+    }
+    *out = r;
+}
+
+// STUB: GAME 0x101bd880 null-matrix path: original copies the zero pointer, we get xor
+void SC_GetRefPos(s_SC_posRef *r, c_Vector3 *out)
+{
+    c_SC_posObj *p = r->m_04;
+    s_SC_m16 tmp;
+    p->Func_10032ee0(&tmp);
+    SC_MatPos(out, &p->m_0c);
+}
