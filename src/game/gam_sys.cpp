@@ -4498,7 +4498,7 @@ void GAM_RandomizeSlots()
 // FUNCTION: GAME 0x1011df90
 void GAM_SetFadeRate(int on, float t)
 {
-    if (fabs(t) < 0.05f) {
+    if ((float)fabs(t) < 0.05f) {
         if (on) {
             *(float *)&g_10777438 = 1.0f;
             *(float *)&g_10777430 = 1.0f;
