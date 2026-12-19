@@ -3405,3 +3405,31 @@ void c_GAM_sav58::Save()
         GAM_SAV_Extend(&g_106a5240, 0x58);
     }
 }
+
+struct s_GAM_wmenu {
+    int m_a0;
+    int m_a4;
+    int m_a8;
+    float m_ac;
+    unsigned int m_b0;
+    unsigned int m_b4;
+    int m_b8[1];
+};
+
+extern s_GAM_wmenu g_1075cda0;
+
+// STUB: GAME 0x1011eca0 g_curPlayer load scheduled before the store
+void GAM_PickWeaponFromMenu()
+{
+    g_1075cda0.m_ac = 0.2f;
+    int id = g_1075cda0.m_b8[g_1075cda0.m_b0];
+    for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (g_curPlayer->m_weaponIds[i] == id) {
+            g_curPlayer->SelectWeaponSlot(i, 0, 0);
+            SNDS_PlaySound(0, 0x78b, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+            g_1075cda0.m_a4 = 3;
+            return;
+        }
+    }
+    g_1075cda0.m_a4 = 3;
+}

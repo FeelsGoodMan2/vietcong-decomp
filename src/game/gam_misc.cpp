@@ -4915,3 +4915,38 @@ int GAM_InRange(const c_Vector3 *a, const c_Vector3 *b, float r)
     float dz = a->z - t.z;
     return dz * dz + dy * dy + dx * dx < r * r;
 }
+
+struct s_GAM_sndPP {
+    int m_00;
+    int m_04;
+};
+
+class c_GAM_music {
+public:
+    int Play(int ms);                               // 0x10110f00
+
+    unsigned char _00[0xc];
+    unsigned long m_0c;
+    unsigned long _10;
+    int m_14;
+    int m_18;
+};
+
+// STUB: GAME 0x10110f00 push edi hoisted above early return
+int c_GAM_music::Play(int ms)
+{
+    if (m_18)
+        return 0;
+    if (ms) {
+        s_GAM_sndPP pp;
+        GAM_ZeroMem(&pp, sizeof(pp));
+        pp.m_04 = ms;
+        pp.m_00 = 0;
+        SNDS_Player_SetParams(m_0c, (s_SNDS_PlayerParams *)&pp);
+        m_14 = GAM_10023a30() + ms;
+        return 1;
+    }
+    SNDS_Player_Stop(m_0c);
+    m_18 = 1;
+    return 1;
+}
