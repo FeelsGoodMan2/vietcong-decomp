@@ -3602,3 +3602,53 @@ void SC_P_SpeechW(s_SC_plRef2 *pl, unsigned short *txt, float *time, int c)
     if (time)
         *time = t + dur;
 }
+
+class c_SC_aiSt {
+public:
+    void Func_101a4040();                           // 0x101a4040
+
+    unsigned char _00[0x20];
+    int m_20;
+    unsigned char _24[0x2c];
+    int m_50;
+    unsigned char _54[0xc];
+    int m_60;
+    unsigned char _64[0x10c];
+    int m_170;
+    unsigned char _174[0x68];
+    int m_1dc;
+    unsigned char _1e0[0x38];
+    void *m_218;
+    unsigned char _21c[0x1c];
+    int m_238;
+    unsigned char _23c[0xa88];
+    int m_cc4;
+};
+
+struct s_SC_aiOwner {
+    unsigned char _00[0x678];
+    c_SC_aiSt *m_678;
+};
+
+// STUB: GAME 0x101abf90 loop counter spilled to arg slot, register assignment
+void SC_AI_ResetToPlayer(s_SC_aiOwner **list, unsigned int n)
+{
+    if (!g_curPlayer)
+        return;
+    for (unsigned int i = 0; i < n; i++) {
+        c_SC_aiSt *s = list[i]->m_678;
+        if (s) {
+            s->m_20 = 0;
+            s->m_50 = 0;
+            s->m_60 = 0;
+            s->m_170 = 0;
+            s->Func_101a4040();
+            if (s->m_1dc == 4) {
+                s->m_1dc = 0;
+                s->m_cc4 = 0;
+            }
+            s->m_238 = 1;
+            s->m_218 = g_curPlayer;
+        }
+    }
+}
