@@ -5179,3 +5179,61 @@ found:
         GAM_1014b800(id, &g_107c0d28, 5, 1, 0);
     }
 }
+
+class c_GAM_mapRec {
+public:
+    void Read(FILE *f);                             // 0x101411e0
+    void Write(FILE *f);                            // 0x101412c0
+
+    char *m_00;
+    int _04;
+    char m_08[0x10];
+    char *m_18;
+    int m_1c;
+};
+
+// FUNCTION: GAME 0x101411e0
+void c_GAM_mapRec::Read(FILE *f)
+{
+    unsigned int len = 0;
+    fread(&len, 1, 1, f);
+    if (len) {
+        m_00 = (char *)HeapAlloc(g_heap, 0, len + 1);
+        fread(m_00, len, 1, f);
+        m_00[len] = 0;
+    } else {
+        m_00 = 0;
+    }
+    fread(&len, 1, 1, f);
+    if (len) {
+        m_18 = (char *)HeapAlloc(g_heap, 0, len + 1);
+        fread(m_18, len, 1, f);
+        m_18[len] = 0;
+    } else {
+        m_18 = 0;
+    }
+    fread(m_08, 1, 0x10, f);
+    fread(&m_1c, 1, 4, f);
+}
+
+// FUNCTION: GAME 0x101412c0
+void c_GAM_mapRec::Write(FILE *f)
+{
+    unsigned int len;
+    if (m_00)
+        len = strlen(m_00);
+    else
+        len = 0;
+    fwrite(&len, 1, 1, f);
+    if (len > 0)
+        fwrite(m_00, 1, len, f);
+    if (m_18)
+        len = strlen(m_18);
+    else
+        len = 0;
+    fwrite(&len, 1, 1, f);
+    if (len > 0)
+        fwrite(m_18, 1, len, f);
+    fwrite(m_08, 1, 0x10, f);
+    fwrite(&m_1c, 1, 4, f);
+}
