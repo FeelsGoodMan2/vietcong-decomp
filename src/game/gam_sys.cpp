@@ -2440,7 +2440,7 @@ void GAM_101394c0(s_GAM_tree6 *p)
 }
 
 // GLOBAL: GAME 0x107782c0
-s_GAM_v3 g_107782c0[1];
+s_GAM_v3 g_107782c0[7];
 // GLOBAL: GAME 0x1077912c
 int g_1077912c;
 // GLOBAL: GAME 0x10779120
@@ -4733,4 +4733,64 @@ int c_GAM_threatList::Check(s_GAM_mpPl *self, int type)
         }
     }
     return 0;
+}
+
+// FUNCTION: GAME 0x10128a70
+void GAM_InitTracerOffs()
+{
+    ((float *)g_107782c0)[0] = -0.33f;
+    ((float *)g_107782c0)[1] = 0.86f;
+    ((float *)g_107782c0)[2] = 0.68f;
+    ((float *)g_107782c0)[3] = -1.01f;
+    ((float *)g_107782c0)[4] = 0.04f;
+    ((float *)g_107782c0)[5] = 0.23f;
+    ((float *)g_107782c0)[6] = -1.35f;
+    ((float *)g_107782c0)[7] = -0.15f;
+    ((float *)g_107782c0)[8] = 0.3f;
+    ((float *)g_107782c0)[9] = -0.81f;
+    ((float *)g_107782c0)[10] = -0.12f;
+    ((float *)g_107782c0)[11] = 0.22f;
+    ((float *)g_107782c0)[12] = -1.66f;
+    ((float *)g_107782c0)[13] = 1.14f;
+    ((float *)g_107782c0)[14] = -0.05f;
+    ((float *)g_107782c0)[15] = -0.56f;
+    ((float *)g_107782c0)[16] = -0.18f;
+    ((float *)g_107782c0)[17] = 0.2f;
+    ((float *)g_107782c0)[18] = -1.39f;
+    ((float *)g_107782c0)[19] = -0.54f;
+    ((float *)g_107782c0)[20] = 0.51f;
+}
+
+class c_GAM_typer {
+public:
+    void Tick(float dt);                            // 0x1011e570
+
+    int m_state;
+    unsigned long m_txt[3];
+    unsigned int m_len[3];
+    int m_line;
+    unsigned int m_pos;
+    float m_t;
+};
+
+// FUNCTION: GAME 0x1011e570
+void c_GAM_typer::Tick(float dt)
+{
+    if (m_state != 1)
+        return;
+    m_t += dt;
+    if (m_t > 0.1f) {
+        m_t -= 0.05f;
+        if (m_txt[m_line] && WTXT_Get(m_txt[m_line])[m_pos] > 0x20)
+            SNDS_PlaySound(0, 0x2ad0, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+        m_pos++;
+        if (m_pos > m_len[m_line]) {
+            int l = m_line + 1;
+            m_pos = 0;
+            m_t = -0.5f;
+            m_line = l;
+            if (l == 3)
+                m_state = 2;
+        }
+    }
 }
