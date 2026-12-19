@@ -3044,3 +3044,32 @@ void c_GAM_twoSinkB::SetBufAll(s_GAM_rcbuf *b)
     SetBuf(b);
 }
 
+
+class c_GAM_music {
+public:
+    ~c_GAM_music();                                 // 0x10110d60
+    void Play(int a);                               // 0x10110f00
+};
+
+// GLOBAL: GAME 0x1071baac
+c_GAM_music *g_1071baac;
+// GLOBAL: GAME 0x1071bb6c
+c_GAM_music *g_1071bb6c;
+
+// FUNCTION: GAME 0x100e41a0
+void GAM_MusicSwitch(int fade, int a)
+{
+    if (!g_1071bbd0)
+        return;
+    g_1071bbd4 |= 0x20;
+    if (g_1071bbd4 & 1)
+        SNDS_Music_StopFade(g_1071bbac, fade);
+    if (!(g_1071bbd4 & 2))
+        return;
+    g_1071bbd4 &= ~2;
+    c_GAM_music *p = g_1071baac;
+    if (p)
+        delete p;
+    g_1071baac = g_1071bb6c;
+    g_1071bb6c->Play(a);
+}

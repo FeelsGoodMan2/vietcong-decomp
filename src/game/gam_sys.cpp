@@ -4317,3 +4317,4 @@ void GAM_101186e0(int v)
     if (v && g_107cfc58)
         GAM_10117b30(10, v);
 }
+

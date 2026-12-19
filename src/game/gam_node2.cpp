@@ -1356,3 +1356,74 @@ void GAM_InitAxes()
     g_106c91b8[10] = 1.0f;
     g_106c91b8[11] = 0.0f;
 }
+
+class c_GAM_bb60 {
+public:
+    void Func_10002c40(int a);                      // 0x10002c40
+};
+
+// GLOBAL: GAME 0x1071bb60
+c_GAM_bb60 *g_1071bb60;
+extern unsigned long g_1071bb64;
+
+class c_GAM_menuSnd : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Handle(int code, int a, int b);             // 0x100e4290
+};
+
+// STUB: GAME 0x100e4290 one jump target (return-1 tail merge)
+int c_GAM_menuSnd::Handle(int code, int a, int b)
+{
+    switch (code) {
+    case 0x2a:
+        if (g_1071bb60) {
+            g_1071bb60->Func_10002c40(b);
+            return 1;
+        }
+        break;
+    case 0x2b:
+        if (g_1071bb60) {
+            g_1071bb60->Func_10002c40(0);
+            return 1;
+        }
+        break;
+    case 0x2c:
+        if (g_1071bb64 != (unsigned long)-1)
+            SNDS_PlaySound(g_1071bb64, a, 0, 0, 1, 0x80000040, 0, 0);
+        return 1;
+    }
+    return Func_10001b70(code, a, b);
+}
+
+class c_GAM_outer {
+public:
+    int Func_1000b300(int a);                       // 0x1000b300
+    int Func_1000b3e0(int a, int b);                // 0x1000b3e0
+    int Func_1000b440(int a, int b);                // 0x1000b440
+    int Func_1000b580(int a, int b);                // 0x1000b580
+};
+
+struct s_GAM_lbItem {
+    int m_id;
+    int m_disabled;
+    int m_text;
+};
+
+// FUNCTION: GAME 0x100e0370
+void __stdcall GAM_FillList(c_GAM_outer *l, s_GAM_lbItem *it, unsigned int n, int sel)
+{
+    int cur = 0xeeeeeeee;
+    for (unsigned int i = 0; i < n; i++) {
+        int idx = l->Func_1000b300(it[i].m_text);
+        l->Func_1000b3e0(idx, it[i].m_id);
+        if (it[i].m_disabled)
+            l->Func_1000b580(idx, 0);
+        else if (cur == 0xeeeeeeee)
+            cur = idx;
+        if (it[i].m_id == sel)
+            cur = idx;
+    }
+    if (cur != 0xeeeeeeee)
+        l->Func_1000b440(cur, 1);
+}
