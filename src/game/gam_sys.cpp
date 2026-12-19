@@ -4473,3 +4473,45 @@ void c_GAM_optPanel::Refresh()
         }
     }
 }
+
+struct s_GAM_rnd80 {
+    float m_00;
+    float m_04;
+    unsigned char _08[0xec];
+};
+
+extern s_GAM_rnd80 g_10797e78[80];
+
+// STUB: GAME 0x1013cbb0 pointer increment scheduled before the last store
+void GAM_RandomizeSlots()
+{
+    float *f = &g_10797e78[0].m_04;
+    int n = 80;
+    do {
+        srand(timeGetTime());
+        f[-1] = rand() * 3.0518509e-05f + rand() + 1234.0f;
+        f[0] = rand() * 3.0518509e-05f * 2.0f + 0.3f;
+        f += sizeof(s_GAM_rnd80) / 4;
+    } while (--n);
+}
+
+// FUNCTION: GAME 0x1011df90
+void GAM_SetFadeRate(int on, float t)
+{
+    if (fabs(t) < 0.05f) {
+        if (on) {
+            *(float *)&g_10777438 = 1.0f;
+            *(float *)&g_10777430 = 1.0f;
+            *(float *)&g_10777434 = 0.0f;
+        } else {
+            *(float *)&g_10777438 = 0.0f;
+            *(float *)&g_10777430 = 0.0f;
+            *(float *)&g_10777434 = 0.0f;
+        }
+        return;
+    }
+    *(float *)&g_10777430 = 1.0f;
+    *(float *)&g_10777434 = 1.0f / (t + 1e-7f);
+    if (!on)
+        *(float *)&g_10777430 = 0.0f;
+}
