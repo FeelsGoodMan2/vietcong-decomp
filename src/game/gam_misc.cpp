@@ -5408,3 +5408,47 @@ s_GAM_nodLst *GAM_CollectNods13(s_GAM_nodT *n)
     }
     return l;
 }
+
+class c_GAM_wFlags {
+public:
+    void SetFlag(unsigned int f);                   // 0x100018f0
+    void ClrFlag(unsigned int f);                   // 0x10001950
+};
+
+struct s_GAM_lbItem {
+    int _00;
+    int _04;
+    c_GAM_wFlags *m_08;
+};
+
+class c_GAM_listBox {
+public:
+    int Select(unsigned int idx, int on);           // 0x100ea9b0
+    s_GAM_lbItem *Get(unsigned int idx)
+    {
+        if (idx >= m_10)
+            return 0;
+        return m_08[idx];
+    }
+
+    int _00;
+    int _04;
+    s_GAM_lbItem **m_08;
+    int _0c;
+    unsigned int m_10;
+};
+
+// STUB: GAME 0x100ea9b0 we hoist the item load above the branch
+int c_GAM_listBox::Select(unsigned int idx, int on)
+{
+    if (idx >= m_10)
+        return 0;
+    if (on) {
+        m_08[idx]->m_08->SetFlag(0x20);
+        Get(idx)->m_08->ClrFlag(0x400);
+    } else {
+        m_08[idx]->m_08->ClrFlag(0x20);
+        Get(idx)->m_08->ClrFlag(0x400);
+    }
+    return 1;
+}
