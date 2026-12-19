@@ -1543,3 +1543,52 @@ int c_GAM_aiMask::Accepts(s_GAM_aiItem *it)
     }
     return ((b | f) & m_08) != 0;
 }
+
+class c_GAM_aiCfg {
+public:
+    void Init(int a);                               // 0x101941a0
+
+    float m_00, m_04, m_08, m_0c, m_10, m_14;
+    int m_18;
+    float m_1c, m_20, m_24, m_28, m_2c, m_30, m_34, m_38, m_3c;
+    float m_40, m_44, m_48, m_4c, m_50, m_54, m_58, m_5c;
+    float m_60, m_64, m_68, m_6c, m_70, m_74, m_78, m_7c;
+};
+
+// STUB: GAME 0x101941a0 fpu ops interleaved with stores differently
+void c_GAM_aiCfg::Init(int a)
+{
+    m_08 = 0.2f;
+    m_14 = 0.2f;
+    m_00 = 120.0f;
+    m_04 = 2.0f;
+    m_0c = 1.0f;
+    m_10 = 0.5f;
+    m_18 = 1;
+    m_1c = 1.0f;
+    m_20 = 2.5f;
+    m_24 = 3.5f;
+    m_28 = 1.0f;
+    m_2c = 1.0f;
+    m_30 = 1000.0f;
+    m_34 = 10.0f;
+    m_38 = 2.5f;
+    m_3c = 1.0f;
+    int r = rand();
+    m_44 = 1.0f;
+    m_48 = 1.0f;
+    m_50 = 1.0f;
+    m_54 = 0.5f;
+    m_70 = 0.5f;
+    m_74 = 0.5f;
+    m_7c = 0.5f;
+    m_4c = 0.0f;
+    m_58 = 0.3f;
+    m_5c = 0.0f;
+    m_40 = (r * 6.1037019e-05f - 1.0f) * 8.0f + 20.0f;
+    m_60 = 0.0f;
+    m_64 = 0.0f;
+    m_68 = 0.7f;
+    m_6c = 0.1f;
+    m_78 = 2.0f;
+}
