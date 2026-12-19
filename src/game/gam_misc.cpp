@@ -5100,3 +5100,79 @@ void GAM_FindFilesRec(const char *dir, const char *mask, t_GAM_findCb cb)
     } while (_findnext(h, &fd) != -1);
     _findclose(h);
 }
+
+// STUB: GAME 0x101506e0 strlen+1 not folded, length kept in ebp
+void GAM_SanitizePlayerName(char *s)
+{
+    COM_TXT_CutSpacesOnBegining(s);
+    COM_TXT_CutSpacesAtEnd(s);
+    int len = strlen(s) + 1;
+    int i = 0;
+    for (char *p = s; *p;) {
+        if (*p < 0x20 || *p > 0x7d || *p == '\\' || *p == '`') {
+            memcpy(p, s + i + 1, len);
+        } else {
+            i++;
+            len--;
+            p++;
+        }
+    }
+    if (!*s)
+        strcpy(s, "Player");
+}
+
+struct s_GAM_hp2d0 {
+    int _00;
+    int _04;
+    int m_08;
+};
+
+struct s_GAM_mpSt {
+    unsigned char _00[0x2d0];
+    s_GAM_hp2d0 *m_2d0;
+};
+
+class c_GAM_mpPl3 {
+public:
+    void Func_101631a0(float a, int id, int b, int c, int d); // 0x101631a0
+
+    int m_00;
+    unsigned char _04[0xf0];
+    s_GAM_mpSt *m_f4;
+};
+
+#pragma pack(push, 1)
+struct s_GAM_msg1c {
+    char m_00;
+    int m_01;
+};
+#pragma pack(pop)
+
+extern s_GAM_msg1c g_107c0d28;
+
+class c_GAM_idRef {
+public:
+    void Kill(int a);                               // 0x101575b0
+
+    int m_id;
+};
+
+// FUNCTION: GAME 0x101575b0
+void c_GAM_idRef::Kill(int a)
+{
+    int id = m_id;
+    unsigned int i;
+    for (i = 0; i < 64; i++) {
+        if (g_107ae9c8[i] && *(int *)g_107ae9c8[i] == id)
+            goto found;
+    }
+    return;
+found:
+    c_GAM_mpPl3 *p = (c_GAM_mpPl3 *)g_107ae9c8[i];
+    if (p && p->m_f4) {
+        p->Func_101631a0(999999.0f, id, 0, 0, 0);
+        g_107c0d28.m_00 = 0x1c;
+        g_107c0d28.m_01 = p->m_f4->m_2d0->m_08;
+        GAM_1014b800(id, &g_107c0d28, 5, 1, 0);
+    }
+}
