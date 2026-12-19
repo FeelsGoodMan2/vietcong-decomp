@@ -1979,6 +1979,7 @@ class c_GAM_banList {
 public:
     void Load();                                    // 0x10141380
     void Save();                                    // 0x101414d0
+    void Clear(int save);                           // 0x10141420
 
     float m_00;
     unsigned int m_04;
@@ -5256,5 +5257,26 @@ void c_GAM_banList::Save()
     if (m_08) {
         HeapFree(g_heap, 0, m_08);
         m_08 = 0;
+    }
+}
+
+// FUNCTION: GAME 0x10141420
+void c_GAM_banList::Clear(int save)
+{
+    m_04 = 0;
+    if (m_08) {
+        HeapFree(g_heap, 0, m_08);
+        m_08 = 0;
+    }
+    if (!save)
+        return;
+    COM_CreateDirForFile("cfg\\ban2.dat");
+    SetFileAttributesA("cfg\\ban2.dat", 0x80);
+    FILE *f = fopen("cfg\\ban2.dat", "wb");
+    if (f) {
+        fwrite(&m_04, 1, 4, f);
+        for (unsigned int i = 0; i < m_04; i++)
+            m_08[i].Save(f);
+        fclose(f);
     }
 }
