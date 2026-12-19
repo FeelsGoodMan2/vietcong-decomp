@@ -2716,16 +2716,22 @@ public:
     void GetSize(int *w, int *h);                   // 0x10003010
     unsigned int Func_1000dc90();                   // 0x1000dc90
     int Func_1000e250();                            // 0x1000e250
+    unsigned int Func_1000e5b0(int a);              // 0x1000e5b0
+    unsigned int Func_1000e610(int a);              // 0x1000e610
 };
 
 class c_GAM_combo {
 public:
     void SetVisRows(unsigned int n);                // 0x1000b1f0
+    unsigned int AddItemA(int a);                   // 0x1000b260
+    unsigned int AddItemB(int a);                   // 0x1000b300
+    void Func_1000b440(unsigned int i, int f);      // 0x1000b440
 
     unsigned char _00[0xf8];
     c_GAM_listInner *m_f8;          // +0xf8
     unsigned char _fc[8];
     unsigned int m_104;             // +0x104
+    unsigned int m_108;             // +0x108
 };
 
 // FUNCTION: GAME 0x1000b1f0
@@ -5719,4 +5725,48 @@ int c_GAM_wtextBuf::Resize(unsigned int n)
     if (n < m_104)
         m_104 = n;
     return 1;
+}
+
+// FUNCTION: GAME 0x1000b260
+unsigned int c_GAM_combo::AddItemA(int a)
+{
+    c_GAM_listInner *in = m_f8;
+    unsigned int rows = in->Func_1000dc90() + 1;
+    if (rows > m_104)
+        rows = m_104;
+    if (!rows)
+        rows = 1;
+    int w, h;
+    in->GetSize(&w, &h);
+    h = in->Func_1000e250() * rows + 1;
+    in->SetSize(w, h);
+    unsigned int r = m_f8->Func_1000e5b0(a);
+    unsigned int i = m_108;
+    if (i != 0xeeeeeeee && r <= i) {
+        Func_1000b440(i, 0);
+        Func_1000b440(i + 1, 1);
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x1000b300
+unsigned int c_GAM_combo::AddItemB(int a)
+{
+    c_GAM_listInner *in = m_f8;
+    unsigned int rows = in->Func_1000dc90() + 1;
+    if (rows > m_104)
+        rows = m_104;
+    if (!rows)
+        rows = 1;
+    int w, h;
+    in->GetSize(&w, &h);
+    h = in->Func_1000e250() * rows + 1;
+    in->SetSize(w, h);
+    unsigned int r = m_f8->Func_1000e610(a);
+    unsigned int i = m_108;
+    if (i != 0xeeeeeeee && r <= i) {
+        Func_1000b440(i, 0);
+        Func_1000b440(i + 1, 1);
+    }
+    return r;
 }
