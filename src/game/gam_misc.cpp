@@ -5890,3 +5890,43 @@ int c_GAM_editW::MeasureTo(unsigned int idx, int *out)
     f->Release();
     return 1;
 }
+
+void GAM_MoveMemBack(void *dst, const void *src, unsigned int n); // 0x100231e0
+
+class c_GAM_str8 {
+public:
+    c_GAM_str8 &Assign(const c_GAM_str8 *o);        // 0x10003ed0
+    int m_00;
+    int m_04;
+};
+
+struct s_GAM_el16 {
+    int m_00;
+    int m_04;
+    c_GAM_str8 m_08;
+};
+
+class c_GAM_arr16 {
+public:
+    int Grow(unsigned int n, int keep);             // 0x10019800
+    unsigned int Insert(s_GAM_el16 *e, unsigned int i); // 0x10019770
+
+    s_GAM_el16 *m_00;
+    unsigned int m_04;
+    unsigned int m_08;
+};
+
+// FUNCTION: GAME 0x10019770
+unsigned int c_GAM_arr16::Insert(s_GAM_el16 *e, unsigned int i)
+{
+    if (i > m_08)
+        return 0;
+    if (m_08 >= m_04 && !Grow(m_04 + 0x40, 1))
+        return 0;
+    GAM_MoveMemBack(&m_00[i + 1], &m_00[i], (m_08 - i) * sizeof(s_GAM_el16));
+    s_GAM_el16 *d = &m_00[i];
+    d->m_00 = e->m_00;
+    d->m_04 = e->m_04;
+    d->m_08.Assign(&e->m_08);
+    return ++m_08;
+}
