@@ -1400,3 +1400,90 @@ int GAM_AddMsgLineA(int a1, int a2, char *str, int a4, int a5)
     }
     return -1;
 }
+
+struct s_GAM_wAmmo {
+    short m_type;
+    unsigned char _02[0x32];
+};
+
+struct s_GAM_wDefA {
+    unsigned char _00[0xa8];
+    short m_clip;
+    s_GAM_wAmmo m_ammo[2];
+};
+
+struct s_GAM_ammoMax {
+    short _00;
+    short m_max;
+};
+
+extern s_GAM_ammoMax g_1082f958[];
+
+struct s_GAM_invSlot {
+    int _00;
+    int m_id;
+    int m_cnt;
+    unsigned char _0c[8];
+};
+
+class c_GAM_pickup {
+public:
+    int *Func_100cb9e0();                           // 0x100cb9e0
+
+    unsigned char _00[0x30];
+    short *m_30;
+};
+
+class c_GAM_ammoInv {
+public:
+    void Reload(int slot);                          // 0x10168670
+    void AddAmmo(c_GAM_pickup *w);                  // 0x10168da0
+
+    s_GAM_netOwn *m_00;
+    unsigned char _04[0x190];
+    short m_ammo[32];
+};
+
+// STUB: GAME 0x10168670 min() compares need instead of a copy
+void c_GAM_ammoInv::Reload(int slot)
+{
+    if (g_10777d28.m_00 != 1)
+        return;
+    if (!m_00 || !m_00->m_f4 || m_00->m_f4->m_04 == 3)
+        return;
+    s_GAM_invSlot *s = &((s_GAM_invSlot *)this)[slot];
+    if (!s->m_id)
+        return;
+    s_GAM_wDefA *d = (s_GAM_wDefA *)g_10830024[s->m_id];
+    if (!d)
+        return;
+    int need = d->m_clip;
+    int type = d->m_ammo[0].m_type;
+    int have = m_ammo[type];
+    int take = need;
+    if (take > have)
+        take = have;
+    int cur = s->m_cnt;
+    if (cur + take > need * 2)
+        take = need * 2 - cur;
+    s->m_cnt = cur + take;
+    m_ammo[type] -= take;
+}
+
+// FUNCTION: GAME 0x10168da0
+void c_GAM_ammoInv::AddAmmo(c_GAM_pickup *w)
+{
+    if (g_10777d28.m_00 != 1)
+        return;
+    if (!m_00 || !m_00->m_f4 || m_00->m_f4->m_04 == 3)
+        return;
+    s_GAM_wDefA *d = (s_GAM_wDefA *)g_10830024[*w->Func_100cb9e0()];
+    for (unsigned int k = 0; k < 2; k++) {
+        short a = d->m_ammo[k].m_type;
+        if (a) {
+            m_ammo[a] += w->m_30[k];
+            if (m_ammo[a] > g_1082f958[a].m_max)
+                m_ammo[a] = g_1082f958[a].m_max;
+        }
+    }
+}
