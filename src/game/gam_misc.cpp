@@ -1971,12 +1971,14 @@ BOOL CALLBACK GAM_BanDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 struct s_GAM_ban20 {
     void Load(FILE *f);                             // 0x101411e0
+    void Save(FILE *f);                             // 0x101412c0
     unsigned char _00[0x20];
 };
 
 class c_GAM_banList {
 public:
     void Load();                                    // 0x10141380
+    void Save();                                    // 0x101414d0
 
     float m_00;
     unsigned int m_04;
@@ -5236,4 +5238,23 @@ void c_GAM_mapRec::Write(FILE *f)
         fwrite(m_18, 1, len, f);
     fwrite(m_08, 1, 0x10, f);
     fwrite(&m_1c, 1, 4, f);
+}
+
+// FUNCTION: GAME 0x101414d0
+void c_GAM_banList::Save()
+{
+    COM_CreateDirForFile("cfg\\ban2.dat");
+    SetFileAttributesA("cfg\\ban2.dat", 0x80);
+    FILE *f = fopen("cfg\\ban2.dat", "wb");
+    if (f) {
+        fwrite(&m_04, 1, 4, f);
+        for (unsigned int i = 0; i < m_04; i++)
+            m_08[i].Save(f);
+        fclose(f);
+    }
+    m_04 = 0;
+    if (m_08) {
+        HeapFree(g_heap, 0, m_08);
+        m_08 = 0;
+    }
 }
