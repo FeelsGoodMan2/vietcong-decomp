@@ -5102,3 +5102,49 @@ int c_GAM_demoRec::Close()
     }
     return 0;
 }
+
+// GLOBAL: GAME 0x1080d590
+OPENFILENAMEA g_1080d590;
+
+static void GAM_InitSaveOfn(char *file, DWORD flags)
+{
+    memset(&g_1080d590, 0, sizeof(g_1080d590));
+    g_1080d590.lStructSize = 0x4c;
+    g_1080d590.hwndOwner = g_1077748c->V24();
+    g_1080d590.hInstance = g_1077748c->V25();
+    g_1080d590.lpstrFilter = "Ptero-Engine-II GameSaves (*.psg)\0*.psg\0";
+    g_1080d590.lpstrCustomFilter = 0;
+    g_1080d590.nMaxCustFilter = 0;
+    g_1080d590.nFilterIndex = 1;
+    g_1080d590.lpstrFile = file;
+    g_1080d590.nMaxFile = 0x104;
+    g_1080d590.lpstrFileTitle = 0;
+    g_1080d590.nMaxFileTitle = 0;
+    g_1080d590.lpstrInitialDir = "Saves";
+    g_1080d590.lpstrTitle = 0;
+    g_1080d590.Flags = flags;
+    g_1080d590.nFileOffset = 0;
+    g_1080d590.nFileExtension = 0;
+    g_1080d590.lpstrDefExt = "psg";
+    g_1080d590.lCustData = 0;
+    g_1080d590.lpfnHook = 0;
+    g_1080d590.lpTemplateName = 0;
+}
+
+// FUNCTION: GAME 0x101b7180
+BOOL GAM_SaveDlgOpen(char *file)
+{
+    GAM_InitSaveOfn(file, 0x281008);
+    BOOL r = GetOpenFileNameA(&g_1080d590);
+    INP_Clear(1);
+    return r;
+}
+
+// FUNCTION: GAME 0x101b7260
+BOOL GAM_SaveDlgSave(char *file)
+{
+    GAM_InitSaveOfn(file, 0x280008);
+    BOOL r = GetSaveFileNameA(&g_1080d590);
+    INP_Clear(1);
+    return r;
+}
