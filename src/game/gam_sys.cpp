@@ -4794,3 +4794,44 @@ void c_GAM_typer::Tick(float dt)
         }
     }
 }
+
+// GLOBAL: GAME 0x10778174
+HINSTANCE g_10778174;
+// GLOBAL: GAME 0x10777968
+void *g_10777968;
+// GLOBAL: GAME 0x107776ec
+unsigned int g_107776ec;
+
+int GAM_1001f580(HINSTANCE h, int a, void **data, unsigned int *count); // 0x1001f580
+int GAM_1001fed0(void *p);                          // 0x1001fed0
+void *GAM_101d5acf(unsigned int size);              // 0x101d5acf
+void GAM_101d59e6(void *p);                         // 0x101d59e6
+
+// FUNCTION: GAME 0x10128b50
+BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
+{
+    g_heap = GetProcessHeap();
+    switch (reason) {
+    case DLL_PROCESS_ATTACH: {
+        void *data;
+        unsigned int count;
+        g_10778174 = hinst;
+        if (!GAM_1001f580(hinst, 0, &data, &count)) {
+            g_107776ec = count * 4;
+            g_10777968 = GAM_101d5acf(g_107776ec);
+            memcpy(g_10777968, data, g_107776ec);
+            GAM_1001fed0(data);
+        }
+        break;
+    }
+    case DLL_PROCESS_DETACH:
+        if (g_10777968) {
+            GAM_101d59e6(g_10777968);
+            g_10777968 = 0;
+        }
+        g_107776ec = 0;
+        OutputDebugStringA("Game.dll: Leaks check\n");
+        break;
+    }
+    return TRUE;
+}
