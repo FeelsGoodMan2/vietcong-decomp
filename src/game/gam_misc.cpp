@@ -5280,3 +5280,40 @@ void c_GAM_banList::Clear(int save)
         fclose(f);
     }
 }
+
+struct s_GAM_cbMsg {
+    int m_type;
+    int m_val;
+    int _08[8];
+};
+
+class c_GAM_cbHook {
+public:
+    void Fire(int v);                               // 0x10111a20
+
+    int _00;
+    unsigned char m_04;
+    unsigned char _05[7];
+    void (*m_0c)(s_GAM_cbMsg *msg);
+};
+
+// STUB: GAME 0x10111a20 we cache v in ebp, original reloads it
+void c_GAM_cbHook::Fire(int v)
+{
+    s_GAM_cbMsg msg;
+    if (!m_0c)
+        return;
+    COM_EXCP_SetProc(0, 0x14c5c1b5);
+    if (m_04 & 1) {
+        msg.m_type = 2;
+        msg.m_val = v;
+        m_0c(&msg);
+    }
+    COM_EXCP_SetProc(0, 0x14c5c1b6);
+    if (m_04 & 2) {
+        msg.m_type = 3;
+        msg.m_val = v;
+        m_0c(&msg);
+    }
+    COM_EXCP_SetProc(0, 0x14c5c1b7);
+}
