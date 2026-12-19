@@ -5770,3 +5770,48 @@ unsigned int c_GAM_combo::AddItemB(int a)
     }
     return r;
 }
+
+class c_GAM_ref8c {
+public:
+    void Release();                                 // 0x100054f0
+};
+
+struct s_GAM_gcell {
+    unsigned char _00[0x14];
+    c_GAM_ref8c **m_14;
+    int _18;
+    unsigned int m_1c;
+};
+
+struct s_GAM_grow {
+    s_GAM_gcell **m_00;
+};
+
+class c_GAM_grid {
+public:
+    void MarkDirty();                               // 0x10003170
+    int ClearCell(unsigned int r, unsigned int c, unsigned int k); // 0x10017d60
+
+    unsigned char _00[0x110];
+    s_GAM_grow **m_110;
+    int _114;
+    unsigned int m_118;
+    unsigned char _11c[8];
+    unsigned int m_124;
+};
+
+// FUNCTION: GAME 0x10017d60
+int c_GAM_grid::ClearCell(unsigned int r, unsigned int c, unsigned int k)
+{
+    if (r >= m_118 || c >= m_124)
+        return 0;
+    s_GAM_gcell *cell = m_110[r]->m_00[c];
+    if (k >= cell->m_1c)
+        return 0;
+    if (!cell->m_14[k])
+        return 1;
+    cell->m_14[k]->Release();
+    m_110[r]->m_00[c]->m_14[k] = 0;
+    MarkDirty();
+    return 1;
+}
