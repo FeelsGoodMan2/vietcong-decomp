@@ -4399,3 +4399,77 @@ void c_GAM_srvList::Collect(int *out, unsigned int *cnt)
     }
     *cnt = n;
 }
+
+// GLOBAL: GAME 0x106b454c
+int g_106b454c;
+// GLOBAL: GAME 0x10762afc
+unsigned int g_10762afc;
+// GLOBAL: GAME 0x1071d880
+int g_1071d880[16];
+
+// STUB: GAME 0x1011bdc0 clamp block placed out of line
+void GAM_SetHintIds(int *ids, unsigned int n, float t)
+{
+    if (!g_106b454c) {
+        g_10762afc = 0;
+        g_10209624 = -1.0f;
+        return;
+    }
+    if (n > 16)
+        n = 16;
+    g_10762afc = n;
+    if (n) {
+        memcpy(g_1071d880, ids, n * 4);
+        SNDS_PlaySound(0, 0x2ad2, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+    }
+    g_10209624 = t;
+}
+
+struct s_GAM_optDef {
+    int _00;
+    int _04;
+    char m_08[0xc];
+    int m_14;
+};
+
+struct s_GAM_optEnt {
+    int _00;
+    int _04;
+    int m_type;
+    int m_def;
+    int m_10;
+    int m_14;
+};
+
+extern s_GAM_optDef g_102065d0[];
+
+class c_GAM_optPanel {
+public:
+    void Func_10100520(unsigned int i, int a, int b, int v); // 0x10100520
+    void Func_10100680(unsigned int i, char *name, int k, int v); // 0x10100680
+    void Refresh();                                 // 0x101004a0
+
+    unsigned char _00[0x118];
+    unsigned int m_118;
+    unsigned char _11c[8];
+    s_GAM_optEnt *m_124;
+    unsigned char _128[0x14];
+    char *m_13c;
+};
+
+// FUNCTION: GAME 0x101004a0
+void c_GAM_optPanel::Refresh()
+{
+    for (unsigned int i = 0; i < m_118; i++) {
+        s_GAM_optDef *d = &g_102065d0[m_124[i].m_def];
+        s_GAM_optEnt *e = &m_124[i];
+        switch (e->m_type) {
+        case 1:
+            Func_10100520(i, e->m_14, e->m_10, *(int *)(m_13c + d->m_14));
+            break;
+        case 2:
+            Func_10100680(i, d->m_08, 2, *(int *)(m_13c + d->m_14));
+            break;
+        }
+    }
+}
