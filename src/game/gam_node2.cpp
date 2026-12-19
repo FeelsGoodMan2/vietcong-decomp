@@ -1402,6 +1402,8 @@ public:
     int Func_1000b3e0(int a, int b);                // 0x1000b3e0
     int Func_1000b440(int a, int b);                // 0x1000b440
     int Func_1000b580(int a, int b);                // 0x1000b580
+    int Get108();                                   // 0x1000b430
+    int Func_1000b5a0(int a);                       // 0x1000b5a0
 };
 
 struct s_GAM_lbItem {
@@ -1426,4 +1428,41 @@ void __stdcall GAM_FillList(c_GAM_outer *l, s_GAM_lbItem *it, unsigned int n, in
     }
     if (cur != 0xeeeeeeee)
         l->Func_1000b440(cur, 1);
+}
+
+class c_GAM_misc {
+public:
+    int GetF4();                                    // 0x10017ee0
+};
+
+class c_GAM_okDlg {
+public:
+    void Validate();                                // 0x100e0d70
+
+    unsigned char _00[0xf0];
+    c_GAM_misc *m_f0;
+    unsigned char _f4[0x18];
+    c_GAM_node *m_10c;
+    c_GAM_outer *m_110[5];
+    c_GAM_outer *m_124[5];
+    unsigned char _138[0x134];
+    int m_26c;
+};
+
+// STUB: GAME 0x100e0d70 ebx/edi swap for this vs ok flag
+void c_GAM_okDlg::Validate()
+{
+    int ok = 1;
+    int r = m_f0->GetF4();
+    if (r == 0xeeeeeeee || !((c_GAM_inner *)m_f0)->Func_1000dff0(r))
+        ok = 0;
+    c_GAM_outer **p = m_110;
+    if (m_26c)
+        p = m_124;
+    for (int i = 5; i; i--, p++) {
+        r = (*p)->Get108();
+        if (r == 0xeeeeeeee || !(*p)->Func_1000b5a0(r))
+            ok = 0;
+    }
+    m_10c->Func_10002940(ok);
 }

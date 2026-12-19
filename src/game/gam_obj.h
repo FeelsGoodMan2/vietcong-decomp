@@ -63,6 +63,7 @@ public:
     int SetSlot2(unsigned int i, int v);            // 0x10002b40
     int SetSlot3(unsigned int i, int v);            // 0x10002b70
     void Set30(int v);                              // 0x100019f0
+    void Func_10002940(int v);                      // 0x10002940
 
     int m_04;                       // +0x04
     int m_08;                       // +0x08

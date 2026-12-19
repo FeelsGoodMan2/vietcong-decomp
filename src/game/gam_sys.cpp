@@ -4166,6 +4166,11 @@ void c_GAM_txt3::Set(unsigned long *ids)
     }
 }
 
+extern c_GAM_txt3 g_10770e58;
+
+// STUB: GAME 0x1011e810 inlined Set: unsigned counter and float zero store differ
+void GAM_SetHintTexts(unsigned long *ids) { g_10770e58.Set(ids); }
+
 // GLOBAL: GAME 0x10797dd0
 HWND g_10797dd0;
 // GLOBAL: GAME 0x10795fd0
@@ -4204,10 +4209,10 @@ void GAM_1012e3e0()
 class c_GAM_ev12 {
 public:
     void Set(int a, int b);                         // 0x10112090
-    void Func_10112310(int a, int b);               // 0x10112310
+    void OnHttp(int a, int *m);                     // 0x10112310
 
     int m_00;
-    unsigned long _04;
+    int m_04x;
     int m_08;
     int m_0c;
     int m_10;
@@ -4318,3 +4323,79 @@ void GAM_101186e0(int v)
         GAM_10117b30(10, v);
 }
 
+
+// FUNCTION: GAME 0x10112310
+void c_GAM_ev12::OnHttp(int a, int *m)
+{
+    switch (m_00) {
+    case 2:
+        switch (m[0]) {
+        case 1:
+            m_00 = 3;
+            m_04x = 0;
+            return;
+        case 2:
+            OSI_Set("downloading info http: %d/%d", m[3], m[2]);
+            return;
+        case 3:
+            m_00 = 3;
+            m_04x = 1;
+            return;
+        }
+        break;
+    case 4:
+        switch (m[0]) {
+        case 1:
+            m_00 = 5;
+            m_04x = 0;
+            return;
+        case 2:
+            OSI_Set("downloading version http: %d/%d", m[3], m[2]);
+            return;
+        case 3:
+            m_00 = 5;
+            m_04x = 1;
+            return;
+        }
+        break;
+    }
+}
+
+struct s_GAM_srv90 {
+    unsigned char m_flags;
+    unsigned char _01[0x8b];
+    int m_8c;
+};
+
+class c_GAM_srvList {
+public:
+    void Collect(int *out, unsigned int *cnt);      // 0x10117aa0
+
+    unsigned char _00[0x10];
+    unsigned int m_10;
+    s_GAM_srv90 *m_14;
+};
+
+// FUNCTION: GAME 0x10117aa0
+void c_GAM_srvList::Collect(int *out, unsigned int *cnt)
+{
+    unsigned int n = 0;
+    unsigned int i;
+    for (i = 0; i < m_10; i++) {
+        if (m_14[i].m_flags & 2) {
+            out[n++] = m_14[i].m_8c;
+            if (n == *cnt)
+                return;
+        }
+    }
+    if (!n) {
+        for (i = 0; i < m_10; i++) {
+            if (m_14[i].m_flags & 1) {
+                out[n++] = m_14[i].m_8c;
+                if (n == *cnt)
+                    return;
+            }
+        }
+    }
+    *cnt = n;
+}
