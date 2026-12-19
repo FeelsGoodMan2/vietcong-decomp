@@ -617,6 +617,7 @@ struct s_GAM_PL_49c {
 // Names without a source string are provisional and say which fields they touch.
 class c_GAM_player {
 public:
+    int FindWeaponDef(int id);                      // 0x101ae8f0
     void EnableC8Bit(int on, unsigned long bit, char *err)
     {
         if (!this) {

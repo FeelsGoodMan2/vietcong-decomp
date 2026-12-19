@@ -4282,3 +4282,38 @@ void GAM_LoadTexDBs()
         n = BF_FindNextFile((s_BF_FindFile *)ff);
     }
 }
+
+// GLOBAL: GAME 0x1071dad0
+int g_1071dad0;
+// GLOBAL: GAME 0x1071dad4
+int g_1071dad4;
+// GLOBAL: GAME 0x1071dae4
+void *g_1071dae4;
+extern int g_107cfc58;
+
+struct s_GAM_netMode {
+    int m_00;
+};
+extern s_GAM_netMode g_10777d28;
+void GAM_10117b30(int type, int v);                 // 0x10117b30
+
+// FUNCTION: GAME 0x101186e0
+void GAM_101186e0(int v)
+{
+    if (g_1071dad0) {
+        if (g_1071dae4) {
+            HeapFree(g_heap, 0, g_1071dae4);
+            g_1071dae4 = NULL;
+        }
+        g_1071dae0 = 0;
+        g_1071dad4 = 0;
+        g_1071dad0 = 0;
+        return;
+    }
+    if (!g_10777d28.m_00) {
+        GAM_10117b30(5, v);
+        return;
+    }
+    if (v && g_107cfc58)
+        GAM_10117b30(10, v);
+}

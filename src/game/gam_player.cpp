@@ -2073,3 +2073,20 @@ void c_GAM_hitList::Reset()
         }
     }
 }
+
+class c_GAM_c5710 {
+public:
+    int Has(int id);                                // 0x101c5710
+};
+
+// FUNCTION: GAME 0x101ae8f0
+int c_GAM_player::FindWeaponDef(int id)
+{
+    if (m_curWeapon && ((c_GAM_c5710 *)m_curWeapon->m_def)->Has(id))
+        return m_curWeapon->m_def->m_00;
+    for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
+        if (m_weapons[i] && ((c_GAM_c5710 *)m_weapons[i]->m_def)->Has(id))
+            return m_weapons[i]->m_def->m_00;
+    }
+    return 0;
+}

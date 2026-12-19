@@ -4439,9 +4439,10 @@ struct s_GAM_q16 {
 class c_GAM_q16 {
 public:
     void Rewind();                                  // 0x10102cf0
+    int Remove(unsigned int i);                     // 0x10102a40
 
     s_GAM_q16 *m_00;
-    int m_04;
+    unsigned int m_04;
     unsigned long _08;
     unsigned int m_0c;
 };
@@ -4885,3 +4886,32 @@ void c_GAM_sndList::Add(int a, s_GAM_v3p *pos, float f)
     m_24++;
 }
 
+
+// FUNCTION: GAME 0x10102a40
+int c_GAM_q16::Remove(unsigned int i)
+{
+    unsigned int n = m_04;
+    if (!n)
+        return 0xc;
+    if (i >= n)
+        return 0xd;
+    if (m_0c == i)
+        return 0x10;
+    if (m_0c > i)
+        m_0c--;
+    unsigned int sz = (n - (i + 1)) * sizeof(s_GAM_q16);
+    if (sz)
+        GAM_CopyMem(&m_00[i], &m_00[i + 1], sz);
+    m_04--;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101b8eb0
+int GAM_InRange(const c_Vector3 *a, const c_Vector3 *b, float r)
+{
+    c_Vector3 t = *b;
+    float dx = a->x - t.x;
+    float dy = a->y - t.y;
+    float dz = a->z - t.z;
+    return dz * dz + dy * dy + dx * dx < r * r;
+}
