@@ -5930,3 +5930,43 @@ unsigned int c_GAM_arr16::Insert(s_GAM_el16 *e, unsigned int i)
     d->m_08.Assign(&e->m_08);
     return ++m_08;
 }
+
+class c_GAM_ptrArr {
+public:
+    int Resize(unsigned int n, int keep);           // 0x10019990
+
+    int *m_00;
+    unsigned int m_04;
+    unsigned int m_08;
+};
+
+// FUNCTION: GAME 0x10019990
+int c_GAM_ptrArr::Resize(unsigned int n, int keep)
+{
+    if (n == m_04) {
+        if (!keep)
+            m_08 = 0;
+        return 1;
+    }
+    int *p;
+    if (n) {
+        p = (int *)operator new(n * 4 + 4);
+        if (!p)
+            return 0;
+        if (keep) {
+            int c = n < m_04 ? n : m_04;
+            for (int i = 0; i < c; i++)
+                p[i] = m_00[i];
+            if (m_08 > n)
+                m_08 = n;
+        } else {
+            m_08 = 0;
+        }
+    } else {
+        p = 0;
+    }
+    operator delete(m_00);
+    m_04 = n;
+    m_00 = p;
+    return 1;
+}
