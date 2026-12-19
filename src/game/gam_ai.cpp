@@ -1346,3 +1346,57 @@ void c_GAM_netPing::Tick()
         m_1bc--;
     }
 }
+
+struct s_GAM_msgLine {
+    unsigned short m_txt[100];
+    unsigned long _c8;
+    int m_cc;
+    int m_d0;
+    int m_d4;
+    int m_d8;
+};
+
+// GLOBAL: GAME 0x107414c8
+s_GAM_msgLine g_107414c8[500];
+// GLOBAL: GAME 0x10777474
+unsigned int g_10777474;
+
+unsigned int GAM_101d7632(const unsigned short *s);    // 0x101d7632
+void GAM_101d75d8(unsigned short *d, const unsigned short *s); // 0x101d75d8
+
+// FUNCTION: GAME 0x10122ba0
+int GAM_AddMsgLine(int a1, int a2, unsigned long id, int a4, int a5)
+{
+    if (g_10777474 + 1 < 500) {
+        unsigned short *s = WTXT_Get(id);
+        if (s && GAM_101d7632(s) < 100) {
+            GAM_101d75d8(g_107414c8[g_10777474].m_txt, s);
+            g_107414c8[g_10777474].m_cc = a4;
+            g_107414c8[g_10777474].m_d4 = a1;
+            g_107414c8[g_10777474].m_d8 = a2;
+            g_107414c8[g_10777474].m_d0 = a5;
+            g_10777474++;
+            return 0;
+        }
+        return -2;
+    }
+    return -1;
+}
+
+// FUNCTION: GAME 0x10122c50
+int GAM_AddMsgLineA(int a1, int a2, char *str, int a4, int a5)
+{
+    if (g_10777474 + 1 < 500) {
+        if (str && strlen(str) < 100) {
+            GAM_101d75d8(g_107414c8[g_10777474].m_txt, UNI_AnsiToUniBuf(str, 0));
+            g_107414c8[g_10777474].m_cc = a4;
+            g_107414c8[g_10777474].m_d4 = a1;
+            g_107414c8[g_10777474].m_d8 = a2;
+            g_107414c8[g_10777474].m_d0 = a5;
+            g_10777474++;
+            return 0;
+        }
+        return -2;
+    }
+    return -1;
+}
