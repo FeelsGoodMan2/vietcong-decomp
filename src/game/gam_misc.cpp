@@ -5452,3 +5452,56 @@ int c_GAM_listBox::Select(unsigned int idx, int on)
     }
     return 1;
 }
+
+void GAM_MusicPause(int resume);                    // 0x100e3c60
+
+struct s_GAM_rc4 {
+    int a, b, c, d;
+};
+
+struct s_GAM_dlgDef {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    s_GAM_rc4 *m_10;
+    int _14;
+    int m_18;
+};
+
+class c_GAM_dlgRun;
+void GAM_100ee1f0();                                // 0x100ee1f0
+
+// GLOBAL: GAME 0x1071c120
+c_GAM_dlgRun *g_1071c120;
+
+class c_GAM_dlgRun {
+public:
+    c_GAM_dlgRun *Init(s_GAM_dlgDef *d);            // 0x100ee520
+
+    int m_00, m_04, m_08, m_0c, m_10, m_14, m_18;
+    s_GAM_rc4 m_1c;
+    int m_2c, m_30, m_34, m_38, m_3c;
+};
+
+// FUNCTION: GAME 0x100ee520
+c_GAM_dlgRun *c_GAM_dlgRun::Init(s_GAM_dlgDef *d)
+{
+    GAM_MusicPause(0);
+    m_00 = d->m_08;
+    m_04 = d->m_0c;
+    m_2c = d->m_00;
+    m_3c = d->m_04;
+    m_1c = *d->m_10;
+    m_38 = d->m_18;
+    m_08 = 0;
+    m_0c = 0;
+    m_14 = 0;
+    m_10 = 0;
+    m_18 = 0;
+    m_30 = 0;
+    m_34 = 0;
+    GAM_100ee1f0();
+    g_1071c120 = this;
+    return this;
+}
