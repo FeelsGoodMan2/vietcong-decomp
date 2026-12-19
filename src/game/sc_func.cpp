@@ -3883,3 +3883,33 @@ void SC_SND_PlayAt(unsigned long id, s_SC_sndSrc *src, float *t)
     if (id && t && SNDS_GetSoundLength(id, &len))
         *t += len * 0.001f;
 }
+
+struct s_SC_range;
+float GAM_RangeLen(s_SC_range *r);                  // 0x10032bc0
+int GAM_RangeSample(s_SC_range *r, float t, float *out, int f); // 0x10032460
+
+struct s_SC_pathObj {
+    int _00;
+    s_SC_range *m_04;
+};
+
+s_SC_pathObj *SC_GetPathObj(int id);                // 0x100cfc60
+
+// STUB: GAME 0x101beac0 reload of p->m_04 scheduled differently
+int SC_PathSamplePos(int id, float t, c_Vector3 *out)
+{
+    struct {
+        c_Vector3 pos;
+        float rest[7];
+    } buf;
+
+    s_SC_pathObj *p = SC_GetPathObj(id);
+    if (p && p->m_04) {
+        float len = GAM_RangeLen(p->m_04);
+        if (GAM_RangeSample(p->m_04, (float)fmod(t, len), &buf.pos.x, 0)) {
+            *out = buf.pos;
+            return 1;
+        }
+    }
+    return 0;
+}
