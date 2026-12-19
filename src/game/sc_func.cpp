@@ -3698,3 +3698,58 @@ void c_GAM_ad280::ForceAnim_DoStatic(char *name)
         m_60 = v;
     }
 }
+
+class c_SC_aiMem {
+public:
+    void Func_10193240(void *e);                    // 0x10193240
+};
+
+class c_SC_aiSt2 {
+public:
+    void Func_101a4040();                           // 0x101a4040
+    void Forget(void *e);                           // 0x101b5450
+};
+
+#define AIF(o) (*(void **)((char *)this + (o)))
+#define AII(o) (*(int *)((char *)this + (o)))
+
+// FUNCTION: GAME 0x101b5450
+void c_SC_aiSt2::Forget(void *e)
+{
+    ((c_SC_aiMem *)((char *)this + 0x318))->Func_10193240(e);
+    if (AIF(0x280) == e)
+        AIF(0x280) = 0;
+    if (AIF(0x218) == e) {
+        AIF(0x218) = 0;
+        AII(0x20) = 0;
+        AII(0x50) = 0;
+        AII(0x60) = 0;
+        AII(0x170) = 0;
+        Func_101a4040();
+    }
+    if (AIF(0xe0c) == e) {
+        AIF(0xe0c) = 0;
+        AII(0x20) = 0;
+        AII(0x50) = 0;
+        AII(0x60) = 0;
+        AII(0x170) = 0;
+        Func_101a4040();
+    }
+    if (AIF(0x1e0) == e) {
+        AIF(0x1e0) = 0;
+        AII(0x1dc) = 0;
+        AII(0x18c) = 0;
+    }
+    if (AII(0x2b4) == 1 && AIF(0x2b8) == e) {
+        AII(0x2b4) = 0;
+        AIF(0x2b8) = 0;
+    }
+    if (AII(0x1e8) && AIF(0x1f0) == e)
+        AII(0x1e8) = 0;
+    if (AIF(0xc68) == e) {
+        AIF(0xc68) = 0;
+        AII(0xc64) = 0;
+    }
+    if (AIF(0xdac) == e)
+        AIF(0xdac) = 0;
+}
