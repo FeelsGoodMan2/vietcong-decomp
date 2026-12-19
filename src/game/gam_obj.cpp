@@ -3096,3 +3096,65 @@ int GAM_GuiInit()
     g_1071bbd8 = 1;
     return 0;
 }
+
+struct s_GAM_m6 {
+    float f[6];
+};
+
+struct s_GAM_mtl30 {
+    float m_00;
+    c_Vector3 m_04;
+    s_GAM_m6 m_10;
+    float m_28;
+    float m_2c;
+};
+
+class c_GAM_mtlPair {
+public:
+    void SetA(s_GAM_mtl30 *m, unsigned int fl);     // 0x10025e30
+    void SetB(s_GAM_mtl30 *m, unsigned int fl);     // 0x10025ec0
+
+    unsigned char _00[0x100];
+    s_GAM_mtl30 m_100;
+    s_GAM_mtl30 m_130;
+};
+
+// FUNCTION: GAME 0x10025e30
+void c_GAM_mtlPair::SetA(s_GAM_mtl30 *m, unsigned int fl)
+{
+    if (!m)
+        return;
+    m_100.m_2c = 1.0f;
+    if (fl == 0xf) {
+        m_100 = *m;
+        return;
+    }
+    if (fl & 1)
+        m_100.m_00 = m->m_00;
+    if (fl & 2)
+        m_100.m_04 = m->m_04;
+    if (fl & 4)
+        m_100.m_10 = m->m_10;
+    if (fl & 8)
+        m_100.m_28 = m->m_28;
+}
+
+// FUNCTION: GAME 0x10025ec0
+void c_GAM_mtlPair::SetB(s_GAM_mtl30 *m, unsigned int fl)
+{
+    if (!m)
+        return;
+    m_130.m_2c = 1.0f;
+    if (fl == 0xf) {
+        m_130 = *m;
+        return;
+    }
+    if (fl & 1)
+        m_130.m_00 = m->m_00;
+    if (fl & 2)
+        m_130.m_04 = m->m_04;
+    if (fl & 4)
+        m_130.m_10 = m->m_10;
+    if (fl & 8)
+        m_130.m_28 = m->m_28;
+}
