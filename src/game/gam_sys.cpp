@@ -4977,3 +4977,51 @@ int GAM_SetSlotVal(int val, unsigned int id)
     }
     return 1;
 }
+
+#pragma pack(push, 1)
+struct s_GAM_msg1d {
+    char m_type;
+    int m_id;
+    short m_05;
+    short m_07;
+    short m_09;
+    short m_0b;
+};
+#pragma pack(pop)
+
+// GLOBAL: GAME 0x107c03a0
+s_GAM_msg1d g_107c03a0;
+
+class c_GAM_mpStats {
+public:
+    void Send(int rel, int all);                    // 0x101634e0
+
+    int m_id;
+    unsigned char _04[0x2d78];
+    int m_2d7c;
+    int m_2d80;
+    int m_2d84;
+    int m_2d88;
+};
+
+// FUNCTION: GAME 0x101634e0
+void c_GAM_mpStats::Send(int rel, int all)
+{
+    g_107c03a0.m_type = 0x1d;
+    g_107c03a0.m_id = m_id;
+    g_107c03a0.m_05 = (short)m_2d80;
+    g_107c03a0.m_07 = (short)m_2d84;
+    g_107c03a0.m_09 = (short)m_2d7c;
+    g_107c03a0.m_0b = (short)m_2d88;
+    if (all) {
+        if (rel)
+            GAM_1014b800(2, &g_107c03a0, 0xd, 1, 0);
+        else
+            GAM_1014b800(2, &g_107c03a0, 0xd, 0, 0);
+    } else {
+        if (rel)
+            GAM_1014b800(m_id, &g_107c03a0, 0xd, 1, 0);
+        else
+            GAM_1014b800(m_id, &g_107c03a0, 0xd, 0, 0);
+    }
+}
