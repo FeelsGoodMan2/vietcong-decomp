@@ -4060,6 +4060,24 @@ public:
     void Init(int a);                               // 0x1011e8a0
 };
 
+void GAM_1010af50(int *buf, int *n);                // 0x1010af50
+
+// FUNCTION: GAME 0x1011eb80
+void GAM_DlgQPrev()
+{
+    int n;
+    int buf[100];
+    n = 100;
+    GAM_1010af50(buf, &n);
+    if (!g_1075cda0)
+        ((c_GAM_dlgQ *)&g_1075cda0)->Init(1);
+    if (g_1075cda0 && (unsigned int)g_1075cda4 > 0 && (unsigned int)g_1075cda4 <= 2
+        && g_1075cdb0 > 0) {
+        SNDS_PlaySound(0, 0x784, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
+        g_1075cdb0--;
+    }
+}
+
 // FUNCTION: GAME 0x1011ec20
 void GAM_DlgQNext()
 {
@@ -4514,4 +4532,28 @@ void GAM_SetFadeRate(int on, float t)
     *(float *)&g_10777434 = 1.0f / (t + 1e-7f);
     if (!on)
         *(float *)&g_10777430 = 0.0f;
+}
+
+#define FADE_TGT (*(float *)&g_10777430)
+#define FADE_RATE (*(float *)&g_10777434)
+#define FADE_CUR (*(float *)&g_10777438)
+
+// FUNCTION: GAME 0x1011e060
+void GAM_FadeTick(float dt)
+{
+    if (FADE_RATE != 0.0f && FADE_TGT != FADE_CUR) {
+        if (FADE_CUR < FADE_TGT) {
+            FADE_CUR += FADE_RATE * dt;
+            if (FADE_CUR > FADE_TGT) {
+                FADE_CUR = FADE_TGT;
+                FADE_RATE = 0.0f;
+            }
+        } else {
+            FADE_CUR -= FADE_RATE * dt;
+            if (FADE_CUR < FADE_TGT) {
+                FADE_CUR = FADE_TGT;
+                FADE_RATE = 0.0f;
+            }
+        }
+    }
 }
