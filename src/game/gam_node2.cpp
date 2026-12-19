@@ -1404,6 +1404,7 @@ public:
     int Func_1000b580(int a, int b);                // 0x1000b580
     int Get108();                                   // 0x1000b430
     int Func_1000b5a0(int a);                       // 0x1000b5a0
+    int Func_1000b400(int a);                       // 0x1000b400
 };
 
 struct s_GAM_lbItem {
@@ -1465,4 +1466,42 @@ void c_GAM_okDlg::Validate()
             ok = 0;
     }
     m_10c->Func_10002940(ok);
+}
+
+
+class c_GAM_optDlg {
+public:
+    void Func_1010f7d0(int a);                      // 0x1010f7d0
+
+    unsigned char _00[0xf0];
+    unsigned int m_f0;
+    int *m_f4;
+    unsigned char _f8[0x18];
+    c_GAM_outer *m_110;
+    unsigned char _114[4];
+    c_GAM_outer **m_118;
+};
+
+// STUB: GAME 0x1010efe0 zero result kept in eax across switch, extra ebp
+int GAM_OptDlgCb(c_GAM_outer *ctl, c_GAM_optDlg *d, int code, int v)
+{
+    int r = 0;
+    unsigned int i;
+    switch (code) {
+    case 0x701:
+        for (i = 0; i < d->m_f0; i++) {
+            if (d->m_118[i] == ctl) {
+                d->m_f4[i] = d->m_118[i]->Func_1000b400(v);
+                return 1;
+            }
+        }
+        break;
+    case 0x101:
+        if (ctl == d->m_110) {
+            d->Func_1010f7d0(1);
+            return 1;
+        }
+        break;
+    }
+    return r;
 }

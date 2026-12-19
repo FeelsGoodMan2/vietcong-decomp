@@ -3433,3 +3433,40 @@ void GAM_PickWeaponFromMenu()
     }
     g_1075cda0.m_a4 = 3;
 }
+
+struct s_SC_colFlags {
+    unsigned char _00[0x10];
+    unsigned int m_10;
+};
+
+struct s_SC_nodEx {
+    unsigned char _00[0x8c];
+    s_SC_colFlags *m_8c;
+};
+
+struct s_SC_nod70 {
+    unsigned char _00[0x70];
+    s_SC_nodEx *m_70;
+};
+
+// FUNCTION: GAME 0x101be020
+int SC_NOD_GetCollision(s_NOD *root, char *name, int clear)
+{
+    s_SC_nod70 *n = (s_SC_nod70 *)BES_GetNod(root, name);
+    if (!n) {
+        COM_message("SC_NOD_GetCollision: [ %s ] not found", name);
+        return 0;
+    }
+    int r;
+    if (n->m_70 && n->m_70->m_8c) {
+        s_SC_colFlags *c = n->m_70->m_8c;
+        unsigned int f = c->m_10;
+        r = f & 0x40;
+        if (clear)
+            c->m_10 = f & ~0x40;
+    } else {
+        r = 0;
+        COM_message("SC_NOD_GetCollision2failed");
+    }
+    return r;
+}

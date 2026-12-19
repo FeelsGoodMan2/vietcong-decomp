@@ -837,16 +837,19 @@ void GAM_ReleaseAnimRefs()
 }
 
 #pragma pack(push, 1)
+struct s_GAM_v3m {
+    float x, y, z;
+};
 struct s_GAM_msg42 {
     char m_00;
     int m_01;
     int m_05;
-    float m_09[3];
+    s_GAM_v3m m_09;
     unsigned char _15[0x2d];
 };
 struct s_GAM_msgExpl {
     char m_00;
-    float m_01[3];
+    s_GAM_v3m m_01;
     int m_0d;
     int m_11;
     int m_15;
@@ -855,31 +858,28 @@ struct s_GAM_msgExpl {
 
 void GAM_101614f0(int a, s_GAM_msg42 *m, int b, int c); // 0x101614f0
 
-// STUB: GAME 0x101bd070 store scheduling around memset
-void SC_101bd070(int a, float *pos)
+// FUNCTION: GAME 0x101bd070
+void SC_101bd070(int a, s_GAM_v3m *pos)
 {
     s_GAM_msg42 m;
     memset(&m, 0, sizeof(m));
-    m.m_09[0] = pos[0];
     m.m_01 = a;
-    m.m_09[1] = pos[1];
-    m.m_09[2] = pos[2];
+    m.m_09 = *pos;
     GAM_101614f0(0, &m, 0, 0);
 }
 
 void GAM_10161d70(s_GAM_msgExpl *m);                // 0x10161d70
+void GAM_10161b30(int a, s_GAM_v3m *p, int b, int c, int d); // 0x10161b30
 
-// STUB: GAME 0x101bff40 register swap eax/ecx for zero
-void SC_MP_SRV_DoExplosion(float *pos, int a)
+// FUNCTION: GAME 0x101bff40
+void SC_MP_SRV_DoExplosion(s_GAM_v3m *pos, int a)
 {
     s_GAM_msgExpl m;
     if (g_1020da78[0]) {
         m.m_0d = a;
-        m.m_01[0] = pos[0];
+        m.m_01 = *pos;
         m.m_11 = 0;
         m.m_15 = 0;
-        m.m_01[1] = pos[1];
-        m.m_01[2] = pos[2];
         GAM_10161d70(&m);
     } else {
         COM_message("SC_MP_SRV_DoExplosion() on client!");
@@ -1408,13 +1408,13 @@ void GAM_10161b90(s_GAM_msgExpl *m)
 {
     switch (m->m_0d) {
     case 1:
-        GAM_101ce9c0(m->m_01, 0xc7, 7.0f, 150.0f, m->m_11, m->m_15);
+        GAM_101ce9c0(&m->m_01.x, 0xc7, 7.0f, 150.0f, m->m_11, m->m_15);
         break;
     case 2:
-        GAM_101ce9c0(m->m_01, 0xc7, 6.0f, 200.0f, m->m_11, m->m_15);
+        GAM_101ce9c0(&m->m_01.x, 0xc7, 6.0f, 200.0f, m->m_11, m->m_15);
         break;
     case 3:
-        GAM_101ce9c0(m->m_01, 0xc6, 10.0f, 1000.0f, m->m_11, m->m_15);
+        GAM_101ce9c0(&m->m_01.x, 0xc6, 10.0f, 1000.0f, m->m_11, m->m_15);
         break;
     }
 }
@@ -4949,4 +4949,20 @@ int c_GAM_music::Play(int ms)
     SNDS_Player_Stop(m_0c);
     m_18 = 1;
     return 1;
+}
+
+// FUNCTION: GAME 0x101b97b0
+void SC_101b97b0(s_GAM_v3m *pos, int a)
+{
+    if (g_107c0fa0) {
+        GAM_10161b30(*g_107c0fa0, pos, a, 0, 0);
+        return;
+    }
+    s_GAM_msgExpl m;
+    m.m_00 = 0x46;
+    m.m_01 = *pos;
+    m.m_0d = a;
+    m.m_11 = 0;
+    m.m_15 = 0;
+    GAM_10161d70(&m);
 }
