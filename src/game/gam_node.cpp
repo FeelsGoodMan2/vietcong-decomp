@@ -479,3 +479,69 @@ void c_GAM_wnd28::SetFlag20(int on)
         Send(0xc2, 0, 0, 8);
     }
 }
+
+int GAM_StrLen(const char *s);                      // 0x10023340
+int GAM_StrToWcs(unsigned short *dst, const char *src); // 0x100239b0
+int GAM_10023990(const unsigned short *s);          // 0x10023990
+int GAM_WcsCpy(unsigned short *dst, const unsigned short *src); // 0x10023950
+
+class c_GAM_wndText {
+public:
+    void SetTextA(const char *s);                   // 0x10002ba0
+    void SetTextW(const unsigned short *s);         // 0x10002c40
+
+    unsigned char _00[0x28];
+    unsigned int m_28;
+    unsigned char _2c[0x8c];
+    unsigned short *m_b8;
+};
+
+// FUNCTION: GAME 0x10002ba0
+void c_GAM_wndText::SetTextA(const char *s)
+{
+    int changed = 0;
+    if (m_b8) {
+        changed = 1;
+        HeapFree(g_heap, 0, m_b8);
+        m_b8 = 0;
+    }
+    if (!s) {
+        if (changed)
+            m_28 |= 0x10;
+        return;
+    }
+    int n = GAM_StrLen(s);
+    if (!n) {
+        if (changed)
+            m_28 |= 0x10;
+        return;
+    }
+    m_b8 = (unsigned short *)HeapAlloc(g_heap, 0, n * 2 + 2);
+    GAM_StrToWcs(m_b8, s);
+    m_28 |= 0x10;
+}
+
+// FUNCTION: GAME 0x10002c40
+void c_GAM_wndText::SetTextW(const unsigned short *s)
+{
+    int changed = 0;
+    if (m_b8) {
+        HeapFree(g_heap, 0, m_b8);
+        m_b8 = 0;
+        changed = 1;
+    }
+    if (!s) {
+        if (changed)
+            m_28 |= 0x10;
+        return;
+    }
+    int n = GAM_10023990(s);
+    if (!n) {
+        if (changed)
+            m_28 |= 0x10;
+        return;
+    }
+    m_b8 = (unsigned short *)HeapAlloc(g_heap, 0, n * 2 + 2);
+    GAM_WcsCpy(m_b8, s);
+    m_28 |= 0x10;
+}
