@@ -545,3 +545,36 @@ void c_GAM_wndText::SetTextW(const unsigned short *s)
     GAM_WcsCpy(m_b8, s);
     m_28 |= 0x10;
 }
+
+int GAM_ClipRect(RECT *d, const RECT *c);           // 0x10004a90
+void GAM_FillMem(void *p, int elsz, unsigned int count, int value); // 0x10023150
+
+class c_GAM_bmp32 {
+public:
+    void FillRect(RECT *r);                         // 0x10005a60
+
+    unsigned char _00[0x10];
+    unsigned int *m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+};
+
+// FUNCTION: GAME 0x10005a60
+void c_GAM_bmp32::FillRect(RECT *r)
+{
+    if (r->left >= r->right || r->top >= r->bottom)
+        return;
+    RECT c;
+    c.left = 0;
+    c.top = 0;
+    c.right = m_18;
+    c.bottom = m_1c;
+    if (!GAM_ClipRect(&c, r))
+        return;
+    unsigned int *p = m_10 + (m_18 * c.top + c.left);
+    for (int y = 0; y < c.bottom - c.top; y++) {
+        GAM_FillMem(p, 4, c.right - c.left, m_14);
+        p += m_18;
+    }
+}
