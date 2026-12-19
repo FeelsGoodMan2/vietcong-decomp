@@ -3664,13 +3664,19 @@ class c_GAM_ad280 {
 public:
     void Release();                                 // 0x101ad280
     void ForceAnim_DoStatic(char *name);            // 0x101ad490
+    void Destroy();                                 // 0x101ac200
 
     unsigned char _00[0x54];
     int m_54;
     int m_58;
     int m_5c;
     float m_60;
-    unsigned char _64[0x470];
+    unsigned char _64[8];
+    s_NOD *m_6c;
+    unsigned char _70[0x24];
+    struct s_SC_fpvRes *m_94[8];
+    unsigned char _b4[0x40c];
+    c_ske_stream *m_4c0[5];
     c_ske_stream *m_4d4;
 };
 
@@ -3752,4 +3758,72 @@ void c_SC_aiSt2::Forget(void *e)
     }
     if (AIF(0xdac) == e)
         AIF(0xdac) = 0;
+}
+
+class c_SC_resOwner {
+public:
+    void Func_10042730(void *p);                    // 0x10042730
+};
+
+struct s_SC_fpvRes {
+    void Unref();
+
+    c_SC_resOwner *m_00;
+    int _04;
+    void *m_08;
+    unsigned char _0c[0x50];
+    void *m_5c;
+    int m_60;
+    int m_64;
+    void *m_68;
+};
+
+static inline void SC_HeapFreeP(void *p)
+{
+    if (p)
+        HeapFree(g_heap, 0, p);
+}
+
+inline void s_SC_fpvRes::Unref()
+{
+    if (--m_60 == 0) {
+        if (m_00)
+            m_00->Func_10042730(&m_64);
+        if (m_08) {
+            HeapFree(g_heap, 0, m_08);
+            m_08 = 0;
+        }
+        if (m_68) {
+            HeapFree(g_heap, 0, m_68);
+            m_68 = 0;
+        }
+        if (m_5c) {
+            HeapFree(g_heap, 0, m_5c);
+            m_5c = 0;
+        }
+        SC_HeapFreeP(this);
+    }
+}
+
+// FUNCTION: GAME 0x101ac200
+void c_GAM_ad280::Destroy()
+{
+    int i;
+    Release();
+    for (i = 0; i < 5; i++) {
+        if (m_4c0[i]) {
+            ISKE_Release_c_AnimData(m_4c0[i]);
+            m_4c0[i] = 0;
+        }
+    }
+    if (m_6c) {
+        BES_ReleaseNOD(m_6c);
+        m_6c = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        if (m_94[i]) {
+            m_94[i]->Unref();
+            m_94[i] = 0;
+        }
+    }
 }
