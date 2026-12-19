@@ -891,18 +891,19 @@ struct s_GAM_col70 {
     s_NOD *m_70;
 };
 
-// STUB: GAME 0x101bdfd0 register allocation (esi)
+// FUNCTION: GAME 0x101bdfd0
 int SC_NOD_GetCollision2(s_GAM_col70 *p, int clr)
 {
     int r;
     if (p->m_70 && p->m_70->m_dobj) {
         c_PHS_do *d = p->m_70->m_dobj;
-        r = d->m_flags & 0x40;
+        unsigned int f = d->m_flags;
+        r = f & 0x40;
         if (clr)
-            d->m_flags &= ~0x40;
+            d->m_flags = f & ~0x40;
     } else {
-        COM_message("SC_NOD_GetCollision2failed");
         r = 0;
+        COM_message("SC_NOD_GetCollision2failed");
     }
     return r;
 }
@@ -4972,4 +4973,48 @@ void SC_101b97b0(s_GAM_v3m *pos, int a)
     m.m_11 = 0;
     m.m_15 = 0;
     GAM_10161d70(&m);
+}
+
+struct s_GAM_camState {
+    void *m_vt;
+    int m_mode;                     // +0x04
+    unsigned char _08[0x10];
+    float m_18;                     // +0x18
+    int m_1c;                       // +0x1c
+    unsigned char _20[0x38];
+    s_GAM_v3m m_58;                 // +0x58
+    unsigned char _64[0x24];
+    int m_88;                       // +0x88
+    float m_8c;                     // +0x8c
+    unsigned char _90[0xc];
+    float m_9c;                     // +0x9c
+};
+
+struct s_GAM_camSrc {
+    s_GAM_v3m m_pos;                // +0x00
+    unsigned char _0c[0x18];
+    float m_dir[3];                 // +0x24
+};
+
+extern s_GAM_camState g_10778120;
+extern s_GAM_camSrc g_10800a38;
+extern float g_10777648;
+void GAM_1012e880(int a);                           // 0x1012e880
+
+// FUNCTION: GAME 0x10131410
+void GAM_CamToSpectator()
+{
+    g_10778120.m_88 = 1;
+    g_10778120.m_8c = 3.0f;
+    if (g_10778120.m_mode != 4) {
+        COM_SPO_CameraTeleported();
+        g_10778120.m_mode = 4;
+    }
+    g_10778120.m_1c = *g_107c0fa0;
+    g_10778120.m_18 = 2.0f;
+    GAM_1012e880(0);
+    g_10778120.m_58 = g_10800a38.m_pos;
+    g_10778120.m_9c = -(float)atan2(g_10800a38.m_dir[0], g_10800a38.m_dir[1]);
+    g_10777648 = -(float)atan2(g_10800a38.m_dir[2],
+        sqrt(g_10800a38.m_dir[0] * g_10800a38.m_dir[0] + g_10800a38.m_dir[1] * g_10800a38.m_dir[1]));
 }

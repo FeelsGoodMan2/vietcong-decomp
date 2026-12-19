@@ -2090,3 +2090,38 @@ int c_GAM_player::FindWeaponDef(int id)
     }
     return 0;
 }
+
+class c_GNET_SpectatorCtrl {
+public:
+    int IsModeValid(unsigned int mode);             // 0x10148060
+
+    unsigned char _00[0xc];
+    unsigned int m_0c;
+    unsigned char _10[8];
+    unsigned int m_18;
+    unsigned char _1c[8];
+    unsigned int m_24;
+};
+
+// FUNCTION: GAME 0x10148060
+int c_GNET_SpectatorCtrl::IsModeValid(unsigned int mode)
+{
+    switch (mode) {
+    case 0:
+        if (SC_ggi(0x1f3) == 7)
+            break;
+        return m_0c > 0;
+    case 1:
+        if (SC_ggi(0x1f3) == 7)
+            break;
+        return m_18 > 0;
+    case 2:
+        return m_24 > 0;
+    case 3:
+        return 1;
+    default:
+        COM_message("c_GNET_SpectatorCtrl::IsModeValid() failed");
+        break;
+    }
+    return 0;
+}
