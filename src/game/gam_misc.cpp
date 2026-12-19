@@ -5365,3 +5365,46 @@ void c_GAM_panelF4::Layout()
     r.b = m_18;
     Func_10001a20(&r);
 }
+
+struct s_GAM_nodT {
+    unsigned char _00[0x68];
+    unsigned int m_68;
+    s_GAM_nodT **m_6c;
+    unsigned char _70[0xc];
+    int m_7c;
+};
+
+struct s_GAM_nodLst {
+    s_GAM_nodT *m_nod;
+    int m_04;
+    s_GAM_nodLst *m_next;
+};
+
+// FUNCTION: GAME 0x100399b0
+s_GAM_nodLst *GAM_CollectNods13(s_GAM_nodT *n)
+{
+    if (!n)
+        n = (s_GAM_nodT *)g_1022fc90;
+    s_GAM_nodLst *l;
+    if (n->m_7c == 0xd) {
+        l = (s_GAM_nodLst *)HeapAlloc(g_heap, 0, 0xc);
+        l->m_nod = n;
+        l->m_04 = 0;
+        l->m_next = 0;
+    } else {
+        l = 0;
+    }
+    for (unsigned int i = 0; i < n->m_68; i++) {
+        if (n->m_6c[i]) {
+            s_GAM_nodLst *c = GAM_CollectNods13(n->m_6c[i]);
+            if (c) {
+                s_GAM_nodLst *t = c;
+                while (t->m_next)
+                    t = t->m_next;
+                t->m_next = l;
+                l = c;
+            }
+        }
+    }
+    return l;
+}
