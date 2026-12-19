@@ -3983,3 +3983,43 @@ int SC_GetEntityPos(char *name, s_SC_entPos *out)
     out->m_0c = *e->m_80;
     return 1;
 }
+
+struct s_SC_m9 {
+    c_Vector3 a, b, c;
+};
+
+struct s_SC_nodCore {
+    int _00;
+    unsigned int m_04;
+    unsigned int **m_08;
+    unsigned char _0c[0x50];
+    s_SC_m9 *m_5c;
+    int _60;
+    unsigned int m_64;
+};
+
+struct s_SC_nodHdr {
+    int _00;
+    s_SC_nodCore *m_04;
+};
+
+// FUNCTION: GAME 0x101be4b0
+void SC_NOD_SetRot(s_NOD *n, s_SC_m9 *m)
+{
+    s_SC_nodHdr *h = (s_SC_nodHdr *)n;
+    s_SC_m9 *d = h->m_04->m_5c;
+    d->a = m->a;
+    d->b.x = m->b.x;
+    d->b.y = m->b.y;
+    d->b.z = m->b.z;
+    d->c.x = m->c.x;
+    d->c.y = m->c.y;
+    d->c.z = m->c.z;
+    h->m_04->m_64 |= 0xc;
+    s_SC_nodCore *c = h->m_04;
+    for (unsigned int i = 0; i < c->m_04; i++)
+        *c->m_08[i] |= 4;
+    c_PHS_do *o = BES_GetFirstDobj(n);
+    if (o)
+        PHS_ObjectIsTeleported(o);
+}
