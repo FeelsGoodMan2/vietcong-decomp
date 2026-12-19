@@ -3827,3 +3827,40 @@ void c_GAM_ad280::Destroy()
         }
     }
 }
+
+struct s_SC_tbl12 {
+    int m_00;
+    void *m_04;
+    void *m_08;
+};
+
+// GLOBAL: GAME 0x108125e0
+unsigned int g_108125e0;
+// GLOBAL: GAME 0x108125e4
+unsigned int g_108125e4;
+// GLOBAL: GAME 0x108125e8
+s_SC_tbl12 *g_108125e8;
+
+// FUNCTION: GAME 0x101bda70
+void SC_ClearTable(int freeAll)
+{
+    for (unsigned int i = 0; i < g_108125e4; i++) {
+        g_108125e8[i].m_00 = 0;
+        if (g_108125e8[i].m_04) {
+            HeapFree(g_heap, 0, g_108125e8[i].m_04);
+            g_108125e8[i].m_04 = 0;
+        }
+        if (g_108125e8[i].m_08) {
+            HeapFree(g_heap, 0, g_108125e8[i].m_08);
+            g_108125e8[i].m_08 = 0;
+        }
+    }
+    g_108125e4 = 0;
+    if (freeAll) {
+        if (g_108125e8) {
+            HeapFree(g_heap, 0, g_108125e8);
+            g_108125e8 = 0;
+        }
+        g_108125e0 = 0;
+    }
+}
