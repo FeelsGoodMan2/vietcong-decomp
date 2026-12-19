@@ -4897,3 +4897,45 @@ void c_GAM_saveObj::Load(char *buf, unsigned long &pos)
         GAM_SAV_Get(g_10210e30, buf, pos, 0x48);
     }
 }
+
+struct s_GAM_respawn {
+    float m_t;
+    int m_id;
+};
+
+// GLOBAL: GAME 0x107c09b8
+s_GAM_respawn g_107c09b8[64];
+// GLOBAL: GAME 0x1080099c
+unsigned int g_1080099c;
+
+struct s_GAM_mpPlR {
+    int m_id;
+    unsigned char _04[0x108];
+    int m_10c;
+    int m_110;
+    float m_114;
+};
+
+// FUNCTION: GAME 0x101650a0
+void GAM_QueueRespawn(s_GAM_mpPlR *pl, float t)
+{
+    if (t > 0.0f && g_1080099c < 64) {
+        for (unsigned int i = 0; i < g_1080099c; i++) {
+            if (g_107c09b8[i].m_id == pl->m_id) {
+                g_107c09b8[i].m_t = t;
+                return;
+            }
+        }
+        g_107c09b8[g_1080099c].m_id = pl->m_id;
+        g_107c09b8[g_1080099c].m_t = t;
+        g_1080099c++;
+        return;
+    }
+    int id = pl->m_id;
+    g_107bdc88.m_type = 0xd;
+    g_107bdc88.m_val = id;
+    GAM_1014b800(2, &g_107bdc88, 5, 1, 0);
+    pl->m_10c = 1;
+    pl->m_110 = 3;
+    pl->m_114 = 0.1f;
+}
