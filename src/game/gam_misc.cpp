@@ -2512,19 +2512,26 @@ int GAM_100e4fc0(int key, int b, int msg)
     return r;
 }
 
-// STUB: GAME 0x100a97f0 zero stores via edx and copy register choice
-void GAM_MatFromAxes(const c_Vector3 *x, const c_Vector3 *y, const c_Vector3 *z, float (*m)[4])
+// FUNCTION: GAME 0x100a97f0
+float *GAM_MatFromAxesF(const c_Vector3 *x, const c_Vector3 *y, const c_Vector3 *z, float *f)
 {
-    *(c_Vector3 *)m[0] = *x;
-    m[0][3] = 0;
-    *(c_Vector3 *)m[1] = *y;
-    m[1][3] = 0;
-    *(c_Vector3 *)m[2] = *z;
-    m[2][3] = 0;
-    m[3][0] = 0;
-    m[3][1] = 0;
-    m[3][2] = 0;
-    m[3][3] = 1.0f;
+    f[0] = x->x;
+    f[1] = x->y;
+    f[2] = x->z;
+    f[3] = 0.0f;
+    f[4] = y->x;
+    f[5] = y->y;
+    f[6] = y->z;
+    f[7] = 0.0f;
+    f[8] = z->x;
+    f[9] = z->y;
+    f[10] = z->z;
+    f[11] = 0.0f;
+    f[12] = 0.0f;
+    f[13] = 0.0f;
+    f[14] = 0.0f;
+    f[15] = 1.0f;
+    return f;
 }
 
 // GLOBAL: GAME 0x104f5ad4
