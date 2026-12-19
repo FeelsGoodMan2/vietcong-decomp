@@ -4939,3 +4939,41 @@ void GAM_QueueRespawn(s_GAM_mpPlR *pl, float t)
     pl->m_110 = 3;
     pl->m_114 = 0.1f;
 }
+
+struct s_GAM_evt14 {
+    int m_type;
+    int m_old;
+    int m_new;
+    int _0c;
+    int _10;
+};
+
+extern int g_1071d050;
+
+// STUB: GAME 0x101646f0 slot pointer/value register choice
+int GAM_SetSlotVal(int val, unsigned int id)
+{
+    if (id < 0xffffffff) {
+    unsigned int i;
+    for (i = 0; i < (unsigned int)g_107bf210; i++) {
+        if (g_107bf218[i]._00 == id) {
+            int old = g_107bf218[i].m_id;
+            int *pv = &g_107bf218[i].m_id;
+            s_GAM_evt14 e;
+            e.m_old = old;
+            e.m_type = 0x67;
+            e.m_new = val;
+            ((c_GAM_cb *)&g_1071d050)->Call((int)&e);
+            g_107c0c10.m_type = (char)0x8a;
+            g_107c0c10.m_01 = *pv;
+            g_107c0c10.m_05 = val;
+            GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
+            *pv = val;
+            break;
+        }
+    }
+    if (i == (unsigned int)g_107bf210)
+        return 0;
+    }
+    return 1;
+}
