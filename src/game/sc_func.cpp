@@ -3512,3 +3512,39 @@ void SC_GetRefPos(s_SC_posRef *r, c_Vector3 *out)
     p->Func_10032ee0(&tmp);
     SC_MatPos(out, &p->m_0c);
 }
+
+class c_SC_plTp {
+public:
+    void Func_1018b980(c_Vector3 v);                // 0x1018b980
+    void Func_101813f0(int teleport);               // 0x101813f0
+    int Func_1018ccc0();                            // 0x1018ccc0
+    void Func_1018c800(float t);                    // 0x1018c800
+
+    int _00;
+    int m_04;
+    unsigned char _08[0x66c];
+    int m_674;
+};
+
+struct s_SC_plRef {
+    unsigned char _00[0xf4];
+    c_SC_plTp *m_f4;
+};
+
+extern int g_10778140;
+
+// FUNCTION: GAME 0x101ba1c0
+void SC_P_Teleport(s_SC_plRef *pl, c_Vector3 *pos)
+{
+    if (!pl)
+        return;
+    pl->m_f4->Func_1018b980(*pos);
+    pl->m_f4->Func_101813f0(1);
+    if (!pl->m_f4->Func_1018ccc0())
+        pl->m_f4->Func_1018c800(1.0f);
+    c_SC_plTp *p = pl->m_f4;
+    if (p->m_04 == 1) {
+        p->m_674 = 0;
+        g_10778140 = 2;
+    }
+}
