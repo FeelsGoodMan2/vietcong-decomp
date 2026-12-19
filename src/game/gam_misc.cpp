@@ -5815,3 +5815,37 @@ int c_GAM_grid::ClearCell(unsigned int r, unsigned int c, unsigned int k)
     MarkDirty();
     return 1;
 }
+
+class c_GAM_slWnd {
+public:
+    void MarkDirty();                               // 0x10003170
+    void Send(int msg, int a, int b);               // 0x100027c0
+
+    unsigned char _00[0x18];
+    unsigned int m_18;
+    unsigned char _1c[0xdc];
+    int m_f8;
+    unsigned int m_fc;
+    unsigned int m_100;
+};
+
+// FUNCTION: GAME 0x100196d0
+int GAM_SliderCb(int a, c_GAM_slWnd *w, int msg, int v)
+{
+    int r = 1;
+    switch (msg) {
+    case 0x401:
+        w->m_f8 = v;
+        w->MarkDirty();
+        w->Send(0x604, w->m_f8, (w->m_18 - w->m_fc) / (w->m_100 + 2));
+        break;
+    case 0x402:
+        w->m_f8 = v;
+        w->MarkDirty();
+        w->Send(0x604, w->m_f8, (w->m_18 - w->m_fc) / (w->m_100 + 2));
+        break;
+    default:
+        r = 0;
+    }
+    return r;
+}
