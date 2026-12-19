@@ -1592,3 +1592,55 @@ void c_GAM_aiCfg::Init(int a)
     m_6c = 0.1f;
     m_78 = 2.0f;
 }
+
+struct s_GAM_memEnt {
+    c_Vector3 m_pos;
+    void *m_ent;
+    int _10;
+    int _14;
+    int m_18;
+    int _1c;
+};
+
+struct s_GAM_memSrc {
+    unsigned char _00[0xd0];
+    c_Vector3 m_d0;
+};
+
+class c_GAM_aiMemory {
+public:
+    void Remove(s_GAM_memSrc *e);                   // 0x10193240
+
+    unsigned char _00[0xc];
+    unsigned int m_0c;
+    unsigned char _10[8];
+    s_GAM_memEnt m_e[64];
+    unsigned char _818[4];
+    s_GAM_memSrc *m_81c;
+};
+
+// STUB: GAME 0x10193240 original keeps zero in ebx
+void c_GAM_aiMemory::Remove(s_GAM_memSrc *e)
+{
+    unsigned int i;
+    for (i = 0; i < m_0c; i++) {
+        if (m_e[i].m_ent == e) {
+            m_e[i].m_ent = 0;
+            m_e[i].m_18 = 0;
+            break;
+        }
+    }
+    c_Vector3 p = e->m_d0;
+    for (i = 0; i < m_0c; i++) {
+        s_GAM_memEnt *s = &m_e[i];
+        if (!s->m_ent) {
+            c_Vector3 q = s->m_pos;
+            float dx = p.x - q.x;
+            float dy = p.y - q.y;
+            if (dy * dy + dx * dx < 2.25f)
+                s->m_18 = 0;
+        }
+    }
+    if (m_81c == e)
+        m_81c = 0;
+}
