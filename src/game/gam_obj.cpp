@@ -3073,3 +3073,26 @@ void GAM_MusicSwitch(int fade, int a)
     g_1071baac = g_1071bb6c;
     g_1071bb6c->Play(a);
 }
+
+extern int *g_1071bbb4;
+// GLOBAL: GAME 0x1071bb88
+int g_1071bb88;
+int GAM_10101f50();                                 // 0x10101f50
+
+// FUNCTION: GAME 0x100e4320
+int GAM_GuiInit()
+{
+    if (g_1071bbd8)
+        return 1;
+    g_1071bb88 = 0;
+    g_1071bbb4 = 0;
+    g_1071bbcc = 0;
+    GAM_100896b0x(0x66112233, "GameGUI");
+    int r = GAM_10101f50();
+    if (r) {
+        GAM_100896b0(0x66112233);
+        return r;
+    }
+    g_1071bbd8 = 1;
+    return 0;
+}
