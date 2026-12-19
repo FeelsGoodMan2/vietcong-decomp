@@ -6000,6 +6000,8 @@ class c_GAM_dlgItems {
 public:
     int SetItemTextA(unsigned int i, int s);        // 0x1001bf80
     int SetItemTextB(unsigned int i, int s);        // 0x1001c020
+    void RemoveItem(int i, int f);                  // 0x1001b320
+    void RemoveByMask(int mask);                    // 0x1001b530
 
     unsigned char _00[0x12c];
     s_GAM_dlgItem **m_12c;
@@ -6041,4 +6043,42 @@ int c_GAM_dlgItems::SetItemTextB(unsigned int i, int s)
     c->m_18->Set110(c->m_18->Func_1000e120()->m_18 + 2);
     c->m_18->Func_1000ee70(s);
     return 1;
+}
+
+// FUNCTION: GAME 0x1001b530
+void c_GAM_dlgItems::RemoveByMask(int mask)
+{
+    if (!m_134)
+        return;
+    for (int i = m_134 - 1; i >= 0; i--) {
+        s_GAM_dlgItem *it = m_12c[i];
+        if (!it)
+            continue;
+        switch (it->m_00) {
+        case 1:
+            if (mask & 2)
+                RemoveItem(i, 0);
+            break;
+        case 2:
+            if (mask & 1)
+                RemoveItem(i, 0);
+            break;
+        case 3:
+            if (mask & 0x10)
+                RemoveItem(i, 0);
+            break;
+        case 5:
+            if (mask & 8)
+                RemoveItem(i, 0);
+            break;
+        case 6:
+            if (mask & 4)
+                RemoveItem(i, 0);
+            break;
+        case 4:
+            if (mask & 0x20)
+                RemoveItem(i, 0);
+            break;
+        }
+    }
 }
