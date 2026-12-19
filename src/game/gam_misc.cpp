@@ -5642,3 +5642,49 @@ void GAM_GuiShutdown()
     GAM_100131e0();
     g_1021e8f4 = 0;
 }
+
+int GAM_DecodeSigned7(unsigned long v);             // 0x100012b0
+
+struct s_GAM_sl6v {
+    int m_00;
+    int m_04;
+    float m_08;
+    int m_0c, m_10, m_14;
+};
+
+class c_GAM_sl6b {
+public:
+    void Set(s_GAM_sl6v *o);                        // 0x10014760
+    void Get(s_GAM_sl6v *o);                        // 0x10014830
+};
+
+class c_GAM_scrollWnd {
+public:
+    void MarkDirty();                               // 0x10003170
+    void OnMsg(int code, int a, unsigned long b, int c); // 0x100040d0
+
+    unsigned char _00[0xf4];
+    c_GAM_sl6b *m_f4;
+    int _f8;
+    int m_fc;
+    unsigned char _100[0x10];
+    int m_110;
+};
+
+// FUNCTION: GAME 0x100040d0
+void c_GAM_scrollWnd::OnMsg(int code, int a, unsigned long b, int c)
+{
+    if (code == 8 && m_f4) {
+        s_GAM_sl6v o;
+        m_f4->Get(&o);
+        float old = o.m_08;
+        int d = GAM_DecodeSigned7(b) * m_110;
+        o.m_08 -= d;
+        m_f4->Set(&o);
+        m_f4->Get(&o);
+        if (o.m_08 != old) {
+            m_fc = (int)o.m_08;
+            MarkDirty();
+        }
+    }
+}
