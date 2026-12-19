@@ -1,4 +1,5 @@
 address,name,size,match
+0x100011b0,GAM_GuiShutdown,176,100.00
 0x10001260,GAM_EncodeSigned7,80,32.50
 0x100012b0,GAM_DecodeSigned7,32,100.00
 0x100012d0,GAM_HeapFree,32,100.00
@@ -29,11 +30,14 @@ address,name,size,match
 0x10002750,c_GAM_nameNode::AddPair,112,100.00
 0x100028c0,c_GAM_node::Func_100028c0,64,100.00
 0x10002900,c_GAM_node::Func_10002900,64,100.00
+0x10002a00,c_GAM_wnd28::SetFlag20,128,100.00
 0x10002a80,c_GAM_node::Func_10002a80,96,100.00
 0x10002ae0,c_GAM_node::Func_10002ae0,64,100.00
 0x10002b20,c_GAM_node::SetSlot,32,100.00
 0x10002b40,c_GAM_node::SetSlot2,48,100.00
 0x10002b70,c_GAM_node::SetSlot3,48,100.00
+0x10002ba0,c_GAM_wndText::SetTextA,160,100.00
+0x10002c40,c_GAM_wndText::SetTextW,160,100.00
 0x10002ce0,c_GAM_nameNode::GetName,112,100.00
 0x10002ef0,c_GAM_node::SetBuf,96,100.00
 0x10002f50,c_GAM_node::SetRes,80,100.00
@@ -57,6 +61,7 @@ address,name,size,match
 0x10003ed0,c_GAM_flag01::operator=,96,100.00
 0x10003f30,c_GAM_str::operator==,32,87.50
 0x10003f50,GAM_TwoValMsg,96,100.00
+0x100040d0,c_GAM_scrollWnd::OnMsg,160,100.00
 0x10004390,c_GAM_info::GetInfo,48,100.00
 0x10004a00,GAM_GuibInit,48,97.92
 0x10004a40,GAM_10004a40,32,100.00
@@ -67,6 +72,7 @@ address,name,size,match
 0x10005770,c_GAM_bitmap::Blit,80,100.00
 0x100057c0,c_GAM_bitmap::BlitMasked,96,100.00
 0x10005820,c_GAM_bitmap::Func_10005820,80,100.00
+0x10005a60,c_GAM_bmp32::FillRect,160,100.00
 0x10005b00,c_GAM_5a60::Func_10005b00,64,100.00
 0x10005b40,c_GAM_canvas::FrameRect,96,100.00
 0x100060f0,c_GAM_ref8::Set14,16,100.00
@@ -96,6 +102,8 @@ address,name,size,match
 0x1000a880,c_GAM_hitWnd::HitTest,112,100.00
 0x1000afe0,GAM_1000afe0,80,100.00
 0x1000b1f0,c_GAM_combo::SetVisRows,112,100.00
+0x1000b260,c_GAM_combo::AddItemA,160,100.00
+0x1000b300,c_GAM_combo::AddItemB,160,100.00
 0x1000b3a0,c_GAM_outer::Func_1000b3a0,32,100.00
 0x1000b3c0,c_GAM_outer::Func_1000b3c0,32,100.00
 0x1000b3e0,c_GAM_outer::Func_1000b3e0,32,100.00
@@ -108,13 +116,17 @@ address,name,size,match
 0x1000b620,c_GAM_twoSink::SetBufAll,48,100.00
 0x1000b650,c_GAM_scrollView::SetDims,96,100.00
 0x1000b790,GAM_FreeHeapObj,64,100.00
+0x1000b940,c_GAM_selBox::Init,144,100.00
+0x1000bb80,c_GAM_selBox::Apply,144,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
+0x1000c240,c_GAM_wtextBuf::Resize,160,100.00
 0x1000c3a0,c_GAM_editBox::SetText,112,100.00
 0x1000c410,c_GAM_wtext::Copy,64,100.00
 0x1000c450,c_GAM_textNode::GetText,80,100.00
 0x1000c4a0,c_GAM_nodeS::SetChar,32,100.00
 0x1000c4c0,c_GAM_c210::SetPos,80,100.00
 0x1000c5c0,c_GAM_c210::GetSel,96,100.00
+0x1000d4d0,c_GAM_editW::MeasureTo,144,100.00
 0x1000dc60,c_GAM_inner::SwapF0,32,100.00
 0x1000dc80,c_GAM_inner::GetF0,16,100.00
 0x1000dc90,c_GAM_inner::Func_1000dc90,16,100.00
@@ -159,6 +171,7 @@ address,name,size,match
 0x10017a70,c_GAM_ent16s::SwapA,48,100.00
 0x10017aa0,c_GAM_grid::SetColName,48,100.00
 0x10017ad0,c_GAM_grid::GetCell,96,100.00
+0x10017d60,c_GAM_grid::ClearCell,144,100.00
 0x10017ed0,c_GAM_misc::Get118,16,100.00
 0x10017ee0,c_GAM_misc::GetF4,16,100.00
 0x10018020,c_GAM_grid::SetRowFlag,112,100.00
@@ -168,12 +181,20 @@ address,name,size,match
 0x10018520,c_GAM_grid::SetColor,112,100.00
 0x10018590,c_GAM_hnode2::Handle,80,68.75
 0x10018dd0,c_GAM_listBox::Resize,80,100.00
+0x100196d0,GAM_SliderCb,96,100.00
+0x10019770,c_GAM_arr16::Insert,144,100.00
 0x10019950,c_GAM_flagPair::c_GAM_flagPair,16,100.00
 0x10019960,c_GAM_flagPair::operator=,48,100.00
+0x10019990,c_GAM_ptrArr::Resize,160,100.00
 0x1001aab0,GAM_ScrKeyHandler,96,100.00
+0x1001ab10,GAM_ScrMouseHandler,144,100.00
 0x1001afc0,c_GAM_escNode::Handle,96,30.21
+0x1001b530,c_GAM_dlgItems::RemoveByMask,144,100.00
 0x1001bf00,c_GAM_cellGrid::SetCellSlot,112,29.46
+0x1001bf80,c_GAM_dlgItems::SetItemTextA,160,100.00
+0x1001c020,c_GAM_dlgItems::SetItemTextB,160,100.00
 0x1001c0c0,c_GAM_escNode2::Handle,96,25.00
+0x1001c120,c_GAM_panelF4::Layout,128,100.00
 0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
 0x1001e460,GAM_API_1001e460,16,100.00
 0x1001e5d0,GAM_API_1001e5d0,16,100.00
@@ -281,6 +302,8 @@ address,name,size,match
 0x100256e0,c_GAM_self::c_GAM_self,16,100.00
 0x10025d50,c_GAM_par2::GetId,112,100.00
 0x10025dc0,c_GAM_par2::Find,112,100.00
+0x10025e30,c_GAM_mtlPair::SetA,144,100.00
+0x10025ec0,c_GAM_mtlPair::SetB,144,100.00
 0x10025f50,c_GAM_par2::GetA,48,100.00
 0x10025f80,c_GAM_par2::SetA,112,100.00
 0x10025ff0,c_GAM_par2::GetB,48,100.00
@@ -329,6 +352,7 @@ address,name,size,match
 0x100390d0,GAM_Nop_100390d0,16,100.00
 0x100390e0,GAM_Nop_100390e0,16,100.00
 0x10039780,GAM_FreeNodeLinks,112,100.00
+0x100399b0,GAM_CollectNods13,144,100.00
 0x10039fd0,GAM_Nop_10039fd0,16,100.00
 0x10041cd0,c_GAM_vec3f::Div,80,100.00
 0x10041d20,c_GAM_vec::Dot,32,87.50
@@ -353,6 +377,7 @@ address,name,size,match
 0x1004ab80,c_ED_ent_list::GetFirstSel,32,100.00
 0x1004aba0,c_ED_ent_list::GetFirstSel08,48,100.00
 0x1004abd0,c_ED_ent_list::ClearSel,64,100.00
+0x1004b370,c_GAM_multiSel::CommonAxis,128,100.00
 0x1004b3f0,c_ED_ent_list::ComSel_GetObj_0b,96,100.00
 0x1004b450,c_ED_ent_list::ComSel_GetObjF_10,112,100.00
 0x1004b4c0,c_ED_ent_list::ComSel_GetObjF_1e,112,100.00
@@ -600,6 +625,7 @@ address,name,size,match
 0x100e41a0,GAM_MusicSwitch,128,100.00
 0x100e4250,GAM_100e4250,64,100.00
 0x100e4290,c_GAM_menuSnd::Handle,144,99.31
+0x100e4320,GAM_GuiInit,112,100.00
 0x100e4390,GAM_100e4390,80,100.00
 0x100e4fc0,GAM_100e4fc0,80,100.00
 0x100e58c0,GAM_100e58c0,64,100.00
@@ -613,12 +639,14 @@ address,name,size,match
 0x100ea210,GAM_TokenLen,80,92.50
 0x100ea260,GAM_TokLen,64,100.00
 0x100ea380,c_GAM_ptrVec::Free,16,100.00
+0x100ea9b0,c_GAM_listBox::Select,112,45.54
 0x100eaa30,c_GAM_ptrVec::Get,32,100.00
 0x100eacb0,GAM_100eacb0,64,100.00
 0x100eacf0,GAM_100eacf0,32,100.00
 0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100ebb40,GAM_FreeFree3,112,100.00
 0x100ee1d0,GAM_100ee1d0,32,100.00
+0x100ee520,c_GAM_dlgRun::Init,128,100.00
 0x100ee9d0,c_GAM_ee9d0::Get34,16,100.00
 0x100ee9e0,GAM_100ee9e0,32,100.00
 0x100eeab0,GAM_FreeTwoBufs,96,100.00
@@ -657,6 +685,7 @@ address,name,size,match
 0x101112b0,s_GAM_plugin::Unload,80,100.00
 0x10111430,c_GAM_pick2::Pick,64,100.00
 0x10111470,c_GAM_hradba::GetPath,48,100.00
+0x10111a20,c_GAM_cbHook::Fire,144,20.83
 0x10112070,c_GAM_cb::Call,32,100.00
 0x10112090,c_GAM_ev12::Set,32,100.00
 0x101120b0,s_GAM_dwnld::Exit,48,100.00
@@ -901,6 +930,7 @@ address,name,size,match
 0x10160c00,GAM_SetStatic,80,100.00
 0x101611c0,GAM_101611c0,64,100.00
 0x10161200,GNET_SRV_SendBurning,64,100.00
+0x101617d0,GAM_MsgPickup,144,100.00
 0x10161860,GAM_10161860,64,100.00
 0x10161a90,GAM_10161a90,64,100.00
 0x10161ad0,GAM_10161ad0,48,100.00
@@ -1422,6 +1452,7 @@ address,name,size,match
 0x101bd4f0,SC_SND_PlaySoundCtrl,64,100.00
 0x101bd530,SC_SND_GetSoundLen,80,100.00
 0x101bd580,SC_SND_PlaySound3D,96,100.00
+0x101bd5e0,SC_SND_PlayAt,160,100.00
 0x101bd680,SC_SND_PlaySound2D,32,100.00
 0x101bd6a0,SC_SND_PlaySoundPl,80,100.00
 0x101bd6f0,GAM_PlayRadioSnd,128,100.00
@@ -1435,6 +1466,7 @@ address,name,size,match
 0x101bd850,SC_101bd850,32,100.00
 0x101bd870,SC_101bd870,16,100.00
 0x101bd880,SC_GetRefPos,128,96.88
+0x101bda70,SC_ClearTable,176,100.00
 0x101bdbe0,SC_NOD_ResetDSTR,64,100.00
 0x101bdc20,SC_NOD_Detach,64,100.00
 0x101bdfd0,SC_NOD_GetCollision2,80,100.00
@@ -1449,6 +1481,7 @@ address,name,size,match
 0x101be400,SC_NOD_Get,64,100.00
 0x101be440,SC_GetNodEntity,32,100.00
 0x101be460,SC_Get5c,32,18.75
+0x101be4b0,SC_NOD_SetRot,144,100.00
 0x101be540,SC_SetFlag1,48,100.00
 0x101be7c0,SC_PC_WeaponToggle,64,100.00
 0x101be870,SC_MANM_Release,32,100.00
@@ -1457,6 +1490,7 @@ address,name,size,match
 0x101be8d0,SC_MANM_Set,112,100.00
 0x101be940,SC_DUMMY_Set_DoNotRenHier,80,100.00
 0x101be990,SC_SetFlag8000,48,100.00
+0x101beac0,SC_PathSamplePos,128,83.59
 0x101bed00,SC_101bed00,48,100.00
 0x101bef60,SC_101bef60,48,100.00
 0x101bf120,SC_101bf120,48,100.00
@@ -1517,6 +1551,7 @@ address,name,size,match
 0x101bfd00,SC_Set1080d468,16,100.00
 0x101bfd10,SC_Set10779294,16,100.00
 0x101bfd20,SC_SetNot10777fc0,32,100.00
+0x101bfd40,SC_AddExLight,160,100.00
 0x101bfde0,SC_SetVideoOpt04,16,100.00
 0x101bfdf0,SC_SetFlag200000,48,100.00
 0x101bfe20,SC_SetNot10777fc4,32,100.00
@@ -1536,6 +1571,7 @@ address,name,size,match
 0x101c01e0,SC_101c01e0,32,100.00
 0x101c0200,SC_Set_GoToPC_snd,64,100.00
 0x101c0240,SC_101c0240,16,100.00
+0x101c0250,SC_GetEntityPos,176,41.48
 0x101c0300,SC_101c0300,48,87.50
 0x101c04b0,GAM_101c04b0,80,100.00
 0x101c1de0,GAM_101c1de0,32,100.00
