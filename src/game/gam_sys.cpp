@@ -5025,3 +5025,38 @@ void c_GAM_mpStats::Send(int rel, int all)
             GAM_1014b800(m_id, &g_107c03a0, 0xd, 0, 0);
     }
 }
+
+class c_GAM_pktBuf {
+public:
+    void Put(const void *data, unsigned int len, int a, int b, int c); // 0x1016a1c0
+
+    char *m_buf;
+    unsigned int m_used;
+    unsigned int m_cap;
+    unsigned int m_grow;
+};
+
+// FUNCTION: GAME 0x1016a1c0
+void c_GAM_pktBuf::Put(const void *data, unsigned int len, int a, int b, int c)
+{
+    while (m_used + len + 0x10 > m_cap) {
+        char *n = (char *)HeapAlloc(g_heap, 0, m_grow + m_cap);
+        memcpy(n, m_buf, m_cap);
+        if (m_buf) {
+            HeapFree(g_heap, 0, m_buf);
+            m_buf = 0;
+        }
+        m_cap += m_grow;
+        m_buf = n;
+    }
+    *(int *)(m_buf + m_used) = c;
+    m_used += 4;
+    *(int *)(m_buf + m_used) = a;
+    m_used += 4;
+    *(int *)(m_buf + m_used) = b;
+    m_used += 4;
+    *(unsigned int *)(m_buf + m_used) = len;
+    m_used += 4;
+    memcpy(m_buf + m_used, data, len);
+    m_used += len;
+}
