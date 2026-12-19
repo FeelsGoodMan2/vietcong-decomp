@@ -719,6 +719,7 @@ public:
     void Sabotage();                                // 0x10181340
     c_Vector3 *Get_10c_48();                        // 0x101814f0
     c_Vector3 *Get_10c_28();                        // 0x10181500
+    void Func_10178070(int a);                      // 0x10178070
     void *Get_85c();                                // 0x101874f0
     int GetType();                                  // 0x10187500
     c_Vector3 *GetPos();                            // 0x1018b9d0

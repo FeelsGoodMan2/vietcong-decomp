@@ -2125,3 +2125,40 @@ int c_GNET_SpectatorCtrl::IsModeValid(unsigned int mode)
     }
     return 0;
 }
+
+extern int g_1020da78[0x47];
+void GAM_100cc2c0(int a, int id, int c, int d, int e, int f, int g, int h, int i, int j,
+                  int k, int l, int m, int n); // 0x100cc2c0
+
+#pragma pack(push, 1)
+struct s_GAM_msgPick {
+    unsigned char m_00;
+    int m_01;
+    int m_05;
+    int m_09;
+    int m_0d;
+};
+#pragma pack(pop)
+
+// FUNCTION: GAME 0x101617d0
+void GAM_MsgPickup(s_GAM_msgPick *m)
+{
+    if (m->m_09 && g_curPlayer && g_curPlayer->m_10c->m_00 == m->m_0d)
+        g_curPlayer->Func_10178070(m->m_09);
+    if (g_1020da78[0])
+        return;
+    int s = m->m_01;
+    int f;
+    if (s == -1) {
+        s = 0x3b;
+        f = 1;
+    } else if (s == -2) {
+        s = 0x32;
+        f = 1;
+    } else {
+        f = 0;
+    }
+    if (GAM_100cd590(m->m_05))
+        return;
+    GAM_100cc2c0(s, m->m_05, 0, 0, 0, 0, 0, 0, 0, 0, f, 0, 0, 0);
+}
