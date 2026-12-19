@@ -5558,3 +5558,37 @@ float c_GAM_multiSel::CommonAxis(int axis)
     }
     return r;
 }
+
+struct s_GAM_selSt {
+    int m_00;
+    int m_04;
+    int *m_08;
+};
+
+class c_GAM_selBox {
+public:
+    void Apply(s_GAM_selSt *s);                     // 0x1000bb80
+    int Init(s_GAM_selSt *cnt, s_GAM_selSt *s);     // 0x1000b940
+
+    unsigned char _00[0xf8];
+    unsigned int m_f8;
+    unsigned char _fc[8];
+    int m_104;
+    int m_108;
+    int *m_10c;
+    int *m_110;
+};
+
+// FUNCTION: GAME 0x1000b940
+int c_GAM_selBox::Init(s_GAM_selSt *cnt, s_GAM_selSt *s)
+{
+    if (!cnt->m_00)
+        return 0;
+    m_10c = (int *)HeapAlloc(g_heap, 0, cnt->m_00 << 2);
+    m_110 = (int *)HeapAlloc(g_heap, 0, cnt->m_00 << 2);
+    GAM_ZeroMem(m_10c, cnt->m_00 << 2);
+    GAM_ZeroMem(m_110, cnt->m_00 << 2);
+    m_f8 = cnt->m_00;
+    Apply(s);
+    return 1;
+}

@@ -3158,3 +3158,45 @@ void c_GAM_mtlPair::SetB(s_GAM_mtl30 *m, unsigned int fl)
     if (fl & 8)
         m_130.m_28 = m->m_28;
 }
+
+struct s_GAM_selSt {
+    int m_00;
+    int m_04;
+    int *m_08;
+};
+
+class c_GAM_selBox {
+public:
+    void MarkDirty();                               // 0x10003170
+    void Func_1000bc10();                           // 0x1000bc10
+    void Apply(s_GAM_selSt *s);                     // 0x1000bb80
+
+    unsigned char _00[0xf8];
+    unsigned int m_f8;
+    unsigned char _fc[8];
+    int m_104;
+    int m_108;
+    int *m_10c;
+    int *m_110;
+};
+
+// FUNCTION: GAME 0x1000bb80
+void c_GAM_selBox::Apply(s_GAM_selSt *s)
+{
+    int ch = 0;
+    for (unsigned int i = 0; i < m_f8; i++) {
+        if (m_10c[i] != s->m_08[i]) {
+            ch = 1;
+            m_10c[i] = s->m_08[i];
+        }
+    }
+    if (ch)
+        Func_1000bc10();
+    if (s->m_00 != m_104 && s->m_04 != m_108)
+        ch |= 1;
+    if (ch) {
+        m_104 = s->m_00;
+        m_108 = s->m_04;
+        MarkDirty();
+    }
+}
