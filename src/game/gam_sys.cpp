@@ -5060,3 +5060,45 @@ void c_GAM_pktBuf::Put(const void *data, unsigned int len, int a, int b, int c)
     memcpy(m_buf + m_used, data, len);
     m_used += len;
 }
+
+class c_GAM_demoRec {
+public:
+    int Close();                                    // 0x1016aa10
+
+    unsigned char _00[0x10];
+    c_GAM_pktBuf *m_10;
+    FILE *m_14;
+    unsigned char _18[0x50];
+    unsigned int m_68;
+    int _6c;
+    void *m_70;
+};
+
+// FUNCTION: GAME 0x1016aa10
+int c_GAM_demoRec::Close()
+{
+    if (m_10) {
+        FILE *f = m_14;
+        fwrite(&m_68, 1, 4, f);
+        if (m_68)
+            fwrite(m_70, 1, m_68 * 0x14, f);
+        f = m_14;
+        c_GAM_pktBuf *b = m_10;
+        fwrite(&b->m_used, 1, 4, f);
+        fwrite(b->m_buf, 1, b->m_used, f);
+        fclose(m_14);
+        b = m_10;
+        if (b->m_buf) {
+            HeapFree(g_heap, 0, b->m_buf);
+            b->m_buf = 0;
+        }
+        b->m_used = 0;
+        b->m_cap = 0;
+        if (m_10) {
+            HeapFree(g_heap, 0, m_10);
+            m_10 = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
