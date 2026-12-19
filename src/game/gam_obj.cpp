@@ -3200,3 +3200,4 @@ void c_GAM_selBox::Apply(s_GAM_selSt *s)
         MarkDirty();
     }
 }
+

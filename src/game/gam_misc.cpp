@@ -5592,3 +5592,53 @@ int c_GAM_selBox::Init(s_GAM_selSt *cnt, s_GAM_selSt *s)
     Apply(s);
     return 1;
 }
+
+void GAM_10004a40();                                // 0x10004a40
+void GAM_100131e0();                                // 0x100131e0
+
+class c_GAM_ref8b {
+public:
+    void Release();                                 // 0x100054f0
+};
+int GAM_100896b0(unsigned long magic);             // 0x100896b0
+
+struct s_GAM_guiRoot {
+    int m_00;
+    void *m_04;
+    unsigned char _08[0x8c];
+    c_GAM_ref8b *m_94;
+    c_GAM_ref8b *m_98;
+    int _9c;
+    int m_a0;
+};
+
+// GLOBAL: GAME 0x1021e8f0
+s_GAM_guiRoot *g_1021e8f0;
+// GLOBAL: GAME 0x1021e8f4
+int g_1021e8f4;
+
+// FUNCTION: GAME 0x100011b0
+void GAM_GuiShutdown()
+{
+    if (!g_1021e8f4)
+        return;
+    s_GAM_guiRoot *p = g_1021e8f0;
+    if (p) {
+        GAM_10023cb0(p->m_00, 1, 0);
+        GAM_10023cb0(p->m_a0, 1, 0);
+        if (p->m_04) {
+            HeapFree(g_heap, 0, p->m_04);
+            p->m_04 = 0;
+        }
+        if (p->m_94)
+            p->m_94->Release();
+        if (p->m_98)
+            p->m_98->Release();
+        delete p;
+        g_1021e8f0 = 0;
+    }
+    GAM_100896b0(0x88447373);
+    GAM_10004a40();
+    GAM_100131e0();
+    g_1021e8f4 = 0;
+}
