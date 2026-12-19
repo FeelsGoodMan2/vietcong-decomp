@@ -3913,3 +3913,43 @@ int SC_PathSamplePos(int id, float t, c_Vector3 *out)
     }
     return 0;
 }
+
+struct s_SC_lightDef {
+    c_Vector3 m_pos;
+    float m_0c;
+    c_Vector3 m_col;
+    float m_1c;
+    int m_20;
+};
+
+struct s_SC_light44 {
+    c_Vector3 m_pos;
+    float m_0c;
+    float m_10, m_14, m_18;
+    float m_1c;
+    unsigned long m_20;
+    int _24;
+    c_Vector3 m_col;
+    int _34[4];
+};
+
+// FUNCTION: GAME 0x101bfd40
+void SC_AddExLight(s_SC_lightDef *d)
+{
+    s_SC_light44 l;
+    unsigned long fl;
+    memset(&l, 0, sizeof(l));
+    l.m_pos.x = d->m_pos.x;
+    l.m_pos.y = d->m_pos.y;
+    l.m_pos.z = d->m_pos.z;
+    l.m_0c = d->m_0c;
+    l.m_10 = 0.0f;
+    l.m_14 = 0.0f;
+    l.m_18 = 0.0f;
+    l.m_1c = 1.0f;
+    l.m_20 = 0x80;
+    l.m_col = d->m_col;
+    if (d->m_20)
+        fl |= 1;
+    COM_ExLight_Add((s_lig_light *)&l, d->m_1c, fl);
+}
