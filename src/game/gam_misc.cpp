@@ -1538,9 +1538,12 @@ class c_GAM_ad280 {
 public:
     void Release();                                 // 0x101ad280
 
-    unsigned char _00[0x58];
+    unsigned char _00[0x54];
+    int m_54;
     int m_58;
-    unsigned char _5c[0x478];
+    int m_5c;
+    float m_60;
+    unsigned char _64[0x470];
     c_ske_stream *m_4d4;
     unsigned char _4d8[4];
     s_NOD *m_4dc;

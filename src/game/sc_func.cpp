@@ -3652,3 +3652,49 @@ void SC_AI_ResetToPlayer(s_SC_aiOwner **list, unsigned int n)
         }
     }
 }
+
+struct s_SC_animHdr {
+    int _00;
+    int _04;
+    float m_08;
+    unsigned int m_0c;
+};
+
+class c_GAM_ad280 {
+public:
+    void Release();                                 // 0x101ad280
+    void ForceAnim_DoStatic(char *name);            // 0x101ad490
+
+    unsigned char _00[0x54];
+    int m_54;
+    int m_58;
+    int m_5c;
+    float m_60;
+    unsigned char _64[0x470];
+    c_ske_stream *m_4d4;
+};
+
+// FUNCTION: GAME 0x101ad490
+void c_GAM_ad280::ForceAnim_DoStatic(char *name)
+{
+    if (!name) {
+        if (m_54 == 4) {
+            m_5c = (int)name;
+            m_54 = 3;
+            m_60 = 0.2f;
+        }
+        return;
+    }
+    if (!BF_FileExist(name))
+        COM_message("s_GAM_FPV::ForceAnim_DoStatic('%s') : file not found", name);
+    Release();
+    m_4d4 = SKE_LoadAnimData(name);
+    if (m_4d4) {
+        m_54 = 4;
+        m_5c = 0;
+        s_SC_animHdr *h = *(s_SC_animHdr **)m_4d4;
+        float v = (float)(h->m_0c - 1) / h->m_08;
+        m_58 = 5;
+        m_60 = v;
+    }
+}
