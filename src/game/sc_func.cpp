@@ -3864,3 +3864,22 @@ void SC_ClearTable(int freeAll)
         g_108125e0 = 0;
     }
 }
+
+struct s_SC_sndSrc {
+    int _00;
+    c_Vector3 *m_04;
+};
+
+// FUNCTION: GAME 0x101bd5e0
+void SC_SND_PlayAt(unsigned long id, s_SC_sndSrc *src, float *t)
+{
+    float v;
+    if (t)
+        v = *t;
+    else
+        v = 0.0f;
+    SNDS_PlaySound(0, id, COM_SndCtrl_Create(src->m_04, 2, 0), 2, 0, 0x80001000, (int)(v * 1000.0f), 0);
+    unsigned long len;
+    if (id && t && SNDS_GetSoundLength(id, &len))
+        *t += len * 0.001f;
+}
