@@ -5505,3 +5505,56 @@ c_GAM_dlgRun *c_GAM_dlgRun::Init(s_GAM_dlgDef *d)
     g_1071c120 = this;
     return this;
 }
+
+class c_GAM_vobj80 {
+public:
+    virtual void V00();
+    virtual void V01();
+    virtual void V02();
+    virtual void V03();
+    virtual void V04();
+    virtual void V05();
+    virtual void V06();
+    virtual void V07();
+    virtual void V08();
+    virtual void V09();
+    virtual void V10();
+    virtual void Get(int what, float *out);
+};
+
+struct s_GAM_obj80 {
+    unsigned char _00[0x80];
+    c_GAM_vobj80 *m_80;
+};
+
+struct s_GAM_pair8 {
+    int _00;
+    s_GAM_obj80 *m_04;
+};
+
+class c_GAM_multiSel {
+public:
+    float CommonAxis(int axis);                     // 0x1004b370
+
+    unsigned char _00[0x2c];
+    s_GAM_pair8 *m_2c;
+    unsigned int m_30;
+};
+
+// FUNCTION: GAME 0x1004b370
+float c_GAM_multiSel::CommonAxis(int axis)
+{
+    float r;
+    for (unsigned int i = 0; i < m_30; i++) {
+        s_GAM_obj80 *o = m_2c[i].m_04;
+        if (o) {
+            float v[3];
+            o->m_80->Get(6, v);
+            if (i == 0)
+                r = v[axis];
+            else if (fabs(r - v[axis]) > 0.01)
+                return 0.0f;
+        }
+    }
+    return r;
+}
