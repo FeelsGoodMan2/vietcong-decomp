@@ -6082,3 +6082,26 @@ void c_GAM_dlgItems::RemoveByMask(int mask)
         }
     }
 }
+
+// FUNCTION: GAME 0x1001ab10
+int GAM_ScrMouseHandler(int a, int x, int msg, int y)
+{
+    s_GAM_keyMsg m;
+    memset(&m, 0, sizeof(m));
+    m.m_00 = g_1071bbc0;
+    switch (msg) {
+    case 0x501:
+        m.m_04 = 0x10000010;
+        m.m_08 = x;
+        m.m_0c = y;
+        break;
+    case 0x503:
+        m.m_04 = 0x10000011;
+        m.m_08 = x;
+        m.m_0c = y;
+        break;
+    }
+    if (m.m_04)
+        SCR_ExecScript(g_1071bbc8, &m);
+    return 0;
+}
