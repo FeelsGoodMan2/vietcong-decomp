@@ -1105,8 +1105,11 @@ address,name,size,match
 0x10192040,s_GAM_PL_stats::Find,64,100.00
 0x10192080,s_GAM_PL_stats::Func_10192080,160,100.00
 0x10192120,s_GAM_PL_stats::Free,128,100.00
+0x101928c0,c_GAM_aiMask::Accepts,192,100.00
+0x10193240,c_GAM_aiMemory::Remove,224,7.14
 0x101939a0,c_GAM_visList::Collect,144,24.31
 0x10193cb0,s_GAM_pos::Dist2,48,100.00
+0x101941a0,c_GAM_aiCfg::Init,208,84.62
 0x101973f0,s_GAM_PL_678::SetE94Sq,32,100.00
 0x10197410,s_GAM_PL_678::Func_10197410,32,100.00
 0x10199bc0,s_GAM_PL_678::Func_10199bc0,144,22.22
@@ -1148,6 +1151,7 @@ address,name,size,match
 0x101abf50,GAM_SetPlMode0,64,100.00
 0x101abf90,SC_AI_ResetToPlayer,128,28.91
 0x101ac010,GAM_ResetAiList,112,100.00
+0x101ac200,c_GAM_ad280::Destroy,240,100.00
 0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
 0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ad490,c_GAM_ad280::ForceAnim_DoStatic,176,100.00
