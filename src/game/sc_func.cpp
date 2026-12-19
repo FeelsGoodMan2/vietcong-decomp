@@ -3568,3 +3568,37 @@ void SC_InitXset()
             g_10777710 = 2;
     }
 }
+
+class c_SC_plSpk {
+public:
+    c_Vector3 *Func_101814f0();                     // 0x101814f0
+};
+
+struct s_SC_plRef2 {
+    unsigned char _00[0xf4];
+    c_SC_plSpk *m_f4;
+};
+
+unsigned int GAM_101d7632(const unsigned short *s);  // 0x101d7632
+void GAM_10118ee0(unsigned short *txt, c_Vector3 *pos, c_SC_plSpk *p, int a, int b,
+    float *t, float dur, int c, int d);              // 0x10118ee0
+
+// STUB: GAME 0x101ba610 duration temp register choice (eax vs ecx)
+void SC_P_SpeechW(s_SC_plRef2 *pl, unsigned short *txt, float *time, int c)
+{
+    if (!pl)
+        return;
+    c_SC_plSpk *p = pl->m_f4;
+    if (!p)
+        return;
+    float t;
+    if (time)
+        t = *time;
+    else
+        t = 0.0f;
+    float dur;
+    GAM_10118ee0(txt, p->Func_101814f0(), p, 0, 0, &t,
+        dur = (float)(GAM_101d7632(txt) * 80 + 1000) * 0.001f, c, 0);
+    if (time)
+        *time = t + dur;
+}
