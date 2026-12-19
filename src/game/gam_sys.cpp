@@ -4557,3 +4557,69 @@ void GAM_FadeTick(float dt)
         }
     }
 }
+
+struct s_GAM_netId {
+    unsigned char _00[8];
+    int m_08;
+    int m_0c;
+    int m_10;
+};
+
+struct s_GAM_aiPl {
+    unsigned char _00[0xf4];
+    s_GAM_netId *m_f4;
+};
+
+struct s_GAM_plRef {
+    unsigned char _00[0x10c];
+    int m_10c;
+};
+
+extern int g_10779294;
+extern int g_10777350;
+extern int g_10777354;
+extern int g_10777324;
+s_GAM_plRef *GAM_PL_FindByNetId(unsigned int id);   // 0x1018ec80
+
+// FUNCTION: GAME 0x10125e50
+void GAM_SaveScriptState()
+{
+    int id;
+    s_GAM_aiPl *p = (s_GAM_aiPl *)g_10776d1c;
+    if (p && p->m_f4)
+        id = (((p->m_f4->m_08 << 8) + p->m_f4->m_0c) << 16) + p->m_f4->m_10;
+    else
+        id = -1;
+    GAM_SAV_Extend(&id, 4);
+    GAM_SAV_Extend(&g_10768544, 4);
+    GAM_SAV_Extend(&g_107632e0, 0xc);
+    GAM_SAV_Extend(&g_1075ce1c, 4);
+    GAM_SAV_Extend(&g_10779294, 4);
+    GAM_SAV_Extend(&g_10777350, 4);
+    GAM_SAV_Extend(&g_10777354, 4);
+    GAM_SAV_Extend(&g_10777324, 4);
+    id = 0;
+    GAM_SAV_Extend(&id, 4);
+    GAM_SAV_Extend(g_10723318, 0x104);
+}
+
+// FUNCTION: GAME 0x10125f00
+void GAM_LoadScriptState(char *buf, unsigned long &pos)
+{
+    int id;
+    s_GAM_plRef *p;
+    GAM_SAV_Get(&id, buf, pos, 4);
+    if (id != -1 && (p = GAM_PL_FindByNetId(id)) != 0)
+        g_10776d1c = p->m_10c;
+    else
+        g_10776d1c = 0;
+    GAM_SAV_Get(&g_10768544, buf, pos, 4);
+    GAM_SAV_Get(&g_107632e0, buf, pos, 0xc);
+    GAM_SAV_Get(&g_1075ce1c, buf, pos, 4);
+    GAM_SAV_Get(&g_10779294, buf, pos, 4);
+    GAM_SAV_Get(&g_10777350, buf, pos, 4);
+    GAM_SAV_Get(&g_10777354, buf, pos, 4);
+    GAM_SAV_Get(&g_10777324, buf, pos, 4);
+    GAM_SAV_Get(&id, buf, pos, 4);
+    GAM_SAV_Get(g_10723318, buf, pos, 0x104);
+}
