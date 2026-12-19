@@ -5849,3 +5849,44 @@ int GAM_SliderCb(int a, c_GAM_slWnd *w, int msg, int v)
     }
     return r;
 }
+
+class c_GAM_font {
+public:
+    int Func_10007680(int a, int b, int c);         // 0x10007680
+    void Release();                                 // 0x100054f0
+};
+
+class c_GAM_res20 {
+public:
+    int Func_10003320(int id, c_GAM_font **out);    // 0x10003320
+};
+
+class c_GAM_editW {
+public:
+    int MeasureTo(unsigned int idx, int *out);      // 0x1000d4d0
+
+    unsigned char _00[0x20];
+    c_GAM_res20 *m_20;
+    unsigned char _24[0xcc];
+    unsigned short *m_f0;
+    unsigned char _f4[0x10];
+    unsigned int m_104;
+};
+
+// FUNCTION: GAME 0x1000d4d0
+int c_GAM_editW::MeasureTo(unsigned int idx, int *out)
+{
+    if (!m_f0 || !out || idx > m_104)
+        return 0;
+    c_GAM_font *f;
+    if (m_20->Func_10003320(0x11, &f))
+        return 0;
+    unsigned short save = m_f0[idx];
+    m_f0[idx] = 0;
+    out[0] = 0;
+    out[1] = 0;
+    f->Func_10007680((int)m_f0, (int)out, 0);
+    m_f0[idx] = save;
+    f->Release();
+    return 1;
+}
