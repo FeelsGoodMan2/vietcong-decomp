@@ -5688,3 +5688,35 @@ void c_GAM_scrollWnd::OnMsg(int code, int a, unsigned long b, int c)
         }
     }
 }
+
+void GAM_CopyMem(void *dst, const void *src, unsigned int n); // 0x100231b0
+
+class c_GAM_wtextBuf {
+public:
+    int Resize(unsigned int n);                     // 0x1000c240
+
+    unsigned char _00[0xf0];
+    unsigned short *m_f0;
+    unsigned int m_f4;
+    unsigned char _f8[0xc];
+    unsigned int m_104;
+};
+
+// FUNCTION: GAME 0x1000c240
+int c_GAM_wtextBuf::Resize(unsigned int n)
+{
+    unsigned short *b = (unsigned short *)HeapAlloc(g_heap, 0, n * 2);
+    if (!b)
+        return 0;
+    GAM_ZeroMem(b, n * 2);
+    GAM_CopyMem(b, m_f0, m_104 > n ? n * 2 : m_104 * 2);
+    if (m_f0) {
+        HeapFree(g_heap, 0, m_f0);
+        m_f0 = 0;
+    }
+    m_f0 = b;
+    m_f4 = n;
+    if (n < m_104)
+        m_104 = n;
+    return 1;
+}
