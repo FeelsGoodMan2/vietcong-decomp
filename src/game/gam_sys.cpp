@@ -4623,3 +4623,114 @@ void GAM_LoadScriptState(char *buf, unsigned long &pos)
     GAM_SAV_Get(&id, buf, pos, 4);
     GAM_SAV_Get(g_10723318, buf, pos, 0x104);
 }
+
+struct s_GAM_threat {
+    int *m_ent;
+    int m_id;
+    int m_type;
+    float m_t;
+    float m_v;
+};
+
+class c_GAM_threatList {
+public:
+    void Add(int *ent, int type, float t, float v); // 0x101271a0
+    void Tick(float dt);                            // 0x10127260
+    int Check(struct s_GAM_mpPl *self, int type);   // 0x10127300
+
+    unsigned int m_count;
+    s_GAM_threat m_e[128];
+};
+
+// FUNCTION: GAME 0x101271a0
+void c_GAM_threatList::Add(int *ent, int type, float t, float v)
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        if (m_e[i].m_ent == ent) {
+            if (m_e[i].m_type == 1) {
+                if (type == 1) {
+                    m_e[i].m_t = t;
+                    m_e[i].m_v = v;
+                    return;
+                }
+            } else if (type != 1) {
+                m_e[i].m_type = type;
+                m_e[i].m_t = t;
+                m_e[i].m_v = v;
+                return;
+            }
+        }
+    }
+    if (m_count < 128) {
+        m_e[m_count].m_ent = ent;
+        m_e[m_count].m_id = *ent;
+        m_e[m_count].m_type = type;
+        m_e[m_count].m_t = t;
+        m_e[m_count].m_v = v;
+        m_count++;
+    }
+}
+
+struct s_GAM_mpHp {
+    int _00;
+    int _04;
+    float m_08;
+    float m_0c;
+};
+
+struct s_GAM_mpPlSt {
+    int m_00;
+    unsigned char _04[0x2cc];
+    s_GAM_mpHp *m_2d0;
+};
+
+struct s_GAM_mpPl {
+    unsigned char _00[0x14];
+    int m_14;
+    unsigned char _18[0xdc];
+    s_GAM_mpPlSt *m_f4;
+};
+
+s_GAM_mpPl *GAM_MpPl_1014b590(int id);             // 0x1014b590
+
+// FUNCTION: GAME 0x10127260
+void c_GAM_threatList::Tick(float dt)
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        s_GAM_mpPl *p = GAM_MpPl_1014b590(m_e[i].m_id);
+        if (p && p->m_f4 && p->m_f4->m_00 == 1)
+            m_e[i].m_t -= dt;
+        else
+            m_e[i].m_t = -1.0f;
+        if (m_e[i].m_t < 0.0f) {
+            m_count--;
+            m_e[i] = m_e[m_count];
+            i--;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10127300
+int c_GAM_threatList::Check(s_GAM_mpPl *self, int type)
+{
+    for (unsigned int i = 0; i < m_count; i++) {
+        s_GAM_threat *e = &m_e[i];
+        if (e->m_type != type)
+            continue;
+        s_GAM_mpPl *p = GAM_MpPl_1014b590(e->m_id);
+        if (!p || p == self || p->m_14 != self->m_14)
+            continue;
+        switch (type) {
+        case 2:
+            if (p->m_f4 && p->m_f4->m_00 == 1
+                && p->m_f4->m_2d0->m_08 < p->m_f4->m_2d0->m_0c)
+                return 1;
+            break;
+        case 3:
+            if (p->m_f4 && p->m_f4->m_00 == 1)
+                return 1;
+            break;
+        }
+    }
+    return 0;
+}
