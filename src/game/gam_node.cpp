@@ -449,3 +449,33 @@ void c_GAM_node::Set30(int v)
     m_30 = v;
     m_flags |= 0x10;
 }
+
+class c_GAM_wnd28 {
+public:
+    void Send(int msg, int a, int b, int fl);       // 0x100022f0
+    void SetFlag20(int on);                         // 0x10002a00
+
+    unsigned char _00[0x28];
+    unsigned int m_28;
+};
+
+// FUNCTION: GAME 0x10002a00
+void c_GAM_wnd28::SetFlag20(int on)
+{
+    unsigned int old = m_28;
+    if (on) {
+        m_28 = old | 0x20;
+        if (m_28 == old)
+            return;
+        m_28 |= 0x10;
+        Send(0x22, 0, 0, 0xc);
+        Send(0xc2, 1, 0, 8);
+    } else {
+        m_28 = old & ~0x20;
+        if (m_28 == old)
+            return;
+        m_28 |= 0x10;
+        Send(0x22, 0, 0, 0xc);
+        Send(0xc2, 0, 0, 8);
+    }
+}
