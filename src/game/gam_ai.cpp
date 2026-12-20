@@ -2845,3 +2845,50 @@ void c_GAM_PlScript::TimeTick(float dt)
         m_14 = m.m_18;
     }
 }
+
+struct s_GAM_psSnd {
+    unsigned char _00[0xc];
+    unsigned long m_0c;
+    unsigned long m_10;
+    unsigned char _14[0x90];
+};
+
+struct s_GAM_psSet {
+    unsigned char _00[0x14];
+    unsigned long m_14;
+    unsigned char _18[0x9c];
+    unsigned int m_b4;
+    s_GAM_psSnd *m_b8;
+    unsigned char _bc[8];
+};
+
+class c_GAM_psOwner {
+public:
+    void PreloadSounds(int all);
+
+    int m_00;
+    unsigned char _04[0x10c];
+    unsigned int m_110;
+    s_GAM_psSet *m_114;
+};
+
+// FUNCTION: GAME 0x101c58b0
+void c_GAM_psOwner::PreloadSounds(int all)
+{
+    COM_EXCP_SetProc(0, 0x2d3cb16c);
+    COM_EXCP_SetProc(1, m_110);
+    COM_EXCP_SetProc(2, m_00);
+    COM_EXCP_SetProc(0, 0x2d3cb16d);
+    for (unsigned int i = 0; i < m_110; i++) {
+        COM_EXCP_SetProc(0, 0x2d3cb16e);
+        COM_EXCP_SetProc(3, i);
+        SNDS_PreloadSound(m_114[i].m_14, 1);
+        COM_EXCP_SetProc(0, 0x2d3cb16f);
+        for (unsigned int j = 0; j < m_114[i].m_b4; j++) {
+            SNDS_PreloadSound(m_114[i].m_b8[j].m_0c, 1);
+            if (all)
+                SNDS_PreloadSound(m_114[i].m_b8[j].m_10, 0);
+        }
+        COM_EXCP_SetProc(0, 0x2d3cb170);
+    }
+}

@@ -1666,6 +1666,7 @@ address,name,size,match
 0x101c5710,c_GAM_c5710::Has,112,16.96
 0x101c5770,s_GAM_c5770::Check,32,100.00
 0x101c5860,c_GAM_c5860::Func_101c5860,80,91.25
+0x101c58b0,c_GAM_psOwner::PreloadSounds,304,100.00
 0x101c5eb0,c_GAM_c5eb0::Init,96,26.04
 0x101c64d0,c_weap::Scr3pv_Shot,512,100.00
 0x101c66d0,c_weap::Scr3pv_SetBayonet,256,100.00
