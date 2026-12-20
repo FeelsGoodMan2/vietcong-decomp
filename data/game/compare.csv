@@ -595,6 +595,7 @@ address,name,size,match
 0x100ce580,GAM_GetSaveDir,112,100.00
 0x100ce5f0,GAM_PLAY_LoadSavedGame,256,100.00
 0x100ce6f0,GAM_PLAY_SaveSlotLoad,208,100.00
+0x100cea50,GAM_PLAY_SaveExists,256,100.00
 0x100cecc0,GAM_PLAY_DeleteSaves,224,100.00
 0x100ceee0,GAM_GetDrillCamps,176,100.00
 0x100cef90,GAM_GetProfiles,112,100.00

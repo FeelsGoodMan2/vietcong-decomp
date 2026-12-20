@@ -2951,6 +2951,37 @@ struct s_GAM_drillInfo {
     char *m_thumb;
 };
 
+int GAM_ReadHeader(char *name, void *buf); // 0x101b7d30
+
+struct s_GAM_psgHdr {
+    int m_00;
+    int m_04;
+    int _08[6];
+    int m_20;
+    int _24;
+};
+
+struct s_GAM_psgFind {
+    int v[4];
+};
+
+// FUNCTION: GAME 0x100cea50
+int GAM_PLAY_SaveExists(int checkFlag)
+{
+    s_GAM_psgFind ff;
+    s_GAM_psgHdr hdr;
+    char buf[0x200];
+    sprintf(buf, "%s\\*.psg", GAM_GetSaveDir());
+    for (char *name = BF_FindFirstFile(buf, 0, (s_BF_FindFile *)&ff); name;
+         name = BF_FindNextFile((s_BF_FindFile *)&ff)) {
+        if (GAM_ReadHeader(name, &hdr) && hdr.m_04 == 0x20 && (!checkFlag || hdr.m_20)) {
+            BF_FindFileStop((s_BF_FindFile *)&ff);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: GAME 0x100cecc0
 void GAM_PLAY_DeleteSaves(unsigned int n, int *slots)
 {
