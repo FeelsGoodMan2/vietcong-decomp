@@ -1886,6 +1886,7 @@ struct s_GAM_wpLinks {
     int *m_0c;
     int *m_10;
 
+    void Load(char *buf, unsigned long &pos);       // 0x100c9910
     void Save()
     {
         GAM_SAV_Extend(&m_00, 4);
@@ -1937,24 +1938,28 @@ struct s_GAM_wpSub {
     unsigned int m_734;
     s_GAM_wpSlot m_738[16];
     void Save();                    // 0x100c9df0
+    void Load(char *buf, unsigned long &pos, struct s_GAM_wpNode *n); // 0x100c9f30
 };
 
 struct s_GAM_wpNode {
     void *m_00;                     // owner
     int m_04;
-    int m_08;
+    unsigned int m_08;
     int m_0c;
-    int _10;
+    void **m_10;
     s_GAM_wpRef *m_14;
     int m_18;
     int m_1c;
     s_GAM_wpSub m_20;
-    unsigned char _21[0x8a4 - 0x20 - sizeof(s_GAM_wpSub)];
+    int _898;
+    int m_89c;
+    int m_8a0;
     s_GAM_wpLinks m_8a4;
     s_GAM_wpLinks m_8b8;
     unsigned int m_8cc;
     s_GAM_wpArea *m_8d0[20];
     void Save();
+    void Load(char *buf, unsigned long &pos);
 };
 
 class c_GAM_wpList {
@@ -2578,4 +2583,32 @@ void c_GAM_slotSave::Save()
             GAM_SAV_Extend(&len, 4);
         }
     }
+}
+
+// FUNCTION: GAME 0x100c9c60
+void s_GAM_wpNode::Load(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Rd(m_08, buf, pos);
+    m_10 = (void **)HeapAlloc(g_heap, 0, m_08 * 4);
+    memset(m_10, 0, m_08 * 4);
+    GAM_SAV_Rd(m_89c, buf, pos);
+    GAM_SAV_Rd(m_8a0, buf, pos);
+    GAM_SAV_Rd(m_18, buf, pos);
+    GAM_SAV_Rd(m_1c, buf, pos);
+    GAM_SAV_Rd(m_04, buf, pos);
+    m_8a4.Load(buf, pos);
+    m_8b8.Load(buf, pos);
+    GAM_SAV_Get(&m_8cc, buf, pos, 4);
+    for (unsigned int i = 0; i < m_8cc; i++) {
+        s_GAM_wpArea *a = (s_GAM_wpArea *)HeapAlloc(g_heap, 0, 0x14);
+        m_8d0[i] = a;
+        memset(a, 0, 0x14);
+        GAM_SAV_Get(&m_8d0[i]->m_0c, buf, pos, 4);
+        if (m_8d0[i]->m_0c) {
+            GAM_SAV_Get(m_8d0[i], buf, pos, 0xc);
+            m_8d0[i]->m_10 = HeapAlloc(g_heap, 0, m_8d0[i]->m_0c * 16);
+            GAM_SAV_Get(m_8d0[i]->m_10, buf, pos, m_8d0[i]->m_0c * 16);
+        }
+    }
+    m_20.Load(buf, pos, this);
 }
