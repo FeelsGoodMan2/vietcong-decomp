@@ -3223,3 +3223,54 @@ void c_GAM_mwpRel::Release()
     if (this)
         HeapFree(g_heap, 0, this);
 }
+
+class c_ED_lmObj {
+public:
+    virtual void v00();
+    virtual void v04();
+    virtual void v08();
+    virtual void v0c();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1c();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void SetParam(int id, void *v);
+};
+
+struct s_ED_lmEnt {
+    unsigned char _00[0x7c];
+    int m_7c;
+    c_ED_lmObj *m_80;
+};
+
+struct s_ED_lmSel {
+    int _00;
+    s_ED_lmEnt *m_04;
+};
+
+class c_ED_ent_list {
+public:
+    void ComSel_ChangeLMDensity(float *v);
+
+    unsigned char _00[0x2c];
+    s_ED_lmSel *m_2c;
+    unsigned int m_30;
+};
+
+// FUNCTION: GAME 0x100475d0
+void c_ED_ent_list::ComSel_ChangeLMDensity(float *v)
+{
+    for (unsigned int i = 0; i < m_30; i++) {
+        if (m_2c[i].m_04) {
+            if (m_2c[i].m_04->m_7c == 1) {
+                m_2c[i].m_04->m_80->SetParam(7, v);
+                m_2c[i].m_04->m_80->SetParam(8, v + 1);
+                m_2c[i].m_04->m_80->SetParam(9, v + 2);
+            } else
+                COM_message("c_ED_ent_list::ComSel_ChangeLMDensity() failed");
+        }
+    }
+}
