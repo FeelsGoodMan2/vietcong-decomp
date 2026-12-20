@@ -412,6 +412,7 @@ address,name,size,match
 0x1004c110,c_ED_ent_list::ComSel_GetByte1a,96,100.00
 0x1004e610,GAM_SelFlags,144,27.08
 0x1004fa40,GAM_FillSelList,128,52.34
+0x1004fac0,GAM_NameDlgProc,144,100.00
 0x1004fc70,GAM_PropPageProc,128,41.41
 0x10052e10,GAM_FreeLNodes,96,100.00
 0x10056360,GAM_FreeBTree,64,100.00
@@ -427,6 +428,7 @@ address,name,size,match
 0x1005fe50,c_GAM_dlist::Append,128,96.88
 0x100643a0,GAM_SceneWiz3Proc,128,100.00
 0x10065e50,GAM_MenuCheck,64,100.00
+0x10066fb0,s_GAM_bufSet::Clear,144,100.00
 0x100677e0,GAM_DeleteEmptyPtl,128,100.00
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,16,62.50
@@ -436,6 +438,7 @@ address,name,size,match
 0x10079ff0,GAM_UnhideLevel,128,100.00
 0x1007b010,ED_RegisterNames,80,100.00
 0x1007b060,ED_RegisterAllNames,112,100.00
+0x1007b2c0,GAM_SelectTree,144,100.00
 0x1007b350,ED_AnyPositive0c,96,100.00
 0x1007c4d0,GAM_1007c4d0,64,100.00
 0x1007c730,GAM_FlushWBuf,64,100.00
@@ -471,8 +474,10 @@ address,name,size,match
 0x1008c210,ED_RenderBurn,80,100.00
 0x1008c260,ED_RenderBurnAll,80,100.00
 0x1008e760,s_ED_flags4::AnySet,96,100.00
+0x1008fe20,GAM_LoadRec,144,100.00
 0x10094040,GAM_HitFilter,64,62.50
 0x10097640,GAM_NewCam54,128,100.00
+0x10097a40,GAM_FreeBuf5,144,100.00
 0x10098960,GAM_10098960,32,100.00
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b20,ED_FindByType,96,40.62

@@ -6105,3 +6105,171 @@ int GAM_ScrMouseHandler(int a, int x, int msg, int y)
         SCR_ExecScript(g_1071bbc8, &m);
     return 0;
 }
+
+// GLOBAL: GAME 0x1022daf0
+char g_1022daf0[0x40];
+
+// FUNCTION: GAME 0x1004fac0
+BOOL CALLBACK GAM_NameDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
+{
+    switch (msg) {
+    case WM_INITDIALOG:
+        SetWindowTextA(h, g_1022daf0);
+        SetFocus(GetDlgItem(h, 0x41c));
+        break;
+    case WM_COMMAND:
+        switch (LOWORD(wp)) {
+        case IDOK:
+            GetDlgItemTextA(h, 0x41c, g_1022daf0, 0x3f);
+            if (g_1022daf0[0]) {
+                EndDialog(h, 1);
+                return FALSE;
+            }
+            break;
+        case IDCANCEL:
+            EndDialog(h, 0);
+            return FALSE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+extern HANDLE g_heap;
+
+struct s_GAM_bufSet {
+    void Clear();
+
+    unsigned int m_count;           // +0x00
+    unsigned char m_04;             // +0x04
+    unsigned char _05[0x3f];
+    int m_44[0xfa];                 // +0x44
+    void *m_42c[1000];              // +0x42c
+    void *m_13cc[1000];             // +0x13cc
+};
+
+// FUNCTION: GAME 0x10066fb0
+void s_GAM_bufSet::Clear()
+{
+    unsigned int i;
+    for (i = 0; i < m_count; i++) {
+        if (m_42c[i]) {
+            HeapFree(g_heap, 0, m_42c[i]);
+            m_42c[i] = NULL;
+        }
+    }
+    for (i = 0; i < m_count; i++) {
+        if (m_13cc[i]) {
+            HeapFree(g_heap, 0, m_13cc[i]);
+            m_13cc[i] = NULL;
+        }
+    }
+    m_count = 0;
+    memset(m_44, 0, sizeof(m_44));
+    m_04 = 0;
+}
+
+struct s_GAM_buf5 {
+    void *m_p[5];
+};
+
+#define GAM_HFREE(x) if (x) { HeapFree(g_heap, 0, x); x = NULL; }
+
+// FUNCTION: GAME 0x10097a40
+void GAM_FreeBuf5(s_GAM_buf5 *b)
+{
+    GAM_HFREE(b->m_p[0]);
+    GAM_HFREE(b->m_p[1]);
+    GAM_HFREE(b->m_p[2]);
+    GAM_HFREE(b->m_p[3]);
+    GAM_HFREE(b->m_p[4]);
+    if (b)
+        HeapFree(g_heap, 0, b);
+}
+
+struct s_GAM_ldSub {
+    unsigned char _00[0x5c];
+    void *m_5c;                     // +0x5c
+    unsigned char _60[4];
+    unsigned int m_64;              // +0x64
+};
+
+struct s_GAM_ldRec {
+    unsigned char _00[4];
+    s_GAM_ldSub *m_04;              // +0x04
+    char m_08[0x54];                // +0x08
+    int m_5c;                       // +0x5c
+};
+
+// FUNCTION: GAME 0x1008fe20
+int GAM_LoadRec(FILE *f, s_GAM_ldRec *r)
+{
+    unsigned int n;
+    if (fread(&n, 1, 4, f) < 4)
+        return 0;
+    if (n > fread(r->m_08, 1, n, f))
+        return 0;
+    if (r->m_04) {
+        if (fread(r->m_04->m_5c, 1, 0x24, f) < 0x24)
+            return 0;
+        r->m_04->m_64 |= 4;
+    }
+    return fread(&r->m_5c, 1, 4, f) >= 4;
+}
+
+struct s_GAM_wNode;
+
+struct s_GAM_wSel {
+    int m_idx;                      // +0x00
+    s_GAM_wNode *m_node;            // +0x04
+};
+
+class c_GAM_selSetW {
+public:
+    void Add(s_GAM_wSel *e);                        // 0x1004ac10
+};
+
+struct s_GAM_wObj {
+    unsigned char _00[4];
+    unsigned char m_04;             // +0x04
+    unsigned char _05[0xf];
+    int m_14;                       // +0x14
+};
+
+struct s_GAM_wNode {
+    unsigned char _00[0x58];
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
+    unsigned int m_68;              // +0x68
+    s_GAM_wNode **m_6c;             // +0x6c
+    unsigned char _70[0xc];
+    int m_7c;                       // +0x7c
+    s_GAM_wObj *m_80;               // +0x80
+    unsigned char _84[4];
+    int m_88;                       // +0x88
+};
+
+// FUNCTION: GAME 0x1007b2c0
+void GAM_SelectTree(s_GAM_wNode *n, int idx)
+{
+    if (n->m_58 & 0x200)
+        return;
+    if (n->m_7c == 1 && n->m_80) {
+        switch (n->m_80->m_14) {
+        case 2:
+            break;
+        default:
+            if ((n->m_80->m_04 & 8) && !n->m_88) {
+                s_GAM_wSel e;
+                e.m_idx = idx;
+                e.m_node = n;
+                ((c_GAM_selSetW *)&g_1022fc70)->Add(&e);
+            }
+        }
+    }
+    for (unsigned int i = 0; i < n->m_68; i++) {
+        s_GAM_wNode *c = n->m_6c[i];
+        if (!(c->m_58 & 8))
+            GAM_SelectTree(c, idx);
+    }
+}
