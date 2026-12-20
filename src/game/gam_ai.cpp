@@ -2928,7 +2928,8 @@ struct s_GAM_rzA {
     unsigned char _00[0xc];
     float m_0c;
     float m_10;
-    unsigned char _14[8];
+    unsigned long m_14;
+    unsigned short *m_18;
     float m_1c;
 };
 
@@ -2941,7 +2942,7 @@ struct s_GAM_rzB {
     float m_14;
     float m_18;
     float m_1c;
-    int _20;
+    unsigned long m_20;
     float m_24;
 };
 
@@ -2956,6 +2957,7 @@ class c_GAM_ctrlRot {
 public:
     void CtrlRotateZ(float v);
     void CtrlZoom(float v);
+    void UpdateRenderData();
     void CtrlRotateX(float v);
     void CtrlRotateLimited(float v);
 
@@ -2969,8 +2971,14 @@ public:
     s_GAM_rzB *m_20;
     int m_24;
     int m_28;
-    int _2c[2];
+    int _2c;
+    unsigned short *m_30;
     s_GAM_rzC m_34[1];
+    unsigned char _48[0x500];
+    unsigned short *m_548;
+    int m_54c;
+    int *m_550;
+    unsigned short *m_554[1];
 };
 
 // FUNCTION: GAME 0x10148420
@@ -3083,5 +3091,45 @@ void c_GAM_ctrlRot::CtrlRotateX(float v)
         break;
     default:
         COM_message("CtrlRotateX() failed");
+    }
+}
+
+// FUNCTION: GAME 0x10148100
+void c_GAM_ctrlRot::UpdateRenderData()
+{
+    unsigned int i;
+    m_54c = 0;
+    switch (m_00) {
+    case 0:
+        for (i = 0; i < (unsigned int)m_0c; i++) {
+            if (m_14[i].m_14 > 0xfffffff)
+                m_554[i] = m_14[i].m_18;
+            else
+                m_554[i] = WTXT_Get(m_14[i].m_14);
+        }
+        m_54c = m_0c;
+        m_550 = &m_10;
+        m_548 = WTXT_Get(0x1c8);
+        break;
+    case 1:
+        for (i = 0; i < (unsigned int)m_18; i++)
+            m_554[i] = WTXT_Get(m_20[i].m_20);
+        m_54c = m_18;
+        m_550 = &m_1c;
+        m_548 = WTXT_Get(0x1c9);
+        break;
+    case 2:
+        for (i = 0; i < (unsigned int)m_24; i++)
+            m_554[i] = *(unsigned short **)((char *)&m_34[i] - 4);
+        m_54c = m_24;
+        m_550 = &m_28;
+        m_548 = WTXT_Get(0x1ca);
+        break;
+    case 3:
+        m_550 = 0;
+        m_548 = WTXT_Get(0x1d1);
+        break;
+    default:
+        COM_message("c_GNET_SpectatorCtrl::UpdateRenderData() failed");
     }
 }
