@@ -2925,7 +2925,8 @@ void c_tweap::ChangeFpvModel(char *name)
 }
 
 struct s_GAM_rzA {
-    unsigned char _00[0x10];
+    unsigned char _00[0xc];
+    float m_0c;
     float m_10;
     unsigned char _14[8];
     float m_1c;
@@ -2938,7 +2939,7 @@ struct s_GAM_rzB {
     int _0c;
     int m_10;
     float m_14;
-    int _18;
+    float m_18;
     float m_1c;
     int _20;
     float m_24;
@@ -2947,13 +2948,15 @@ struct s_GAM_rzB {
 struct s_GAM_rzC {
     float m_00;
     float m_04;
-    int _08[3];
+    float m_08;
+    int _0c[2];
 };
 
 class c_GAM_ctrlRot {
 public:
     void CtrlRotateZ(float v);
     void CtrlZoom(float v);
+    void CtrlRotateX(float v);
     void CtrlRotateLimited(float v);
 
     int m_00;
@@ -2966,8 +2969,8 @@ public:
     s_GAM_rzB *m_20;
     int m_24;
     int m_28;
-    int _2c[3];
-    s_GAM_rzC m_38[1];
+    int _2c[2];
+    s_GAM_rzC m_34[1];
 };
 
 // FUNCTION: GAME 0x10148420
@@ -2985,7 +2988,7 @@ void c_GAM_ctrlRot::CtrlRotateZ(float v)
         break;
     case 2:
         if (m_24)
-            m_38[m_28].m_00 -= v;
+            m_34[m_28].m_04 -= v;
         break;
     case 3:
         break;
@@ -3018,11 +3021,11 @@ void c_GAM_ctrlRot::CtrlZoom(float v)
         break;
     case 2:
         if (m_24) {
-            m_38[m_28].m_04 /= v;
-            if (m_38[m_28].m_04 < 2.0f)
-                m_38[m_28].m_04 = 2.0f;
-            if (m_38[m_28].m_04 > 6.0f)
-                m_38[m_28].m_04 = 6.0f;
+            m_34[m_28].m_08 /= v;
+            if (m_34[m_28].m_08 < 2.0f)
+                m_34[m_28].m_08 = 2.0f;
+            if (m_34[m_28].m_08 > 6.0f)
+                m_34[m_28].m_08 = 6.0f;
         }
         break;
     case 3:
@@ -3047,5 +3050,38 @@ void c_GAM_ctrlRot::CtrlRotateLimited(float v)
             }
         }
         break;
+    }
+}
+
+// FUNCTION: GAME 0x10148280
+void c_GAM_ctrlRot::CtrlRotateX(float v)
+{
+    v *= 0.01f;
+    switch (m_00) {
+    case 0:
+        if (m_0c) {
+            m_14[m_10].m_0c += v / m_14[m_10].m_1c;
+            m_14[m_10].m_0c = m_14[m_10].m_0c < 1.5f ? m_14[m_10].m_0c : 1.5f;
+            m_14[m_10].m_0c = m_14[m_10].m_0c > -1.5f ? m_14[m_10].m_0c : -1.5f;
+        }
+        break;
+    case 1:
+        if (m_18) {
+            m_20[m_1c].m_18 += v / m_20[m_1c].m_24;
+            m_20[m_1c].m_18 = m_20[m_1c].m_18 < 1.5f ? m_20[m_1c].m_18 : 1.5f;
+            m_20[m_1c].m_18 = m_20[m_1c].m_18 > -1.5f ? m_20[m_1c].m_18 : -1.5f;
+        }
+        break;
+    case 2:
+        if (m_24) {
+            m_34[m_28].m_00 += v;
+            m_34[m_28].m_00 = m_34[m_28].m_00 < 1.3f ? m_34[m_28].m_00 : 1.3f;
+            m_34[m_28].m_00 = m_34[m_28].m_00 > -0.5f ? m_34[m_28].m_00 : -0.5f;
+        }
+        break;
+    case 3:
+        break;
+    default:
+        COM_message("CtrlRotateX() failed");
     }
 }
