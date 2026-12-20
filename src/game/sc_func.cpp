@@ -4049,3 +4049,51 @@ float SC_P_GetDistance(s_SC_plHandle *a, s_SC_plHandle *b)
     COM_message("SC_P_GetDistance() failed");
     return 3.4028235e38f;
 }
+
+struct s_SC_grpMem {
+    unsigned char _00[8];
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+};
+
+class c_SC_grp {
+public:
+    void AddPl(s_SC_grpMem *p);                     // 0x100c7660
+    void RemPl(s_SC_grpMem *p);                     // 0x100c76c0
+};
+
+struct s_SC_plHandleG {
+    unsigned char _00[0x14];
+    int m_14;                       // +0x14
+    int m_18;                       // +0x18
+    int m_1c;                       // +0x1c
+    unsigned char _20[0xd4];
+    s_SC_grpMem *m_f4;              // +0xf4
+};
+
+// FUNCTION: GAME 0x101b9fe0
+void SC_P_ChangeSideGroupMemId(s_SC_plHandleG *h, int side, int group, int mem)
+{
+    if (!h->m_f4) {
+        COM_message("SC_P_ChangeSideGroupMemId() failed");
+        return;
+    }
+    c_SC_grp *g = (c_SC_grp *)g_106adef0.Find(h->m_14, h->m_18);
+    if (g)
+        g->RemPl(h->m_f4);
+    else
+        COM_message("SC_P_ChangeSideGroupMemId() warning 1");
+    s_SC_grpMem *p = h->m_f4;
+    h->m_14 = side;
+    h->m_18 = group;
+    h->m_1c = mem;
+    p->m_08 = side;
+    p->m_0c = group;
+    p->m_10 = mem;
+    g = (c_SC_grp *)g_106adef0.Find(side, group);
+    if (g)
+        g->AddPl(h->m_f4);
+    else
+        COM_message("SC_P_ChangeSideGroupMemId() warning 2");
+}

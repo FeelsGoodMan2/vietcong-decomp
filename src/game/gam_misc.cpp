@@ -7054,3 +7054,42 @@ void c_weap::SCR_Set(int a1, int a2, int a3, int a4)
             COM_message("c_weap::SCR_Set: %s", SCR_GetExecError(m_00->m_170));
     }
 }
+
+struct s_GAM_fakeEnemy {
+    c_Vector3 m_pos;                // +0x00
+    unsigned int m_n;               // +0x0c
+    void *m_data;                   // +0x10
+};
+
+class c_GAM_fakeEnemies {
+public:
+    void FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, const void *data);
+
+    unsigned char _00[0x8cc];
+    unsigned int m_8cc;             // +0x8cc
+    s_GAM_fakeEnemy *m_8d0[16];     // +0x8d0
+};
+
+// STUB: GAME 0x100c7df0 zero-vector stores use ecx copy via edx, tail reload order
+void c_GAM_fakeEnemies::FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, const void *data)
+{
+    if (m_8cc == 16) {
+        COM_message("FakeEnemy_Add() failed");
+        return;
+    }
+    s_GAM_fakeEnemy *e = (s_GAM_fakeEnemy *)HeapAlloc(g_heap, 0, 0x14);
+    if (n) {
+        e->m_pos = *pos;
+        e->m_n = n;
+        e->m_data = HeapAlloc(g_heap, 0, n * 16);
+        memcpy(e->m_data, data, n * 16);
+    } else {
+        e->m_pos.x = 0.0f;
+        e->m_pos.y = 0.0f;
+        e->m_pos.z = 0.0f;
+        e->m_n = 0;
+        e->m_data = NULL;
+    }
+    m_8d0[m_8cc] = e;
+    m_8cc++;
+}
