@@ -1836,3 +1836,109 @@ void GAM_Claymores_Save()
         GAM_SAV_Extend(&v, 4);
     }
 }
+
+struct s_GAM_svNamed {
+    unsigned char _00[8];
+    char m_name[1];                 // +0x08
+};
+
+class c_GAM_svObj {
+public:
+    void Save();
+
+    unsigned char m_00[0x80];
+    int m_80;                       // +0x80
+    int m_84, m_88, m_8c;           // +0x84
+    s_GAM_svNamed *m_90;            // +0x90
+    int m_94, m_98;                 // +0x94
+};
+
+// FUNCTION: GAME 0x100d0260
+void c_GAM_svObj::Save()
+{
+    if (m_80) {
+        GAM_SAV_Extend(this, 0x80);
+        GAM_SAV_Extend(&m_84, 4);
+        GAM_SAV_Extend(&m_88, 4);
+        GAM_SAV_Extend(&m_8c, 4);
+        GAM_SAV_Extend(&m_94, 4);
+        GAM_SAV_Extend(&m_98, 4);
+        if (m_90) {
+            unsigned int len = strlen(m_90->m_name) + 1;
+            GAM_SAV_Extend(&len, 4);
+            GAM_SAV_Extend(m_90->m_name, len);
+        } else
+            GAM_SAV_Extend(&m_90, 4);
+    } else
+        GAM_SAV_Extend(&m_80, 4);
+}
+
+struct s_GAM_wpNode {
+    void *m_00;                     // owner
+    unsigned char _04[0x91c];
+    void Save();                    // 0x100c9a90
+};
+
+class c_GAM_wpList {
+public:
+    void Save();
+
+    unsigned int m_00;              // +0x00
+    int m_04;                       // +0x04
+    short *m_08;                    // +0x08
+    unsigned int m_0c;              // +0x0c
+    s_GAM_wpNode *m_10;             // +0x10
+    int _14[2];
+};
+
+// FUNCTION: GAME 0x100c9760
+void c_GAM_wpList::Save()
+{
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_00, 4);
+    if (m_00 > 0)
+        GAM_SAV_Extend(m_08, m_00 * 2);
+    GAM_SAV_Extend(&m_0c, 4);
+    unsigned int i;
+    for (i = 0; i < m_0c; i++) {
+        if (m_10[i].m_00 == this) {
+            GAM_SAV_Extend(&i, 4);
+            m_10[i].Save();
+        }
+    }
+    i = 0xffffffff;
+    GAM_SAV_Extend(&i, 4);
+}
+
+extern int g_1080d468;
+extern int g_10777330;
+
+class c_GAM_wpGraph {
+public:
+    void Save();
+
+    int m_00[10][10];               // +0x000
+    c_GAM_wpList m_190[10];         // +0x190
+    int m_2a8;                      // +0x2a8
+};
+
+// FUNCTION: GAME 0x100c9550
+void c_GAM_wpGraph::Save()
+{
+    unsigned int i = 10;
+    GAM_SAV_Extend(&i, 4);
+    for (i = 0; i < 10; i++)
+        for (unsigned int j = 0; j < 10; j++)
+            GAM_SAV_Extend(&m_00[i][j], 4);
+    for (i = 0; i < 10; i++) {
+        if (m_190[i].m_0c > 0) {
+            GAM_SAV_Extend(&i, 4);
+            m_190[i].Save();
+        }
+    }
+    i = 0xffffffff;
+    GAM_SAV_Extend(&i, 4);
+    GAM_SAV_Extend(&m_2a8, 4);
+    GAM_SAV_Extend(&g_1080d468, 4);
+    GAM_SAV_Extend(&g_10777330, 4);
+}

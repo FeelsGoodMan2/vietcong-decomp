@@ -554,6 +554,8 @@ address,name,size,match
 0x100c84c0,GAM_Nop_100c84c0,16,100.00
 0x100c84e0,c_GAM_PLAY_group_ai::CP_Add,80,100.00
 0x100c8530,c_GAM_ptQ::Peek,64,100.00
+0x100c9550,c_GAM_wpGraph::Save,208,100.00
+0x100c9760,c_GAM_wpList::Save,176,100.00
 0x100ca440,c_GAM_scnObj::Release,144,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
@@ -583,6 +585,7 @@ address,name,size,match
 0x100cfbd0,GAM_FreePe8,144,100.00
 0x100cfd30,c_GAM_spkTimer::Tick,256,100.00
 0x100d0230,s_GAM_d0230::Func_100d0230,48,79.17
+0x100d0260,c_GAM_svObj::Save,192,100.00
 0x100d0530,c_GAM_sndList::Add,128,100.00
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
 0x100d0ab0,c_GAM_ldObj::Load,192,100.00
