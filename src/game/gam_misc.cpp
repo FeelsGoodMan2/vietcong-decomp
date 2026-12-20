@@ -2909,6 +2909,21 @@ char *GAM_GetSaveDir()
     return g_106adbf4;
 }
 
+extern void *g_106c2bf0;
+int GAM_101b7d70(char *path, int a); // 0x101b7d70
+
+// FUNCTION: GAME 0x100ce6f0
+int GAM_PLAY_SaveSlotLoad(int slot, int a)
+{
+    char path[0x100];
+    if (!g_106c2bf0) {
+        COM_message("GAM_PLAY_GetPicture320x200xBGRA error");
+        return 0;
+    }
+    sprintf(path, "%s\\%s.psg", GAM_GetSaveDir(), (char *)g_106c2bf0 + slot * 0x40);
+    return GAM_101b7d70(path, a);
+}
+
 // FUNCTION: GAME 0x100cef90
 int GAM_GetProfiles(s_GAM_profInfo *out, unsigned int *count, int *cur)
 {
