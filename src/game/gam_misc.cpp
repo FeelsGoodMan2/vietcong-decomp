@@ -2019,6 +2019,7 @@ public:
     void RestartMap();                              // 0x1014f150
     void RenderHud();                               // 0x1014f2c0
     void SendMessage(int a, int b);                 // 0x1014f350
+    void RulesChanged(int rule, int v);
 
     int m_00;
 };
@@ -6575,4 +6576,89 @@ void s_GAM_ActiveDobj::Used()
         COM_message("s_GAM_ActiveDobj::Used() error\n\n%s", SCR_GetExecError(m_00->m_78));
     m_00 = NULL;
     m_04 = 3.4028235e38f;
+}
+
+// FUNCTION: GAME 0x1014f1e0
+void c_GNET_script::RulesChanged(int rule, int v)
+{
+    if (m_00) {
+        s_GNET_scrMsg m;
+        switch (rule) {
+        case 4:
+            m.m_04 = 2;
+            break;
+        case 2:
+            m.m_04 = 1;
+            break;
+        case 1:
+            m.m_04 = 0;
+            break;
+        default:
+            COM_message("c_GNET_script::RulesChanged: undefined rule: %d", g_10777f84);
+            return;
+        }
+        m.m_00 = 0xb;
+        m.m_08 = v;
+        m.m_10 = 0;
+        COM_EXCP_SetProc(0, 0x63d6ca);
+        COM_EXCP_SetProc(7, 0x63d6ca);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6cb);
+        COM_EXCP_SetProc(7, 0x63d6cb);
+        if (!r)
+            COM_message("c_GNET_script::RulesChanged : %s", SCR_GetExecError(m_00));
+    }
+}
+
+// GLOBAL: GAME 0x106c2bec
+unsigned int g_106c2bec;
+// GLOBAL: GAME 0x106ad6ec
+s_GAM_hscrScene *g_106ad6ec[1];
+
+// FUNCTION: GAME 0x100cfa30
+void GAM_PLAY_Scene_Restart()
+{
+    s_GAM_scMsg8 m;
+    memset(&m, 0, sizeof(m));
+    for (unsigned int i = 0; i < g_106c2bec; i++) {
+        s_GAM_hscrScene *s = g_106ad6ec[i];
+        m.m_00 = 5;
+        m.m_04 = (int)s;
+        COM_EXCP_SetProc(0, 0x63d6c2);
+        COM_EXCP_SetProc(7, 0x63d6c2);
+        void *r = SCR_ExecScript(s->m_78, &m);
+        COM_EXCP_SetProc(0, 0x63d6c3);
+        COM_EXCP_SetProc(7, 0x63d6c3);
+        if (!r)
+            COM_message("GAM_PLAY_Scene_Restart() error\n\n%s", SCR_GetExecError(s->m_78));
+    }
+    g_106c2bec = 0;
+}
+
+struct s_GAM_scrNod {
+    unsigned char _00[8];
+    char m_name[0x70];              // +0x08
+    int m_78;                       // +0x78
+};
+
+// FUNCTION: GAME 0x101cbde0
+void GAM_WEAP_SetDamageDO(s_NOD *n, int v)
+{
+    s_GAM_scrNod *s = (s_GAM_scrNod *)BES_NOD_FindParentScript(n);
+    if (s && s->m_78) {
+        s_GAM_scMsg8 m;
+        m._08[0] = (int)n;
+        m.m_04 = (int)s;
+        m.m_00 = 2;
+        m._08[1] = v;
+        m._08[3] = 0;
+        m._08[4] = 0;
+        COM_EXCP_SetProc(0, 0x63d6fe);
+        COM_EXCP_SetProc(7, 0x63d6fe);
+        void *r = SCR_ExecScript(s->m_78, &m);
+        COM_EXCP_SetProc(0, 0x63d6ff);
+        COM_EXCP_SetProc(7, 0x63d6ff);
+        if (!r)
+            COM_message("GAM_WEAP_SetDamageDO [ %s ]\n%s", s->m_name, SCR_GetExecError(s->m_78));
+    }
 }

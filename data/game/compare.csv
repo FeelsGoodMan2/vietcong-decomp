@@ -572,6 +572,7 @@ address,name,size,match
 0x100cf1e0,GAM_100cf1e0,48,100.00
 0x100cf690,GAM_100cf690,64,100.00
 0x100cf6d0,GAM_100cf6d0,48,100.00
+0x100cfa30,GAM_PLAY_Scene_Restart,208,100.00
 0x100cfb00,s_GAM_cfb00::Find,64,100.00
 0x100cfb40,GAM_PLAY_Scene_HSCR_JustLoaded,144,100.00
 0x100cfbd0,GAM_FreePe8,144,100.00
@@ -940,6 +941,7 @@ address,name,size,match
 0x1014d160,GAM_Free3buf,96,100.00
 0x1014d7b0,GAM_NSP_ServerInit,144,100.00
 0x1014f150,c_GNET_script::RestartMap,144,100.00
+0x1014f1e0,c_GNET_script::RulesChanged,224,100.00
 0x1014f2c0,c_GNET_script::RenderHud,144,100.00
 0x1014f350,c_GNET_script::SendMessage,160,100.00
 0x101506e0,GAM_SanitizePlayerName,176,22.73
@@ -1620,6 +1622,7 @@ address,name,size,match
 0x101c7950,s_GAM_c7950::Check,32,100.00
 0x101c9eb0,c_GAM_weapM::GetCurBatchMagazineId,64,100.00
 0x101ca7f0,c_GAM_weapon::Func_101ca7f0,160,100.00
+0x101cbde0,GAM_WEAP_SetDamageDO,192,100.00
 0x101cd420,s_GAM_cd420::Calc,32,100.00
 0x101cdbc0,GAM_Tracks_Release,112,32.14
 0x101cdd40,GAM_Tracks_Extend,128,100.00
