@@ -1361,6 +1361,7 @@ address,name,size,match
 0x101bb0d0,SC_P_101bb0d0,32,100.00
 0x101bb0f0,SC_P_101bb0f0,32,100.00
 0x101bb110,SC_P_SetToCar,112,100.00
+0x101bb180,SC_P_SetToSceneMwp,64,100.00
 0x101bb1c0,SC_P_101bb1c0,16,100.00
 0x101bb1d0,SC_P_TakeFlag80,48,100.00
 0x101bb200,SC_P_GetCurWeaponId,32,100.00
@@ -1380,6 +1381,7 @@ address,name,size,match
 0x101bb5a0,SC_P_SelectWeapon,32,100.00
 0x101bb5c0,SC_P_GetPhase,48,100.00
 0x101bb5f0,SC_P_SetPhase,96,100.00
+0x101bb650,SC_P_GetDistance,160,100.00
 0x101bb6f0,SC_P_SetActive,48,100.00
 0x101bb720,SC_P_IsNotFlag2000,48,100.00
 0x101bb750,SC_P_SetFlagCc1,48,100.00

@@ -4023,3 +4023,29 @@ void SC_NOD_SetRot(s_NOD *n, s_SC_m9 *m)
     if (o)
         PHS_ObjectIsTeleported(o);
 }
+
+void *GAM_MWP_Find(char *name);                     // 0x101d0d30
+
+// FUNCTION: GAME 0x101bb180
+void SC_P_SetToSceneMwp(s_SC_plHandle *h, char *name)
+{
+    void *w = GAM_MWP_Find(name);
+    if (!w) {
+        COM_message("SC_P_SetToSceneMwp(,'%s'): mwp not found", name);
+        return;
+    }
+    h->m_pl->SetToSceneMwp(w);
+}
+
+// FUNCTION: GAME 0x101bb650
+float SC_P_GetDistance(s_SC_plHandle *a, s_SC_plHandle *b)
+{
+    if (a && a->m_pl && b && b->m_pl) {
+        c_Vector3 p;
+        p = b->m_pl->Get_d0();
+        c_Vector3 d = *a->m_pl->GetPos() - p;
+        return (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    }
+    COM_message("SC_P_GetDistance() failed");
+    return 3.4028235e38f;
+}

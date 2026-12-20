@@ -683,6 +683,7 @@ public:
     int Func_1017cb00();                            // 0x1017cb00
     void Func_1017d070(int a);                      // 0x1017d070
     void Func_1017d320(int a, int b);               // 0x1017d320
+    void SetToSceneMwp(void *mwp);                  // 0x1017d550
     void Func_10189b40(int a);                      // 0x10189b40
     void Func_1017e6e0(int a);                      // 0x1017e6e0
     void PICK_DoAmmo(int id);                       // 0x10178c30
