@@ -2785,3 +2785,63 @@ void c_GAM_animEnd::AnimEnd(s_GAM_aePl *pl)
         }
     }
 }
+
+class c_GAM_ttObj {
+public:
+    void Func_1016ff10(void *a, int *out);         // 0x1016ff10
+    int m_00;
+};
+
+struct s_GAM_ttPl {
+    unsigned char _00[0xf4];
+    c_GAM_ttObj *m_f4;              // +0xf4
+    unsigned char _f8[0x168];
+    void *m_260;                    // +0x260
+};
+
+struct s_GAM_ttMsg {
+    int m_00;
+    int _04[2];
+    s_GAM_ttPl *m_0c;
+    float m_10;
+    float m_14;
+    float m_18;
+};
+
+#define GAM_TTPL ((s_GAM_ttPl *)m_param3)
+
+// FUNCTION: GAME 0x101aab20
+void c_GAM_PlScript::TimeTick(float dt)
+{
+    if (GAM_TTPL && GAM_TTPL->m_260 && GAM_TTPL->m_f4 && GAM_TTPL->m_f4->m_00 == 1) {
+        int z = 0;
+        GAM_TTPL->m_f4->Func_1016ff10(GAM_TTPL->m_260, &z);
+        if (GAM_TTPL->m_260) {
+            HeapFree(g_heap, 0, GAM_TTPL->m_260);
+            GAM_TTPL->m_260 = NULL;
+        }
+    }
+    m_14 -= dt;
+    if (GAM_TTPL && GAM_TTPL->m_f4 && !GAM_TTPL->m_260)
+        DoTick();
+    if (m_14 < 0.0f) {
+        s_GAM_ttMsg m;
+        m.m_14 = m_nextExe - m_14;
+        m.m_00 = 0;
+        m.m_0c = (s_GAM_ttPl *)m_param3;
+        m.m_10 = m_elapsed;
+        m.m_18 = m_nextExe;
+        m_disabled = 1;
+        COM_EXCP_SetProc(0, 0x63d6ec);
+        COM_EXCP_SetProc(7, 0x63d6ec);
+        void *r = SCR_ExecScript(m_script, &m);
+        COM_EXCP_SetProc(0, 0x63d6ed);
+        COM_EXCP_SetProc(7, 0x63d6ed);
+        m_disabled = 0;
+        if (!r)
+            COM_message("c_GAM_PlScript::DoTick: SC_P_MES_TIME: %s", SCR_GetExecError(m_script));
+        m_param3 = (unsigned long)m.m_0c;
+        m_nextExe = m.m_18;
+        m_14 = m.m_18;
+    }
+}

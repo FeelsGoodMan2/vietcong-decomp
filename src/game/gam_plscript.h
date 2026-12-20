@@ -38,6 +38,7 @@ public:
     unsigned long GotoPC();                         // 0x101aa910
     void Message(unsigned long param1, unsigned long param2); // 0x101aa9d0
     int DoTick();                                   // 0x101aaa10
+    void TimeTick(float dt);
 
     int m_disabled;                 // +0x00
     unsigned long _04;
