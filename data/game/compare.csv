@@ -478,6 +478,7 @@ address,name,size,match
 0x10094040,GAM_HitFilter,64,62.50
 0x10097640,GAM_NewCam54,128,100.00
 0x10097a40,GAM_FreeBuf5,144,100.00
+0x100988d0,GAM_FreeB5List,144,100.00
 0x10098960,GAM_10098960,32,100.00
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b20,ED_FindByType,96,40.62
@@ -489,6 +490,7 @@ address,name,size,match
 0x100a7e20,GAM_100a7e20,32,100.00
 0x100a7e40,GAM_100a7e40,32,100.00
 0x100a97f0,GAM_MatFromAxesF,96,100.00
+0x100ab420,GAM_RandSigned,144,100.00
 0x100abaa0,GAM_InitColTab2,128,100.00
 0x100adc50,GAM_InitColTab,128,100.00
 0x100b0810,GAM_FreeLk4,128,100.00
@@ -517,7 +519,18 @@ address,name,size,match
 0x100c4a40,GAM_Nop_100c4a40,16,100.00
 0x100c4a80,GAM_Nop_100c4a80,16,100.00
 0x100c4a90,GAM_100c4a90,32,100.00
+0x100c4eb0,c_GAM_LevelScript::SetTime,176,100.00
+0x100c4f60,c_GAM_LevelScript::LoudShot,208,100.00
 0x100c5030,c_GAM_LevelScript::Message,64,100.00
+0x100c5070,c_GAM_LevelScript::FlushEvents,240,100.00
+0x100c5160,c_GAM_LevelScript::DoTick,208,100.00
+0x100c5230,c_GAM_LevelScript::SceneInit,144,100.00
+0x100c52c0,c_GAM_LevelScript::MusicDone,160,100.00
+0x100c5360,c_GAM_LevelScript::LightStick_Used,144,100.00
+0x100c53f0,c_GAM_LevelScript::GetMusic,208,100.00
+0x100c54c0,c_GAM_LevelScript::SceneRelease,144,100.00
+0x100c5550,c_GAM_LevelScript::SpeachDone,192,100.00
+0x100c5610,c_GAM_LevelScript::SpeachCheck,208,100.00
 0x100c58f0,c_GAM_mat10::SetPair,48,100.00
 0x100c5a70,c_GAM_e920Tab::Has,64,100.00
 0x100c5d70,c_GAM_teamTab::Func_100c5d70,80,20.00

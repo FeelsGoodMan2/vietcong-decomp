@@ -1,5 +1,6 @@
 // game.dll - c_GAM_node users that must not see MarkDirty or the ref8 bodies inline.
 #include <windows.h>
+#include <stdlib.h>
 #include <logs.h>
 #include <math.h>
 #include "gam_obj.h"
@@ -1563,4 +1564,56 @@ int c_GAM_hitNode::HitTest(int x, int y)
             return 0;
     }
     return 1;
+}
+
+extern HANDLE g_heap;
+
+struct s_GAM_b5Node {
+    unsigned char _00[0x48];
+    s_GAM_b5Node *m_next;           // +0x48
+};
+
+void GAM_FreeBuf5(s_GAM_b5Node *b);                 // 0x10097a40
+
+struct s_GAM_b5List {
+    void *m_00;                     // +0x00
+    void *m_04;                     // +0x04
+    void *m_08;                     // +0x08
+    s_GAM_b5Node *m_head;           // +0x0c
+};
+
+// FUNCTION: GAME 0x100988d0
+void GAM_FreeB5List(s_GAM_b5List *l)
+{
+    while (l->m_head) {
+        s_GAM_b5Node *n = l->m_head;
+        l->m_head = n->m_next;
+        GAM_FreeBuf5(n);
+    }
+    if (l->m_00) {
+        HeapFree(g_heap, 0, l->m_00);
+        l->m_00 = NULL;
+    }
+    if (l->m_04) {
+        HeapFree(g_heap, 0, l->m_04);
+        l->m_04 = NULL;
+    }
+    if (l->m_08) {
+        HeapFree(g_heap, 0, l->m_08);
+        l->m_08 = NULL;
+    }
+    if (l)
+        HeapFree(g_heap, 0, l);
+}
+
+// FUNCTION: GAME 0x100ab420
+float GAM_RandSigned(float a, float b)
+{
+    if ((rand() % 1001) * 0.001f < 0.5f) {
+        b = -b;
+        float t = (rand() % 1001) * 0.001f;
+        return t * (-a - b) + b;
+    }
+    float t = (rand() % 1001) * 0.001f;
+    return t * (b - a) + a;
 }

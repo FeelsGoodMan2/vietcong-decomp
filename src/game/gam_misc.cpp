@@ -4266,12 +4266,261 @@ void GAM_FlushWBuf(FILE *fp)
 class c_GAM_LevelScript {
 public:
     void Message(int a, int b);                     // 0x100c5030
+    void SceneInit();
+    void LightStick_Used();
+    void SceneRelease();
+    void MusicDone(int a);
+    int GetMusic(int a, int *out);
+    int SpeachDone(struct s_GAM_spk *s, int a);
+    int SpeachCheck(struct s_GAM_spk *s, int a);
+    void LoudShot(struct s_GAM_spk *s, const c_Vector3 *pos);
+    void SetTime(int a);
+    int FlushEvents();
+    void DoTick(float dt);
 
-    unsigned char _00[0xc];
+    int m_00;
+    float m_04;
+    float m_08;
     int m_0c;
     int m_10[64];
     int m_110[64];
 };
+
+struct s_GAM_lsMsg {
+    int m_00;
+    int _04[8];
+};
+
+// FUNCTION: GAME 0x100c5230
+void c_GAM_LevelScript::SceneInit()
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 7;
+        COM_EXCP_SetProc(0, 0x63d6aa);
+        COM_EXCP_SetProc(7, 0x63d6aa);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6ab);
+        COM_EXCP_SetProc(7, 0x63d6ab);
+        if (!r)
+            COM_message("c_GAM_LevelScript::SceneInit: %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x100c5360
+void c_GAM_LevelScript::LightStick_Used()
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 13;
+        COM_EXCP_SetProc(0, 0x63d6b0);
+        COM_EXCP_SetProc(7, 0x63d6b0);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6b1);
+        COM_EXCP_SetProc(7, 0x63d6b1);
+        if (!r)
+            COM_message("c_GAM_LevelScript::LightStick_Used: %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x100c54c0
+void c_GAM_LevelScript::SceneRelease()
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 8;
+        COM_EXCP_SetProc(0, 0x63d6b4);
+        COM_EXCP_SetProc(7, 0x63d6b4);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6b5);
+        COM_EXCP_SetProc(7, 0x63d6b5);
+        if (!r)
+            COM_message("c_GAM_LevelScript::SceneRelease: %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x100c52c0
+void c_GAM_LevelScript::MusicDone(int a)
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 0xc;
+        m._04[0] = a;
+        COM_EXCP_SetProc(0, 0x63d6ae);
+        COM_EXCP_SetProc(7, 0x63d6ae);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6af);
+        COM_EXCP_SetProc(7, 0x63d6af);
+        if (!r)
+            COM_message("c_GAM_LevelScript::MusicDone: %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x100c53f0
+int c_GAM_LevelScript::GetMusic(int a, int *out)
+{
+    if (!m_00)
+        return 0;
+    memset(out, 0, 0x20);
+    s_GAM_lsMsg m;
+    memset(&m, 0, sizeof(m));
+    m.m_00 = 0xf;
+    m._04[0] = a;
+    m._04[1] = (int)out;
+    m._04[2] = 0x12d687;
+    COM_EXCP_SetProc(0, 0x63d72e);
+    COM_EXCP_SetProc(7, 0x63d72e);
+    void *r = SCR_ExecScript(m_00, &m);
+    COM_EXCP_SetProc(0, 0x63d72f);
+    COM_EXCP_SetProc(7, 0x63d72f);
+    if (!r)
+        COM_message("c_GAM_LevelScript::GetMusic: %s", SCR_GetExecError(m_00));
+    if (m._04[2] == 0x12d687)
+        COM_message("Missing SC_LEV_MES_GETMUSIC in level.c");
+    return m._04[2];
+}
+
+struct s_GAM_spk {
+    unsigned char _00[0x10c];
+    int m_10c;
+};
+
+// FUNCTION: GAME 0x100c5550
+int c_GAM_LevelScript::SpeachDone(s_GAM_spk *s, int a)
+{
+    if (!m_00)
+        return 0;
+    s_GAM_lsMsg m;
+    m.m_00 = 5;
+    m._04[0] = a;
+    m._04[1] = s->m_10c;
+    m._04[3] = 0;
+    m._04[4] = 0;
+    COM_EXCP_SetProc(0, 0x63d6b6);
+    COM_EXCP_SetProc(7, 0x63d6b6);
+    int *r = (int *)SCR_ExecScript(m_00, &m);
+    COM_EXCP_SetProc(0, 0x63d6b7);
+    COM_EXCP_SetProc(7, 0x63d6b7);
+    if (!r) {
+        COM_message("c_GAM_LevelScript::SpeachDone : %s", SCR_GetExecError(m_00));
+        return 0;
+    }
+    return *r;
+}
+
+// FUNCTION: GAME 0x100c5610
+int c_GAM_LevelScript::SpeachCheck(s_GAM_spk *s, int a)
+{
+    if (!m_00)
+        return 0;
+    s_GAM_lsMsg m;
+    m.m_00 = 6;
+    m._04[0] = a;
+    m._04[1] = s->m_10c;
+    m._04[3] = 0;
+    m._04[4] = 0;
+    COM_EXCP_SetProc(0, 0x63d6b8);
+    COM_EXCP_SetProc(7, 0x63d6b8);
+    int *r = (int *)SCR_ExecScript(m_00, &m);
+    COM_EXCP_SetProc(0, 0x63d6b9);
+    COM_EXCP_SetProc(7, 0x63d6b9);
+    if (!r) {
+        COM_message("c_GAM_LevelScript::SpeachDone : %s", SCR_GetExecError(m_00));
+        return 0;
+    }
+    return *r ? m._04[2] : 0;
+}
+
+// FUNCTION: GAME 0x100c4f60
+void c_GAM_LevelScript::LoudShot(s_GAM_spk *s, const c_Vector3 *pos)
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 0xa;
+        if (s)
+            m._04[0] = s->m_10c;
+        else
+            m._04[0] = 0;
+        *(c_Vector3 *)&m._04[5] = *pos;
+        COM_EXCP_SetProc(0, 0x63d6a4);
+        COM_EXCP_SetProc(7, 0x63d6a4);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6a5);
+        COM_EXCP_SetProc(7, 0x63d6a5);
+        if (!r)
+            COM_message("c_GAM_LevelScript::LoudShot : %s", SCR_GetExecError(m_00));
+    }
+}
+
+// FUNCTION: GAME 0x100c5070
+int c_GAM_LevelScript::FlushEvents()
+{
+    int ret = 0u < (unsigned int)m_0c;
+    for (unsigned int i = 0; i < (unsigned int)m_0c; i++) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 4;
+        m._04[0] = m_10[i];
+        m._04[1] = m_110[i];
+        COM_EXCP_SetProc(0, 0x63d6a6);
+        COM_EXCP_SetProc(7, 0x63d6a6);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6a7);
+        COM_EXCP_SetProc(7, 0x63d6a7);
+        if (!r)
+            COM_message("c_GAM_PlScript::DoTick: SC_LEV_MES_EVENT: %s", SCR_GetExecError(m_00));
+    }
+    m_0c = 0;
+    return ret;
+}
+
+// FUNCTION: GAME 0x100c4eb0
+void c_GAM_LevelScript::SetTime(int a)
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        *(float *)&m._04[3] = m_08 - m_04;
+        m.m_00 = 2;
+        m._04[0] = a;
+        *(float *)&m._04[4] = m_08;
+        COM_EXCP_SetProc(0, 0x9fbe2);
+        COM_EXCP_SetProc(7, 0x9fbe2);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x9fbe3);
+        COM_EXCP_SetProc(7, 0x9fbe3);
+        if (!r)
+            COM_message("c_GAM_LevelScript::SpeachDone : %s", SCR_GetExecError(m_00));
+        m_04 = m_08 = *(float *)&m._04[4];
+    }
+}
+
+// FUNCTION: GAME 0x100c5160
+void c_GAM_LevelScript::DoTick(float dt)
+{
+    if (m_00) {
+        FlushEvents();
+        m_04 -= dt;
+        if (m_04 < 0.0f) {
+            s_GAM_lsMsg m;
+            m.m_00 = 0;
+            *(float *)&m._04[3] = m_08 - m_04;
+            *(float *)&m._04[4] = m_08;
+            COM_EXCP_SetProc(0, 0x63d6a8);
+            COM_EXCP_SetProc(7, 0x63d6a8);
+            void *r = SCR_ExecScript(m_00, &m);
+            COM_EXCP_SetProc(0, 0x63d6a9);
+            COM_EXCP_SetProc(7, 0x63d6a9);
+            if (!r)
+                COM_message("c_GAM_LevelScript::DoTick : %s", SCR_GetExecError(m_00));
+            m_04 = m_08 = *(float *)&m._04[4];
+        }
+    }
+}
 
 // FUNCTION: GAME 0x100c5030
 void c_GAM_LevelScript::Message(int a, int b)
