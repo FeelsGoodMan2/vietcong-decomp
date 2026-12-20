@@ -6574,7 +6574,10 @@ struct s_GAM_scMsg8 {
 };
 
 struct s_GAM_hscrScene {
-    unsigned char _00[0x78];
+    unsigned char _00[8];
+    char m_name[0x50];              // +0x08
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0x1c];
     int m_78;                       // +0x78
 };
 
@@ -6656,6 +6659,33 @@ void c_GNET_script::RulesChanged(int rule, int v)
 unsigned int g_106c2bec;
 // GLOBAL: GAME 0x106ad6ec
 s_GAM_hscrScene *g_106ad6ec[1];
+
+// FUNCTION: GAME 0x100cf910
+void GAM_PLAY_Scene_DoTick(float dt, int all)
+{
+    for (unsigned int i = 0; i < g_106c2bec; i++) {
+        COM_EXCP_SetProc(0, 0xb6ed6);
+        s_GAM_hscrScene *s = g_106ad6ec[i];
+        if (all || (s->m_58 & 0x200000)) {
+            s_GAM_scMsg8 m;
+            memset(&m, 0, sizeof(m));
+            m.m_00 = 4;
+            *(float *)&m.m_1c = dt;
+            m.m_04 = (int)s;
+            COM_EXCP_SetProc(0, 0xb6ed7);
+            COM_EXCP_SetProc(1, (unsigned long)s);
+            COM_EXCP_SetProc(0, 0xb6ed8);
+            COM_EXCP_SetTxtProc(0, s->m_name);
+            COM_EXCP_SetProc(0, 0x63d6c0);
+            COM_EXCP_SetProc(7, 0x63d6c0);
+            void *r = SCR_ExecScript(s->m_78, &m);
+            COM_EXCP_SetProc(0, 0x63d6c1);
+            COM_EXCP_SetProc(7, 0x63d6c1);
+            if (!r)
+                COM_message("GAM_PLAY_Scene_DoTick() error\n\n%s", SCR_GetExecError(s->m_78));
+        }
+    }
+}
 
 // FUNCTION: GAME 0x100cfa30
 void GAM_PLAY_Scene_Restart()
