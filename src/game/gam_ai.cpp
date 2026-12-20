@@ -1663,3 +1663,37 @@ void GAM_SaveHeapNods()
         }
     }
 }
+
+struct s_GAM_ldEnt {
+    c_Vector3 m_pos;                // +0x00
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+};
+
+class c_GAM_ldObj {
+public:
+    void Load(char *buf, unsigned long &pos);
+
+    int m_00;                       // +0x00
+    c_Vector3 m_04;                 // +0x04
+    int m_10, m_14, m_18, m_1c, m_20; // +0x10
+    unsigned int m_24;              // +0x24
+    s_GAM_ldEnt m_28[1];            // +0x28
+};
+
+// FUNCTION: GAME 0x100d0ab0
+void c_GAM_ldObj::Load(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    GAM_SAV_Get(&m_04, buf, pos, 0xc);
+    GAM_SAV_Get(&m_10, buf, pos, 4);
+    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_18, buf, pos, 4);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    GAM_SAV_Get(&m_24, buf, pos, 4);
+    for (unsigned int i = 0; i < m_24; i++) {
+        GAM_SAV_Get(&m_28[i].m_pos, buf, pos, 0xc);
+        GAM_SAV_Get(&m_28[i].m_0c, buf, pos, 4);
+    }
+}

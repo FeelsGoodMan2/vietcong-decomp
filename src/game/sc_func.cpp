@@ -4097,3 +4097,32 @@ void SC_P_ChangeSideGroupMemId(s_SC_plHandleG *h, int side, int group, int mem)
     else
         COM_message("SC_P_ChangeSideGroupMemId() warning 2");
 }
+
+class c_SC_lightState {
+public:
+    void Load(char *buf, unsigned long &pos);
+
+    int m_00;                       // +0x00
+    float m_04;                     // +0x04
+    s_SC_58 m_08;                   // +0x08
+    s_SC_58 m_60;                   // +0x60
+    int m_b8;                       // +0xb8
+    s_SC_58 m_bc;                   // +0xbc
+};
+
+// FUNCTION: GAME 0x100dc530
+void c_SC_lightState::Load(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_b8, buf, pos, 4);
+    GAM_SAV_Get(&m_bc, buf, pos, 0x58);
+    if (m_04 != 0.0f) {
+        GAM_SAV_Get(&m_00, buf, pos, 4);
+        GAM_SAV_Get(&m_08, buf, pos, 0x58);
+        GAM_SAV_Get(&m_60, buf, pos, 0x58);
+    } else {
+        GAM_SAV_Get(&g_106a5240, buf, pos, 0x58);
+        COM_REN_SetSceneLighting((s_lig_scene_lighting *)&g_106a5240);
+        COM_REN_SetSceneLightFog((s_COM_SceneLightFog *)&g_106a5240.v[0x24]);
+    }
+}
