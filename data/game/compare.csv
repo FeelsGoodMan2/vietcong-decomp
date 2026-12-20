@@ -592,6 +592,7 @@ address,name,size,match
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
 0x100d0ab0,c_GAM_ldObj::Load,192,100.00
 0x100d0b70,c_GAM_LevelScript::Save,192,100.00
+0x100d0c30,c_GAM_LevelScript::Load,352,100.00
 0x100d0d90,s_GAM_ActiveDobj::Used,160,100.00
 0x100d1310,GAM_Nop_100d1310,16,100.00
 0x100d1320,GAM_FEDA_Add,96,100.00

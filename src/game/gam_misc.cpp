@@ -4302,6 +4302,8 @@ public:
     int FlushEvents();
     void DoTick(float dt);
     void Save();
+    void Load(char *buf, unsigned long &pos);
+    inline void JustLoaded();
 
     int m_00;
     float m_04;
@@ -4315,6 +4317,22 @@ struct s_GAM_lsMsg {
     int m_00;
     int _04[8];
 };
+
+inline void c_GAM_LevelScript::JustLoaded()
+{
+    if (m_00) {
+        s_GAM_lsMsg m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 0xb;
+        COM_EXCP_SetProc(0, 0x63d6ac);
+        COM_EXCP_SetProc(7, 0x63d6ac);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6ad);
+        COM_EXCP_SetProc(7, 0x63d6ad);
+        if (!r)
+            COM_message("c_GAM_LevelScript::JustLoaded: %s", SCR_GetExecError(m_00));
+    }
+}
 
 // FUNCTION: GAME 0x100c5230
 void c_GAM_LevelScript::SceneInit()
@@ -7135,6 +7153,26 @@ void c_GAM_LevelScript::Save()
     GAM_SAV_Extend(&n, 4);
     if (n)
         GAM_SAV_Extend(g_1080d5dc, n);
+}
+
+// FUNCTION: GAME 0x100d0c30
+void c_GAM_LevelScript::Load(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Get(&m_04, buf, pos, 4);
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(&m_0c, buf, pos, 4);
+    for (unsigned int i = 0; i < (unsigned int)m_0c; i++) {
+        GAM_SAV_Get(&m_10[i], buf, pos, 4);
+        GAM_SAV_Get(&m_110[i], buf, pos, 4);
+    }
+    long n;
+    GAM_SAV_Get(&n, buf, pos, 4);
+    if (n) {
+        if (SCR_LoadScriptGlobals(g_106ad4b8.m_00, buf + pos) < 0)
+            LG(2, "GAM_SAV_Load: GAM_SAV_BL_LEVELSCRIPT : failed");
+        pos += n;
+    }
+    JustLoaded();
 }
 
 struct s_GAM_savNod {
