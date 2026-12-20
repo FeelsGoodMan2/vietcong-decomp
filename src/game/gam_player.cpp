@@ -2162,3 +2162,30 @@ void GAM_MsgPickup(s_GAM_msgPick *m)
         return;
     GAM_100cc2c0(s, m->m_05, 0, 0, 0, 0, 0, 0, 0, 0, f, 0, 0, 0);
 }
+
+static inline s_GAM_group *GAM_GroupOf(c_GAM_player *pl)
+{
+    unsigned int cnt = *(unsigned int *)((char *)&g_106adef0.m_sides[pl->m_08] - 4);
+    s_GAM_group *gs = g_106adef0.m_sides[pl->m_08].m_groups;
+    return (unsigned int)pl->m_0c >= cnt ? 0 : &gs[pl->m_0c];
+}
+
+// STUB: GAME 0x100ce4c0 player pointer held in ecx in the original; ours uses edx and reorders the group lookup
+void GAM_GetCurGroupAI(c_GAM_player **out, unsigned int *count)
+{
+    s_GAM_group *g;
+    if (!g_curPlayer || !(g = GAM_GroupOf(g_curPlayer))) {
+        *count = 0;
+        return;
+    }
+    unsigned int n = 0;
+    for (unsigned int i = 0; i < g->m_numMembers; i++) {
+        c_GAM_player *p = g->m_members[i];
+        if (p->m_678) {
+            *out++ = p;
+            if (++n == *count)
+                break;
+        }
+    }
+    *count = n;
+}
