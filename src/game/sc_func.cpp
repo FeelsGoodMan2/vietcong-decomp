@@ -3918,6 +3918,38 @@ void SC_ClearTable(int freeAll)
     }
 }
 
+void GAM_1008be50(s_NOD *a, s_NOD *b, int c); // 0x1008be50
+
+// FUNCTION: GAME 0x101bdb20
+void SC_NOD_ApplyDSTR()
+{
+    for (unsigned int i = 0; i < g_108125e4; i++) {
+        char *name = (char *)g_108125e8[i].m_04;
+        s_NOD *root = (s_NOD *)g_108125e8[i].m_00;
+        char *child = (char *)g_108125e8[i].m_08;
+        s_NOD *n = BES_GetNod(root, name);
+        if (!n) {
+            COM_message("SC_NOD_SetDSTR: [ %s ] not found", name);
+            return;
+        }
+        s_NOD *c;
+        if (child) {
+            if (COM_TXT_strings_same(name, child))
+                c = n;
+            else {
+                c = BES_GetChild(n, child);
+                if (!c) {
+                    COM_message("SC_NOD_SetDSTR: child [ %s ] not found", child);
+                    return;
+                }
+            }
+        } else
+            c = 0;
+        GAM_1008be50(n, c, 1);
+    }
+    SC_ClearTable(0);
+}
+
 struct s_SC_sndSrc {
     int _00;
     c_Vector3 *m_04;
