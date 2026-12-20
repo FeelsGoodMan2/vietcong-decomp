@@ -2932,7 +2932,13 @@ struct s_GAM_rzA {
 };
 
 struct s_GAM_rzB {
-    unsigned char _00[0x1c];
+    int _00;
+    float m_04;
+    float m_08;
+    int _0c;
+    int m_10;
+    float m_14;
+    int _18;
     float m_1c;
     int _20;
     float m_24;
@@ -2940,12 +2946,15 @@ struct s_GAM_rzB {
 
 struct s_GAM_rzC {
     float m_00;
-    int _04[4];
+    float m_04;
+    int _08[3];
 };
 
 class c_GAM_ctrlRot {
 public:
     void CtrlRotateZ(float v);
+    void CtrlZoom(float v);
+    void CtrlRotateLimited(float v);
 
     int m_00;
     int _04[2];
@@ -2982,5 +2991,61 @@ void c_GAM_ctrlRot::CtrlRotateZ(float v)
         break;
     default:
         COM_message("CtrlRotateZ() failed");
+    }
+}
+
+// FUNCTION: GAME 0x101484c0
+void c_GAM_ctrlRot::CtrlZoom(float v)
+{
+    switch (m_00) {
+    case 0:
+        if (m_0c) {
+            m_14[m_10].m_1c *= v;
+            if (m_14[m_10].m_1c < 1.0f)
+                m_14[m_10].m_1c = 1.0f;
+            else if (m_14[m_10].m_1c > 20.0f)
+                m_14[m_10].m_1c = 20.0f;
+        }
+        break;
+    case 1:
+        if (m_18) {
+            m_20[m_1c].m_24 *= v;
+            if (m_20[m_1c].m_24 < 1.0f)
+                m_20[m_1c].m_24 = 1.0f;
+            else if (m_20[m_1c].m_24 > 20.0f)
+                m_20[m_1c].m_24 = 20.0f;
+        }
+        break;
+    case 2:
+        if (m_24) {
+            m_38[m_28].m_04 /= v;
+            if (m_38[m_28].m_04 < 2.0f)
+                m_38[m_28].m_04 = 2.0f;
+            if (m_38[m_28].m_04 > 6.0f)
+                m_38[m_28].m_04 = 6.0f;
+        }
+        break;
+    case 3:
+        break;
+    default:
+        COM_message("CtrlZoom() failed");
+    }
+}
+
+// FUNCTION: GAME 0x10148600
+void c_GAM_ctrlRot::CtrlRotateLimited(float v)
+{
+    switch (m_00) {
+    case 1:
+        if (m_18) {
+            m_20[m_1c].m_14 += v;
+            if (!m_20[m_1c].m_10) {
+                while (m_20[m_1c].m_14 < m_20[m_1c].m_04)
+                    m_20[m_1c].m_14 = m_20[m_1c].m_04 + 0.001f;
+                while (m_20[m_1c].m_14 > m_20[m_1c].m_08)
+                    m_20[m_1c].m_14 = m_20[m_1c].m_08 - 0.0001f;
+            }
+        }
+        break;
     }
 }
