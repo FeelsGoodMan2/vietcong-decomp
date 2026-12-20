@@ -1667,6 +1667,7 @@ address,name,size,match
 0x101c2970,GAM_101c2970,32,100.00
 0x101c5710,c_GAM_c5710::Has,112,16.96
 0x101c5770,s_GAM_c5770::Check,32,100.00
+0x101c5790,c_tweap::ChangeFpvModel,208,100.00
 0x101c5860,c_GAM_c5860::Func_101c5860,80,91.25
 0x101c58b0,c_GAM_psOwner::PreloadSounds,304,100.00
 0x101c5eb0,c_GAM_c5eb0::Init,96,26.04

@@ -2892,3 +2892,34 @@ void c_GAM_psOwner::PreloadSounds(int all)
         COM_EXCP_SetProc(0, 0x2d3cb170);
     }
 }
+
+class c_tweap {
+public:
+    void ChangeFpvModel(char *name);
+
+    unsigned char _00[0x20];
+    char *m_20;                     // +0x20
+    unsigned char _24[0x12c];
+    s_NOD *m_150;                   // +0x150
+};
+
+// FUNCTION: GAME 0x101c5790
+void c_tweap::ChangeFpvModel(char *name)
+{
+    if (!BF_FileExist(name)) {
+        COM_message("c_tweap::ChangeFpvModel('%s') failed", name);
+        return;
+    }
+    if (m_150) {
+        BES_ReleaseNOD(m_150);
+        XBES_Remove_Scene(m_150);
+        m_150 = BES_Load(name, 0, 0);
+        XBES_Add_Scene(m_150);
+    }
+    if (m_20) {
+        HeapFree(g_heap, 0, m_20);
+        m_20 = NULL;
+    }
+    m_20 = (char *)HeapAlloc(g_heap, 0, strlen(name) + 1);
+    strcpy(m_20, name);
+}
