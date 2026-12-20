@@ -81,6 +81,7 @@ address,name,size,match
 0x10006850,c_GAM_bitmap::GetPixel,64,100.00
 0x10006890,c_GAM_fwd::Get10,16,100.00
 0x10006a70,GAM_ReleaseHolder,48,100.00
+0x10007210,c_GUIB_font::CreateRange,128,100.00
 0x10007470,c_GAM_fwd::Func_10007470,48,100.00
 0x10007640,c_GAM_fwd::GetRange2,32,100.00
 0x10007660,c_GAM_fwd::Func_10007660,32,100.00
@@ -91,8 +92,12 @@ address,name,size,match
 0x10008400,c_GAM_fwd::Func_10008400,32,100.00
 0x10008420,c_GAM_fwd::Func_10008420,32,100.00
 0x10008440,c_GAM_fwd::Func_10008440,32,100.00
+0x10009800,c_GAM_curList::Prev,96,42.71
+0x10009970,c_GAM_curList::Find,144,100.00
 0x10009b50,c_GAM_vbuf::Append,112,100.00
+0x10009eb0,c_GAM_scrollTxt::Handle,128,100.00
 0x1000a000,c_GAM_resNode::SetRes,80,100.00
+0x1000a0c0,c_GAM_hitNode::HitTest,128,100.00
 0x1000a140,c_GAM_nodeEx::Set144,32,100.00
 0x1000a5c0,c_GAM_nodeEx::Func_1000a5c0,32,100.00
 0x1000a6c0,c_GAM_nodeEx::Func_1000a6c0,64,100.00

@@ -578,3 +578,97 @@ void c_GAM_bmp32::FillRect(RECT *r)
         p += m_18;
     }
 }
+
+void *GAM_AllocDbg(unsigned int n, const char *where, int tag); // 0x10023130
+void GAM_FreeDbg(void *p);                                     // 0x10023140
+
+class c_GUIB_font {
+public:
+    int CreateChars(int a, unsigned short *chars, unsigned int n, int d); // 0x10007010
+    int CreateRange(int a, int first, unsigned int n, int d);
+};
+
+// FUNCTION: GAME 0x10007210
+int c_GUIB_font::CreateRange(int a, int first, unsigned int n, int d)
+{
+    if (!n)
+        return 0xc;
+    unsigned short *buf = (unsigned short *)GAM_AllocDbg(n * 2, "c_GUIB_Font::CreateFontFromWindows", 0x12341234);
+    for (unsigned int i = 0; i < n; i++)
+        buf[i] = (unsigned short)(first + i);
+    int r = CreateChars(a, buf, n, d);
+    GAM_FreeDbg(buf);
+    return r;
+}
+
+int GAM_10023b80(int tab, int key, void *out, int d);  // 0x10023b80
+int GAM_10023bc0(int tab, void *h, int c);             // 0x10023bc0
+
+struct s_GAM_cur28 {
+    int m_magic;                    // +0x00
+    unsigned char _04[4];
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+    unsigned char m_14;             // +0x14
+};
+
+class c_GAM_curList {
+public:
+    int Prev();
+    int Find(int *key, void **data, int *size);
+
+    unsigned char _00[0x10];
+    char *m_10;                     // +0x10
+    int m_14;                       // +0x14
+    unsigned char _18[4];
+    int m_1c;                       // +0x1c
+    unsigned int m_20;              // +0x20
+    unsigned char _24[4];
+    s_GAM_cur28 *m_28;              // +0x28
+};
+
+// STUB: GAME 0x10009800 m_0c loaded into edx before m_14
+int c_GAM_curList::Prev()
+{
+    s_GAM_cur28 *p = m_28;
+    if (!p)
+        return 9;
+    if (m_20 & 0x10000000)
+        p->m_10 = m_14 - p->m_0c - p->m_10;
+    int r = GAM_10023b80(m_1c, -2, &m_28, 0);
+    if (r)
+        return r;
+    r = GAM_10023bc0(m_1c, m_28, 0);
+    if (m_28)
+        return r;
+    m_20 &= ~0x10000000;
+    return r;
+}
+
+// FUNCTION: GAME 0x10009970
+int c_GAM_curList::Find(int *key, void **data, int *size)
+{
+    if (m_20 & 0x10000000)
+        return 0x10;
+    s_GAM_cur28 *r;
+    char *end;
+    if (!m_28) {
+        r = (s_GAM_cur28 *)m_10;
+        end = m_10 + m_14;
+    } else {
+        r = (s_GAM_cur28 *)((char *)m_28 + m_28->m_0c);
+        end = (char *)m_28 + m_28->m_0c + m_28->m_10;
+    }
+    for (; (char *)r < end; r = (s_GAM_cur28 *)((char *)r + r->m_0c + r->m_10)) {
+        if (r->m_magic != 0x2e5c2f2e)
+            return 0xff;
+        if ((r->m_14 & 2) && r->m_08 == *key) {
+            *data = (char *)r + r->m_0c;
+            if (size)
+                *size = r->m_10;
+            return 0;
+        }
+    }
+    return 0xe;
+}

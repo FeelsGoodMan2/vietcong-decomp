@@ -1505,3 +1505,62 @@ int GAM_OptDlgCb(c_GAM_outer *ctl, c_GAM_optDlg *d, int code, int v)
     }
     return r;
 }
+
+class c_GAM_res20c {
+public:
+    int Func_10003320(int id, unsigned int *out);   // 0x10003320
+};
+
+class c_GAM_scrollTxt : public c_GAM_node {
+public:
+    int Func_10001b70(int a, int b, int c);         // 0x10001b70
+    int Handle(unsigned int code, unsigned int a, int b);
+
+    unsigned char _e4[0x58];
+    unsigned char m_13c;            // +0x13c
+    unsigned char _13d[3];
+    unsigned int m_140;             // +0x140
+};
+
+// FUNCTION: GAME 0x10009eb0
+int c_GAM_scrollTxt::Handle(unsigned int code, unsigned int a, int b)
+{
+    if (code == 0x25 && (m_13c & 1) && (m_flags & 0x400) && m_140 < a) {
+        Func_100027c0(0x102, 0, 0);
+        ((c_GAM_res20c *)m_20)->Func_10003320(0x25, &code);
+        m_140 = code + a;
+        return 1;
+    }
+    return Func_10001b70(code, a, b);
+}
+
+int GAM_10004a60(const RECT *r, int x, int y);      // 0x10004a60
+
+class c_GAM_bmpPix {
+public:
+    unsigned int GetPixel(int x, int y);            // 0x10006850
+};
+
+class c_GAM_hitNode {
+public:
+    int HitTest(int x, int y);
+
+    unsigned char _00[0xc];
+    RECT m_0c;                      // +0x0c
+    unsigned char _1c[0x11c];
+    c_GAM_bmpPix *m_138;            // +0x138
+};
+
+// FUNCTION: GAME 0x1000a0c0
+int c_GAM_hitNode::HitTest(int x, int y)
+{
+    if (!GAM_10004a60(&m_0c, x, y))
+        return 0;
+    if (m_138) {
+        unsigned char c[8];
+        *(unsigned int *)c = m_138->GetPixel(x, y);
+        if ((unsigned int)(c[2] + c[1] + c[0]) < 0x20)
+            return 0;
+    }
+    return 1;
+}
