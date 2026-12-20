@@ -1741,3 +1741,24 @@ void GAM_SAV_EntScriptsLoad(char *buf, unsigned long &pos)
     }
     pos += 4;
 }
+
+int GAM_100d9da0(unsigned int i, char *name);       // 0x100d9da0
+
+// FUNCTION: GAME 0x100da6b0
+void GAM_PLB_Load(char *buf, unsigned long &pos)
+{
+    char tmp[0x100];
+    unsigned int len;
+    unsigned int i;
+    GAM_100d9ed0();
+    GAM_SAV_Get(&i, buf, pos, 4);
+    if (i != 0x40)
+        COM_message("GAM_PLB_Load() failed");
+    for (i = 0; i <= 0x40; i++) {
+        GAM_SAV_Get(&len, buf, pos, 4);
+        if (len) {
+            GAM_SAV_Get(tmp, buf, pos, len);
+            GAM_100d9da0(i, tmp);
+        }
+    }
+}
