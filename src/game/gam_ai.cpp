@@ -2115,3 +2115,98 @@ void GAM_ITEMS_Save()
         GAM_SAV_Extend(buf, len);
     }
 }
+
+class c_GAM_wpnSave {
+public:
+    void Save();
+
+    unsigned char d[0x100];
+};
+
+// FUNCTION: GAME 0x101c6d80
+void c_GAM_wpnSave::Save()
+{
+    GAM_SAV_Extend(d + 0x24, 4);
+    GAM_SAV_Extend(d + 0x28, 4);
+    int v = *(int *)(d + 0x2c) + 0x10000;
+    GAM_SAV_Extend(&v, 4);
+    GAM_SAV_Extend(d + 0x30, 4);
+    GAM_SAV_Extend(d + 0x34, 4);
+    GAM_SAV_Extend(d + 0x38, 4);
+    GAM_SAV_Extend(d + 0x3c, 2);
+    GAM_SAV_Extend(d + 0x3e, 2);
+    GAM_SAV_Extend(d + 0x40, 4);
+    GAM_SAV_Extend(d + 0x50, 0xc);
+    GAM_SAV_Extend(d + 0xc8, 4);
+    GAM_SAV_Extend(d + 0x48, 4);
+    GAM_SAV_Extend(d + 0xdc, 4);
+    GAM_SAV_Extend(d + 0xe0, 4);
+    GAM_SAV_Extend(d + 0xe4, 4);
+    GAM_SAV_Extend(d + 0xe8, 4);
+    GAM_SAV_Extend(d + 0xec, 4);
+    GAM_SAV_Extend(d + 0xf0, 4);
+    GAM_SAV_Extend(d + 0xf4, 4);
+    GAM_SAV_Extend(d + 0xf8, 4);
+    GAM_SAV_Extend(d + 0xbc, 4);
+    GAM_SAV_Extend(d + 0xc0, 4);
+    GAM_SAV_Extend(d + 0xc4, 4);
+    GAM_SAV_Extend(d + 0xc8, 4);
+}
+
+template <class T>
+inline void GAM_SAV_Rd(T &v, char *buf, unsigned long &pos)
+{
+    v = *(T *)(buf + pos);
+    pos += sizeof(T);
+}
+
+class c_GAM_wpnLoad {
+public:
+    void Load(char *buf, unsigned long &pos);
+
+    unsigned char _00[0x24];
+    int m_24, m_28, m_2c, m_30, m_34, m_38;
+    short m_3c, m_3e;
+    int m_40;
+    int _44;
+    int m_48;
+    int _4c;
+    c_Vector3 m_50;
+    unsigned char _5c[0x60];
+    int m_bc, m_c0, m_c4, m_c8;
+    unsigned char _cc[0x10];
+    int m_dc, m_e0, m_e4, m_e8, m_ec, m_f0, m_f4, m_f8;
+};
+
+// FUNCTION: GAME 0x101c6e90
+void c_GAM_wpnLoad::Load(char *buf, unsigned long &pos)
+{
+    unsigned int v;
+    GAM_SAV_Rd(m_24, buf, pos);
+    GAM_SAV_Rd(m_28, buf, pos);
+    GAM_SAV_Rd(v, buf, pos);
+    m_2c = v & 0xff;
+    GAM_SAV_Rd(m_30, buf, pos);
+    GAM_SAV_Rd(m_34, buf, pos);
+    GAM_SAV_Rd(m_38, buf, pos);
+    GAM_SAV_Rd(m_3c, buf, pos);
+    GAM_SAV_Rd(m_3e, buf, pos);
+    GAM_SAV_Rd(m_40, buf, pos);
+    GAM_SAV_Rd(m_50, buf, pos);
+    GAM_SAV_Rd(m_c8, buf, pos);
+    GAM_SAV_Rd(m_48, buf, pos);
+    GAM_SAV_Get(&m_dc, buf, pos, 4);
+    GAM_SAV_Get(&m_e0, buf, pos, 4);
+    if ((v & 0xffff0000) >= 0x10000) {
+        GAM_SAV_Get(&m_e4, buf, pos, 4);
+        GAM_SAV_Get(&m_e8, buf, pos, 4);
+        GAM_SAV_Get(&m_ec, buf, pos, 4);
+        GAM_SAV_Get(&m_f0, buf, pos, 4);
+        GAM_SAV_Get(&m_f4, buf, pos, 4);
+        GAM_SAV_Get(&m_f8, buf, pos, 4);
+        GAM_SAV_Get(&m_bc, buf, pos, 4);
+        GAM_SAV_Get(&m_c0, buf, pos, 4);
+        GAM_SAV_Get(&m_c4, buf, pos, 4);
+        GAM_SAV_Get(&m_c8, buf, pos, 4);
+    }
+}
