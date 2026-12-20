@@ -2912,6 +2912,26 @@ char *GAM_GetSaveDir()
 extern void *g_106c2bf0;
 int GAM_101b7d70(char *path, int a); // 0x101b7d70
 
+void GAM_101b7e50(char *path); // 0x101b7e50
+
+// FUNCTION: GAME 0x100ce5f0
+int GAM_PLAY_LoadSavedGame(int slot)
+{
+    char path[0x100];
+    if (!g_106c2bf0) {
+        COM_message("GAM_PLAY_LoadSavedGame error");
+        return 0;
+    }
+    sprintf(path, "%s\\%s.psg", GAM_GetSaveDir(), (char *)g_106c2bf0 + slot * 0x40);
+    if (g_106c2bf0) {
+        HeapFree(g_heap, 0, g_106c2bf0);
+        g_106c2bf0 = NULL;
+    }
+    COM_SndExt_ResetPlayers();
+    GAM_101b7e50(path);
+    return 1;
+}
+
 // FUNCTION: GAME 0x100ce6f0
 int GAM_PLAY_SaveSlotLoad(int slot, int a)
 {

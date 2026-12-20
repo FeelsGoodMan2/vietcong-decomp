@@ -592,6 +592,7 @@ address,name,size,match
 0x100ce360,s_GAM_eqpAtt::Load,64,100.00
 0x100ce550,GAM_100ce550,48,100.00
 0x100ce580,GAM_GetSaveDir,112,100.00
+0x100ce5f0,GAM_PLAY_LoadSavedGame,256,100.00
 0x100ce6f0,GAM_PLAY_SaveSlotLoad,208,100.00
 0x100cef90,GAM_GetProfiles,112,100.00
 0x100cf1e0,GAM_100cf1e0,48,100.00
