@@ -2299,3 +2299,77 @@ void c_GAM_sndSlot::Load(char *buf, unsigned long &pos)
     GAM_SAV_Get(&m_30, buf, pos, 4);
     GAM_SAV_Get(&m_2c, buf, pos, 4);
 }
+
+struct s_GAM_strPair {
+    char *m_00;
+    char *m_04;
+};
+
+class c_GAM_stats {
+public:
+    void Load(char *buf, unsigned long &pos);
+    void Save();
+    int GNGetWeap(int i)
+    {
+        float f = m_2d28[i] / m_268 - m_264;
+        float r = (float)fmod(f, 1.0);
+        if (r < 0.2f)
+            return (int)f;
+        if (r > 0.8f)
+            return (int)f + 1;
+        COM_message("GNGetWeap() failed");
+        return 0;
+    }
+
+    unsigned char _000[0x264];
+    float m_264;                    // +0x264
+    float m_268;                    // +0x268
+    unsigned char _26c[0x2d28 - 0x26c];
+    float m_2d28[20];               // +0x2d28
+    unsigned char _2d78[0x14];
+    unsigned int m_2d8c;            // +0x2d8c
+    s_GAM_strPair *m_2d90;          // +0x2d90
+    unsigned char _2d94[0x2f7c - 0x2d94];
+    int m_2f7c;                     // +0x2f7c
+};
+
+// FUNCTION: GAME 0x10158b30
+void c_GAM_stats::Load(char *buf, unsigned long &pos)
+{
+    unsigned int tmp[20];
+    unsigned int len;
+    GAM_SAV_Get(&m_2d8c, buf, pos, 4);
+    m_2d90 = (s_GAM_strPair *)HeapAlloc(g_heap, 0, m_2d8c * 8);
+    for (unsigned int i = 0; i < m_2d8c; i++) {
+        GAM_SAV_Get(&len, buf, pos, 4);
+        m_2d90[i].m_00 = (char *)HeapAlloc(g_heap, 0, len);
+        GAM_SAV_Get(m_2d90[i].m_00, buf, pos, len);
+        GAM_SAV_Get(&len, buf, pos, 4);
+        m_2d90[i].m_04 = (char *)HeapAlloc(g_heap, 0, len);
+        GAM_SAV_Get(m_2d90[i].m_04, buf, pos, len);
+    }
+    GAM_SAV_Get(tmp, buf, pos, 0x50);
+    for (int j = 0; j < 20; j++)
+        m_2d28[j] = (tmp[j] + m_264) * m_268;
+    GAM_SAV_Get(&m_2f7c, buf, pos, 4);
+}
+
+// FUNCTION: GAME 0x10158ca0
+void c_GAM_stats::Save()
+{
+    int tmp[20];
+    unsigned int len;
+    GAM_SAV_Extend(&m_2d8c, 4);
+    for (unsigned int i = 0; i < m_2d8c; i++) {
+        len = strlen(m_2d90[i].m_00) + 1;
+        GAM_SAV_Extend(&len, 4);
+        GAM_SAV_Extend(m_2d90[i].m_00, len);
+        len = strlen(m_2d90[i].m_04) + 1;
+        GAM_SAV_Extend(&len, 4);
+        GAM_SAV_Extend(m_2d90[i].m_04, len);
+    }
+    for (int j = 0; j < 20; j++)
+        tmp[j] = GNGetWeap(j);
+    GAM_SAV_Extend(tmp, 0x50);
+    GAM_SAV_Extend(&m_2f7c, 4);
+}
