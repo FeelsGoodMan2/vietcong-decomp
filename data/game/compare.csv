@@ -567,6 +567,7 @@ address,name,size,match
 0x100c9df0,s_GAM_wpSub::Save,320,68.44
 0x100c9f30,s_GAM_wpSub::Load,464,100.00
 0x100ca440,c_GAM_scnObj::Release,144,100.00
+0x100ca770,GAM_DumpPhsTree,272,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
 0x100cc8d0,GAM_GlowPurge,64,100.00

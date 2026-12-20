@@ -6843,6 +6843,46 @@ void ED_BES_FindObjects(s_GAM_relNod *n, int *cnt, char *out)
         ED_BES_FindObjects(n->m_6c[i], cnt, out);
 }
 
+struct s_GAM_phsInit {
+    int m_00;
+    int _04[2];
+    float m_0c;
+    float m_10;
+    int _14;
+    int m_18;
+};
+
+struct s_GAM_dmpNod {
+    unsigned char _00[8];
+    char m_name[0x60];              // +0x08
+    unsigned int m_68;              // +0x68
+    s_GAM_dmpNod **m_6c;            // +0x6c
+    unsigned char _70[0x18];
+    s_GAM_phsInit *m_88;            // +0x88
+    int m_8c;                       // +0x8c
+};
+
+// FUNCTION: GAME 0x100ca770
+void GAM_DumpPhsTree(s_GAM_dmpNod *n, unsigned int depth)
+{
+    char ind[0x100];
+    unsigned int k;
+    for (k = 0; k < depth; k++)
+        ind[k] = ' ';
+    ind[k] = 0;
+    COM_EXCP_SetProc(0, 0xc5c11);
+    LG(3, "%snod: %s  phs_init:%d dobj:%d", ind, n->m_name, n->m_88, n->m_8c);
+    COM_EXCP_SetProc(0, 0xc5c12);
+    LG(3, "%phs_init m: %2.2f RefCount: %d colshp: %d J: %2.2f", ind, (double)n->m_88->m_0c,
+       n->m_88->m_00, n->m_88->m_18, (double)n->m_88->m_10);
+    COM_EXCP_SetProc(0, 0xc5c13);
+    LG(3, "%schildren: %d", ind, n->m_68);
+    COM_EXCP_SetProc(0, 0xc5c14);
+    for (unsigned int i = 0; i < n->m_68; i++)
+        GAM_DumpPhsTree(n->m_6c[i], depth + 1);
+    COM_EXCP_SetProc(0, 0xc5c15);
+}
+
 // FUNCTION: GAME 0x1008bb20
 void ED_BES_ReleaseScripts(s_GAM_relNod *n)
 {

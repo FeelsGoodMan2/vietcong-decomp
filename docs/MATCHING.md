@@ -26,6 +26,8 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
   variable (`e = (T *)e->m_18;`) instead of using a new one.
 - Save-game loaders read small fields inline (`mov ecx,[eax+ebx]; add eax,4; mov [esi],eax`): use the
   `GAM_SAV_Rd(field, buf, pos)` template in `gam_ai.cpp`; larger reads call `GAM_SAV_Get`.
+- `xor eax,eax; test n; jbe` followed by `rep stosd` and a later `buf[eax] = 0` is a fill loop the compiler turned
+  into memset: write `for (k = 0; k < n; k++) buf[k] = ' '; buf[k] = 0;`, not `memset`.
 - A plain `while (cond) {...}` produces the rotated loop that keeps the condition value in `eax`.
 - A float parameter makes MSVC cache an import pointer in a callee-saved register instead of the parameter.
 - Dead argument slots are reused for locals by the compiler itself – just declare a local.
