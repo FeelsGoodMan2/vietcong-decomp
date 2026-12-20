@@ -5224,3 +5224,36 @@ void GAM_Speech_Save()
     for (unsigned int b = 0; b < g_10770d54; b++)
         g_10775d00[b].Save();
 }
+
+struct s_GAM_hbMsg {
+    int _00;
+    int m_04;
+    unsigned int m_08;
+    void *m_0c;
+    int m_10;
+};
+
+// FUNCTION: GAME 0x10111b60
+void GAM_HB_CB_MsgToSrv(s_GAM_hbMsg *m)
+{
+    unsigned char local[0x80];
+    unsigned int len = m->m_08;
+    unsigned char *buf;
+    if (len < 0x80)
+        buf = local;
+    else
+        buf = (unsigned char *)HeapAlloc(g_heap, 0, len + 5);
+    buf[0] = 0x84;
+    *(unsigned int *)(buf + 1) = len;
+    memcpy(buf + 5, m->m_0c, len);
+    int to = m->m_04;
+    if (!to) {
+        if (!g_107c0fa0 || !(to = *g_107c0fa0)) {
+            if (!(to = g_107c0f4c))
+                COM_message("GAM_HB_CB_MsgToSrv() failed");
+        }
+    }
+    GAM_1014b640(to, buf, len + 5, m->m_10, 0);
+    if (buf != local && buf)
+        HeapFree(g_heap, 0, buf);
+}

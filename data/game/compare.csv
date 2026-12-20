@@ -745,6 +745,7 @@ address,name,size,match
 0x10111430,c_GAM_pick2::Pick,64,100.00
 0x10111470,c_GAM_hradba::GetPath,48,100.00
 0x10111a20,c_GAM_cbHook::Fire,144,20.83
+0x10111b60,GAM_HB_CB_MsgToSrv,208,100.00
 0x10112070,c_GAM_cb::Call,32,100.00
 0x10112090,c_GAM_ev12::Set,32,100.00
 0x101120b0,s_GAM_dwnld::Exit,48,100.00
