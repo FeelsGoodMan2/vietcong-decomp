@@ -7756,3 +7756,32 @@ void ED_UpdateGrow()
     g_10779298 = help;
     COM_REN_SetHelpLight(help);
 }
+
+// STUB: GAME 0x10051b20 original keeps a dead char store and a redundant while(len) test that ours folds
+void ED_HexTo64(char *s, unsigned __int64 *out)
+{
+    if (!out)
+        return;
+    *out = 0;
+    if (!s || !*s)
+        return;
+    unsigned int len = strlen(s);
+    if (!len)
+        return;
+    int shift = 0;
+    char c = s[len];
+    while (len) {
+        c = s[--len];
+        unsigned __int64 v = c;
+        if (v >= 'a' && v <= 'f')
+            v -= 0x20;
+        if (v >= 'A' && v <= 'F')
+            v -= 0x37;
+        else if (v >= '0' && v <= '9')
+            v -= 0x30;
+        else
+            return;
+        *out |= v << shift;
+        shift += 4;
+    }
+}
