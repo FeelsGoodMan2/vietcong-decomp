@@ -6828,6 +6828,28 @@ struct s_GAM_dmpEnt {
     int m_98;                       // +0x98
 };
 
+// FUNCTION: GAME 0x1008c2b0
+void ED_BES_ReloadScripts(s_GAM_relNod *n)
+{
+    char name[0x200];
+    s_GAM_relNod *p = n->m_74;
+    if (p && p->m_78) {
+        strcpy(name, SCR_GetName(p->m_78));
+        int old = p->m_78;
+        p->m_78 = 0;
+        BES_Load_Script((s_NOD *)p, name);
+        if (!p->m_78) {
+            COM_message("script reload failed: using old one");
+            p->m_78 = old;
+        } else {
+            SCR_DeleteScript(old);
+            SCR_MakeException(0, 0x10001, old, 0);
+        }
+    }
+    for (unsigned int i = 0; i < n->m_68; i++)
+        ED_BES_ReloadScripts(n->m_6c[i]);
+}
+
 // FUNCTION: GAME 0x1008ce70
 void ED_BES_FindObjects(s_GAM_relNod *n, int *cnt, char *out)
 {
