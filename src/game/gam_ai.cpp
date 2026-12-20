@@ -2210,3 +2210,92 @@ void c_GAM_wpnLoad::Load(char *buf, unsigned long &pos)
         GAM_SAV_Get(&m_c8, buf, pos, 4);
     }
 }
+
+struct s_GAM_sndTgt {
+    unsigned char _00[8];
+    int m_08, m_0c, m_10;
+};
+
+class c_GAM_sndSlot {
+public:
+    void Save();
+    void Load(char *buf, unsigned long &pos);
+
+    unsigned int m_00;              // +0x00  line count
+    unsigned short **m_04;          // +0x04  lines (UTF-16)
+    int m_08, m_0c, m_10, m_14, m_18, m_1c, m_20, m_24, m_28, m_2c, m_30, m_34, m_38, m_3c, m_40;
+    s_GAM_sndTgt *m_44;             // +0x44
+    int m_48;
+};
+
+// FUNCTION: GAME 0x10118930
+void c_GAM_sndSlot::Save()
+{
+    unsigned int i;
+    GAM_SAV_Extend(&m_00, 4);
+    for (i = 0; i < m_00; i++) {
+        unsigned int len = wcslen((wchar_t *)m_04[i]) * 2 + 4;
+        GAM_SAV_Extend(&len, 4);
+        unsigned short bom = 0xfeff;
+        GAM_SAV_Extend(&bom, 2);
+        GAM_SAV_Extend(m_04[i], len - 2);
+    }
+    GAM_SAV_Extend(&m_08, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    GAM_SAV_Extend(&m_34, 4);
+    GAM_SAV_Extend(&m_38, 4);
+    GAM_SAV_Extend(&m_3c, 4);
+    if (!m_44)
+        i = 0xffffffff;
+    else
+        i = (((m_44->m_08 << 8) + m_44->m_0c) << 16) + m_44->m_10;
+    GAM_SAV_Extend(&i, 4);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+    GAM_SAV_Extend(&m_1c, 4);
+    GAM_SAV_Extend(&m_28, 4);
+    GAM_SAV_Extend(&m_40, 4);
+    GAM_SAV_Extend(&m_18, 4);
+    GAM_SAV_Extend(&m_20, 4);
+    GAM_SAV_Extend(&m_24, 4);
+    GAM_SAV_Extend(&m_30, 4);
+    GAM_SAV_Extend(&m_2c, 4);
+}
+
+// FUNCTION: GAME 0x10118a60
+void c_GAM_sndSlot::Load(char *buf, unsigned long &pos)
+{
+    unsigned int i;
+    unsigned int len;
+    char tmp[0x400];
+    GAM_SAV_Get(&m_00, buf, pos, 4);
+    m_04 = (unsigned short **)HeapAlloc(g_heap, 0, m_00 * 4);
+    for (i = 0; i < m_00; i++) {
+        GAM_SAV_Get(&len, buf, pos, 4);
+        GAM_SAV_Get(tmp, buf, pos, len);
+        if (*(unsigned short *)tmp == 0xfeff) {
+            m_04[i] = (unsigned short *)HeapAlloc(g_heap, 0, len - 2);
+            memcpy(m_04[i], tmp + 2, len - 2);
+        } else {
+            m_04[i] = (unsigned short *)HeapAlloc(g_heap, 0, len * 2);
+            UNI_AnsiToUni(tmp, m_04[i]);
+        }
+    }
+    GAM_SAV_Get(&m_08, buf, pos, 4);
+    GAM_SAV_Get(&m_0c, buf, pos, 4);
+    GAM_SAV_Get(&m_34, buf, pos, 4);
+    GAM_SAV_Get(&m_38, buf, pos, 4);
+    GAM_SAV_Get(&m_3c, buf, pos, 4);
+    GAM_SAV_Get(&m_48, buf, pos, 4);
+    m_44 = NULL;
+    GAM_SAV_Get(&m_10, buf, pos, 4);
+    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_1c, buf, pos, 4);
+    GAM_SAV_Get(&m_28, buf, pos, 4);
+    GAM_SAV_Get(&m_40, buf, pos, 4);
+    GAM_SAV_Get(&m_18, buf, pos, 4);
+    GAM_SAV_Get(&m_20, buf, pos, 4);
+    GAM_SAV_Get(&m_24, buf, pos, 4);
+    GAM_SAV_Get(&m_30, buf, pos, 4);
+    GAM_SAV_Get(&m_2c, buf, pos, 4);
+}
