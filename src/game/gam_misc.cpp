@@ -6817,6 +6817,8 @@ class c_GAM_plState {
 public:
     int Get_328State();                             // 0x1018c890
     short GetAmmo(short type);                      // 0x101883a0
+    c_Vector3 *GetPos();                            // 0x1018b9d0
+    c_Vector3 GetViewPos(int a);                    // 0x1018bba0
 };
 
 struct s_GAM_ammoSlot {
@@ -6830,16 +6832,21 @@ struct s_GAM_wpDesc {
     int m_74;                       // +0x74
     unsigned char _78[0x30];
     s_GAM_ammoSlot m_a8[1];         // +0xa8
+    unsigned char _dc[0x94];
+    int m_170;                      // +0x170
 };
 
 class c_weap {
 public:
     void Scr3pv_SetBayonet(s_GAM_spk *who);
     void Scr3pv_Reload(s_GAM_spk *who);
+    void Scr3pv_Shot(s_GAM_spk *who);
+    void SCR_Set(int a1, int a2, int a3, int a4);
 
     s_GAM_wpDesc *m_00;             // +0x00
     c_GAM_plState *m_04;            // +0x04
-    unsigned char _08[8];
+    unsigned char _08[4];
+    int m_0c;                       // +0x0c
     int m_10;                       // +0x10
     unsigned char _14[0xc];
     int m_20;                       // +0x20
@@ -6911,5 +6918,139 @@ void c_weap::Scr3pv_Reload(s_GAM_spk *who)
         COM_EXCP_SetProc(7, 0x63d6f3);
         if (!r)
             COM_message("c_weap::Scr3pv_Reload: %s", SCR_GetExecError(m_20));
+    }
+}
+
+struct s_REN_VideoOpt {
+    unsigned char _00[0x14];
+    float m_14;                     // +0x14
+};
+
+class c_GAM_ifaceW {
+public:
+    virtual void Vp0();
+    virtual void Vp1();
+    virtual void Vp2();
+    virtual void Vp3();
+    virtual void Vp4();
+    virtual void Vp5();
+    virtual void Vp6();
+    virtual void Vp7();
+    virtual void Vp8();
+    virtual void Vp9();
+    virtual void Vp10();
+    virtual void Vp11();
+    virtual void Vp12();
+    virtual void Vp13();
+    virtual void Vp14();
+    virtual void Vp15();
+    virtual void Vp16();
+    virtual void Vp17();
+    virtual void Vp18();
+    virtual void Vp19();
+    virtual void Vp20();
+    virtual void Vp21();
+    virtual void Vp22();
+    virtual void Vp23();
+    virtual void Vp24();
+    virtual void Vp25();
+    virtual void Vp26();
+    virtual void Vp27();
+    virtual c_Vector3 *V28();
+};
+
+extern c_GAM_ifaceW *g_1077748c;
+
+// FUNCTION: GAME 0x101c64d0
+void c_weap::Scr3pv_Shot(s_GAM_spk *who)
+{
+    if (m_20) {
+        float r = REN_GetVideoOpt()->m_14 * 14.0f;
+        c_Vector3 cam = *g_1077748c->V28();
+        c_Vector3 d = *m_04->GetPos() - cam;
+        if (d.x * d.x + d.y * d.y + d.z * d.z > r * r)
+            return;
+        s_GAM_scMsg8 m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 1;
+        m._08[0] = (int)m_00;
+        m.m_04 = m_10;
+        m._08[1] = m_2c;
+        m._08[3] = m_04->Get_328State();
+        m._08[4] = who->m_10c;
+        int f;
+        if (m_00->m_74 != 0xc)
+            f = (-m_e4 << 31) + m_e8;
+        else
+            f = m_c0 < 2 ? 0 : 0x80000000;
+        m.m_1c = f;
+        short id = ((c_GAM_weapM *)this)->GetCurBatchMagazineId();
+        if (m_00->m_a8[id].m_00 > 0)
+            m._08[2] = m_3c[id];
+        else
+            m._08[2] = m_04->GetAmmo(m_00->m_a8[id].m_02);
+        COM_EXCP_SetProc(0, 0x63d6f0);
+        COM_EXCP_SetProc(0, 0x3e66561);
+        COM_EXCP_SetProc(6, *(int *)m_00);
+        COM_EXCP_SetProc(7, 0x63d6f0);
+        void *r2 = SCR_ExecScript(m_20, &m);
+        COM_EXCP_SetProc(0, 0x63d6f1);
+        COM_EXCP_SetProc(7, 0x63d6f1);
+        if (!r2)
+            COM_message("c_weap::Scr3pv_Shot: %s", SCR_GetExecError(m_20));
+    }
+}
+
+struct s_GAM_wsMsg {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10;
+    int m_14;
+    c_Vector3 m_18;
+    int m_24;
+    int m_28;
+    int m_2c;
+    int m_30;
+    int m_34;
+    int m_38;
+    int m_3c;
+};
+
+// STUB: GAME 0x101c7040 store scheduling of header fields, 1 cached in edi
+void c_weap::SCR_Set(int a1, int a2, int a3, int a4)
+{
+    if (m_00->m_170) {
+        s_GAM_wsMsg m;
+        m.m_0c = a1;
+        m.m_10 = a2;
+        m.m_08 = (int)m_00;
+        m.m_04 = m_0c;
+        m.m_14 = a3;
+        m.m_00 = 1;
+        m.m_18 = m_04->GetViewPos(0);
+        m.m_24 = m_2c;
+        m.m_2c = m_04->Get_328State();
+        int f;
+        if (m_00->m_74 != 0xc)
+            f = (-m_e4 << 31) + m_e8;
+        else
+            f = m_c0 < 2 ? 0 : 0x80000000;
+        m.m_34 = f;
+        m.m_38 = m_00->m_74 == 0xc && m_c0 >= 2;
+        m.m_3c = a4;
+        short id = ((c_GAM_weapM *)this)->GetCurBatchMagazineId();
+        if (m_00->m_a8[id].m_00 > 0)
+            m.m_28 = m_3c[id];
+        else
+            m.m_28 = m_04->GetAmmo(m_00->m_a8[id].m_02);
+        COM_EXCP_SetProc(0, 0x63d6f4);
+        COM_EXCP_SetProc(7, 0x63d6f4);
+        void *r = SCR_ExecScript(m_00->m_170, &m);
+        COM_EXCP_SetProc(0, 0x63d6f5);
+        COM_EXCP_SetProc(7, 0x63d6f5);
+        if (!r)
+            COM_message("c_weap::SCR_Set: %s", SCR_GetExecError(m_00->m_170));
     }
 }
