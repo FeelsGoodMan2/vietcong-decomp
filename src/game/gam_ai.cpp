@@ -1964,11 +1964,14 @@ struct s_GAM_wpNode {
     s_GAM_wpArea *m_8d0[20];
     void Save();
     void Load(char *buf, unsigned long &pos);
+    void Release();                                 // 0x100c7280
 };
 
 class c_GAM_wpList {
 public:
     void Save();
+    void Load(char *buf, unsigned long &pos);
+    inline void Release();
 
     unsigned int m_00;              // +0x00
     int m_04;                       // +0x04
@@ -2003,6 +2006,7 @@ extern int g_10777330;
 class c_GAM_wpGraph {
 public:
     void Save();
+    void Load(char *buf, unsigned long &pos);
 
     int m_00[10][10];               // +0x000
     c_GAM_wpList m_190[10];         // +0x190
@@ -2667,4 +2671,58 @@ void s_GAM_wpSub::Load(char *buf, unsigned long &pos, s_GAM_wpNode *n)
         GAM_SAV_Rd(m_738[i].m_10, buf, pos);
     }
     GAM_SAV_Get(&m_730, buf, pos, 4);
+}
+
+// FUNCTION: GAME 0x100c9810
+void c_GAM_wpList::Load(char *buf, unsigned long &pos)
+{
+    GAM_SAV_Rd(m_04, buf, pos);
+    GAM_SAV_Rd(m_00, buf, pos);
+    m_08 = (short *)HeapAlloc(g_heap, 0, m_04 * 2);
+    if (m_00 > 0) {
+        memcpy(m_08, buf + pos, m_00 * 2);
+        pos += m_00 * 2;
+    }
+    GAM_SAV_Rd(m_0c, buf, pos);
+    m_10 = (s_GAM_wpNode *)HeapAlloc(g_heap, 0, m_0c * sizeof(s_GAM_wpNode));
+    memset(m_10, 0, m_0c * sizeof(s_GAM_wpNode));
+    unsigned int i;
+    GAM_SAV_Rd(i, buf, pos);
+    while (i < m_0c) {
+        m_10[i].Load(buf, pos);
+        m_10[i].m_00 = this;
+        GAM_SAV_Rd(i, buf, pos);
+    }
+}
+
+inline void c_GAM_wpList::Release()
+{
+    GAM_HFREE3(m_08);
+    m_04 = 0;
+    m_00 = 0;
+    for (unsigned int i = 0; i < m_0c; i++)
+        m_10[i].Release();
+    GAM_HFREE3(m_10);
+    m_0c = 0;
+}
+
+// FUNCTION: GAME 0x100c9620
+void c_GAM_wpGraph::Load(char *buf, unsigned long &pos)
+{
+    for (int k = 0; k < 10; k++)
+        m_190[k].Release();
+    unsigned int n;
+    GAM_SAV_Rd(n, buf, pos);
+    for (unsigned int r = 0; r < n; r++)
+        for (unsigned int c = 0; c < n; c++)
+            GAM_SAV_Rd(m_00[r][c], buf, pos);
+    unsigned int i;
+    GAM_SAV_Rd(i, buf, pos);
+    while (i < n) {
+        m_190[i].Load(buf, pos);
+        GAM_SAV_Rd(i, buf, pos);
+    }
+    GAM_SAV_Get(&m_2a8, buf, pos, 4);
+    GAM_SAV_Get(&g_1080d468, buf, pos, 4);
+    GAM_SAV_Get(&g_10777330, buf, pos, 4);
 }
