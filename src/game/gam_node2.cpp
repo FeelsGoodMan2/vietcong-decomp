@@ -583,6 +583,7 @@ s_GAM_v16arr::s_GAM_v16arr(int tag, const void *src, unsigned int n)
 
 class c_GAM_refObj {
 public:
+    virtual ~c_GAM_refObj();
     void Release();                                 // 0x100018a0
 };
 
@@ -1617,3 +1618,101 @@ float GAM_RandSigned(float a, float b)
     float t = (rand() % 1001) * 0.001f;
     return t * (b - a) + a;
 }
+
+class c_GAM_nodeF0 : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_nodeF0();
+
+    unsigned char _04[0x188];
+    void *m_18c;                    // +0x18c
+    unsigned char _190[0x260];
+    void *m_3f0;                    // +0x3f0
+    void *m_3f4;                    // +0x3f4
+};
+
+// FUNCTION: GAME 0x100fb830
+c_GAM_nodeF0::~c_GAM_nodeF0()
+{
+    if (m_3f0) {
+        HeapFree(g_heap, 0, m_3f0);
+        m_3f0 = NULL;
+    }
+    if (m_18c) {
+        HeapFree(g_heap, 0, m_18c);
+        m_18c = NULL;
+    }
+    if (m_3f4) {
+        HeapFree(g_heap, 0, m_3f4);
+        m_3f4 = NULL;
+    }
+}
+
+#define GAM_HFREE2(x) if (x) { HeapFree(g_heap, 0, x); x = NULL; }
+
+class c_GAM_node948 : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_node948();
+
+    unsigned char _04[0x118];
+    void *m_11c;                    // +0x11c
+    void *m_120;                    // +0x120
+    unsigned char _124[8];
+    void *m_12c;                    // +0x12c
+    void *m_130;                    // +0x130
+};
+
+// FUNCTION: GAME 0x101001c0
+c_GAM_node948::~c_GAM_node948()
+{
+    GAM_HFREE2(m_12c);
+    GAM_HFREE2(m_130);
+    GAM_HFREE2(m_11c);
+    GAM_HFREE2(m_120);
+}
+
+struct s_GAM_n974Sub {
+    unsigned char _00[0x14];
+    void *m_14;                     // +0x14
+};
+
+class c_GAM_node974 : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_node974();
+
+    unsigned char _04[0x1c8];
+    s_GAM_n974Sub *m_1cc;           // +0x1cc
+};
+
+// FUNCTION: GAME 0x10100f70
+c_GAM_node974::~c_GAM_node974()
+{
+    if (m_1cc) {
+        GAM_HFREE2(m_1cc->m_14);
+        GAM_HFREE2(m_1cc);
+    }
+}
+
+class c_GAM_node198 : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_node198();
+
+    unsigned char _04[0xec];
+    void *m_f0;                     // +0xf0
+    unsigned char _f4[8];
+    void *m_fc;                     // +0xfc
+};
+
+// FUNCTION: GAME 0x1000c1b0
+c_GAM_node198::~c_GAM_node198()
+{
+    GAM_HFREE2(m_f0);
+    GAM_HFREE2(m_fc);
+}
+
+class c_GAM_node360 : public c_GAM_refObj {
+public:
+    virtual ~c_GAM_node360();
+};
+
+// FUNCTION: GAME 0x100157d0
+c_GAM_node360::~c_GAM_node360() {}
