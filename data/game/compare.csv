@@ -1426,6 +1426,7 @@ address,name,size,match
 0x101bb720,SC_P_IsNotFlag2000,48,100.00
 0x101bb750,SC_P_SetFlagCc1,48,100.00
 0x101bb780,SC_P_GetFlagCc1,32,100.00
+0x101bb7a0,SC_P_DoHit,176,26.70
 0x101bb850,SC_P_SetRadarColor,48,100.00
 0x101bb880,SC_P_SetNoAmmo,48,100.00
 0x101bb8b0,SC_P_CloseEyes,48,100.00

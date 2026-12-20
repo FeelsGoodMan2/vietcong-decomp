@@ -2030,6 +2030,26 @@ void SC_P_SetFlag80000000Off(s_SC_plHandle *h, int on)
         h->m_pl->m_c8 = g_curPlayer->m_c8 | 0x80000000;
 }
 
+// STUB: GAME 0x101bb7a0 register allocation of the inlined stat search differs
+void SC_P_DoHit(s_SC_plHandle *h, char key, float dmg)
+{
+    if (h && h->m_pl) {
+        c_GAM_player *pl = h->m_pl;
+        s_GAM_PL_stat *e = pl->m_2d0->m_entries;
+        unsigned int i;
+        for (i = 0; i < pl->m_2d0->m_numEntries; i++)
+            if (e[i].m_key == key)
+                goto found;
+        return;
+    found:
+        pl->Func_101893a0(key, dmg + e[i].m_value, 0);
+        pl->Func_10188e70(pl->m_2d0->m_health - dmg * *(float *)&pl->m_2d0->m_entries[i]._01[3],
+                          0, 0, -1.0f, 0);
+        return;
+    }
+    COM_message("SC_P_DoHit() failed");
+}
+
 // FUNCTION: GAME 0x101bbc10
 void SC_P_DisableSpeaking(s_SC_plHandle *h, int on)
 {

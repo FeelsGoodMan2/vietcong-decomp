@@ -694,6 +694,7 @@ public:
     void ReleaseSphDO();                            // 0x10172560
     void AddAnim(s_GAM_anim *anim);                 // 0x10172ca0
     void Func_10188e70(float a, int b, int c, float d, int e); // 0x10188e70
+    void Func_101893a0(int key, float v, int c);    // 0x101893a0
     float GetSAreaValue();                          // 0x10177ce0
     int GetWeaponClass();                           // 0x10179710
     void FindNear(c_GAM_player **list, unsigned int *count, float a, float b); // 0x1017af90
