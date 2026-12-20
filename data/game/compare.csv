@@ -437,6 +437,7 @@ address,name,size,match
 0x10066fb0,s_GAM_bufSet::Clear,144,100.00
 0x10067320,c_ED_lib::Save,192,100.00
 0x100677e0,GAM_DeleteEmptyPtl,128,100.00
+0x10067a30,ED_UpdateGrow,224,100.00
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,16,62.50
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00

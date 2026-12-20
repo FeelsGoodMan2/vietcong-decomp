@@ -7604,3 +7604,45 @@ int c_GUI_upView::RefreshElems()
     }
     return 1;
 }
+
+struct s_BES_LM_calc {
+    unsigned char _00[0x40];
+    unsigned long m_40;
+    unsigned long m_44;
+    unsigned char _48[8];
+    s_lig_scene_lighting *m_50;
+    unsigned char _54[0xc];
+    unsigned long m_60;
+    s_I3D_LM_block **m_64;
+};
+
+// GLOBAL: GAME 0x10779298
+int g_10779298;
+// GLOBAL: GAME 0x106a5290
+unsigned long g_106a5290[2];
+
+void GAM_100dc290(); // 0x100dc290
+
+// FUNCTION: GAME 0x10067a30
+void ED_UpdateGrow()
+{
+    s_BES_LM_calc c;
+    int help = g_10779298;
+    g_10779298 = 0;
+    COM_REN_SetHelpLight(0);
+    memset(&c, 0, sizeof(c));
+    BES_NOD_LM_Add(g_1022fc90, &c.m_64, &c.m_60, 1, 4, 0, 0);
+    c.m_50 = COM_REN_GetSceneLighting();
+    c.m_40 = g_106a5290[0];
+    c.m_44 = g_106a5290[1];
+    if (!LMG_Initialize(&c))
+        COM_message("Grow.dat update failed");
+    else {
+        g_106a5290[0] = c.m_40;
+        g_106a5290[1] = c.m_44;
+        GAM_100dc290();
+        LMG_Release();
+    }
+    g_10779298 = help;
+    COM_REN_SetHelpLight(help);
+}
