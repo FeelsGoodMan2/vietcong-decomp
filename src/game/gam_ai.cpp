@@ -1763,9 +1763,19 @@ void GAM_PLB_Load(char *buf, unsigned long &pos)
     }
 }
 
+struct s_GAM_clayItem {
+    int m_00;
+    int m_04;
+};
+
 struct s_GAM_clayEnt {
     unsigned long m_00;
-    unsigned char _04[0x20];
+    unsigned long m_04;
+    unsigned long m_08;
+    float m_0c[3];
+    s_GAM_clayItem *m_18;
+    unsigned long m_1c;
+    unsigned long m_20;
     void Get(char *buf, unsigned long &pos);       // 0x101d46d0
 };
 
@@ -1798,5 +1808,31 @@ void GAM_Claymores_Load(char *buf, unsigned long &pos)
         g_1082ed6c[i] = e;
         memset(e, 0, 0x24);
         e->Get(buf, pos);
+    }
+}
+
+// FUNCTION: GAME 0x101d4510
+void GAM_Claymores_Save()
+{
+    unsigned int i = 1;
+    GAM_SAV_Extend(&i, 4);
+    GAM_SAV_Extend(&g_1082ed68, 4);
+    GAM_SAV_Extend(&g_102198e0, 4);
+    GAM_SAV_Extend(&g_102198e4, 4);
+    for (i = 0; i < g_1082ed68; i++) {
+        s_GAM_clayEnt *e = g_1082ed6c[i];
+        int v = 1;
+        GAM_SAV_Extend(&v, 4);
+        GAM_SAV_Extend(&e->m_00, 4);
+        GAM_SAV_Extend(&e->m_04, 4);
+        GAM_SAV_Extend(&e->m_08, 4);
+        GAM_SAV_Extend(e->m_0c, 0xc);
+        GAM_SAV_Extend(&e->m_1c, 4);
+        GAM_SAV_Extend(&e->m_20, 4);
+        if (e->m_18)
+            v = e->m_18->m_04;
+        else
+            v = -1;
+        GAM_SAV_Extend(&v, 4);
     }
 }

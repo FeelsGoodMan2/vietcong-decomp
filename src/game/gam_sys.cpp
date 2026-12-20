@@ -3950,6 +3950,7 @@ void c_GAM_replayShot::Shot()
 struct s_GAM_snd4c {
     void Stop(int a, int b);                        // 0x10118c30
     void Load(char *buf, unsigned long &pos);      // 0x10118a60
+    void Save();                                    // 0x10118930
     unsigned char _00[0x14];
     int m_14;
     unsigned long _18;
@@ -5201,4 +5202,25 @@ void GAM_Speech_Load(char *buf, unsigned long &pos)
     GAM_SAV_Get(&g_10770d54, buf, pos, 4);
     for (unsigned int d = 0; d < g_10770d54; d++)
         g_10775d00[d].Load(buf, pos);
+}
+
+// FUNCTION: GAME 0x10118760
+void GAM_Speech_Save()
+{
+    char *st = (char *)&g_10768760;
+    GAM_SAV_Extend(st + 0x00, 4);
+    GAM_SAV_Extend(st + 0x04, 4);
+    GAM_SAV_Extend(st + 0x08, 4);
+    GAM_SAV_Extend(st + 0x10, 4);
+    GAM_SAV_Extend(st + 0x14, 4);
+    GAM_SAV_Extend(st + 0x1c, 4);
+    GAM_SAV_Extend(st + 0x20, 4);
+    GAM_SAV_Extend(st + 0x24, 4);
+    GAM_SAV_Extend(st + 0x28, 4);
+    GAM_SAV_Extend(&g_1071d06c, 4);
+    for (unsigned int a = 0; a < g_1071d06c; a++)
+        g_1071d078[a].Save();
+    GAM_SAV_Extend(&g_10770d54, 4);
+    for (unsigned int b = 0; b < g_10770d54; b++)
+        g_10775d00[b].Save();
 }
