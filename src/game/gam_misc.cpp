@@ -6816,16 +6816,26 @@ int c_GAM_spkTimer::Tick(float dt)
 class c_GAM_plState {
 public:
     int Get_328State();                             // 0x1018c890
+    short GetAmmo(short type);                      // 0x101883a0
+};
+
+struct s_GAM_ammoSlot {
+    short m_00;
+    unsigned short m_02;
+    unsigned char _04[0x30];
 };
 
 struct s_GAM_wpDesc {
     unsigned char _00[0x74];
     int m_74;                       // +0x74
+    unsigned char _78[0x30];
+    s_GAM_ammoSlot m_a8[1];         // +0xa8
 };
 
 class c_weap {
 public:
     void Scr3pv_SetBayonet(s_GAM_spk *who);
+    void Scr3pv_Reload(s_GAM_spk *who);
 
     s_GAM_wpDesc *m_00;             // +0x00
     c_GAM_plState *m_04;            // +0x04
@@ -6835,7 +6845,8 @@ public:
     int m_20;                       // +0x20
     unsigned char _24[8];
     int m_2c;                       // +0x2c
-    unsigned char _30[0x90];
+    unsigned char _30[0xc];
+    short m_3c[0x42];               // +0x3c
     unsigned int m_c0;              // +0xc0
     unsigned char _c4[0x20];
     int m_e4;                       // +0xe4
@@ -6867,5 +6878,38 @@ void c_weap::Scr3pv_SetBayonet(s_GAM_spk *who)
         COM_EXCP_SetProc(7, 0x3e82545);
         if (!r)
             COM_message("c_weap::Scr3pv_SetBayonet: %s", SCR_GetExecError(m_20));
+    }
+}
+
+// FUNCTION: GAME 0x101c67d0
+void c_weap::Scr3pv_Reload(s_GAM_spk *who)
+{
+    if (m_20) {
+        s_GAM_scMsg8 m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 2;
+        m._08[0] = (int)m_00;
+        m.m_04 = m_10;
+        m._08[1] = m_2c;
+        m._08[3] = m_04->Get_328State();
+        int f;
+        if (m_00->m_74 != 0xc)
+            f = (-m_e4 << 31) + m_e8;
+        else
+            f = m_c0 < 2 ? 0 : 0x80000000;
+        m.m_1c = f;
+        short id = ((c_GAM_weapM *)this)->GetCurBatchMagazineId();
+        if (m_00->m_a8[id].m_00 > 0)
+            m._08[2] = m_3c[id];
+        else
+            m._08[2] = m_04->GetAmmo(m_00->m_a8[id].m_02);
+        m._08[4] = who->m_10c;
+        COM_EXCP_SetProc(0, 0x63d6f2);
+        COM_EXCP_SetProc(7, 0x63d6f2);
+        void *r = SCR_ExecScript(m_20, &m);
+        COM_EXCP_SetProc(0, 0x63d6f3);
+        COM_EXCP_SetProc(7, 0x63d6f3);
+        if (!r)
+            COM_message("c_weap::Scr3pv_Reload: %s", SCR_GetExecError(m_20));
     }
 }
