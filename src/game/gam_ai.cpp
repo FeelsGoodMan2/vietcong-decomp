@@ -2373,3 +2373,88 @@ void c_GAM_stats::Save()
     GAM_SAV_Extend(tmp, 0x50);
     GAM_SAV_Extend(&m_2f7c, 4);
 }
+
+class c_GAM_cfg32 {
+public:
+    void Save();
+    void Load(char *buf, unsigned long &pos);
+
+    int m[32];
+};
+
+// FUNCTION: GAME 0x10193ea0
+void c_GAM_cfg32::Save()
+{
+    int v = 1;
+    GAM_SAV_Extend(&v, 4);
+    GAM_SAV_Extend(&m[0], 4);
+    GAM_SAV_Extend(&m[1], 4);
+    GAM_SAV_Extend(&m[2], 4);
+    GAM_SAV_Extend(&m[3], 4);
+    GAM_SAV_Extend(&m[4], 4);
+    GAM_SAV_Extend(&m[5], 4);
+    GAM_SAV_Extend(&m[6], 4);
+    GAM_SAV_Extend(&m[7], 4);
+    GAM_SAV_Extend(&m[8], 4);
+    GAM_SAV_Extend(&m[9], 4);
+    GAM_SAV_Extend(&m[10], 4);
+    GAM_SAV_Extend(&m[11], 4);
+    GAM_SAV_Extend(&m[12], 4);
+    GAM_SAV_Extend(&m[13], 4);
+    GAM_SAV_Extend(&m[14], 4);
+    GAM_SAV_Extend(&m[15], 4);
+    GAM_SAV_Extend(&m[16], 4);
+    GAM_SAV_Extend(&m[17], 4);
+    GAM_SAV_Extend(&m[18], 4);
+    GAM_SAV_Extend(&m[19], 4);
+    GAM_SAV_Extend(&m[20], 4);
+    GAM_SAV_Extend(&m[21], 4);
+    GAM_SAV_Extend(&m[22], 4);
+    GAM_SAV_Extend(&m[23], 4);
+    GAM_SAV_Extend(&m[24], 4);
+    GAM_SAV_Extend(&m[25], 4);
+    GAM_SAV_Extend(&m[26], 4);
+    GAM_SAV_Extend(&m[27], 4);
+    GAM_SAV_Extend(&m[28], 4);
+    GAM_SAV_Extend(&m[29], 4);
+    GAM_SAV_Extend(&m[30], 4);
+    GAM_SAV_Extend(&m[31], 4);
+}
+
+// FUNCTION: GAME 0x10193fd0
+void c_GAM_cfg32::Load(char *buf, unsigned long &pos)
+{
+    pos += 4;
+    GAM_SAV_Rd(m[0], buf, pos);
+    GAM_SAV_Rd(m[1], buf, pos);
+    GAM_SAV_Rd(m[2], buf, pos);
+    GAM_SAV_Rd(m[3], buf, pos);
+    GAM_SAV_Rd(m[4], buf, pos);
+    GAM_SAV_Rd(m[5], buf, pos);
+    GAM_SAV_Rd(m[6], buf, pos);
+    GAM_SAV_Rd(m[7], buf, pos);
+    GAM_SAV_Rd(m[8], buf, pos);
+    GAM_SAV_Rd(m[9], buf, pos);
+    GAM_SAV_Rd(m[10], buf, pos);
+    GAM_SAV_Rd(m[11], buf, pos);
+    GAM_SAV_Rd(m[12], buf, pos);
+    GAM_SAV_Rd(m[13], buf, pos);
+    GAM_SAV_Rd(m[14], buf, pos);
+    GAM_SAV_Rd(m[15], buf, pos);
+    GAM_SAV_Rd(m[16], buf, pos);
+    GAM_SAV_Rd(m[17], buf, pos);
+    GAM_SAV_Rd(m[18], buf, pos);
+    GAM_SAV_Get(&m[19], buf, pos, 4);
+    GAM_SAV_Get(&m[20], buf, pos, 4);
+    GAM_SAV_Get(&m[21], buf, pos, 4);
+    GAM_SAV_Get(&m[22], buf, pos, 4);
+    GAM_SAV_Get(&m[23], buf, pos, 4);
+    GAM_SAV_Get(&m[24], buf, pos, 4);
+    GAM_SAV_Get(&m[25], buf, pos, 4);
+    GAM_SAV_Get(&m[26], buf, pos, 4);
+    GAM_SAV_Get(&m[27], buf, pos, 4);
+    GAM_SAV_Get(&m[28], buf, pos, 4);
+    GAM_SAV_Get(&m[29], buf, pos, 4);
+    GAM_SAV_Get(&m[30], buf, pos, 4);
+    GAM_SAV_Get(&m[31], buf, pos, 4);
+}
