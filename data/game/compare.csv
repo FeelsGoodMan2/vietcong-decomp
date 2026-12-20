@@ -1257,6 +1257,7 @@ address,name,size,match
 0x101ae850,c_GAM_player::SaveAmmo,80,26.25
 0x101ae8a0,c_GAM_player::LoadAmmo,80,45.00
 0x101ae8f0,c_GAM_player::FindWeaponDef,112,100.00
+0x101b03b0,c_GAM_animEnd::AnimEnd,272,100.00
 0x101b04c0,c_GAM_anim::Release,96,100.00
 0x101b07b0,GAM_101b07b0,112,100.00
 0x101b1610,GAM_101b1610,32,100.00

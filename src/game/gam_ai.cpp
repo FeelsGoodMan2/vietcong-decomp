@@ -2726,3 +2726,62 @@ void c_GAM_wpGraph::Load(char *buf, unsigned long &pos)
     GAM_SAV_Get(&g_1080d468, buf, pos, 4);
     GAM_SAV_Get(&g_10777330, buf, pos, 4);
 }
+
+struct s_GAM_aePl {
+    unsigned char _00[0x10c];
+    unsigned long m_10c;            // +0x10c
+};
+
+struct s_GAM_aeMsg {
+    int m_00;
+    int _04[2];
+    unsigned long m_0c;
+    float m_10;
+    int m_14;
+    int m_18;
+};
+
+static inline void GAM_PlScript_DoAnimEnd(c_GAM_PlScript *s)
+{
+    if (!s->m_disabled) {
+        s_GAM_aeMsg m;
+        m.m_00 = 3;
+        m.m_0c = s->m_param3;
+        m.m_10 = s->m_elapsed;
+        m.m_14 = 0;
+        m.m_18 = 0;
+        COM_EXCP_SetProc(0, 0x63d6e2);
+        COM_EXCP_SetProc(7, 0x63d6e2);
+        void *r = SCR_ExecScript(s->m_script, &m);
+        COM_EXCP_SetProc(0, 0x63d6e3);
+        COM_EXCP_SetProc(7, 0x63d6e3);
+        if (!r)
+            COM_message("c_GAM_PlScript::DoAnimEnd: %s", SCR_GetExecError(s->m_script));
+    }
+}
+
+class c_GAM_animEnd {
+public:
+    void AnimEnd(s_GAM_aePl *pl);
+
+    unsigned char _00[0x10];
+    float m_10;                     // +0x10
+    int _14;
+    int m_18;                       // +0x18
+};
+
+// FUNCTION: GAME 0x101b03b0
+void c_GAM_animEnd::AnimEnd(s_GAM_aePl *pl)
+{
+    m_10 = -m_10;
+    if (m_10 == -1.0f)
+        m_10 = -2.0f;
+    if (pl && m_18) {
+        for (unsigned int i = 0; i < g_numPlScripts; i++) {
+            if (g_plScripts[i]->m_param3 == pl->m_10c) {
+                GAM_PlScript_DoAnimEnd(g_plScripts[i]);
+                return;
+            }
+        }
+    }
+}
