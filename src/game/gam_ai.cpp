@@ -3304,3 +3304,67 @@ void c_ED_ent_list::ComSel_ChangeObjProp(unsigned char *src)
         ED_SETBIT(src[0x14] & 0x80, 0x400);
     }
 }
+
+struct s_GAM_hent;
+extern unsigned int g_1022fca0;
+extern s_GAM_hent *g_1022fc9c;
+
+struct s_ED_objPropSub {
+    unsigned char _00[0x10];
+    int m_10;
+    int m_14;
+    int m_18;
+};
+
+struct s_ED_objPropObj {
+    void *vtbl;
+    unsigned long m_04;
+    unsigned char _08[0x20];
+    s_ED_objPropSub *m_28;
+};
+
+struct s_ED_objPropDlg {
+    int m_00;
+    unsigned char m_04[6];
+    unsigned char _0a[2];
+    unsigned char m_0c[0xc];
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    unsigned int m_28;
+    int m_2c;
+};
+
+// GLOBAL: GAME 0x106a520c
+s_ED_objPropDlg g_106a520c;
+
+// FUNCTION: GAME 0x10050990
+void ED_ObjProps_Read()
+{
+    if (g_1022fca0 != 1) {
+        COM_message("Only for single selection");
+        return;
+    }
+    s_ED_lmEnt *e = ((s_ED_lmSel *)g_1022fc9c)->m_04;
+    if (!e || e->m_7c != 1) {
+        COM_message("Object (subentity) must be selected");
+        return;
+    }
+    c_ED_lmObj *o = e->m_80;
+    g_106a520c.m_00 = 1;
+    g_106a520c.m_04[0] = (unsigned char)(o->m_04 >> 1) & 1;
+    g_106a520c.m_04[1] = (unsigned char)(o->m_04 >> 8) & 1;
+    g_106a520c.m_04[2] = (unsigned char)(o->m_04 >> 2) & 1;
+    g_106a520c.m_04[3] = (unsigned char)(o->m_04 >> 7) & 1;
+    g_106a520c.m_04[4] = (unsigned char)(o->m_04 >> 3) & 1;
+    g_106a520c.m_04[5] = (unsigned char)(o->m_04 >> 9) & 1;
+    o->SetParam(6, g_106a520c.m_0c);
+    s_ED_objPropObj *po = (s_ED_objPropObj *)o;
+    g_106a520c.m_18 = po->m_28->m_14;
+    g_106a520c.m_1c = po->m_28->m_18;
+    g_106a520c.m_20 = po->m_28->m_10;
+    g_106a520c.m_24 = (o->m_04 >> 0x18) & 0xf;
+    g_106a520c.m_28 = o->m_04 >> 0x1c;
+    g_106a520c.m_2c = (o->m_04 >> 0x16) & 3;
+}
