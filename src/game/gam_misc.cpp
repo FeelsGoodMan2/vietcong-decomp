@@ -7505,3 +7505,77 @@ int GAM_UniPage_Traps(int x, int y, int arg, int a4, int a5)
     g_1071bbc0 = (int)p;
     return 0;
 }
+
+class c_ED_lib {
+public:
+    void Save();
+
+    unsigned int m_00;
+    char m_04[0x428];
+    char *m_42c[1];
+};
+
+// FUNCTION: GAME 0x10067320
+void c_ED_lib::Save()
+{
+    char path[0x100];
+    sprintf(path, "%s\\%s.ptl", "dev\\libs", m_04);
+    SetFileAttributesA(path, 0x80);
+    FILE *f = fopen(path, "wb");
+    if (!f) {
+        COM_message("c_ED_lib::Save : %s", path);
+        return;
+    }
+    for (unsigned int i = 0; i < m_00; i++)
+        fwrite(m_42c[i], 1, strlen(m_42c[i]) + 1, f);
+    fclose(f);
+}
+
+struct s_GUI_upCtl {
+    unsigned char _00[0x18];
+    c_GAM_editBox *m_18;
+};
+
+struct s_GUI_upElem {
+    int m_00;
+    void *m_04;
+};
+
+class c_GUI_upView {
+public:
+    int RefreshElems();
+    void Func_1001c1a0(void *e);                    // 0x1001c1a0
+
+    unsigned char _00[0x12c];
+    s_GUI_upElem **m_12c;
+    int _130;
+    unsigned int m_134;
+};
+
+// FUNCTION: GAME 0x1001c5f0
+int c_GUI_upView::RefreshElems()
+{
+    for (unsigned int i = 0; i < m_134; i++) {
+        s_GUI_upElem *e = m_12c[i];
+        if (!e)
+            continue;
+        switch (e->m_00) {
+        case 0:
+            COM_message("c_GUI_UniPage: No totoook!");
+            break;
+        case 1:
+            Func_1001c1a0(e->m_04);
+            break;
+        case 2:
+            if (((s_GUI_upCtl *)e->m_04)->m_18)
+                ((s_GUI_upCtl *)e->m_04)->m_18->MarkDirty();
+            break;
+        case 3:
+        case 4:
+            break;
+        default:
+            COM_message("c_GUI_UniPage: Unknown element!");
+        }
+    }
+    return 1;
+}

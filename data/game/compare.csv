@@ -203,6 +203,7 @@ address,name,size,match
 0x1001c020,c_GAM_dlgItems::SetItemTextB,160,100.00
 0x1001c0c0,c_GAM_escNode2::Handle,96,25.00
 0x1001c120,c_GAM_panelF4::Layout,128,100.00
+0x1001c5f0,c_GUI_upView::RefreshElems,160,100.00
 0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
 0x1001d960,GAM_UniPage_Traps,288,41.67
 0x1001e460,GAM_API_1001e460,16,100.00
@@ -434,6 +435,7 @@ address,name,size,match
 0x100643a0,GAM_SceneWiz3Proc,128,100.00
 0x10065e50,GAM_MenuCheck,64,100.00
 0x10066fb0,s_GAM_bufSet::Clear,144,100.00
+0x10067320,c_ED_lib::Save,192,100.00
 0x100677e0,GAM_DeleteEmptyPtl,128,100.00
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,16,62.50
