@@ -2077,3 +2077,41 @@ void s_GAM_wpSub::Save()
     }
     GAM_SAV_Extend(&m_730, 4);
 }
+
+struct s_GAM_itemEnt {
+    unsigned int m_00;
+    int m_04;
+    int m_08;
+    unsigned char _0c[0xc];
+    class c_PHS_do *m_18;           // +0x18
+    unsigned char _1c[0x10];
+    int m_2c;                       // +0x2c
+    void *m_30;                     // +0x30
+};
+
+// FUNCTION: GAME 0x101b7430
+void GAM_ITEMS_Save()
+{
+    GAM_SAV_Extend(&g_106aff10, 4);
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_GAM_itemEnt *e = (s_GAM_itemEnt *)g_106ad2a8[i];
+        unsigned long len;
+        int v;
+        char buf[0x400];
+        v = e->m_04;
+        GAM_SAV_Extend(&v, 4);
+        v = e->m_08;
+        GAM_SAV_Extend(&v, 4);
+        GAM_SAV_Extend(&e->m_2c, 4);
+        if (e->m_30)
+            GAM_SAV_Extend(e->m_30, e->m_2c);
+        else if (e->m_2c)
+            COM_message("GAM_ITEMS_Save() error");
+        len = 0x400;
+        e = (s_GAM_itemEnt *)e->m_18;
+        if (!PHS_GetObjectNetInfo((c_PHS_do *)e, buf, &len))
+            COM_message("GAM_ITEMS_Save() error 2");
+        GAM_SAV_Extend(&len, 4);
+        GAM_SAV_Extend(buf, len);
+    }
+}

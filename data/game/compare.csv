@@ -617,6 +617,7 @@ address,name,size,match
 0x100d2f70,s_SC_save2::Extend,48,100.00
 0x100d2fa0,s_SC_save2::Get,64,100.00
 0x100d3250,c_GAM_ccoll::Collect,112,83.93
+0x100d32c0,c_GAM_ScriptHelper::Save,192,100.00
 0x100d3380,s_GAM_d3380::Extend,64,100.00
 0x100d35d0,s_SC_trip5::Set,48,100.00
 0x100d3a20,c_GAM_srvSlot::Leave,112,100.00
@@ -1263,6 +1264,7 @@ address,name,size,match
 0x101b7340,GAM_SAV_DoSave,112,100.00
 0x101b73b0,GAM_SAV_DoLoad,64,100.00
 0x101b73f0,GAM_SetRelPath,64,100.00
+0x101b7430,GAM_ITEMS_Save,240,100.00
 0x101b75d0,GAM_SAV_NOD_LinksSave,144,49.31
 0x101b7d30,GAM_ReadHeader,64,100.00
 0x101b8800,GAM_SAV_NOD_ScriptsSave,176,100.00

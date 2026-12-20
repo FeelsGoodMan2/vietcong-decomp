@@ -7182,3 +7182,41 @@ void GAM_SAV_NOD_LinksSave(s_GAM_savLink *n)
     for (unsigned int i = 0; i < n->m_68; i++)
         GAM_SAV_NOD_LinksSave(n->m_6c[i]);
 }
+
+struct s_GAM_shNamed {
+    unsigned char _00[8];
+    char m_name[1];                 // +0x08
+};
+
+class c_GAM_ScriptHelper {
+public:
+    void Save();
+
+    s_GAM_shNamed *m_00;            // +0x00
+    int m_04;                       // +0x04  script handle
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+};
+
+// FUNCTION: GAME 0x100d32c0
+void c_GAM_ScriptHelper::Save()
+{
+    if (m_04) {
+        long len = strlen(m_00->m_name);
+        GAM_SAV_Extend(&len, 4);
+        GAM_SAV_Extend(m_00->m_name, len);
+        GAM_SAV_Extend(&m_08, 4);
+        GAM_SAV_Extend(&m_0c, 4);
+        if (m_04) {
+            len = 0x4000;
+            if (!SCR_SaveScriptGlobals(m_04, g_1080d5dc, &len)) {
+                COM_message("c_GAM_ScriptHelper::Save() error 001");
+                len = 0;
+            }
+        } else
+            len = 0;
+        GAM_SAV_Extend(&len, 4);
+        if (len)
+            GAM_SAV_Extend(g_1080d5dc, len);
+    }
+}
