@@ -3949,6 +3949,7 @@ void c_GAM_replayShot::Shot()
 
 struct s_GAM_snd4c {
     void Stop(int a, int b);                        // 0x10118c30
+    void Load(char *buf, unsigned long &pos);      // 0x10118a60
     unsigned char _00[0x14];
     int m_14;
     unsigned long _18;
@@ -5176,4 +5177,28 @@ void c_GAM_RenderControlScript::DoTick(float dt)
         if (!r)
             COM_message("c_GAM_RenderControlScript::DoTick : %s", SCR_GetExecError(m_00));
     }
+}
+
+struct s_GAM_spState {
+    unsigned long m[0xb];
+    void Get(char *buf, unsigned long &pos);       // 0x10126420
+};
+
+// STUB: GAME 0x10118830 ebx/ebp swapped between zero const and loop counter
+void GAM_Speech_Load(char *buf, unsigned long &pos)
+{
+    for (unsigned int a = 0; a < g_1071d06c; a++)
+        g_1071d078[a].Stop(0, 1);
+    g_1071d06c = 0;
+    for (unsigned int b = 0; b < g_10770d54; b++)
+        g_10775d00[b].Stop(0, 1);
+    memset(&g_10768760, 0, sizeof(s_GAM_spState));
+    g_10770d54 = 0;
+    ((s_GAM_spState *)&g_10768760)->Get(buf, pos);
+    GAM_SAV_Get(&g_1071d06c, buf, pos, 4);
+    for (unsigned int c = 0; c < g_1071d06c; c++)
+        g_1071d078[c].Load(buf, pos);
+    GAM_SAV_Get(&g_10770d54, buf, pos, 4);
+    for (unsigned int d = 0; d < g_10770d54; d++)
+        g_10775d00[d].Load(buf, pos);
 }
