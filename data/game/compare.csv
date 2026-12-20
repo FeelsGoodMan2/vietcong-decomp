@@ -1697,6 +1697,7 @@ address,name,size,match
 0x101ce1c0,GAM_101ce1c0,48,100.00
 0x101ce300,GAM_WEAP_BES_AddFlash,112,100.00
 0x101cf270,GAM_DeleteScripts,128,100.00
+0x101cf640,c_GAM_mwpRel::Release,192,100.00
 0x101cf700,s_GAM_cf730::Activate,48,100.00
 0x101cf730,s_GAM_cf730::Clear,16,100.00
 0x101cffc0,s_GAM_mat16::RotX,64,100.00

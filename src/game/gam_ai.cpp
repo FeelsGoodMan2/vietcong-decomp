@@ -3170,3 +3170,56 @@ void s_QF_Side::AddEnemyToGroup(char *name, int val)
     strcpy(m_4a0[gi].m_0c[n].m_04, name);
     m_4a0[gi].m_0c[n].m_00 = val;
 }
+
+struct s_GAM_heliSlot {
+    unsigned char _00[0xa0];
+    int m_a0;
+};
+
+struct s_GAM_heliView {
+    unsigned char _00[8];
+    s_GAM_heliSlot *m_08;
+    unsigned int m_0c;
+
+    s_GAM_heliSlot *Slot(unsigned int i) { return i >= m_0c ? 0 : &m_08[i]; }
+};
+
+class c_GAM_mwpRel {
+public:
+    void Release();
+
+    unsigned char _00[0xa8];
+    c_GAM_weapon *m_a8;
+    int _ac;
+    int m_b0;
+    s_GAM_heliView *m_b4;
+    unsigned int m_b8;
+    c_ske_stream *m_bc[3];
+};
+
+// FUNCTION: GAME 0x101cf640
+void c_GAM_mwpRel::Release()
+{
+    switch (m_b0) {
+    case 0:
+        break;
+    case 1:
+        m_b4->Slot(m_b8)->m_a0 = 0;
+        COM_HELI_Release((c_COM_Heli *)m_b4);
+        break;
+    default:
+        COM_message("c_GAM_mwpRel::Init(), unsupported link %d", m_b0);
+    }
+    for (int i = 0; i < 3; i++) {
+        if (m_bc[i]) {
+            ISKE_Release_c_AnimData(m_bc[i]);
+            m_bc[i] = 0;
+        }
+    }
+    if (m_a8) {
+        m_a8->Release();
+        m_a8 = 0;
+    }
+    if (this)
+        HeapFree(g_heap, 0, this);
+}
