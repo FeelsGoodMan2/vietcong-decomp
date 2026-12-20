@@ -2063,6 +2063,39 @@ int SC_P_Ai_GetMode(s_SC_plHandle *h)
     return 0;
 }
 
+// FUNCTION: GAME 0x101bbd20
+void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode, c_Vector3 *pos)
+{
+    if (!h)
+        return;
+    int v;
+    switch (mode) {
+    case 0:
+        v = 0;
+        break;
+    case 1:
+        v = 1;
+        break;
+    case 5:
+        v = 5;
+        break;
+    case 2:
+        v = 2;
+        break;
+    case 3:
+        v = 4;
+        break;
+    case 4:
+        h->m_pl->m_678->m_218 = g_curPlayer;
+        v = 3;
+        break;
+    default:
+        COM_message("SC_P_Ai_SetBattleMode: unknown mode: %d", mode);
+        return;
+    }
+    h->m_pl->m_678->SetMode(v, pos);
+}
+
 // FUNCTION: GAME 0x101bbc70
 void SC_P_Ai_SetMode(s_SC_plHandle *h, int mode)
 {

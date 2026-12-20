@@ -1449,6 +1449,7 @@ address,name,size,match
 0x101bbc10,SC_P_DisableSpeaking,96,100.00
 0x101bbc70,SC_P_Ai_SetMode,96,100.00
 0x101bbcd0,SC_P_Ai_GetMode,80,100.00
+0x101bbd20,SC_P_Ai_SetBattleMode,192,100.00
 0x101bbde0,SC_P_Ai_SetBattleMode,144,98.61
 0x101bbf60,SC_P_Ai_GetPeaceMode,96,100.00
 0x101bbfc0,SC_P_Ai_GetState,48,100.00
