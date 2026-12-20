@@ -583,6 +583,7 @@ s_GAM_v16arr::s_GAM_v16arr(int tag, const void *src, unsigned int n)
 
 class c_GAM_refObj {
 public:
+    c_GAM_refObj(struct s_GAM_rcInit *p);           // 0x100012f0
     virtual ~c_GAM_refObj();
     void Release();                                 // 0x100018a0
 };
@@ -1716,3 +1717,48 @@ public:
 
 // FUNCTION: GAME 0x100157d0
 c_GAM_node360::~c_GAM_node360() {}
+
+struct s_GAM_rcInit {
+    unsigned char _00[8];
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+};
+
+class c_GAM_node2a8 : public c_GAM_refObj {
+public:
+    c_GAM_node2a8(s_GAM_rcInit *p);
+
+    unsigned char _04[0xec];
+    int m_f0, m_f4, m_f8, m_fc;     // +0xf0
+    float m_100;                    // +0x100
+    int m_104;                      // +0x104
+    float m_108;                    // +0x108
+    int m_10c;                      // +0x10c
+    int m_110;                      // +0x110
+    unsigned char _114[0x1c];
+    int m_130;                      // +0x130
+    int m_134;                      // +0x134
+    int m_138;                      // +0x138
+    int m_13c;                      // +0x13c
+};
+
+// FUNCTION: GAME 0x10013950
+c_GAM_node2a8::c_GAM_node2a8(s_GAM_rcInit *p) : c_GAM_refObj(p)
+{
+    m_f0 = 0;
+    m_f4 = 0;
+    m_f8 = 0;
+    m_fc = 0;
+    m_100 = 99.0f;
+    m_108 = 1.0f;
+    m_104 = 0;
+    m_10c = 0;
+    m_110 = 0;
+    m_13c = 1;
+    m_134 = 0;
+    m_138 = 0;
+    if (p->m_08 > p->m_0c)
+        m_130 = 5;
+    else
+        m_130 = 6;
+}

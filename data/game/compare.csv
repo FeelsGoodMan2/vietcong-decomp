@@ -162,6 +162,7 @@ address,name,size,match
 0x100131e0,GAM_100131e0,48,100.00
 0x10013350,c_GAM_refC::~c_GAM_refC,16,100.00
 0x100133f0,c_GAM_twoSinkB::SetBufAll,64,100.00
+0x10013950,c_GAM_node2a8::c_GAM_node2a8,160,100.00
 0x10013a70,c_GAM_sized::SetSize,48,100.00
 0x10014830,c_GAM_sl6::Get,64,100.00
 0x10014c60,c_GAM_sl5::Get,64,100.00
