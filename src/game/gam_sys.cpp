@@ -5148,3 +5148,32 @@ BOOL GAM_SaveDlgSave(char *file)
     INP_Clear(1);
     return r;
 }
+
+struct s_GAM_rcMsg {
+    s_GAM_v3 m_a;
+    s_GAM_v3 m_b;
+};
+
+class c_GAM_RenderControlScript {
+public:
+    void DoTick(float dt);
+
+    int m_00;
+};
+
+// FUNCTION: GAME 0x100c4c30
+void c_GAM_RenderControlScript::DoTick(float dt)
+{
+    if (m_00) {
+        s_GAM_rcMsg m;
+        m.m_a = *g_1077748c->V28();
+        m.m_b = *(s_GAM_v3 *)((char *)g_1077748c->V28() + 0x24);
+        COM_EXCP_SetProc(0, 0x9fbde);
+        COM_EXCP_SetProc(7, 0x9fbde);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x9fbdf);
+        COM_EXCP_SetProc(7, 0x9fbdf);
+        if (!r)
+            COM_message("c_GAM_RenderControlScript::DoTick : %s", SCR_GetExecError(m_00));
+    }
+}

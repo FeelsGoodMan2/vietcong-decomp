@@ -6522,3 +6522,57 @@ void GAM_SelectTree(s_GAM_wNode *n, int idx)
             GAM_SelectTree(c, idx);
     }
 }
+
+struct s_GAM_scMsg8 {
+    int m_00;
+    int m_04;
+    int _08[5];
+    int m_1c;
+};
+
+struct s_GAM_hscrScene {
+    unsigned char _00[0x78];
+    int m_78;                       // +0x78
+};
+
+// FUNCTION: GAME 0x100cfb40
+void GAM_PLAY_Scene_HSCR_JustLoaded(s_GAM_hscrScene *s)
+{
+    s_GAM_scMsg8 m;
+    memset(&m, 0, sizeof(m));
+    m.m_00 = 7;
+    m.m_04 = (int)s;
+    COM_EXCP_SetProc(0, 0x63d6c4);
+    COM_EXCP_SetProc(7, 0x63d6c4);
+    void *r = SCR_ExecScript(s->m_78, &m);
+    COM_EXCP_SetProc(0, 0x63d6c5);
+    COM_EXCP_SetProc(7, 0x63d6c5);
+    if (!r)
+        COM_message("GAM_PLAY_Scene_HSCR_JustLoaded() error\n\n%s", SCR_GetExecError(s->m_78));
+}
+
+struct s_GAM_ActiveDobj {
+    void Used();
+
+    s_GAM_hscrScene *m_00;          // +0x00
+    float m_04;                     // +0x04
+};
+
+// FUNCTION: GAME 0x100d0d90
+void s_GAM_ActiveDobj::Used()
+{
+    s_GAM_scMsg8 m;
+    memset(&m, 0, sizeof(m));
+    m.m_1c = 0;
+    m.m_00 = 6;
+    m.m_04 = (int)m_00;
+    COM_EXCP_SetProc(0, 0x63d6c6);
+    COM_EXCP_SetProc(7, 0x63d6c6);
+    void *r = SCR_ExecScript(m_00->m_78, &m);
+    COM_EXCP_SetProc(0, 0x63d6c7);
+    COM_EXCP_SetProc(7, 0x63d6c7);
+    if (!r)
+        COM_message("s_GAM_ActiveDobj::Used() error\n\n%s", SCR_GetExecError(m_00->m_78));
+    m_00 = NULL;
+    m_04 = 3.4028235e38f;
+}
