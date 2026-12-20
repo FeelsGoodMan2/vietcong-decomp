@@ -1258,6 +1258,7 @@ address,name,size,match
 0x101b75d0,GAM_SAV_NOD_LinksSave,144,49.31
 0x101b7d30,GAM_ReadHeader,64,100.00
 0x101b8800,GAM_SAV_NOD_ScriptsSave,176,100.00
+0x101b88b0,GAM_SAV_EntScriptsLoad,288,100.00
 0x101b8b90,SC_ClearGlobals,48,100.00
 0x101b8bc0,SC_sgi,64,100.00
 0x101b8c00,SC_ggi,48,100.00

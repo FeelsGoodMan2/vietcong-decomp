@@ -1697,3 +1697,47 @@ void c_GAM_ldObj::Load(char *buf, unsigned long &pos)
         GAM_SAV_Get(&m_28[i].m_0c, buf, pos, 4);
     }
 }
+
+struct s_GAM_ldScrEnt {
+    unsigned char _00[8];
+    char m_name[0x70];              // +0x08
+    int m_78;                       // +0x78
+};
+
+class c_GAM_entSlots {
+public:
+    s_GAM_ldScrEnt *FindInSlot(unsigned int idx, int a, int b); // 0x1004a1f0
+};
+
+extern c_GAM_entSlots g_1022fc70;
+extern void *g_1022fc90;
+void GAM_PLAY_Scene_HSCR_JustLoaded(s_GAM_ldScrEnt *s); // 0x100cfb40
+
+// FUNCTION: GAME 0x101b88b0
+void GAM_SAV_EntScriptsLoad(char *buf, unsigned long &pos)
+{
+    while (*(int *)(buf + pos)) {
+        {
+            int id;
+            int v[2];
+            long len;
+            GAM_SAV_Get(&id, buf, pos, 4);
+            GAM_SAV_Get(v, buf, pos, 8);
+            GAM_SAV_Get(&len, buf, pos, 4);
+            s_GAM_ldScrEnt *e;
+            if (g_1022fc90 && (e = g_1022fc70.FindInSlot(id, v[0], v[1])) != NULL) {
+                LG(3, "load script for: %s", e->m_name);
+                if (e->m_78) {
+                    long r = SCR_LoadScriptGlobals(e->m_78, buf + pos);
+                    if (r != len)
+                        COM_message("GAM_SAV_EntScriptsLoad()\nSCR_LoadScriptGlobals() failed [ %d / %d ]", r, len);
+                    GAM_PLAY_Scene_HSCR_JustLoaded(e);
+                } else
+                    COM_message("GAM_SAV_EntScriptsLoad()\nEntity without script: %s", e->m_name);
+            } else
+                COM_message("GAM_SAV_EntScriptsLoad()\nSubentity not found: %d / %d / %d", id, v[1], v[0]);
+            pos += len;
+        }
+    }
+    pos += 4;
+}
