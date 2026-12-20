@@ -380,6 +380,7 @@ address,name,size,match
 0x10046990,GAM_TreeUnmark,64,100.00
 0x100469d0,GAM_TreeMark,80,100.00
 0x100475d0,c_ED_ent_list::ComSel_ChangeLMDensity,144,100.00
+0x10047660,c_ED_ent_list::ComSel_ChangeObjProp,256,100.00
 0x100499d0,GAM_Dehomogenize,112,25.89
 0x1004a1b0,c_ED_ent_list::GetEntityID,64,100.00
 0x1004a1f0,c_ED_ent_list::FindInSlot,112,15.18

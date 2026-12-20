@@ -3238,6 +3238,8 @@ public:
     virtual void v24();
     virtual void v28();
     virtual void SetParam(int id, void *v);
+
+    unsigned long m_04;
 };
 
 struct s_ED_lmEnt {
@@ -3254,6 +3256,7 @@ struct s_ED_lmSel {
 class c_ED_ent_list {
 public:
     void ComSel_ChangeLMDensity(float *v);
+    void ComSel_ChangeObjProp(unsigned char *src);
 
     unsigned char _00[0x2c];
     s_ED_lmSel *m_2c;
@@ -3272,5 +3275,32 @@ void c_ED_ent_list::ComSel_ChangeLMDensity(float *v)
             } else
                 COM_message("c_ED_ent_list::ComSel_ChangeLMDensity() failed");
         }
+    }
+}
+
+#define ED_SETBIT(cond, bit) \
+    if (cond) o->m_04 |= (bit); else o->m_04 &= ~(bit)
+
+// FUNCTION: GAME 0x10047660
+void c_ED_ent_list::ComSel_ChangeObjProp(unsigned char *src)
+{
+    if (!m_30)
+        return;
+    for (unsigned int i = 0; i < m_30; i++) {
+        if (!m_2c[i].m_04) {
+            COM_message("c_ED_ent_list::ComSel_ChangeObjProp failed");
+            continue;
+        }
+        c_ED_lmObj *o = m_2c[i].m_04->m_80;
+        ED_SETBIT(src[0x14] & 1, 2);
+        ED_SETBIT(src[0x14] & 2, 4);
+        ED_SETBIT(src[0x14] & 4, 8);
+        if (src[0x14] & 0x10)
+            o->SetParam(0xf, (void *)1);
+        else
+            o->SetParam(0xf, 0);
+        ED_SETBIT(src[0x14] & 0x20, 0x80);
+        ED_SETBIT(src[0x14] & 0x40, 0x200);
+        ED_SETBIT(src[0x14] & 0x80, 0x400);
     }
 }
