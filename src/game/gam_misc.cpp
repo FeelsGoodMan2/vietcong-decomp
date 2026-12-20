@@ -1758,6 +1758,25 @@ void GAM_Tracks_Release()
     g_1082f954 = 0;
 }
 
+// STUB: GAME 0x101cddc0 inlined GAM_Tracks_Release keeps a redundant null test ours folds
+void GAM_Tracks_Load(char *buf, unsigned long &pos)
+{
+    GAM_Tracks_Release();
+    GAM_SAV_Get(&g_1082baa4, buf, pos, 4);
+    GAM_SAV_Get(&g_1083001c, buf, pos, 4);
+    GAM_SAV_Get(&g_1082f954, buf, pos, 4);
+    for (unsigned int i = 0; i < g_1082baa4; i++) {
+        s_GAM_track *p = (s_GAM_track *)HeapAlloc(g_heap, 0, 0x10);
+        g_1082f9dc[i] = p;
+        GAM_SAV_Get(&p->m_00, buf, pos, 4);
+        GAM_SAV_Get(&p->m_08, buf, pos, 4);
+        GAM_SAV_Get(&p->m_0c, buf, pos, 4);
+        unsigned int n = p->m_00 * 60;
+        p->m_04 = HeapAlloc(g_heap, 0, n);
+        GAM_SAV_Get(p->m_04, buf, pos, n);
+    }
+}
+
 // FUNCTION: GAME 0x101cdd40
 void GAM_Tracks_Extend()
 {

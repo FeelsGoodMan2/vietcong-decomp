@@ -2458,3 +2458,58 @@ void c_GAM_cfg32::Load(char *buf, unsigned long &pos)
     GAM_SAV_Get(&m[30], buf, pos, 4);
     GAM_SAV_Get(&m[31], buf, pos, 4);
 }
+
+struct s_GAM_grpEnt {
+    c_Vector3 m_00;
+    s_GAM_wpTgt *m_0c;
+    int m_10, m_14, m_18, m_1c;
+};
+
+class c_GAM_grpSave {
+public:
+    void Save();
+
+    int m_00;
+    int m_04;
+    int m_08;
+    unsigned int m_0c;
+    int m_10;
+    int m_14;
+    s_GAM_grpEnt m_18[64];
+    int m_818;
+    s_GAM_wpTgt *m_81c;
+    int m_820, m_824, m_828;
+};
+
+// FUNCTION: GAME 0x10192470
+void c_GAM_grpSave::Save()
+{
+    unsigned int i = 1;
+    GAM_SAV_Extend(&i, 4);
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    GAM_SAV_Extend(&m_10, 4);
+    GAM_SAV_Extend(&m_14, 4);
+    GAM_SAV_Extend(&m_820, 4);
+    GAM_SAV_Extend(&m_818, 4);
+    GAM_SAV_Extend(&m_824, 4);
+    GAM_SAV_Extend(&m_828, 4);
+    if (m_81c)
+        i = (((m_81c->m_08 << 8) + m_81c->m_0c) << 16) + m_81c->m_10;
+    else
+        i = 0xffffffff;
+    GAM_SAV_Extend(&i, 4);
+    for (i = 0; i < m_0c; i++) {
+        GAM_SAV_Extend(&m_18[i].m_00, 0xc);
+        GAM_SAV_Extend(&m_18[i].m_10, 4);
+        GAM_SAV_Extend(&m_18[i].m_14, 4);
+        GAM_SAV_Extend(&m_18[i].m_18, 4);
+        GAM_SAV_Extend(&m_18[i].m_1c, 4);
+        int v;
+        if (m_18[i].m_0c)
+            v = (((m_18[i].m_0c->m_08 << 8) + m_18[i].m_0c->m_0c) << 16) + m_18[i].m_0c->m_10;
+        else
+            v = -1;
+        GAM_SAV_Extend(&v, 4);
+    }
+}

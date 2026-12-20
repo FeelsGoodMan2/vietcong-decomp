@@ -1191,6 +1191,7 @@ address,name,size,match
 0x10192040,s_GAM_PL_stats::Find,64,100.00
 0x10192080,s_GAM_PL_stats::Func_10192080,160,100.00
 0x10192120,s_GAM_PL_stats::Free,128,100.00
+0x10192470,c_GAM_grpSave::Save,352,100.00
 0x101928c0,c_GAM_aiMask::Accepts,192,100.00
 0x10193240,c_GAM_aiMemory::Remove,224,7.14
 0x101939a0,c_GAM_visList::Collect,144,24.31
@@ -1669,6 +1670,7 @@ address,name,size,match
 0x101cd420,s_GAM_cd420::Calc,32,100.00
 0x101cdbc0,GAM_Tracks_Release,112,32.14
 0x101cdd40,GAM_Tracks_Extend,128,100.00
+0x101cddc0,GAM_Tracks_Load,336,41.07
 0x101ce1c0,GAM_101ce1c0,48,100.00
 0x101ce300,GAM_WEAP_BES_AddFlash,112,100.00
 0x101cf270,GAM_DeleteScripts,128,100.00
