@@ -2513,3 +2513,69 @@ void c_GAM_grpSave::Save()
         GAM_SAV_Extend(&v, 4);
     }
 }
+
+struct s_GAM_slotEnt {
+    char *m_00;
+    int m_04, m_08, m_0c, m_10, m_14;
+    int _18[2];
+};
+
+struct s_GAM_slotRec {
+    int m_00, m_04, m_08, m_0c, m_10, m_14, m_18, m_1c;
+};
+
+class c_GAM_slotSave {
+public:
+    void Save();
+    unsigned int &Count() { return *(unsigned int *)((char *)this + 0x48); }
+
+    int m_00;
+    int m_04;
+    int m_08;
+    s_GAM_slotEnt m_0c[2];          // +0x0c; +0x48 (count) overlaps slot 1 padding
+    s_GAM_slotRec m_4c[9];          // +0x4c
+    int _16c;
+    int m_170, m_174, m_178, m_17c, m_180, m_184;
+};
+
+// FUNCTION: GAME 0x101712c0
+void c_GAM_slotSave::Save()
+{
+    unsigned int i;
+    GAM_SAV_Extend(&m_04, 4);
+    i = 0;
+    GAM_SAV_Extend(&i, 4);
+    GAM_SAV_Extend(&Count(), 4);
+    for (i = 0; i < Count(); i++) {
+        GAM_SAV_Extend(&m_4c[i].m_08, 4);
+        GAM_SAV_Extend(&m_4c[i].m_0c, 4);
+        GAM_SAV_Extend(&m_4c[i].m_00, 4);
+        GAM_SAV_Extend(&m_4c[i].m_18, 4);
+        GAM_SAV_Extend(&m_4c[i].m_10, 4);
+        GAM_SAV_Extend(&m_4c[i].m_1c, 4);
+        GAM_SAV_Extend(&m_4c[i].m_04, 4);
+        GAM_SAV_Extend(&m_4c[i].m_14, 4);
+    }
+    GAM_SAV_Extend(&m_170, 4);
+    GAM_SAV_Extend(&m_174, 4);
+    GAM_SAV_Extend(&m_178, 4);
+    GAM_SAV_Extend(&m_17c, 4);
+    GAM_SAV_Extend(&m_180, 4);
+    GAM_SAV_Extend(&m_184, 4);
+    for (i = 0; i < 2; i++) {
+        unsigned int len;
+        if (m_0c[i].m_00) {
+            len = strlen(m_0c[i].m_00) + 1;
+            GAM_SAV_Extend(&len, 4);
+            GAM_SAV_Extend(m_0c[i].m_00, len);
+            GAM_SAV_Extend(&m_0c[i].m_04, 4);
+            GAM_SAV_Extend(&m_0c[i].m_08, 4);
+            GAM_SAV_Extend(&m_0c[i].m_0c, 4);
+            GAM_SAV_Extend(&m_0c[i].m_10, 4);
+            GAM_SAV_Extend(&m_0c[i].m_14, 4);
+        } else {
+            len = 0;
+            GAM_SAV_Extend(&len, 4);
+        }
+    }
+}

@@ -1065,6 +1065,7 @@ address,name,size,match
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
 0x10171210,s_GAM_PL_stats::Load,176,100.00
+0x101712c0,c_GAM_slotSave::Save,480,100.00
 0x101722a0,s_GAM_player_ladder::Save,176,100.00
 0x10172350,s_GAM_player_ladder::Load,224,100.00
 0x10172430,c_GAM_player::AttachObj,48,100.00
