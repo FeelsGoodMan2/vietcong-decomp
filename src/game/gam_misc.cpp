@@ -514,6 +514,8 @@ int GAM_101aa470();                                 // 0x101aa470
 class c_GAM_6ad4b8 {
 public:
     int Func_100c5070();                            // 0x100c5070
+
+    int m_00;
 };
 
 extern c_GAM_6ad4b8 g_106ad4b8;
@@ -2021,6 +2023,7 @@ public:
     void SendMessage(int a, int b);                 // 0x1014f350
     void RulesChanged(int rule, int v);
     void LevelPreInit();
+    void DoTick(float a);
 
     int m_00;
 };
@@ -6735,4 +6738,134 @@ void ED_BES_ReleaseScripts(s_GAM_relNod *n)
     }
     for (unsigned int i = 0; i < n->m_68; i++)
         ED_BES_ReleaseScripts(n->m_6c[i]);
+}
+
+// GLOBAL: GAME 0x107aecc0
+int g_107aecc0;
+
+// FUNCTION: GAME 0x1014f3f0
+void c_GNET_script::DoTick(float a)
+{
+    if (m_00) {
+        s_GNET_scrMsg m;
+        if (g_1020da80) {
+            m.m_00 = 3;
+            *(float *)&m.m_10 = a;
+            COM_EXCP_SetProc(0, 0x63d6d8);
+            COM_EXCP_SetProc(7, 0x63d6d8);
+            void *r = SCR_ExecScript(m_00, &m);
+            COM_EXCP_SetProc(0, 0x63d6d9);
+            COM_EXCP_SetProc(7, 0x63d6d9);
+            if (!r)
+                COM_message("c_GNET_script::DoTick : %s", SCR_GetExecError(m_00));
+        }
+        if (g_1020da84 || g_107aecc0 == 2) {
+            m.m_00 = 4;
+            *(float *)&m.m_10 = a;
+            COM_EXCP_SetProc(0, 0x63d6da);
+            COM_EXCP_SetProc(7, 0x63d6da);
+            void *r = SCR_ExecScript(m_00, &m);
+            COM_EXCP_SetProc(0, 0x63d6db);
+            COM_EXCP_SetProc(7, 0x63d6db);
+            if (!r)
+                COM_message("c_GNET_script::DoTick : %s", SCR_GetExecError(m_00));
+        }
+    }
+}
+
+class c_GAM_spkTimer {
+public:
+    int Tick(float dt);
+
+    unsigned char _00[0x80];
+    int m_80;                       // +0x80
+    unsigned char _84[8];
+    int m_8c;                       // +0x8c
+    unsigned char _90[4];
+    float m_94;                     // +0x94
+    float m_98;                     // +0x98
+};
+
+// FUNCTION: GAME 0x100cfd30
+int c_GAM_spkTimer::Tick(float dt)
+{
+    if (!m_80)
+        return 0;
+    m_94 += dt;
+    if (m_94 >= m_98) {
+        m_80 = 0;
+        if (g_106ad4b8.m_00) {
+            s_GAM_lsMsg m;
+            m.m_00 = 3;
+            m._04[0] = m_8c;
+            m._04[3] = 0;
+            m._04[4] = 0;
+            COM_EXCP_SetProc(0, 0x9fbe4);
+            COM_EXCP_SetProc(7, 0x9fbe4);
+            void *r = SCR_ExecScript(g_106ad4b8.m_00, &m);
+            COM_EXCP_SetProc(0, 0x9fbe5);
+            COM_EXCP_SetProc(7, 0x9fbe5);
+            if (!r)
+                COM_message("c_GAM_LevelScript::SpeachDone : %s", SCR_GetExecError(g_106ad4b8.m_00));
+        }
+        return m_80 != 0;
+    }
+    return 1;
+}
+
+class c_GAM_plState {
+public:
+    int Get_328State();                             // 0x1018c890
+};
+
+struct s_GAM_wpDesc {
+    unsigned char _00[0x74];
+    int m_74;                       // +0x74
+};
+
+class c_weap {
+public:
+    void Scr3pv_SetBayonet(s_GAM_spk *who);
+
+    s_GAM_wpDesc *m_00;             // +0x00
+    c_GAM_plState *m_04;            // +0x04
+    unsigned char _08[8];
+    int m_10;                       // +0x10
+    unsigned char _14[0xc];
+    int m_20;                       // +0x20
+    unsigned char _24[8];
+    int m_2c;                       // +0x2c
+    unsigned char _30[0x90];
+    unsigned int m_c0;              // +0xc0
+    unsigned char _c4[0x20];
+    int m_e4;                       // +0xe4
+    int m_e8;                       // +0xe8
+};
+
+// FUNCTION: GAME 0x101c66d0
+void c_weap::Scr3pv_SetBayonet(s_GAM_spk *who)
+{
+    if (m_20) {
+        s_GAM_scMsg8 m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 3;
+        m._08[0] = (int)m_00;
+        m.m_04 = m_10;
+        m._08[1] = m_2c;
+        m._08[3] = m_04->Get_328State();
+        m._08[4] = who->m_10c;
+        int f;
+        if (m_00->m_74 != 0xc)
+            f = (-m_e4 << 31) + m_e8;
+        else
+            f = m_c0 < 2 ? 0 : 0x80000000;
+        m.m_1c = f;
+        COM_EXCP_SetProc(0, 0x3e82544);
+        COM_EXCP_SetProc(7, 0x3e82544);
+        void *r = SCR_ExecScript(m_20, &m);
+        COM_EXCP_SetProc(0, 0x3e82545);
+        COM_EXCP_SetProc(7, 0x3e82545);
+        if (!r)
+            COM_message("c_weap::Scr3pv_SetBayonet: %s", SCR_GetExecError(m_20));
+    }
 }
