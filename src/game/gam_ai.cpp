@@ -1873,10 +1873,64 @@ void c_GAM_svObj::Save()
         GAM_SAV_Extend(&m_80, 4);
 }
 
+struct s_GAM_wpLink {
+    int m_00;
+    int m_04;
+    c_Vector3 m_08;
+};
+
+struct s_GAM_wpLinks {
+    int m_00;
+    unsigned int m_04;
+    s_GAM_wpLink *m_08;
+    int *m_0c;
+    int *m_10;
+
+    void Save()
+    {
+        GAM_SAV_Extend(&m_00, 4);
+        GAM_SAV_Extend(&m_04, 4);
+        for (unsigned int i = 0; i < m_04; i++) {
+            GAM_SAV_Extend(&m_08[i].m_08, 0xc);
+            GAM_SAV_Extend(&m_08[i].m_00, 4);
+            GAM_SAV_Extend(&m_08[i].m_04, 4);
+        }
+        GAM_SAV_Extend(m_0c, m_04 * 4);
+        GAM_SAV_Extend(m_10, m_04 * 4);
+    }
+};
+
+struct s_GAM_wpArea {
+    c_Vector3 m_00;
+    unsigned int m_0c;
+    void *m_10;
+};
+
+struct s_GAM_wpRef {
+    unsigned char _00[0x10];
+    int m_10;
+};
+
+struct s_GAM_wpSub {
+    void Save();                    // 0x100c9df0
+};
+
 struct s_GAM_wpNode {
     void *m_00;                     // owner
-    unsigned char _04[0x91c];
-    void Save();                    // 0x100c9a90
+    int m_04;
+    int m_08;
+    int m_0c;
+    int _10;
+    s_GAM_wpRef *m_14;
+    int m_18;
+    int m_1c;
+    s_GAM_wpSub m_20;
+    unsigned char _21[0x8a4 - 0x21];
+    s_GAM_wpLinks m_8a4;
+    s_GAM_wpLinks m_8b8;
+    unsigned int m_8cc;
+    s_GAM_wpArea *m_8d0[20];
+    void Save();
 };
 
 class c_GAM_wpList {
@@ -1941,4 +1995,31 @@ void c_GAM_wpGraph::Save()
     GAM_SAV_Extend(&m_2a8, 4);
     GAM_SAV_Extend(&g_1080d468, 4);
     GAM_SAV_Extend(&g_10777330, 4);
+}
+
+// FUNCTION: GAME 0x100c9a90
+void s_GAM_wpNode::Save()
+{
+    unsigned int v;
+    GAM_SAV_Extend(&m_08, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    if (m_14)
+        v = m_14->m_10;
+    else
+        v = 0xffffffff;
+    GAM_SAV_Extend(&v, 4);
+    GAM_SAV_Extend(&m_18, 4);
+    GAM_SAV_Extend(&m_1c, 4);
+    GAM_SAV_Extend(&m_04, 4);
+    m_8a4.Save();
+    m_8b8.Save();
+    GAM_SAV_Extend(&m_8cc, 4);
+    for (v = 0; v < m_8cc; v++) {
+        GAM_SAV_Extend(&m_8d0[v]->m_0c, 4);
+        if (m_8d0[v]->m_0c) {
+            GAM_SAV_Extend(m_8d0[v], 0xc);
+            GAM_SAV_Extend(m_8d0[v]->m_10, m_8d0[v]->m_0c * 16);
+        }
+    }
+    m_20.Save();
 }
