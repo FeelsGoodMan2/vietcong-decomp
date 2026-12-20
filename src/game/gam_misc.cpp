@@ -6778,12 +6778,49 @@ void c_GNET_script::LevelPreInit()
 
 struct s_GAM_relNod {
     unsigned char _00[8];
-    char m_name[0x60];              // +0x08
+    char m_name[0x50];              // +0x08
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
     unsigned int m_68;              // +0x68
     s_GAM_relNod **m_6c;            // +0x6c
-    unsigned char _70[8];
+    int _70;
+    s_GAM_relNod *m_74;             // +0x74  prototype
     int m_78;                       // +0x78
 };
+
+void GAM_101c0500(int h);                           // 0x101c0500
+
+// FUNCTION: GAME 0x1008b9b0
+void ED_BES_InitScripts(s_GAM_relNod *n)
+{
+    if ((n->m_74 && n->m_74->m_78) || n->m_78) {
+        if (!n->m_78) {
+            n->m_78 = SCR_LoadScript2(n->m_74->m_78);
+            n->m_58 &= ~0x200000;
+            char buf[0x100];
+            sprintf(buf, "OBJ : %s", n->m_name);
+            SCR_MakeException(0, 0xffff, n->m_78, (unsigned int)buf);
+            GAM_101c0500(n->m_78);
+        }
+        s_GAM_scMsg8 m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 3;
+        m.m_04 = (int)n;
+        COM_EXCP_SetProc(0, 0x9fbdc);
+        COM_EXCP_SetProc(7, 0x9fbdc);
+        void *r = SCR_ExecScript(n->m_78, &m);
+        COM_EXCP_SetProc(0, 0x9fbdd);
+        COM_EXCP_SetProc(7, 0x9fbdd);
+        if (!r)
+            COM_message("ED_BES_InitScripts [ %s ]\n%s", n->m_name, SCR_GetExecError(n->m_78));
+        if (g_106c2bec < 0x80)
+            g_106ad6ec[g_106c2bec++] = (s_GAM_hscrScene *)n;
+        else
+            LG(2, "GAM_PLAY_hscr_nods limit");
+    }
+    for (unsigned int i = 0; i < n->m_68; i++)
+        ED_BES_InitScripts(n->m_6c[i]);
+}
 
 // FUNCTION: GAME 0x1008bb20
 void ED_BES_ReleaseScripts(s_GAM_relNod *n)
