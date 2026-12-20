@@ -585,6 +585,7 @@ address,name,size,match
 0x100d0230,s_GAM_d0230::Func_100d0230,48,79.17
 0x100d0530,c_GAM_sndList::Add,128,100.00
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
+0x100d0b70,c_GAM_LevelScript::Save,192,100.00
 0x100d0d90,s_GAM_ActiveDobj::Used,160,100.00
 0x100d1310,GAM_Nop_100d1310,16,100.00
 0x100d1320,GAM_FEDA_Add,96,100.00
@@ -1252,6 +1253,7 @@ address,name,size,match
 0x101b73b0,GAM_SAV_DoLoad,64,100.00
 0x101b73f0,GAM_SetRelPath,64,100.00
 0x101b7d30,GAM_ReadHeader,64,100.00
+0x101b8800,GAM_SAV_NOD_ScriptsSave,176,100.00
 0x101b8b90,SC_ClearGlobals,48,100.00
 0x101b8bc0,SC_sgi,64,100.00
 0x101b8c00,SC_ggi,48,100.00

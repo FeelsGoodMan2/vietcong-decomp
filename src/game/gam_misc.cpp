@@ -4282,6 +4282,7 @@ public:
     void SetTime(int a);
     int FlushEvents();
     void DoTick(float dt);
+    void Save();
 
     int m_00;
     float m_04;
@@ -7092,4 +7093,61 @@ void c_GAM_fakeEnemies::FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, cons
     }
     m_8d0[m_8cc] = e;
     m_8cc++;
+}
+
+// GLOBAL: GAME 0x1080d5dc
+char *g_1080d5dc;
+
+// FUNCTION: GAME 0x100d0b70
+void c_GAM_LevelScript::Save()
+{
+    long n = 0x4000;
+    if (!SCR_SaveScriptGlobals(m_00, g_1080d5dc, &n)) {
+        COM_message("c_GAM_LevelScript::Save() error 004");
+        n = 0;
+    }
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_08, 4);
+    GAM_SAV_Extend(&m_0c, 4);
+    for (unsigned int i = 0; i < (unsigned int)m_0c; i++) {
+        GAM_SAV_Extend(&m_10[i], 4);
+        GAM_SAV_Extend(&m_110[i], 4);
+    }
+    GAM_SAV_Extend(&n, 4);
+    if (n)
+        GAM_SAV_Extend(g_1080d5dc, n);
+}
+
+struct s_GAM_savNod {
+    unsigned char _00[0x50];
+    int m_50[2];                    // +0x50
+    unsigned int m_58;              // +0x58
+    unsigned char _5c[0xc];
+    unsigned int m_68;              // +0x68
+    s_GAM_savNod **m_6c;            // +0x6c
+    unsigned char _70[8];
+    int m_78;                       // +0x78
+    unsigned char _7c[0x1c];
+    int m_98;                       // +0x98
+};
+
+// FUNCTION: GAME 0x101b8800
+void GAM_SAV_NOD_ScriptsSave(s_GAM_savNod *n, int id)
+{
+    if (n->m_58 & 8)
+        id = n->m_98;
+    if (n->m_78) {
+        long len = 0x4000;
+        if (SCR_SaveScriptGlobals(n->m_78, g_1080d5dc, &len)) {
+            if (len) {
+                GAM_SAV_Extend(&id, 4);
+                GAM_SAV_Extend(n->m_50, 8);
+                GAM_SAV_Extend(&len, 4);
+                GAM_SAV_Extend(g_1080d5dc, len);
+            }
+        } else
+            COM_message("GAM_SAV_NOD_ScriptsSave() error");
+    }
+    for (unsigned int i = 0; i < n->m_68; i++)
+        GAM_SAV_NOD_ScriptsSave(n->m_6c[i], id);
 }
