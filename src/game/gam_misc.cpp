@@ -7277,3 +7277,81 @@ void c_GAM_ScriptHelper::Save()
             GAM_SAV_Extend(g_1080d5dc, len);
     }
 }
+
+class c_GAM_ifaceV {
+public:
+    virtual void Vp0(); virtual void Vp1(); virtual void Vp2(); virtual void Vp3();
+    virtual void Vp4(); virtual void Vp5(); virtual void Vp6(); virtual void Vp7();
+    virtual void Vp8(); virtual void Vp9(); virtual void Vp10(); virtual void Vp11();
+    virtual void Vp12(); virtual void Vp13(); virtual void Vp14(); virtual void Vp15();
+    virtual void Vp16(); virtual void Vp17(); virtual void Vp18(); virtual void Vp19();
+    virtual void Vp20(); virtual void Vp21(); virtual void Vp22(); virtual void Vp23();
+    virtual void Vp24(); virtual void Vp25(); virtual void Vp26(); virtual void Vp27();
+    virtual void Vp28(); virtual void Vp29(); virtual void Vp30(); virtual void Vp31();
+    virtual void Vp32();
+    virtual void GetScreen(float *a, float *b, float *c, float *d);   // +0x84
+};
+
+struct s_GAM_pgRect {
+    int m_00, m_04, m_08, m_0c;
+    int _10[2];
+    int m_18, m_1c;
+    int _20[2];
+};
+
+class c_GAM_uniPage {
+public:
+    virtual ~c_GAM_uniPage();
+    unsigned char _04[0xec];
+    int m_f0;
+    int m_f4;
+};
+
+struct s_GAM_pgMsg {
+    c_GAM_uniPage *m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+};
+
+c_GAM_uniPage *GAM_UniPage_Create(s_GAM_pgRect *r, int type);   // 0x1001d2c0
+
+static inline float GAM_ScrX(float x) { return x * 0.0009765625f; }
+static inline float GAM_ScrY(float y) { return y * 0.0013020834f; }
+void GAM_UniPage_Setup(int h);                                  // 0x1001e0e0
+
+// STUB: GAME 0x1001d960 our compile folds the x*(1/1024)*1024 scaling; local slots differ
+int GAM_UniPage_Traps(int x, int y, int arg, int a4, int a5)
+{
+    float d, h, c, w;
+    ((c_GAM_ifaceV *)g_1077748c)->GetScreen(&c, &w, &d, &h);
+    s_GAM_pgRect r;
+    GAM_ZeroMem(&r, sizeof(r));
+    r.m_04 = 0;
+    r.m_00 = 0;
+    r.m_08 = (int)(GAM_ScrX(w) * 1024.0f);
+    r.m_0c = (int)(GAM_ScrY(h) * 768.0f);
+    r.m_1c = x;
+    r.m_18 = y;
+    if (g_1071bbc0) {
+        delete (c_GAM_uniPage *)g_1071bbc0;
+        g_1071bbc0 = 0;
+    }
+    c_GAM_uniPage *p = GAM_UniPage_Create(&r, 2);
+    p->m_f0 = a4;
+    p->m_f4 = a5;
+    int s = SCR_LoadScript("Dev\\UniPage_scripts\\traps.scr");
+    GAM_UniPage_Setup(s);
+    s_GAM_pgMsg m;
+    m.m_00 = p;
+    m.m_04 = 1;
+    m.m_08 = 0;
+    m.m_0c = arg;
+    if (!SCR_ExecScript(s, &m)) {
+        COM_message("ExecScript error");
+        return -1;
+    }
+    g_1071bbc8 = s;
+    g_1071bbc0 = (int)p;
+    return 0;
+}
