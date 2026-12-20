@@ -2020,6 +2020,7 @@ public:
     void RenderHud();                               // 0x1014f2c0
     void SendMessage(int a, int b);                 // 0x1014f350
     void RulesChanged(int rule, int v);
+    void LevelPreInit();
 
     int m_00;
 };
@@ -6661,4 +6662,77 @@ void GAM_WEAP_SetDamageDO(s_NOD *n, int v)
         if (!r)
             COM_message("GAM_WEAP_SetDamageDO [ %s ]\n%s", s->m_name, SCR_GetExecError(s->m_78));
     }
+}
+
+// GLOBAL: GAME 0x107ad074
+int g_107ad074;
+
+// FUNCTION: GAME 0x1014f050
+void c_GNET_script::LevelPreInit()
+{
+    g_107ad074 = 0;
+    if (m_00) {
+        s_GNET_scrMsg m;
+        m.m_00 = 9;
+        if (g_1020da78[0]) {
+            switch (g_10777f84) {
+            case 4:
+                m.m_04 = 2;
+                break;
+            case 2:
+                m.m_04 = 1;
+                break;
+            case 1:
+                m.m_04 = 0;
+                break;
+            default:
+                COM_message("c_GNET_script::LevelPreInit: undefined mp_cur_end_rule: %d", g_10777f84);
+                break;
+            }
+            m.m_08 = g_10777f88;
+        } else {
+            m.m_04 = 0xabcdef01;
+            m.m_08 = 0xabcdef01;
+        }
+        m.m_10 = 0;
+        COM_EXCP_SetProc(0, 0x63d6cc);
+        COM_EXCP_SetProc(7, 0x63d6cc);
+        void *r = SCR_ExecScript(m_00, &m);
+        COM_EXCP_SetProc(0, 0x63d6cd);
+        COM_EXCP_SetProc(7, 0x63d6cd);
+        if (!r)
+            COM_message("c_GNET_script::LevelPreInit : %s", SCR_GetExecError(m_00));
+    }
+}
+
+struct s_GAM_relNod {
+    unsigned char _00[8];
+    char m_name[0x60];              // +0x08
+    unsigned int m_68;              // +0x68
+    s_GAM_relNod **m_6c;            // +0x6c
+    unsigned char _70[8];
+    int m_78;                       // +0x78
+};
+
+// FUNCTION: GAME 0x1008bb20
+void ED_BES_ReleaseScripts(s_GAM_relNod *n)
+{
+    if (n->m_78) {
+        s_GAM_scMsg8 m;
+        memset(&m, 0, sizeof(m));
+        m.m_00 = 5;
+        m.m_04 = (int)n;
+        COM_EXCP_SetProc(0, 0x9fc27);
+        COM_EXCP_SetProc(7, 0x9fc27);
+        void *r = SCR_ExecScript(n->m_78, &m);
+        COM_EXCP_SetProc(0, 0x9fc28);
+        COM_EXCP_SetProc(7, 0x9fc28);
+        if (!r)
+            COM_message("ED_BES_ReleaseScripts [ %s ]\n%s", n->m_name, SCR_GetExecError(n->m_78));
+        SCR_DeleteScript(n->m_78);
+        SCR_MakeException(0, 0x10001, n->m_78, 0);
+        n->m_78 = 0;
+    }
+    for (unsigned int i = 0; i < n->m_68; i++)
+        ED_BES_ReleaseScripts(n->m_6c[i]);
 }

@@ -469,6 +469,7 @@ address,name,size,match
 0x1008b990,GAM_SndSwInit,16,100.00
 0x1008b9a0,GAM_SndSwRelease,16,100.00
 0x1008bb10,GAM_1008bb10,16,100.00
+0x1008bb20,ED_BES_ReleaseScripts,224,100.00
 0x1008bc00,GAM_1008bc00,32,100.00
 0x1008bc20,GAM_CollectI3D,96,100.00
 0x1008c210,ED_RenderBurn,80,100.00
@@ -940,6 +941,7 @@ address,name,size,match
 0x1014be90,GAM_BanDlgProc,144,100.00
 0x1014d160,GAM_Free3buf,96,100.00
 0x1014d7b0,GAM_NSP_ServerInit,144,100.00
+0x1014f050,c_GNET_script::LevelPreInit,256,100.00
 0x1014f150,c_GNET_script::RestartMap,144,100.00
 0x1014f1e0,c_GNET_script::RulesChanged,224,100.00
 0x1014f2c0,c_GNET_script::RenderHud,144,100.00
