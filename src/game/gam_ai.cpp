@@ -3133,3 +3133,40 @@ void c_GAM_ctrlRot::UpdateRenderData()
         COM_message("c_GNET_SpectatorCtrl::UpdateRenderData() failed");
     }
 }
+
+struct s_QF_enemy {
+    int m_00;
+    char *m_04;
+    unsigned char _08[0x34];
+};
+
+struct s_QF_group {
+    unsigned char _00[8];
+    int m_08;
+    s_QF_enemy m_0c[6];
+    unsigned char _174[0x70];
+};
+
+class s_QF_Side {
+public:
+    void AddEnemyToGroup(char *name, int val);
+
+    unsigned char _00[0x49c];
+    int m_49c;
+    s_QF_group m_4a0[1];
+};
+
+// FUNCTION: GAME 0x101d27a0
+void s_QF_Side::AddEnemyToGroup(char *name, int val)
+{
+    int gi = m_49c - 1;
+    int n = m_4a0[gi].m_08;
+    if (n == 6) {
+        COM_message("s_QF_Side::AddEnemyToGroup() limit");
+        return;
+    }
+    m_4a0[gi].m_08 = n + 1;
+    m_4a0[gi].m_0c[n].m_04 = (char *)HeapAlloc(g_heap, 0, strlen(name) + 1);
+    strcpy(m_4a0[gi].m_0c[n].m_04, name);
+    m_4a0[gi].m_0c[n].m_00 = val;
+}

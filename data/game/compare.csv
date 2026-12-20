@@ -1716,6 +1716,7 @@ address,name,size,match
 0x101d14a0,GAM_101d14a0,64,100.00
 0x101d1d30,c_GAM_d1d30::Destroy,96,100.00
 0x101d1d90,GAM_Tree101d1d90,112,100.00
+0x101d27a0,s_QF_Side::AddEnemyToGroup,192,100.00
 0x101d2970,c_GAM_pair::Free,64,100.00
 0x101d29b0,GAM_TreeCollectName,128,74.22
 0x101d38c0,c_GAM_pgst::Save,112,100.00
