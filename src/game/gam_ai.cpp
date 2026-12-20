@@ -1911,7 +1911,31 @@ struct s_GAM_wpRef {
     int m_10;
 };
 
+struct s_GAM_wpTgt {
+    unsigned char _00[8];
+    int m_08, m_0c, m_10;
+};
+
+struct s_GAM_wpSlot {
+    s_GAM_wpTgt *m_00;
+    c_Vector3 m_04;
+    int m_10;
+};
+
 struct s_GAM_wpSub {
+    int m_00;
+    int m_04;
+    c_Vector3 m_08;
+    c_Vector3 m_14;
+    unsigned int m_20;
+    c_Vector3 m_24[0x40];
+    int m_324[0x40][4];
+    unsigned int m_724;
+    int m_728;
+    int m_72c;
+    int m_730;
+    unsigned int m_734;
+    s_GAM_wpSlot m_738[16];
     void Save();                    // 0x100c9df0
 };
 
@@ -1925,7 +1949,7 @@ struct s_GAM_wpNode {
     int m_18;
     int m_1c;
     s_GAM_wpSub m_20;
-    unsigned char _21[0x8a4 - 0x21];
+    unsigned char _21[0x8a4 - 0x20 - sizeof(s_GAM_wpSub)];
     s_GAM_wpLinks m_8a4;
     s_GAM_wpLinks m_8b8;
     unsigned int m_8cc;
@@ -2022,4 +2046,34 @@ void s_GAM_wpNode::Save()
         }
     }
     m_20.Save();
+}
+
+// STUB: GAME 0x100c9df0 slot pointer biased to +0x10 instead of +0
+void s_GAM_wpSub::Save()
+{
+    int v;
+    GAM_SAV_Extend(&m_20, 4);
+    for (unsigned int a = 0; a < m_20; a++)
+        GAM_SAV_Extend(&m_24[a], 0xc);
+    GAM_SAV_Extend(&m_724, 4);
+    GAM_SAV_Extend(&m_728, 4);
+    for (unsigned int b = 0; b < m_724; b++)
+        GAM_SAV_Extend(m_324[b], 0x10);
+    GAM_SAV_Extend(&m_04, 4);
+    GAM_SAV_Extend(&m_08, 0xc);
+    GAM_SAV_Extend(&m_14, 0xc);
+    GAM_SAV_Extend(&m_72c, 4);
+    GAM_SAV_Extend(&m_734, 4);
+    for (unsigned int c = 0; c < m_734; c++) {
+        s_GAM_wpSlot *e = &m_738[c];
+        s_GAM_wpTgt *t = e->m_00;
+        if (t)
+            v = (((t->m_08 << 8) + t->m_0c) << 16) + t->m_10;
+        else
+            v = -1;
+        GAM_SAV_Extend(&v, 4);
+        GAM_SAV_Extend(&e->m_04, 0xc);
+        GAM_SAV_Extend(&e->m_10, 4);
+    }
+    GAM_SAV_Extend(&m_730, 4);
 }
