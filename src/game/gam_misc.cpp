@@ -7151,3 +7151,34 @@ void GAM_SAV_NOD_ScriptsSave(s_GAM_savNod *n, int id)
     for (unsigned int i = 0; i < n->m_68; i++)
         GAM_SAV_NOD_ScriptsSave(n->m_6c[i], id);
 }
+
+struct s_GAM_savLink {
+    unsigned char _00[0x50];
+    int m_50[2];                    // +0x50
+    unsigned char _58[0x10];
+    unsigned int m_68;              // +0x68
+    s_GAM_savLink **m_6c;           // +0x6c
+    s_GAM_savLink *m_70;            // +0x70
+    unsigned char _74[0x24];
+    int m_98;                       // +0x98
+};
+
+// STUB: GAME 0x101b75d0 tail-merged extend call, loop index spilled to arg slot
+void GAM_SAV_NOD_LinksSave(s_GAM_savLink *n)
+{
+    if (n->m_70 != n) {
+        int id = ((s_GAM_savLink *)BES_GetParentEntity((s_NOD *)n))->m_98;
+        GAM_SAV_Extend(&id, 4);
+        GAM_SAV_Extend(n->m_50, 8);
+        if (n->m_70)
+            GAM_SAV_Extend(n->m_70->m_50, 8);
+        else {
+            int z[2];
+            z[0] = 0;
+            z[1] = 0;
+            GAM_SAV_Extend(z, 8);
+        }
+    }
+    for (unsigned int i = 0; i < n->m_68; i++)
+        GAM_SAV_NOD_LinksSave(n->m_6c[i]);
+}

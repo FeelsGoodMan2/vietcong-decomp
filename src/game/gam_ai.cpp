@@ -1644,3 +1644,22 @@ void c_GAM_aiMemory::Remove(s_GAM_memSrc *e)
     if (m_81c == e)
         m_81c = 0;
 }
+
+// FUNCTION: GAME 0x100da620
+void GAM_SaveHeapNods()
+{
+    unsigned int i = 0x40;
+    GAM_SAV_Extend(&i, 4);
+    for (i = 0; i <= 0x40; i++) {
+        unsigned int len;
+        char *s = (char *)g_106c61d8[i].m_mem;
+        if (s) {
+            len = strlen(s) + 1;
+            GAM_SAV_Extend(&len, 4);
+            GAM_SAV_Extend(g_106c61d8[i].m_mem, len);
+        } else {
+            len = 0;
+            GAM_SAV_Extend(&len, 4);
+        }
+    }
+}
