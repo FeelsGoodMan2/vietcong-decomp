@@ -1762,3 +1762,41 @@ void GAM_PLB_Load(char *buf, unsigned long &pos)
         }
     }
 }
+
+struct s_GAM_clayEnt {
+    unsigned long m_00;
+    unsigned char _04[0x20];
+    void Get(char *buf, unsigned long &pos);       // 0x101d46d0
+};
+
+extern unsigned int g_1082ed68;
+extern s_GAM_clayEnt *g_1082ed6c[1];
+void GAM_101d42c0(unsigned long a, int b, int c, int d, int e); // 0x101d42c0
+
+// GLOBAL: GAME 0x102198e0
+int g_102198e0;
+// GLOBAL: GAME 0x102198e4
+int g_102198e4;
+
+// FUNCTION: GAME 0x101d45f0
+void GAM_Claymores_Load(char *buf, unsigned long &pos)
+{
+    while (g_1082ed68 > 0)
+        GAM_101d42c0(g_1082ed6c[0]->m_00, 0, 0, 0, 0);
+    int ver;
+    GAM_SAV_Get(&ver, buf, pos, 4);
+    GAM_SAV_Get(&g_1082ed68, buf, pos, 4);
+    GAM_SAV_Get(&g_102198e0, buf, pos, 4);
+    GAM_SAV_Get(&g_102198e4, buf, pos, 4);
+    if (g_1082ed68 > 0x100) {
+        COM_message("GAM_Claymores_Load() failed");
+        PostQuitMessage(0);
+        return;
+    }
+    for (unsigned int i = 0; i < g_1082ed68; i++) {
+        s_GAM_clayEnt *e = (s_GAM_clayEnt *)HeapAlloc(g_heap, 0, 0x24);
+        g_1082ed6c[i] = e;
+        memset(e, 0, 0x24);
+        e->Get(buf, pos);
+    }
+}
