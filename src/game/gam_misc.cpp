@@ -2951,6 +2951,17 @@ struct s_GAM_drillInfo {
     char *m_thumb;
 };
 
+// FUNCTION: GAME 0x100cecc0
+void GAM_PLAY_DeleteSaves(unsigned int n, int *slots)
+{
+    char path[0x100];
+    for (unsigned int i = 0; i < n; i++) {
+        sprintf(path, "%s\\%s.psg", GAM_GetSaveDir(), (char *)g_106c2bf0 + slots[i] * 0x40);
+        SetFileAttributesA(path, 0x80);
+        DeleteFileA(path);
+    }
+}
+
 // FUNCTION: GAME 0x100ceee0
 int GAM_GetDrillCamps(s_GAM_drillInfo *out, int *count)
 {
