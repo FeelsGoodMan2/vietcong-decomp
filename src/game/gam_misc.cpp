@@ -2944,6 +2944,39 @@ int GAM_PLAY_SaveSlotLoad(int slot, int a)
     return GAM_101b7d70(path, a);
 }
 
+struct s_GAM_drillInfo {
+    int m_id;
+    unsigned short *m_name;
+    int m_text;
+    char *m_thumb;
+};
+
+// FUNCTION: GAME 0x100ceee0
+int GAM_GetDrillCamps(s_GAM_drillInfo *out, int *count)
+{
+    if (!out) {
+        *count = 4;
+        return 0;
+    }
+    out[0].m_text = 0x7f;
+    out[0].m_id = 1;
+    out[0].m_name = WTXT_Get(0x7e);
+    out[0].m_thumb = "G\\TEXTURES\\Thumbs\\drillcamp1.bmp";
+    out[1].m_text = 0x81;
+    out[1].m_id = 2;
+    out[1].m_name = WTXT_Get(0x80);
+    out[1].m_thumb = "G\\TEXTURES\\Thumbs\\drillcamp2.bmp";
+    out[2].m_text = 0x83;
+    out[2].m_id = 3;
+    out[2].m_name = WTXT_Get(0x82);
+    out[2].m_thumb = "G\\TEXTURES\\Thumbs\\drillcamp3.bmp";
+    out[3].m_text = 0x85;
+    out[3].m_id = 4;
+    out[3].m_name = WTXT_Get(0x84);
+    out[3].m_thumb = "G\\TEXTURES\\Thumbs\\drillcamp4.bmp";
+    return 1;
+}
+
 // FUNCTION: GAME 0x100cef90
 int GAM_GetProfiles(s_GAM_profInfo *out, unsigned int *count, int *cur)
 {
