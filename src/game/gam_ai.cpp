@@ -1923,14 +1923,18 @@ struct s_GAM_wpSlot {
     int m_10;
 };
 
+struct s_GAM_int4 {
+    int v[4];
+};
+
 struct s_GAM_wpSub {
-    int m_00;
+    struct s_GAM_wpNode *m_00;
     int m_04;
     c_Vector3 m_08;
     c_Vector3 m_14;
     unsigned int m_20;
     c_Vector3 m_24[0x40];
-    int m_324[0x40][4];
+    s_GAM_int4 m_324[0x40];
     unsigned int m_724;
     int m_728;
     int m_72c;
@@ -2063,7 +2067,7 @@ void s_GAM_wpSub::Save()
     GAM_SAV_Extend(&m_724, 4);
     GAM_SAV_Extend(&m_728, 4);
     for (unsigned int b = 0; b < m_724; b++)
-        GAM_SAV_Extend(m_324[b], 0x10);
+        GAM_SAV_Extend(&m_324[b], 0x10);
     GAM_SAV_Extend(&m_04, 4);
     GAM_SAV_Extend(&m_08, 0xc);
     GAM_SAV_Extend(&m_14, 0xc);
@@ -2611,4 +2615,56 @@ void s_GAM_wpNode::Load(char *buf, unsigned long &pos)
         }
     }
     m_20.Load(buf, pos, this);
+}
+
+#define GAM_HFREE3(x) if (x) { HeapFree(g_heap, 0, x); x = NULL; }
+
+// FUNCTION: GAME 0x100c9910
+void s_GAM_wpLinks::Load(char *buf, unsigned long &pos)
+{
+    GAM_HFREE3(m_08);
+    GAM_HFREE3(m_0c);
+    GAM_HFREE3(m_10);
+    m_00 = 0;
+    GAM_SAV_Rd(m_00, buf, pos);
+    GAM_SAV_Rd(m_04, buf, pos);
+    m_08 = (s_GAM_wpLink *)HeapAlloc(g_heap, 0, m_04 * 20);
+    m_0c = (int *)HeapAlloc(g_heap, 0, m_04 * 4);
+    m_10 = (int *)HeapAlloc(g_heap, 0, m_04 * 4);
+    for (unsigned int i = 0; i < m_04; i++) {
+        GAM_SAV_Rd(m_08[i].m_08, buf, pos);
+        GAM_SAV_Rd(m_08[i].m_00, buf, pos);
+        GAM_SAV_Rd(m_08[i].m_04, buf, pos);
+    }
+    memcpy(m_0c, buf + pos, m_04 * 4);
+    pos += m_04 * 4;
+    memcpy(m_10, buf + pos, m_04 * 4);
+    pos += m_04 * 4;
+}
+
+// FUNCTION: GAME 0x100c9f30
+void s_GAM_wpSub::Load(char *buf, unsigned long &pos, s_GAM_wpNode *n)
+{
+    unsigned int i;
+    m_00 = n;
+    GAM_SAV_Rd(m_20, buf, pos);
+    for (i = 0; i < m_20; i++)
+        GAM_SAV_Rd(m_24[i], buf, pos);
+    GAM_SAV_Rd(m_724, buf, pos);
+    GAM_SAV_Rd(m_728, buf, pos);
+    for (i = 0; i < m_724; i++)
+        GAM_SAV_Rd(m_324[i], buf, pos);
+    GAM_SAV_Rd(m_04, buf, pos);
+    GAM_SAV_Rd(m_08, buf, pos);
+    GAM_SAV_Rd(m_14, buf, pos);
+    GAM_SAV_Rd(m_72c, buf, pos);
+    GAM_SAV_Rd(m_734, buf, pos);
+    for (i = 0; i < m_734; i++) {
+        unsigned int id;
+        GAM_SAV_Rd(id, buf, pos);
+        m_738[i].m_00 = (s_GAM_wpTgt *)GAM_PL_FindByNetId(id);
+        GAM_SAV_Rd(m_738[i].m_04, buf, pos);
+        GAM_SAV_Rd(m_738[i].m_10, buf, pos);
+    }
+    GAM_SAV_Get(&m_730, buf, pos, 4);
 }

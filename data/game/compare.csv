@@ -556,9 +556,11 @@ address,name,size,match
 0x100c8530,c_GAM_ptQ::Peek,64,100.00
 0x100c9550,c_GAM_wpGraph::Save,208,100.00
 0x100c9760,c_GAM_wpList::Save,176,100.00
+0x100c9910,s_GAM_wpLinks::Load,384,100.00
 0x100c9a90,s_GAM_wpNode::Save,464,100.00
 0x100c9c60,s_GAM_wpNode::Load,400,100.00
 0x100c9df0,s_GAM_wpSub::Save,320,68.44
+0x100c9f30,s_GAM_wpSub::Load,464,100.00
 0x100ca440,c_GAM_scnObj::Release,144,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
