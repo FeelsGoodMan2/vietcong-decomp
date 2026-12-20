@@ -4211,3 +4211,54 @@ void c_SC_lightState::Load(char *buf, unsigned long &pos)
         COM_REN_SetSceneLightFog((s_COM_SceneLightFog *)&g_106a5240.v[0x24]);
     }
 }
+
+struct s_SC_vaEnt {
+    unsigned char _00[8];
+    char m_name[0x50];              // +0x08
+    unsigned char m_58;             // +0x58
+};
+
+struct s_SC_viewAnim {
+    void Reset();                                   // 0x100d0230
+
+    char m_name[0x80];              // +0x00
+    s_GAM_cfc60 *m_80;              // +0x80
+    int m_84;
+    int m_88;
+    int m_8c;
+    s_SC_vaEnt *m_90;
+    float m_94;
+    float m_98;
+};
+
+// GLOBAL: GAME 0x10777650
+s_SC_viewAnim g_10777650;
+
+// STUB: GAME 0x101b9400 first r->m_04 load goes to edx instead of eax (99%)
+void SC_SetViewAnimEx(char *file, int a, int b, int c, s_SC_vaEnt *e)
+{
+    g_10777650.Reset();
+    if (!file)
+        return;
+    if (!BF_FileExist(file)) {
+        COM_message("SC_SetViewAnimEx(%s) - file not found", file);
+        return;
+    }
+    s_GAM_cfc60 *r = GAM_100cfc60((int)file);
+    if (r) {
+        g_10777650.m_80 = r;
+        strcpy(g_10777650.m_name, file);
+        g_10777650.m_84 = a;
+        g_10777650.m_88 = b;
+        g_10777650.m_8c = c;
+        g_10777650.m_90 = e;
+        if (e && !(e->m_58 & 8)) {
+            COM_message("SC_SetViewAnimEx() - link_nod [%s] is not an entity", e->m_name);
+            g_10777650.m_90 = 0;
+        }
+        g_10777650.m_94 = GAM_10032b80(r->m_04, a);
+        r = (s_GAM_cfc60 *)r->m_04;
+        g_10777650.m_98 = GAM_10032b80(r, b);
+    } else
+        COM_message("SC_SetViewAnim( '%s' ) failed", file);
+}
