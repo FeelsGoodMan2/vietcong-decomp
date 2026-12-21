@@ -201,6 +201,7 @@ address,name,size,match
 0x1001ab10,GAM_ScrMouseHandler,144,100.00
 0x1001afc0,c_GAM_escNode::Handle,96,30.21
 0x1001b530,c_GAM_dlgItems::RemoveByMask,144,100.00
+0x1001b5c0,c_GAM_uiItems::RemoveAt,192,20.31
 0x1001bf00,c_GAM_cellGrid::SetCellSlot,112,29.46
 0x1001bf80,c_GAM_dlgItems::SetItemTextA,160,100.00
 0x1001c020,c_GAM_dlgItems::SetItemTextB,160,100.00
@@ -456,6 +457,7 @@ address,name,size,match
 0x100643a0,GAM_SceneWiz3Proc,128,100.00
 0x10065e50,GAM_MenuCheck,64,100.00
 0x10066fb0,s_GAM_bufSet::Clear,144,100.00
+0x10067040,c_GAM_fileTab::MakeTitle,256,27.34
 0x10067140,c_GAM_fileList::Add,240,100.00
 0x10067230,c_GAM_fileList::RemoveUsed,240,100.00
 0x10067320,c_ED_lib::Save,192,100.00
@@ -478,7 +480,9 @@ address,name,size,match
 0x1007c4d0,GAM_1007c4d0,64,100.00
 0x1007c510,GAM_WBuf_Append,192,100.00
 0x1007c730,GAM_FlushWBuf,64,100.00
+0x100822d0,GAM_LoadSectorRec,176,100.00
 0x10083e30,c_GAM_intVec::Add,128,100.00
+0x10084b40,ANED_LoadModel,240,100.00
 0x10085490,GAM_ReadChk419,48,100.00
 0x100855a0,GAM_ReadSpeedEdit,96,100.00
 0x10085600,GAM_ReadInt463,64,100.00
@@ -488,9 +492,11 @@ address,name,size,match
 0x10085f30,c_GAM_stack40::Pop,80,100.00
 0x10085f80,s_GAM_selfFree::Free,64,100.00
 0x10086120,c_GAM_stoName::SaveSto,144,100.00
+0x100862f0,ANED_Release,208,100.00
 0x10086bb0,c_GAM_e158Tab::GetCur,48,100.00
 0x10086ea0,GAM_10086ea0,80,100.00
 0x10087b80,c_GAM_tree::IsFlag8,32,100.00
+0x10087ca0,GAM_EffSph_Build,208,100.00
 0x10087ff0,c_GAM_pk5::Pack,64,100.00
 0x10088030,c_GAM_rec5::At,16,100.00
 0x10088040,ED_FindType1,80,100.00
@@ -523,11 +529,13 @@ address,name,size,match
 0x1008e7c0,ED_CollectType9,144,100.00
 0x1008fe20,GAM_LoadRec,144,100.00
 0x10093b40,GAM_FreeLists,192,100.00
+0x10093de0,GAM_SndList_Add,208,100.00
 0x10094040,GAM_HitFilter,64,62.50
 0x10097640,GAM_NewCam54,128,100.00
 0x10097a40,GAM_FreeBuf5,144,100.00
 0x100988d0,GAM_FreeB5List,144,100.00
 0x10098960,GAM_10098960,32,100.00
+0x10098980,GAM_ScriptDlgProc,256,35.55
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b20,ED_FindByType,96,40.62
 0x100a47d0,ED_ResetView,96,100.00
@@ -542,6 +550,7 @@ address,name,size,match
 0x100abaa0,GAM_InitColTab2,128,100.00
 0x100adc50,GAM_InitColTab,128,100.00
 0x100b0810,GAM_FreeLk4,128,100.00
+0x100b0ad0,GAM_Walker_Init,192,100.00
 0x100b0fc0,c_GAM_anims::Load,48,100.00
 0x100b1110,c_GAM_skeScene::Release,96,100.00
 0x100b1290,GAM_100b1290,48,100.00
@@ -728,6 +737,7 @@ address,name,size,match
 0x100dc4c0,c_GAM_sav58::Save,112,100.00
 0x100dc530,c_SC_lightState::Load,160,100.00
 0x100dc5d0,c_GAM_ligBlend::Set,96,100.00
+0x100dd050,GAM_TNodes_Tick,256,100.00
 0x100dd150,GAM_RenderSpecials,80,100.00
 0x100dd1a0,GAM_Yield,16,100.00
 0x100de1a0,GAM_100de1a0,32,100.00
@@ -858,6 +868,7 @@ address,name,size,match
 0x1011b320,SC_CollectMapPos,368,100.00
 0x1011b960,c_GAM_mapProj::Project,112,100.00
 0x1011b9d0,s_GAM_b9d0::Free94,48,100.00
+0x1011ba00,c_GAM_twoPt::Load,192,100.00
 0x1011bac0,c_GAM_fpv_compas::Set,128,100.00
 0x1011bb40,c_GAM_smoothAng::Update,112,100.00
 0x1011bbb0,c_GAM_pair2::Clear,16,100.00
@@ -906,6 +917,7 @@ address,name,size,match
 0x101271a0,c_GAM_threatList::Add,192,100.00
 0x10127260,c_GAM_threatList::Tick,160,100.00
 0x10127300,c_GAM_threatList::Check,160,100.00
+0x101274b0,c_GAM_nodRefs::AddRef,256,100.00
 0x101275b0,s_GAM_nodResTab::Release,96,42.71
 0x10127610,s_GAM_nodResTab::ReleaseAll,96,22.92
 0x10127680,c_GAM_rec24s::Set,64,100.00
@@ -970,6 +982,7 @@ address,name,size,match
 0x1013ac30,GAM_1013ac30,48,100.00
 0x1013b470,GAM_OnFileFound,64,100.00
 0x1013b4b0,GAM_FindFilesRec,192,100.00
+0x1013b570,GAM_CopyTree,256,100.00
 0x1013b800,c_GAM_3b800::Clear04,16,100.00
 0x1013bd30,GAM_1013bd30,32,100.00
 0x1013bd50,GAM_Tree1013bd50,80,100.00
@@ -1074,10 +1087,12 @@ address,name,size,match
 0x10158ca0,c_GAM_stats::Save,320,100.00
 0x1015a830,GAM_MP_DisconnectAll,64,100.00
 0x10160250,GAM_10160250,96,100.00
+0x10160760,GNET_NDO_Add,464,100.00
 0x10160930,GAM_10160930,48,100.00
 0x10160960,GAM_10160960,64,100.00
 0x101609a0,GAM_101609a0,80,100.00
 0x101609f0,GNET_NDO_Change,256,100.00
+0x10160af0,GNET_NDO_Init,192,100.00
 0x10160bb0,GAM_10160bb0,80,100.00
 0x10160c00,GAM_SetStatic,80,100.00
 0x101611c0,GAM_101611c0,64,100.00
@@ -1142,6 +1157,8 @@ address,name,size,match
 0x1016b9d0,GAM_1016b9d0,80,100.00
 0x1016bc50,c_GAM_hits::Add,80,100.00
 0x1016bdc0,GAM_Nop_1016bdc0,16,100.00
+0x1016bdd0,GNET_SRV_OnGetMwpId,208,100.00
+0x1016cc90,c_GAM_lenTab::Set,176,100.00
 0x1016d4b0,c_GAM_list84::Add,208,100.00
 0x1016d580,c_GAM_6d580::Func_1016d580,16,100.00
 0x1016d660,GAM_1016d660,48,100.00
@@ -1160,6 +1177,7 @@ address,name,size,match
 0x1016e9e0,s_GAM_1c7::Init,32,100.00
 0x1016ea00,s_GAM_sav7::Extend,96,100.00
 0x1016ea60,s_GAM_sav7::Get,112,100.00
+0x1016ead0,c_GAM_eqpSet::Release,224,100.00
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
@@ -1355,6 +1373,7 @@ address,name,size,match
 0x101b03b0,c_GAM_animEnd::AnimEnd,272,100.00
 0x101b04c0,c_GAM_anim::Release,96,100.00
 0x101b07b0,GAM_101b07b0,112,100.00
+0x101b1310,c_GAM_animPair::Release,224,100.00
 0x101b1610,GAM_101b1610,32,100.00
 0x101b1630,GAM_InitDirTab,128,100.00
 0x101b38d0,GAM_CopyRgba,32,100.00
@@ -1381,6 +1400,7 @@ address,name,size,match
 0x101b7430,GAM_ITEMS_Save,240,100.00
 0x101b75d0,GAM_SAV_NOD_LinksSave,144,49.31
 0x101b7d30,GAM_ReadHeader,64,100.00
+0x101b7d70,GAM_LoadPreview,224,100.00
 0x101b8800,GAM_SAV_NOD_ScriptsSave,176,100.00
 0x101b88b0,GAM_SAV_EntScriptsLoad,288,100.00
 0x101b8b90,SC_ClearGlobals,48,100.00
@@ -1791,6 +1811,7 @@ address,name,size,match
 0x101cbde0,GAM_WEAP_SetDamageDO,192,100.00
 0x101cd420,s_GAM_cd420::Calc,32,100.00
 0x101cdbc0,GAM_Tracks_Release,128,100.00
+0x101cdc40,GAM_Tracks_Tick,256,100.00
 0x101cdd40,GAM_Tracks_Extend,128,100.00
 0x101cddc0,GAM_Tracks_Load,336,100.00
 0x101ce1c0,GAM_101ce1c0,48,100.00
@@ -1812,6 +1833,7 @@ address,name,size,match
 0x101d0e20,GAM_AAE_SetAmmo,48,100.00
 0x101d0e50,GAM_AAE_HasAmmo,48,100.00
 0x101d11a0,GAM_101d11a0,80,100.00
+0x101d1330,GAM_MWP_ReleaseAll,208,100.00
 0x101d1400,GAM_101d1400,160,100.00
 0x101d14a0,GAM_101d14a0,64,100.00
 0x101d1d30,c_GAM_d1d30::Destroy,96,100.00

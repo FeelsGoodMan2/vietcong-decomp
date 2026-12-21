@@ -6030,3 +6030,27 @@ void GNET_NDO_Change(s_GAM_phsNod *o, s_GAM_phsNod *n)
         PHS_SetObjectFrozenFlag((c_PHS_do *)n->m_8c, 1);
     }
 }
+
+extern unsigned int g_107cfc30;
+extern void *g_107cfc38;
+
+// FUNCTION: GAME 0x10160af0
+void GNET_NDO_Init(s_GAM_tree6 *p)
+{
+    if (g_107cfc34) {
+        HeapFree(g_heap, 0, g_107cfc34);
+        g_107cfc34 = NULL;
+    }
+    if (g_107cfc38) {
+        HeapFree(g_heap, 0, g_107cfc38);
+        g_107cfc38 = NULL;
+    }
+    g_107cfc2c = 0;
+    g_107cfc30 = 0;
+    if (p) {
+        if (g_10777d28.m_00 == 0)
+            GAM_10160960(p);
+        else
+            GAM_101609a0(p);
+    }
+}
