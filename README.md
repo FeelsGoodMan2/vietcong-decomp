@@ -48,6 +48,8 @@ docs/           documentation
 4. Compare with the original: `.venv\Scripts\python tools\compare.py pdcs -v --write`.
 5. Run `python tools/progress.py` to redraw the progress images, then commit.
 
+A module with no missing functions can also be linked into a working DLL: `powershell -File tools\link.ps1 pdcs` writes `build\link\pdcs.dll`. So far only `pdcs` is complete enough.
+
 Regenerate a function list with `python tools/find_functions.py <module>` (uses dumpbin from VS 2022).
 
 `include/logs.h` declares everything logs.dll exports. It is generated from the decorated export names by `python tools/gen_logs_header.py` (uses undname from VS 2022); type layouts go in the hand-written `include/logs_types.h`.
