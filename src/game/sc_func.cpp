@@ -4363,3 +4363,40 @@ void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_addDyn *a)
     } else
         COM_message("SC_NOD_AddDynamic failed");
 }
+
+// FUNCTION: GAME 0x101bc920
+void SC_P_Ai_SetBattleModeExt(int side, int group, int mode, c_Vector3 *pos)
+{
+    unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
+    int v;
+    switch (mode) {
+    case 0:
+        v = 0;
+        break;
+    case 1:
+        v = 1;
+        break;
+    case 5:
+        v = 5;
+        break;
+    case 2:
+        v = 2;
+        break;
+    case 3:
+        v = 4;
+        break;
+    case 4:
+        v = 3;
+        break;
+    default:
+        COM_message("SC_P_Ai_SetBattleModeExt: unknown mode: %d", mode);
+        return;
+    }
+    for (unsigned int i = 0; i < num; i++) {
+        if (g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678) {
+            g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678->SetMode(v, pos);
+            if (v == 3)
+                g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678->m_218 = g_curPlayer;
+        }
+    }
+}

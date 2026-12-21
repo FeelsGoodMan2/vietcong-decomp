@@ -1882,6 +1882,7 @@ LONG GAM_RegClose(HKEY h);                          // 0x10023940
 
 class c_GAM_pgst {
 public:
+    void Load();                                    // 0x101d22a0
     void Save();                                    // 0x101d38c0
 
     unsigned char _00[0x4d1c];
@@ -7783,5 +7784,303 @@ void ED_HexTo64(char *s, unsigned __int64 *out)
             return;
         *out |= v << shift;
         shift += 4;
+    }
+}
+
+struct s_GAM_seHdr {
+    int _00[2];
+    float m_08;
+    unsigned int m_0c;
+};
+
+// FUNCTION: GAME 0x101b6620
+void GAM_LoadSeAnims()
+{
+    int ff[4];
+    char buf[0x100];
+    memset(g_1080c874, 0, sizeof(g_1080c874));
+    for (char *name = BF_FindFirstFile("g\\characters\\anims\\se\\*.stg", 0, (s_BF_FindFile *)ff); name;
+         name = BF_FindNextFile((s_BF_FindFile *)ff)) {
+        int k;
+        strcpy(buf, name);
+        COM_TXT_leave_filename(buf);
+        switch (buf[0]) {
+        case '0':
+            k = 0;
+            break;
+        case '1':
+            k = 1;
+            break;
+        default:
+            COM_message("wrong se stg: %s", name);
+            continue;
+        }
+        if (g_1080c874[k] < 32) {
+            c_ske_stream *a = SKE_LoadAnimData(name);
+            g_1080bf58[k][g_1080c874[k]].m_anim = a;
+            s_GAM_seHdr *h = *(s_GAM_seHdr **)a;
+            *(float *)&g_1080bf58[k][g_1080c874[k]].m_04 = (h->m_0c - 1) / h->m_08;
+            g_1080c874[k]++;
+        }
+    }
+}
+
+int GAM_RegQuery(HKEY k, const char *name, BYTE *data, DWORD len); // 0x100238a0
+// GLOBAL: GAME 0x1082cab0
+int g_1082cab0;
+
+// FUNCTION: GAME 0x101d22a0
+void c_GAM_pgst::Load()
+{
+    char key[0x104];
+    g_1082cab0 = 0;
+    GAM_101c2b20("ini\\qf.txt", 0);
+    if (g_1082cab0)
+        COM_message("Compiling file 'ini\\qf.txt' errors: %d", g_1082cab0);
+    g_1082cab0 = 0;
+    GAM_101c2b20("ini\\qf2.txt", 0);
+    if (g_1082cab0)
+        COM_message("Compiling file 'ini\\qf2.txt' errors: %d", g_1082cab0);
+    sprintf(key, "%s", LOG_GetRegistryRoot());
+    HKEY h = GAM_RegCreate(key);
+    if (h) {
+        m_4d1c = 0;
+        GAM_RegQuery(h, "Pgst", (BYTE *)&m_4d1c, 4);
+        m_4d20 = 0;
+        GAM_RegQuery(h, "Pgsti", (BYTE *)&m_4d20, 4);
+        GAM_RegClose(h);
+    }
+}
+
+int GAM_10023c90(int a, int b);                     // 0x10023c90
+int GAM_10023af0(int a, int b, int c, int d);       // 0x10023af0
+int GAM_100ec320(char *name, int *out, int a);      // 0x100ec320
+
+// FUNCTION: GAME 0x100ed120
+int GAM_LoadTx3Dir(char *dir)
+{
+    int id;
+    int ff[4];
+    char buf[0x104];
+    int cnt = 0;
+    int n = GAM_StrCpy(buf, dir);
+    if (!n)
+        return 0;
+    if (buf[n - 1] != '\\') {
+        buf[n] = '\\';
+        n++;
+    }
+    GAM_StrCpy(buf + n, "*.tx3");
+    int h = GAM_10023c90((int)GAM_FreeTri3, 0);
+    if (!h)
+        return 0;
+    char *name = BF_FindFirstFile(buf, 0, (s_BF_FindFile *)ff);
+    if (name) {
+        do {
+            if (GAM_100ec320(name, &id, 0))
+                GAM_10023af0(h, ++cnt, id, -1);
+        } while ((name = BF_FindNextFile((s_BF_FindFile *)ff)) != 0);
+    } else
+        COM_message("Vemte si novy data (ini\\multiplayer\\maps)");
+    return h;
+}
+
+// FUNCTION: GAME 0x10126900
+unsigned short *GAM_INV_GetItemText(int id)
+{
+    int t;
+    switch (id) {
+    case 0:
+        t = 0x20f8;
+        break;
+    case 1:
+        t = 0x20f9;
+        break;
+    case 2:
+        t = 0x20fa;
+        break;
+    case 3:
+        t = 0x20fb;
+        break;
+    case 4:
+        t = 0x20fc;
+        break;
+    case 9:
+        t = 0x2100;
+        break;
+    case 5:
+        t = 0x20fd;
+        break;
+    case 6:
+        t = 0x20fe;
+        break;
+    case 7:
+        t = 0x20ff;
+        break;
+    case 8:
+        t = 0x8bb;
+        break;
+    default:
+        COM_message("GAM_INV_GetItemText: unknown id: %d", id);
+        return 0;
+    }
+    return WTXT_Get(t);
+}
+
+struct s_HUD_menuItem {
+    int m_00;
+    unsigned short m_04[0x40];
+    int m_84;
+    int m_88;
+    int m_8c;
+};
+
+class c_HUD_Menu {
+public:
+    int AddItem(int a, unsigned short *text, int b, int c, int d);
+
+    int _00;
+    unsigned int m_04;
+    int _08[2];
+    unsigned int m_10;
+    s_HUD_menuItem *m_14;
+};
+
+// FUNCTION: GAME 0x10117420
+int c_HUD_Menu::AddItem(int a, unsigned short *text, int b, int c, int d)
+{
+    if (m_10 < m_04) {
+        m_14[m_10].m_84 = a;
+        m_14[m_10].m_88 = b;
+        m_14[m_10].m_00 = c;
+        m_14[m_10].m_8c = d;
+        if (wcslen(text) < 0x3f)
+            wcscpy(m_14[m_10].m_04, text);
+        else {
+            memcpy(m_14[m_10].m_04, text, 0x80);
+            m_14[m_10].m_04[0x3f] = 0;
+        }
+        m_10++;
+        return m_10 - 1;
+    }
+    COM_message("c_HUD_Menu::AddItem() failed");
+    return 0;
+}
+
+void GAM_10003180(const char *s);                   // 0x10003180
+
+class c_GAM_dummyConn {
+public:
+    ~c_GAM_dummyConn();                             // 0x1016de20
+    void Func_1016e190();                           // 0x1016e190
+};
+
+// GLOBAL: GAME 0x107c0f54
+c_GAM_dummyConn *g_107c0f54;
+// GLOBAL: GAME 0x107c0f50
+int g_107c0f50;
+// GLOBAL: GAME 0x107c0f48
+int g_107c0f48;
+// GLOBAL: GAME 0x107ae998
+unsigned int g_107ae998;
+extern int g_107c0f4c;
+extern void *g_1020da84;
+
+inline void GNET_CLN_ClearIds()
+{
+    g_107c0f50 = 0;
+    g_107c0f4c = 0;
+    g_107c0f48 = 0;
+}
+
+inline void GNET_CLN_DelConn()
+{
+    if (g_107c0f54) {
+        g_107c0f54->Func_1016e190();
+        delete g_107c0f54;
+        g_107c0f54 = NULL;
+    }
+}
+
+// STUB: GAME 0x1014ccc0 ours caches zero in edi; the original uses immediates
+void GNET_CLN_delete_dummy_player()
+{
+    GAM_10003180("gnet1.1");
+    GNET_CLN_DelConn();
+    GAM_10003180("gnet1.2");
+    if (g_107c0f4c) {
+        GAM_10003180("gnet1.3");
+        g_107ae998 = NET_DisconnectPlayer(g_1020da84, (void *)g_107c0f4c);
+        GAM_10003180("gnet1.4");
+        if (g_107ae998 && g_107ae998 != 0x10b && g_107ae998 != 0xa) {
+            GAM_10003180("gnet1.5");
+            COM_message("GNET_CLN_delete_dummy_player failed");
+        }
+    }
+    GAM_10003180("gnet1.6");
+    GNET_CLN_ClearIds();
+    GAM_10003180("gnet1.6");
+}
+
+class c_GAM_rplGamePl {
+public:
+    void Func_10181510(int a, int b, int c, int d); // 0x10181510
+
+    int m_00;
+};
+
+struct s_GAM_rplPl {
+    int m_00;
+    unsigned char _04[0xf0];
+    c_GAM_rplGamePl *m_f4;
+    unsigned char _f8[0x20];
+    int m_118;
+    int m_11c;
+    int m_120[0x28];
+    int m_1c0[0x28];
+};
+
+struct s_GAM_rplItem {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10[0x28];
+    int m_b0[0x28];
+};
+
+inline s_GAM_rplPl *GAM_RplFind(int id)
+{
+    for (unsigned int i = 0; i < 64; i++)
+        if (g_107ae9c8[i] && ((s_GAM_rplPl *)g_107ae9c8[i])->m_00 == id)
+            return (s_GAM_rplPl *)g_107ae9c8[i];
+    return 0;
+}
+
+class c_GNET_replay {
+public:
+    void ApplyPlayersStatus();
+
+    unsigned char _00[0x24];
+    unsigned int m_24;
+    s_GAM_rplItem *m_28;
+};
+
+// FUNCTION: GAME 0x1016aee0
+void c_GNET_replay::ApplyPlayersStatus()
+{
+    for (unsigned int i = 0; i < m_24; i++) {
+        s_GAM_rplPl *p = GAM_RplFind(m_28[i].m_00);
+        if (p) {
+            memcpy(p->m_120, m_28[i].m_10, 0xa0);
+            memcpy(p->m_1c0, m_28[i].m_b0, 0xa0);
+            p->m_118 = m_28[i].m_08;
+            p->m_11c = m_28[i].m_0c;
+            if (p->m_f4) {
+                p->m_f4->m_00 = m_28[i].m_04;
+                p->m_f4->Func_10181510(0, 0, 0, 0);
+            }
+        } else
+            COM_message("c_GNET_replay::ApplyPlayersStatus() failed");
     }
 }
