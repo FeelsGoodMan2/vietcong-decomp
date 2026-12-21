@@ -450,7 +450,7 @@ public:
     float m_0, m_4, m_8, m_c, m_10, m_14, m_18;
 };
 
-// STUB: GAME 0x101c77c0 float order in the spring step
+// FUNCTION: GAME 0x101c77c0
 void c_GAM_sway::Tick(float dt, s_GAM_swWpn *w)
 {
     int st = w->m_4->Get_328State();

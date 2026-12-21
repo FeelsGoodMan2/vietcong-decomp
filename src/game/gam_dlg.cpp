@@ -619,7 +619,8 @@ static inline int ED_ReadBase(FILE *f, s_ED_scr *s)
     if (len > ED_fread(s->m_name, 1, len, f))
         return 0;
     if (s->m_04) {
-        if (ED_fread(s->m_04->m_5c, 1, 0x24, f) < 0x24)
+        void *t = s->m_04->m_5c;
+        if (ED_fread(t, 1, 0x24, f) < 0x24)
             return 0;
         s->m_04->m_64 |= 4;
     }
@@ -640,12 +641,13 @@ int ED_ReadScrA(FILE *f, s_ED_scr *s)
     case 1:
         if (!ED_ReadBase(f, s))
             return 0;
-        return ED_fread(&s->m_80[1], 1, 4, f) >= 4;
+        s = (s_ED_scr *)&s->m_80[1];
+        return ED_fread(s, 1, 4, f) >= 4;
     }
     return 0;
 }
 
-// STUB: GAME 0x100905c0 scratch register rotation after the length check
+// FUNCTION: GAME 0x100905c0
 int ED_ReadScrB(FILE *f, s_ED_scr *s)
 {
     unsigned short ver;
@@ -665,7 +667,7 @@ int ED_ReadScrB(FILE *f, s_ED_scr *s)
     return 0;
 }
 
-// STUB: GAME 0x100906b0 scratch register rotation after the length check
+// FUNCTION: GAME 0x100906b0
 int ED_ReadScrC(FILE *f, s_ED_scr *s)
 {
     unsigned short ver;
@@ -680,7 +682,7 @@ int ED_ReadScrC(FILE *f, s_ED_scr *s)
     return 0;
 }
 
-// STUB: GAME 0x10090780 scratch register rotation after the length check
+// FUNCTION: GAME 0x10090780
 int ED_ReadScrD(FILE *f, s_ED_scr *s)
 {
     unsigned short ver;
@@ -697,7 +699,7 @@ int ED_ReadScrD(FILE *f, s_ED_scr *s)
     return 0;
 }
 
-// STUB: GAME 0x10090860 scratch register rotation after the length check
+// FUNCTION: GAME 0x10090860
 int ED_ReadScrE(FILE *f, s_ED_scr *s)
 {
     unsigned short ver;

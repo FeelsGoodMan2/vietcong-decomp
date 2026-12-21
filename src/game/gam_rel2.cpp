@@ -179,7 +179,7 @@ struct s_GAM_edItem {
     void *m_80;
 };
 
-// STUB: GAME 0x1008ee20 scratch register rotation (eax vs ecx) on the last two writes
+// FUNCTION: GAME 0x1008ee20
 int ED_SaveItem12(FILE *f, s_GAM_edItem *e)
 {
     if (!e->m_80)
@@ -192,8 +192,11 @@ int ED_SaveItem12(FILE *f, s_GAM_edItem *e)
         goto fail;
     if (n > fwrite(e->m_08, 1, n, f))
         goto fail;
-    if (e->m_04 && fwrite(e->m_04->m_5c, 1, 0x24, f) < 0x24)
-        goto fail;
+    if (e->m_04) {
+        void *t = e->m_04->m_5c;
+        if (fwrite(t, 1, 0x24, f) < 0x24)
+            goto fail;
+    }
     if (fwrite(&e->m_5c, 1, 4, f) < 4) {
     fail:
         return 0;
@@ -203,7 +206,7 @@ int ED_SaveItem12(FILE *f, s_GAM_edItem *e)
     return 1;
 }
 
-// STUB: GAME 0x1008ef00 scratch register rotation (eax vs ecx) on the last two writes
+// FUNCTION: GAME 0x1008ef00
 int ED_SaveItemVal(FILE *f, s_GAM_edItem *e)
 {
     int ver = 1;
@@ -214,8 +217,11 @@ int ED_SaveItemVal(FILE *f, s_GAM_edItem *e)
         goto fail;
     if (n > fwrite(e->m_08, 1, n, f))
         goto fail;
-    if (e->m_04 && fwrite(e->m_04->m_5c, 1, 0x24, f) < 0x24)
-        goto fail;
+    if (e->m_04) {
+        void *t = e->m_04->m_5c;
+        if (fwrite(t, 1, 0x24, f) < 0x24)
+            goto fail;
+    }
     if (fwrite(&e->m_5c, 1, 4, f) < 4) {
     fail:
         return 0;
@@ -223,7 +229,7 @@ int ED_SaveItemVal(FILE *f, s_GAM_edItem *e)
     return fwrite(&e->m_80, 1, 4, f) >= 4;
 }
 
-// STUB: GAME 0x1008efd0 scratch register rotation (eax vs ecx) on the last two writes
+// FUNCTION: GAME 0x1008efd0
 int ED_SaveItem8(FILE *f, s_GAM_edItem *e)
 {
     if (!e->m_80)
@@ -236,8 +242,11 @@ int ED_SaveItem8(FILE *f, s_GAM_edItem *e)
         goto fail;
     if (n > fwrite(e->m_08, 1, n, f))
         goto fail;
-    if (e->m_04 && fwrite(e->m_04->m_5c, 1, 0x24, f) < 0x24)
-        goto fail;
+    if (e->m_04) {
+        void *t = e->m_04->m_5c;
+        if (fwrite(t, 1, 0x24, f) < 0x24)
+            goto fail;
+    }
     if (fwrite(&e->m_5c, 1, 4, f) < 4) {
     fail:
         return 0;
@@ -247,7 +256,7 @@ int ED_SaveItem8(FILE *f, s_GAM_edItem *e)
     return 1;
 }
 
-// STUB: GAME 0x1008f0b0 scratch register rotation (eax vs ecx) on the last two writes
+// FUNCTION: GAME 0x1008f0b0
 int ED_SaveItem4(FILE *f, s_GAM_edItem *e)
 {
     if (!e->m_80)
@@ -260,8 +269,11 @@ int ED_SaveItem4(FILE *f, s_GAM_edItem *e)
         goto fail;
     if (n > fwrite(e->m_08, 1, n, f))
         goto fail;
-    if (e->m_04 && fwrite(e->m_04->m_5c, 1, 0x24, f) < 0x24)
-        goto fail;
+    if (e->m_04) {
+        void *t = e->m_04->m_5c;
+        if (fwrite(t, 1, 0x24, f) < 0x24)
+            goto fail;
+    }
     if (fwrite(&e->m_5c, 1, 4, f) < 4) {
     fail:
         return 0;
@@ -282,8 +294,11 @@ int ED_SaveItemBase(FILE *f, s_GAM_edItem *e)
         goto fail;
     if (n > fwrite(e->m_08, 1, n, f))
         goto fail;
-    if (e->m_04 && fwrite(e->m_04->m_5c, 1, 0x24, f) < 0x24)
-        goto fail;
+    if (e->m_04) {
+        void *t = e->m_04->m_5c;
+        if (fwrite(t, 1, 0x24, f) < 0x24)
+            goto fail;
+    }
     if (fwrite(&e->m_5c, 1, 4, f) < 4) {
     fail:
         return 0;

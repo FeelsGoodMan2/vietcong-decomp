@@ -4182,7 +4182,7 @@ static inline unsigned char GAM_Bit8(unsigned int f)
     return (unsigned char)(f & 8);
 }
 
-// STUB: GAME 0x10094040 and eax,8 / test al,al form
+// FUNCTION: GAME 0x10094040
 int GAM_HitFilter(unsigned int flags, int *a, int *out, s_GAM_hitInfo *hi)
 {
     if (flags & 0x80000000) {
@@ -4191,7 +4191,7 @@ int GAM_HitFilter(unsigned int flags, int *a, int *out, s_GAM_hitInfo *hi)
     }
     if (!*a)
         return 0;
-    if (GAM_Bit8(flags))
+    if (0 != (flags & 8))
         hi->m_18 = 100.0f;
     return 1;
 }
