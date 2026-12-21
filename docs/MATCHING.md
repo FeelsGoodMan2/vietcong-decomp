@@ -65,6 +65,20 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - With `/Ob2` MSVC6 also inlines functions defined later in the same file: moving the callee below is not enough, use
   another file.
 - A jump table whose last entries point at the epilogue is explicit `case 3: case 4: break;` next to a non-empty `default`.
+- A variable that seems to be reloaded from an argument slot on one `switch` path is an uninitialised local sharing that slot:
+  leave out the `default` assignment.
+- `shr 12; inc; shl 12` kept as is needs two statements: `g = x >> 12; g = (g + 1) * 0x1000;`.
+- `dec/je` or `sub/je` switch chains can have the cases in descending order in the source (2, 1, 0).
+- Identical calls the original does not tail-merge may be different functions folded to one address: declare them under
+  different names with the same address comment.
+- `fld [mem]; fstp [esp]` for a plain float argument: `f(x + 0.0f)`, an inline getter, or a read through a pointer cast.
+- `fabs(x)` compared as a dword: `(float)fabs(x) > 0.01f`.
+- Loop with the call at the top, `jl out` and `jmp top` (not rotated): `do { k = f(); if (k < 0) continue; ... } while (k >= 0);`.
+- Far `je fail` with the fail block at the end: `int ok = 1; if (c) ok = Test(); if (ok) {...} else {...}`.
+- `cmp; jbe` then `jne` on the same flags: `if (n > i) ... else if (n == i && ...)` with the same operand order.
+- `push 1; jmp; push 0; call` is an if/else with two calls; the ternary gives `sbb`/`sete`.
+- Rotated scratch registers after a length check: put the pointer argument in a local first
+  (`void *t = n->m_4->m_5c; if (fread(t, ...))`).
 
 ## Known unsolved patterns (stubbed)
 
