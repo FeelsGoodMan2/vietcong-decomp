@@ -79,6 +79,8 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - `push 1; jmp; push 0; call` is an if/else with two calls; the ternary gives `sbb`/`sete`.
 - Rotated scratch registers after a length check: put the pointer argument in a local first
   (`void *t = n->m_4->m_5c; if (fread(t, ...))`).
+- `and reg,8; test al,al`: constant on the left, `if (0 != (x & 8))`.
+- In a dialog proc, `break` to the shared `return 0` instead of `return 0` in the case swaps `pop esi` / `xor eax,eax`.
 
 ## Known unsolved patterns (stubbed)
 
