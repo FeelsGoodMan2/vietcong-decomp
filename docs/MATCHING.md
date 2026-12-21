@@ -53,12 +53,6 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - GUI node classes: non-EH destructors derive from `c_GAM_refObj` (virtual dtor at 0x10001660),
   its constructor is `c_GAM_refObj(p)` at 0x100012f0; the vtable store is emitted automatically.
 
-## Known unsolved patterns (stubbed)
-
-The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Recurring causes:
-
-- eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
-- Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
 - `fld [mem]; fstp [dst]` for a plain float copy (instead of an integer `mov` pair) means the value went through an
   inline setter or getter with a `float` parameter or result: `void SetX(float v) { m_trs->x = v; m_flags |= 4; }`.
 - Clamps that always store back are the ternary form: `a = a < 0xa0 ? a : 0xa0;`, not `if (a >= 0xa0) a = 0xa0;`.
@@ -71,3 +65,10 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - With `/Ob2` MSVC6 also inlines functions defined later in the same file: moving the callee below is not enough, use
   another file.
 - A jump table whose last entries point at the epilogue is explicit `case 3: case 4: break;` next to a non-empty `default`.
+
+## Known unsolved patterns (stubbed)
+
+The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Recurring causes:
+
+- eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
+- Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
