@@ -299,9 +299,7 @@ inline c_Vector3 GAM_MatPosC(s_GAM_mat4 *m)
 {
     if (!m) {
         c_Vector3 z;
-        z.x = 0.0f;
-        z.y = 0.0f;
-        z.z = 0.0f;
+        memset(&z, 0, sizeof(z));
         return z;
     }
     float w = 1.0f / m->m[3][3];
