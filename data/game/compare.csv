@@ -492,6 +492,7 @@ address,name,size,match
 0x1004c050,c_ED_ent_list::ComSel_GetByte18,96,100.00
 0x1004c0b0,c_ED_ent_list::ComSel_GetByte19,96,100.00
 0x1004c110,c_ED_ent_list::ComSel_GetByte1a,96,100.00
+0x1004d790,GAM_EditorRelease,208,100.00
 0x1004e610,GAM_SelFlags,144,27.08
 0x1004fa40,GAM_FillSelList,128,52.34
 0x1004fac0,GAM_NameDlgProc,144,100.00
@@ -883,10 +884,12 @@ address,name,size,match
 0x100e6cb0,c_GAM_e6cTree::FreeTree,144,100.00
 0x100e6d40,c_GAM_e6d40::Func_100e6d40,16,100.00
 0x100e6d50,c_GAM_e6d50::LoadFile,192,100.00
+0x100e7f90,c_GAM_newsView::SetText,304,100.00
 0x100ea0f0,c_GAM_slotWnd8::Highlight,176,97.73
 0x100ea1a0,GAM_SquashLine,96,20.83
 0x100ea210,GAM_TokenLen,80,92.50
 0x100ea260,GAM_TokLen,64,100.00
+0x100ea2a0,GAM_GetToken,224,100.00
 0x100ea380,c_GAM_ptrVec::Free,16,100.00
 0x100ea9b0,c_GAM_listBox::Select,112,45.54
 0x100eaa30,c_GAM_ptrVec::Get,32,100.00
@@ -898,7 +901,9 @@ address,name,size,match
 0x100ed120,GAM_LoadTx3Dir,224,100.00
 0x100edae0,GAM_FreeNames,240,100.00
 0x100ee1d0,GAM_100ee1d0,32,100.00
+0x100ee1f0,GAM_MpMenuInit,288,100.00
 0x100ee520,c_GAM_dlgRun::Init,128,100.00
+0x100ee5a0,c_GAM_mpMenu::Free,144,100.00
 0x100ee9d0,c_GAM_ee9d0::Get34,16,100.00
 0x100ee9e0,GAM_100ee9e0,32,100.00
 0x100eea00,GAM_FreeMeshB,176,100.00
@@ -1259,6 +1264,7 @@ address,name,size,match
 0x10162d00,GAM_NetSend64,64,100.00
 0x10163130,GAM_10163130,64,100.00
 0x10163170,GAM_10163170,48,100.00
+0x101631a0,c_GNET_player::SRV_DoDamage,368,100.00
 0x10163310,c_GAM_client::Send1f,96,100.00
 0x10163370,GAM_MP_CountRefs,48,100.00
 0x101633a0,GNET_SRV_CB_ClassReq,320,36.56
