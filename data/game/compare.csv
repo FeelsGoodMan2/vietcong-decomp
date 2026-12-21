@@ -635,6 +635,8 @@ address,name,size,match
 0x100b6c70,GAM_100b6c70,32,100.00
 0x100b99b0,GAM_100b99b0,48,100.00
 0x100b99e0,GAM_100b99e0,32,100.00
+0x100bc6d0,GAM_ViewRelease,176,100.00
+0x100be820,GAM_EffRemove,272,100.00
 0x100bec30,GAM_100bec30,32,100.00
 0x100bec50,GAM_100bec50,32,100.00
 0x100c43c0,GAM_NetTabInit,112,100.00
@@ -697,6 +699,7 @@ address,name,size,match
 0x100ca440,c_GAM_scnObj::Release,144,100.00
 0x100ca770,GAM_DumpPhsTree,272,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
+0x100cc760,GAM_NetObjRemove,256,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
 0x100cc8d0,GAM_GlowPurge,64,100.00
 0x100cc910,GAM_ITEMS_Release,176,100.00
@@ -712,6 +715,7 @@ address,name,size,match
 0x100cdf80,s_GAM_plRef::ClrFlag80000,32,100.00
 0x100cdfa0,s_GAM_plRef::Get,16,100.00
 0x100cdfb0,s_GAM_plRef::IsOther,32,100.00
+0x100cdfd0,c_GAM_moveNoise::Update,192,30.73
 0x100ce2e0,s_GAM_eqpAtt::Release,80,100.00
 0x100ce330,s_GAM_sav3::Extend,48,100.00
 0x100ce360,s_GAM_eqpAtt::Load,64,100.00
@@ -744,6 +748,7 @@ address,name,size,match
 0x100d0b70,c_GAM_LevelScript::Save,192,100.00
 0x100d0c30,c_GAM_LevelScript::Load,352,100.00
 0x100d0d90,s_GAM_ActiveDobj::Used,160,100.00
+0x100d0e30,GAM_StepDlgProc,288,100.00
 0x100d1310,GAM_Nop_100d1310,16,100.00
 0x100d1320,GAM_FEDA_Add,96,100.00
 0x100d1410,GAM_100d1410,16,100.00
@@ -775,6 +780,7 @@ address,name,size,match
 0x100d3380,s_GAM_d3380::Extend,64,100.00
 0x100d35d0,s_SC_trip5::Set,48,100.00
 0x100d3a20,c_GAM_srvSlot::Leave,112,100.00
+0x100d3a90,GAM_FileHash,224,100.00
 0x100d3b70,s_GAM_d3b70::Remove,64,100.00
 0x100d3dd0,GAM_FindProfile,192,100.00
 0x100d3e90,GAM_Nop_100d3e90,16,100.00
@@ -784,7 +790,10 @@ address,name,size,match
 0x100d4d10,GAM_ClearEnt40,64,100.00
 0x100d5ba0,GAM_SzBroadcast1b,64,100.00
 0x100d5e40,GAM_Nop_100d5e40,16,100.00
+0x100d60f0,GAM_RayBalls,224,34.82
 0x100d61d0,GAM_Nop_100d61d0,16,100.00
+0x100d61e0,GAM_DebrisTick,384,16.41
+0x100d6e80,c_GAM_grassV::Get,224,100.00
 0x100d6f60,GAM_RotZ,128,100.00
 0x100d8be0,GAM_100d8be0,32,100.00
 0x100d8d40,GAM_100d8d40,16,100.00
@@ -796,6 +805,7 @@ address,name,size,match
 0x100d9970,c_GAM_spwiz::Reset,112,100.00
 0x100d99e0,c_GAM_spwiz::ResetOff,128,100.00
 0x100d9ca0,c_GAM_spwiz::Apply,96,100.00
+0x100d9d00,c_GAM_shake::AddShot,160,100.00
 0x100d9da0,GAM_PLB_Do,272,100.00
 0x100d9eb0,GAM_100d9eb0,32,100.00
 0x100d9ed0,GAM_100d9ed0,96,100.00
@@ -821,6 +831,7 @@ address,name,size,match
 0x100dd1a0,GAM_Yield,16,100.00
 0x100de1a0,GAM_100de1a0,32,100.00
 0x100e0370,GAM_FillList,144,100.00
+0x100e0c80,c_GAM_hudSwitch::Switch,240,100.00
 0x100e0d70,c_GAM_okDlg::Validate,128,88.28
 0x100e0ee0,GAM_OkNodeMsg,96,100.00
 0x100e2080,c_GAM_closeNode::Close,48,100.00
