@@ -41,17 +41,16 @@ public:
 };
 inline c_Vector3 GAM_MatPos(s_GAM_matrix *m)
 {
-    c_Vector3 v;
     if (!m) {
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-    } else {
-        float w = 1.0f / m->m[3][3];
-        v.x = m->m[3][0] * w;
-        v.y = m->m[3][1] * w;
-        v.z = m->m[3][2] * w;
+        c_Vector3 z;
+        memset(&z, 0, sizeof(z));
+        return z;
     }
+    float w = 1.0f / m->m[3][3];
+    c_Vector3 v;
+    v.x = m->m[3][0] * w;
+    v.y = m->m[3][1] * w;
+    v.z = m->m[3][2] * w;
     return v;
 }
 struct s_GAM_vehObj { int _00; c_GAM_wnode *m_4; };
