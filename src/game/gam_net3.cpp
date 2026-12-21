@@ -12,11 +12,14 @@ struct s_GAM_mat {
     float m[4][4];
     s_GAM_v3f Pos()
     {
-        s_GAM_v3f r;
         if (!this) {
-            r.x = r.y = r.z = 0;
-            return r;
+            s_GAM_v3f z;
+            z.x = 0;
+            z.y = 0;
+            z.z = 0;
+            return z;
         }
+        s_GAM_v3f r;
         float w = 1.0f / m[3][3];
         r.x = m[3][0] * w;
         r.y = m[3][1] * w;
@@ -83,6 +86,7 @@ struct s_GAM_msgPos {
     unsigned char m_type;
     s_GAM_v3f m_pos;
     float m_yaw;
+    void SetYaw(float v) { m_yaw = v; }
     int m_who;
     int m_x;
 };
@@ -105,7 +109,7 @@ void GAM_SendAllPos()
             c_GAM_netCam *c = g_107ae9c8[i]->m_cam;
             c->GetMatrix(&t);
             m.m_pos = c->m_mat.Pos();
-            m.m_yaw = g_107ae9c8[i]->m_cam->m_5c->Yaw();
+            m.SetYaw(g_107ae9c8[i]->m_cam->m_5c->Yaw());
             m.m_who = g_107ae9c8[i]->m_body->m_2d0->m_10;
             m.m_x = 0;
             GAM_SendPos(g_107ae9c8[i]->m_id, &m);
@@ -129,7 +133,7 @@ int GAM_SendPlPos(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
             return 0;
         c->GetMatrix(&t);
         m.m_pos = c->m_mat.Pos();
-        m.m_yaw = p->m_cam->m_5c->Yaw();
+        m.SetYaw(p->m_cam->m_5c->Yaw());
     }
     m.m_who = p->m_body->m_2d0->m_10;
     m.m_x = 0;
