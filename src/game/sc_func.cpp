@@ -3595,11 +3595,9 @@ struct s_SC_posRef {
 static inline void SC_MatPos(c_Vector3 *out, const s_SC_m16 *m)
 {
     c_Vector3 r;
-    if (!m) {
-        *(int *)&r.x = (int)m;
-        *(int *)&r.y = (int)m;
-        *(int *)&r.z = (int)m;
-    } else {
+    if (!m)
+        memset(&r, 0, sizeof(r));
+    else {
         float w = 1.0f / m->m[15];
         r.x = w * m->m[12];
         r.y = w * m->m[13];
@@ -3608,7 +3606,14 @@ static inline void SC_MatPos(c_Vector3 *out, const s_SC_m16 *m)
     *out = r;
 }
 
-// STUB: GAME 0x101bd880 null-matrix path: original copies the zero pointer, we get xor
+static inline void SC_GetObjPos(c_SC_posObj *p, c_Vector3 *out)
+{
+    s_SC_m16 tmp;
+    p->Func_10032ee0(&tmp);
+    SC_MatPos(out, &p->m_0c);
+}
+
+// FUNCTION: GAME 0x101bd880
 void SC_GetRefPos(s_SC_posRef *r, c_Vector3 *out)
 {
     c_SC_posObj *p = r->m_04;
@@ -4104,7 +4109,7 @@ struct s_SC_entPos {
     int m_0c;
 };
 
-// STUB: GAME 0x101c0250 register allocation differs (same matrix-pos inline as 0x101bd880)
+// FUNCTION: GAME 0x101c0250
 int SC_GetEntityPos(char *name, s_SC_entPos *out)
 {
     if (!g_1022fc90)
@@ -4399,4 +4404,245 @@ void SC_P_Ai_SetBattleModeExt(int side, int group, int mode, c_Vector3 *pos)
                 g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678->m_218 = g_curPlayer;
         }
     }
+}
+
+struct s_SC_itmNod {
+    unsigned char _00[0x18];
+    s_SC_posRef *m_18;
+};
+
+struct s_SC_posRef2 {
+    int _00;
+    s_SC_posRef *m_04;
+};
+
+// FUNCTION: GAME 0x101bd170
+int SC_Item_GetPos(int id, c_Vector3 *out)
+{
+    s_SC_itmNod *it = (s_SC_itmNod *)GAM_100cd590(id);
+    if (it) {
+        SC_GetObjPos(((s_SC_posRef *)it->m_18->m_04)->m_04, out);
+        return 1;
+    }
+    return 0;
+}
+
+struct s_SC_posObjEx {
+    float GetRot() { return m_5c[5]; }
+
+    unsigned char _00[0x5c];
+    float *m_5c;
+};
+
+// FUNCTION: GAME 0x101bf7b0
+void SC_NOD_GetPosRot(c_SC_posObj *p, c_Vector3 *out, float *rot)
+{
+    if (out)
+        SC_GetObjPos(p, out);
+    if (rot)
+        *rot = ((s_SC_posObjEx *)p)->GetRot();
+}
+
+struct s_SC_c5e00Ex {
+    void Func_100c7710();                           // 0x100c7710
+
+    unsigned char _00[0x14];
+    c_GAM_player *m_14;
+};
+
+struct s_SC_teamTabEx {
+    void Func_100c5d70(c_GAM_player *p);            // 0x100c5d70
+};
+
+// STUB: GAME 0x101bca50 original keeps group in ebp and spills v; ours the reverse
+void SC_Ai_SetPeaceMode(int side, int group, int mode)
+{
+    unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
+    int v;
+    switch (mode) {
+    case 0:
+        v = 0;
+        break;
+    case 1:
+        v = 1;
+        break;
+    case 2:
+        v = 2;
+        break;
+    case 3:
+        v = 3;
+        break;
+    default:
+        COM_message("SC_Ai_SetPeaceMode: unknown mode: %d", mode);
+        return;
+    }
+    for (unsigned int i = 0; i < num; i++) {
+        if (g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678) {
+            g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678->Func_1019e9e0(v);
+            g_106adef0.m_sides[side].m_groups[group].m_members[i]->m_678->Func_101a38c0();
+        }
+    }
+    if (mode == 2) {
+        ((s_SC_c5e00Ex *)g_106adef0.Find(side, group))->Func_100c7710();
+        ((s_SC_teamTabEx *)&g_106adef0)->Func_100c5d70(((s_SC_c5e00Ex *)g_106adef0.Find(side, group))->m_14);
+    }
+}
+
+struct s_GAM_glowEnt;
+extern s_GAM_glowEnt **g_106ad2a8;
+extern unsigned int g_106aff10;
+
+struct s_SC_itmEnt {
+    unsigned char _00[0x18];
+    s_SC_posRef2 *m_18;
+    int m_1c;
+};
+
+static inline c_Vector3 SC_ObjPosV(c_SC_posObj *p)
+{
+    s_SC_m16 tmp;
+    p->Func_10032ee0(&tmp);
+    c_Vector3 r;
+    const s_SC_m16 *m = &p->m_0c;
+    if (!m)
+        memset(&r, 0, sizeof(r));
+    else {
+        float w = 1.0f / m->m[15];
+        r.x = w * m->m[12];
+        r.y = w * m->m[13];
+        r.z = w * m->m[14];
+    }
+    return r;
+}
+
+// FUNCTION: GAME 0x100ce3a0
+void SC_Items_InSphere(s_SC_itmEnt **out, unsigned int *count, s_sphere *s)
+{
+    float r2 = s->radius * s->radius;
+    unsigned int n = 0;
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_SC_itmEnt *e = ((s_SC_itmEnt **)g_106ad2a8)[i];
+        if (e->m_1c) {
+            c_Vector3 d = SC_ObjPosV(e->m_18->m_04->m_04) - s->pos;
+            if (d.x * d.x + d.y * d.y + d.z * d.z < r2) {
+                *out = ((s_SC_itmEnt **)g_106ad2a8)[i];
+                n++;
+                out++;
+                if (n == *count)
+                    return;
+            }
+        }
+    }
+    *count = n;
+}
+
+extern int g_1020da7c;
+
+struct s_SC_itmRm {
+    int _00;
+    void *m_04;
+    int m_08;
+    unsigned char _0c[0xc];
+    s_SC_posRef2 *m_18;
+};
+
+// FUNCTION: GAME 0x100cd650
+void GAM_ITEMS_Remove(s_sphere *s, int id)
+{
+    if (g_1020da7c != 2) {
+        COM_message("GAM_ITEMS_Remove() valid in single game only");
+        return;
+    }
+    float r2 = s->radius * s->radius;
+    for (unsigned int i = 0; i < g_106aff10; i++) {
+        s_SC_itmRm *e = ((s_SC_itmRm **)g_106ad2a8)[i];
+        if (e->m_08 == id) {
+            c_Vector3 d = s->pos - SC_ObjPosV(e->m_18->m_04->m_04);
+            if (d.x * d.x + d.y * d.y + d.z * d.z < r2) {
+                GAM_100cc760(((s_SC_itmRm **)g_106ad2a8)[i]->m_04, 0, 0);
+                i--;
+            }
+        }
+    }
+}
+
+struct s_SC_mapEnt {
+    unsigned char _00[0xc];
+    unsigned char _0c[0x50];
+    c_Vector3 *m_5c;
+    int _60;
+    unsigned int m_64;
+};
+
+struct s_SC_mapNod {
+    int _00;
+    s_SC_mapEnt *m_04;
+    char m_name[0x60];              // +0x08
+    unsigned int m_68;
+    s_SC_mapNod **m_6c;
+};
+
+struct s_SC_mapPos {
+    unsigned char _00[0xc];
+    c_Vector3 m_0c;
+    float m_18;
+    float m_1c;
+    int m_20;
+    c_Vector3 m_24;
+};
+
+// FUNCTION: GAME 0x1011b320
+void SC_CollectMapPos(s_SC_mapPos *out, unsigned int *n, s_SC_mapNod *nod)
+{
+    if (nod->m_name[0] == 'c' && nod->m_name[1] == '@') {
+        out[*n].m_18 = (float)atof(nod->m_name + 2);
+        int i = 2;
+        while (nod->m_name[i] != ',' && nod->m_name[i])
+            i++;
+        if (nod->m_name[i]) {
+            out[*n].m_1c = (float)atof(nod->m_name + i + 1);
+            out[*n].m_20 = 0;
+            s_SC_mapEnt *e = nod->m_04;
+            e->m_5c->y = -0.009f;
+            e->m_64 |= 4;
+            out[*n].m_0c = SC_ObjPosV((c_SC_posObj *)nod->m_04);
+            out[*n].m_24 = *nod->m_04->m_5c;
+            (*n)++;
+        } else
+            COM_message("Wrong map position dummy: %s", nod->m_name);
+    }
+    for (unsigned int j = 0; j < nod->m_68; j++)
+        SC_CollectMapPos(out, n, nod->m_6c[j]);
+}
+
+struct s_SC_iskeV {
+    unsigned char _00[0xc];
+    void *m_0c;
+};
+
+// FUNCTION: GAME 0x101ae720
+void GAM_LoadHands(char *name)
+{
+    char buf[0x100];
+    if (COM_TXT_strings_same((char *)&g_10803618, name))
+        return;
+    sprintf(buf, "g\\characters\\hands\\%s", name);
+    if (!BF_FileExist(buf)) {
+        COM_message("Hands not found: %s", buf);
+        return;
+    }
+    if (g_10803658) {
+        XBES_Remove_Scene(g_10803658);
+        BES_ReleaseNOD(g_10803658);
+        g_10803658 = NULL;
+    }
+    strcpy((char *)&g_10803618, name);
+    g_10803658 = BES_Load(buf, 8, 0);
+    if (g_10803658) {
+        XBES_Add_Scene(g_10803658);
+        g_1080365c = BES_GetFirst_ISKE(g_10803658);
+        ((s_SC_iskeV *)g_1080365c)->m_0c = HeapAlloc(g_heap, 0, 0x120);
+        BES_NOD_SetI3DobjFlags(g_10803658, 0xc00);
+    }
+    g_10803618.Func_101ac350(1, 0);
 }

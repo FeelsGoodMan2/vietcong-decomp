@@ -3368,3 +3368,383 @@ void ED_ObjProps_Read()
     g_106a520c.m_28 = o->m_04 >> 0x1c;
     g_106a520c.m_2c = (o->m_04 >> 0x16) & 3;
 }
+
+struct s_QF_map {
+    int m_00;
+    int m_04;
+    int m_08;
+    char *m_0c;
+    char *m_10;
+    unsigned char _14[0x100];
+};
+
+class s_QF {
+public:
+    void AddMap(int a, int b, int c, char *name, char *thumb);
+
+    unsigned char _00[0x2790];
+    int m_2790;
+    s_QF_map m_2794[0x20];
+};
+
+inline char *GAM_StrDup(char *s)
+{
+    char *d = (char *)HeapAlloc(g_heap, 0, strlen(s) + 1);
+    strcpy(d, s);
+    return d;
+}
+
+// FUNCTION: GAME 0x101d2190
+void s_QF::AddMap(int a, int b, int c, char *name, char *thumb)
+{
+    char buf[0x100];
+    if (m_2790 == 0x20)
+        COM_message("s_QF::AddMap() - limit reached");
+    s_QF_map *m = &m_2794[m_2790++];
+    m->m_00 = a;
+    m->m_04 = b;
+    m->m_08 = c;
+    m->m_0c = (char *)HeapAlloc(g_heap, 0, strlen(name) + 1);
+    strcpy(m->m_0c, name);
+    sprintf(buf, "g\\textures\\thumbs\\%s.bmp", thumb);
+    m->m_10 = (char *)HeapAlloc(g_heap, 0, strlen(buf) + 1);
+    strcpy(m->m_10, buf);
+}
+
+struct s_QF_eqp {
+    char *m_00;
+    char *m_04;
+};
+
+struct s_QF_ally {
+    char *m_00;
+    char *m_04;
+    int m_08;
+    unsigned char _0c[0x28];
+    int m_34;
+    s_QF_eqp m_38[8];
+};
+
+class s_QF_SideA {
+public:
+    void AddAlly(unsigned int id, int a, char *ini, char *name);
+    void AddAllyEqp(char *a, char *b);
+
+    unsigned char _00[0x1cc];
+    s_QF_ally m_1cc[6];
+    unsigned char _49c[0xf24];
+    int m_13c0;
+};
+
+// FUNCTION: GAME 0x101d2570
+void s_QF_SideA::AddAlly(unsigned int id, int a, char *ini, char *name)
+{
+    char buf[0x100];
+    if (id < 1 || id >= 6) {
+        COM_message("s_QF_Side::AddAlly() - id [%d] out of range <1,%d>", id, 5);
+        return;
+    }
+    m_1cc[id].m_08 = a;
+    sprintf(buf, "ini\\players\\%s", ini);
+    m_1cc[id].m_00 = (char *)HeapAlloc(g_heap, 0, strlen(buf) + 1);
+    strcpy(m_1cc[id].m_00, buf);
+    m_1cc[id].m_04 = (char *)HeapAlloc(g_heap, 0, strlen(name) + 1);
+    strcpy(m_1cc[id].m_04, name);
+    m_13c0 = id;
+}
+
+// FUNCTION: GAME 0x101d2690
+void s_QF_SideA::AddAllyEqp(char *a, char *b)
+{
+    int n = m_1cc[m_13c0].m_34;
+    if (n == 8) {
+        COM_message("s_QF_Side::AddAllyEqp() - limit");
+        return;
+    }
+    m_1cc[m_13c0].m_34 = n + 1;
+    m_1cc[m_13c0].m_38[n].m_00 = (char *)HeapAlloc(g_heap, 0, strlen(a) + 1);
+    strcpy(m_1cc[m_13c0].m_38[n].m_00, a);
+    m_1cc[m_13c0].m_38[n].m_04 = (char *)HeapAlloc(g_heap, 0, strlen(b) + 1);
+    strcpy(m_1cc[m_13c0].m_38[n].m_04, b);
+}
+
+struct s_QF_enemyEx {
+    int m_00;
+    char *m_04;
+    int m_08;
+    s_QF_eqp m_0c[6];
+};
+
+struct s_QF_groupEx {
+    unsigned char _00[8];
+    int m_08;
+    s_QF_enemyEx m_0c[6];
+    unsigned char _174[0x70];
+};
+
+class s_QF_SideE {
+public:
+    void AddEnemyToGroupEqp(char *a, char *b);
+
+    unsigned char _00[0x49c];
+    int m_49c;
+    s_QF_groupEx m_4a0[1];
+};
+
+// FUNCTION: GAME 0x101d2860
+void s_QF_SideE::AddEnemyToGroupEqp(char *a, char *b)
+{
+    int gi = m_49c - 1;
+    int ei = m_4a0[gi].m_08;
+    int n = m_4a0[gi].m_0c[ei].m_08;
+    if (n == 6) {
+        COM_message("s_QF_Side::AddEnemyToGroupEqp() limit");
+        return;
+    }
+    m_4a0[gi].m_0c[ei].m_08 = n + 1;
+    m_4a0[gi].m_0c[ei].m_0c[n].m_00 = (char *)HeapAlloc(g_heap, 0, strlen(a) + 1);
+    strcpy(m_4a0[gi].m_0c[ei].m_0c[n].m_00, a);
+    m_4a0[gi].m_0c[ei].m_0c[n].m_04 = (char *)HeapAlloc(g_heap, 0, strlen(b) + 1);
+    strcpy(m_4a0[gi].m_0c[ei].m_0c[n].m_04, b);
+}
+
+class c_GAM_clayUpd {
+public:
+    void Func_101d4770(int a, int b, int c, c_Vector3 *pos, int d); // 0x101d4770
+};
+
+#pragma pack(push, 1)
+struct s_GAM_clayMsg {
+    unsigned char m_type;
+    int m_01;
+    int m_05;
+    int m_09;
+    c_Vector3 m_0d;
+    int m_19;
+};
+#pragma pack(pop)
+
+extern int g_1020da78[0x47];
+int GAM_1014b640(int to, void *buf, int len, int b, int c); // 0x1014b640
+int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800
+
+// STUB: GAME 0x101d4170 original keeps b in ebp and a in edi; ours reloads b
+void GAM_Claymore_Update(int a, int b, int c, c_Vector3 *pos, int d, int send)
+{
+    s_GAM_clayEnt *e;
+    unsigned int i;
+    for (i = 0; i < g_1082ed68; i++)
+        if (g_1082ed6c[i]->m_08 == (unsigned long)c && g_1082ed6c[i]->m_04 == (unsigned long)b)
+            break;
+    if (i == g_1082ed68) {
+        if (g_1082ed68 == 0x100) {
+            COM_message("GAM_Claymore_Update() - limit reached");
+            return;
+        }
+        e = (s_GAM_clayEnt *)HeapAlloc(g_heap, 0, 0x24);
+        g_1082ed6c[g_1082ed68] = e;
+        g_1082ed68++;
+        memset(e, 0, 0x24);
+    } else
+        e = g_1082ed6c[i];
+    s_GAM_clayMsg m;
+    ((c_GAM_clayUpd *)e)->Func_101d4770(a, b, c, pos, d);
+    if (send) {
+        m.m_type = 0x7c;
+        m.m_01 = a;
+        m.m_05 = b;
+        m.m_09 = c;
+        m.m_0d = *pos;
+        m.m_19 = d;
+        GAM_1014b640(c, &m, 0x1d, 1, 0);
+    } else if (g_1020da78[0]) {
+        m.m_type = 0x7d;
+        m.m_01 = a;
+        m.m_05 = b;
+        m.m_09 = c;
+        m.m_0d = *pos;
+        m.m_19 = d;
+        GAM_1014b800(2, &m, 0x1d, 1, 0);
+    }
+}
+
+struct s_GAM_bomb {
+    float m_00;
+    c_Vector3 m_04;
+    float m_10;
+    int m_14;
+    int _18;
+    float m_1c;
+    float m_20;
+    int m_24;
+    unsigned char _28[0x280];
+    int m_2a8;
+};
+
+struct s_GAM_mpPl;
+s_GAM_mpPl *GAM_MpPl_1014b590(int id);              // 0x1014b590
+
+struct s_GAM_bombPl {
+    unsigned char _00[0x14];
+    int m_14;
+    unsigned char _18[0x2fec];
+    float m_3004;
+};
+
+#define GAM_BOMBS ((s_GAM_bomb *)g_106b4608)
+
+// FUNCTION: GAME 0x100d1e50
+void GAM_BombingMP_Init(int id, float *pos)
+{
+    unsigned int i;
+    for (i = 0; i < 64; i++)
+        if (!GAM_BOMBS[i].m_14)
+            break;
+    if (i == 64) {
+        COM_message("GAM_BombingMP_Init() failed");
+        return;
+    }
+    s_GAM_bombPl *p = (s_GAM_bombPl *)GAM_MpPl_1014b590(id);
+    if (!p || p->m_3004 > 0.0f)
+        return;
+    p->m_3004 = 110.0f;
+    float t = p->m_14 == 0 ? 10.0f : 20.0f;
+    c_Vector3 v;
+    GAM_BOMBS[i].m_2a8 = id;
+    v.x = pos[0];
+    v.y = pos[1];
+    GAM_BOMBS[i].m_00 = t;
+    v.z = 0.0f;
+    GAM_BOMBS[i].m_04 = v;
+    GAM_BOMBS[i].m_10 = 14.0f;
+    GAM_BOMBS[i].m_14 = 0x18;
+    GAM_BOMBS[i].m_24 = 0;
+    GAM_BOMBS[i].m_1c = 0.4f;
+    GAM_BOMBS[i].m_20 = 0.9f;
+}
+
+// FUNCTION: GAME 0x100d9da0
+void GAM_PLB_Do(unsigned int id, char *name)
+{
+    if (id && id <= 0x40) {
+        if (g_106c61d8[id].m_mem) {
+            if (!COM_TXT_strings_same((char *)g_106c61d8[id].m_mem, name))
+                COM_message("GAM_PLB_Do(%d,%s) already initialized (%s)", id, name, g_106c61d8[id].m_mem);
+            return;
+        }
+        if (!BF_FileExist(name)) {
+            COM_message("GAM_PLB_Do(%d,%s) file not found", id, name);
+            return;
+        }
+        g_106c61d8[id].m_nod = BES_Load(name, 0, 0);
+        if (g_106c61d8[id].m_nod) {
+            XBES_Add_Scene(g_106c61d8[id].m_nod);
+            g_106c61d8[id].m_mem = HeapAlloc(g_heap, 0, strlen(name) + 1);
+            strcpy((char *)g_106c61d8[id].m_mem, name);
+        } else
+            COM_message("GAM_PLB_Do(%d,%s) init failed", id, name);
+    } else
+        COM_message("GAM_PLB_Do(%d,%s) : id out of range [1,%d]", id, name, 0x40);
+}
+
+struct s_GAM_singleGame {
+    unsigned int m_00;
+    unsigned long m_04;
+    int m_08;
+    int m_0c;
+    unsigned char _10[0x44];
+};
+
+struct s_GAM_gameEnum {
+    int m_00;
+    unsigned short *m_04;
+    int m_08;
+    char *m_0c;
+};
+
+extern unsigned int g_1082ba9c;
+// GLOBAL: GAME 0x106c1bdc
+char g_106c1bdc[0x80][0x20];
+
+#define GAM_SGAMES ((s_GAM_singleGame *)g_106b4538)
+
+// FUNCTION: GAME 0x100ceda0
+int GAM_PLAY_EnumSingleGames(s_GAM_gameEnum *out, unsigned int *count)
+{
+    unsigned int n = 0;
+    unsigned int i;
+    for (i = 0; i < (unsigned int)g_106ae1f4; i++)
+        if (GAM_SGAMES[i].m_0c)
+            n++;
+    int ok = *count >= n;
+    if (out && ok) {
+        n = 0;
+        for (i = 0; i < (unsigned int)g_106ae1f4; i++) {
+            if (GAM_SGAMES[i].m_0c && GAM_SGAMES[i].m_00 <= g_1082ba9c) {
+                if (n == 0x80) {
+                    COM_message("GAM_PLAY_EnumSingleGames() error");
+                    break;
+                }
+                out[n].m_00 = i;
+                out[n].m_08 = GAM_SGAMES[i].m_08;
+                out[n].m_04 = WTXT_Get(GAM_SGAMES[i].m_04);
+                sprintf(g_106c1bdc[n], "g\\textures\\thumbs\\thumb%d.bmp", GAM_SGAMES[i].m_00);
+                if (!BF_FileExist(g_106c1bdc[n]))
+                    out[n].m_0c = "g\\textures\\thumbs\\default.bmp";
+                else
+                    out[n].m_0c = g_106c1bdc[n];
+                n++;
+            }
+        }
+    }
+    *count = n;
+    return ok;
+}
+
+struct s_GAM_eqp3Slot {
+    char *m_00;
+    unsigned int m_04;
+    void *m_08;
+    s_NOD *m_0c;
+};
+
+class c_GAM_eqp3pv {
+public:
+    void Eqp3pv_Add(unsigned int slot, unsigned int plb, char *eqp);
+
+    unsigned char _00[0x378];
+    c_ISKE *m_378;
+    unsigned char _37c[0x65c];
+    s_GAM_eqp3Slot m_9d8[4];
+};
+
+// FUNCTION: GAME 0x1017e920
+void c_GAM_eqp3pv::Eqp3pv_Add(unsigned int slot, unsigned int plb, char *eqp)
+{
+    if (slot >= 4) {
+        COM_message("Eqp3pv_Add() - slot_id (%d) out of range", slot);
+        return;
+    }
+    if (plb > 0x40) {
+        COM_message("Eqp3pv_Add() - plb_id (%d) out of range", plb);
+        return;
+    }
+    if (!g_106c61d8[plb].m_nod) {
+        COM_message("Eqp3pv_Add() - plb_id (%d) not loaded", plb);
+        return;
+    }
+    if (m_9d8[slot].m_04) {
+        COM_message("Eqp3pv_Add() - slot (%d) already used", slot);
+        return;
+    }
+    if (!BF_FileExist(eqp)) {
+        COM_message("Eqp3pv_Add() - eqp file (%s) not found", eqp);
+        return;
+    }
+    m_9d8[slot].m_04 = plb;
+    m_9d8[slot].m_00 = (char *)HeapAlloc(g_heap, 0, strlen(eqp) + 1);
+    strcpy(m_9d8[slot].m_00, eqp);
+    m_9d8[slot].m_0c = BES_NOD_Duplicate(g_106c61d8[plb].m_nod, 0, 0, 0);
+    m_9d8[slot].m_08 = EQP_LoadFile(eqp);
+    ISKE_AddAttObjExt(m_378, m_9d8[slot].m_0c, m_9d8[slot].m_08, 0);
+}

@@ -26,6 +26,14 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
   variable (`e = (T *)e->m_18;`) instead of using a new one.
 - Save-game loaders read small fields inline (`mov ecx,[eax+ebx]; add eax,4; mov [esi],eax`): use the
   `GAM_SAV_Rd(field, buf, pos)` template in `gam_ai.cpp`; larger reads call `GAM_SAV_Get`.
+- Zero stores that copy one register (`mov edx,eax; mov ecx,eax`), or two adjacent globals cleared with a short-lived
+  `xor eax,eax`, are a `memset(&v, 0, sizeof(v))` on the struct or array. Field-by-field `= 0` gives extra `xor`s or a
+  cached zero register instead.
+- A returned `c_Vector3` with a zero path: `eax` is loaded from the hidden return pointer in each path, so give each
+  path its own local and its own `return`.
+- A redundant null test on the same pointer (`p` tested, its member freed, `p` tested again) means the outer test is on
+  the slot and the inner one on a local: `if (a[i]) { T *p = a[i]; p->Release(); if (p) HeapFree(..., p); a[i] = NULL; }`.
+  Testing one variable twice lets the compiler fold the second test.
 - `xor eax,eax; test n; jbe` followed by `rep stosd` and a later `buf[eax] = 0` is a fill loop the compiler turned
   into memset: write `for (k = 0; k < n; k++) buf[k] = ' '; buf[k] = 0;`, not `memset`.
 - A plain `while (cond) {...}` produces the rotated loop that keeps the condition value in `eax`.

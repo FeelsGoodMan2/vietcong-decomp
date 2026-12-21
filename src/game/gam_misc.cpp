@@ -829,14 +829,13 @@ s_GAM_animRef g_1080bf58[2][32];
 // GLOBAL: GAME 0x1080c874
 unsigned int g_1080c874[2];
 
-// STUB: GAME 0x101b6730 zero register ecx vs eax at the end
+// FUNCTION: GAME 0x101b6730
 void GAM_ReleaseAnimRefs()
 {
     for (unsigned int j = 0; j < 2; j++)
         for (unsigned int i = 0; i < g_1080c874[j]; i++)
             ISKE_Release_c_AnimData(g_1080bf58[j][i].m_anim);
-    g_1080c874[0] = 0;
-    g_1080c874[1] = 0;
+    memset(g_1080c874, 0, sizeof(g_1080c874));
 }
 
 #pragma pack(push, 1)
@@ -1723,6 +1722,14 @@ void GAM_CurveSnds_Fce(s_GAM_curveSnd *p, int op)
 }
 
 struct s_GAM_track {
+    void Release()
+    {
+        if (m_04) {
+            HeapFree(g_heap, 0, m_04);
+            m_04 = NULL;
+        }
+    }
+
     unsigned int m_00;
     void *m_04;
     int m_08;
@@ -1738,16 +1745,13 @@ int g_1082f954;
 // GLOBAL: GAME 0x1082f9dc
 s_GAM_track *g_1082f9dc[0x20];
 
-// STUB: GAME 0x101cdbc0 original spills the loop counter to the stack
+// FUNCTION: GAME 0x101cdbc0
 void GAM_Tracks_Release()
 {
     for (unsigned int i = 0; i < g_1082baa4; i++) {
-        s_GAM_track *p = g_1082f9dc[i];
-        if (p) {
-            if (p->m_04) {
-                HeapFree(g_heap, 0, p->m_04);
-                p->m_04 = NULL;
-            }
+        if (g_1082f9dc[i]) {
+            s_GAM_track *p = g_1082f9dc[i];
+            p->Release();
             if (p)
                 HeapFree(g_heap, 0, p);
             g_1082f9dc[i] = NULL;
@@ -1758,7 +1762,7 @@ void GAM_Tracks_Release()
     g_1082f954 = 0;
 }
 
-// STUB: GAME 0x101cddc0 inlined GAM_Tracks_Release keeps a redundant null test ours folds
+// FUNCTION: GAME 0x101cddc0
 void GAM_Tracks_Load(char *buf, unsigned long &pos)
 {
     GAM_Tracks_Release();
@@ -7380,6 +7384,14 @@ void c_weap::SCR_Set(int a1, int a2, int a3, int a4)
 }
 
 struct s_GAM_fakeEnemy {
+    void Release()
+    {
+        if (m_data) {
+            HeapFree(g_heap, 0, m_data);
+            m_data = NULL;
+        }
+    }
+
     c_Vector3 m_pos;                // +0x00
     unsigned int m_n;               // +0x0c
     void *m_data;                   // +0x10
@@ -7388,13 +7400,14 @@ struct s_GAM_fakeEnemy {
 class c_GAM_fakeEnemies {
 public:
     void FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, const void *data);
+    void FakeEnemy_Remove(const c_Vector3 *pos);
 
     unsigned char _00[0x8cc];
     unsigned int m_8cc;             // +0x8cc
     s_GAM_fakeEnemy *m_8d0[16];     // +0x8d0
 };
 
-// STUB: GAME 0x100c7df0 zero-vector stores use ecx copy via edx, tail reload order
+// FUNCTION: GAME 0x100c7df0
 void c_GAM_fakeEnemies::FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, const void *data)
 {
     if (m_8cc == 16) {
@@ -7408,9 +7421,7 @@ void c_GAM_fakeEnemies::FakeEnemy_Add(const c_Vector3 *pos, unsigned int n, cons
         e->m_data = HeapAlloc(g_heap, 0, n * 16);
         memcpy(e->m_data, data, n * 16);
     } else {
-        e->m_pos.x = 0.0f;
-        e->m_pos.y = 0.0f;
-        e->m_pos.z = 0.0f;
+        memset(&e->m_pos, 0, sizeof(e->m_pos));
         e->m_n = 0;
         e->m_data = NULL;
     }
@@ -8083,4 +8094,136 @@ void c_GNET_replay::ApplyPlayersStatus()
         } else
             COM_message("c_GNET_replay::ApplyPlayersStatus() failed");
     }
+}
+
+void GAM_101c5060();                                // 0x101c5060
+
+struct s_GAM_colInit {
+    int m_00;
+    int m_04;
+    int m_08;
+};
+
+// GLOBAL: GAME 0x10830020
+s_COL_obj *g_10830020;
+// GLOBAL: GAME 0x108302a4
+int g_108302a4[0x28];
+// GLOBAL: GAME 0x10830344
+s_NOD *g_10830344;
+// GLOBAL: GAME 0x10830348
+s_NOD *g_10830348;
+
+// FUNCTION: GAME 0x101c4f30
+void GAM_WEAP_Init()
+{
+    GAM_101c5060();
+    g_1082cab0 = 0;
+    GAM_101c2b20("ini\\weap.txt", 0);
+    if (g_1082cab0)
+        COM_message("Compiling file 'ini\\weap.txt' errors: %d", g_1082cab0);
+    g_1082cab0 = 0;
+    GAM_101c2b20("ini\\weap2.txt", 0);
+    if (g_1082cab0)
+        COM_message("Compiling file 'ini\\weap2.txt' errors: %d", g_1082cab0);
+    s_GAM_colInit ci;
+    ci.m_00 = 0;
+    ci.m_04 = 1;
+    ci.m_08 = 0;
+    g_10830020 = COL_OBJ_Create((s_COL_obj_init_info *)&ci);
+    GAM_Tracks_Release();
+    memset(g_108302a4, 0, sizeof(g_108302a4));
+    g_10830344 = BES_Load("G\\Weapons\\vvh_btrap\\btrap_pin.bes", 0, 0);
+    g_10830348 = BES_Load("G\\Weapons\\vvh_btrap\\btrap_wire2.bes", 0, 0);
+}
+
+struct s_GNET_mapInfo {
+    char *m_00;
+    char *m_04;
+    unsigned char _08[0x20];
+    char *m_28;
+    int _2c;
+    int m_30;
+};
+
+class c_GNET_mapList {
+public:
+    int Func_10102650(s_GNET_mapInfo **a, int *b, int *c); // 0x10102650
+};
+
+struct s_GNET_mission {
+    char m_00[0x20];
+    char m_20[0x40];
+    char m_60[0x40];
+    char m_a0[0x44];
+    int m_e4;
+};
+
+// GLOBAL: GAME 0x107bdd0c
+s_GNET_mission g_107bdd0c;
+
+// FUNCTION: GAME 0x1014c090
+void GNET_SRV_FillMissionName()
+{
+    s_GNET_mapInfo *mi;
+    int a, b;
+    if (((c_GNET_mapList *)g_10777f80)->Func_10102650(&mi, &b, &a)) {
+        COM_message("GNET_SRV_FillMissionName() failed");
+        return;
+    }
+    if (strlen(mi->m_04) > 0x1e) {
+        COM_message("GNET_SRV_FillMissionName(): mission name too long: %s", mi->m_04);
+        return;
+    }
+    strcpy(g_107bdd0c.m_00, mi->m_04);
+    if (mi->m_28)
+        strcpy(g_107bdd0c.m_20, mi->m_28);
+    else
+        g_107bdd0c.m_20[0] = 0;
+    strcpy(g_107bdd0c.m_60, mi->m_04);
+    strcpy(g_107bdd0c.m_a0, mi->m_00);
+    g_107bdd0c.m_60[strlen(mi->m_04) - strlen(mi->m_00)] = 0;
+    g_107bdd0c.m_e4 = mi->m_30;
+}
+
+static inline int GAM_VecSame(const c_Vector3 &a, c_Vector3 b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+// FUNCTION: GAME 0x100c7eb0
+void c_GAM_fakeEnemies::FakeEnemy_Remove(const c_Vector3 *pos)
+{
+    unsigned int i;
+    if (pos) {
+        for (i = 0; i < m_8cc; i++) {
+            if (GAM_VecSame(m_8d0[i]->m_pos, *pos)) {
+                if (m_8d0[i]) {
+                    s_GAM_fakeEnemy *p = m_8d0[i];
+                    p->Release();
+                    if (p)
+                        HeapFree(g_heap, 0, p);
+                    m_8d0[i] = NULL;
+                }
+                m_8cc--;
+                m_8d0[i] = m_8d0[m_8cc];
+                return;
+            }
+        }
+    } else {
+        for (i = 0; i < m_8cc; i++) {
+            if (!m_8d0[i]->m_n) {
+                if (m_8d0[i]) {
+                    s_GAM_fakeEnemy *p = m_8d0[i];
+                    p->Release();
+                    if (p)
+                        HeapFree(g_heap, 0, p);
+                    m_8d0[i] = NULL;
+                }
+                m_8cc--;
+                m_8d0[i] = m_8d0[m_8cc];
+                return;
+            }
+        }
+    }
+    COM_message("c_GAM_PLAY_group::FakeEnemy_Remove() failed");
 }

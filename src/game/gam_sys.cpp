@@ -5257,3 +5257,133 @@ void GAM_HB_CB_MsgToSrv(s_GAM_hbMsg *m)
     if (buf != local && buf)
         HeapFree(g_heap, 0, buf);
 }
+
+struct s_GAM_clsPl {
+    int m_00;
+    unsigned char _04[0x2f64];
+    int m_2f68;
+    int m_2f6c;
+};
+
+struct s_GAM_mpPl;
+extern s_GAM_mpPl *g_107ae9c8[64];
+
+inline s_GAM_clsPl *GAM_ClsFind(int id)
+{
+    for (unsigned int i = 0; i < 64; i++)
+        if (g_107ae9c8[i] && ((s_GAM_clsPl *)g_107ae9c8[i])->m_00 == id)
+            return (s_GAM_clsPl *)g_107ae9c8[i];
+    return 0;
+}
+
+// STUB: GAME 0x101633a0 original pushes ebx/ebp only after the not-found path
+int GNET_SRV_CB_ClassReq(int from, unsigned char *msg)
+{
+    unsigned int cls = msg[1];
+    s_GAM_clsPl *p = GAM_ClsFind(from);
+    if (!p) {
+        g_107ae99c.m_type = 0x21;
+        GAM_1014b800(from, &g_107ae99c, 1, 1, 0);
+        return 2;
+    }
+    int o68 = p->m_2f68;
+    int o6c = p->m_2f6c;
+    p->m_2f68 = 0;
+    p->m_2f6c = 0;
+    if (cls == 0)
+        COM_message("SRV: random class not supported yet");
+    unsigned int cnt = 0;
+    for (unsigned int i = 0; i < 64; i++) {
+        s_GAM_clsPl *q = (s_GAM_clsPl *)g_107ae9c8[i];
+        if (q && (q->m_2f68 == cls || q->m_2f6c == cls))
+            cnt++;
+    }
+    p->m_2f68 = o68;
+    if (cnt < (unsigned int)g_mpClassLimits[cls]) {
+        p->m_2f6c = cls;
+        g_107ad7e0.m_type = 0x20;
+        g_107ad7e0.m_01 = 0;
+        g_107ad7e0.m_02 = from;
+        g_107ad7e0.m_06 = cls;
+        GAM_1014b800(2, &g_107ad7e0, 10, 1, 0);
+        return 2;
+    }
+    p->m_2f6c = o6c;
+    g_107ae99c.m_type = 0x21;
+    GAM_1014b800(from, &g_107ae99c, 1, 1, 0);
+    return 2;
+}
+
+struct s_GAM_speech {
+    unsigned int m_n;
+    int m_v[5];
+};
+
+#define GAM_SPEECH ((s_GAM_speech(*)[109])g_10812678)
+
+// STUB: GAME 0x101c1cd0 original pushes ebx/ebp/esi only after the empty-file check
+void GAM_LoadSpeech()
+{
+    unsigned long n;
+    memset(g_10812678, 0, sizeof(g_10812678));
+    void *ini = INI_read_file("ini\\speech.txt", "SP", "iii", &n, 0);
+    unsigned int *p;
+    unsigned int i;
+    for (i = 0, p = (unsigned int *)ini; i < n; i++) {
+        unsigned int g = *p++;
+        unsigned int e = *p++;
+        if (g >= 0x20) {
+            COM_message("ini\\speech.txt: group out of range: %d (max is %d)", g, 0x1f);
+            p += 2;
+        } else if (e >= 0x6d) {
+            COM_message("ini\\speech.txt: event out of range: %d (max is %d)", e, 0x6c);
+            p += 2;
+        } else if (GAM_SPEECH[g][e].m_n == 5) {
+            COM_message("ini\\speech.txt: group %d, event %d - too many variations (max is %d)", g, e,
+                        GAM_SPEECH[g][e].m_n);
+            p += 2;
+        } else {
+            GAM_SPEECH[g][e].m_v[GAM_SPEECH[g][e].m_n] = *p++;
+            GAM_SPEECH[g][e].m_n++;
+        }
+    }
+    INI_release(ini);
+}
+
+// FUNCTION: GAME 0x101b6d50
+unsigned int GAM_ANM_ReadNumbers(char *name, unsigned int *out, unsigned int max, unsigned int limit)
+{
+    char num[0x10];
+    void *f = BF_FileOpen(name, 0);
+    unsigned int size = (unsigned int)BF_FileSize(f);
+    char *buf = (char *)HeapAlloc(g_heap, 0, size);
+    BF_FileRead(f, buf, size);
+    BF_FileClose(f);
+    unsigned int n = 0;
+    unsigned int pos = 0;
+    do {
+        while ((buf[pos] < '0' || buf[pos] > '9') && pos < size - 1)
+            pos++;
+        if (pos > size - 1)
+            break;
+        unsigned int st = pos;
+        while (buf[pos] >= '0' && buf[pos] <= '9' && pos < size)
+            pos++;
+        if (pos > st && pos - st < 0xf) {
+            memcpy(num, buf + st, pos - st);
+            num[pos - st] = 0;
+            unsigned int v = atoi(num);
+            out[n] = v;
+            if (v < limit) {
+                n++;
+                if (n == max)
+                    break;
+            } else
+                COM_message("GAM_ANM_ReadNumbers(%s) , nr %d out of limit", name, v);
+        }
+        pos++;
+    } while (pos < size);
+    if (buf)
+        HeapFree(g_heap, 0, buf);
+    return n;
+}
