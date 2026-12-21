@@ -663,6 +663,7 @@ address,name,size,match
 0x100be820,GAM_EffRemove,272,100.00
 0x100bec30,GAM_100bec30,32,100.00
 0x100bec50,GAM_100bec50,32,100.00
+0x100bf040,GAM_TrigNear,208,9.13
 0x100c43c0,GAM_NetTabInit,112,100.00
 0x100c4430,GAM_100c4430,48,100.00
 0x100c4460,GAM_100c4460,48,100.00
@@ -690,6 +691,8 @@ address,name,size,match
 0x100c58f0,c_GAM_mat10::SetPair,48,100.00
 0x100c5920,c_GAM_PLAY_infoD::GetEnemyDir,336,100.00
 0x100c5a70,c_GAM_e920Tab::Has,64,100.00
+0x100c5ab0,c_GAM_memSides::Forget,176,100.00
+0x100c5c80,c_GAM_radio::CanCall,240,100.00
 0x100c5d70,c_GAM_teamTab::Func_100c5d70,80,20.00
 0x100c5dc0,c_GAM_e920Tab::Get,64,100.00
 0x100c5e00,c_GAM_teamTab::Func_100c5e00,80,100.00
@@ -720,9 +723,12 @@ address,name,size,match
 0x100c9c60,s_GAM_wpNode::Load,400,100.00
 0x100c9df0,s_GAM_wpSub::Save,320,68.44
 0x100c9f30,s_GAM_wpSub::Load,464,100.00
+0x100ca360,c_GAM_wmodel::Load,224,100.00
 0x100ca440,c_GAM_scnObj::Release,144,100.00
 0x100ca770,GAM_DumpPhsTree,272,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
+0x100cc180,c_GAM_witem::Reset,144,82.64
+0x100cc210,GAM_GlowPos,176,96.59
 0x100cc760,GAM_NetObjRemove,256,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
 0x100cc8d0,GAM_GlowPurge,64,100.00
@@ -776,8 +782,10 @@ address,name,size,match
 0x100d0c30,c_GAM_LevelScript::Load,352,100.00
 0x100d0d90,s_GAM_ActiveDobj::Used,160,100.00
 0x100d0e30,GAM_StepDlgProc,288,100.00
+0x100d1040,GAM_AskWayFile,192,100.00
 0x100d1310,GAM_Nop_100d1310,16,100.00
 0x100d1320,GAM_FEDA_Add,96,100.00
+0x100d1380,GAM_FindArea,144,100.00
 0x100d1410,GAM_100d1410,16,100.00
 0x100d1420,GAM_100d1420,48,100.00
 0x100d1450,GAM_100d1450,64,100.00
@@ -786,12 +794,14 @@ address,name,size,match
 0x100d17a0,s_GAM_d17a0::Clear,32,100.00
 0x100d17c0,GAM_Nop_100d17c0,16,100.00
 0x100d17c0,c_GAM_nop3::Func_100d17c0,16,100.00
+0x100d17d0,GAM_DebriefInfo_UpdateKills,256,100.00
 0x100d1a50,c_GAM_SoundScript::SceneInit,128,100.00
 0x100d1ad0,GAM_GetCampaigns,160,100.00
 0x100d1b70,GAM_GetTexts,144,100.00
 0x100d1c00,GAM_GetTxtItems4,96,100.00
 0x100d1c60,GAM_GetMissions,176,100.00
 0x100d1d10,GAM_ListEquip,192,100.00
+0x100d1dd0,GAM_GetDebrief,128,100.00
 0x100d1e50,GAM_BombingMP_Init,272,100.00
 0x100d1f60,GAM_100d1f60,32,100.00
 0x100d1f80,GAM_100d1f80,48,100.00
@@ -819,7 +829,10 @@ address,name,size,match
 0x100d3eb0,GAM_100d3eb0,32,100.00
 0x100d3ed0,GAM_Nop_100d3ed0,16,100.00
 0x100d4d10,GAM_ClearEnt40,64,100.00
+0x100d4d50,GAM_TouchCells,256,80.86
+0x100d4e50,GAM_CellTick,192,100.00
 0x100d5ba0,GAM_SzBroadcast1b,64,100.00
+0x100d5da0,GAM_DrawGrow,160,100.00
 0x100d5e40,GAM_Nop_100d5e40,16,100.00
 0x100d60f0,GAM_RayBalls,224,34.82
 0x100d61d0,GAM_Nop_100d61d0,16,100.00
@@ -863,6 +876,7 @@ address,name,size,match
 0x100dd150,GAM_RenderSpecials,80,100.00
 0x100dd1a0,GAM_Yield,16,100.00
 0x100de1a0,GAM_100de1a0,32,100.00
+0x100dedf0,c_GAM_sgDlg::SaveReg,224,100.00
 0x100e0370,GAM_FillList,144,100.00
 0x100e0c80,c_GAM_hudSwitch::Switch,240,100.00
 0x100e0d70,c_GAM_okDlg::Validate,128,88.28
@@ -1542,6 +1556,7 @@ address,name,size,match
 0x10192080,s_GAM_PL_stats::Func_10192080,160,100.00
 0x10192120,s_GAM_PL_stats::Free,128,100.00
 0x10192470,c_GAM_grpSave::Save,352,100.00
+0x101927f0,c_GAM_aiS::BurstTick,208,100.00
 0x101928c0,c_GAM_aiMask::Accepts,192,100.00
 0x10193240,c_GAM_aiMemory::Remove,224,7.14
 0x10193310,c_GAM_seen::DropDead,224,100.00
@@ -1595,9 +1610,11 @@ address,name,size,match
 0x101a5ac0,s_GAM_PL_678::FindPt,96,100.00
 0x101a7540,c_GAM_ai8::FindMine,368,100.00
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
+0x101a8d60,GAM_InitRanges,160,21.25
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
 0x101a9df0,c_GAM_ai9::GoHide,288,25.69
+0x101a9f10,c_GAM_aiS::Facing,160,75.00
 0x101a9fb0,c_GAM_ai8::ForceLook,336,99.11
 0x101aa100,c_GAM_aimSt::GetDelay,208,100.00
 0x101aa1d0,GAM_PLSCR_Add,336,100.00
@@ -1610,6 +1627,7 @@ address,name,size,match
 0x101aa9d0,c_GAM_PlScript::Message,64,100.00
 0x101aaa10,c_GAM_PlScript::DoTick,256,27.34
 0x101aab20,c_GAM_PlScript::TimeTick,368,100.00
+0x101abca0,GAM_CallNear,176,100.00
 0x101abd50,GAM_ResetGroupPts,112,84.82
 0x101abdc0,GAM_101abdc0,144,100.00
 0x101abe50,GAM_SetPlMode5,80,100.00
@@ -1646,6 +1664,7 @@ address,name,size,match
 0x101b52f0,c_GAM_waterChk::Tick,352,100.00
 0x101b5450,c_SC_aiSt2::Forget,240,100.00
 0x101b5540,c_GAM_plyA::Teleport,400,34.50
+0x101b59d0,c_GAM_plyS::AmmoRatio,176,96.02
 0x101b5e30,GAM_RemovePlayerFromLists,96,100.00
 0x101b63c0,c_GAM_plyA::ShowRecoil,320,100.00
 0x101b6500,c_GAM_plyA::RecoilTick,288,100.00
