@@ -1568,6 +1568,7 @@ address,name,size,match
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x101a2900,s_GAM_PL_678::Func_101a2900,48,100.00
 0x101a2930,GAM_OrderFollow,240,97.50
+0x101a2a20,GAM_CallRegroup,368,100.00
 0x101a3780,s_GAM_PL_678::Func_101a3780,80,100.00
 0x101a37d0,c_GAM_brainB::Wake,240,98.75
 0x101a38c0,s_GAM_PL_678::Func_101a38c0,32,100.00
@@ -1575,11 +1576,13 @@ address,name,size,match
 0x101a41c0,s_GAM_PL_678::EnterCar,128,100.00
 0x101a4270,s_GAM_PL_678::EnterHeli,160,100.00
 0x101a4540,c_GAM_path2::MaxTurn,208,100.00
+0x101a4610,c_GAM_ai9::Drive,336,70.54
 0x101a4cc0,s_GAM_PL_678::Set27c,16,100.00
 0x101a4cd0,s_GAM_PL_678::Get27c,16,100.00
 0x101a4ce0,s_GAM_PL_678::Set2b0,16,100.00
 0x101a4cf0,s_GAM_PL_678::Set304,16,100.00
 0x101a4d00,s_GAM_PL_678::Set308,16,100.00
+0x101a4eb0,c_GAM_ai8::GetSet,304,100.00
 0x101a4fe0,s_GAM_PL_678::Set314,16,100.00
 0x101a4ff0,s_GAM_PL_678::Func_101a4ff0,96,100.00
 0x101a5050,s_GAM_PL_678::SetDac,32,100.00
@@ -1588,10 +1591,17 @@ address,name,size,match
 0x101a5300,s_GAM_PL_678::Func_101a5300,48,68.75
 0x101a5330,s_GAM_PL_678::SetC6c,16,100.00
 0x101a5340,s_GAM_PL_678::Func_101a5340,96,100.00
+0x101a53a0,c_GAM_ai8::EnemyNear,320,93.44
 0x101a5ac0,s_GAM_PL_678::FindPt,96,100.00
+0x101a7540,c_GAM_ai8::FindMine,368,100.00
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
+0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
+0x101a9df0,c_GAM_ai9::GoHide,288,25.69
+0x101a9fb0,c_GAM_ai8::ForceLook,336,99.11
 0x101aa100,c_GAM_aimSt::GetDelay,208,100.00
+0x101aa1d0,GAM_PLSCR_Add,336,100.00
+0x101aa320,GAM_PLSCR_Release,320,82.81
 0x101aa470,GAM_PlScriptsTick,64,100.00
 0x101aa6a0,c_GAM_PlScript::Hit,208,100.00
 0x101aa770,c_GAM_PlScript::Kill,208,100.00
@@ -1608,6 +1618,7 @@ address,name,size,match
 0x101abf50,GAM_SetPlMode0,64,100.00
 0x101abf90,SC_AI_ResetToPlayer,128,28.91
 0x101ac010,GAM_ResetAiList,112,100.00
+0x101ac080,c_GAM_marks::Init,384,100.00
 0x101ac200,c_GAM_ad280::Destroy,240,100.00
 0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
 0x101ad280,c_GAM_ad280::Release,128,100.00
@@ -1617,6 +1628,7 @@ address,name,size,match
 0x101ae850,c_GAM_player::SaveAmmo,80,26.25
 0x101ae8a0,c_GAM_player::LoadAmmo,80,45.00
 0x101ae8f0,c_GAM_player::FindWeaponDef,112,100.00
+0x101aea40,GAM_RotVec,352,100.00
 0x101b03b0,c_GAM_animEnd::AnimEnd,272,100.00
 0x101b04c0,c_GAM_anim::Release,96,100.00
 0x101b07b0,GAM_101b07b0,112,100.00
@@ -1631,6 +1643,7 @@ address,name,size,match
 0x101b4ae0,c_GAM_attObj::Detach,80,27.50
 0x101b4c20,c_GAM_1080c910::AddTimeEx,32,100.00
 0x101b52c0,GAM_1080c910_Tick,48,100.00
+0x101b52f0,c_GAM_waterChk::Tick,352,100.00
 0x101b5450,c_SC_aiSt2::Forget,240,100.00
 0x101b5e30,GAM_RemovePlayerFromLists,96,100.00
 0x101b6620,GAM_LoadSeAnims,272,100.00
