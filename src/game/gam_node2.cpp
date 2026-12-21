@@ -1757,3 +1757,245 @@ c_GAM_node2a8::c_GAM_node2a8(s_GAM_rcInit *p) : c_GAM_refObj(p)
     else
         m_130 = 6;
 }
+
+class c_GAM_ptrVecT {
+public:
+    void Free();                                    // 0x100ea380
+
+    unsigned long _00[2];
+    void **m_items;                 // +0x08
+    unsigned long _0c;
+    unsigned int m_count;           // +0x10
+};
+
+class c_GAM_e6d40T {
+public:
+    void Func_100e6d40();                           // 0x100e6d40
+};
+
+struct s_GAM_e6cItem {
+    unsigned char _00[0xc];
+    c_GAM_ptrVecT *m_0c;
+};
+
+class c_GAM_e6cTree {
+public:
+    int FreeTree(c_GAM_ptrVecT *v);                  // 0x100e6cb0
+};
+
+inline void *GAM_PtrVecGet(c_GAM_ptrVecT *v, unsigned int i)
+{
+    if (i >= v->m_count)
+        return NULL;
+    return v->m_items[i];
+}
+
+// FUNCTION: GAME 0x100e6cb0
+int c_GAM_e6cTree::FreeTree(c_GAM_ptrVecT *v)
+{
+    if (!v)
+        return 0;
+    for (unsigned int i = 0; i < v->m_count; i++) {
+        s_GAM_e6cItem *it = (s_GAM_e6cItem *)GAM_PtrVecGet(v, i);
+        if (it->m_0c) {
+            FreeTree(it->m_0c);
+            c_GAM_ptrVecT *k = it->m_0c;
+            if (k) {
+                k->Free();
+                operator delete(k);
+                it->m_0c = NULL;
+            }
+        }
+        if (it) {
+            ((c_GAM_e6d40T *)it)->Func_100e6d40();
+            operator delete(it);
+        }
+    }
+    return 1;
+}
+
+struct s_GAM_res4 {
+    void *m_00;
+    void *m_04;
+    void *m_08;
+    void *m_0c;
+};
+
+class c_GAM_res4Arr {
+public:
+    int RemoveAt(unsigned int i);                   // 0x10033800
+
+    s_GAM_res4 **m_data;            // +0x00
+    unsigned int m_cap;             // +0x04
+    unsigned int m_count;           // +0x08
+};
+
+// FUNCTION: GAME 0x10033800
+int c_GAM_res4Arr::RemoveAt(unsigned int i)
+{
+    if (i >= m_count)
+        return 0;
+    s_GAM_res4 *p = m_data[i];
+    if (p->m_00) {
+        HeapFree(g_heap, 0, p->m_00);
+        p->m_00 = NULL;
+    }
+    if (p->m_04) {
+        HeapFree(g_heap, 0, p->m_04);
+        p->m_04 = NULL;
+    }
+    if (p->m_08) {
+        HeapFree(g_heap, 0, p->m_08);
+        p->m_08 = NULL;
+    }
+    if (p->m_0c) {
+        HeapFree(g_heap, 0, p->m_0c);
+        p->m_0c = NULL;
+    }
+    if (p)
+        HeapFree(g_heap, 0, p);
+    if (i < m_count) {
+        GAM_CopyMem(&m_data[i], &m_data[i + 1], (m_count - i) * 4);
+        m_count--;
+        GAM_ZeroMem(&m_data[m_count], 4);
+    }
+    return 1;
+}
+
+int GAM_StrToWcs(unsigned short *dst, const char *src); // 0x100239b0
+int GAM_10012c70(HWND w, unsigned short *text, unsigned short *cap, int a, int b); // 0x10012c70
+
+// FUNCTION: GAME 0x10012f30
+int GAM_MsgBoxA(HWND w, const char *text, const char *cap, int a, int b)
+{
+    unsigned short *wc;
+    unsigned short *wt;
+    if (cap) {
+        wc = (unsigned short *)HeapAlloc(g_heap, 0, GAM_StrLen(cap) * 2 + 2);
+        GAM_StrToWcs(wc, cap);
+    } else
+        wc = NULL;
+    if (text) {
+        wt = (unsigned short *)HeapAlloc(g_heap, 0, GAM_StrLen(text) * 2 + 2);
+        GAM_StrToWcs(wt, text);
+    } else
+        wt = NULL;
+    int r = GAM_10012c70(w, wt, wc, a, b);
+    if (wc)
+        HeapFree(g_heap, 0, wc);
+    if (wt)
+        HeapFree(g_heap, 0, wt);
+    return r;
+}
+
+struct s_GAM_uiStr {
+    char *m_00;
+    unsigned short *m_04;
+    int m_08;
+};
+
+int GAM_StrCpy(char *dst, const char *src);         // 0x10023210
+
+// GLOBAL: GAME 0x1021e908
+s_GAM_uiStr g_1021e908[0x3ea];
+
+// FUNCTION: GAME 0x10013020
+void GAM_SetUiStr(unsigned int id, const char *s)
+{
+    if (id > 0x3e9)
+        return;
+    s_GAM_uiStr *e = &g_1021e908[id];
+    if (e->m_00) {
+        HeapFree(g_heap, 0, e->m_00);
+        e->m_00 = NULL;
+    }
+    if (e->m_04) {
+        HeapFree(g_heap, 0, e->m_04);
+        e->m_04 = NULL;
+    }
+    if (!s) {
+        e->m_08 = 0;
+        return;
+    }
+    e->m_08 = GAM_StrLen(s);
+    e->m_00 = (char *)HeapAlloc(g_heap, 0, e->m_08 + 1);
+    GAM_StrCpy(e->m_00, s);
+    e->m_04 = (unsigned short *)HeapAlloc(g_heap, 0, e->m_08 * 2 + 2);
+    GAM_StrToWcs(e->m_04, s);
+}
+
+class c_GAM_editA {
+public:
+    void MarkDirty();                               // 0x10003170
+    int SetTextA(const char *s);                    // 0x1000c2e0
+
+    unsigned char _00[0xf0];
+    unsigned short *m_f0;           // +0xf0
+    unsigned int m_f4;              // +0xf4
+    unsigned char _f8[0xc];
+    unsigned int m_104;             // +0x104
+    unsigned int m_108;             // +0x108
+};
+
+// FUNCTION: GAME 0x1000c2e0
+int c_GAM_editA::SetTextA(const char *s)
+{
+    unsigned int n = strlen(s);
+    GAM_ZeroMem(m_f0, m_104 * 2);
+    unsigned short *w = (unsigned short *)HeapAlloc(g_heap, 0, n * 2 + 2);
+    if (!w)
+        return 0;
+    GAM_StrToWcs(w, s);
+    GAM_CopyMem(m_f0, w, n > m_f4 ? m_f4 * 2 : n * 2);
+    m_104 = n;
+    if (m_108 > n)
+        m_108 = n;
+    m_f0[n] = 0;
+    HeapFree(g_heap, 0, w);
+    MarkDirty();
+    return 1;
+}
+
+struct s_GAM_tnodeR {
+    void Remove(s_GAM_tnodeR **child);               // 0x10042730
+
+    s_GAM_tnodeR *m_00;
+    unsigned int m_04;
+    s_GAM_tnodeR ***m_08;
+    unsigned char _0c[0x50];
+    void *m_5c;
+    int m_60;
+    s_GAM_tnodeR *m_64;
+    void *m_68;
+};
+
+// FUNCTION: GAME 0x10042730
+void s_GAM_tnodeR::Remove(s_GAM_tnodeR **child)
+{
+    if (child) {
+        unsigned int i;
+        for (i = 0; i < m_04; i++)
+            if (m_08[i] == child)
+                break;
+        m_04--;
+        m_08[i] = m_08[m_04];
+    }
+    if (--m_60 == 0) {
+        if (m_00)
+            m_00->Remove(&m_64);
+        if (m_08) {
+            HeapFree(g_heap, 0, m_08);
+            m_08 = NULL;
+        }
+        if (m_68) {
+            HeapFree(g_heap, 0, m_68);
+            m_68 = NULL;
+        }
+        if (m_5c) {
+            HeapFree(g_heap, 0, m_5c);
+            m_5c = NULL;
+        }
+        if (this)
+            HeapFree(g_heap, 0, this);
+    }
+}

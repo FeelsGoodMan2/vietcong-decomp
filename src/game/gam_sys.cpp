@@ -1587,7 +1587,7 @@ public:
     virtual void Vpad98(); // +0x188
     virtual void Vpad99(); // +0x18c
     virtual void Vpad100(); // +0x190
-    virtual void Vpad101(); // +0x194
+    virtual int LoadTex(const char *name, int a, int b); // +0x194
     virtual void Vpad102(); // +0x198
     virtual void V103(int a); // +0x19c
     virtual void Vpad104(); // +0x1a0
@@ -5386,4 +5386,647 @@ unsigned int GAM_ANM_ReadNumbers(char *name, unsigned int *out, unsigned int max
     if (buf)
         HeapFree(g_heap, 0, buf);
     return n;
+}
+
+// GLOBAL: GAME 0x101fddf4
+float g_101fddf4 = 1.0f;
+
+// FUNCTION: GAME 0x1008e490
+BOOL CALLBACK ED_ValueDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
+{
+    char buf[500];
+    switch (msg) {
+    case WM_INITDIALOG:
+        sprintf(buf, "%f", g_101fddf4);
+        SendDlgItemMessage(dlg, 0x41c, WM_SETTEXT, (WPARAM)buf, (LPARAM)buf);
+        return TRUE;
+    case WM_COMMAND:
+        switch (LOWORD(wp)) {
+        case IDOK: {
+            GetWindowText(GetDlgItem(dlg, 0x41c), buf, 500);
+            float f = (float)atof(buf);
+            if (f < 0.001f) {
+                COM_message("ERROR: value not valid! Insert value greater than 0.001");
+                EndDialog(dlg, 0);
+                return TRUE;
+            }
+            g_101fddf4 = f;
+            EndDialog(dlg, 1);
+            return TRUE;
+        }
+        case IDCANCEL:
+            EndDialog(dlg, 0);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+class c_GAM_strFile {
+public:
+    void Func_100861b0(char *name);                 // 0x100861b0
+};
+
+class c_GAM_stoName {
+public:
+    void SaveSto();
+
+    char m_00[0x14c];
+    c_GAM_strFile m_14c;
+};
+
+// FUNCTION: GAME 0x10086120
+void c_GAM_stoName::SaveSto()
+{
+    char buf[0x200];
+    strcpy(buf, m_00);
+    COM_TXT_CutFilenameExtension(buf);
+    strcat(buf, ".sto");
+    m_14c.Func_100861b0(buf);
+}
+
+class c_GAM_smoothAng {
+public:
+    void Update(float a, float dt);
+
+    unsigned char _00[8];
+    float m_08;
+    float m_0c;
+    float m_10;
+};
+
+// FUNCTION: GAME 0x1011bb40
+void c_GAM_smoothAng::Update(float a, float dt)
+{
+    a -= m_10;
+    a = COM_hlp_SetZero2Pi(a);
+    m_0c *= (float)pow(0.4f, dt);
+    m_0c -= COM_hlp_GetAnglesDiff(a, m_08) * dt * 2.0f;
+    m_08 = m_0c * dt + m_08;
+    m_08 = COM_hlp_SetZero2Pi(m_08);
+}
+
+struct s_GAM_dirEnt {
+    c_Vector3 m_pos;
+    unsigned char _0c[4];
+    float m_10;
+    unsigned char _14[0xc];
+};
+
+class c_GAM_dirMask {
+public:
+    unsigned int GetMask(float x, float y, float z);
+
+    unsigned char _00[0x324];
+    unsigned int m_324;
+    unsigned char _328[8];
+    s_GAM_dirEnt m_330[1];
+};
+
+// STUB: GAME 0x101a8e10 original bases the loop pointer on +0x340 (m_10), ours on +0x330
+unsigned int c_GAM_dirMask::GetMask(float x, float y, float z)
+{
+    unsigned int mask = 0;
+    for (unsigned int i = 0; i < m_324; i++) {
+        if (m_330[i].m_10 < 0.0f)
+            mask |= 1 << (int)(COM_hlp_SetZero2Pi(3.1415927f - (float)atan2(m_330[i].m_pos.x - x, m_330[i].m_pos.y - y)) *
+                               5.092958f);
+    }
+    return mask;
+}
+
+struct s_GAM_noiseEnt {
+    int m_00;
+    c_Vector3 m_04;
+    float m_10;
+};
+
+class c_GAM_noises {
+public:
+    void Add(int id, c_Vector3 *pos);
+
+    unsigned char _00[0x730];
+    int m_730;
+    unsigned int m_734;
+    s_GAM_noiseEnt m_738[16];
+};
+
+// FUNCTION: GAME 0x100c87d0
+void c_GAM_noises::Add(int id, c_Vector3 *pos)
+{
+    if (!m_730 || m_734 == 16)
+        return;
+    m_738[m_734].m_00 = id;
+    m_738[m_734].m_04 = *pos;
+    m_738[m_734].m_10 = (rand() * 6.1037019e-05f - 1.0f) * 0.5f + 1.5f;
+    m_734++;
+}
+
+struct s_GAM_binNode {
+    void *m_00;
+    s_GAM_binNode *m_04;
+    s_GAM_binNode *m_08;
+};
+
+struct s_GAM_binHdr {
+    long m_00;
+    unsigned int m_04;
+    long m_08;
+    long m_0c;
+};
+
+// FUNCTION: GAME 0x100562c0
+s_GAM_binNode *GAM_ReadBinNode(long ofs, FILE *f)
+{
+    if (!ofs)
+        return NULL;
+    s_GAM_binHdr h;
+    fseek(f, ofs, 0);
+    fread(&h, 0x10, 1, f);
+    s_GAM_binNode *n = (s_GAM_binNode *)HeapAlloc(g_heap, 0, 0xc);
+    n->m_00 = HeapAlloc(g_heap, 0, h.m_04);
+    fseek(f, h.m_00, 0);
+    fread(n->m_00, h.m_04, 1, f);
+    n->m_04 = GAM_ReadBinNode(h.m_08, f);
+    n->m_08 = GAM_ReadBinNode(h.m_0c, f);
+    return n;
+}
+
+// FUNCTION: GAME 0x10031040
+int GAM_ListGetSel(HWND w, unsigned int i, int *out)
+{
+    int n = SendDlgItemMessage(w, 0x493, LB_GETSELCOUNT, 0, 0);
+    if (n == -1 || i >= (unsigned int)n)
+        return 0;
+    int *b = (int *)HeapAlloc(g_heap, 0, n * 4);
+    SendDlgItemMessage(w, 0x493, LB_GETSELITEMS, n, (LPARAM)b);
+    int r = SendDlgItemMessage(w, 0x493, LB_GETITEMDATA, b[i], 0);
+    if (out)
+        *out = b[i];
+    if (b)
+        HeapFree(g_heap, 0, b);
+    return r;
+}
+
+// GLOBAL: GAME 0x10225518
+char g_10225518[MAX_PATH];
+
+// FUNCTION: GAME 0x10037200
+void GAM_ReloadTexDB()
+{
+    if (!g_10225518[0])
+        return;
+    int r = BF_UnloadBF(g_10225518);
+    if (r)
+        COM_message("BF_UnloadBF(%s) error %d", g_10225518, r);
+    g_10225518[0] = 0;
+    g_1077748c->ClearTexDB();
+    g_1077748c->LoadTexDB("dev\\TexDB.dat");
+    char ff[0x10];
+    char *f = BF_FindFirstFile("dev\\texdb_*.dat", 0, (s_BF_FindFile *)ff);
+    while (f) {
+        g_1077748c->LoadTexDB(f);
+        f = BF_FindNextFile((s_BF_FindFile *)ff);
+    }
+    COM_CSM_Release();
+    COM_CSM_Init();
+}
+
+struct s_GAM_nodPair {
+    s_NOD *m_00;
+    s_NOD *m_04;
+    char m_08[0x200];
+};
+
+// GLOBAL: GAME 0x106ab3b8
+s_GAM_nodPair *g_106ab3b8;
+// GLOBAL: GAME 0x106ab3bc
+int g_106ab3bc;
+// GLOBAL: GAME 0x106ab3c0
+int g_106ab3c0;
+
+// FUNCTION: GAME 0x100372e0
+void GAM_NodPairs_Release()
+{
+    if (g_106ab3c0 <= 0)
+        return;
+    for (int i = 0; i < g_106ab3bc; i++) {
+        if (g_106ab3b8[i].m_04) {
+            BES_ReleaseNOD(g_106ab3b8[i].m_04);
+            g_106ab3b8[i].m_04 = NULL;
+        }
+        if (g_106ab3b8[i].m_00) {
+            BES_ReleaseNOD(g_106ab3b8[i].m_00);
+            g_106ab3b8[i].m_00 = NULL;
+        }
+        g_106ab3b8[i].m_08[0] = 0;
+    }
+    g_106ab3bc = 0;
+    if (g_106ab3b8) {
+        HeapFree(g_heap, 0, g_106ab3b8);
+    }
+    g_106ab3b8 = NULL;
+    g_106ab3c0 = 0;
+}
+
+extern char *g_1022fc68;
+extern unsigned int g_102536e8;
+// GLOBAL: GAME 0x1039398c
+unsigned int g_1039398c;
+
+// FUNCTION: GAME 0x1007c510
+void GAM_WBuf_Append(const void *data, unsigned int len)
+{
+    while (g_102536e8 + len > g_1039398c) {
+        char *p = (char *)HeapAlloc(g_heap, 0, g_1039398c + 50000);
+        memcpy(p, g_1022fc68, g_1039398c);
+        g_1039398c += 50000;
+        if (g_1022fc68)
+            HeapFree(g_heap, 0, g_1022fc68);
+        g_1022fc68 = p;
+    }
+    memcpy(g_1022fc68 + g_102536e8, data, len);
+    g_102536e8 += len;
+}
+
+struct s_GAM_evItem {
+    char m_name[0x10];
+    int m_10;
+    unsigned char _14[0x14];
+};
+
+// GLOBAL: GAME 0x1054bae4
+int g_1054bae4;
+
+class c_GAM_evList {
+public:
+    s_GAM_evItem *AddEvent();                       // 0x10085e60
+
+    unsigned int m_num;
+    s_GAM_evItem *m_items;
+};
+
+// FUNCTION: GAME 0x10085e60
+s_GAM_evItem *c_GAM_evList::AddEvent()
+{
+    s_GAM_evItem *p = (s_GAM_evItem *)HeapAlloc(g_heap, 0, (m_num + 1) * sizeof(s_GAM_evItem));
+    if (m_num > 0) {
+        memcpy(p, m_items, m_num * sizeof(s_GAM_evItem));
+        if (m_items) {
+            HeapFree(g_heap, 0, m_items);
+            m_items = NULL;
+        }
+    }
+    s_GAM_evItem *it = &p[m_num];
+    m_num++;
+    m_items = p;
+    memset(it, 0, sizeof(s_GAM_evItem));
+    it->m_10 = g_1054bae4;
+    strcpy(it->m_name, "Event");
+    return it;
+}
+
+struct s_GAM_lstA {
+    int _00;
+    void *m_04;
+    unsigned char _08[0x14];
+    s_GAM_lstA *m_1c;
+    int _20;
+    void *m_24;
+};
+
+struct s_GAM_lstB {
+    int _00[2];
+    void *m_08;
+    s_GAM_lstB *m_0c;
+    int _10;
+    void *m_14;
+};
+
+// FUNCTION: GAME 0x10093b40
+int GAM_FreeLists(s_GAM_lstA **a, s_GAM_lstB **b)
+{
+    while (*a) {
+        s_GAM_lstA *p = *a;
+        *a = p->m_1c;
+        if (p->m_04) {
+            HeapFree(g_heap, 0, p->m_04);
+            p->m_04 = NULL;
+        }
+        if (p->m_24) {
+            HeapFree(g_heap, 0, p->m_24);
+            p->m_24 = NULL;
+        }
+        if (p)
+            HeapFree(g_heap, 0, p);
+    }
+    while (*b) {
+        s_GAM_lstB *p = *b;
+        *b = p->m_0c;
+        if (p->m_08) {
+            HeapFree(g_heap, 0, p->m_08);
+            p->m_08 = NULL;
+        }
+        if (p->m_14) {
+            HeapFree(g_heap, 0, p->m_14);
+            p->m_14 = NULL;
+        }
+        if (p)
+            HeapFree(g_heap, 0, p);
+    }
+    return 1;
+}
+
+// GLOBAL: GAME 0x102535dc
+char g_102535dc[0x100];
+
+class c_GAM_fileList {
+public:
+    void MakeTitle(unsigned int i);                 // 0x10067040
+    void Add(char *name);                           // 0x10067140
+    void RemoveUsed();                              // 0x10067230
+
+    unsigned int m_num;             // +0x00
+    unsigned char _04[0x40];
+    char m_used[1000];              // +0x44
+    char *m_names[1000];            // +0x42c
+    char *m_titles[1000];           // +0x13cc
+};
+
+// FUNCTION: GAME 0x10067140
+void c_GAM_fileList::Add(char *name)
+{
+    char buf[0x100];
+    strcpy(buf, name);
+    COM_TXT_ReleativeToDir(buf, g_102535dc);
+    COM_TXT_ConvertToSmallCaseString(buf);
+    for (unsigned int i = 0; i < m_num; i++)
+        if (COM_TXT_strings_same(buf, m_names[i]))
+            return;
+    m_names[m_num] = (char *)HeapAlloc(g_heap, 0, 0x101);
+    strcpy(m_names[m_num], buf);
+    m_used[m_num] = 1;
+    MakeTitle(m_num);
+    m_num++;
+}
+
+// FUNCTION: GAME 0x10067230
+void c_GAM_fileList::RemoveUsed()
+{
+    unsigned int left = m_num;
+    unsigned int i;
+    for (i = 0; i < m_num; i++) {
+        if (m_used[i]) {
+            if (m_names[i]) {
+                HeapFree(g_heap, 0, m_names[i]);
+                m_names[i] = NULL;
+            }
+            if (m_titles[i]) {
+                HeapFree(g_heap, 0, m_titles[i]);
+                m_titles[i] = NULL;
+            }
+            left--;
+        }
+    }
+    m_num = 0;
+    for (i = 0; m_num < left; i++) {
+        if (m_names[i]) {
+            m_names[m_num] = m_names[i];
+            m_titles[m_num] = m_titles[i];
+            if (i > m_num)
+                m_names[i] = NULL;
+            if (i > m_num)
+                m_titles[i] = NULL;
+            m_num++;
+        }
+    }
+    for (i = 0; i < m_num; i++)
+        m_used[i] = 0;
+}
+
+struct s_GAM_fakeEn2 {
+    unsigned char _00[0x10];
+    void *m_10;
+};
+
+struct s_GAM_grpTab {
+    int m_00;
+    int _04;
+    void *m_08;
+    void *m_0c;
+    void *m_10;
+};
+
+class c_GAM_PLAY_group {
+public:
+    void Release();                                 // 0x100c7280
+
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    void *m_10;
+    unsigned char _14[0xc];
+    int m_20;
+    unsigned char _24[0x1c];
+    int m_40;
+    unsigned char _44[0x860];
+    s_GAM_grpTab m_8a4[2];
+    unsigned int m_8cc;
+    s_GAM_fakeEn2 *m_8d0[16];
+};
+
+// STUB: GAME 0x100c7280 HeapFree loaded into ebx before the loop, m_8cc compared in memory
+void c_GAM_PLAY_group::Release()
+{
+    unsigned int i;
+    m_20 = 0;
+    m_40 = 0;
+    for (i = 0; i < m_8cc; i++) {
+        if (m_8d0[i]) {
+            s_GAM_fakeEn2 *p = m_8d0[i];
+            if (p->m_10) {
+                HeapFree(g_heap, 0, p->m_10);
+                p->m_10 = NULL;
+            }
+            if (p)
+                HeapFree(g_heap, 0, p);
+            m_8d0[i] = NULL;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (m_8a4[i].m_08) {
+            HeapFree(g_heap, 0, m_8a4[i].m_08);
+            m_8a4[i].m_08 = NULL;
+        }
+        if (m_8a4[i].m_0c) {
+            HeapFree(g_heap, 0, m_8a4[i].m_0c);
+            m_8a4[i].m_0c = NULL;
+        }
+        if (m_8a4[i].m_10) {
+            HeapFree(g_heap, 0, m_8a4[i].m_10);
+            m_8a4[i].m_10 = NULL;
+        }
+        m_8a4[i].m_00 = 0;
+    }
+    if (m_10) {
+        HeapFree(g_heap, 0, m_10);
+        m_10 = NULL;
+    }
+    m_0c = 0;
+    m_08 = 0;
+    m_00 = 0;
+    m_04 = 0;
+}
+
+class c_GAM_tnode {
+public:
+    void Remove(void *child);                       // 0x10042730
+};
+
+#pragma pack(push, 1)
+struct s_GAM_pkt83 {
+    unsigned char m_type;
+    unsigned int m_len;
+    unsigned char m_data[0x7b];
+};
+#pragma pack(pop)
+
+struct s_GAM_sendReq {
+    int _00;
+    int m_04;
+    unsigned int m_08;
+    void *m_0c;
+    int m_10;
+};
+
+// FUNCTION: GAME 0x10111ab0
+void GAM_NetSendRaw(s_GAM_sendReq *r)
+{
+    s_GAM_pkt83 loc;
+    unsigned int n = r->m_08;
+    int rel = r->m_10 != 0;
+    s_GAM_pkt83 *p;
+    if (n < 0x80)
+        p = &loc;
+    else
+        p = (s_GAM_pkt83 *)HeapAlloc(g_heap, 0, n + 5);
+    p->m_type = 0x83;
+    p->m_len = n;
+    memcpy(p->m_data, r->m_0c, n);
+    GAM_1014b800(r->m_04, p, n + 5, rel, 0);
+    if (p != &loc && p)
+        HeapFree(g_heap, 0, p);
+}
+
+struct s_HUD_MenuR {
+    int Open(int id, unsigned int cap);             // 0x10117360
+
+    int m_00;
+    unsigned int m_04;
+    float m_08;
+    float m_0c;
+    unsigned int m_10;
+    void *m_14;
+    int m_18;
+    int m_1c;
+    unsigned char _20[0x98];
+    int m_b8;
+};
+
+inline void GAM_HudMenuRelease(s_HUD_MenuR *m)
+{
+    if (m->m_14) {
+        HeapFree(g_heap, 0, m->m_14);
+        m->m_14 = NULL;
+    }
+    m->m_10 = 0;
+    m->m_04 = 0;
+    m->m_00 = 0;
+    if (m->m_b8) {
+        g_1077748c->V103(m->m_b8);
+        m->m_b8 = 0;
+    }
+}
+
+// GLOBAL: GAME 0x1075cd78
+int g_1075cd78[9];
+extern void *g_10723420;
+
+// FUNCTION: GAME 0x10112870
+void GAM_HudMenus_Release()
+{
+    for (unsigned int i = 0; i < 9; i++) {
+        if (g_1075cd78[i]) {
+            g_1077748c->V103(g_1075cd78[i]);
+            g_1075cd78[i] = 0;
+        }
+    }
+    GAM_HudMenuRelease((s_HUD_MenuR *)&g_1071dad0);
+    GAM_HudMenuRelease((s_HUD_MenuR *)&g_10768790);
+    g_10723420 = NULL;
+}
+
+// FUNCTION: GAME 0x10117360
+int s_HUD_MenuR::Open(int id, unsigned int cap)
+{
+    if (m_00)
+        return 0;
+    if (!m_b8)
+        m_b8 = g_1077748c->LoadTex("g\\textures\\hud\\THP_hudboxbig01.tga", 0x10, 0);
+    m_00 = id;
+    m_04 = cap;
+    m_10 = 0;
+    m_14 = HeapAlloc(g_heap, 0, cap * 0x90);
+    m_08 = 100.0f;
+    m_0c = 200.0f;
+    m_1c = 0;
+    m_18 = 0;
+    SNDS_PlaySound(0, 0x1da, COM_SndCtrl_Create(g_1077748c->V28(), 1, 0), 1, 0, 0xc0002000, 0, 0);
+    return 1;
+}
+
+struct s_GAM_kin1c {
+    int m[7];
+};
+
+struct s_GAM_phsUser {
+    int m_00;
+    int m_04;
+    unsigned char _08[8];
+    s_GAM_kin1c m_10;
+    s_GAM_kin1c m_2c;
+};
+
+struct s_GAM_phsDo {
+    unsigned char _00[0xc];
+    s_GAM_phsUser *m_0c;
+};
+
+struct s_GAM_phsNod {
+    unsigned char _00[0x8c];
+    s_GAM_phsDo *m_8c;
+};
+
+extern unsigned int g_107cfc2c;
+
+// FUNCTION: GAME 0x101609f0
+void GNET_NDO_Change(s_GAM_phsNod *o, s_GAM_phsNod *n)
+{
+    if (!g_107cfc2c || !n || !n->m_8c || n->m_8c->m_0c)
+        return;
+    n->m_8c->m_0c = (s_GAM_phsUser *)HeapAlloc(g_heap, 0, 0x48);
+    if (o && o->m_8c && o->m_8c->m_0c)
+        n->m_8c->m_0c->m_00 = o->m_8c->m_0c->m_00;
+    else
+        COM_message("GNET_NDO_Change() warning");
+    PHS_GetObjectStatic((c_PHS_do *)n->m_8c, (s_PHS_do_static *)&n->m_8c->m_0c->m_10);
+    n->m_8c->m_0c->m_10.m[0] = 0;
+    n->m_8c->m_0c->m_2c = n->m_8c->m_0c->m_10;
+    n->m_8c->m_0c->m_04 = 0;
+    if (!g_1020da78[0]) {
+        PHS_SetObjectGhostFlag((c_PHS_do *)n->m_8c, 1);
+        PHS_SetObjectFrozenFlag((c_PHS_do *)n->m_8c, 1);
+    }
 }

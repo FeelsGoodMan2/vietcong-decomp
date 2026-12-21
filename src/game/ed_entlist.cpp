@@ -800,3 +800,489 @@ void ED_RegisterAllNames(int force)
         return;
     ED_RegisterNames(g_edRoot);
 }
+
+extern c_ED_ent_list g_1022fc70;
+
+inline int ED_IsType(s_ED_ent *e, int t) { return e->m_7c == t; }
+
+// STUB: GAME 0x10039fe0 original keeps the count and list in edx/edi, slots pointer reloaded in the loop
+void ED_DeselectType11()
+{
+    unsigned int i;
+    do {
+        for (i = 0; i < g_1022fc70.m_numSel; i++) {
+            if (!g_1022fc70.m_sel[i].m_ent
+                    ? ED_IsType(g_1022fc70.m_slots[g_1022fc70.m_sel[i].m_idx]->m_ent, 0x11)
+                    : ED_IsType(g_1022fc70.m_sel[i].m_ent, 0x11)) {
+                s_ED_sel s = g_1022fc70.m_sel[i];
+                g_1022fc70.Remove(&s);
+                break;
+            }
+        }
+    } while (i != g_1022fc70.m_numSel);
+}
+
+struct s_ED_entP {
+    int *m_00;
+};
+
+inline int ED_IsRoot0d(s_ED_ent *e) { return e->m_7c == 0xd && !*((s_ED_entP *)e)->m_00; }
+
+// STUB: GAME 0x1003a070 original keeps the count and list in edx/edi, slots pointer reloaded in the loop
+void ED_DeselectRootType0d()
+{
+    unsigned int i;
+    do {
+        for (i = 0; i < g_1022fc70.m_numSel; i++) {
+            if (!g_1022fc70.m_sel[i].m_ent
+                    ? ED_IsRoot0d(g_1022fc70.m_slots[g_1022fc70.m_sel[i].m_idx]->m_ent)
+                    : ED_IsRoot0d(g_1022fc70.m_sel[i].m_ent)) {
+                s_ED_sel s = g_1022fc70.m_sel[i];
+                g_1022fc70.Remove(&s);
+                break;
+            }
+        }
+    } while (i != g_1022fc70.m_numSel);
+}
+
+class c_ED_selAdd {
+public:
+    void Add(s_ED_sel *s);                          // 0x1004ac10
+};
+
+struct s_ED_lmO {
+    int _00;
+    unsigned int m_04;
+    unsigned char _08[0xc];
+    int m_14;
+    int _18;
+    int m_1c;
+    int m_20;
+    int m_24;
+};
+
+// FUNCTION: GAME 0x1007b1a0
+void ED_SelectNoLm(s_ED_ent *e, int idx)
+{
+    if (e->m_58 & 0x200)
+        return;
+    if (e->m_7c == 1) {
+        s_ED_lmO *o = (s_ED_lmO *)e->m_80;
+        if (o) {
+            switch (o->m_14) {
+            case 2:
+                break;
+            default:
+                if (!o->m_24 && o->m_04 & 2 && !o->m_20 && o->m_1c) {
+                    s_ED_sel s;
+                    s.m_idx = idx;
+                    s.m_ent = e;
+                    ((c_ED_selAdd *)&g_1022fc70)->Add(&s);
+                }
+            }
+        }
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        if (!(e->m_kids[i]->m_58 & 8))
+            ED_SelectNoLm(e->m_kids[i], idx);
+}
+
+// FUNCTION: GAME 0x1007b230
+void ED_SelectLm(s_ED_ent *e, int idx)
+{
+    if (e->m_58 & 0x200)
+        return;
+    if (e->m_7c == 1) {
+        s_ED_lmO *o = (s_ED_lmO *)e->m_80;
+        if (o) {
+            switch (o->m_14) {
+            case 2:
+                break;
+            default:
+                if (!o->m_24 && o->m_04 & 2 && o->m_20 && o->m_1c) {
+                    s_ED_sel s;
+                    s.m_idx = idx;
+                    s.m_ent = e;
+                    ((c_ED_selAdd *)&g_1022fc70)->Add(&s);
+                }
+            }
+        }
+    }
+    for (unsigned int i = 0; i < e->m_numKids; i++)
+        if (!(e->m_kids[i]->m_58 & 8))
+            ED_SelectLm(e->m_kids[i], idx);
+}
+
+struct s_GAM_tree58;
+int GAM_Tree58Find(s_GAM_tree58 *p);                // 0x1004a260
+
+struct s_ED_entR {
+    s_GAM_tree58 *m_00;
+    unsigned char _04[0x54];
+    unsigned int m_58;
+    unsigned char _5c[0x3c];
+    int m_98;
+};
+
+inline int ED_RootIdx(s_ED_entR *e)
+{
+    if (e->m_58 & 8)
+        return e->m_98;
+    if (e->m_00)
+        return GAM_Tree58Find(e->m_00);
+    return -1;
+}
+
+// GLOBAL: GAME 0x104f59ac
+short g_104f59ac;
+// GLOBAL: GAME 0x1054eff0
+s_ED_ent *g_1054eff0[1];
+
+// FUNCTION: GAME 0x1008e7c0
+void ED_CollectType9()
+{
+    g_104f59ac = 0;
+    for (unsigned int i = 0; i < g_1022fc70.m_numSel; i++) {
+        int idx;
+        if (g_1022fc70.m_sel[i].m_ent)
+            idx = ED_RootIdx((s_ED_entR *)g_1022fc70.m_sel[i].m_ent);
+        else
+            idx = g_1022fc70.m_sel[i].m_idx;
+        s_ED_entSlot *sl = g_1022fc70.m_slots[idx];
+        if (sl && sl->m_ent && sl->m_ent->m_7c == 9)
+            g_1054eff0[g_104f59ac++] = sl->m_ent;
+    }
+}
+
+struct s_ED_slotN {
+    s_ED_slotN()
+    {
+        m_00 = 0;
+        m_08 = 0;
+        m_04 = 0;
+    }
+
+    int m_00;
+    int m_04;
+    int m_08;
+};
+
+class c_ED_slotTab {
+public:
+    void GrowSlots(unsigned int n);                 // 0x1004a960
+    unsigned int AddSlot(unsigned int idx);         // 0x1004a860
+    void GrowSel(unsigned int n);                   // 0x1004aac0
+
+    unsigned int m_cap;             // +0x00
+    unsigned char _04[0xc];
+    unsigned int m_capSel;          // +0x10
+    unsigned char _14[0x10];
+    s_ED_slotN **m_slots;           // +0x24
+    unsigned int m_numSlots;        // +0x28
+    s_ED_sel *m_sel;                // +0x2c
+    unsigned int m_numSel;          // +0x30
+};
+
+extern HANDLE g_heap;
+
+// FUNCTION: GAME 0x1004a960
+void c_ED_slotTab::GrowSlots(unsigned int n)
+{
+    s_ED_slotN **p = (s_ED_slotN **)HeapAlloc(g_heap, 0, (m_cap + n) * 4);
+    memset(p + m_cap, 0, n * 4);
+    if (m_slots) {
+        memcpy(p, m_slots, m_cap * 4);
+        if (m_slots)
+            HeapFree(g_heap, 0, m_slots);
+    }
+    m_slots = p;
+    m_cap += n;
+}
+
+// FUNCTION: GAME 0x1004aac0
+void c_ED_slotTab::GrowSel(unsigned int n)
+{
+    s_ED_sel *p = (s_ED_sel *)HeapAlloc(g_heap, 0, (m_capSel + n) * 8);
+    memset(p + m_capSel, 0, n * 8);
+    if (m_sel) {
+        memcpy(p, m_sel, m_capSel * 8);
+        if (m_sel)
+            HeapFree(g_heap, 0, m_sel);
+    }
+    m_sel = p;
+    m_capSel += n;
+}
+
+class c_ED_selTab {
+public:
+    void Grow(unsigned int n);                      // 0x1004aa00
+
+    int _00;
+    s_ED_sel *m_sel;                // +0x04
+    unsigned int m_cap;             // +0x08
+};
+
+// FUNCTION: GAME 0x1004aa00
+void c_ED_selTab::Grow(unsigned int n)
+{
+    s_ED_sel *p = (s_ED_sel *)HeapAlloc(g_heap, 0, (m_cap + n) * 8);
+    memset(p + m_cap, 0, n * 8);
+    if (m_sel) {
+        memcpy(p, m_sel, m_cap * 8);
+        if (m_sel)
+            HeapFree(g_heap, 0, m_sel);
+    }
+    m_sel = p;
+    m_cap += n;
+}
+
+// FUNCTION: GAME 0x1004a860
+unsigned int c_ED_slotTab::AddSlot(unsigned int idx)
+{
+    unsigned int i;
+    if (!idx) {
+        for (i = 1; i < m_cap; i++)
+            if (!m_slots[i])
+                break;
+    } else
+        i = idx;
+    while (i >= m_cap)
+        GrowSlots(1000);
+    if (i >= m_numSlots)
+        m_numSlots = i + 1;
+    m_slots[i] = new s_ED_slotN;
+    return i;
+}
+
+struct s_ED_lmSrc {
+    unsigned char _00[0xc];
+    int m_0c;
+    int m_10;
+    int m_14;
+    int m_18;
+};
+
+struct s_ED_lmObj2 {
+    int _00;
+    int m_04;
+    unsigned char _08[0x20];
+    s_ED_lmSrc *m_28;
+    unsigned char _2c[0x10];
+    int m_3c;
+};
+
+struct s_ED_lmRec {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    int m_10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    s_ED_lmRec *m_next;             // +0x20
+    int _24;
+};
+
+// FUNCTION: GAME 0x1004a290
+s_ED_lmRec *ED_CollectLm(s_ED_ent *e)
+{
+    s_ED_lmRec *r;
+    s_ED_lmObj2 *o;
+    if (e->m_7c == 1 && (o = (s_ED_lmObj2 *)e->m_80) != NULL) {
+            r = (s_ED_lmRec *)HeapAlloc(g_heap, 0, 0x28);
+            r->m_00 = e->m_50;
+            r->m_04 = e->m_54;
+            r->m_08 = o->m_28->m_18;
+            r->m_0c = o->m_28->m_14;
+            r->m_10 = o->m_28->m_0c;
+            r->m_14 = o->m_04;
+            r->m_18 = o->m_28->m_10;
+            r->m_1c = o->m_3c;
+            o->m_3c = 0;
+            r->m_next = NULL;
+    } else
+        r = NULL;
+    for (unsigned int i = 0; i < e->m_numKids; i++) {
+        s_ED_lmRec *k = ED_CollectLm(e->m_kids[i]);
+        if (k) {
+            if (r) {
+                s_ED_lmRec *t = k;
+                while (t->m_next)
+                    t = t->m_next;
+                t->m_next = r;
+            }
+            r = k;
+        }
+    }
+    return r;
+}
+
+struct s_ED_cmd {
+    int m_size;                     // +0x00
+    s_ED_cmd *m_next;               // +0x04
+    s_ED_cmd *m_prev;               // +0x08
+    int m_type;                     // +0x0c
+    int m_time;                     // +0x10
+    int m_14;                       // +0x14
+};
+
+// GLOBAL: GAME 0x1054dac4
+int g_1054dac4;
+// GLOBAL: GAME 0x1054ef00
+s_ED_cmd *g_1054ef00;
+extern int g_1025324c;
+// GLOBAL: GAME 0x1054eef8
+s_ED_cmd *g_1054eef8;
+// GLOBAL: GAME 0x1054eefc
+s_ED_cmd *g_1054eefc;
+// GLOBAL: GAME 0x1054eee8
+unsigned int g_1054eee8;
+
+inline void ED_CmdFreeList(s_ED_cmd *p)
+{
+    do {
+        s_ED_cmd *n = p->m_next;
+        if (p)
+            HeapFree(g_heap, 0, p);
+        p = n;
+    } while (p);
+}
+
+inline void ED_CmdAdd(s_ED_cmd *c)
+{
+    if (g_1054ef00) {
+        ED_CmdFreeList(g_1054ef00);
+        g_1054ef00 = NULL;
+    }
+    c->m_time = g_1025324c;
+    if (g_1054eef8) {
+        g_1054eefc->m_next = c;
+        c->m_prev = g_1054eefc;
+        c->m_next = NULL;
+        g_1054eefc = c;
+    } else {
+        g_1054eefc = c;
+        g_1054eef8 = c;
+        c->m_next = NULL;
+        c->m_prev = NULL;
+    }
+    g_1054eee8 |= 3;
+}
+
+class c_ED_selWp {
+public:
+    void SetWpFlags(unsigned long f);               // 0x1004b8c0
+
+    unsigned char _00[0x24];
+    s_ED_entSlot **m_slots;         // +0x24
+    unsigned int m_numSlots;        // +0x28
+    s_ED_sel *m_sel;                // +0x2c
+    unsigned int m_numSel;          // +0x30
+};
+
+// STUB: GAME 0x1004b8c0 undo-list free: jump/store order at the list tail, 3 bytes
+void c_ED_selWp::SetWpFlags(unsigned long f)
+{
+    if (!m_numSel)
+        return;
+    if (!g_1054dac4) {
+        s_ED_cmd *c = (s_ED_cmd *)HeapAlloc(g_heap, 0, sizeof(s_ED_cmd));
+        c->m_type = 0x43;
+        c->m_size = 0x18;
+        c->m_14 = f;
+        ED_CmdAdd(c);
+    }
+    for (unsigned int i = 0; i < m_numSel; i++)
+        if (!m_sel[i].m_ent)
+            COM_WP_SetFlags(*(unsigned short *)&m_slots[m_sel[i].m_idx]->m_ent->m_80, f);
+}
+
+class c_ED_cmdRun {
+public:
+    void Run(s_ED_cmd *c);                          // 0x10047660
+};
+
+// STUB: GAME 0x100747c0 ebx-as-zero register choice in the flag store
+void ED_CmdFlags(int a, int b, int d, int e, int f, int g, int h)
+{
+    s_ED_cmd *c = (s_ED_cmd *)HeapAlloc(g_heap, 0, sizeof(s_ED_cmd));
+    c->m_14 = 0;
+    c->m_type = 0x40;
+    c->m_size = 0x18;
+    c->m_14 = a ? 1 : 0;
+    if (b)
+        c->m_14 += 2;
+    if (d)
+        c->m_14 += 4;
+    if (e)
+        c->m_14 += 0x10;
+    if (f)
+        c->m_14 += 0x20;
+    if (g)
+        c->m_14 += 0x40;
+    if (h)
+        c->m_14 += 0x80;
+    ED_CmdAdd(c);
+    ((c_ED_cmdRun *)&g_1022fc70)->Run(c);
+}
+
+// FUNCTION: GAME 0x1007a350
+void ED_FreeEntData(s_ED_ent *e)
+{
+    switch (e->m_7c) {
+    case 0x101:
+        if (e->m_80) {
+            HeapFree(g_heap, 0, e->m_80);
+            e->m_80 = NULL;
+        }
+        break;
+    case 0x102:
+        if (e->m_80) {
+            HeapFree(g_heap, 0, e->m_80);
+            e->m_80 = NULL;
+        }
+        break;
+    case 0x103:
+        if (e->m_80) {
+            HeapFree(g_heap, 0, e->m_80);
+            e->m_80 = NULL;
+        }
+        break;
+    case 0x105:
+        if (e->m_80) {
+            HeapFree(g_heap, 0, e->m_80);
+            e->m_80 = NULL;
+        }
+        break;
+    }
+}
+
+struct s_ED_selGroup {
+    char m_name[0x20];
+    unsigned int m_num;             // +0x20
+    s_ED_sel *m_sel;                // +0x24
+    int m_28;
+};
+
+class c_ED_selGroups {
+public:
+    int AddGroup(char *name);                       // 0x10088380
+
+    int m_num;
+    s_ED_selGroup m_groups[1];
+};
+
+// FUNCTION: GAME 0x10088380
+int c_ED_selGroups::AddGroup(char *name)
+{
+    s_ED_selGroup *g = &m_groups[m_num++];
+    if (strlen(name) >= 0x20)
+        name[0x1f] = 0;
+    strcpy(g->m_name, name);
+    g->m_num = g_1022fc70.m_numSel;
+    g->m_sel = (s_ED_sel *)HeapAlloc(g_heap, 0, g->m_num * 8);
+    memcpy(g->m_sel, g_1022fc70.m_sel, g->m_num * 8);
+    g->m_28 = 10;
+    return m_num - 1;
+}
