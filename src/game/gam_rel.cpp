@@ -53,8 +53,9 @@ struct s_GAM_animEnt {
     char m_00[0x100];
     char m_100[0x40];
     c_ske_stream *m_140;
-    unsigned char _144[0xc];
-    void *m_150;
+    unsigned char _144[8];
+    unsigned int m_14c;
+    char (*m_150)[0x28];
     int _154;
 };
 
@@ -64,7 +65,9 @@ struct s_GAM_animEd {
     s_NOD *m_104;
     c_ISKE *m_108;
     int m_10c;
-    char m_110[0x10];
+    char m_110[4];
+    c_COM_ColMat *m_114;
+    int _118[2];
     c_ske_stream *m_120;
     int m_124;
     unsigned int m_128;
@@ -884,4 +887,71 @@ void c_GAM_fileTab::MakeTitle(int i)
     buf[o++] = 0;
     m_titles[i] = (char *)HeapAlloc(g_heap, 0, o);
     strcpy(m_titles[i], buf);
+}
+
+// FUNCTION: GAME 0x10084aa0
+void ANED_FillEventList()
+{
+    HWND h = GetDlgItem(g_104f59b0.m_00, 0x466);
+    SendMessageA(h, LB_RESETCONTENT, 0, 0);
+    if ((unsigned int)g_104f59b0.m_124 < 0x400) {
+        s_GAM_animEnt *e = &g_104f59b0.m_12c[g_104f59b0.m_124];
+        for (unsigned int i = 0; i < e->m_14c; i++)
+            SendMessageA(h, LB_ADDSTRING, 0, (LPARAM)e->m_150[i]);
+        SendMessageA(h, LB_SETCURSEL, e->_154, 0);
+    }
+}
+
+// FUNCTION: GAME 0x10085640
+void ANED_ReadColMat()
+{
+    char b[0x40];
+    int x, y;
+    if (GetDlgItemTextA(g_104f59b0.m_00, 0x462, b, 0x3f)) {
+        if (b[0] >= 'a' && b[0] <= 'z')
+            x = b[0] - 'a';
+        else if (b[0] >= 'A' && b[0] <= 'Z')
+            x = b[0] - 'A';
+        else
+            goto none;
+        if (b[1] >= 'a' && b[1] <= 'z')
+            y = b[1] - 'a' + 1;
+        else if (b[1] >= 'A' && b[1] <= 'Z')
+            y = b[1] - 'A' + 1;
+        else
+            y = 0;
+        g_104f59b0.m_114 = COM_COLMAT_Get(x, y);
+        OSI_Set("colmat: %d", g_104f59b0.m_114);
+        return;
+    }
+none:
+    g_104f59b0.m_114 = NULL;
+    OSI_Set("colmat: %d", 0);
+}
+
+// GLOBAL: GAME 0x106aa3a4
+s_COM_EffSph *g_106aa3a4[0x400];
+void GAM_CollideEff(c_Vector3 *a, c_Vector3 *b, s_COM_EffSph **out, unsigned long *n); // 0x100d60f0
+
+// FUNCTION: GAME 0x10087f00
+s_COM_EffSph **GAM_GetEffSph(c_Vector3 *a, c_Vector3 *b, unsigned long *n)
+{
+    unsigned long cnt;
+    unsigned long m;
+    s_COM_EffSph *found[0x400];
+    if (g_106ab3b4) {
+        cnt = 0x400;
+        COM_SphTree_Collide(g_106ab3b4, a, b, (void **)g_106aa3a4, &cnt);
+    } else
+        cnt = 0;
+    m = 0x400;
+    GAM_CollideEff(a, b, found, &m);
+    for (unsigned int i = 0; i < m; i++) {
+        g_106aa3a4[cnt] = found[i];
+        cnt++;
+        if (cnt == 0x400)
+            break;
+    }
+    *n = cnt;
+    return g_106aa3a4;
 }

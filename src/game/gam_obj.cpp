@@ -3201,3 +3201,26 @@ void c_GAM_selBox::Apply(s_GAM_selSt *s)
     }
 }
 
+
+// GLOBAL: GAME 0x1071bb00
+int g_1071bb00;
+int GAM_10023cb0(int a, int b, int c);              // 0x10023cb0
+
+// STUB: GAME 0x100e40e0 second track kept in edi, first track pointer not reloaded
+void GAM_Music_Release()
+{
+    if (!g_1071bbd0)
+        return;
+    GAM_10023cb0(g_1071bb00, 1, 0);
+    g_1071bbd4 |= 0x20;
+    if (g_1071bbd4 & 1)
+        SNDS_Music_Stop(g_1071bbac);
+    delete g_1071baac;
+    if (g_1071bbd4 & 2) {
+        delete g_1071bb6c;
+        g_1071bb6c = NULL;
+        delete g_1071baac;
+    }
+    g_1071baac = NULL;
+    g_1071bbd0 = 0;
+}
