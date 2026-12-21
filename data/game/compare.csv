@@ -13,12 +13,14 @@ address,name,size,match
 0x100019f0,c_GAM_node::Set30,32,100.00
 0x10001a10,c_GAM_node::GetDc,16,100.00
 0x10001a20,c_GAM_rectNode::Invalidate,96,100.00
+0x10001a80,c_GUI_drawNode::Draw,256,10.55
 0x10001cc0,c_GAM_node::Nop,16,100.00
 0x10001cd0,c_GAM_node::Func_10001cd0,48,100.00
 0x10001d00,c_GAM_node::Func_10001d00,96,100.00
 0x10001d60,c_GAM_1d60::Func_10001d60,32,100.00
 0x10001d80,c_GAM_node::SetOwner,80,100.00
 0x10002520,c_GAM_node::Forward,48,100.00
+0x10002550,c_GUI_node::Broadcast,208,100.00
 0x10002620,c_GAM_node::Func_10002620,48,100.00
 0x10002650,c_GAM_node::Invalidate,48,100.00
 0x10002680,c_GAM_node::Revalidate,48,100.00
@@ -82,6 +84,7 @@ address,name,size,match
 0x10006890,c_GAM_fwd::Get10,16,100.00
 0x10006a70,GAM_ReleaseHolder,48,100.00
 0x10007210,c_GUIB_font::CreateRange,128,100.00
+0x10007380,c_GUI_measure::Recalc,240,100.00
 0x10007470,c_GAM_fwd::Func_10007470,48,100.00
 0x10007640,c_GAM_fwd::GetRange2,32,100.00
 0x10007660,c_GAM_fwd::Func_10007660,32,100.00
@@ -100,6 +103,7 @@ address,name,size,match
 0x1000a0c0,c_GAM_hitNode::HitTest,128,100.00
 0x1000a140,c_GAM_nodeEx::Set144,32,100.00
 0x1000a5c0,c_GAM_nodeEx::Func_1000a5c0,32,100.00
+0x1000a5e0,c_GUI_btn::OnMouse,224,100.00
 0x1000a6c0,c_GAM_nodeEx::Func_1000a6c0,64,100.00
 0x1000a700,c_GAM_nodeEx::SetMode,32,100.00
 0x1000a720,c_GAM_nodeEx::Func_1000a720,32,100.00
@@ -122,6 +126,7 @@ address,name,size,match
 0x1000b650,c_GAM_scrollView::SetDims,96,100.00
 0x1000b790,GAM_FreeHeapObj,64,100.00
 0x1000b940,c_GAM_selBox::Init,144,100.00
+0x1000b9d0,c_GUI_grid::AddRow,256,100.00
 0x1000bb80,c_GAM_selBox::Apply,144,100.00
 0x1000c1b0,c_GAM_node198::~c_GAM_node198,96,100.00
 0x1000c210,c_GAM_c210::Set118,48,100.00
@@ -132,11 +137,13 @@ address,name,size,match
 0x1000c450,c_GAM_textNode::GetText,80,100.00
 0x1000c4a0,c_GAM_nodeS::SetChar,32,100.00
 0x1000c4c0,c_GAM_c210::SetPos,80,100.00
+0x1000c510,c_GUI_scroll::SetSel,176,100.00
 0x1000c5c0,c_GAM_c210::GetSel,96,100.00
 0x1000d4d0,c_GAM_editW::MeasureTo,144,100.00
 0x1000dc60,c_GAM_inner::SwapF0,32,100.00
 0x1000dc80,c_GAM_inner::GetF0,16,100.00
 0x1000dc90,c_GAM_inner::Func_1000dc90,16,100.00
+0x1000dde0,c_GUI_listBox::Select,160,100.00
 0x1000de80,c_GAM_inner::SetRangeFlag,128,92.19
 0x1000df00,c_GAM_inner::CountFlagged,48,100.00
 0x1000df30,c_GAM_inner::GetFlagged,112,100.00
@@ -172,6 +179,7 @@ address,name,size,match
 0x10014ca0,c_GAM_slider::SetValue,112,100.00
 0x10014d10,c_GAM_misc::Get104,16,100.00
 0x10015090,c_GAM_rangeCtl::SetCfg,112,100.00
+0x10015570,c_GUI_slider::OnDrag,224,100.00
 0x100157d0,c_GAM_node360::~c_GAM_node360,16,100.00
 0x10015c20,c_GAM_styleNode::SetStyle,96,100.00
 0x10015e10,c_GAM_tabCtl::Select,112,100.00
@@ -202,6 +210,7 @@ address,name,size,match
 0x1001afc0,c_GAM_escNode::Handle,96,30.21
 0x1001b530,c_GAM_dlgItems::RemoveByMask,144,100.00
 0x1001b5c0,c_GAM_uiItems::RemoveAt,192,20.31
+0x1001be20,c_GUI_tabs::SetColors,224,100.00
 0x1001bf00,c_GAM_cellGrid::SetCellSlot,112,29.46
 0x1001bf80,c_GAM_dlgItems::SetItemTextA,160,100.00
 0x1001c020,c_GAM_dlgItems::SetItemTextB,160,100.00
@@ -209,6 +218,7 @@ address,name,size,match
 0x1001c120,c_GAM_panelF4::Layout,128,100.00
 0x1001c5f0,c_GUI_upView::RefreshElems,160,100.00
 0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
+0x1001d1f0,GUI_Unescape,208,99.52
 0x1001d960,GAM_UniPage_Traps,288,41.67
 0x1001e460,GAM_API_1001e460,16,100.00
 0x1001e5d0,GAM_API_1001e5d0,16,100.00
@@ -238,11 +248,17 @@ address,name,size,match
 0x10020580,c_GAM_quad::c_GAM_quad,16,100.00
 0x100209f0,c_GAM_triple::c_GAM_triple,32,100.00
 0x10020a10,c_GAM_vec3f::Add,80,100.00
+0x10020d40,c_GUI_curve::SetPos,192,16.15
+0x10020e00,c_GUI_curve::SetTan,192,13.02
+0x10020ec0,c_GUI_curve::GetPos,192,100.00
 0x10020f80,GAM_VecScale,80,100.00
+0x10020fd0,c_GUI_curve::GetTan,192,100.00
 0x10021ce0,c_GAM_list::Set3c,48,100.00
 0x10021e80,GAM_Tokenize,112,100.00
 0x10021fb0,GAM_StripComments,96,100.00
+0x10022010,GUI_ParseInt,176,100.00
 0x100220c0,GAM_GetFileName,80,100.00
+0x10022550,GUI_QueueTake,176,100.00
 0x10022f90,GAM_CreateFile,48,100.00
 0x10022fc0,GAM_OpenFile,64,100.00
 0x10023000,GAM_CloseHandle,16,100.00

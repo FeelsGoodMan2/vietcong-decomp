@@ -36,6 +36,14 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
   Testing one variable twice lets the compiler fold the second test.
 - `xor eax,eax; test n; jbe` followed by `rep stosd` and a later `buf[eax] = 0` is a fill loop the compiler turned
   into memset: write `for (k = 0; k < n; k++) buf[k] = ' '; buf[k] = 0;`, not `memset`.
+- Several early `return 0`s: MSVC clones small epilogues or merges them all at the end. When the original keeps the first
+  ones separate and shares one copy in the middle, write `goto fail;` for the shared ones and put the label inside the last
+  test: `if (last) { fail: return 0; }`.
+- Loop bound with `jb` against an end address (`cmp esi, &arr[64]; jb`) means the index is `unsigned`; `jl` means `int`.
+- `sub ecx, 2; je` for a lone comparison is a one-case `switch`. The order of `case` bodies in the asm is the source order.
+- A linked list walked with `prev`: `c = h->m_next; pp = &h->m_next; while (c) {...; pp = &c->m_next; c = *pp;}`.
+- `mov eax,ebx; and eax,0xffff; je` / `shr eax,16; je` (value kept, then compared again) comes from an inline helper taking
+  the masked value as a parameter; the direct expression becomes `test ebx,0xffff0000`.
 - A plain `while (cond) {...}` produces the rotated loop that keeps the condition value in `eax`.
 - A float parameter makes MSVC cache an import pointer in a callee-saved register instead of the parameter.
 - Dead argument slots are reused for locals by the compiler itself – just declare a local.
