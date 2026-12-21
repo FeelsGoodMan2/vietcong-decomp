@@ -59,3 +59,15 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 
 - eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
 - Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
+- `fld [mem]; fstp [dst]` for a plain float copy (instead of an integer `mov` pair) means the value went through an
+  inline setter or getter with a `float` parameter or result: `void SetX(float v) { m_trs->x = v; m_flags |= 4; }`.
+- Clamps that always store back are the ternary form: `a = a < 0xa0 ? a : 0xa0;`, not `if (a >= 0xa0) a = 0xa0;`.
+- `jbe` first and the pointer copy (`mov ecx,eax`) after it, with one `add ecx,4` per element, is an index that starts at 0
+  and is post-incremented: `int k = 0; for (i = 0; i < n; i++) { a = d[k++]; b = d[k++]; }`.
+- `cmp ecx,eax; ja` with the call result on the right is `len > f()`; swap the operands of `==` to swap the `cmp` operands.
+- An extra 12 bytes of frame plus an int copy after a call that returns a vector: declare first, assign later
+  (`c_Vector3 p; p = o->GetPos();`), not an initialiser.
+- One variable reused for several `fwrite(&i, ...)` calls or a later loop explains locals that share a stack slot.
+- With `/Ob2` MSVC6 also inlines functions defined later in the same file: moving the callee below is not enough, use
+  another file.
+- A jump table whose last entries point at the epilogue is explicit `case 3: case 4: break;` next to a non-empty `default`.
