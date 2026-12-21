@@ -2116,6 +2116,57 @@ void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode, c_Vector3 *pos)
     h->m_pl->m_678->SetMode(v, pos);
 }
 
+// FUNCTION: GAME 0x101bbe70
+int SC_P_Ai_GetBattleMode(s_SC_plHandle *h)
+{
+    if (h) {
+        switch (h->m_pl->m_678->m_20c) {
+        case 0:
+            return 0;
+        case 1:
+            return 1;
+        case 5:
+            return 5;
+        case 2:
+            return 2;
+        case 3:
+            return 4;
+        case 4:
+            return 3;
+        default:
+            COM_message("SC_P_Ai_GetBattleMode: unknown mode: %d", h->m_pl->m_678->m_20c);
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x101bbee0
+void SC_P_Ai_SetPeaceMode(s_SC_plHandle *h, int mode)
+{
+    if (!h)
+        return;
+    int v;
+    switch (mode) {
+    case 0:
+        v = 0;
+        break;
+    case 1:
+        v = 1;
+        break;
+    case 2:
+        v = 2;
+        break;
+    case 3:
+        v = 3;
+        break;
+    default:
+        COM_message("SC_P_Ai_SetPeaceMode: unknown mode: %d", mode);
+        return;
+    }
+    h->m_pl->m_678->Func_1019e9e0(v);
+    h->m_pl->m_678->Func_101a38c0();
+}
+
 // FUNCTION: GAME 0x101bbc70
 void SC_P_Ai_SetMode(s_SC_plHandle *h, int mode)
 {
@@ -4261,4 +4312,54 @@ void SC_SetViewAnimEx(char *file, int a, int b, int c, s_SC_vaEnt *e)
         g_10777650.m_98 = GAM_10032b80(r, b);
     } else
         COM_message("SC_SetViewAnim( '%s' ) failed", file);
+}
+
+struct s_SC_dynView {
+    unsigned char _00[0x10];
+    c_Vector3 m_10;                 // +0x10
+    int m_1c;                       // +0x1c
+    float m_20;                     // +0x20
+    unsigned char _24[0x4c];
+    c_Vector3 m_70;                 // +0x70
+    unsigned char _7c[0xf0];
+};
+
+struct s_SC_addDyn {
+    c_Vector3 m_00;
+    float m_0c;
+    c_Vector3 m_10;
+};
+
+struct s_SC_dynEnt {
+    unsigned char _00[0x8c];
+    c_PHS_do *m_8c;                 // +0x8c
+};
+
+struct s_SC_dynNod {
+    unsigned char _00[0x70];
+    s_SC_dynEnt *m_70;              // +0x70
+};
+
+// FUNCTION: GAME 0x101bdc60
+void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_addDyn *a)
+{
+    s_SC_dynView d;
+    s_SC_dynNod *n = (s_SC_dynNod *)BES_GetNod(root, name);
+    if (!n) {
+        COM_message("SC_NOD_AddDynamic: [ %s ] not found", name);
+        return;
+    }
+    s_SC_dynEnt *e = n->m_70;
+    if (e && e->m_8c) {
+        PHS_GetObjectKinetics(e->m_8c, (c_PHS_dynamo *)&d);
+        d.m_10 = a->m_00;
+        if (a->m_0c != 0.0f) {
+            d.m_1c = 1;
+            d.m_20 = a->m_0c;
+            d.m_70 = a->m_10;
+        } else
+            d.m_1c = 0;
+        PHS_SetObjectKinetics(e->m_8c, (c_PHS_dynamo *)&d);
+    } else
+        COM_message("SC_NOD_AddDynamic failed");
 }
