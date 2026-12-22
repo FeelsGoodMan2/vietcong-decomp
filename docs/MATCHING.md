@@ -151,6 +151,10 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Frame a few dwords too large: one variable for several short reads. Second half of a function equals another export: an inline copy of it.
 - Allocation wrappers: `HeapAlloc` directly, an inline `Alloc(size)` and a macro all give different scratch registers; try all three.
 - `(float)fabs(x)` before comparing with a constant gives `fcomp dword` instead of `qword`.
+- A whole library a few swapped instructions off everywhere: try it without `/G6`. Speex and the GameSpy SDK in `logs.dll`
+  (0x1013e580 and up) were built that way; such files are named `*_gb_*` and `tools/build.ps1` drops the flag for them.
+- An error return placed at the function's end: wrap the body in `if (ok) { ... } return err;`.
+- Byte loads merged into one word load: write the code in place instead of in an inline helper.
 
 ## Known unsolved patterns (stubbed)
 

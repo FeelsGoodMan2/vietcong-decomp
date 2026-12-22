@@ -17,7 +17,7 @@ $env:LIB = "$vc6\LIB"
 
 # Per-module compiler flags. /O2 implies /Gy (one COMDAT per function),
 # which tools/compare.py relies on.
-$common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/G6", "/D", "WIN32", "/D", "NDEBUG", "/D", "_WINDOWS")
+$common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/D", "WIN32", "/D", "NDEBUG", "/D", "_WINDOWS")
 $flags = @{
     "pdcs"     = @()
     "pd3d8"    = @()
@@ -34,7 +34,9 @@ foreach ($m in $Modules) {
     Get-ChildItem $out -Filter *.obj -ErrorAction SilentlyContinue | Remove-Item
     foreach ($f in Get-ChildItem $src -Include *.cpp, *.c -Recurse) {
         $obj = Join-Path $out ($f.BaseName + ".obj")
-        & cl.exe @common @($flags[$m]) "/Fo$obj" $f.FullName
+        # Speex and the GameSpy SDK inside logs.dll were built without /G6: files named *_gb_*
+        $cpu = if ($f.BaseName -like "*_gb_*") { @() } else { @("/G6") }
+        & cl.exe @common @cpu @($flags[$m]) "/Fo$obj" $f.FullName
         if ($LASTEXITCODE -ne 0) { $failed++ }
     }
 }

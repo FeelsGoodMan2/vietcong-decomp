@@ -99,7 +99,9 @@ def main():
     pe = PE(os.path.join(C.ROOT, "orig", C.MODULE_FILES[mod]))
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(path))))
     env = dict(os.environ, PATH=BIN + ";" + os.environ["PATH"], INCLUDE=root + r"\include;" + VC + r"\INCLUDE")
-    flags = "/nologo /c /MT /W3 /O2 /G6 /DWIN32 /DNDEBUG /D_WINDOWS".split() + (["/Ob2"] if mod == "game" else [])
+    flags = "/nologo /c /MT /W3 /O2 /DWIN32 /DNDEBUG /D_WINDOWS".split() + (["/Ob2"] if mod == "game" else [])
+    if "_gb_" not in os.path.basename(path):  # same rule as tools/build.ps1
+        flags.append("/G6")
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
     def lines(code, masked):
