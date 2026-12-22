@@ -162,3 +162,8 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 
 - eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
 - Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
+- `add esp` not flushed before a variadic callee (`sprintf`): the C source had no prototype; call it through a non-variadic cast.
+- Jump table missing because empty cases were dropped: `return` instead of `break` in them.
+- Inline `isspace` that reads `__mb_cur_max`: C++ lacks the C macro, so define `(MB_CUR_MAX > 1 ? _isctype(c, _SPACE) : _pctype[c] & _SPACE)`.
+- Shared `return 1` in the middle of an if chain: `if (t == 0) goto ok; ... if (t == 2) { ok: return 1; }`.
+- Calls to logs.dll's own exports from inside logs.dll are declared without `dllimport`, or they compile as indirect calls.
