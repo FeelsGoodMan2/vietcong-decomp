@@ -267,33 +267,34 @@ void GAM_LookHit(s_GAM_objC *o, float r, float *best)
     }
 }
 
-struct s_SC_stat9 { float m_0; int m_4[20]; };
-extern s_SC_stat9 g_106b45b0;
+#include "sc_types.h"
+
+extern s_SC_DebriefInfo g_106b45b0;
 
 // FUNCTION: GAME 0x101bf970
-void SC_Debrief_Add(s_SC_stat9 *s)
+void SC_Debrief_Add(s_SC_DebriefInfo *s)
 {
-    g_106b45b0.m_0 += s->m_0;
-    g_106b45b0.m_4[0] += s->m_4[0];
-    g_106b45b0.m_4[1] += s->m_4[1];
-    g_106b45b0.m_4[2] += s->m_4[2];
-    g_106b45b0.m_4[3] += s->m_4[3];
-    g_106b45b0.m_4[4] += s->m_4[4];
-    g_106b45b0.m_4[5] += s->m_4[5];
-    g_106b45b0.m_4[6] += s->m_4[6];
-    g_106b45b0.m_4[7] += s->m_4[7];
-    g_106b45b0.m_4[8] += s->m_4[8];
-    g_106b45b0.m_4[9] += s->m_4[9];
-    g_106b45b0.m_4[10] += s->m_4[10];
-    g_106b45b0.m_4[11] += s->m_4[11];
-    g_106b45b0.m_4[12] += s->m_4[12];
-    g_106b45b0.m_4[13] += s->m_4[13];
-    g_106b45b0.m_4[14] += s->m_4[14];
-    g_106b45b0.m_4[15] += s->m_4[15];
-    g_106b45b0.m_4[16] += s->m_4[16];
-    g_106b45b0.m_4[17] += s->m_4[17];
-    g_106b45b0.m_4[18] += s->m_4[18];
-    g_106b45b0.m_4[19] += s->m_4[19];
+    g_106b45b0.missionTime += s->missionTime;
+    g_106b45b0.difficulty += s->difficulty;
+    g_106b45b0.missionStatus += s->missionStatus;
+    g_106b45b0.SF += s->SF;
+    g_106b45b0.LLDB += s->LLDB;
+    g_106b45b0.CIDG += s->CIDG;
+    g_106b45b0.Heli += s->Heli;
+    g_106b45b0.Jeep += s->Jeep;
+    g_106b45b0.VC += s->VC;
+    g_106b45b0.Gaz += s->Gaz;
+    g_106b45b0.Boobytrap += s->Boobytrap;
+    g_106b45b0.Caches += s->Caches;
+    g_106b45b0.Tunnels += s->Tunnels;
+    g_106b45b0.Facilities += s->Facilities;
+    g_106b45b0.Intelligence += s->Intelligence;
+    g_106b45b0.Bangs += s->Bangs;
+    g_106b45b0.Defort += s->Defort;
+    g_106b45b0.Hornster += s->Hornster;
+    g_106b45b0.Nhut += s->Nhut;
+    g_106b45b0.Bronson += s->Bronson;
+    g_106b45b0.Crocker += s->Crocker;
 }
 
 inline c_Vector3 GAM_MatPosC(s_GAM_mat4 *m)

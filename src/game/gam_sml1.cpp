@@ -316,8 +316,9 @@ s_GAM_area *GAM_FindArea(c_Vector3 *p)
     return 0;
 }
 
-struct s_SC_statS { float m_0; int m_4[20]; };
-extern s_SC_statS g_106b45b0;
+#include "sc_types.h"
+
+extern s_SC_DebriefInfo g_106b45b0;
 struct s_GAM_plyId { int _00[2]; int m_8, m_c, m_10, m_14, m_18, m_1c; int _20[0x35]; s_GAM_plyId *m_f4; int _f8[0xba1]; int m_2f7c; };
 
 // FUNCTION: GAME 0x100d17d0
@@ -325,18 +326,18 @@ void GAM_DebriefInfo_UpdateKills(s_GAM_plyId *who, s_GAM_plyId *by)
 {
     switch (who->m_2f7c) {
     case 1:
-        g_106b45b0.m_4[2]++;
+        g_106b45b0.SF++;
         break;
     case 2:
-        g_106b45b0.m_4[3]++;
+        g_106b45b0.LLDB++;
         break;
     case 3:
-        g_106b45b0.m_4[4]++;
+        g_106b45b0.CIDG++;
         break;
     case 4:
         break;
     case 5:
-        g_106b45b0.m_4[7]++;
+        g_106b45b0.VC++;
         break;
     default:
         LG(2, "GAM_DebriefInfo_UpdateKills() undefined group: %d [%d / %d / %d]", who->m_2f7c, who->m_f4->m_8, who->m_f4->m_c, who->m_f4->m_10);
@@ -347,22 +348,22 @@ void GAM_DebriefInfo_UpdateKills(s_GAM_plyId *who, s_GAM_plyId *by)
     if (who->m_2f7c == 5 || who->m_2f7c == 3) {
         switch (by->m_1c) {
         case 0:
-            g_106b45b0.m_4[14]++;
+            g_106b45b0.Bangs++;
             break;
         case 1:
-            g_106b45b0.m_4[17]++;
+            g_106b45b0.Nhut++;
             break;
         case 2:
-            g_106b45b0.m_4[19]++;
+            g_106b45b0.Crocker++;
             break;
         case 3:
-            g_106b45b0.m_4[18]++;
+            g_106b45b0.Bronson++;
             break;
         case 4:
-            g_106b45b0.m_4[15]++;
+            g_106b45b0.Defort++;
             break;
         case 5:
-            g_106b45b0.m_4[16]++;
+            g_106b45b0.Hornster++;
             break;
         }
     }

@@ -5,6 +5,7 @@
 #include <logs.h>
 #include "gam_player.h"
 #include "gam_plscript.h"
+#include "sc_types.h"
 
 #define SC_GLOBALS 0x1000
 
@@ -205,22 +206,17 @@ void SC_FadeSoundPlayer(unsigned long a, float b, float c) { COM_SndExt_PlayerFa
 // FUNCTION: GAME 0x101b9540
 s_EFF *SC_CreatePtc(unsigned long id, c_Vector3 *pos) { return PTC_Create_Static(id, pos, 1.0f, 1.0f); }
 
-// SIZE 0x2c
-struct s_SC_106b4580 {
-    unsigned long d[11];
-};
-
 // GLOBAL: GAME 0x106b4580
-s_SC_106b4580 g_106b4580;
+s_SC_BombInfo g_106b4580;
 
 // FUNCTION: GAME 0x101b9830
-void SC_SetBombInfo(s_SC_106b4580 *p) { g_106b4580 = *p; }
+void SC_SetBombInfo(s_SC_BombInfo *p) { g_106b4580 = *p; }
 
 // GLOBAL: GAME 0x107790e8
-c_Vector3 g_107790e8;
+s_SC_MissionSave g_107790e8;
 
 // FUNCTION: GAME 0x101b9790
-void SC_MissionSave(c_Vector3 *v) { g_107790e8 = *v; }
+void SC_MissionSave(s_SC_MissionSave *p) { g_107790e8 = *p; }
 
 void GAM_100c4490(int a);                           // 0x100c4490
 int GAM_100c4430(void *p, int b);                   // 0x100c4430
@@ -431,23 +427,11 @@ struct s_SC_2d98 {
     int *m_2d98;                    // +0x2d98
 };
 
-// SIZE 0x24
-struct s_SC_107c0be8 {
-    unsigned long d[9];
-};
-
 // GLOBAL: GAME 0x107c0be8
-s_SC_107c0be8 g_107c0be8;
-
-// SIZE 0x54
-struct s_SC_106b45b0 {
-    unsigned long m_00;
-    unsigned int m_difficulty;      // +0x04
-    unsigned long d[19];
-};
+s_SC_MP_SRV_settings g_107c0be8;
 
 // GLOBAL: GAME 0x106b45b0
-s_SC_106b45b0 g_106b45b0;
+s_SC_DebriefInfo g_106b45b0;
 
 struct s_SC_flags58 {
     unsigned char _00[0x58];
@@ -479,7 +463,7 @@ int SC_MP_P_GetAfterRecoverSide(s_SC_2d98 *p)
 }
 
 // FUNCTION: GAME 0x101bf6f0
-void SC_MP_GetSRVsettings(s_SC_107c0be8 *out) { *out = g_107c0be8; }
+void SC_MP_GetSRVsettings(s_SC_MP_SRV_settings *out) { *out = g_107c0be8; }
 
 // FUNCTION: GAME 0x101bf710
 int SC_MP_SRV_P_SetSideClass(void *a, int b, int c)
@@ -505,9 +489,9 @@ int SC_FadeTo(int a, int b) { return GAM_1011df90(a, b); }
 void SC_Debrief_Clear() { memset(&g_106b45b0, 0, sizeof(g_106b45b0)); }
 
 // FUNCTION: GAME 0x101bfac0
-void SC_Debrief_Get(s_SC_106b45b0 *out)
+void SC_Debrief_Get(s_SC_DebriefInfo *out)
 {
-    g_106b45b0.m_difficulty = g_difficulty;
+    g_106b45b0.difficulty = g_difficulty;
     *out = g_106b45b0;
 }
 
@@ -2389,14 +2373,14 @@ void SC_DUMMY_Set_DoNotRenHier(char *name, int on)
 }
 
 // FUNCTION: GAME 0x101bf1c0
-void SC_GetSystemTime(int *out)
+void SC_GetSystemTime(s_SC_systime *out)
 {
     SYSTEMTIME st;
     GetLocalTime(&st);
-    out[0] = st.wHour;
-    out[1] = st.wMinute;
-    out[2] = st.wSecond;
-    out[3] = st.wMilliseconds;
+    out->hours = st.wHour;
+    out->minutes = st.wMinute;
+    out->seconds = st.wSecond;
+    out->msec = st.wMilliseconds;
 }
 
 struct s_SC_sph {
@@ -2418,40 +2402,32 @@ void SC_GetLoudShot(s_SC_sph *s)
 }
 
 // FUNCTION: GAME 0x101bfe50
-void SC_PC_SetIntel(int *ids)
+void SC_PC_SetIntel(s_SC_P_intel *info)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_SetIntel() failed");
         return;
     }
     for (unsigned int i = 0; i < 10; i++)
-        g_curPlayer->SetWeapon(i + 10, ids[i], 0);
+        g_curPlayer->SetWeapon(i + 10, info->intel[i], 0);
 }
 
 // FUNCTION: GAME 0x101bfe90
-void SC_PC_GetIntel(int *ids)
+void SC_PC_GetIntel(s_SC_P_intel *info)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_GetIntel() failed");
         return;
     }
     for (int i = 0; i < 10; i++)
-        ids[i] = g_curPlayer->m_weaponIds[10 + i];
+        info->intel[i] = g_curPlayer->m_weaponIds[10 + i];
 }
 
 // FUNCTION: GAME 0x101b8f20
 float SC_2VectorsDist(c_Vector3 *a, c_Vector3 *b) { return (*a - *b).Length(); }
 
-struct s_SC_P_status {
-    float m_health;                 // +0x00
-    float m_10;                     // +0x04
-    int m_08;                       // +0x08
-    int m_0c;                       // +0x0c
-    unsigned int m_pl10;            // +0x10
-};
-
 // FUNCTION: GAME 0x101ba2c0
-void SC_P_GetInfo(s_SC_plHandle *h, s_SC_P_status *out)
+void SC_P_GetInfo(s_SC_plHandle *h, s_SC_P_getinfo *out)
 {
     if (h) {
         c_GAM_player *pl = h->m_pl;
@@ -2459,11 +2435,11 @@ void SC_P_GetInfo(s_SC_plHandle *h, s_SC_P_status *out)
             memset(out, 0, sizeof(*out));
             return;
         }
-        out->m_health = pl->m_2d0->m_health;
-        out->m_10 = pl->m_2d0->m_10;
-        out->m_08 = pl->m_08;
-        out->m_0c = pl->m_0c;
-        out->m_pl10 = pl->m_10;
+        out->cur_hp = pl->m_2d0->m_health;
+        out->max_hp = pl->m_2d0->m_10;
+        out->side = pl->m_08;
+        out->group = pl->m_0c;
+        out->member_id = pl->m_10;
     }
 }
 
@@ -3335,29 +3311,24 @@ struct s_GAM_pl3a8 {
     int m[10];
 };
 
-struct s_GAM_out28 {
-    unsigned char _00[0x28];
-    int m[10];
-};
-
 // FUNCTION: GAME 0x101ba0d0
-int SC_P_GetWeapons(s_SC_plHandle *h, s_GAM_out28 *out)
+int SC_P_GetWeapons(s_SC_plHandle *h, s_SC_P_Create *out)
 {
     if (!h)
         return 0;
     s_GAM_pl3a8 *p = (s_GAM_pl3a8 *)h->m_pl;
     if (!p)
         return 0;
-    out->m[0] = p->m[0];
-    out->m[1] = p->m[1];
-    out->m[2] = p->m[2];
-    out->m[3] = p->m[3];
-    out->m[4] = p->m[4];
-    out->m[5] = p->m[5];
-    out->m[6] = p->m[6];
-    out->m[7] = p->m[7];
-    out->m[8] = p->m[8];
-    out->m[9] = p->m[9];
+    out->weap_knife = p->m[0];
+    out->weap_pistol = p->m[1];
+    out->weap_main1 = p->m[2];
+    out->weap_main2 = p->m[3];
+    out->weap_slot1 = p->m[4];
+    out->weap_slot6 = p->m[5];
+    out->weap_slot7 = p->m[6];
+    out->weap_slot8 = p->m[7];
+    out->weap_slot9 = p->m[8];
+    out->weap_slot10 = p->m[9];
     return 1;
 }
 
@@ -4055,14 +4026,6 @@ int SC_NOD_GetPosFromANM(int id, float t, c_Vector3 *out)
     return 0;
 }
 
-struct s_SC_lightDef {
-    c_Vector3 m_pos;
-    float m_0c;
-    c_Vector3 m_col;
-    float m_1c;
-    int m_20;
-};
-
 struct s_SC_light44 {
     c_Vector3 m_pos;
     float m_0c;
@@ -4075,24 +4038,24 @@ struct s_SC_light44 {
 };
 
 // FUNCTION: GAME 0x101bfd40
-void SC_CreateLight(s_SC_lightDef *d)
+void SC_CreateLight(s_SC_light *d)
 {
     s_SC_light44 l;
     unsigned long fl;
     memset(&l, 0, sizeof(l));
-    l.m_pos.x = d->m_pos.x;
-    l.m_pos.y = d->m_pos.y;
-    l.m_pos.z = d->m_pos.z;
-    l.m_0c = d->m_0c;
+    l.m_pos.x = d->r;
+    l.m_pos.y = d->g;
+    l.m_pos.z = d->b;
+    l.m_0c = d->rad;
     l.m_10 = 0.0f;
     l.m_14 = 0.0f;
     l.m_18 = 0.0f;
     l.m_1c = 1.0f;
     l.m_20 = 0x80;
-    l.m_col = d->m_col;
-    if (d->m_20)
+    l.m_col = d->pos;
+    if (d->decrease_radius)
         fl |= 1;
-    COM_ExLight_Add((s_lig_light *)&l, d->m_1c, fl);
+    COM_ExLight_Add((s_lig_light *)&l, d->time, fl);
 }
 
 
@@ -4125,16 +4088,12 @@ int SC_GetScriptHelper(char *name, s_SC_entPos *out)
     return 1;
 }
 
-struct s_SC_m9 {
-    c_Vector3 a, b, c;
-};
-
 struct s_SC_nodCore {
     int _00;
     unsigned int m_04;
     unsigned int **m_08;
     unsigned char _0c[0x50];
-    s_SC_m9 *m_5c;
+    s_SC_NOD_transform *m_5c;
     int _60;
     unsigned int m_64;
 };
@@ -4145,17 +4104,17 @@ struct s_SC_nodHdr {
 };
 
 // FUNCTION: GAME 0x101be4b0
-void SC_NOD_SetTransform(s_NOD *n, s_SC_m9 *m)
+void SC_NOD_SetTransform(s_NOD *n, s_SC_NOD_transform *m)
 {
     s_SC_nodHdr *h = (s_SC_nodHdr *)n;
-    s_SC_m9 *d = h->m_04->m_5c;
-    d->a = m->a;
-    d->b.x = m->b.x;
-    d->b.y = m->b.y;
-    d->b.z = m->b.z;
-    d->c.x = m->c.x;
-    d->c.y = m->c.y;
-    d->c.z = m->c.z;
+    s_SC_NOD_transform *d = h->m_04->m_5c;
+    d->loc = m->loc;
+    d->rot.x = m->rot.x;
+    d->rot.y = m->rot.y;
+    d->rot.z = m->rot.z;
+    d->scale.x = m->scale.x;
+    d->scale.y = m->scale.y;
+    d->scale.z = m->scale.z;
     h->m_04->m_64 |= 0xc;
     s_SC_nodCore *c = h->m_04;
     for (unsigned int i = 0; i < c->m_04; i++)
@@ -4329,12 +4288,6 @@ struct s_SC_dynView {
     unsigned char _7c[0xf0];
 };
 
-struct s_SC_addDyn {
-    c_Vector3 m_00;
-    float m_0c;
-    c_Vector3 m_10;
-};
-
 struct s_SC_dynEnt {
     unsigned char _00[0x8c];
     c_PHS_do *m_8c;                 // +0x8c
@@ -4346,7 +4299,7 @@ struct s_SC_dynNod {
 };
 
 // FUNCTION: GAME 0x101bdc60
-void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_addDyn *a)
+void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_OBJ_dynamic *a)
 {
     s_SC_dynView d;
     s_SC_dynNod *n = (s_SC_dynNod *)BES_GetNod(root, name);
@@ -4357,11 +4310,11 @@ void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_addDyn *a)
     s_SC_dynEnt *e = n->m_70;
     if (e && e->m_8c) {
         PHS_GetObjectKinetics(e->m_8c, (c_PHS_dynamo *)&d);
-        d.m_10 = a->m_00;
-        if (a->m_0c != 0.0f) {
+        d.m_10 = a->velocity;
+        if (a->rot_speed != 0.0f) {
             d.m_1c = 1;
-            d.m_20 = a->m_0c;
-            d.m_70 = a->m_10;
+            d.m_20 = a->rot_speed;
+            d.m_70 = a->rot_axis;
         } else
             d.m_1c = 0;
         PHS_SetObjectKinetics(e->m_8c, (c_PHS_dynamo *)&d);

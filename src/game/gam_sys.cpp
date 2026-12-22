@@ -563,18 +563,16 @@ int GAM_10118050()
     return 0;
 }
 
-struct s_GAM_3c {
-    int v[0xf];
-};
+#include "sc_types.h"
 
 // GLOBAL: GAME 0x10770e88
-s_GAM_3c g_10770e88;
+s_SC_MP_hud g_10770e88;
 
 // FUNCTION: GAME 0x1011aa00
-void GAM_1011aa00(const s_GAM_3c *p) { g_10770e88 = *p; }
+void GAM_1011aa00(const s_SC_MP_hud *p) { g_10770e88 = *p; }
 
 // FUNCTION: GAME 0x1011aa20
-void GAM_1011aa20(s_GAM_3c *p) { *p = g_10770e88; }
+void GAM_1011aa20(s_SC_MP_hud *p) { *p = g_10770e88; }
 
 class c_GAM_pair2 {
 public:
@@ -654,10 +652,10 @@ int g_10770e84;
 void GAM_10122e50() { g_10770e84 = g_10209734; }
 
 // GLOBAL: GAME 0x1075cde0
-s_GAM_3c g_1075cde0;
+s_SC_MP_hud g_1075cde0;
 
 // FUNCTION: GAME 0x101259c0
-void SC_MP_HUD_SetTabInfo(const s_GAM_3c *p) { g_1075cde0 = *p; }
+void SC_MP_HUD_SetTabInfo(const s_SC_MP_hud *p) { g_1075cde0 = *p; }
 
 // GLOBAL: GAME 0x10776914
 int g_10776914;

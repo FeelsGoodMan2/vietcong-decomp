@@ -66,15 +66,10 @@ void SC_GetPls(s_GAM_sphere *s, int **out, unsigned int *count)
     *count = n;
 }
 
-struct s_GAM_plInfo {
-    s_GAM_plT *m_pl;
-    int m_side;
-    int m_state;
-    char *m_name;
-};
+#include "sc_types.h"
 
 // FUNCTION: GAME 0x101bf390
-int SC_MP_EnumPlayers(s_GAM_plInfo *out, unsigned int *max, int side)
+int SC_MP_EnumPlayers(s_SC_MP_EnumPlayers *out, unsigned int *max, int side)
 {
     unsigned int i;
     unsigned int n = 0;
@@ -88,21 +83,21 @@ int SC_MP_EnumPlayers(s_GAM_plInfo *out, unsigned int *max, int side)
     n = 0;
     for (i = 0; i < 64; i++)
         if (g_107ae9c8[i] && !(g_107ae9c8[i]->m_0c & 0x20) && (side == -1 || side == g_107ae9c8[i]->m_side)) {
-            out[n].m_pl = g_107ae9c8[i];
-            out[n].m_side = g_107ae9c8[i]->m_side;
-            out[n].m_name = g_107ae9c8[i]->m_name;
+            out[n].id = g_107ae9c8[i];
+            out[n].side = g_107ae9c8[i]->m_side;
+            out[n].name = g_107ae9c8[i]->m_name;
             switch (g_107ae9c8[i]->m_state) {
             case 0:
             case 1:
             case 3:
-                out[n].m_state = 0;
+                out[n].status = 0;
                 break;
             case 4:
             case 5:
-                out[n].m_state = 1;
+                out[n].status = 1;
                 break;
             case 6:
-                out[n].m_state = 2;
+                out[n].status = 2;
                 break;
             }
             n++;
