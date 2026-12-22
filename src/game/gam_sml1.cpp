@@ -242,9 +242,8 @@ inline c_Vector3 GAM_MatPosS(s_GAM_matS *m)
 {
     c_Vector3 v;
     if (!m) {
-        c_Vector3 z;
-        memset(&z, 0, sizeof(z));
-        return z;
+        memset(&v, 0, sizeof(v));
+        return v;
     }
     float w = 1.0f / m->m[3][3];
     v.x = m->m[3][0] * w;
@@ -258,7 +257,7 @@ struct s_GAM_glow { int m_0; int m_4; int _08[4]; s_GAM_glowO *m_18; };
 extern s_GAM_glow **g_106ad2a8;
 extern unsigned int g_106aff10;
 
-// STUB: GAME 0x100cc210 two registers swapped in the position copy
+// FUNCTION: GAME 0x100cc210
 int GAM_GlowPos(int id, c_Vector3 *out)
 {
     for (unsigned int i = 0; i < g_106aff10; i++)

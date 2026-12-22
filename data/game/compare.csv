@@ -942,7 +942,7 @@ address,name,size,match
 0x100cb820,c_GAM_Item8::Func_100cb820,448,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
 0x100cc180,c_GAM_witem::Reset,144,82.64
-0x100cc210,GAM_GlowPos,176,96.59
+0x100cc210,GAM_GlowPos,176,100.00
 0x100cc760,GAM_NetObjRemove,256,100.00
 0x100cc860,GAM_RenderGlows,112,100.00
 0x100cc8d0,GAM_GlowPurge,64,100.00

@@ -81,6 +81,11 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
   (`void *t = n->m_4->m_5c; if (fread(t, ...))`).
 - `and reg,8; test al,al`: constant on the left, `if (0 != (x & 8))`.
 - In a dialog proc, `break` to the shared `return 0` instead of `return 0` in the case swaps `pop esi` / `xor eax,eax`.
+- Matrix position getter: clear and return the result local itself (`if (!m) { memset(&v, 0, sizeof v); return v; }`);
+  a second zero local swaps two registers.
+- `fld st(0); fadd [x]` can come from an embedded assignment, `c.x += (d = h * 0.05f);`.
+- `test ecx,ecx; jl` on a computed index: an inline `GetIdx()` returning -1 when out of range, then `if (k >= 0)`.
+- An int copy of a float global used after a call is a local: `float a = g; ... a - f()`.
 
 ## Known unsolved patterns (stubbed)
 
