@@ -174,3 +174,5 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - RSA code at 0x100ee000-0x100f0c10 is Crypto++ 1.x on top of PGP mpilib (16-bit SecBlock). Crypto++ 2.3 (new Integer class) and 5.0 are too new.
 - List search: if nothing re-tests the pointer after the `_stricmp` loop, nest the follow-up inside the `if` and return there; if `test p,p` follows, `break` plus `if (!p)`.
 - `jbe` after `test` on an unsigned means `if (n > 0)`. Float min/max with int `mov` instead of fld/fstp: if/else assignments, not nested `?:`.
+- `[base+idx]` operand order: index through a reference (`T *&q = e->m_arr; q[j]`). `test reg,reg` kept after `add reg,4` in save functions: `size += n` in both arms of `if (p)`.
+- An early `return` block that stays in place after `if (a || b)`: put the test in a `static __forceinline bool Bad(x)`.
