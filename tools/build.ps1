@@ -35,8 +35,8 @@ foreach ($m in $Modules) {
     foreach ($f in Get-ChildItem $src -Include *.cpp, *.c -Recurse) {
         $obj = Join-Path $out ($f.BaseName + ".obj")
         # GameSpy SDK (files named *_gb_*) and Speex (src/logs/speex) inside logs.dll were built
-        # without /G6, Speex also with /Ob2
-        $cpu = @(if ($f.BaseName -like "*_gb_*") { } elseif ($f.Directory.Name -eq "speex") { "/Ob2" } else { "/G6" })
+        # without /G6, Speex also with /Ob2; PGP mpilib (src/logs/mpilib) with both
+        $cpu = @(if ($f.BaseName -like "*_gb_*") { } elseif ($f.Directory.Name -eq "speex") { "/Ob2" } elseif ($f.Directory.Name -eq "mpilib") { "/G6"; "/Ob2" } else { "/G6" })
         & cl.exe @common @cpu @($flags[$m]) "/Fo$obj" $f.FullName
         if ($LASTEXITCODE -ne 0) { $failed++ }
     }
