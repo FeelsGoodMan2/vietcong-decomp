@@ -35,7 +35,7 @@ foreach ($m in $Modules) {
     foreach ($f in Get-ChildItem $src -Include *.cpp, *.c -Recurse) {
         $obj = Join-Path $out ($f.BaseName + ".obj")
         # Speex and the GameSpy SDK inside logs.dll were built without /G6: files named *_gb_*
-        $cpu = if ($f.BaseName -like "*_gb_*") { @() } else { @("/G6") }
+        $cpu = @(if ($f.BaseName -notlike "*_gb_*") { "/G6" })
         & cl.exe @common @cpu @($flags[$m]) "/Fo$obj" $f.FullName
         if ($LASTEXITCODE -ne 0) { $failed++ }
     }
