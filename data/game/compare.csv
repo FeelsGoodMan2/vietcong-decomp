@@ -454,6 +454,7 @@ address,name,size,match
 0x10025f80,c_GAM_par2::SetA,112,100.00
 0x10025ff0,c_GAM_par2::GetB,48,100.00
 0x10026020,c_GAM_par2::SetB,112,100.00
+0x10026090,c_ED_tracks::Near,544,24.26
 0x100264c0,c_GAM_vec::Add,32,100.00
 0x100264e0,c_GAM_trackS::SetTime,224,100.00
 0x100265c0,c_ED_tracks::Sample,336,100.00
@@ -541,6 +542,7 @@ address,name,size,match
 0x10039fe0,ED_DeselectType11,144,34.03
 0x1003a070,ED_DeselectRootType0d,160,33.12
 0x1003a520,ED_MatFromAngles,240,100.00
+0x1003a610,ED_CopyNodeProps,448,25.22
 0x1003aae0,c_ED_slotC::Clone,400,100.00
 0x10041cd0,c_GAM_vec3f::Div,80,100.00
 0x10041d20,c_GAM_vec::Dot,32,87.50
@@ -731,6 +733,7 @@ address,name,size,match
 0x100740e0,ED_PickLightColor,256,48.05
 0x100741e0,GAM_DlgPickColor,272,100.00
 0x100747c0,ED_CmdFlags,256,40.23
+0x100748c0,ED_CmdSelFlags,608,33.88
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,16,62.50
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00
@@ -786,9 +789,11 @@ address,name,size,match
 0x10086bb0,c_GAM_e158Tab::GetCur,48,100.00
 0x10086d80,ED_AnimClose,288,100.00
 0x10086ea0,GAM_10086ea0,80,100.00
+0x10087200,ED_CmdChangeAll,624,100.00
 0x10087b80,c_GAM_tree::IsFlag8,32,100.00
 0x10087ba0,c_GAM_posN::GetScale,256,100.00
 0x10087ca0,GAM_EffSph_Build,208,100.00
+0x10087d70,ED_QuerySpheres,368,93.48
 0x10087f00,GAM_GetEffSph,240,100.00
 0x10087ff0,c_GAM_pk5::Pack,64,100.00
 0x10088030,c_GAM_rec5::At,16,100.00
@@ -816,6 +821,7 @@ address,name,size,match
 0x1008abb0,GAM_LinkSelf,64,100.00
 0x1008abf0,ED_SceneUndoEnd,432,100.00
 0x1008b690,ED_SaveAreas,240,100.00
+0x1008b780,ED_SAREA_Load,528,51.14
 0x1008b990,GAM_SndSwInit,16,100.00
 0x1008b9a0,GAM_SndSwRelease,16,100.00
 0x1008b9b0,ED_BES_InitScripts,352,100.00
@@ -881,6 +887,7 @@ address,name,size,match
 0x100a1670,c_GAM_camDef::Set,400,100.00
 0x100a1800,c_GAM_camDef::Reset,352,100.00
 0x100a47d0,ED_ResetView,96,100.00
+0x100a4830,GAM_ApplySectorLight,416,100.00
 0x100a49d0,c_GAM_slotOwner::FreeAll,464,100.00
 0x100a4e70,c_GAM_nameSets::AddName,928,100.00
 0x100a5210,c_GAM_nameSets::Remove,256,100.00
