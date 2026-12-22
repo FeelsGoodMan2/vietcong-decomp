@@ -176,3 +176,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `jbe` after `test` on an unsigned means `if (n > 0)`. Float min/max with int `mov` instead of fld/fstp: if/else assignments, not nested `?:`.
 - `[base+idx]` operand order: index through a reference (`T *&q = e->m_arr; q[j]`). `test reg,reg` kept after `add reg,4` in save functions: `size += n` in both arms of `if (p)`.
 - An early `return` block that stays in place after `if (a || b)`: put the test in a `static __forceinline bool Bad(x)`.
+- A global used by one translation unit only is `static` in the original; VC6 then drops repeated null tests (script list 0x110a15cc).
+- `(pos & 0xffffffff00000000) + lo` gives `xor eax,eax; add; adc`, while `(u64)hi << 32` calls a 64-bit helper.
+- One reused length variable (`l = 4; memcpy(p, &x, l); pos += l; l = n * 4; ...`) keeps `add 4` separate. `((unsigned int)p[i] & 0xff)` on a char keeps the redundant `and`.
