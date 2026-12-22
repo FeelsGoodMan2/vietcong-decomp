@@ -170,3 +170,7 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Double zero store with the jump past both: `if (p) { BES_FREE(p); p = 0; }`. Dword `fcomp`: `(float)fabs(x) < 0.2f` (qword without the cast).
 - `x=0; y=0; z=0;` stores ascending, `x=y=z=0` stores z first.
 - Constants loaded into registers before a run of stores: one local object pointer plus inline setters taking the constants as parameters.
+- libjpeg in logs.dll (0x1005xxxx-0x1006xxxx) is IJG 6a: no `client_data` in cinfo, UINT16 is `unsigned int`, only JDCT_ISLOW; LOCAL functions need `static inline`.
+- RSA code at 0x100ee000-0x100f0c10 is Crypto++ 1.x on top of PGP mpilib (16-bit SecBlock). Crypto++ 2.3 (new Integer class) and 5.0 are too new.
+- List search: if nothing re-tests the pointer after the `_stricmp` loop, nest the follow-up inside the `if` and return there; if `test p,p` follows, `break` plus `if (!p)`.
+- `jbe` after `test` on an unsigned means `if (n > 0)`. Float min/max with int `mov` instead of fld/fstp: if/else assignments, not nested `?:`.
