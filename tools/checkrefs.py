@@ -8,6 +8,7 @@ original and compared with the symbol the recompiled code uses:
 
 Usage: .venv/Scripts/python tools/checkrefs.py <module>      exit code 1 if anything differs
 """
+import csv
 import glob
 import os
 import re
@@ -89,6 +90,9 @@ def main():
     objs = [RefObj(p) for p in glob.glob(os.path.join(ROOT, "build", mod, "*.obj"))]
     notes = list(annotations(mod))
     known = {}  # mangled symbol -> annotated addresses
+    for r in csv.DictReader(open(os.path.join(ROOT, "data", mod, "functions.csv"))):
+        if r["name"].startswith("?"):  # exported: the mangled name is known
+            known.setdefault(r["name"], set()).add(int(r["address"], 16))
     funcs = []
     for kind, addr, name, path, line in notes:
         pre = mangled_prefixes(name)

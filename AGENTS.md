@@ -21,7 +21,7 @@ Matching decompilation of Vietcong 1.60: C++ that MSVC6 SP5 compiles to the orig
 - Skip: scalar deleting dtors (`test [esp+8],1` + `operator delete`), SEH funclets, atexit initialisers,
   functions with `fs:[0]` frames, virtual calls on classes nobody has mapped yet.
 
-## Loop (game.dll; other modules work the same)
+## Loop (game.dll; other modules work the same, with `VC_MODULE=logs` set for find.py and cdump.py)
 
 ```sh
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | grep -iE " error"
