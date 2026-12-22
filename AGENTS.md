@@ -27,9 +27,11 @@ Matching decompilation of Vietcong 1.60: C++ that MSVC6 SP5 compiles to the orig
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | grep -iE " error"
 .venv/Scripts/python.exe tools/compare.py game | grep 0xADDR                          # MATCH / DIFF %
 .venv/Scripts/python.exe tools/compare.py game -v --only 0xADDR | grep "≠" | grep -v "\* "   # differing lines
-.venv/Scripts/python.exe tools/cdump.py ADDR                                          # disassemble original
+.venv/Scripts/python.exe tools/dump.py ADDR...                                        # annotated disassembly: args/locals, callee signatures, strings
+.venv/Scripts/python.exe tools/cdump.py ADDR                                          # plain disassembly
 .venv/Scripts/python.exe tools/find.py todo|scan|names ...                            # pick work, resolve imports/strings
-.venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try statement orders (registers/scheduling)
+.venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try hand-marked statement orders
+.venv/Scripts/python.exe tools/autopermute.py game --min 90                           # finish near-miss stubs on the CPU; then --apply
 ```
 
 Before committing: `checkrefs.py game` (constants, globals and callees that compare.py masks; must say `0 wrong`), `compare.py game --write`, `python -I tools/progress.py`, then `git add src data docs`.

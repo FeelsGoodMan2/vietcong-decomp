@@ -1,0 +1,808 @@
+"""Automatic permuter: mutates near-miss stubs until they compile to the original bytes.
+
+Uses only the CPU, no hand-placed markers (for those see permute.py). Every worker process takes one
+stub, parses its body into statements and hill-climbs over random source changes: statement order,
+operand order, inverted conditions, locals added / removed / hoisted, signedness, loop forms, early
+returns. Equal bytes with equal globals and constants prove a variant right, so changes need not
+preserve meaning by themselves. The file around the function is a precompiled header.
+
+Usage: .venv/Scripts/python tools/autopermute.py <module> [--min 90] [--max 100] [--seconds 120]
+           [--jobs N] [--only 0xADDR ...]      search; results go to build/autoperm/<module>/<addr>.txt
+       .venv/Scripts/python tools/autopermute.py <module> --apply
+           write the found matches into src/ (STUB becomes FUNCTION); then build, compare, checkrefs
+Searches resume from the best variant of earlier runs as long as the source function is unchanged.
+"""
+import argparse
+import csv
+import ctypes
+import difflib
+import glob
+import hashlib
+import json
+import multiprocessing as mp
+import os
+import random
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import capstone  # noqa: E402
+import compare as C  # noqa: E402
+from checkrefs import GLOBAL, RefObj  # noqa: E402
+from pe import PE  # noqa: E402
+from permute import isolate  # noqa: E402
+
+BIN = os.environ.get("VC6_BIN", r"G:\tools\vc6sp5-bin")
+BATCH = 12  # variants per compiler run
+VC = os.environ.get("VC6_DIR", r"G:\tools\vc6\VC98")
+
+# ---------------------------------------------------------------- statements
+# Nodes: ["s", text] ["c", comment] ["lab", text] ["if", cond, body, else|None] ["for", header, body]
+#        ["while", cond, body] ["do", body, cond] ["switch", cond, body] ["blk", body]
+SKIP = re.compile(r"\s+")
+WORD = re.compile(r"[A-Za-z_]\w*")
+
+
+class Parser:
+    def __init__(self, text):
+        self.t, self.i = text, 0
+
+    def ws(self):
+        m = SKIP.match(self.t, self.i)
+        if m:
+            self.i = m.end()
+
+    def balanced(self, stops):
+        """Text up to (not including) a stop character outside brackets and quotes."""
+        t, depth, a = self.t, 0, self.i
+        while True:
+            c = t[self.i]
+            if depth == 0 and c in stops:
+                return re.sub(r"\s*\n\s*", " ", t[a:self.i]).strip()
+            if c in "\"'":
+                self.i += 1
+                while t[self.i] != c:
+                    self.i += 2 if t[self.i] == "\\" else 1
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+                if depth < 0:
+                    raise ValueError("unbalanced")
+            elif c == "/" and t[self.i + 1] in "/*":
+                raise ValueError("comment inside statement")
+            self.i += 1
+
+    def paren(self):
+        self.ws()
+        if self.t[self.i] != "(":
+            raise ValueError("( expected")
+        self.i += 1
+        s = self.balanced(")")
+        self.i += 1
+        return s
+
+    def body(self):
+        s = self.stmt()
+        return s[1] if s[0] == "blk" else [s]
+
+    def block(self):
+        out = []
+        while True:
+            self.ws()
+            if self.t[self.i] == "}":
+                self.i += 1
+                return out
+            out.append(self.stmt())
+
+    def stmt(self):
+        self.ws()
+        t = self.t
+        if t.startswith("//", self.i):
+            e = t.index("\n", self.i)
+            s, self.i = t[self.i:e], e
+            return ["c", s]
+        if t[self.i] == "#" or t.startswith("/*", self.i):
+            raise ValueError("unsupported text")
+        if t[self.i] == "{":
+            self.i += 1
+            return ["blk", self.block()]
+        m = WORD.match(t, self.i)
+        w = m.group(0) if m else ""
+        if w in ("if", "for", "while", "switch"):
+            self.i = m.end()
+            c = self.paren()
+            b = self.body()
+            if w != "if":
+                return [w, c, b]
+            save = self.i
+            self.ws()
+            m = WORD.match(t, self.i)
+            if m and m.group(0) == "else":
+                self.i = m.end()
+                return ["if", c, b, self.body()]
+            self.i = save
+            return ["if", c, b, None]
+        if w == "do":
+            self.i = m.end()
+            b = self.body()
+            self.ws()
+            self.i = WORD.match(t, self.i).end()
+            c = self.paren()
+            self.balanced(";")
+            self.i += 1
+            return ["do", b, c]
+        if w in ("try", "__try", "__asm", "asm"):
+            raise ValueError("unsupported statement")
+        if w in ("case", "default"):
+            s = self.balanced(":")
+            self.i += 1
+            return ["lab", s + ":"]
+        if m and re.match(r"\s*:(?!:)", t[m.end():]):
+            self.i = t.index(":", m.end()) + 1
+            return ["lab", w + ":"]
+        s = self.balanced(";")
+        self.i += 1
+        return ["s", s]
+
+
+def emit(nodes, ind=1):
+    pad, out = "    " * ind, []
+    for n in nodes:
+        k = n[0]
+        if k == "s":
+            out.append(pad + n[1] + ";\n")
+        elif k == "c":
+            out.append(pad + n[1] + "\n")
+        elif k == "lab":
+            out.append("    " * (ind - 1) + n[1] + "\n")
+        elif k == "blk":
+            out.append(pad + "{\n" + emit(n[1], ind + 1) + pad + "}\n")
+        elif k == "do":
+            out.append(pad + "do {\n" + emit(n[1], ind + 1) + pad + "} while (" + n[2] + ");\n")
+        else:
+            out.append(pad + k + " (" + n[1] + ")" + sub(n[2], ind, k == "if" and n[3] is not None))
+            if k == "if" and n[3] is not None:
+                e = n[3]
+                if len(e) == 1 and e[0][0] == "if":
+                    out.append(pad + "else " + emit(e, ind).lstrip())
+                else:
+                    out.append(pad + "else" + sub(e, ind, False))
+    return "".join(out)
+
+
+def sub(body, ind, has_else):
+    # a single macro call keeps its braces: the macro may be a block of its own
+    if len(body) == 1 and body[0][0] == "s" and not DECL.match(body[0][1]) and not re.match(r"[A-Z][A-Z_0-9]+\(", body[0][1]):
+        return "\n" + emit(body, ind + 1)
+    return " {\n" + emit(body, ind + 1) + "    " * ind + "}\n"
+
+
+# ---------------------------------------------------------------- mutations
+DECL = re.compile(r"^((?:(?:const|unsigned|signed|struct|class|static)\s+)*[A-Za-z_]\w*(?:\s+(?:int|char|short|long))*)"
+                  r"(\s*\*+\s*|\s+)([A-Za-z_]\w*)\s*(=(?!=)\s*(.*))?$", re.S)
+NOT_TYPES = {"return", "goto", "delete", "else", "new", "case", "throw", "break", "continue"}
+TOK = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\d[\w.]*|\.\d+f?|[A-Za-z_]\w*|->|\+\+|--|<<=|>>=|<<|>>|&&|\|\||'
+                 r'[-+*/%&|^=!<>]=|::|\S')
+PREC = {"*": 10, "/": 10, "%": 10, "+": 9, "-": 9, "<<": 8, ">>": 8, "<": 7, ">": 7, "<=": 7, ">=": 7,
+        "==": 6, "!=": 6, "&": 5, "^": 4, "|": 3, "&&": 2, "||": 1}
+FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!=", "+": "+", "*": "*", "&": "&",
+        "|": "|", "&&": "&&", "||": "||", "^": "^"}
+NEG = {"<": ">=", ">": "<=", "<=": ">", ">=": "<", "==": "!=", "!=": "=="}
+
+
+def decl(text):
+    m = DECL.match(text)
+    if not m or m.group(1).split()[0] in NOT_TYPES:
+        return None
+    return m.group(1) + (" " + m.group(2).strip() if "*" in m.group(2) else ""), m.group(3), m.group(5)
+
+
+def declare(ty, name, init=None):
+    return ty + ("" if ty.endswith("*") else " ") + name + (" = " + init if init is not None else "")
+
+
+def tokens(s):
+    return [(m.start(), m.end(), m.group(0)) for m in TOK.finditer(s)]
+
+
+def is_binary(tk, i):
+    return 0 < i < len(tk) - 1 and (re.match(r"[\w\"'.]", tk[i - 1][2]) or tk[i - 1][2] in (")", "]")) \
+        and tk[i - 1][2] not in ("return", "case")
+
+
+def operand(tk, i, step, prec):
+    """Index range of the operand next to operator i."""
+    j, depth = i + step, 0
+    opening, closing = ("([{", ")]}") if step > 0 else (")]}", "([{")
+    while 0 <= j < len(tk):
+        t = tk[j][2]
+        if t in opening:
+            depth += 1
+        elif t in closing:
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0 and (t in (",", ";", "?", ":", "=", "return") or (len(t) > 1 and t[-1] == "=" and t not in PREC)
+                             or (t in PREC and is_binary(tk, j) and (PREC[t] <= prec if step > 0 else PREC[t] < prec))):
+            break
+        j += step
+    return (i + 1, j - 1) if step > 0 else (j + 1, i - 1)
+
+
+def negate(c):
+    tk = tokens(c)
+    ops = [i for i in range(len(tk)) if tk[i][2] in PREC and is_binary(tk, i)]
+    if len(ops) == 1 and tk[ops[0]][2] in NEG:
+        a, b, t = tk[ops[0]]
+        return c[:a] + NEG[t] + c[b:]
+    if not ops and c.startswith("!"):
+        return c[1:].strip()
+    return "!" + c if not ops else "!(" + c + ")"
+
+
+def ends(body):
+    b = [n for n in body if n[0] != "c"]
+    return bool(b) and b[-1][0] == "s" and re.match(r"(return|goto|break|continue)\b", b[-1][1])
+
+
+class Mutator:
+    def __init__(self, rnd, pre, head):
+        self.r, self.pre, self.head = rnd, pre, head
+        m = re.search(r"\((.*)\)", head, re.S)
+        self.params = [d for d in (decl(p.strip()) for p in (m.group(1).split(",") if m else [])) if d]
+        self.ret = re.match(r"\s*([\w\s]+?\**)\s*[\w:~]+\s*\(", head)
+        self.ret = self.ret.group(1).strip() if self.ret else "int"
+        self.cache = {}
+
+    def bodies(self, nodes, out=None):
+        out = [] if out is None else out
+        out.append(nodes)
+        for n in nodes:
+            for x in n[1:]:
+                if isinstance(x, list):
+                    self.bodies(x, out)
+        return out
+
+    def exprs(self, nodes):
+        """(body, position, node, slot) of every text slot that holds an expression."""
+        out = []
+        for b in self.bodies(nodes):
+            for p, n in enumerate(b):
+                if n[0] == "s" or n[0] in ("if", "while", "for", "switch"):
+                    out.append((b, p, n, 1))
+                elif n[0] == "do":
+                    out.append((b, p, n, 2))
+        return out
+
+    def types(self, expr, root):
+        """Likely types of an expression, most likely first."""
+        name = re.findall(r"[A-Za-z_]\w*", re.sub(r"[\[(].*", "", expr) if expr.endswith((")", "]")) else expr)
+        out = []
+        if name:
+            n = name[-1]
+            if n not in self.cache:
+                pat = r"^\s*(?:extern\s+|inline\s+|__declspec\(dllimport\)\s+)*((?:unsigned\s+|const\s+|struct\s+|class\s+)*\w+(?:\s+(?:int|char|short|long))?" \
+                      r"(?:\s*\*+)?)\s*\b%s\s*(?:\[[^;]*\])?\s*[;(]" % re.escape(n)
+                self.cache[n] = list(dict.fromkeys(x.strip() for x in re.findall(pat, self.pre, re.M)
+                                                   if x.split()[0] not in NOT_TYPES))
+            out += self.cache[n]
+            for b in self.bodies(root):
+                out += [d[0] for d in (decl(x[1]) for x in b if x[0] == "s") if d and d[1] == n]
+            out += [d[0] for d in self.params if d[1] == n]
+        return out or ["int", "float", "unsigned int"]
+
+    def fresh(self, root):
+        text = emit(root) + self.head
+        return next(n for n in ["v", "w", "q", "k2"] + ["v%d" % i for i in range(1, 99)]
+                    if not re.search(r"\b%s\b" % n, text))
+
+    # every m_* returns True when it changed the tree
+    def m_move(self, root):
+        b = self.r.choice([b for b in self.bodies(root) if len(b) > 1] or [root])
+        if len(b) < 2:
+            return False
+        i = self.r.randrange(len(b))
+        j = i + self.r.choice([-1, 1]) if self.r.random() < 0.7 else self.r.randrange(len(b))
+        if i == j or not 0 <= j < len(b):
+            return False
+        b.insert(j, b.pop(i))
+        return True
+
+    def m_swapops(self, root):
+        _, _, n, k = self.r.choice(self.exprs(root))
+        s = n[k]
+        tk = tokens(s)
+        ops = [i for i in range(len(tk)) if tk[i][2] in FLIP and is_binary(tk, i)]
+        if not ops or decl(s) and decl(s)[2] is None:
+            return False
+        i = self.r.choice(ops)
+        p = PREC[tk[i][2]]
+        a, b = operand(tk, i, -1, p), operand(tk, i, 1, p)
+        if a[0] > a[1] or b[0] > b[1]:
+            return False
+        x, y = s[tk[a[0]][0]:tk[a[1]][1]], s[tk[b[0]][0]:tk[b[1]][1]]
+        n[k] = s[:tk[a[0]][0]] + y + " " + FLIP[tk[i][2]] + " " + x + s[tk[b[1]][1]:]
+        return True
+
+    def m_invert(self, root):
+        ifs = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "if"]
+        if not ifs:
+            return False
+        b, i = self.r.choice(ifs)
+        n, rest = b[i], b[i + 1:]
+        if n[3] is not None:
+            if self.r.random() < 0.3 and ends(n[2]):  # else after return: flatten
+                b[i:] = [["if", n[1], n[2], None]] + n[3] + rest
+            else:
+                b[i] = ["if", negate(n[1]), n[3], n[2]]
+            return True
+        if self.r.random() < 0.3 and "&&" in n[1] and "||" not in n[1]:
+            a, c = n[1].split("&&", 1)
+            if a.count("(") == a.count(")"):
+                b[i] = ["if", a.strip(), [["if", c.strip(), n[2], None]], None]
+                return True
+        if len(n[2]) == 1 and n[2][0][0] == "if" and n[2][0][3] is None and self.r.random() < 0.5:
+            b[i] = ["if", n[1] + " && " + n[2][0][1], n[2][0][2], None]
+            return True
+        if ends(n[2]) and rest:  # early exit <-> nested body
+            if self.r.random() < 0.3:
+                b[i:] = [["if", n[1], n[2], rest]]
+            else:
+                b[i:] = [["if", negate(n[1]), rest, None]] + n[2]
+            return True
+        return False
+
+    def m_decl(self, root):
+        """Split, hoist, join or inline a local variable."""
+        ds = [(b, i, decl(n[1])) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "s" and decl(n[1])]
+        if not ds:
+            return False
+        b, i, (ty, name, init) = self.r.choice(ds)
+        c = self.r.random()
+        if init is None:
+            for j in range(i + 1, len(b)):  # join with the first assignment
+                m = b[j][0] == "s" and re.match(r"%s = (.*)" % name, b[j][1], re.S)
+                if m:
+                    b[j] = ["s", declare(ty, name, m.group(1))]
+                    del b[i]
+                    return True
+                if re.search(r"\b%s\b" % name, emit([b[j]])):
+                    break
+            b.insert(self.r.randrange(len(b)), b.pop(i))
+            return True
+        if init.startswith("{"):
+            return False
+        if c < 0.55:
+            if "(" in ty:
+                return False
+            b[i] = ["s", name + " = " + init]
+            if self.r.random() < 0.6:
+                root.insert(self.r.randrange(1 + sum(1 for n in root if n[0] == "s" and decl(n[1]) and decl(n[1])[2] is None)),
+                            ["s", declare(ty, name)])
+            else:
+                b.insert(self.r.randrange(i + 1), ["s", declare(ty, name)])
+            return True
+        text = emit(b[i + 1:])
+        if len(re.findall(r"\b%s\b" % name, text)) > 3 or re.search(r"\b%s\b\s*([-+*/|&]?=[^=]|\+\+|--)|&%s\b" % (name, name), text):
+            return False
+        e = init if re.fullmatch(r"[\w.\->\[\]]+|[\w:]+\([^()]*\)", init) else "(" + init + ")"
+        self.replace(b[i + 1:], name, e)
+        del b[i]
+        return True
+
+    def replace(self, nodes, name, e):
+        for _, _, n, k in self.exprs(nodes):
+            n[k] = re.sub(r"(?<![\w.>])%s\b" % re.escape(name), lambda m: e, n[k])
+
+    def m_temp(self, root):
+        """Put a subexpression into a new local (one use or all later uses)."""
+        b, p, n, k = self.r.choice(self.exprs(root))
+        if n[0] in ("for", "while", "do"):
+            return False
+        s = n[k]
+        off = 0
+        d = decl(s) if n[0] == "s" else None
+        if d:
+            if d[2] is None:
+                return False
+            off = len(s) - len(d[2])
+        cands = [m for m in re.finditer(r"(?<![\w.>])(?:\*|&)?[A-Za-z_]\w*(?:(?:->|\.|::)\w+|\[[^\[\]]*\]|\((?:[^()]|\([^()]*\))*\))+", s)
+                 if m.start() >= off]
+        if n[0] == "s" and not d:
+            eq = re.match(r"[^=!<>()]*[^=!<>+\-*/|&]=(?!=)", s)
+            cands = [m for m in cands if not eq or m.start() >= eq.end()]
+        cands = [m.group(0) for m in cands if m.group(0) != s and not m.group(0).startswith(("if", "return", "sizeof"))]
+        tk = tokens(s)
+        for i in range(len(tk)):
+            if tk[i][2] in ("+", "-", "*", "&", "|", "/") and is_binary(tk, i) and tk[i][0] >= off:
+                a, c = operand(tk, i, -1, PREC[tk[i][2]]), operand(tk, i, 1, PREC[tk[i][2]])
+                if a[0] <= a[1] and c[0] <= c[1]:
+                    cands.append(s[tk[a[0]][0]:tk[c[1]][1]])
+        if not cands:
+            return False
+        e = self.r.choice(cands)
+        v, ty = self.fresh(root), self.r.choice(self.types(e, root)[:3])
+        if ty == "void":
+            return False
+        n[k] = s[:off] + s[off:].replace(e, v) if self.r.random() < 0.6 else s[:off] + s[off:].replace(e, v, 1)
+        if self.r.random() < 0.5:
+            for _, _, m, j in self.exprs(b[p + 1:]):
+                m[j] = m[j].replace(e, v)
+        b.insert(p, ["s", declare(ty, v, e)])
+        return True
+
+    def m_param(self, root):
+        """Copy a parameter (or `this` member pointer) into a local first."""
+        if not self.params:
+            return False
+        ty, name, _ = self.r.choice(self.params)
+        v = self.fresh(root)
+        b = self.r.choice(self.bodies(root)) if self.r.random() < 0.3 else root
+        i = self.r.randrange(len(b) + 1) if self.r.random() < 0.5 else 0
+        self.replace(b[i:], name, v)
+        b.insert(i, ["s", declare(ty, v, name)])
+        return True
+
+    def m_type(self, root):
+        """Change the signedness of a local or of one operand."""
+        ds = [n for b in self.bodies(root) for n in b if n[0] in ("s", "for") and re.match(r"(unsigned )?(int|long|char|short)\b", n[1])]
+        if not ds:
+            return False
+        n = self.r.choice(ds)
+        n[1] = n[1][9:] if n[1].startswith("unsigned ") else "unsigned " + n[1]
+        return True
+
+    def m_assign(self, root):
+        """a += b <-> a = a + b, chained assignments, ++ forms, order in comma expressions, x <-> x != 0."""
+        b, p, n, k = self.r.choice(self.exprs(root))
+        s = n[k]
+        if n[0] == "for":
+            h = s.split(";")
+            if len(h) != 3:
+                return False
+            if "," in h[2] and "(" not in h[2] and self.r.random() < 0.6:
+                x = [q.strip() for q in h[2].split(",")]
+                self.r.shuffle(x)
+                h[2] = " " + ", ".join(x)
+                n[k] = ";".join(h)
+            elif h[0].strip() and self.r.random() < 0.5:
+                b.insert(p, ["s", h[0].strip()])
+                n[k] = ";" + h[1] + ";" + h[2]
+            elif h[2].strip() and "continue" not in emit(n[2]):
+                x = [q.strip() for q in h[2].split(",")] if "(" not in h[2] else [h[2].strip()]
+                n[2].append(["s", x.pop(self.r.randrange(len(x)))])
+                n[k] = h[0] + ";" + h[1] + ";" + (" " + ", ".join(x) if x else "")
+            elif h[1].strip():
+                b[p] = ["do", n[2] + ([["s", h[2].strip()]] if h[2].strip() else []), h[1].strip()]
+                if h[0].strip():
+                    b.insert(p, ["s", h[0].strip()])
+            return True
+        if n[0] == "while" and self.r.random() < 0.5:
+            b[p] = ["if", s, [["do", n[2], s]], None]
+            return True
+        if n[0] in ("if", "while"):
+            if re.fullmatch(r"!?[\w.\->\[\]]+", s):
+                n[k] = s[1:] + " == 0" if s[0] == "!" else s + " != 0"
+            elif re.search(r" (!=|==) 0$", s) and "&&" not in s and "||" not in s:
+                n[k] = s[:-5] if s[-4:-2] == "!=" else "!(" + s[:-5] + ")"
+            else:
+                return False
+            return True
+        if n[0] != "s" or decl(s):
+            return False
+        m = re.match(r"([\w.\->\[\]]+) ([-+*|&])= (.*)$", s, re.S)
+        if m:
+            n[k] = f"{m[1]} = {m[1]} {m[2]} {m[3]}" if re.fullmatch(r"[\w.\->\[\]()]+", m[3]) else f"{m[1]} = {m[1]} {m[2]} ({m[3]})"
+            return True
+        m = re.match(r"([\w.\->\[\]]+) = \1 ([-+*|&]) ([\w.\->\[\]]+)$", s)
+        if m:
+            n[k] = f"{m[1]} {m[2]}= {m[3]}"
+            return True
+        m = re.match(r"([\w.\->\[\]]+) = ([\w.\->\[\]]+) = (.*)$", s, re.S)
+        if m:
+            x = [["s", f"{m[2]} = {m[3]}"], ["s", f"{m[1]} = {m[3] if self.r.random() < 0.5 else m[2]}"]]
+            b[p:p + 1] = x if self.r.random() < 0.5 else x[::-1]
+            return True
+        m = re.match(r"([\w.\->\[\]]+) = ([\w.\->\[\]]+)$", s)
+        if m and p + 1 < len(b) and b[p + 1][0] == "s":
+            q = re.match(r"([\w.\->\[\]]+) = ([\w.\->\[\]]+)$", b[p + 1][1])
+            if q and q[2] == m[2]:
+                b[p:p + 2] = [["s", f"{m[1]} = {q[1]} = {m[2]}"]]
+                return True
+        return False
+
+    def m_return(self, root):
+        """return e  ->  r = e; return r, and a shared or duplicated final return."""
+        rs = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "s" and n[1].startswith("return ")]
+        if not rs:
+            return False
+        b, i = self.r.choice(rs)
+        e = b[i][1][7:]
+        if self.r.random() < 0.5 and not re.fullmatch(r"-?\w+", e):
+            v = self.fresh(root)
+            b[i:i + 1] = [["s", declare(self.ret, v, e)], ["s", "return " + v]]
+            return True
+        if b is root and i == len(b) - 1 and i and b[i - 1][0] == "if":
+            n = b[i - 1]
+            for x in (n[2], n[3]):  # duplicate the final return into the branches
+                if x is not None and not ends(x):
+                    x.append(["s", b[i][1]])
+                    return True
+        return False
+
+    def m_exprorder(self, root):
+        """Regroup a sum or product: a + b + c -> a + (b + c)."""
+        _, _, n, k = self.r.choice(self.exprs(root))
+        tk = tokens(n[k])
+        ops = [i for i in range(len(tk)) if tk[i][2] in ("+", "*") and is_binary(tk, i)]
+        if len(ops) < 2:
+            return False
+        i = self.r.choice(ops)
+        a, _ = operand(tk, i, 1, 0 if tk[i][2] == "+" else 9)
+        _, z = operand(tk, i, 1, 8 if tk[i][2] == "+" else 9)
+        if a >= z:
+            return False
+        s = n[k]
+        n[k] = s[:tk[a][0]] + "(" + s[tk[a][0]:tk[z][1]] + ")" + s[tk[z][1]:]
+        return True
+
+    WEIGHTS = {"m_move": 8, "m_swapops": 5, "m_invert": 3, "m_decl": 6, "m_temp": 7, "m_param": 2, "m_type": 2,
+               "m_assign": 4, "m_return": 1, "m_exprorder": 1}
+
+    def mutate(self, root):
+        root = json.loads(json.dumps(root))
+        done = 0
+        want = self.r.choice([1, 1, 1, 2, 2, 3])
+        for _ in range(30):
+            f = self.r.choices(list(self.WEIGHTS), self.WEIGHTS.values())[0]
+            try:
+                done += bool(getattr(self, f)(root))
+            except (IndexError, ValueError, StopIteration):
+                return None
+            if done >= want:
+                return root
+        return root if done else None
+
+
+# ---------------------------------------------------------------- search
+class Target:
+    def __init__(self, mod, path, addr, size, tmp):
+        self.mod, self.addr, self.tmp = mod, addr, tmp
+        raw = open(path, encoding="utf-8").read()
+        m = re.search(r"(?m)^// (?:FUNCTION|STUB): \w+ 0x%08x[^\n]*\n" % addr, raw)
+        start = m.end()
+        brace = raw.index("\n{\n", start)
+        end = raw.index("\n}\n", brace)
+        self.source = raw[start:end + 3]
+        self.head = raw[start:brace + 1]
+        text, self.name, _ = isolate(raw, addr)
+        pos = text.index(self.source)
+        # the annotation line stays in the header part; what follows the function is not needed
+        self.pre = text[:pos]
+        self.nodes = Parser(raw[brace + 3:end + 3]).block()
+        self.pe = PE(os.path.join(C.ROOT, "orig", C.MODULE_FILES[mod]))
+        self.orig = self.pe.read(addr - self.pe.image_base, size)
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.lo, self.hi = self.pe.image_base + 0x1000, self.pe.image_base + 0x2000000
+        self.ol = self.lines(self.orig)
+        self.om = [x.split(" ")[0] for x in self.ol]
+        self.env = dict(os.environ, PATH=BIN + ";" + os.environ["PATH"], TMP=tmp, TEMP=tmp,
+                        INCLUDE=os.path.join(C.ROOT, "include") + ";" + os.path.dirname(path) + ";" + VC + r"\INCLUDE")
+        self.flags = "/nologo /c /MT /W0 /O2 /DWIN32 /DNDEBUG /D_WINDOWS".split() + (["/Ob2"] if mod == "game" else [])
+        if "_gb_" not in os.path.basename(path):
+            self.flags.append("/G6")
+        with open(os.path.join(tmp, "pre.h"), "w", encoding="utf-8") as f:
+            f.write(self.pre)
+        with open(os.path.join(tmp, "pre.cpp"), "w") as f:
+            f.write('#include "pre.h"\n')
+        r = self.cl(["/Ycpre.h", "/Fppre.pch", "/Fopre.obj", "pre.cpp"])
+        self.pch = r.returncode == 0
+        self.error = ""
+
+    def cl(self, args):
+        return subprocess.run([os.path.join(BIN, "cl.exe"), *self.flags, *args], cwd=self.tmp, env=self.env,
+                              capture_output=True, text=True, errors="replace")
+
+    def lines(self, code):
+        out = []
+        for _, _, m, o in self.md.disasm_lite(bytes(code), self.addr):
+            if m[0] == "j" or m == "call" and o.startswith("0x"):
+                out.append(m)
+            else:
+                out.append(m + " " + re.sub(r"0x[0-9a-f]{8}", lambda x: "G" if self.lo <= int(x[0], 16) < self.hi else x[0], o))
+        while out and out[-1].startswith("nop"):
+            out.pop()
+        return out
+
+    def score(self, variants):
+        """One distance per variant: 0 = match, lower is better, None = does not compile.
+        All variants go into one compiler run, because starting it takes most of the time."""
+        for i, nodes in enumerate(variants):
+            with open(os.path.join(self.tmp, "v%d.cpp" % i), "w", encoding="utf-8") as f:
+                f.write('#include "pre.h"\n' + self.head + "{\n" + emit(nodes) + "}\n")
+        r = self.cl((["/Yupre.h", "/Fppre.pch"] if self.pch else []) + ["v%d.cpp" % i for i in range(len(variants))])
+        if r.returncode:
+            self.error = r.stdout[-300:]
+        out = []
+        for i in range(len(variants)):
+            obj = os.path.join(self.tmp, "v%d.obj" % i)
+            out.append(self.score_obj(obj) if os.path.exists(obj) else None)
+            if os.path.exists(obj):
+                os.remove(obj)
+        return out
+
+    def score_obj(self, obj):
+        o, best = RefObj(obj), None
+        pre = C.mangled_prefixes(self.name)
+        for n, value, sec, typ in o.symbols:
+            if sec <= 0 or not typ & 0x20 or not any(n.startswith(p) for p in pre):
+                continue
+            s = o.sections[sec - 1]
+            code = bytearray(o.data[s["ptr"] + value:s["ptr"] + s["size"]])
+            q = self.distance(o, code, list(o.refs(sec, value)))
+            best = q if best is None else min(best, q)
+        return best
+
+    def distance(self, o, code, refs):
+        orig = self.pe.read(self.addr - self.pe.image_base, len(code)) or b""
+        mask = {off + j for off, *_ in refs for j in range(4)}
+        if len(orig) == len(code) and all(i in mask or code[i] == orig[i] for i in range(len(code))):
+            return 0.0 if all(self.ref_ok(o, orig, *x) for x in refs) else 0.5
+        for off, rtype, _, _ in refs:
+            if rtype == 6:
+                struct.pack_into("<I", code, off, self.lo + 0x1000)
+        new = self.lines(code)
+        full = difflib.SequenceMatcher(None, self.ol, new, autojunk=False)
+        mnem = difflib.SequenceMatcher(None, self.om, [x.split(" ")[0] for x in new], autojunk=False)
+        total = len(self.ol) + len(new)
+        a = total - 2 * sum(m.size for m in full.get_matching_blocks())
+        b = total - 2 * sum(m.size for m in mnem.get_matching_blocks())
+        return 1.0 + a + 2 * b
+
+    def ref_ok(self, o, orig, off, rtype, addend, sym):
+        raw = struct.unpack_from("<I", orig, off)[0]
+        if rtype != 6:
+            return True
+        target = (raw - addend) & 0xffffffff
+        g = GLOBAL.match(sym[0])
+        if g:
+            return int(g.group(1), 16) == target
+        if sym[0].startswith(("__real@", "??_C@", "$SG")) and sym[2] > 0:
+            want = o.contents(sym)
+            if sym[0].startswith("__real@"):
+                want = want[:int(sym[0].split("@")[1])]
+            elif b"\0" in want:
+                want = want[:want.index(b"\0") + 1]
+            return self.pe.read(target - self.pe.image_base, len(want)) == want
+        return True
+
+
+def result_path(mod, addr):
+    return os.path.join(C.ROOT, "build", "autoperm", mod, "%08x.txt" % addr)
+
+
+def load_result(mod, addr):
+    try:
+        return json.load(open(result_path(mod, addr), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def work(job):
+    mod, path, addr, size, seconds, seed = job
+    tmp = tempfile.mkdtemp(prefix="ap_")
+    try:
+        t = Target(mod, path, addr, size, tmp)
+        start = t.score([t.nodes])[0]
+        if start is None:
+            return addr, None, None, 0, "does not compile: " + t.error[-150:]
+        sha = hashlib.sha1((t.pre + t.source).encode()).hexdigest()
+        rnd, pool, seen, tries = random.Random(seed), [(start, 0, t.nodes)], set(), 0
+        old = load_result(mod, addr)
+        if old and old["sha"] == sha and old["score"] < start:
+            pool.append((old["score"], 1, old["nodes"]))
+        pool.sort(key=lambda x: x[:2])
+        mut = Mutator(rnd, t.pre, t.head)
+        end = time.time() + seconds
+        while time.time() < end and pool[0][0] > 0:
+            batch, idle = [], 0
+            while len(batch) < BATCH and idle < 500:
+                nodes = mut.mutate(pool[min(int(rnd.expovariate(0.35)), len(pool) - 1)][2])
+                key = nodes and hash(emit(nodes))
+                if not nodes or key in seen:
+                    idle += 1
+                    continue
+                seen.add(key)
+                batch.append(nodes)
+            if not batch:
+                break
+            tries += len(batch)
+            limit = pool[0][0] + 12
+            new = [(s, tries, n) for s, n in zip(t.score(batch), batch) if s is not None and s <= limit]
+            if not new:
+                continue
+            pool += new
+            pool.sort(key=lambda x: (x[0], len(emit(x[2]))))
+            # at most 6 variants per score, 24 in all, so that equal ones do not crowd out the rest
+            kept, per = [], {}
+            for x in pool:
+                per[x[0]] = per.get(x[0], 0) + 1
+                if per[x[0]] <= 6:
+                    kept.append(x)
+            pool = kept[:24]
+        best = pool[0]
+        if best[0] < start:
+            os.makedirs(os.path.dirname(result_path(mod, addr)), exist_ok=True)
+            with open(result_path(mod, addr), "w", encoding="utf-8") as f:
+                json.dump(dict(score=best[0], start=start, sha=sha, path=path, text=t.head + "{\n" + emit(best[2]) + "}\n",
+                               nodes=best[2]), f)
+        return addr, start, best[0], tries, ""
+    except Exception as e:  # noqa: BLE001  one odd function must not stop the run
+        return addr, None, None, 0, f"{type(e).__name__}: {e}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def low_priority():
+    k = ctypes.windll.kernel32
+    k.GetCurrentProcess.restype = ctypes.c_void_p
+    k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x4000)  # below normal; children inherit it
+
+
+def apply(mod):
+    for p in sorted(glob.glob(os.path.join(os.path.dirname(result_path(mod, 0)), "*.txt"))):
+        r = json.load(open(p, encoding="utf-8"))
+        if r["score"] != 0:
+            continue
+        addr = int(os.path.basename(p)[:-4], 16)
+        raw = open(r["path"], encoding="utf-8").read()
+        m = re.search(r"(?m)^// STUB: (\w+) 0x%08x[^\n]*\n" % addr, raw)
+        if not m:
+            continue
+        end = raw.index("\n}\n", raw.index("\n{\n", m.end())) + 3
+        raw = raw[:m.start()] + "// FUNCTION: %s 0x%08x\n" % (m[1], addr) + r["text"] + raw[end:]
+        with open(r["path"], "w", encoding="utf-8", newline="\n") as f:
+            f.write(raw)
+        print(f"0x{addr:08x} applied to {os.path.relpath(r['path'], C.ROOT)}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("module")
+    ap.add_argument("--min", type=float, default=90)
+    ap.add_argument("--max", type=float, default=100)
+    ap.add_argument("--seconds", type=float, default=120)
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
+    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--apply", action="store_true")
+    args = ap.parse_args()
+    mod = args.module
+    if args.apply:
+        return apply(mod)
+    data = os.path.join(C.ROOT, "data", mod)
+    pct = {int(r["address"], 16): float(r["match"]) for r in csv.DictReader(open(os.path.join(data, "compare.csv")))}
+    size = {int(r["address"], 16): int(r["size"]) for r in csv.DictReader(open(os.path.join(data, "functions.csv")))}
+    only = {int(a, 16) for a in args.only or []}
+    seed = int(time.time())
+    jobs = [(mod, path, addr, size[addr], args.seconds, seed + addr) for kind, addr, _, path, _ in C.annotations(mod)
+            if kind == "STUB" and addr in size and (addr in only if only else args.min <= pct.get(addr, 0) < args.max)]
+    jobs = [j for j in jobs if not (load_result(mod, j[2]) or {"score": 1})["score"] == 0]
+    jobs.sort(key=lambda j: j[3])
+    print(f"{len(jobs)} stubs, {args.jobs} at a time, about {len(jobs) * args.seconds / args.jobs / 60:.0f} min at most", flush=True)
+    found = 0
+    with mp.Pool(args.jobs, initializer=low_priority) as pool:
+        for addr, a, b, n, err in pool.imap_unordered(work, jobs):
+            found += b == 0
+            print(f"0x{addr:08x} " + (err if err else f"{a:g} -> {b:g}{'  MATCH' if b == 0 else ''}  ({n} variants)"), flush=True)
+    print(f"{found} matches; write them to src/ with --apply")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    main()

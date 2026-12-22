@@ -298,7 +298,7 @@ int GAM_AskWayFile(char *name)
     o.lCustData = 0;
     o.lpfnHook = 0;
     o.lpTemplateName = 0;
-    int r = GetOpenFileNameA(&o);
+    int r = GetSaveFileNameA(&o);
     INP_Clear(1);
     return r;
 }

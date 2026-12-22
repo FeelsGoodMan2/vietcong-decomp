@@ -6991,14 +6991,14 @@ void ED_BES_ReloadAllScripts()
 }
 
 // FUNCTION: GAME 0x1008ce70
-void ED_BES_FindObjects(s_GAM_relNod *n, int *cnt, char *out)
+void ED_BES_FindObjects(s_GAM_relNod *n, int *cnt, FILE *out)
 {
     if (n->m_name[0] == '*') {
         (*cnt)++;
         COM_EXCP_SetProc(0, 0x2c040900);
         s_GAM_dmpEnt *e = (s_GAM_dmpEnt *)BES_GetParentEntity((s_NOD *)n);
         COM_EXCP_SetProc(0, 0x2c040901);
-        sprintf(out, "*object found:  %s     Entity: %s     BES: %s\n", n->m_name, e->m_name,
+        fprintf(out, "*object found:  %s     Entity: %s     BES: %s\n", n->m_name, e->m_name,
                 *(char **)g_1022fc94[e->m_98]);
     }
     for (unsigned int i = 0; i < n->m_68; i++)

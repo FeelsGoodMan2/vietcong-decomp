@@ -91,7 +91,7 @@ def main():
     notes = list(annotations(mod))
     known = {}  # mangled symbol -> annotated addresses
     for r in csv.DictReader(open(os.path.join(ROOT, "data", mod, "functions.csv"))):
-        if r["name"].startswith("?"):  # exported: the mangled name is known
+        if r["name"][:1] in ("?", "_"):  # exported, or a CRT function named by name_crt.py
             known.setdefault(r["name"], set()).add(int(r["address"], 16))
     funcs = []
     for kind, addr, name, path, line in notes:
