@@ -167,3 +167,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Inline `isspace` that reads `__mb_cur_max`: C++ lacks the C macro, so define `(MB_CUR_MAX > 1 ? _isctype(c, _SPACE) : _pctype[c] & _SPACE)`.
 - Shared `return 1` in the middle of an if chain: `if (t == 0) goto ok; ... if (t == 2) { ok: return 1; }`.
 - Calls to logs.dll's own exports from inside logs.dll are declared without `dllimport`, or they compile as indirect calls.
+- Double zero store with the jump past both: `if (p) { BES_FREE(p); p = 0; }`. Dword `fcomp`: `(float)fabs(x) < 0.2f` (qword without the cast).
+- `x=0; y=0; z=0;` stores ascending, `x=y=z=0` stores z first.
+- Constants loaded into registers before a run of stores: one local object pointer plus inline setters taking the constants as parameters.
