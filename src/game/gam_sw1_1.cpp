@@ -218,34 +218,34 @@ public:
     s_GUI_list140 *m_f8;
 };
 
-// STUB: GAME 0x1001e470 first fild is scheduled before the struct copy in the original
+// FUNCTION: GAME 0x1001e470
 int GAM_PageAddEl8(c_GUI_pageEl *p, s_GUI_el8 *s)
 {
     float d, c, w, h;
     g_1077748c->GetScreen(&d, &c, &w, &h);
-    s_GUI_el8 e;
-    float sx = w * 0.0009765625f;
-    float sy = h * 0.0013020834f;
-    e = *s;
-    e.m_00 = (int)(s->m_00 * sx);
-    e.m_04 = (int)(s->m_04 * sy);
-    e.m_08 = (int)(s->m_08 * sx);
-    e.m_0c = (int)(s->m_0c * sy);
+    float sx = (w * 0.0009765625f);
+    float v = (0.0013020834f * h);
+    s_GUI_el8 e = *s;
+    e.m_00 = (int)(sx * s->m_00);
+    e.m_04 = (int)(s->m_04 * v);
+    e.m_08 = (int)(sx * s->m_08);
+    e.m_0c = (int)(s->m_0c * v);
     return p->AddEl8(&e);
 }
 
-// STUB: GAME 0x1001e520 first fild is scheduled before the struct copy in the original
+// FUNCTION: GAME 0x1001e520
 int GAM_PageAddEl7(c_GUI_pageEl *p, s_GUI_el7 *s)
 {
     float d, c, w, h;
     g_1077748c->GetScreen(&d, &c, &w, &h);
+    float q = 0.0009765625f * w;
+    float v = q;
     s_GUI_el7 e;
-    float sx = w * 0.0009765625f;
-    float sy = h * 0.0013020834f;
+    float sy = (0.0013020834f * h);
     e = *s;
-    e.m_00 = (int)(s->m_00 * sx);
-    e.m_04 = (int)(s->m_04 * sy);
-    e.m_08 = (int)(s->m_08 * sx);
+    e.m_00 = (int)(v * s->m_00);
+    e.m_04 = (int)(sy * s->m_04);
+    e.m_08 = (int)(s->m_08 * v);
     e.m_0c = (int)(s->m_0c * sy);
     return p->AddEl7(&e);
 }

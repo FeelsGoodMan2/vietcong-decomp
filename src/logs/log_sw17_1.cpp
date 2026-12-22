@@ -338,10 +338,11 @@ inline float PHS_Radius(float mass, float dens)
     return (float)pow(mass * 3.0f / (dens * 12.566371f), 1.0 / 3.0);
 }
 
-// STUB: LOGS 0x100a28d0 x87 scheduling of the mass/density locals
+// FUNCTION: LOGS 0x100a28d0
 c_PHS_do *PHS_DO_Create(s_PHS_CreateDO *p)
 {
-    c_PHS_do *d = (c_PHS_do *)HeapAlloc(g_110cb9f0, 0, sizeof(c_PHS_do));
+    c_PHS_do *d;
+    d = (c_PHS_do *)HeapAlloc(g_110cb9f0, 0, sizeof(c_PHS_do));
     memset(d, 0, sizeof(c_PHS_do));
     d->m_20 = 1;
     if (!p->m_0)
@@ -353,19 +354,15 @@ c_PHS_do *PHS_DO_Create(s_PHS_CreateDO *p)
     int flags = p->m_10;
     if (!(flags & 1))
         flags |= 0x400;
-    if (p->m_0) {
+    if (p->m_0)
         d->m_8 = g_10f1f658.M_100ae450(d, p->m_0->m_8, flags, p->m_54);
-    } else {
+    else {
         int a;
         if (p->m_44 != p->m_34)
             a = p->m_48;
         else
             a = 0;
-        float mass = p->m_24;
-        float dens = p->m_2c;
-        d->m_8 = g_10f1f658.M_100ade30(d, 0, 0, mass, p->m_28, &p->m_18, flags, p->m_14, p->m_30, p->m_34, p->m_38, p->m_40,
-            p->m_44 != p->m_34 ? p->m_44 : 0, a, p->m_4c, p->m_50, p->m_3c, dens, 0, (float)pow(mass * 3.0f / (dens * 12.566371f), 1.0 / 3.0),
-            p->m_24 * 0.001f, 0, (p->m_10 & 0x200) != 0);
+        d->m_8 = g_10f1f658.M_100ade30(d, 0, 0, p->m_24, p->m_28, &p->m_18, flags, p->m_14, p->m_30, p->m_34, p->m_38, p->m_40, p->m_44 != p->m_34 ? p->m_44 : 0, a, p->m_4c, p->m_50, p->m_3c, p->m_2c, 0, (float)pow(p->m_24 * 3.0f / (p->m_2c * 12.566371f), 1.0 / 3.0), p->m_24 * 0.001f, 0, (p->m_10 & 0x200) != 0);
     }
     if (p->m_4)
         g_10f1f658.M_100aebe0(d->m_8, p->m_4->m_8);

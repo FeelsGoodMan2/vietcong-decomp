@@ -225,20 +225,19 @@ struct s_GAM_objC {
     c_PHS_do *m_8c;
 };
 
-// STUB: GAME 0x101bef90 load order in the length
+// FUNCTION: GAME 0x101bef90
 void GAM_LookHit(s_GAM_objC *o, float r, float *best)
 {
     if (o->m_8c) {
         s_PHS_colliding_info inf;
         s_GAM_cam9 *cam = g_1077748c->GetCam();
-        c_Vector3 dir;
-        s_sphere sp;
         inf.m_8 = o->m_8c;
         inf.m_c = cam;
-        dir = cam->m_24;
-        float l = (float)sqrt(dir.x * dir.x + (dir.y * dir.y + dir.z * dir.z));
+        c_Vector3 dir = cam->m_24;
+        float l = (float)sqrt(dir.x * dir.x + (dir.z * dir.z + dir.y * dir.y));
         if (l > 0.0f) {
-            l = 1.0f / l;
+            float v = 1.0f / l;
+            l = v;
             dir.x *= l;
             dir.y *= l;
             dir.z *= l;
@@ -249,6 +248,7 @@ void GAM_LookHit(s_GAM_objC *o, float r, float *best)
         inf.m_10 = &dir;
         inf.m_0 = 1;
         inf.m_4 = 0;
+        s_sphere sp;
         inf.m_14 = 0.0f;
         PHS_Object_GetBSphere(o->m_8c, &sp);
         c_Vector3 *c = (c_Vector3 *)inf.m_c;
@@ -261,9 +261,10 @@ void GAM_LookHit(s_GAM_objC *o, float r, float *best)
                 *best = inf.m_18;
         }
     }
-    for (unsigned int i = 0; i < o->m_68; i++)
+    for (int i = 0; i < o->m_68; i++) {
         if (!(o->m_6c[i]->m_58 & 8))
             GAM_LookHit(o->m_6c[i], r, best);
+    }
 }
 
 struct s_SC_stat9 { float m_0; int m_4[20]; };

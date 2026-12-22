@@ -98,56 +98,86 @@ inline void MP_Lookup(int id, s_GAM_mpNam *t, unsigned short *out, unsigned int 
         }
 }
 
-// STUB: GAME 0x100e2460 case 3 tail merges into case 6 in the original
+// FUNCTION: GAME 0x100e2460
 void c_GAM_mpList::GetText(unsigned short *out, int kind, unsigned int col)
 {
     s_GAM_mpRec *r = m_1e0;
-    if (kind == 0) {
+    unsigned short *v = out;
+    if (!(kind)) {
         switch (col) {
-        case 0: GAM_WSprintf(out, L"%04d.%02d.%02d", r->m_4, r->m_6, r->m_a); break;
-        case 1: GAM_WSprintf(out, L"%02d:%02d:%02d", r->m_c, r->m_e, r->m_10); break;
-        case 2:
-            GAM_WSprintf(out, L"%02d:%02d:%02d", GAM_FtoI(r->m_14 * 0.00027777778f), GAM_FtoI(r->m_14 * 0.016666668f) % 60,
-                         GAM_FtoI(r->m_14) % 60);
+        case 0:
+            GAM_WSprintf(v, L"%04d.%02d.%02d", r->m_4, r->m_6, r->m_a);
             break;
-        case 3: GAM_WSprintf(out, L"%d", r->m_18); break;
-        case 4: GAM_WSprintf(out, L"%d", r->m_1c); break;
-        case 5: GAM_WSprintf(out, L"%d", r->m_20); break;
-        case 6: GAM_WSprintf(out, L"%d", r->m_24); break;
+        case 1:
+            GAM_WSprintf(v, L"%02d:%02d:%02d", r->m_c, r->m_e, r->m_10);
+            break;
+        case 2:
+            GAM_WSprintf(v, L"%02d:%02d:%02d", GAM_FtoI(r->m_14 * 0.00027777778f), GAM_FtoI(r->m_14 * 0.016666668f) % 60, GAM_FtoI(r->m_14) % 60);
+            break;
+        case 3:
+            GAM_WSprintf(v, L"%d", r->m_18);
+            break;
+        case 4:
+            GAM_WSprintf(v, L"%d", r->m_1c);
+            break;
+        case 5:
+            GAM_WSprintf(v, L"%d", r->m_20);
+            break;
+        case 6:
+            GAM_WSprintf(v, L"%d", r->m_24);
+            break;
         case 7:
             if (r->m_14 < 1.0f)
                 r->m_14 = 1.0f;
-            GAM_WSprintf(out, L"%2.2f", r->m_18 * 60.0f / r->m_14);
+            GAM_WSprintf(v, L"%2.2f", r->m_18 * 60.0f / r->m_14);
             break;
         case 8:
             if (r->m_28)
-                GAM_WSprintf(out, L"%d %%", GAM_FtoI((float)r->m_2c / r->m_28 * 100.0f));
+                GAM_WSprintf(v, L"%d %%", GAM_FtoI((float)r->m_2c / r->m_28 * 100.0f));
             else
-                GAM_WSprintf(out, L"0 %%");
+                GAM_WSprintf(v, L"0 %%");
             break;
         case 9:
-            if (r->m_30)
-                GAM_WcsCpy(out, WTXT_Get(r->m_30));
+            if (r->m_30) {
+                unsigned short *w = out;
+                GAM_WcsCpy(v, WTXT_Get(r->m_30));
+            }
             else
-                GAM_WcsCpy(out, L"---");
+                GAM_WcsCpy(v, L"---");
+            int q = kind;
             break;
         }
-    } else if (kind == 2) {
+    }
+    else if (kind == 2) {
         switch (col) {
-        case 0: {
-            s_GAM_mpMap *m = m_214;
-            *out = 0;
-            for (unsigned int i = 0; i < m_218; i++, m++)
-                if (m->m_0 == r->m_90)
-                    GAM_WcsCpy(out, m->m_8);
+        case 0:
+            {
+                s_GAM_mpMap *m = m_214;
+                *v = 0;
+                for (int i = 0; i < m_218; i++, m++) {
+                    if (m->m_0 == r->m_90)
+                        GAM_WcsCpy(v, m->m_8);
+                }
+                break;
+            }
+        case 1:
+            GAM_WcsCpy(v, WTXT_Get(r->m_a8 + 0x20dd));
             break;
-        }
-        case 1: GAM_WcsCpy(out, WTXT_Get(r->m_a8 + 0x20dd)); break;
-        case 2: MP_Lookup(r->m_94, m_1ec, out, m_1f0); break;
-        case 3: MP_Lookup(r->m_98, m_1fc, out, m_200); break;
-        case 4: MP_Lookup(r->m_9c, m_1f4, out, m_1f8); break;
-        case 5: MP_Lookup(r->m_a0, m_204, out, m_208); break;
-        case 6: MP_Lookup(r->m_a4, m_20c, out, m_210); break;
+        case 2:
+            MP_Lookup(r->m_94, m_1ec, v, m_1f0);
+            break;
+        case 3:
+            MP_Lookup(r->m_98, m_1fc, v, m_200);
+            break;
+        case 4:
+            MP_Lookup(r->m_9c, m_1f4, v, m_1f8);
+            break;
+        case 5:
+            MP_Lookup(r->m_a0, m_204, v, m_208);
+            break;
+        case 6:
+            MP_Lookup(r->m_a4, m_20c, v, m_210);
+            break;
         }
     }
 }

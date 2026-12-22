@@ -321,28 +321,27 @@ extern float g_10762b00;
 extern int g_1071dad0;
 extern float g_1077735c[];
 
-// STUB: GAME 0x1011ad10 order of quad field stores
+// FUNCTION: GAME 0x1011ad10
 void GAM_DrawGroup(c_GAM_plr8 *p)
 {
-    float y;
-    unsigned int n;
     unsigned int cnt;
-    s_GAM_quad8 q;
+    c_GAM_plr8 *w = p;
+    float y;
     c_GAM_plr8 *list[32];
+    s_GAM_quad8 q;
+    unsigned int n = 32;
     s_GAM_vert8 v[6];
-    n = 32;
-    p->GetGroup(list, &n, 1);
+    w->GetGroup(list, &n, 1);
     y = 40.0f;
-    for (unsigned int i = 0; i < n; i++) {
-        float x = g_10762b00 + 10.0f;
-        q.m_y0 = y;
-        q.m_x0 = x;
+    for (int i = 0; i < n; i++) {
+        q.m_x0 = (10.0f + g_10762b00);
         cnt = 0;
         q.m_num = &cnt;
         q.m_buf = v;
-        q.m_x1 = x + 64.0f;
-        q.m_y1 = y + 64.0f;
+        q.m_y0 = y;
+        q.m_x1 = (10.0f + g_10762b00) + 64.0f;
         q.m_u0 = 0.0f;
+        q.m_y1 = y + 64.0f;
         q.m_v0 = 0.0f;
         q.m_u1 = 1.0f;
         q.m_v1 = 1.0f;
@@ -355,7 +354,8 @@ void GAM_DrawGroup(c_GAM_plr8 *p)
             if (a > 255.0f)
                 a = 255.0f;
             q.m_col = ((int)a << 24) + 0xffffff;
-        } else
+        }
+        else
             q.m_col = 0;
         if (q.m_col) {
             GAM_AddQuad(&q, 1.0f);

@@ -450,7 +450,7 @@ extern c_GAM_srvHost *g_10777f80;
 void GAM_10142990(int who, s_GAM_srvCmd *c, int a, int b); // 0x10142990
 void GAM_10166440(int a, int b, int c, int d, int e); // 0x10166440
 
-// STUB: GAME 0x101453e0 load order of the two uninitialised slots in the default case
+// FUNCTION: GAME 0x101453e0
 void GAM_Srv_OnBan(s_GAM_srvCmd *c, int exec, int who)
 {
     if (!exec) {
@@ -458,35 +458,42 @@ void GAM_Srv_OnBan(s_GAM_srvCmd *c, int exec, int who)
         return;
     }
     if (g_10777f6c) {
-        if (who)
+        if (who) {
             GAM_10166440(who, 0x1d, 0, 1, 0);
-        else
+        }
+        else {
             GAM_10166440(0, 0x1d, 0, 0, 1);
+        }
         return;
     }
     int t;
     int kind;
     switch (c->m_08) {
     case 2:
-        t = c->m_0c;
         kind = 4;
+        t = c->m_0c;
         break;
     case 1:
-        t = c->m_0c;
         kind = 2;
+        t = c->m_0c;
         break;
     case 0:
-        t = c->m_0c * 60;
         kind = 1;
+        t = c->m_0c * 60;
         break;
     }
     if (g_10777f80->Kick(c->m_04, kind, t)) {
-        if (who)
+        if (who) {
             GAM_10166440(who, 0x19, 2, 1, 0);
-        else
+        }
+        else {
+            int v = exec;
             GAM_10166440(0, 0x19, 2, 0, 1);
-    } else
+        }
+    }
+    else {
         GAM_10166440(2, 0x19, 0, 1, 1);
+    }
 }
 
 int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800

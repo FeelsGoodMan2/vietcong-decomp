@@ -120,12 +120,12 @@ int s_GAM_PL_678::FindPt(int id, c_Vector3 *out)
     return 0;
 }
 
-// STUB: GAME 0x101a5300 branch layout (call path placed last) not reproduced
+// FUNCTION: GAME 0x101a5300
 int s_GAM_PL_678::Func_101a5300()
 {
-    if (IsCur())
-        return g_106adef0.Func_100c5e00()->m_74c;
-    return 0;
+    if (!IsCur())
+        return 0;
+    return g_106adef0.Func_100c5e00()->m_74c;
 }
 
 // FUNCTION: GAME 0x101a5330
@@ -1444,7 +1444,7 @@ public:
     short m_ammo[32];
 };
 
-// STUB: GAME 0x10168670 min() compares need instead of a copy
+// FUNCTION: GAME 0x10168670
 void c_GAM_ammoInv::Reload(int slot)
 {
     if (g_10777d28.m_00 != 1)
@@ -1457,16 +1457,14 @@ void c_GAM_ammoInv::Reload(int slot)
     s_GAM_wDefA *d = (s_GAM_wDefA *)g_10830024[s->m_id];
     if (!d)
         return;
-    int need = d->m_clip;
     int type = d->m_ammo[0].m_type;
     int have = m_ammo[type];
-    int take = need;
+    int take = d->m_clip;
     if (take > have)
         take = have;
-    int cur = s->m_cnt;
-    if (cur + take > need * 2)
-        take = need * 2 - cur;
-    s->m_cnt = cur + take;
+    if (s->m_cnt + take > d->m_clip * 2)
+        take = d->m_clip * 2 - s->m_cnt;
+    s->m_cnt = s->m_cnt + take;
     m_ammo[type] -= take;
 }
 

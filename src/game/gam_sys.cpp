@@ -1696,15 +1696,18 @@ HANDLE GAM_OpenFile(const char *name, unsigned char mode)
     return h == INVALID_HANDLE_VALUE ? NULL : h;
 }
 
-// STUB: GAME 0x10023010 switch on GetLastError keeps a dead compare
+// FUNCTION: GAME 0x10023010
 int GAM_DeleteFile(const char *name)
 {
-    if (!DeleteFileA(name)) {
+    const char *w = name;
+    const char *v;
+    if (!DeleteFileA(w)) {
         switch (GetLastError()) {
         case ERROR_FILE_NOT_FOUND:
             return 14;
-        case ERROR_ACCESS_DENIED:
         default:
+            v = w;
+        case ERROR_ACCESS_DENIED:
             return 255;
         }
     }
@@ -2872,11 +2875,11 @@ int g_10777f84;
 // GLOBAL: GAME 0x10777f88
 int g_10777f88;
 
-// STUB: GAME 0x10169340 eax/ecx register swap
+// FUNCTION: GAME 0x10169340
 void GAM_10169340(int a, int b)
 {
-    g_10777f88 = b;
     g_10777f84 = a;
+    g_10777f88 = b;
     g_107bdcd4.Func_1014f1e0(a, b);
     g_10797de0.Func_1013ef90(2);
 }
@@ -3997,22 +4000,21 @@ void GAM_ResetSpeech()
     memset(&g_10768760, 0, 11 * 4);
 }
 
-// STUB: GAME 0x10118db0 induction pointer base in second loop
+// FUNCTION: GAME 0x10118db0
 float GAM_SpeechMaxTime()
 {
     float best = 0.0f;
-    unsigned int i;
-    for (i = 0; i < g_1071d06c; i++) {
+    int i;
+    for (i = 0; g_1071d06c > i; i++) {
         s_GAM_snd4c *e = &g_1071d078[i];
         if (!e->m_44 && !e->m_40 && best < e->m_38)
             best = e->m_38;
     }
-    for (i = 0; i < g_10770d54; i++) {
+    for (i = 0; g_10770d54 > i; i++) {
         s_GAM_snd4c *e = &g_10775d00[i];
         if (!e->m_44 && !e->m_40) {
-            float t = e->m_38 + e->m_3c;
-            if (best < t)
-                best = t;
+            if (best < (e->m_38 + e->m_3c))
+                best = (e->m_3c + e->m_38);
         }
     }
     return best;
@@ -4501,15 +4503,15 @@ struct s_GAM_rnd80 {
 
 extern s_GAM_rnd80 g_10797e78[80];
 
-// STUB: GAME 0x1013cbb0 pointer increment scheduled before the last store
+// FUNCTION: GAME 0x1013cbb0
 void GAM_RandomizeSlots()
 {
-    float *f = &g_10797e78[0].m_04;
     int n = 80;
+    float *f = &g_10797e78[0].m_04;
     do {
         srand(timeGetTime());
-        f[-1] = rand() * 3.0518509e-05f + rand() + 1234.0f;
-        f[0] = rand() * 3.0518509e-05f * 2.0f + 0.3f;
+        f[-1] = (rand() * 3.0518509e-05f) + rand() + 1234.0f;
+        f[0] = (rand() * 3.0518509e-05f) * 2.0f + 0.3f;
         f += sizeof(s_GAM_rnd80) / 4;
     } while (--n);
 }

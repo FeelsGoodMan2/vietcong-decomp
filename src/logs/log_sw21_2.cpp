@@ -271,7 +271,7 @@ inline void POS_UpdateScale(c_POS *p)
     }
 }
 
-// STUB: LOGS 0x1006e810 push/fmul scheduling before the last call
+// FUNCTION: LOGS 0x1006e810
 int LIG_UpdateObjLighting(c_BSphere *b, s_I3D_objlights *o, int force)
 {
     if ((b->m_flags & 4) || POS_Is4(b->m_pos)) {
@@ -279,13 +279,15 @@ int LIG_UpdateObjLighting(c_BSphere *b, s_I3D_objlights *o, int force)
         c_POS *p = b->m_pos;
         p->GetMatrix();
         const c_BSphere *cb = b;
-        b->m_world = MulCoordB((c_Vector3 *)&cb->m_local, p->m_mat.m);
+        c_Vector3 k2 = MulCoordB((c_Vector3 *)&cb->m_local, p->m_mat.m);
+        b->m_world = k2;
     }
-    c_POS *p = b->m_pos;
+    c_POS *v = b->m_pos;
     s_sphere s;
     s.m_pos = b->m_world;
-    POS_UpdateScale(p);
-    s.m_r = b->m_r * p->m_maxScale;
+    POS_UpdateScale(v);
+    float w = v->m_maxScale;
+    s.m_r = b->m_r * w;
     return g_10fa6300.UpdateObjLighting(&s, o, force);
 }
 

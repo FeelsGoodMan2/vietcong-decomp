@@ -175,7 +175,7 @@ void c_GAM_ai8::GetSet(s_GAM_aiSet *s)
     s->m_7c = GAM_F(m_b44.m_7c);
 }
 
-// STUB: GAME 0x101a53a0 position of one fstp
+// FUNCTION: GAME 0x101a53a0
 int c_GAM_ai8::EnemyNear()
 {
     m_318.Refresh();
@@ -185,12 +185,12 @@ int c_GAM_ai8::EnemyNear()
     r = min(r, g_1077748c->GetCam()->m_14);
     r = min(r, m_b44.m_0);
     int side = m_0->m_8;
+    float v = r * r;
+    float r2 = v;
     c_Vector3 pos = m_0->m_d0;
-    float r2 = r * r;
     for (unsigned int i = 0; i < g_1080c770; i++) {
         c_GAM_ply8b *q = g_1080c774[i];
-        if (g_106adef0.m_rel[side][q->m_8] < 0.0f && (~q->m_c8 & 0x2000) && !(q->m_cc & 1)
-            && V_DistSqR(q->m_d0, pos) < r2)
+        if (g_106adef0.m_rel[side][q->m_8] < 0.0f && (~q->m_c8 & 0x2000) && !(q->m_cc & 1) && V_DistSqR(q->m_d0, pos) < r2)
             return 1;
     }
     return 0;

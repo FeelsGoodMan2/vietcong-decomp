@@ -754,15 +754,19 @@ def apply(mod):
         if r["score"] != 0:
             continue
         addr = int(os.path.basename(p)[:-4], 16)
-        raw = open(r["path"], encoding="utf-8").read()
+        # results may come from another checkout: use the same file in this one
+        path = os.path.join(C.ROOT, "src", mod, os.path.basename(r["path"]))
+        if not os.path.exists(path):
+            continue
+        raw = open(path, encoding="utf-8").read()
         m = re.search(r"(?m)^// STUB: (\w+) 0x%08x[^\n]*\n" % addr, raw)
         if not m:
             continue
         end = raw.index("\n}\n", raw.index("\n{\n", m.end())) + 3
         raw = raw[:m.start()] + "// FUNCTION: %s 0x%08x\n" % (m[1], addr) + r["text"] + raw[end:]
-        with open(r["path"], "w", encoding="utf-8", newline="\n") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(raw)
-        print(f"0x{addr:08x} applied to {os.path.relpath(r['path'], C.ROOT)}")
+        print(f"0x{addr:08x} applied to {os.path.relpath(path, C.ROOT)}")
 
 
 def main():

@@ -125,7 +125,7 @@ public:
     int m_13c;
 };
 
-// STUB: GAME 0x10014760 new flags loaded into edx before the xor in the original
+// FUNCTION: GAME 0x10014760
 int c_GUI_scroll::SetInfo(s_GUI_scrollInfo *s)
 {
     if (s->m_min > s->m_max)
@@ -139,7 +139,7 @@ int c_GUI_scroll::SetInfo(s_GUI_scrollInfo *s)
     m_page = s->m_page;
     m_pos = s->m_pos;
     m_step = s->m_step;
-    unsigned int fl = s->m_flags;
+    int fl = s->m_flags;
     if ((m_130 ^ fl) & 3)
         m_13c = 1;
     if (s->m_flags & 1)

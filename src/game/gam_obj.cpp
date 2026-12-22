@@ -1205,15 +1205,15 @@ struct s_GAM_a7aa0 {
     float m_14;
 };
 
-// STUB: GAME 0x100a7aa0 zero register choice
+// FUNCTION: GAME 0x100a7aa0
 int s_GAM_a7aa0::Init()
 {
-    m_08 = 1.0f;
-    m_14 = 1.0f;
     m_00 = 100;
     m_04 = 0.0f;
     m_0c = 100;
+    m_08 = 1.0f;
     m_10 = 0.0f;
+    m_14 = 1.0f;
     return 0;
 }
 
@@ -1697,16 +1697,17 @@ int GAM_100896b0x(unsigned long magic, const void *p); // 0x100896b0
 // GLOBAL: GAME 0x101fa250
 extern const char g_guibTag[];
 
-// STUB: GAME 0x10004a00 one trailing byte differs in the compare
+// FUNCTION: GAME 0x10004a00
 int GAM_GuibInit()
 {
-    if (g_1021e8f8)
+    if (g_1021e8f8 != 0)
         return 1;
-    int r = GAM_100896b0x(0x12341234, g_guibTag);
-    if (r)
-        return r;
-    g_1021e8f8 = 1;
+    int v = GAM_100896b0x(0x12341234, g_guibTag);
+    int r = v;
+    if (!r)
+        g_1021e8f8 = 1;
     return 0;
+    return r;
 }
 
 struct s_GAM_rect4 {

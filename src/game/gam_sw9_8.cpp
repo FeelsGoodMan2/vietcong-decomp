@@ -244,7 +244,7 @@ void c_GAM_aiS::EndOrder(int use)
     }
 }
 
-// STUB: GAME 0x1019b2a0 edx instead of eax for one load
+// FUNCTION: GAME 0x1019b2a0
 void c_GAM_aiS::IdleTick(float dt)
 {
     switch (m_e78) {
@@ -276,12 +276,12 @@ void c_GAM_aiS::IdleTick(float dt)
                     if (m_e84) {
                         m_e78 = 1;
                         s_GAM_animSet *t = g_10804014[m_0->m_628][m_e84];
-                        s_GAM_animVar *q = *t->m_4;
-                        m_e7c = (q->m_c - 1) / q->m_8;
+                        m_e7c = ((*t->m_4)->m_c - 1) / (*t->m_4)->m_8;
                     }
                 }
             }
-        } else {
+        }
+        else {
             m_e7c = 5.0f;
             m_e80 = m_0->m_62c;
         }

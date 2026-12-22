@@ -826,23 +826,25 @@ struct s_MSH_def {
     char *m_1c;                 // +0x1c
 };
 
-// STUB: LOGS 0x100920d0 load order before the vertex loop
+// FUNCTION: LOGS 0x100920d0
 void LOG_100920d0(c_ske_skelet *s, unsigned int mesh, void *data, int phase, float w)
 {
-    s_MSH_def *d = (s_MSH_def *)data;
+    s_MSH_def *d;
+    s_MSH_submesh *m;
+    d = (s_MSH_def *)data;
     if (!phase || !d)
         return;
     for (int k = 0; k < 2; k++) {
-        float *src = (float *)(d->m_1c + d->m_stride * phase);
         int *p = d->m_18;
-        s_MSH_submesh *m = &s->m_bone[24]->m_info->m_sub[d->m_mesh[k]];
+        float *src = (float *)(d->m_1c + d->m_stride * phase);
+        m = &s->m_bone[24]->m_info->m_sub[d->m_mesh[k]];
         for (unsigned int i = 0; i < d->m_n; i++) {
-            unsigned int nv = *++p;
+            int nv = *++p;
             unsigned int nr = *++p;
             int skip = *++p;
             ++p;
             if (i == mesh) {
-                for (unsigned int r = 0; r < nr; r++) {
+                for (int r = 0; r < nr; r++) {
                     unsigned int cnt = *++p;
                     p += 2;
                     for (unsigned int j = 0; j < cnt; j++) {
@@ -861,14 +863,15 @@ void LOG_100920d0(c_ske_skelet *s, unsigned int mesh, void *data, int phase, flo
     }
 }
 
-// STUB: LOGS 0x100921f0 load order before the vertex loop
+// FUNCTION: LOGS 0x100921f0
 void LOG_100921f0(c_ske_skelet *s, unsigned int mesh, void *data)
 {
-    s_MSH_def *d = (s_MSH_def *)data;
+    s_MSH_def *d;
+    d = (s_MSH_def *)data;
     for (int k = 0; k < 2; k++) {
-        s_MSH_submesh *m = &s->m_bone[24]->m_info->m_sub[d->m_mesh[k]];
         int *p = d->m_18;
         c_Vector3 *src = (c_Vector3 *)d->m_1c;
+        s_MSH_submesh *m = &s->m_bone[24]->m_info->m_sub[d->m_mesh[k]];
         for (unsigned int i = 0; i < d->m_n; i++) {
             unsigned int nv = *++p;
             unsigned int nr = *++p;
@@ -876,7 +879,7 @@ void LOG_100921f0(c_ske_skelet *s, unsigned int mesh, void *data)
             ++p;
             if (i == mesh) {
                 for (unsigned int r = 0; r < nr; r++) {
-                    unsigned int cnt = *++p;
+                    int cnt = *++p;
                     p += 2;
                     for (unsigned int j = 0; j < cnt; j++) {
                         m->m_pos[*p] = *src;

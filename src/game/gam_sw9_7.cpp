@@ -251,7 +251,7 @@ inline void F_Clamp01(float &d, float v)
 }
 inline float F_Rnd(float v, float k) { return ((rand() * (2.0f / 32767.0f) - 1.0f) * k + 1.0f) * v; }
 
-// STUB: GAME 0x101a4d10 pop edi one instruction late
+// FUNCTION: GAME 0x101a4d10
 void s_GAM_aiS::SetProps(s_GAM_aiProp *p)
 {
     m_b44.m_0 = F_Get(p->m_0);
@@ -262,7 +262,8 @@ void s_GAM_aiS::SetProps(s_GAM_aiProp *p)
     m_b44.m_14 = F_Get(p->m_14);
     m_b44.m_18 = p->m_18;
     F_Clamp01(m_b44.m_1c, p->m_1c);
-    m_b44.m_20 = F_Get(p->m_20);
+    float v = F_Get(p->m_20);
+    m_b44.m_20 = v;
     m_b44.m_24 = F_Get(p->m_24);
     m_b44.m_28 = F_Get(p->m_28);
     m_b44.m_2c = F_Get(p->m_2c);
@@ -270,22 +271,24 @@ void s_GAM_aiS::SetProps(s_GAM_aiProp *p)
     m_b44.m_34 = F_Get(p->m_34);
     m_b44.m_3c = F_Get(p->m_3c);
     m_b44.m_38 = F_Get(p->m_38);
-    m_b44.m_40 = F_Rnd(p->m_40, 0.2f);
-    m_b44.m_44 = F_Get(p->m_44);
-    m_b44.m_48 = F_Get(p->m_48);
-    m_b44.m_4c = p->m_4c;
-    m_b44.m_54 = F_Get(p->m_54);
-    m_b44.m_50 = F_Get(p->m_50);
-    m_b44.m_58 = F_Get(p->m_58);
-    m_b44.m_5c = F_Get(p->m_5c);
-    m_b44.m_60 = F_Get(p->m_60);
-    m_b44.m_64 = F_Get(p->m_64);
-    m_b44.m_68 = F_Get(p->m_68);
-    m_b44.m_6c = F_Get(p->m_6c);
-    m_b44.m_70 = F_Get(p->m_70);
-    m_b44.m_74 = F_Get(p->m_74);
-    m_b44.m_78 = F_Get(p->m_78);
-    F_Set(m_b44.m_7c, p->m_7c);
+    float q = F_Rnd(p->m_40, 0.2f);
+    m_b44.m_40 = q;
+    s_GAM_aiProp *w = p;
+    m_b44.m_44 = F_Get(w->m_44);
+    m_b44.m_48 = F_Get(w->m_48);
+    m_b44.m_4c = w->m_4c;
+    m_b44.m_54 = F_Get(w->m_54);
+    m_b44.m_50 = F_Get(w->m_50);
+    m_b44.m_58 = F_Get(w->m_58);
+    m_b44.m_5c = F_Get(w->m_5c);
+    m_b44.m_60 = F_Get(w->m_60);
+    m_b44.m_64 = F_Get(w->m_64);
+    m_b44.m_68 = F_Get(w->m_68);
+    m_b44.m_6c = F_Get(w->m_6c);
+    m_b44.m_70 = F_Get(w->m_70);
+    m_b44.m_74 = F_Get(w->m_74);
+    m_b44.m_78 = F_Get(w->m_78);
+    F_Set(m_b44.m_7c, w->m_7c);
 }
 
 struct s_GAM_side920 { int _00[16]; int m_40; int _44[0x1c2]; int m_74c; };

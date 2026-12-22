@@ -166,39 +166,41 @@ public:
 extern c_GAM_sndQ g_10803618;
 extern int g_10777d28;
 
-// STUB: GAME 0x1018e3b0 one register differs in the burst table load
+// FUNCTION: GAME 0x1018e3b0
 void c_GAM_ply8::SelectSlot(int slot, int silent, int force)
 {
+    int v = force;
     if (m_6c8)
         return;
-    int id = m_3a8[slot];
-    if (!id)
+    if (!m_3a8[slot])
         return;
-    if (!force && id == m_44c) {
+    if (!v && m_3a8[slot] == m_44c) {
         if (slot != 9)
             return;
         int want = m_ac8;
         if (want && (!m_448 || m_448->m_0->m_0 != want)) {
             unsigned int i;
-            for (i = 0; i < 20; i++)
+            for (i = 0; i < 20; i++) {
                 if (m_3f8[i] && m_3f8[i]->m_0->m_0 == want)
                     break;
+            }
             if (i != 20) {
                 ((c_GAM_slotOwner *)this)->SelectSlot(i, 0, 0);
                 return;
             }
         }
         slot = -1;
-    } else if (!silent && g_10777d28 == 1 && (m_3f8[slot]->m_0->m_7c & 0x10))
+    }
+    else if (!silent && g_10777d28 == 1 && (m_3f8[slot]->m_0->m_7c & 0x10))
         return;
     m_6cc = slot;
     m_6c8 = 1;
     if (m_448) {
         s_GAM_wdef7 *w = m_448->m_0;
-        s_GAM_burst *b = w->m_1a0[0];
-        m_6d0 = (b->m_c - 1) / b->m_8;
+        m_6d0 = (w->m_1a0[0]->m_c - 1) / w->m_1a0[0]->m_8;
         g_10803618.Play(6, 0);
-    } else
+    }
+    else
         m_6d0 = 0.0f;
 }
 

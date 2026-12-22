@@ -129,10 +129,10 @@ int GAM_RegSetDword(HKEY k, const char *n, DWORD v); // 0x10023820
 int GAM_RegSetBin(HKEY k, const char *n, const BYTE *d, DWORD l); // 0x10023860
 int GAM_RegSetStr(HKEY k, const char *n, const char *s); // 0x10023750
 
-// STUB: GAME 0x100f8c90 register choice, seps kept in ebp in the original
+// FUNCTION: GAME 0x100f8c90
 int GAM_SplitTokens(char *dst, char *src, char *seps)
 {
-    int tok = 0;
+    int tok;
     int eq = 0;
     char c = *src;
     if (!c) {
@@ -140,12 +140,13 @@ int GAM_SplitTokens(char *dst, char *src, char *seps)
         dst[1] = 0;
         return 0;
     }
+    tok = 0;
     int n = 0;
     for (; c; c = *++src) {
         char *s;
-        for (s = seps; *s; s++)
+        for (s = seps; *s; s++) {
             if (c == *s) {
-                if (c == '=') {
+                if ('=' == c) {
                     if (eq)
                         continue;
                     eq = 1;
@@ -157,9 +158,11 @@ int GAM_SplitTokens(char *dst, char *src, char *seps)
                 }
                 goto next;
             }
-        *dst++ = c;
+        }
         tok = 1;
-    next:;
+        *dst++ = c;
+    next:
+        ;
     }
     if (tok)
         n++;
@@ -738,7 +741,7 @@ extern void *g_10723420;
 
 inline void GAM_ClearMsg() { memset(g_10768760, 0, sizeof(g_10768760)); }
 
-// STUB: GAME 0x10112760 mov ecx / xor eax order before the memset, zero not reused
+// FUNCTION: GAME 0x10112760
 void GAM_HudLoadTex()
 {
     g_10770d30 = 256.0f;
@@ -751,8 +754,8 @@ void GAM_HudLoadTex()
     g_1075cd78[6] = g_1077748c->LoadTex("g\\textures\\hud\\ammo_ico", 9);
     g_1075cd78[7] = g_1077748c->LoadTex("g\\textures\\hud\\hud_mp", 9);
     g_1075cd78[8] = g_1077748c->LoadTex("g\\textures\\hud\\vysec", 9);
-    GAM_ClearMsg();
     g_10723420 = 0;
+    GAM_ClearMsg();
 }
 
 struct s_GAM_vtx { float x, y, z, rhw; unsigned long col; float u, v; };

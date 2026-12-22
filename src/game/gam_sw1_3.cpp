@@ -589,21 +589,19 @@ public:
     int _124[2];
     unsigned int m_12c;
 };
-// STUB: GAME 0x10015450 scratch register rotation after the inlined setter
+// FUNCTION: GAME 0x10015450
 int c_GUI_spinQ::OnMsg(int msg, unsigned int a, int b)
 {
-    if (msg == 0x25 && m_118 & 1 && m_12c < a) {
-        int st = m_110;
-        if (m_120)
-            m_11c = Set(m_10c + st);
-        else
-            m_11c = Set(m_10c - st);
-        int d;
-        m_20->GetMetric(0x25, &d);
-        m_12c = d + a;
-        return 0;
-    }
-    return DefMsg(msg, a, b);
+    if (!(msg == 0x25 && m_118 & 1 && m_12c < a))
+        return DefMsg(msg, a, b);
+    if (m_120)
+        m_11c = Set(m_10c + m_110);
+    else
+        m_11c = Set(m_10c - m_110);
+    int d;
+    m_20->GetMetric(0x25, &d);
+    m_12c = d + a;
+    return 0;
 }
 
 class c_GUI_btnQ : public c_GUI_wndQ {

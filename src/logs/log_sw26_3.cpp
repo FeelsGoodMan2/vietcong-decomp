@@ -717,38 +717,40 @@ int COM_COL_SphDO_CollideStatic(s_COM_COL_sphdo *d, ulong flags)
     return 0;
 }
 
-// STUB: LOGS 0x1003a3a0 inner loop exit jump inverted, one mov scheduled later
+// FUNCTION: LOGS 0x1003a3a0
 int COL_GetLinesCollision(c_Vector3 *pos, c_Vector3 *dir, ulong cnt, float r, ulong *idx, int vis, int low)
 {
     ulong n = 10000;
-    float t;
     if (low) {
         if (vis)
             I_LineLow(pos, dir, g_1025fd08, &n, 2, 0, r);
         else
             I_LineLow(pos, dir, g_1025fd08, &n, 0, 0, r);
-    } else {
-        if (vis)
-            I_LineHi(pos, dir, g_1025fd08, &n, 2, 0, r);
-        else
-            I_LineHi(pos, dir, g_1025fd08, &n, 0, 0, r);
     }
-    ulong last = 0;
+    else if (vis)
+        I_LineHi(pos, dir, g_1025fd08, &n, 2, 0, r);
+    else
+        I_LineHi(pos, dir, g_1025fd08, &n, 0, 0, r);
     ulong k;
+    ulong last = 0;
+    float t;
     for (ulong i = 0; i < cnt; i++) {
         if (n) {
-            if (CALC_InterLineCface(&pos[i], &dir[i], g_1025fd08[last], &t, 0)) {
-                k = last;
-                goto hit;
-            }
             k = last;
+            if (CALC_InterLineCface(&pos[i], &dir[i], g_1025fd08[last], &t, 0)) {
+                goto hit;
+                k = last;
+            }
             for (;;) {
                 if (++k == n)
                     k = 0;
-                if (k == last)
+                if (k != last) {
+                    if (CALC_InterLineCface(&pos[i], &dir[i], g_1025fd08[k], &t, 0)) {
+                        goto hit;
+                    }
+                }
+                else
                     break;
-                if (CALC_InterLineCface(&pos[i], &dir[i], g_1025fd08[k], &t, 0))
-                    goto hit;
             }
         }
         if (!LOG_10034e20(&pos[i], &dir[i], 0, 0)) {

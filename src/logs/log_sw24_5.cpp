@@ -318,22 +318,22 @@ void c_ske_bone::GetSphereMat(c_Matrix *out)
     *out = m_parent ? m_parent->m_mat : m_mat;
 }
 
-// STUB: LOGS 0x101059a0 logic complete; original tests the flag in memory, test byte ptr [esi],2
+// FUNCTION: LOGS 0x101059a0
 void c_ske_bone::RemoveColl(ulong n)
 {
+    s_ske_coll *a;
     if (n) {
-        if (n == m_data->m_n) {
+        if (n == m_data->m_n)
             ClearColl();
-        } else {
+        else {
             ulong cnt = m_data->m_n - n;
-            s_ske_coll *a = (s_ske_coll *)HeapAlloc(g_110cb9f0, 0, cnt * sizeof(s_ske_coll));
+            a = (s_ske_coll *)HeapAlloc(g_110cb9f0, 0, cnt * sizeof(s_ske_coll));
             s_ske_coll *p = a;
             for (ulong i = 0; i < m_data->m_n; i++) {
-                s_ske_coll *c = &m_data->m_coll[i];
-                if (c->m_del) {
-                    c->Clear();
-                } else {
-                    *p = *c;
+                if ((&m_data->m_coll[i])->m_del)
+                    (&m_data->m_coll[i])->Clear();
+                else {
+                    *p = *(&m_data->m_coll[i]);
                     p->m_idx = i;
                     p++;
                 }

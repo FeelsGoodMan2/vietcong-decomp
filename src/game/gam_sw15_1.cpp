@@ -221,63 +221,63 @@ inline char *GAM_PlNameE(int id)
     return p ? p->m_name : g_1021e8fc;
 }
 
-// STUB: GAME 0x1016b6c0 return value load scheduled before pop ebp
+// FUNCTION: GAME 0x1016b6c0
 int GNET_CLN_TraficStatus(int from, unsigned char *m)
 {
     char num[64];
-    char txt[256];
     char buf[256];
+    char txt[256];
     int k;
     switch (m[1]) {
     default:
         COM_message("GNET_CLN_TraficStatus() - unknown message");
         return 0;
-    case 1: {
-        int id;
-        k = 2;
-        CNS_AddTxt("Server full status");
-        do {
-        id = *(int *)(m + k);
-        if (id) {
-            sprintf(buf, " %d - %d / %d [ %d / %d ] - %2.1f (%s)", id, *(int *)(m + k + 8), *(int *)(m + k + 12),
-                *(int *)(m + k + 16), *(int *)(m + k + 20), *(float *)(m + k + 4), GAM_PlNameE(id));
+    case 1:
+        {
+            int id;
+            k = 2;
+            CNS_AddTxt("Server full status");
+            do {
+                id = *(int *)(m + k);
+                if (id) {
+                    sprintf(buf, " %d - %d / %d [ %d / %d ] - %2.1f (%s)", id, *(int *)(m + k + 8), *(int *)(m + k + 12), *(int *)(m + k + 16), *(int *)(m + k + 20), *(float *)(m + k + 4), GAM_PlNameE(id));
+                    CNS_AddTxt(buf);
+                    k += 24;
+                }
+            } while (id);
+            k += 4;
+            strcpy(buf, "SrvFps: ");
+            for (unsigned int i = 0; i < 10; i++) {
+                sprintf(num, "%d", m[k]);
+                strcat(buf, num);
+                if (i < 9)
+                    strcat(buf, " - ");
+                k++;
+            }
             CNS_AddTxt(buf);
-            k += 24;
+            return k;
         }
-        } while (id);
-        k += 4;
-        strcpy(buf, "SrvFps: ");
-        for (unsigned int i = 0; i < 10; i++) {
-            sprintf(num, "%d", m[k]);
-            strcat(buf, num);
-            if (i < 9)
-                strcat(buf, " - ");
-            k++;
+    case 0:
+        {
+            unsigned int flow, drop, sent, lost;
+            CNS_AddTxt("Server");
+            drop = *(int *)(m + 18);
+            flow = *(int *)(m + 14);
+            lost = *(int *)(m + 10);
+            sent = *(int *)(m + 6);
+            sprintf(txt, " connection quality: %d%%", (int)((1.0f - (*(float *)(m + 2))) * 100.0f));
+            CNS_AddTxt(txt);
+            sprintf(txt, " sent: %d bytes", sent);
+            CNS_AddTxt(txt);
+            float v = (float)lost * 100.0f / (float)sent;
+            sprintf(txt, " dropped: %d bytes (%1.2f%%)", lost, v);
+            CNS_AddTxt(txt);
+            sprintf(txt, " current flow/drop: %d/%d bytes/sec", flow, drop);
+            CNS_AddTxt(txt);
+            sprintf(buf, "  rp: %dms", timeGetTime() - g_107c0fb4);
+            CNS_AddTxt(buf);
+            return 22;
         }
-        CNS_AddTxt(buf);
-        return k;
-    }
-    case 0: {
-        float q;
-        unsigned int flow, drop, sent, lost;
-        CNS_AddTxt("Server");
-        q = *(float *)(m + 2);
-        drop = *(int *)(m + 18);
-        flow = *(int *)(m + 14);
-        lost = *(int *)(m + 10);
-        sent = *(int *)(m + 6);
-        sprintf(txt, " connection quality: %d%%", (int)((1.0f - q) * 100.0f));
-        CNS_AddTxt(txt);
-        sprintf(txt, " sent: %d bytes", sent);
-        CNS_AddTxt(txt);
-        sprintf(txt, " dropped: %d bytes (%1.2f%%)", lost, (float)lost * 100.0f / (float)sent);
-        CNS_AddTxt(txt);
-        sprintf(txt, " current flow/drop: %d/%d bytes/sec", flow, drop);
-        CNS_AddTxt(txt);
-        sprintf(buf, "  rp: %dms", timeGetTime() - g_107c0fb4);
-        CNS_AddTxt(buf);
-        return 22;
-    }
     }
 }
 

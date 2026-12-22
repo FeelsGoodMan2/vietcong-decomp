@@ -351,7 +351,7 @@ void c_UWisland::CalcBounds()
         m_flags &= ~2;
 }
 
-// STUB: LOGS 0x101202b0 base/index order of one lea
+// FUNCTION: LOGS 0x101202b0
 void c_UWisland::Transform(c_Matrix *m)
 {
     float m00 = m->m[0][0];
@@ -366,15 +366,15 @@ void c_UWisland::Transform(c_Matrix *m)
     m_normal.Set(0, 0, 1.0f);
     s_UWvert *v = m_verts;
     for (i = 0; i < m_nVerts; v++, i++) {
-        float y = v->m_p.x * m01 + v->m_p.y * m11 + v->m_p.z * m21 + m31;
+        float w = v->m_p.z * m21 + v->m_p.x * m01 + v->m_p.y * m11 + m31;
+        float y = w;
         float x = v->m_p.x * m00 + v->m_p.y * m10 + v->m_p.z * m20 + m30;
         v->m_p.x = x;
         v->m_p.y = y;
         v->m_p.z = 0;
     }
-    for (i = 0; i < m_nTris; i++){
+    for (i = 0; i < m_nTris; i++)
         (m_tris + i)->m_normal.Set(0, 0, 1.0f);
-    }
 }
 
 // FUNCTION: LOGS 0x10120390

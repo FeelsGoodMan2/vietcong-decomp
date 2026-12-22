@@ -105,7 +105,7 @@ public:
     float m_e6c;
 };
 
-// STUB: GAME 0x101a37d0 push edx scheduled one instruction early
+// FUNCTION: GAME 0x101a37d0
 int c_GAM_brainB::Wake()
 {
     if (m_1d8 < 0.0f)
@@ -113,8 +113,8 @@ int c_GAM_brainB::Wake()
     if (m_1d8 > 0.0f)
         return 0;
     switch (m_18c) {
-    case 0:
     case 3:
+    case 0:
     case 4:
     case 5:
     case 6:
@@ -128,7 +128,8 @@ int c_GAM_brainB::Wake()
         m_18c = 10;
         break;
     }
-    m_190 = ((float)rand() * (2.0f / 32767.0f) - 1.0f) * 0.5f + 1.5f;
+    float v = rand();
+    m_190 = ((float)v * (2.0f / 32767.0f) - 1.0f) * 0.5f + 1.5f;
     m_1d8 = -m_190;
     m_1cc = m_190 + 2.0f;
     GAM_AiSpeak(m_body, 0x13, 2.0f, 0, 0);
@@ -240,33 +241,34 @@ extern unsigned int g_102039a0;
 extern s_GAM_objP **g_106ad2a8;
 extern unsigned int g_106aff10;
 
-// STUB: GAME 0x101b7520 zero vector uses ecx and is stored later
+// FUNCTION: GAME 0x101b7520
 void GAM_LoadObjects(char *p)
 {
+    int num = *(unsigned int *)p;
     c_Vector3 pos;
-    memset(&pos, 0, sizeof(pos));
-    unsigned int num = *(unsigned int *)p;
     p += 4;
+    memset(&pos, 0, sizeof(pos));
     for (unsigned int i = 0; i < num; i++) {
-        unsigned int id = *(unsigned int *)p;
+        int id = *(unsigned int *)p;
+        char *data;
+        int size;
         p += 4;
         int kind = *(int *)p;
         p += 4;
         int len = *(int *)p;
         p += 4;
-        char *data;
         if (len) {
             data = p;
             p += len;
-        } else
+        }
+        else
             data = 0;
         if (id >= g_102039a0)
             g_102039a0 = id + 1;
         GAM_SpawnObj(kind, id, &pos, len, data, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        s_GAM_objP *o = g_106ad2a8[g_106aff10 - 1];
-        int size = *(int *)p;
+        size = *(int *)p;
         p += 4;
-        PHS_SetObjectNetInfo(o->m_18, p);
+        PHS_SetObjectNetInfo((g_106ad2a8[g_106aff10 - 1])->m_18, p);
         p += size;
     }
 }

@@ -492,21 +492,24 @@ int c_GAM_music::Load(char *name)
     return 1;
 }
 
-// STUB: GAME 0x10110d80 operand order in the time step
+// FUNCTION: GAME 0x10110d80
 int c_GAM_music::Update()
 {
+    unsigned int v;
     unsigned int cnt;
-    unsigned long key;
-    s_GAM_musSnd *s;
     if (m_18)
         return 0;
+    unsigned long key;
+    s_GAM_musSnd *s;
     if (m_1c)
         return 1;
-    unsigned int t = GAM_10023a30();
-    m_2c += (t - m_50) * 0.001f * m_34f;
+    v = GAM_10023a30();
+    int t = v;
+    float w = (t - m_50) * 0.001f;
+    m_2c += (w * m_34f);
     Move();
-    if (!GUI_HashFind(m_10, &cnt) && cnt)
-        for (unsigned int i = 0; i < cnt; i++)
+    if (!GUI_HashFind(m_10, &cnt) && cnt) {
+        for (int i = 0; i < cnt; i++) {
             if (!GUI_HashAt(m_10, i, &key, &s)) {
                 if (s->m_10 * s->m_8 / 100 + s->m_c + s->m_8 < t) {
                     if (s->m_4 & 1)
@@ -518,14 +521,16 @@ int c_GAM_music::Update()
                 }
                 GUI_HashDel(m_10, key);
             }
-    if (m_14 != -1 && t > m_14) {
-        m_14 = -1;
-        m_18 = 1;
-        SNDS_Player_Stop(m_c);
-        return 0;
+        }
     }
-    m_50 = t;
-    return SNDS_Player_RenderFrame(m_c);
+    if (!(m_14 != -1 && t > m_14)) {
+        m_50 = t;
+        return SNDS_Player_RenderFrame(m_c);
+    }
+    m_14 = -1;
+    m_18 = 1;
+    SNDS_Player_Stop(m_c);
+    return 0;
 }
 
 void GAM_GetRegistryPath(char *dst, char *sub);     // 0x10128c10

@@ -223,7 +223,7 @@ struct s_GAM_13e050 {
     void Init();
 };
 
-// STUB: GAME 0x1013e050 our build folds the two fmul constants
+// FUNCTION: GAME 0x1013e050
 void s_GAM_13e050::Init()
 {
     m_00 = 0;
@@ -233,7 +233,8 @@ void s_GAM_13e050::Init()
     m_21c = 0;
     m_220 = -1;
     m_224 = 0;
-    g_1077929c = GAM_FRand() * 120.0f + 60.0f;
+    float v = GAM_FRand();
+    g_1077929c = 120.0f * v + 60.0f;
 }
 
 extern int g_10777f84;
@@ -1867,14 +1868,18 @@ void GAM_Tree101d1d90(s_GAM_tree *t, s_GAM_blk14 *b)
         GAM_Tree101d1d90(t->m_child[i], b);
 }
 
-// STUB: GAME 0x101d29b0 register choice for out vs len
+// FUNCTION: GAME 0x101d29b0
 void GAM_TreeCollectName(s_GAM_tree *t, s_GAM_tree **out, unsigned int *n, unsigned int max, char *name, unsigned long len)
 {
-    if (t->m_7c == 0x101 && *n < max && COM_TXT_strings_same_len(name, (char *)t + 8, len)) {
-        out[*n] = t;
-        (*n)++;
+    if (0x101 == t->m_7c) {
+        if (*n < max) {
+            if (COM_TXT_strings_same_len(name, (char *)t + 8, len)) {
+                out[*n] = t;
+                (*n)++;
+            }
+        }
     }
-    for (unsigned int i = 0; i < t->m_count; i++) {
+    for (int i = 0; i < t->m_count; i++) {
         if (t->m_child[i]->m_58 & 8)
             GAM_TreeCollectName(t->m_child[i], out, n, max, name, len);
     }
@@ -2183,17 +2188,17 @@ extern s_GAM_msgStr g_107c104c;
 void GAM_1014b160(void *buf, unsigned int *pos, void *v, int bits); // 0x1014b160
 int GAM_StrLen(const char *s);                      // 0x10023340
 
-// STUB: GAME 0x10169d70 strlen+1 loop bound codegen (lea/jbe)
+// FUNCTION: GAME 0x10169d70
 void GAM_10169d70(int a, char *s)
 {
-    unsigned int pos;
     *(char *)&g_107c104c = 0x5d;
-    pos = 8;
-    int v = a;
+    int v;
+    unsigned int pos = 8;
+    v = a;
     GAM_1014b160(&g_107c104c, &pos, &v, 13);
-    int n = GAM_StrLen(s) + 1;
-    for (int i = 0; i < n; i++)
-        GAM_1014b160(&g_107c104c, &pos, s + i, 7);
+    int w = GAM_StrLen(s);
+    for (unsigned int i = 0; i < (w + 1); i++)
+        GAM_1014b160(&g_107c104c, &pos, i + s, 7);
     GAM_1014b800(2, &g_107c104c, (pos & 7) ? (pos >> 3) + 1 : pos >> 3, 2, 0);
 }
 
@@ -2400,26 +2405,29 @@ void s_SAV_10126420::Get(char *buf, unsigned long &pos)
 
 void GAM_1013a340(UINT a, UINT b);                  // 0x1013a340
 
-// STUB: GAME 0x1013ab60 ebx push placement (callee-save shrink-wrap)
+// FUNCTION: GAME 0x1013ab60
 BOOL CALLBACK GAM_OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
+    UINT a;
+    HWND v = hwnd;
     switch (msg) {
     case WM_INITDIALOG:
-        CheckDlgButton(hwnd, 0x4a1, 0);
-        CheckDlgButton(hwnd, 0x4a2, 0);
-        SetFocus(GetDlgItem(hwnd, 0x4a3));
+        CheckDlgButton(v, 0x4a1, 0);
+        CheckDlgButton(v, 0x4a2, 0);
+        SetFocus(GetDlgItem(v, 0x4a3));
+        return 0;
         return 0;
     case WM_COMMAND:
         switch (LOWORD(wp)) {
-        case 0x4a3: {
-            UINT a = IsDlgButtonChecked(hwnd, 0x4a1);
-            GAM_1013a340(a, IsDlgButtonChecked(hwnd, 0x4a2));
-        }
-        case 2:
-            EndDialog(hwnd, 0);
             return 0;
+        case 0x4a3:
+            {
+                a = IsDlgButtonChecked(v, 0x4a1);
+                GAM_1013a340(a, IsDlgButtonChecked(v, 0x4a2));
+            }
+        case 2:
+            EndDialog(v, 0);
         }
-        return 0;
     }
     return 0;
 }

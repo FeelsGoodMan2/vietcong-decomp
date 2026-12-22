@@ -205,10 +205,11 @@ public:
     void OnMouse(unsigned int msg, s_GUI_pos *p, int a, int b);
 };
 
-// STUB: GAME 0x10012450 vtable load scheduled earlier in the move case
+// FUNCTION: GAME 0x10012450
 void c_GUI_caption7::OnMouse(unsigned int msg, s_GUI_pos *p, int a, int b)
 {
     c_GUI_node7 *w;
+    s_GUI_pos q;
     switch (msg) {
     case 1:
         w = GetOwner();
@@ -240,7 +241,7 @@ void c_GUI_caption7::OnMouse(unsigned int msg, s_GUI_pos *p, int a, int b)
         if (m_100) {
             w = GetOwner();
             if (w) {
-                s_GUI_pos q = *p;
+                q = *p;
                 ToScreen(&q);
                 q.x -= m_f0.x;
                 q.y -= m_f0.y;

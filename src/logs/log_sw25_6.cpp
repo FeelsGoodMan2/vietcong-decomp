@@ -244,7 +244,7 @@ int LOG_10125170(HWND h, WPARAM w, LPARAM l)
     return 0;
 }
 
-// STUB: LOGS 0x10125640 register order: ecx/eax for the key array pointer
+// FUNCTION: LOGS 0x10125640
 void LOG_10125640(HWND h, WPARAM w, LPARAM l)
 {
     s_TBar *t = (s_TBar *)GetWindowLongA(h, 0);
@@ -256,13 +256,12 @@ void LOG_10125640(HWND h, WPARAM w, LPARAM l)
         ReleaseCapture();
     }
     if (t->m_moved) {
-        c_TBkeys *k = &t->m_keys;
-        if (SendMessageA(GetParent(h), 0x8010, (WPARAM)k, 0)) {
+        if (SendMessageA(GetParent(h), 0x8010, (WPARAM)(&t->m_keys), 0)) {
             for (ulong i = 0; i < t->m_keys.m_n; i++) {
-                s_TBkey *q = (*k)[i];
+                s_TBkey *q = (*(&t->m_keys))[i];
                 int v = q->m_pos;
                 if (q->m_old != v) {
-                    if (k->Find(v) != -1) {
+                    if ((&t->m_keys)->Find(v) != -1) {
                         LOG_10125700(h, 0x8009, v, 1);
                         i--;
                     }

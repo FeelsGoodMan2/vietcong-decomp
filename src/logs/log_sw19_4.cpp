@@ -301,38 +301,41 @@ void COM_BURN_obj_LoadStatus_Fake(char *buf, unsigned long &pos)
     }
 }
 
-// STUB: LOGS 0x10021c50 load scheduling in the float expression
+// FUNCTION: LOGS 0x10021c50
 int c_COM_BURN_obj::Load(char *buf, unsigned long &pos)
 {
-    ALLOC_STATE
-    m_flags |= 1;
+    ALLOC_STATE m_flags |= 1;
+    char *v = buf;
     c_BurnFx *fx = m_fx;
-    unsigned int n = (unsigned char)buf[pos];
+    unsigned int n = (unsigned char)v[pos];
     pos++;
     if (n != fx->m_n) {
         COM_message("c_COM_BURN_obj::LoadStatus(), grids differ");
         return 0;
     }
-    for (unsigned int i = 0; i < fx->m_n; i++) {
+    for (int i = 0; i < fx->m_n; i++) {
+        unsigned int k;
         s_BurnPart *p = &fx->m_part[i];
-        unsigned int k = (unsigned char)buf[pos];
+        k = (unsigned char)v[pos];
         pos++;
         if (k != p->m_n) {
             COM_message("c_COM_BURN_obj::LoadStatus(), dots differ");
             return 0;
         }
         for (unsigned int j = 0; j < p->m_n; j++) {
-            unsigned char c = buf[pos];
+            unsigned char c = v[pos];
             pos++;
             if (c != 0) {
                 if (c != 0xff) {
-                    float f = c;
-                    m_state[i][j].m_time = (f - 1.0f) * 0.005f * p->m_p[j].m_mat->m_time;
+                    float w = (c - 1.0f) * 0.005f;
+                    m_state[i][j].m_time = w * p->m_p[j].m_mat->m_time;
                     m_state[i][j].m_08 = 0;
                     m_state[i][j].m_rnd = (Rnd1() + 1.0f) * 0.2f;
-                } else
+                }
+                else
                     m_state[i][j].m_time = -1.0f;
-            } else
+            }
+            else
                 m_state[i][j].m_time = 0;
         }
     }

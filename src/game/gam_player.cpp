@@ -887,14 +887,13 @@ s_GAM_PL_stat *s_GAM_PL_stats::Find(char key)
     return NULL;
 }
 
-// STUB: GAME 0x10177ce0
+// FUNCTION: GAME 0x10177ce0
 // Same code except that VC6 schedules "add esp, 8" one instruction earlier.
 float c_GAM_player::GetSAreaValue()
 {
     if (m_sareaBlend == 1.0f)
         return COM_SAREA_Get(m_sarea)->m_30 * 0.01f;
-    float v = COM_SAREA_Get(m_sarea2)->m_30 * (1.0f - m_sareaBlend);
-    return (COM_SAREA_Get(m_sarea)->m_30 * m_sareaBlend + v) * 0.01f;
+    return (COM_SAREA_Get(m_sarea)->m_30 * m_sareaBlend + (COM_SAREA_Get(m_sarea2)->m_30 * (1.0f - m_sareaBlend))) * 0.01f;
 }
 
 // FUNCTION: GAME 0x10179710
@@ -956,14 +955,14 @@ int c_GAM_player::FindNear_1017b1c0(c_GAM_player **out)
     return 0;
 }
 
-// STUB: GAME 0x1017b5a0
+// FUNCTION: GAME 0x1017b5a0
 // Same logic; VC6 hoists the load of dt above the m_duration test.
 void s_GAM_fade::Update(float dt)
 {
     if (m_value == 0.0f && m_duration == 0.0f)
         return;
     if (m_duration > 0.0f) {
-        m_time += dt;
+        m_time = m_time + dt;
         if (m_time >= m_duration) {
             m_duration = 0.0f;
             m_time = 0.0f;
@@ -974,13 +973,13 @@ void s_GAM_fade::Update(float dt)
         m_value = (1.0f - k) * m_from + k * m_target;
         return;
     }
-    float d = dt * m_decay;
     if (m_value > 0.0f) {
-        m_value -= d;
+        m_value -= (dt * m_decay);
         if (m_value < 0.0f)
             m_value = 0.0f;
-    } else {
-        m_value += d;
+    }
+    else {
+        m_value += (dt * m_decay);
         if (m_value > 0.0f)
             m_value = 0.0f;
     }
@@ -1276,14 +1275,14 @@ void s_GAM_1017f040::Release()
     m_08 = 0;
 }
 
-// STUB: GAME 0x1017f7e0
+// FUNCTION: GAME 0x1017f7e0
 // Same code; the original holds type in eax and 0.1f in edx, VC6 swaps them.
 void s_GAM_1017f7e0::Set(int type)
 {
+    s_GAM_animEntry *v;
     m_1c = 0.1f;
-    m_20 = 0.1f;
     m_type = type;
-
+    m_20 = 0.1f;
     m_14 = 0;
     m_24 = 0;
     m_18 = 0;
@@ -1322,7 +1321,8 @@ void s_GAM_1017f7e0::Set(int type)
         m_id = type;
         break;
     }
-    if (!g_plAnims[0][m_id])
+    v = g_plAnims[0][m_id];
+    if (!v)
         m_type = 0;
     else
         Func_1017f8c0(0);

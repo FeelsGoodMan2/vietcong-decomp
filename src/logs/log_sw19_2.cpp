@@ -122,16 +122,17 @@ void Calculate_BSphere_spheres(s_sphere *s, unsigned long n, unsigned long iter,
     out->m_r = best;
 }
 
-// STUB: LOGS 0x100278a0 scheduling of one load and pop esi
+// FUNCTION: LOGS 0x100278a0
 int CALC_InterPlanePlane(s_plane *a, s_plane *b, c_Vector3 *dir, c_Vector3 *pos)
 {
-    float aa = V_Dot(a->m_n, a->m_n);
-    float bb = V_Dot(b->m_n, b->m_n);
-    float ab = V_Dot(a->m_n, b->m_n);
-    float k = 1.0f / (bb * aa - ab * ab);
-    float ka = (bb * a->m_d - ab * b->m_d) * k;
-    float kb = (aa * b->m_d - ab * a->m_d) * k;
-    *pos = a->m_n * ka + b->m_n * kb;
+    float q = V_Dot(a->m_n, a->m_n);
+    float k2 = V_Dot(b->m_n, b->m_n);
+    float v = k2;
+    float w = V_Dot(a->m_n, b->m_n);
+    float ab = w;
+    float k = 1.0f / (v * q - ((ab * ab)));
+    float ka = k * (((v * a->m_d) - b->m_d * ab));
+    *pos = a->m_n * ka + b->m_n * ((b->m_d * q - (ab * a->m_d)) * k);
     *dir = V_Cross(a->m_n, b->m_n);
     return 1;
 }

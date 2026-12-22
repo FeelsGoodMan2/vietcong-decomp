@@ -147,21 +147,21 @@ float LOG_100275b0(s_sphere *s, unsigned int n, c_Vector3 *p)
     return max;
 }
 
-// STUB: LOGS 0x100277e0 load order of p
+// FUNCTION: LOGS 0x100277e0
 int CALC_InterLinePlane(c_Vector3 *o, c_Vector3 *d, s_plane *p, float *t)
 {
-    c_Vector3 *e = d;
-    float k = p->m_n.x * e->x + p->m_n.y * e->y + p->m_n.z * e->z;
+    float v = d->z;
+    float k = d->x * p->m_n.x + d->y * p->m_n.y + p->m_n.z * v;
     if (k == 0.0f)
         return 0;
-    *t = (p->m_d - o->x * p->m_n.x - o->y * p->m_n.y - o->z * p->m_n.z) / k;
+    *t = (p->m_d - o->x * p->m_n.x - o->y * p->m_n.y - p->m_n.z * o->z) / k;
     return 1;
 }
 
-// STUB: LOGS 0x10027840 load order of p
+// FUNCTION: LOGS 0x10027840
 int CALC_InterLinePlaneFront(c_Vector3 *o, c_Vector3 *d, s_plane *p, float *t)
 {
-    float k = p->m_n.x * d->x + p->m_n.y * d->y + p->m_n.z * d->z;
+    float k = p->m_n.x * d->x + p->m_n.y * d->y + p->m_n.z * (d->z);
     if (k <= 0.0f)
         return 0;
     *t = (p->m_d - o->x * p->m_n.x - o->y * p->m_n.y - o->z * p->m_n.z) / k;
@@ -255,12 +255,11 @@ float CALC_DistPointPlane(c_Vector3 *p, c_Vector3 *q, c_Vector3 *n)
     return -((p->x - q->x) * n->x + (p->y - q->y) * n->y + (p->z - q->z) * n->z);
 }
 
-// STUB: LOGS 0x100282e0 operand order of one fmul
+// FUNCTION: LOGS 0x100282e0
 void CALC_NearestPointPlane(c_Vector3 *p, s_plane *pl, c_Vector3 *out)
 {
-    c_Vector3 *q = p;
-    float k = pl->m_d - q->x * pl->m_n.x - q->y * pl->m_n.y - q->z * pl->m_n.z;
-    *out = *p + pl->m_n * k;
+    s_plane *v = pl;
+    *out = *p + v->m_n * (v->m_d - p->x * v->m_n.x - p->y * v->m_n.y - p->z * v->m_n.z);
 }
 
 // FUNCTION: LOGS 0x10028350

@@ -896,15 +896,17 @@ struct s_GAM_mat44 {
     float m[4][4];
 };
 
-// STUB: GAME 0x10033250 fmul operand order in inner loop
+// FUNCTION: GAME 0x10033250
 s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b)
 {
     s_GAM_mat44 r;
     memset(&r, 0, sizeof(r));
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            for (int k = 0; k < 4; k++)
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            for (int k = 0; 4 > k; k++)
                 r.m[i][j] += a.m[k][j] * b.m[i][k];
+        }
+    }
     return r;
 }
 

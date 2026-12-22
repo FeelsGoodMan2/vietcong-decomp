@@ -134,40 +134,32 @@ s_LZW *LOG_1008c510()
     return s;
 }
 
-// STUB: LOGS 0x1008c5a0 ebx/ebp swap (len and prev)
+// FUNCTION: LOGS 0x1008c5a0
 unsigned char LOG_1008c5a0(s_LZW *s, unsigned int pos, unsigned int len)
 {
-    if (pos >= s->m_inSize)
+    unsigned int w = pos;
+    if (w >= s->m_inSize)
         return 0;
     if (len != 1) {
-        if (pos + len > s->m_inSize)
-            len = s->m_inSize - pos;
-        unsigned char *p = s->m_in + pos;
+        if (len + w > s->m_inSize)
+            len = s->m_inSize - w;
+        unsigned char *p = s->m_in + w;
         if (s->m_decode == 1) {
-            s_LZW_key *k = &s->m_keys[s->m_nKey];
-            k->m_p = p;
-            k->m_len = len;
-        } else {
-            s_LZW_node *prev = 0;
+            s_LZW_key *v = &s->m_keys[s->m_nKey];
+            v->m_p = p;
+            v->m_len = len;
+        }
+        else {
             s_LZW_node *n;
             if (s->m_nKey == 0)
                 n = 0;
             else
                 n = &s->m_nodes[*p];
-            unsigned int i = 0;
             s_LZW_node *parent = 0;
+            int i = 0;
+            s_LZW_node *prev = 0;
             while (i < len) {
-                if (n) {
-                    if (n->m_c == p[i]) {
-                        prev = 0;
-                        parent = n;
-                        n = n->m_child;
-                        i++;
-                    } else {
-                        prev = n;
-                        n = n->m_next;
-                    }
-                } else {
+                if (n == 0) {
                     n = (s_LZW_node *)((char *)s->m_nodes + s->m_used);
                     s->m_used += sizeof(s_LZW_node);
                     if (s->m_used > s->m_max)
@@ -180,13 +172,24 @@ unsigned char LOG_1008c5a0(s_LZW *s, unsigned int pos, unsigned int len)
                         s_LZW_key *k = &s->m_keys[s->m_nKey];
                         k->m_p = p;
                         k->m_len = len;
-                    } else
+                    }
+                    else
                         n->m_key = -1;
                     if (prev)
                         prev->m_next = n;
                     if (parent && !parent->m_child)
                         parent->m_child = n;
                     break;
+                }
+                if (n->m_c == p[i]) {
+                    prev = 0;
+                    parent = n;
+                    n = n->m_child;
+                    i++;
+                }
+                else {
+                    prev = n;
+                    n = n->m_next;
                 }
             }
         }

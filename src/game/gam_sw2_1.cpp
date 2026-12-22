@@ -592,16 +592,19 @@ void c_ED_rubber::Draw(unsigned int col)
     }
 }
 
-// STUB: GAME 0x1004e0f0 order of fp products in the sums
+// FUNCTION: GAME 0x1004e0f0
 c_Vector3 ED_TransformPoint(c_Vector3 *p, s_ED_mat *m)
 {
-    if (!m)
+    if (!m) {
         return *p;
+    }
     c_Vector3 r;
-    float w = 1.0f / (p->x * m->m[0][3] + p->z * m->m[2][3] + p->y * m->m[1][3] + m->m[3][3]);
-    r.x = (p->x * m->m[0][0] + p->z * m->m[2][0] + p->y * m->m[1][0] + m->m[3][0]) * w;
-    r.y = (p->x * m->m[0][1] + p->z * m->m[2][1] + p->y * m->m[1][1] + m->m[3][1]) * w;
-    r.z = (p->x * m->m[0][2] + p->z * m->m[2][2] + p->y * m->m[1][2] + m->m[3][2]) * w;
+    c_Vector3 *q = p;
+    float w = 1.0f / (q->x * m->m[0][3] + q->z * m->m[2][3] + q->y * m->m[1][3] + m->m[3][3]);
+    float v = (q->x * m->m[0][0] + q->z * m->m[2][0] + q->y * m->m[1][0] + m->m[3][0]) * w;
+    r.x = v;
+    r.y = (q->x * m->m[0][1] + q->z * m->m[2][1] + q->y * m->m[1][1] + m->m[3][1]) * w;
+    r.z = (q->x * m->m[0][2] + q->z * m->m[2][2] + q->y * m->m[1][2] + m->m[3][2]) * w;
     return r;
 }
 

@@ -491,17 +491,17 @@ public:
     c_GUI_barV *m_12c;
 };
 
-// STUB: GAME 0x1000fa70 lea operand order
+// FUNCTION: GAME 0x1000fa70
 int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
 {
+    int v = msg;
     s_GUI_barInfo s;
+    int n = m_128;
     int pg;
     unsigned int cur = m_f4;
-    unsigned int n = m_128;
-    if (msg == 0x10) {
+    if (v == 0x10) {
         switch (key & 0xffff) {
         case VK_RIGHT:
-        case VK_DOWN:
             if (n && !Send(0x502, cur, 2)) {
                 Mark(-1, 0);
                 if (key & 0x80000) {
@@ -509,7 +509,8 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                         cur++;
                     SetRange(m_f8, cur, 1);
                     Select(cur, 1);
-                } else {
+                }
+                else {
                     if (cur + 1 < n)
                         cur++;
                     m_f8 = cur;
@@ -518,16 +519,18 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                 Send(0x501, cur, 2);
             }
             break;
+        case VK_DOWN:
         case VK_LEFT:
         case VK_UP:
             if (n && !Send(0x502, cur, 2)) {
                 Mark(-1, 0);
                 if (key & 0x80000) {
-                    if ((int)(cur - 1) >= 0)
+                    if (0 <= (int)(cur - 1))
                         cur--;
                     SetRange(m_f8, cur, 1);
                     Select(cur, 1);
-                } else {
+                }
+                else {
                     if ((int)(cur - 1) >= 0)
                         cur--;
                     m_f8 = cur;
@@ -542,7 +545,8 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                 if (key & 0x80000) {
                     SetRange(m_f8, 0, 1);
                     Select(0, 1);
-                } else
+                }
+                else
                     Select(0, 1);
                 Send(0x501, 0, 2);
             }
@@ -566,12 +570,13 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                     cur = m_f4 - pg + 1;
                 else
                     cur = 0;
-                if ((int)cur < 0)
+                if (0 > (int)cur)
                     cur = 0;
                 if (key & 0x80000) {
                     SetRange(m_f8, cur, 1);
                     Select(cur, 1);
-                } else {
+                }
+                else {
                     Select(cur, 1);
                     m_f8 = cur;
                 }
@@ -589,10 +594,11 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                     cur = n;
                 if (cur > n - 1)
                     cur = n - 1;
-                if (key & 0x80000) {
+                if (0x80000 & key) {
                     SetRange(m_f8, cur, 1);
                     Select(cur, 1);
-                } else {
+                }
+                else {
                     Select(cur, 1);
                     m_f8 = cur;
                 }

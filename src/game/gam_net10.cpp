@@ -138,9 +138,10 @@ void c_GAM_replay::LoadDrops()
     }
 }
 
-// STUB: GAME 0x1016b1c0 operand order of the memcpy source
+// FUNCTION: GAME 0x1016b1c0
 int c_GAM_replay::Read(void *dst, int *len, int *id, int *type)
 {
+    void *v = dst;
     if (m_0 != 2)
         return 0;
     s_GAM_blob *b = m_1c;
@@ -158,7 +159,7 @@ int c_GAM_replay::Read(void *dst, int *len, int *id, int *type)
     int n = *(int *)(b->m_data + m_18);
     m_18 += 4;
     *len = n;
-    memcpy(dst, m_18 + b->m_data, n);
+    memcpy(v, m_18 + b->m_data, n);
     m_18 += n;
     if (m_18 == b->m_len && m_1c) {
         m_1c->Free();
