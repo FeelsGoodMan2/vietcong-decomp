@@ -727,3 +727,8 @@ int c_GAM_radio::CanCall(int a)
     GAM_ObjPos(o, &p);
     return V_Dist(p, g_1080d458->GetPos()) > 15.0f ? 1 : 2;
 }
+
+int GAM_10022d90(int a, int b, int c);              // 0x10022d90
+
+// FUNCTION: GAME 0x10023cb0
+int GAM_10023cb0(int a, int b, int c) { return GAM_10022d90(a, b, c); }

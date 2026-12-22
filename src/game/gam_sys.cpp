@@ -201,8 +201,7 @@ int GAM_10023c90(int a, int b) { return GAM_10022cb0(a, b); }
 
 int GAM_10022d90(int a, int b, int c);    // 0x10022d90
 
-// FUNCTION: GAME 0x10023cb0
-int GAM_10023cb0(int a, int b, int c) { return GAM_10022d90(a, b, c); }
+int GAM_10023cb0(int a, int b, int c);    // 0x10023cb0 (in gam_sml1.cpp: must not be inlined)
 
 int GAM_10022e90(int a);    // 0x10022e90
 

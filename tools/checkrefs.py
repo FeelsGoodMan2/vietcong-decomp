@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from compare import MODULE_FILES, ROOT, Obj, annotations, mangled_prefixes  # noqa: E402
 from pe import PE  # noqa: E402
 
+DECL = re.compile(r"(~?[A-Za-z_]\w*)\s*\([^;]*;.*(?://|/\*).*?\b0x([0-9a-fA-F]{8})\b")
 GLOBAL = re.compile(r"^[?_]*g_([0-9a-f]{8})(?:@|$)")
 
 
@@ -47,6 +48,38 @@ class RefObj(Obj):
         if not s["ptr"]:  # uninitialised data
             return bytes(s["size"] - value)
         return self.data[s["ptr"] + value:s["ptr"] + s["size"]]
+
+
+def declared(path, cache={}):
+    """{bare name: addresses} from the `name(...); // 0xADDR` declarations of one source file."""
+    if path not in cache:
+        out = cache[path] = {}
+        for line in open(path, encoding="utf-8", errors="replace"):
+            m = DECL.search(line)
+            if m:
+                out.setdefault(m.group(1), set()).add(int(m.group(2), 16))
+    return cache[path]
+
+
+def expected(sym, path):
+    """Addresses the called symbol may have; methods share bare names, so those use every file."""
+    name = bare(sym)
+    if not name:
+        return None
+    if "@@Y" in sym or sym.startswith("_"):
+        return declared(path).get(name)
+    out = set()
+    for ext in ("cpp", "h"):
+        for p in glob.glob(os.path.join(os.path.dirname(path), "*." + ext)):
+            out |= declared(p).get(name, set())
+    return out
+
+
+def bare(sym):
+    if sym.startswith("??"):
+        return None
+    m = re.match(r"\?(\w+)@|_(\w+)", sym)
+    return m and (m.group(1) or m.group(2))
 
 
 def main():
@@ -113,6 +146,10 @@ def main():
             elif n in known:
                 kind = "call"
                 if target not in known[n]:
+                    msg = f"{n}, original {target:08x}"
+            elif rtype == 0x14 and expected(n, path):
+                kind = "call"
+                if target not in expected(n, path):
                     msg = f"{n}, original {target:08x}"
             else:
                 continue
