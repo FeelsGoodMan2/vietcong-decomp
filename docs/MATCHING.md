@@ -95,6 +95,12 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - `fmul a; fmul b` that gets folded: put the first product in a local or an inline helper.
 - `add ecx,eax; mov [ecx],edx` in a buffer append: an inline `Append(const void *, len)` called with 4.
 - Result lives in the argument slot: reassign the parameter (`a = New(a)`).
+- Vector operators: `c_Vector3 r; r.x = ...; r.y = ...; r.z = ...; return r;`, not `return c_Vector3(...)`; second operand of `+`
+  by value, of `-` by const ref.
+- `fld z; fld y; fld x` before a length: an inline `Len(float x, float y, float z)`.
+- `mov [mem], 0` as an immediate while a zero register is live: the field is a `float`.
+- `sete; dec; and 0x64` is `x != 7 ? 100 : 0`; `x == 7 ? 0 : 100` gives `sub/neg/sbb`.
+- `lea edi,[eax+1]` as a loop bound: `n = f(); i < n + 1`.
 
 ## Known unsolved patterns (stubbed)
 

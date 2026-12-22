@@ -560,7 +560,7 @@ void PDCS_driver::Vf027(const I3D_camera *cam)
     if (Vf035() == 1) {
         float a = (float)(unsigned int)Vf015() * sy;
         float b = a / ((float)(unsigned int)Vf016() * sx);
-        aspect = (float)Vf032() * b * (4.0f / 3.0f);
+        aspect = (float)Vf032() * b * 1.333333f;
     } else {
         aspect = cam->m_aspect;
     }
