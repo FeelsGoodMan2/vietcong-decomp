@@ -118,6 +118,23 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Moving a counter's initialisation next to its use fixes registers and spills.
 - Switch compare tree off: list the empty `case X: break;` and add `default: return 0;`. `mov; dec; jne` is `switch (m) { case 1: }`.
 - Duplicated epilogues: `if (!f()) return 0; return 1;` instead of `return f() != 0`.
+- Only register or scheduling differences left: `tools/permute.py` tries statement orders and marked source alternatives.
+- `logs.dll` does not auto-inline (it behaves like /Ob1, `game.dll` like /Ob2): inlined callees need a `static inline` copy
+  next to a thin exported wrapper.
+- `add esp` flushed before every call to one callee: it is variadic (`void Trace(char *fmt, ...)`), even when empty.
+- `rep movsd` straight into an argument slot: an inline copy constructor doing `memcpy(this, &a, sizeof)`.
+  `rep movsd` of a local onto itself: `T r = InlineFnReturningT();`.
+- `cmp [ecx],0` before `mov al,[ecx]` in a string loop: indexed `for (i = 0; s[i]; i++)`.
+- Parallel arrays zeroed in one loop only stay one loop when they are members of one global struct.
+- esi/edi swap: assign the comparison (`a = f() == 1.0f`), or reassign the result (`r = -2; return r`).
+- Write call + unlock + `return 1` out in every branch; the compiler merges the tails like the original.
+- An extra reload of `g[i]` after a null test: the rest was an inline helper called with both the pointer and the index.
+- `sub 3; je; dec; je` to one block: separate `case 3:` and `case 4:` with identical bodies.
+- A found block placed after the not-found return: put the found code and its `return` inside the loop, no `break`.
+- `T *r = &g.m_rec[i];` as a local fixes the induction base; two null tests of one pointer: an inline `Has()` then an inline method.
+- Wrong frame size: move info structs to function scope, or an out pointer into the block that uses it.
+- `HeapAlloc(h, 0, n * 4 + 4)` written directly keeps `lea ecx,[eax*4+4]`; an inline `Alloc(size)` does not.
+- `fld b; fmul a` in a matrix product: an inline `float &operator()(i, j)`.
 
 ## Known unsolved patterns (stubbed)
 

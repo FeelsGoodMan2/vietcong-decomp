@@ -29,6 +29,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | 
 .venv/Scripts/python.exe tools/compare.py game -v --only 0xADDR | grep "≠" | grep -v "\* "   # differing lines
 .venv/Scripts/python.exe tools/cdump.py ADDR                                          # disassemble original
 .venv/Scripts/python.exe tools/find.py todo|scan|names ...                            # pick work, resolve imports/strings
+.venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try statement orders (registers/scheduling)
 ```
 
 Before committing: `checkrefs.py game` (constants, globals and callees that compare.py masks; must say `0 wrong`), `compare.py game --write`, `python -I tools/progress.py`, then `git add src data docs`.
