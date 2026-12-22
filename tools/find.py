@@ -23,7 +23,7 @@ IMAGE = 'orig/' + MODULE_FILES[MODULE]
 
 def done_set():
     done = set()
-    for f in glob.glob(f'src/{MODULE}/*.*'):
+    for f in glob.glob(f'src/{MODULE}/**/*.*', recursive=True):
         text = open(f, errors='ignore').read()
         for m in re.finditer(r'(?:FUNCTION|STUB): \w+ (0x[0-9a-fA-F]+)', text):
             done.add(int(m.group(1), 16))

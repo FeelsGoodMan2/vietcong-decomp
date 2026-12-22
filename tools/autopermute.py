@@ -780,6 +780,7 @@ def main():
     ap.add_argument("--seconds", type=float, default=120)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--new", action="store_true", help="only stubs without a result of an earlier run")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
     mod = args.module
@@ -793,6 +794,8 @@ def main():
     jobs = [(mod, path, addr, size[addr], args.seconds, seed + addr) for kind, addr, _, path, _ in C.annotations(mod)
             if kind == "STUB" and addr in size and (addr in only if only else args.min <= pct.get(addr, 0) < args.max)]
     jobs = [j for j in jobs if not (load_result(mod, j[2]) or {"score": 1})["score"] == 0]
+    if args.new:
+        jobs = [j for j in jobs if not load_result(mod, j[2])]
     jobs.sort(key=lambda j: j[3])
     print(f"{len(jobs)} stubs, {args.jobs} at a time, about {len(jobs) * args.seconds / args.jobs / 60:.0f} min at most", flush=True)
     found = 0

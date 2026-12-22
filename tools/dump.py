@@ -64,7 +64,7 @@ def stdcall_sizes():
 def signatures(mod):
     """Address -> declaration or definition line, and global address -> extern line, from src/<mod>."""
     sig, glo = {}, {}
-    for f in glob.glob(os.path.join(ROOT, "src", mod, "*.*")):
+    for f in glob.glob(os.path.join(ROOT, "src", mod, "**", "*.*"), recursive=True):
         lines, cls = open(f, encoding="utf-8", errors="replace").read().split("\n"), ""
         for i, line in enumerate(lines):
             m = re.match(r"(?:class|struct) (\w+)[^;]*$", line)

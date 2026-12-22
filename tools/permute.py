@@ -40,6 +40,8 @@ def isolate(text, addr):
             line = next(x for x in p.split("\n") if not x.startswith("//"))
             name = [n for n in C.DEFN.findall(line) if n not in C.NOT_NAMES][0]
             out.append(p)
+        elif "\n{\n" not in p or "\n}\n" not in p:  # one-line definition: keep it
+            out.append(p)
         else:
             i = p.index("\n}\n") + 3
             sig = p[p.index("\n") + 1:p.index("\n{")]
