@@ -116,6 +116,8 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Values computed from out-params: fresh float locals, do not reuse the out-param variables.
 - Push order around `SendMessage`: load `HWND list = GetDlgItem(...)` into a local first.
 - Moving a counter's initialisation next to its use fixes registers and spills.
+- Switch compare tree off: list the empty `case X: break;` and add `default: return 0;`. `mov; dec; jne` is `switch (m) { case 1: }`.
+- Duplicated epilogues: `if (!f()) return 0; return 1;` instead of `return f() != 0`.
 
 ## Known unsolved patterns (stubbed)
 
