@@ -140,8 +140,10 @@ def main():
         print(f"=== score {s[0]}, {s[1]} bytes differ {s[2]}")
         print("----\n".join(chosen))
     if "--apply" in sys.argv and results[0][0][0] == 0:
-        it = iter(results[0][1])
-        done = re.sub(r"(?ms)^[ \t]*//([PA])<.*?//\1>[^\n]*\n", lambda m: next(it), original)
+        done = original  # other functions of the file may hold markers of their own: replace only these blocks
+        blocks = re.finditer(r"(?ms)^[ \t]*//([PA])<.*?//\1>[^\n]*\n", text)
+        for block, chosen in zip(blocks, results[0][1]):
+            done = done.replace(block.group(0), chosen, 1)
         open(path, "w", encoding="utf-8", newline="\n").write(done)
         print("applied")
 
