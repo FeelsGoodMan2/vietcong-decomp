@@ -101,6 +101,11 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - `mov [mem], 0` as an immediate while a zero register is live: the field is a `float`.
 - `sete; dec; and 0x64` is `x != 7 ? 100 : 0`; `x == 7 ? 0 : 100` gives `sub/neg/sbb`.
 - `lea edi,[eax+1]` as a loop bound: `n = f(); i < n + 1`.
+- Stack locals are placed by reference density, not declaration order: a separate `for (unsigned int j...)` per loop instead of one
+  reused index fixes slot swaps. Only the frame size wrong: a wrong buffer size (260, not 256).
+- `x = c ? f() : 0` stores in both branches; an inline helper `if (!c) return 0; return f();` gives one shared store.
+- `int size = n * sizeof(T)` in a local keeps the product across the `HeapAlloc` call.
+- Constants inside an inline helper are not shared with the caller's; float locals stop folding of `rand() * K * 8.0f`.
 
 ## Known unsolved patterns (stubbed)
 

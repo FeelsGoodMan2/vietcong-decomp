@@ -1516,6 +1516,7 @@ address,name,size,match
 0x10131400,GAM_Nop_10131400,16,100.00
 0x10131410,GAM_CamToSpectator,192,100.00
 0x101314d0,GAM_PushEvt9,48,100.00
+0x10131af0,GAM_FrameTick,1056,100.00
 0x10134300,c_GAM_34300::Set0c,16,100.00
 0x10134310,c_GAM_34300::Get0c,16,100.00
 0x10134320,c_GAM_34300::Ptr14,16,100.00
@@ -1554,8 +1555,10 @@ address,name,size,match
 0x1013b570,GAM_CopyTree,256,100.00
 0x1013b670,GAM_PatchDlgProc,272,100.00
 0x1013b800,c_GAM_3b800::Clear04,16,100.00
+0x1013b830,GAM_MenuCommand,1184,42.74
 0x1013bd30,GAM_1013bd30,32,100.00
 0x1013bd50,GAM_Tree1013bd50,80,100.00
+0x1013beb0,GAM_Release,912,100.00
 0x1013c980,GAM_1013c980,64,64.06
 0x1013c9c0,GAM_ApplyVideoOpt,496,97.98
 0x1013cbb0,GAM_RandomizeSlots,144,87.50
@@ -1582,6 +1585,7 @@ address,name,size,match
 0x1013e730,GAM_1013e730,16,100.00
 0x1013e740,GAM_1013e740,16,100.00
 0x1013e750,GAM_1013e750,32,100.00
+0x1013e770,GAM_LoadComco,832,36.30
 0x1013eab0,GAM_QuickCmd,560,100.00
 0x1013ece0,GAM_FindEquip,688,100.00
 0x1013ef90,c_GAM_797de0::Func_1013ef90,80,100.00
@@ -1593,6 +1597,7 @@ address,name,size,match
 0x1013f4c0,s_GAM_f4c0::Reset,64,100.00
 0x1013f500,c_GAM_voting::Read,288,100.00
 0x1013f620,s_GAM_f620::Set20,32,100.00
+0x1013f640,c_GAM_voting12::Draw,784,100.00
 0x1013f950,c_GAM_voting::Answer,304,100.00
 0x1013fa80,c_GAM_voting::Start,400,100.00
 0x1013fc10,c_GAM_voteAct::Update,288,100.00
@@ -1601,6 +1606,7 @@ address,name,size,match
 0x1013fe70,GAM_SrvDlgText,224,100.00
 0x10140ac0,GAM_OpenDedicated,112,100.00
 0x10140b30,GAM_SrvDlgUpdate,576,100.00
+0x10140d70,GAM_InitStamp,896,100.00
 0x101410f0,c_GAM_txtRec::Set,240,100.00
 0x101411e0,c_GAM_mapRec::Read,224,100.00
 0x101412c0,c_GAM_mapRec::Write,192,100.00
@@ -1656,14 +1662,17 @@ address,name,size,match
 0x10149320,c_GAM_49320::Cur,48,100.00
 0x101493b0,s_GAM_493b0::Init,32,100.00
 0x101493d0,c_GAM_replayShot::Shot,112,100.00
+0x10149440,GAM_MakeReport,1056,100.00
 0x101498d0,c_GAM_timer::Tick,96,100.00
 0x10149930,c_GAM_netStat::Save,384,100.00
 0x10149ac0,c_GAM_srvStats::Add,368,100.00
 0x10149c30,c_GNET_SrvStats::PlInvMsl,80,100.00
 0x1014a080,c_GAM_modeList::Read,272,15.44
 0x1014a470,c_GAM_srvInfo::Save,208,100.00
+0x1014a540,c_GAM_binds12::Load,768,100.00
 0x1014a840,c_GAM_a840::Clear,112,100.00
 0x1014a8b0,c_GAM_chatKeys::Tick,400,100.00
+0x1014aa40,c_GAM_bind12::Parse,864,100.00
 0x1014ada0,c_GAM_idset::Remove,64,100.00
 0x1014ade0,c_GAM_idset::Replace,48,100.00
 0x1014ae10,c_GAM_idset::Has,48,100.00
@@ -1707,15 +1716,19 @@ address,name,size,match
 0x1014c380,GNET_SRV_Done,480,90.83
 0x1014c560,GAM_NetClose,368,88.04
 0x1014ccc0,GNET_CLN_delete_dummy_player,240,57.50
+0x1014cdb0,GNET_GAM_JoinEx,944,89.94
 0x1014d160,GAM_Free3buf,96,100.00
 0x1014d1c0,GAM_JoinLocal,288,100.00
 0x1014d7b0,GAM_NSP_ServerInit,144,100.00
+0x1014e5a0,GNET_SRV_RemoveClient,1232,44.16
+0x1014ec40,GNET_CLN_LoadDone,1040,100.00
 0x1014f050,c_GNET_script::LevelPreInit,256,100.00
 0x1014f150,c_GNET_script::RestartMap,144,100.00
 0x1014f1e0,c_GNET_script::RulesChanged,224,100.00
 0x1014f2c0,c_GNET_script::RenderHud,144,100.00
 0x1014f350,c_GNET_script::SendMessage,160,100.00
 0x1014f3f0,c_GNET_script::DoTick,272,100.00
+0x1014fa30,GNET_CLN_LoadMap,1296,35.03
 0x10150620,GAM_SendPlayerIds,192,100.00
 0x101506e0,GAM_SanitizePlayerName,176,22.73
 0x10150780,GAM_CheckWeap,272,100.00
@@ -1735,6 +1748,8 @@ address,name,size,match
 0x10157d40,c_GAM_mpPl::Init,288,100.00
 0x10158b30,c_GAM_stats::Load,368,100.00
 0x10158ca0,c_GAM_stats::Save,320,100.00
+0x101592c0,c_GNET_player12::SendCreateMessage,1248,68.03
+0x101597a0,c_GNET_player12::SendCreateMessageToClient,816,100.00
 0x10159ad0,c_GAM_mpPl::Tick,320,100.00
 0x1015a4e0,GAM_NdoStatus2,400,100.00
 0x1015a670,GNET_CLN_NDO_StatusSingle,448,100.00
@@ -1748,6 +1763,7 @@ address,name,size,match
 0x10160af0,GNET_NDO_Init,192,100.00
 0x10160bb0,GAM_10160bb0,80,100.00
 0x10160c00,GAM_SetStatic,80,100.00
+0x10160c50,GNET_NDO_FillStatus,816,99.51
 0x101611c0,GAM_101611c0,64,100.00
 0x10161200,GNET_SRV_SendBurning,64,100.00
 0x10161240,GAM_NetBurn,192,100.00
@@ -1768,6 +1784,7 @@ address,name,size,match
 0x10162460,GAM_SrvKill,528,28.41
 0x10162680,GAM_PreloadPlayers,368,100.00
 0x101627f0,GAM_101627f0,112,100.00
+0x10162860,GNET_RestartMission,880,100.00
 0x10162bd0,GAM_DedicatedMsg,304,100.00
 0x10162d00,GAM_NetSend64,64,100.00
 0x10163130,GAM_10163130,64,100.00
@@ -1784,11 +1801,13 @@ address,name,size,match
 0x10163d30,GAM_MP_IsPlayer,32,100.00
 0x10163d50,GAM_10163d50,48,100.00
 0x10163d80,GAM_10163d80,64,100.00
+0x10163dc0,GNET_SRV_LoadNextMap,800,100.00
 0x101640e0,GAM_101640e0,48,100.00
 0x10164110,GAM_EndResults,336,100.00
 0x10164260,GAM_SendPings,320,100.00
 0x10164600,GAM_KickTick,240,92.92
 0x101646f0,GAM_SetSlotVal,192,44.27
+0x101647a0,GNET_CLN_AuthReply,768,100.00
 0x10164aa0,GAM_PickSide,112,18.75
 0x10164b10,GAM_10164b10,48,100.00
 0x10164d10,c_GAM_link::Tick,320,100.00
@@ -1835,6 +1854,7 @@ address,name,size,match
 0x1016a690,c_GNET_replayTrk::GetKey,352,100.00
 0x1016a7f0,c_GAM_replay::Start,544,100.00
 0x1016aa10,c_GAM_demoRec::Close,192,100.00
+0x1016aad0,c_GAM_replay::Load,768,100.00
 0x1016add0,c_GAM_dump::Players,272,100.00
 0x1016aee0,c_GNET_replay::ApplyPlayersStatus,224,100.00
 0x1016afc0,c_GAM_replay::SaveDrops,176,100.00
@@ -1849,6 +1869,7 @@ address,name,size,match
 0x1016bdc0,GAM_Nop_1016bdc0,16,100.00
 0x1016bdd0,GNET_SRV_OnGetMwpId,208,100.00
 0x1016c090,c_GAM_download::Reset,304,100.00
+0x1016c2d0,c_GAM_download12::Read,784,100.00
 0x1016c5e0,c_GAM_fileSend::SendList,336,65.48
 0x1016c960,c_GAM_download::RecvHashes,432,100.00
 0x1016cb10,c_GAM_fileSend::SendPart,384,100.00
@@ -1860,6 +1881,7 @@ address,name,size,match
 0x1016d660,GAM_1016d660,48,100.00
 0x1016d690,GAM_1016d690,96,100.00
 0x1016d6f0,GAM_1016d6f0,160,100.00
+0x1016d790,GNET_SRV_StartDownload,736,23.64
 0x1016da80,c_GAM_gnWpn::GNGetWeap,112,100.00
 0x1016daf0,c_GAM_2d28::Set,64,100.00
 0x1016db30,c_GAM_nspClient::Init,96,100.00
@@ -1870,6 +1892,7 @@ address,name,size,match
 0x1016e040,c_GAM_pinger::OnMsg,224,100.00
 0x1016e120,c_GAM_netConn::GetInfo,112,100.00
 0x1016e430,c_GAM_netStat::Estimate,240,93.75
+0x1016e520,c_GAM_netStat::AddSample,864,100.00
 0x1016e880,GAM_1016e880,48,100.00
 0x1016e8b0,GAM_Nop_1016e8b0,16,100.00
 0x1016e8c0,GAM_Nop_1016e8c0,16,100.00
@@ -1886,6 +1909,7 @@ address,name,size,match
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
 0x10171210,s_GAM_PL_stats::Load,176,100.00
 0x101712c0,c_GAM_slotSave::Save,480,100.00
+0x101714a0,c_GAM_wanmSet::Load,752,62.63
 0x101722a0,s_GAM_player_ladder::Save,176,100.00
 0x10172350,s_GAM_player_ladder::Load,224,100.00
 0x10172430,c_GAM_player::AttachObj,48,100.00
@@ -2142,6 +2166,7 @@ address,name,size,match
 0x101aa9d0,c_GAM_PlScript::Message,64,100.00
 0x101aaa10,c_GAM_PlScript::DoTick,256,27.34
 0x101aab20,c_GAM_PlScript::TimeTick,368,100.00
+0x101aac90,c_GAM_PlScript12::Save,784,100.00
 0x101abca0,GAM_CallNear,176,100.00
 0x101abd50,GAM_ResetGroupPts,112,84.82
 0x101abdc0,GAM_101abdc0,144,100.00
@@ -2631,6 +2656,7 @@ address,name,size,match
 0x101c5790,c_tweap::ChangeFpvModel,208,100.00
 0x101c5860,c_GAM_c5860::Func_101c5860,80,91.25
 0x101c58b0,c_GAM_psOwner::PreloadSounds,304,100.00
+0x101c59e0,c_GAM_wpnDef12::LoadModels,1232,100.00
 0x101c5eb0,c_GAM_c5eb0::Init,96,26.04
 0x101c64d0,c_weap::Scr3pv_Shot,512,100.00
 0x101c66d0,c_weap::Scr3pv_SetBayonet,256,100.00
@@ -2709,6 +2735,7 @@ address,name,size,match
 0x101d2ba0,c_GAM_qfPc::Spawn,304,100.00
 0x101d2cd0,c_GAM_qfEnemy::Spawn,512,100.00
 0x101d38c0,c_GAM_pgst::Save,112,100.00
+0x101d3930,c_GAM_progress::GetNews,928,100.00
 0x101d3d10,GAM_StatKill,272,100.00
 0x101d3e20,GAM_WeapTabSum,160,100.00
 0x101d3ec0,GAM_WpnChecksum,288,100.00
