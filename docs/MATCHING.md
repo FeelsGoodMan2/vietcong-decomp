@@ -111,6 +111,11 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Two equal-sized stack buffers swapped: declare them as one `k[2][64]`.
 - Clamp: `a = g; if (a > 1) a = 1; a *= k;`, not an inline ternary. An unsigned switch type gives `cmp; ja` instead of a jump table.
 - Only one of several calls inlined: an inline copy under another name for that call, the extern for the others.
+- String copy into a new buffer: `l = strlen(s) + 1; p = Alloc(l); memcpy(p, s, l)` can match where `strcpy` does not.
+- Separate pushes per branch: write the call out in both if/else branches instead of passing `cond ? 0 : X`.
+- Values computed from out-params: fresh float locals, do not reuse the out-param variables.
+- Push order around `SendMessage`: load `HWND list = GetDlgItem(...)` into a local first.
+- Moving a counter's initialisation next to its use fixes registers and spills.
 
 ## Known unsolved patterns (stubbed)
 
