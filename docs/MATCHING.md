@@ -135,6 +135,22 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Wrong frame size: move info structs to function scope, or an out pointer into the block that uses it.
 - `HeapAlloc(h, 0, n * 4 + 4)` written directly keeps `lea ecx,[eax*4+4]`; an inline `Alloc(size)` does not.
 - `fld b; fmul a` in a matrix product: an inline `float &operator()(i, j)`.
+- Only some calls of a helper inlined: a `__forceinline` copy for those, the extern for the rest.
+- An `extern int` cast `(short)g` at each use, when the original loads a `short` global as a dword.
+- `short` return: write the body in the function; `return inlineFn()` gives the `eax` forms.
+- `float v = p->m` as fld/fstp instead of an integer mov: pass it through `inline float F(float f) { return f; }`.
+- fld order in float sums: pass the vector by value or by pointer, or use a local alias pointer; reordering terms rarely helps.
+  `y = a * c; y += b * s;` forces the product order; `float a = i * K1; x = a * K2;` keeps two fmuls.
+- `v++, i++` or `i++, v++` in the `for` increment decides the order of the `add` / `inc` pair.
+- `if (--t->refs == 0)` or `t->refs--; if (!t->refs)`: flips operand order in an inlined destructor loop.
+- `T *p = new T; g = p; if (!p)` keeps the null test after the join; `g = new T; if (!g)` jumps past it.
+- List linking inside the constructor: the failed-`new` path skips it.
+- Peeled list search: `if (r) { if (r->x == k) return it; for (r = r->next; r; r = r->next) ... }`.
+- `if (s) return s; return world;` in an inline getter keeps the caller's second null test; so does an inline callee testing it again.
+- `x < 0 ? -6 : 0` gives `setge; dec; and`; `x >= 0 ? 0 : -6` gives `setl; dec; and; add`.
+- Frame a few dwords too large: one variable for several short reads. Second half of a function equals another export: an inline copy of it.
+- Allocation wrappers: `HeapAlloc` directly, an inline `Alloc(size)` and a macro all give different scratch registers; try all three.
+- `(float)fabs(x)` before comparing with a constant gives `fcomp dword` instead of `qword`.
 
 ## Known unsolved patterns (stubbed)
 
