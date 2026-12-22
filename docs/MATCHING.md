@@ -106,6 +106,11 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - `x = c ? f() : 0` stores in both branches; an inline helper `if (!c) return 0; return f();` gives one shared store.
 - `int size = n * sizeof(T)` in a local keeps the product across the `HeapAlloc` call.
 - Constants inside an inline helper are not shared with the caller's; float locals stop folding of `rand() * K * 8.0f`.
+- Literal zeros stored through a counter's register: set `n = 0` before those stores.
+- Unwanted strength reduction: index as `buf[i + k]` and do `i += k` last.
+- Two equal-sized stack buffers swapped: declare them as one `k[2][64]`.
+- Clamp: `a = g; if (a > 1) a = 1; a *= k;`, not an inline ternary. An unsigned switch type gives `cmp; ja` instead of a jump table.
+- Only one of several calls inlined: an inline copy under another name for that call, the extern for the others.
 
 ## Known unsolved patterns (stubbed)
 
