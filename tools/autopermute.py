@@ -14,7 +14,6 @@ Searches resume from the best variant of earlier runs as long as the source func
 """
 import argparse
 import csv
-import ctypes
 import difflib
 import glob
 import hashlib
@@ -749,12 +748,6 @@ def work(job):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def low_priority():
-    k = ctypes.windll.kernel32
-    k.GetCurrentProcess.restype = ctypes.c_void_p
-    k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x4000)  # below normal; children inherit it
-
-
 def apply(mod):
     for p in sorted(glob.glob(os.path.join(os.path.dirname(result_path(mod, 0)), "*.txt"))):
         r = json.load(open(p, encoding="utf-8"))
@@ -799,7 +792,7 @@ def main():
     jobs.sort(key=lambda j: j[3])
     print(f"{len(jobs)} stubs, {args.jobs} at a time, about {len(jobs) * args.seconds / args.jobs / 60:.0f} min at most", flush=True)
     found = 0
-    with mp.Pool(args.jobs, initializer=low_priority) as pool:
+    with mp.Pool(args.jobs) as pool:
         for addr, a, b, n, err in pool.imap_unordered(work, jobs):
             found += b == 0
             print(f"0x{addr:08x} " + (err if err else f"{a:g} -> {b:g}{'  MATCH' if b == 0 else ''}  ({n} variants)"), flush=True)
