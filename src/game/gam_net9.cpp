@@ -21,7 +21,7 @@ extern s_GAM_mapInfo g_10826e14[];
 extern int g_10779274;
 extern float g_10777644;
 void GAM_PreReset();                                // 0x101b8b90
-void GAM_PreSet(int slot, int id);                  // 0x101b8bc0
+void SC_sgi(int slot, int id);                  // 0x101b8bc0
 
 class c_GAM_loader {
 public:
@@ -56,9 +56,9 @@ void c_GAM_loader::Start(int a, int b, int c, int d, int e)
     m_368 = d;
     m_36c = e;
     if (c != NOID)
-        GAM_PreSet(0x66, g_10826e14[b].m_first[c].m_a);
+        SC_sgi(0x66, g_10826e14[b].m_first[c].m_a);
     if (e != NOID)
-        GAM_PreSet(0x67, g_10826e14[d].m_second[e].m_a);
+        SC_sgi(0x67, g_10826e14[d].m_second[e].m_a);
 }
 
 struct s_TEFF_item {

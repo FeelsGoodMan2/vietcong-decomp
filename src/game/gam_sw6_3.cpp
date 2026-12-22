@@ -412,12 +412,12 @@ void c_GAM_plP::FindNear(c_GAM_player **list, unsigned int *count, float dist, f
 struct s_GAM_animP { float m_0; s_GAM_anim *m_4; void *m_8; };
 extern s_GAM_animP *g_10804014[];
 int GAM_10163d50(const int *to, const int *v);      // 0x10163d50
-void SC_P_Speech(s_GAM_PL_10c *pl, unsigned long id, float *time); // 0x101ba6c0
+void SC_P_Speech2(s_GAM_PL_10c *pl, unsigned long id, float *time); // 0x101ba6c0
 
 inline void c_GAM_plP::Say(int id, int n)
 {
     s_GAM_PL_10c *o = m_10c;
-    SC_P_Speech(o, rand() % n + id, 0);
+    SC_P_Speech2(o, rand() % n + id, 0);
 }
 
 // FUNCTION: GAME 0x1017a9a0

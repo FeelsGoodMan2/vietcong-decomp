@@ -360,9 +360,9 @@ void GAM_DrawAiVisib()
     g_107774b8 += g_1077748c->FontH(g_10778f4c) * g_10778f54;
 }
 
-void SC_PlayerFade(unsigned long a, float b, float c); // 0x101b9c20
+void SC_FadeSoundPlayer(unsigned long a, float b, float c); // 0x101b9c20
 void SC_SND_MusicStopFade(unsigned long a, unsigned long b); // 0x101bd810
-int SC_101bf930(int a, float b);                     // 0x101bf930
+int SC_FadeTo(int a, float b);                     // 0x101bf930
 void GAM_1013c240(int a, int b, int c, int d);      // 0x1013c240
 extern int g_10777f7c;
 struct s_GAM_credIni { float m_x, m_y, m_w, m_h; char m_10, m_11; };
@@ -433,12 +433,12 @@ void c_GAM_misEnd::Tick2()
         break;
     case 8:
         m_14 = 9999;
-        SC_PlayerFade(0, 0.0f, 0.95f);
-        SC_PlayerFade(5, 0.0f, 0.95f);
-        SC_PlayerFade(1, 0.0f, 0.95f);
-        SC_PlayerFade(2, 0.0f, 0.95f);
+        SC_FadeSoundPlayer(0, 0.0f, 0.95f);
+        SC_FadeSoundPlayer(5, 0.0f, 0.95f);
+        SC_FadeSoundPlayer(1, 0.0f, 0.95f);
+        SC_FadeSoundPlayer(2, 0.0f, 0.95f);
         SC_SND_MusicStopFade(0x21, 0x3b6);
-        SC_101bf930(1, 1.0f);
+        SC_FadeTo(1, 1.0f);
         m_234 = 1.1f;
         return;
     case 4:

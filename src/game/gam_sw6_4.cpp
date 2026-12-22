@@ -264,7 +264,7 @@ public:
 };
 
 
-float GAM_NodAngle(s_GAM_nodP *n);                  // 0x101be9c0
+float SC_NOD_GetWorldRotZ(s_GAM_nodP *n);                  // 0x101be9c0
 
 // STUB: GAME 0x1017d320 operand order in the matrix transform
 int c_GAM_plP::LeaveHeli(int now, c_Vector3 *pos)
@@ -282,7 +282,7 @@ int c_GAM_plP::LeaveHeli(int now, c_Vector3 *pos)
         p = *pos;
     else {
         p = GAM_NodPointP((*h)->m_4, s->m_1c);
-        m_100 = m_104 = m_fc = GAM_NodAngle(*h) + PP(float, s, 0x70);
+        m_100 = m_104 = m_fc = SC_NOD_GetWorldRotZ(*h) + PP(float, s, 0x70);
     }
     Stand(p);
     s->m_0 = 0;

@@ -862,7 +862,7 @@ struct s_GAM_msgExpl {
 void GAM_101614f0(int a, s_GAM_msg42 *m, int b, int c); // 0x101614f0
 
 // FUNCTION: GAME 0x101bd070
-void SC_101bd070(int a, s_GAM_v3m *pos)
+void SC_Item_Create(int a, s_GAM_v3m *pos)
 {
     s_GAM_msg42 m;
     memset(&m, 0, sizeof(m));
@@ -915,7 +915,7 @@ extern s_NOD *g_1022fc90;
 void GAM_101c0070(s_NOD *n, int a, int b, int *out, int c, int d); // 0x101c0070
 
 // STUB: GAME 0x101c0170 original keeps 0 in ecx
-void SC_101c0170(int a, int b, int *c)
+void SC_MP_GetRecovers(int a, int b, int *c)
 {
     int x = 0;
     if (g_1022fc90) {
@@ -945,7 +945,7 @@ public:
 c_GAM_bufs *g_10777378;
 
 // FUNCTION: GAME 0x101c04b0
-void GAM_101c04b0(int v)
+void SC_HUD_TextWriterRelease(int v)
 {
     if (g_10777378) {
         ((c_GAM_setters *)g_10777378)->Set0c(v);
@@ -1641,7 +1641,7 @@ unsigned int g_10777f10;
 unsigned int g_10777f14;
 
 // FUNCTION: GAME 0x101bfff0
-void SC_GetTimes(float *out)
+void SC_MP_SRV_GetAtgSettings(float *out)
 {
     out[0] = (float)g_10777f08 * 60.0f;
     out[1] = (float)g_10777f10;
@@ -2471,14 +2471,14 @@ struct s_GAM_cp {
 };
 extern int g_10770e88;
 extern int g_10770e8c;
-void GAM_101ba340(s_GAM_PL_10c *pl, int a, int b, float *t, int c); // 0x101ba340
+void SC_P_SpeachMes(s_GAM_PL_10c *pl, int a, int b, float *t, int c); // 0x101ba340
 
 // FUNCTION: GAME 0x1011a850
 void HUD_SPCH_Speak()
 {
     g_10768760 = 2;
     g_10768768 = 0;
-    GAM_101ba340(((s_GAM_cp *)g_curPlayer)->m_10c, g_10770e88, g_10770e8c, &g_10768768, 0);
+    SC_P_SpeachMes(((s_GAM_cp *)g_curPlayer)->m_10c, g_10770e88, g_10770e8c, &g_10768768, 0);
     g_10768768 += 0.5f;
     g_106b4508.Func_100cdee0();
 }
@@ -4088,7 +4088,7 @@ void GAM_InitDirTab()
 }
 
 // FUNCTION: GAME 0x101bd6f0
-void GAM_PlayRadioSnd(unsigned long id, void *pos, int kind)
+void SC_SND_PlaySound3DSpec(unsigned long id, void *pos, int kind)
 {
     unsigned long pl;
     switch (kind) {
@@ -5171,7 +5171,7 @@ struct s_GAM_pkt3v {
 void GAM_101614f0(int a, void *p, int b, int c);    // 0x101614f0
 
 // FUNCTION: GAME 0x101bd0c0
-void GAM_SendPos(int id, const s_GAM_v3pk *a, const s_GAM_v3pk *b)
+void SC_Item_Create2(int id, const s_GAM_v3pk *a, const s_GAM_v3pk *b)
 {
     s_GAM_pkt3v p;
     memset(&p, 0, sizeof(p));
@@ -5343,7 +5343,7 @@ int c_GAM_q16::Remove(unsigned int i)
 }
 
 // FUNCTION: GAME 0x101b8eb0
-int GAM_InRange(const c_Vector3 *a, const c_Vector3 *b, float r)
+int SC_IsNear3D(const c_Vector3 *a, const c_Vector3 *b, float r)
 {
     c_Vector3 t = *b;
     float dx = a->x - t.x;
@@ -5388,7 +5388,7 @@ int c_GAM_music::Play(int ms)
 }
 
 // FUNCTION: GAME 0x101b97b0
-void SC_101b97b0(s_GAM_v3m *pos, int a)
+void SC_DoExplosion(s_GAM_v3m *pos, int a)
 {
     if (g_107c0fa0) {
         GAM_10161b30(*g_107c0fa0, pos, a, 0, 0);

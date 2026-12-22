@@ -609,7 +609,7 @@ void GAM_1011df20()
 int g_10777340;
 
 // FUNCTION: GAME 0x1011e890
-void GAM_1011e890(int v) { g_10777340 = v; }
+void SC_HUD_DisableRadar(int v) { g_10777340 = v; }
 
 // GLOBAL: GAME 0x1075cda4
 int g_1075cda4;
@@ -657,7 +657,7 @@ void GAM_10122e50() { g_10770e84 = g_10209734; }
 s_GAM_3c g_1075cde0;
 
 // FUNCTION: GAME 0x101259c0
-void GAM_101259c0(const s_GAM_3c *p) { g_1075cde0 = *p; }
+void SC_MP_HUD_SetTabInfo(const s_GAM_3c *p) { g_1075cde0 = *p; }
 
 // GLOBAL: GAME 0x10776914
 int g_10776914;
@@ -669,14 +669,14 @@ int g_10776d1c;
 int g_10768544;
 
 // FUNCTION: GAME 0x10125dd0
-void GAM_10125dd0(int a, int b)
+void SC_MP_HUD_SelectPl(int a, int b)
 {
     g_10776914 = a;
     g_1076874c = b;
 }
 
 // FUNCTION: GAME 0x10125df0
-void GAM_10125df0(int a, int b)
+void SC_HUD_RadarShowPlayer(int a, int b)
 {
     g_10776d1c = a;
     g_10768544 = b;
@@ -1045,13 +1045,13 @@ int g_107967f0;
 int g_107967f4;
 
 // FUNCTION: GAME 0x1013e340
-void GAM_1013e340(int v) { g_107967f8 = v; }
+void SC_MP_SRV_SetForceSide(int v) { g_107967f8 = v; }
 
 // FUNCTION: GAME 0x1013e730
-void GAM_1013e730(int v) { g_107967f0 = v; }
+void SC_MP_AllowStPwD(int v) { g_107967f0 = v; }
 
 // FUNCTION: GAME 0x1013e740
-void GAM_1013e740(int v) { g_107967f4 = v; }
+void SC_MP_AllowFriendlyFireOFF(int v) { g_107967f4 = v; }
 
 // GLOBAL: GAME 0x107c0f58
 int g_107c0f58;
@@ -1316,7 +1316,7 @@ int c_GAM_plx::Get6b8(int *out)
 char g_107ae990;
 
 // FUNCTION: GAME 0x101c0060
-void SC_101c0060(char v) { g_107ae990 = v; }
+void SC_MP_SetSpectatorCameras(char v) { g_107ae990 = v; }
 
 class c_GAM_776d20 {
 public:
@@ -1328,19 +1328,19 @@ public:
 #define g_776d20obj ((c_GAM_776d20 *)g_10776d20)
 
 // FUNCTION: GAME 0x101c01c0
-int SC_101c01c0(int a) { return g_776d20obj->Func_101274b0(a); }
+int SC_MP_FpvMapSign_Load(int a) { return g_776d20obj->Func_101274b0(a); }
 
 // FUNCTION: GAME 0x101c01d0
-int SC_101c01d0(int a) { return g_776d20obj->Func_101275b0(a); }
+int SC_MP_FpvMapSign_Unload(int a) { return g_776d20obj->Func_101275b0(a); }
 
 // FUNCTION: GAME 0x101c01e0
-int SC_101c01e0(int a, int b) { return g_776d20obj->Func_10127680(a, b); }
+int SC_MP_FpvMapSign_Set(int a, int b) { return g_776d20obj->Func_10127680(a, b); }
 
 // GLOBAL: GAME 0x1077811c
 int g_1077811c;
 
 // FUNCTION: GAME 0x101c0240
-void SC_101c0240(int v) { g_1077811c = v; }
+void SC_Set_RadioMan_RunDist(int v) { g_1077811c = v; }
 
 // GLOBAL: GAME 0x10812678
 int g_10812678[0x51c0];
@@ -1663,13 +1663,13 @@ void GAM_1013bd30()
 }
 
 // FUNCTION: GAME 0x101b9620
-int SC_101b9620(int a, int b) { return g_1077748c->V60(0, b, a); }
+int SC_Fnt_GetWidth(int a, int b) { return g_1077748c->V60(0, b, a); }
 
 // FUNCTION: GAME 0x101b9670
-int SC_101b9670(int a, int b) { return g_1077748c->V64(0, b, a); }
+int SC_Fnt_GetWidthW(int a, int b) { return g_1077748c->V64(0, b, a); }
 
 // FUNCTION: GAME 0x101bf180
-void SC_101bf180(s_GAM_v3 *out) { *out = *g_1077748c->V28(); }
+void SC_GetCameraPos(s_GAM_v3 *out) { *out = *g_1077748c->V28(); }
 
 // GLOBAL: GAME 0x1082ceb8
 int g_1082ceb8;
@@ -2346,7 +2346,7 @@ int g_107632e8;
 int g_1075ce1c;
 
 // FUNCTION: GAME 0x10125e10
-void GAM_10125e10(const int *v, int b)
+void SC_HUD_RadarShowPos(const int *v, int b)
 {
     if (v) {
         g_107632e0 = v[0];
@@ -2362,7 +2362,7 @@ unsigned int g_107632ec;
 unsigned char g_10776470[160];
 
 // FUNCTION: GAME 0x101263b0
-void GAM_101263b0(const void *src, unsigned int n)
+void SC_MP_SetIconHUD(const void *src, unsigned int n)
 {
     if (n > 10)
         n = 10;
@@ -2972,7 +2972,7 @@ struct s_GAM_side28 {
 s_GAM_side28 g_106ae090[1];
 
 // FUNCTION: GAME 0x101bcbe0
-void SC_101bcbe0(int side, int grp)
+void SC_Ai_ClearCheckPoints(int side, int grp)
 {
     ((c_GAM_c84d0 *)(g_106ae090[side].m_00 + grp * 0x920 + 0x20))->Func_100c84d0();
 }
@@ -3310,7 +3310,7 @@ unsigned int g_1072341c;
 int g_107632f0[30];
 
 // FUNCTION: GAME 0x1011bd70
-void GAM_1011bd70(unsigned int n, const void *src)
+void SC_SetObjectivesNoSound(unsigned int n, const void *src)
 {
     if (n > 15)
         n = 15;
@@ -3462,7 +3462,7 @@ struct s_GAM_pl20 {
 };
 
 // FUNCTION: GAME 0x10165150
-void GAM_10165150(s_GAM_pl20 *p)
+void SC_MP_RecoverPlayer(s_GAM_pl20 *p)
 {
     if (p && p->m_20 >= 3) {
         int id = p->m_00;
@@ -3581,7 +3581,7 @@ public:
 };
 
 // FUNCTION: GAME 0x101bcc10
-void SC_Ai_AddCP(int side, int grp, float *pos, int d)
+void SC_Ai_AddCheckPoint(int side, int grp, float *pos, int d)
 {
     s_GAM_cp4 cp;
     cp.m[1] = *(int *)&pos[0];
@@ -3592,7 +3592,7 @@ void SC_Ai_AddCP(int side, int grp, float *pos, int d)
 }
 
 // FUNCTION: GAME 0x101bcca0
-int SC_101bcca0(int side, int grp, int a, int b, int c, int d, int e)
+int SC_Ai_SetPlFollow(int side, int grp, int a, int b, int c, int d, int e)
 {
     return ((c_GAM_grp920 *)(g_106ae090[side].m_00 + grp * 0x920))->Func_100c7c70(a, b, c, d, e);
 }
@@ -3684,7 +3684,7 @@ extern s_GAM_mpPl *g_107ae9c8[64];
 void GAM_10119f10(int a);                           // 0x10119f10
 
 // FUNCTION: GAME 0x101651b0
-void GAM_101651b0()
+void SC_MP_RecoverAllNoAiPlayers()
 {
     GAM_10119f10(1);
     for (unsigned int i = 0; i < 64; i++) {
@@ -4001,7 +4001,7 @@ void GAM_ResetSpeech()
 }
 
 // FUNCTION: GAME 0x10118db0
-float GAM_SpeechMaxTime()
+float SC_RadioGetWillTalk()
 {
     float best = 0.0f;
     int i;
@@ -4042,7 +4042,7 @@ float GAM_SpeechMaxTimeId(int id)
 }
 
 // FUNCTION: GAME 0x1011bcf0
-void GAM_SetRadioQueue(unsigned int n, void *src)
+void SC_SetObjectives(unsigned int n, void *src)
 {
     if (n > 15)
         n = 15;
@@ -4190,7 +4190,7 @@ void c_GAM_txt3::Set(unsigned long *ids)
 extern c_GAM_txt3 g_10770e58;
 
 // STUB: GAME 0x1011e810 inlined Set: unsigned counter and float zero store differ
-void GAM_SetHintTexts(unsigned long *ids) { g_10770e58.Set(ids); }
+void SC_ShowMovieInfo(unsigned long *ids) { g_10770e58.Set(ids); }
 
 // GLOBAL: GAME 0x10797dd0
 HWND g_10797dd0;
@@ -4429,7 +4429,7 @@ unsigned int g_10762afc;
 int g_1071d880[16];
 
 // STUB: GAME 0x1011bdc0 clamp block placed out of line
-void GAM_SetHintIds(int *ids, unsigned int n, float t)
+void SC_ShowHelp(int *ids, unsigned int n, float t)
 {
     if (!g_106b454c) {
         g_10762afc = 0;

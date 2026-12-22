@@ -1053,8 +1053,8 @@ extern c_GAM_bodyT *g_1080d458;
 extern int g_1020da7c;
 extern int g_10777d2c;
 extern float g_106b457c;
-void *GAM_FindObj(int a, int b, int c);             // 0x101badf0
-void GAM_ObjPos(void *o, c_Vector3 *p);             // 0x101ba150
+void *SC_P_GetBySideGroupMember(int a, int b, int c);             // 0x101badf0
+void SC_P_GetPos(void *o, c_Vector3 *p);             // 0x101ba150
 struct s_GAM_triple { int m_0; int m_4; void *m_8; void *m_c; void *m_10;
     void Release() { GFREE(m_8); GFREE(m_c); GFREE(m_10); m_0 = 0; }
 };
@@ -1073,10 +1073,10 @@ int c_GAM_ruleD::CanLeave(c_GAM_plD *p)
 {
     if (g_1020da7c == 2) {
         if (m_2a8 && g_10777d2c != 7 && g_106b457c <= 0.0f && g_1080d458) {
-            void *o = GAM_FindObj(0, 0, 4);
+            void *o = SC_P_GetBySideGroupMember(0, 0, 4);
             if (o) {
                 c_Vector3 v;
-                GAM_ObjPos(o, &v);
+                SC_P_GetPos(o, &v);
                 if (V_Dist(v, g_1080d458->GetPos()) <= 15.0f)
                     return 1;
             }

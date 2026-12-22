@@ -218,7 +218,7 @@ int GAM_WeapTabSum(unsigned short off, unsigned char n, unsigned char from, unsi
 }
 
 // FUNCTION: GAME 0x101be9c0
-float GAM_NodAngle(s_GAM_nodW *n)
+float SC_NOD_GetWorldRotZ(s_GAM_nodW *n)
 {
     c_Vector3 v;
     v.x = v.z = 0.0f;

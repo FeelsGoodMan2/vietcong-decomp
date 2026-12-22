@@ -67,7 +67,7 @@ struct s_GAM_rel12 {
     void R_100c54c0();                              // 0x100c54c0
     void R_100c5230();                              // 0x100c5230
 };
-void GAM_101c04b0(int v);                           // 0x101c04b0
+void SC_HUD_TextWriterRelease(int v);                           // 0x101c04b0
 void GAM_ResetSpeech();                             // 0x1011a1c0
 void GAM_100d1f80();                                // 0x100d1f80
 void GAM_101d1330(int a);                           // 0x101d1330
@@ -138,7 +138,7 @@ void GAM_Release(int a, int b)
     LG(0xd, "GAM_Release() 1");
     COM_SndExt_ResetPlayers();
     SNDS_Music_StopAll();
-    GAM_101c04b0(0);
+    SC_HUD_TextWriterRelease(0);
     LG(0xd, "GAM_Release() 2");
     g_10723318.R_10126d30();
     GAM_ResetSpeech();

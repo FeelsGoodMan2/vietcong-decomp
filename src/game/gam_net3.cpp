@@ -96,10 +96,10 @@ struct s_GAM_msgKick {
 };
 #pragma pack(pop)
 
-void GAM_SendPos(int id, s_GAM_msgPos *m);          // 0x10151ee0
+void SC_Item_Create2(int id, s_GAM_msgPos *m);          // 0x10151ee0
 
 // STUB: GAME 0x10165230 position vector kept in registers across the null branch
-void GAM_SendAllPos()
+void SC_MP_RecoverAllAiPlayers()
 {
     s_GAM_msgPos m;
     s_GAM_mat t;
@@ -112,12 +112,12 @@ void GAM_SendAllPos()
             m.SetYaw(g_107ae9c8[i]->m_cam->m_5c->Yaw());
             m.m_who = g_107ae9c8[i]->m_body->m_2d0->m_10;
             m.m_x = 0;
-            GAM_SendPos(g_107ae9c8[i]->m_id, &m);
+            SC_Item_Create2(g_107ae9c8[i]->m_id, &m);
         }
 }
 
 // STUB: GAME 0x10165310 position vector kept in registers across the null branch
-int GAM_SendPlPos(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
+int SC_MP_RecoverAiPlayer(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
 {
     s_GAM_msgPos m;
     s_GAM_mat t;
@@ -137,7 +137,7 @@ int GAM_SendPlPos(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
     }
     m.m_who = p->m_body->m_2d0->m_10;
     m.m_x = 0;
-    GAM_SendPos(p->m_id, &m);
+    SC_Item_Create2(p->m_id, &m);
     return 1;
 }
 

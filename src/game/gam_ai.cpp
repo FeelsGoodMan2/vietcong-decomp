@@ -305,7 +305,7 @@ void GAM_100d1f60()
 int g_106ae1e8;
 
 // FUNCTION: GAME 0x100d22d0
-int GAM_100d22d0(int v)
+int SC_AGS_Set(int v)
 {
     int old = g_106ae1e8;
     g_106ae1e8 = v;
@@ -1261,7 +1261,7 @@ s_GAM_glowEnt *GAM_GlowFind(int id)
 }
 
 // FUNCTION: GAME 0x100cd5d0
-int GAM_GlowFindB(int v)
+int SC_Item_Find(int v)
 {
     for (unsigned int i = 0; i < g_106aff10; i++)
         if (g_106ad2a8[i]->m_08 == v)

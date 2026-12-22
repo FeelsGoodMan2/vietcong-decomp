@@ -27,7 +27,7 @@ public:
 extern c_GAM_LevelScript g_106ad4b8;
 extern int g_102039a4, g_106c2c00, g_106ae1e8;
 extern float g_106c2bfc, g_106b4500;
-void SC_PlayerFade(unsigned long a, float b, float c); // 0x101b9c20
+void SC_FadeSoundPlayer(unsigned long a, float b, float c); // 0x101b9c20
 void SC_SND_MusicPlay(unsigned long a, unsigned long b); // 0x101bd7e0
 void SC_SND_MusicStopFade(unsigned long a, unsigned long b); // 0x101bd810
 int SC_SND_MusicFadeVolume(unsigned long a, unsigned long b, unsigned long c); // 0x101bd830
@@ -44,9 +44,9 @@ int GAM_MusicTick(float dt)
         g_106c2bfc -= dt;
         if (g_106c2bfc <= 0.0f && !g_106c2c00) {
             SC_SND_MusicStopFade(c.m_0, (int)(c.m_10 * 1000.0f));
-            SC_PlayerFade(2, 1.0f, c.m_10);
-            SC_PlayerFade(0, 1.0f, c.m_10);
-            SC_PlayerFade(5, 1.0f, c.m_10);
+            SC_FadeSoundPlayer(2, 1.0f, c.m_10);
+            SC_FadeSoundPlayer(0, 1.0f, c.m_10);
+            SC_FadeSoundPlayer(5, 1.0f, c.m_10);
             g_106b4500 = c.m_10;
             g_106c2c00 = 1;
         }
@@ -74,11 +74,11 @@ int GAM_MusicTick(float dt)
                 SC_SND_MusicPlay(n.m_0, 0);
                 SC_SND_MusicFadeVolume(n.m_0, n.m_4, (int)(n.m_8 * 1000.0f));
                 if (n.m_14 >= 0)
-                    SC_PlayerFade(2, n.m_14 * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(2, n.m_14 * 0.01f, n.m_8);
                 if (n.m_18 >= 0)
-                    SC_PlayerFade(0, n.m_18 * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(0, n.m_18 * 0.01f, n.m_8);
                 if (n.m_1c >= 0)
-                    SC_PlayerFade(5, n.m_1c * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(5, n.m_1c * 0.01f, n.m_8);
             } else {
                 if (g_102039a4 == MUS_NONE) {
                     OSI_Set("AdjustGameSound(): trying to adjust music but no music is playing!", id);
@@ -90,19 +90,19 @@ int GAM_MusicTick(float dt)
                 if (n.m_4 >= 0)
                     SC_SND_MusicFadeVolume(c.m_0, n.m_4, (int)(n.m_8 * 1000.0f));
                 if (n.m_14 >= 0)
-                    SC_PlayerFade(2, n.m_14 * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(2, n.m_14 * 0.01f, n.m_8);
                 if (n.m_18 >= 0)
-                    SC_PlayerFade(0, n.m_18 * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(0, n.m_18 * 0.01f, n.m_8);
                 if (n.m_1c >= 0)
-                    SC_PlayerFade(5, n.m_1c * 0.01f, n.m_8);
+                    SC_FadeSoundPlayer(5, n.m_1c * 0.01f, n.m_8);
             }
         } else {
             if (n.m_14 >= 0)
-                SC_PlayerFade(2, n.m_14 * 0.01f, n.m_10);
+                SC_FadeSoundPlayer(2, n.m_14 * 0.01f, n.m_10);
             if (n.m_18 >= 0)
-                SC_PlayerFade(0, n.m_18 * 0.01f, n.m_10);
+                SC_FadeSoundPlayer(0, n.m_18 * 0.01f, n.m_10);
             if (n.m_1c >= 0)
-                SC_PlayerFade(5, n.m_1c * 0.01f, n.m_10);
+                SC_FadeSoundPlayer(5, n.m_1c * 0.01f, n.m_10);
         }
         g_106ae1e8 = MUS_NONE;
         return 1;

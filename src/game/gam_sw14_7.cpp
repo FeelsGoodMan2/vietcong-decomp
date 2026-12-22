@@ -332,7 +332,7 @@ inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b)
 inline float GAM_Rnd11() { return rand() * (2.0f / 32767.0f) - 1.0f; }
 
 // STUB: GAME 0x100da0f0 esi/edi swapped, object pointer spilled, one more vector temporary
-void GAM_ThrowShell(s_GAM_shell14 *d)
+void SC_FPV_FlyOffCartridge(s_GAM_shell14 *d)
 {
     c_PHS_dynamo dyn;
     if (g_1071ba90 == 200)

@@ -39,7 +39,7 @@ float SC_ggf(unsigned int id)
 }
 
 // FUNCTION: GAME 0x101b8c70
-void SC_WatchGlobalFloat(unsigned int id) { g_scFloatWatch[id] = 1; }
+void SC_MP_Gvar_SetSynchro(unsigned int id) { g_scFloatWatch[id] = 1; }
 
 // FUNCTION: GAME 0x101b8cb0
 void SC_ZeroMem(void *p, unsigned int size) { memset(p, 0, size); }
@@ -60,7 +60,7 @@ float SC_cos(float x) { return (float)cos(x); }
 float SC_atan2(float y, float x) { return (float)atan2(y, x); }
 
 // FUNCTION: GAME 0x101b9080
-s_GAM_PL_10c *SC_GetCurPl10c()
+s_GAM_PL_10c *SC_PC_Get()
 {
     if (!g_curPlayer)
         return NULL;
@@ -68,31 +68,31 @@ s_GAM_PL_10c *SC_GetCurPl10c()
 }
 
 // FUNCTION: GAME 0x101b90a0
-void SC_Set1077812c(int v) { g_10778120.m_0c = v; }
+void SC_PC_SetControl(int v) { g_10778120.m_0c = v; }
 
 // FUNCTION: GAME 0x101b9270
-int SC_101b9270(int a) { return g_10803618.Func_101ad300(a, 0, 0, 0); }
+int SC_PC_PlayFpvAnim(int a) { return g_10803618.Func_101ad300(a, 0, 0, 0); }
 
 // FUNCTION: GAME 0x101b92b0
-int SC_101b92b0(int a) { return g_10803618.Func_101ad490(a); }
+int SC_PC_PlayFpvLooped(int a) { return g_10803618.Func_101ad490(a); }
 
 // FUNCTION: GAME 0x101b9370
 int SC_KeyJustPressed(unsigned long key) { return INP_GetKeyJustPressed(key); }
 
 // FUNCTION: GAME 0x101b9380
-int SC_Key(unsigned long key) { return INP_GetKey(key); }
+int SC_KeyPressed(unsigned long key) { return INP_GetKey(key); }
 
 // FUNCTION: GAME 0x101b9390
-int SC_101b9390() { return g_10777d28.Func_10136670(0); }
+int SC_MissionCompleted() { return g_10777d28.Func_10136670(0); }
 
 // FUNCTION: GAME 0x101b93a0
-int SC_101b93a0() { return g_10777d28.Func_101366e0(0); }
+int SC_MissionFailed() { return g_10777d28.Func_101366e0(0); }
 
 // FUNCTION: GAME 0x101b93e0
-int SC_101b93e0() { return g_10777d28.Func_10136800(); }
+int SC_MissionDone() { return g_10777d28.Func_10136800(); }
 
 // FUNCTION: GAME 0x101b93f0
-int SC_101b93f0() { return g_10777d28.Func_101366b0(); }
+int SC_TheEnd() { return g_10777d28.Func_101366b0(); }
 
 void GAM_1011a8b0();                                // 0x1011a8b0
 void GAM_1011a8f0();                                // 0x1011a8f0
@@ -101,7 +101,7 @@ void GAM_1011a9a0();                                // 0x1011a9a0
 void GAM_1011aa00(int a);                            // 0x1011aa00
 void GAM_1011aa20(int a);                            // 0x1011aa20
 int GAM_101d0ae0(int a);                            // 0x101d0ae0
-int SC_101b9400(int a, int b, int c, int d, int e); // 0x101b9400
+int SC_SetViewAnimEx(int a, int b, int c, int d, int e); // 0x101b9400
 
 class c_GAM_1083010c {
 public:
@@ -124,49 +124,49 @@ c_GAM_1083010c *g_1083010c;
 char g_10213994[1];
 
 // FUNCTION: GAME 0x101b96f0
-void SC_101b96f0() { GAM_1011a8b0(); }
+void SC_RadioBatch_Begin() { GAM_1011a8b0(); }
 
 // FUNCTION: GAME 0x101b9700
-void SC_101b9700() { GAM_1011a8f0(); }
+void SC_RadioBatch_End() { GAM_1011a8f0(); }
 
 // FUNCTION: GAME 0x101b9710
-void SC_101b9710() { GAM_1011a960(); }
+void SC_RadistBatch_Begin() { GAM_1011a960(); }
 
 // FUNCTION: GAME 0x101b9720
-void SC_101b9720() { GAM_1011a9a0(); }
+void SC_RadistBatch_End() { GAM_1011a9a0(); }
 
 // FUNCTION: GAME 0x101b9730
-void SC_Set10777350(int v) { g_10777350 = v; }
+void SC_RadioSet2D(int v) { g_10777350 = v; }
 
 // FUNCTION: GAME 0x101b9740
-void SC_Set10777358(int v) { g_10777358 = v; }
+void SC_RadioSet3DButDistanceLimit(int v) { g_10777358 = v; }
 
 // FUNCTION: GAME 0x101b9750
-void SC_Set10777354(int v) { g_10777354 = v; }
+void SC_SpeechSet3Dto3Dincamera(int v) { g_10777354 = v; }
 
 // FUNCTION: GAME 0x101b9760
-void SC_101b9760(int a) { GAM_1011aa00(a); }
+void SC_RadioBreak_Set(int a) { GAM_1011aa00(a); }
 
 // FUNCTION: GAME 0x101b9770
-void SC_101b9770(int a) { GAM_1011aa20(a); }
+void SC_RadioBreak_Get(int a) { GAM_1011aa20(a); }
 
 // FUNCTION: GAME 0x101b9780
-void SC_Set106b451c(int v) { g_106b451c = v; }
+void SC_RadioSetDist(int v) { g_106b451c = v; }
 
 // FUNCTION: GAME 0x101b9820
-void SC_Set106ae198(int v) { g_106ae198 = v; }
+void SC_ArtillerySupport(int v) { g_106ae198 = v; }
 
 // FUNCTION: GAME 0x101b9850
-int SC_101b9850(int a) { return g_1083010c->Func_101c5790(a); }
+int SC_SetMapFpvModel(int a) { return g_1083010c->Func_101c5790(a); }
 
 // FUNCTION: GAME 0x101b9870
-int SC_101b9870(int a) { return GAM_101d0ae0(a); }
+int SC_MWP_Create(int a) { return GAM_101d0ae0(a); }
 
 // FUNCTION: GAME 0x101b9c40
-char *SC_101b9c40() { return g_10213994; }
+char *SC_Utxt() { return g_10213994; }
 
 // FUNCTION: GAME 0x101b9c50
-unsigned short *SC_Txt(unsigned long id) { return WTXT_Get(id); }
+unsigned short *SC_Wtxt(unsigned long id) { return WTXT_Get(id); }
 
 struct s_SC_9fd0 {
     unsigned char _00[0x28];
@@ -174,7 +174,7 @@ struct s_SC_9fd0 {
 };
 
 // FUNCTION: GAME 0x101b9fd0
-int *SC_101b9fd0(s_SC_9fd0 *p)
+int *SC_P_GetName(s_SC_9fd0 *p)
 {
     if (!p)
         return NULL;
@@ -182,10 +182,10 @@ int *SC_101b9fd0(s_SC_9fd0 *p)
 }
 
 // FUNCTION: GAME 0x101b9290
-int SC_101b9290(int a, int b, int c, int d) { return g_10803618.Func_101ad300(a, b, c, d); }
+int SC_PC_PlayFpvAnim2(int a, int b, int c, int d) { return g_10803618.Func_101ad300(a, b, c, d); }
 
 // FUNCTION: GAME 0x101b9500
-int SC_101b9500(int a, int b, int c, int d) { return SC_101b9400(a, b, c, d, 0); }
+int SC_SetViewAnim(int a, int b, int c, int d) { return SC_SetViewAnimEx(a, b, c, d, 0); }
 
 // FUNCTION: GAME 0x101b8f70
 float SC_VectorLen(c_Vector3 *v) { return v->Length(); }
@@ -200,7 +200,7 @@ float SC_rndf(float max) { return (rand() * (2.0f / 32767.0f) - 1.0f) * max; }
 int SC_PreloadSound(unsigned long id, int a) { return SNDS_PreloadSound(id, a); }
 
 // FUNCTION: GAME 0x101b9c20
-void SC_PlayerFade(unsigned long a, float b, float c) { COM_SndExt_PlayerFade_Set(a, 0, b, c); }
+void SC_FadeSoundPlayer(unsigned long a, float b, float c) { COM_SndExt_PlayerFade_Set(a, 0, b, c); }
 
 // FUNCTION: GAME 0x101b9540
 s_EFF *SC_CreatePtc(unsigned long id, c_Vector3 *pos) { return PTC_Create_Static(id, pos, 1.0f, 1.0f); }
@@ -214,13 +214,13 @@ struct s_SC_106b4580 {
 s_SC_106b4580 g_106b4580;
 
 // FUNCTION: GAME 0x101b9830
-void SC_Set106b4580(s_SC_106b4580 *p) { g_106b4580 = *p; }
+void SC_SetBombInfo(s_SC_106b4580 *p) { g_106b4580 = *p; }
 
 // GLOBAL: GAME 0x107790e8
 c_Vector3 g_107790e8;
 
 // FUNCTION: GAME 0x101b9790
-void SC_Set107790e8(c_Vector3 *v) { g_107790e8 = *v; }
+void SC_MissionSave(c_Vector3 *v) { g_107790e8 = *v; }
 
 void GAM_100c4490(int a);                           // 0x100c4490
 int GAM_100c4430(void *p, int b);                   // 0x100c4430
@@ -272,46 +272,46 @@ unsigned int g_107c0f44;
 int g_10777d90;
 
 // FUNCTION: GAME 0x101bf1a0
-void SC_SetNot10777fd0(int v) { g_10777fd0 = v == 0; }
+void SC_EnableQuickSave(int v) { g_10777fd0 = v == 0; }
 
 // FUNCTION: GAME 0x101bf210
-void SC_101bf210(int a) { GAM_100c4490(a); }
+void SC_Fauna_DoSoundAlert(int a) { GAM_100c4490(a); }
 
 // FUNCTION: GAME 0x101bf220
-int SC_101bf220(s_SC_obj0c *p) { return GAM_100c4430(p, p->m_0c); }
+int SC_Fauna_KillThemAll(s_SC_obj0c *p) { return GAM_100c4430(p, p->m_0c); }
 
 // FUNCTION: GAME 0x101bf240
-c_COM_Car *SC_CarCreate(s_NOD *nod, s_SC_Car_Init *init) { return COM_Car_Create(nod, init); }
+c_COM_Car *SC_CAR_Create(s_NOD *nod, s_SC_Car_Init *init) { return COM_Car_Create(nod, init); }
 
 // FUNCTION: GAME 0x101bf4e0
-int SC_Get2f68(s_SC_2f68 *p) { return p->m_2f68; }
+int SC_MP_P_GetClass(s_SC_2f68 *p) { return p->m_2f68; }
 
 // FUNCTION: GAME 0x101bf4f0
-int SC_Get2f6c(s_SC_2f68 *p) { return p->m_2f6c; }
+int SC_MP_P_GetAfterRecoverClass(s_SC_2f68 *p) { return p->m_2f6c; }
 
 // FUNCTION: GAME 0x101bf500
-int SC_101bf500(int a) { return GAM_101aa1d0(a, 0); }
+int SC_MP_AddPlayerScript(int a) { return GAM_101aa1d0(a, 0); }
 
 // FUNCTION: GAME 0x101bf8d0
-void SC_Set10777330(int v) { g_10777330 = v; }
+void SC_SetCommandMenu(int v) { g_10777330 = v; }
 
 // FUNCTION: GAME 0x101bf8e0
-float SC_Get10800a4c() { return g_10800a4c; }
+float SC_GetVisibility() { return g_10800a4c; }
 
 // FUNCTION: GAME 0x101bf8f0
-float SC_Get10800a54() { return g_10800a54; }
+float SC_GetPCZoom() { return g_10800a54; }
 
 // FUNCTION: GAME 0x101bfc80
-void SC_Set107cfc4c(int v) { g_107cfc4c = v; }
+void SC_MP_SetInstantRecovery(int v) { g_107cfc4c = v; }
 
 // FUNCTION: GAME 0x101bfc90
-void SC_Set107cfc50(int v) { g_107cfc50 = v; }
+void SC_MP_SetItemsNoDisappear(int v) { g_107cfc50 = v; }
 
 // FUNCTION: GAME 0x101bfb10
-void SC_101bfb10(int a) { GAM_10115f10(a); }
+void SC_GameInfoW(int a) { GAM_10115f10(a); }
 
 // FUNCTION: GAME 0x101bfbe0
-int SC_Deref(int *p)
+int SC_MP_GetHandleofPl(int *p)
 {
     if (!p)
         return 0;
@@ -319,10 +319,10 @@ int SC_Deref(int *p)
 }
 
 // FUNCTION: GAME 0x101bffe0
-int SC_Bit4_107c0f44() { return (g_107c0f44 >> 4) & 1; }
+int SC_MP_GetAmmoBoxesEnabled() { return (g_107c0f44 >> 4) & 1; }
 
 // FUNCTION: GAME 0x101bfee0
-int SC_Get10777d90() { return g_10777d90; }
+int SC_MP_SRV_GetAutoTeamBalance() { return g_10777d90; }
 
 struct s_REN_VideoOpt {
     unsigned long _00;
@@ -358,58 +358,58 @@ int g_10777fc8;
 c_GAM_10797de0 g_10797de0;
 
 // FUNCTION: GAME 0x101bfca0
-void SC_Set107cfc54(int v) { g_107cfc54 = v; }
+void SC_MP_EnableBotsFromScene(int v) { g_107cfc54 = v; }
 
 // FUNCTION: GAME 0x101bfcb0
-void SC_Set1020dc10(int v) { g_1020dc10 = v; }
+void SC_MP_SetChooseValidSides(int v) { g_1020dc10 = v; }
 
 // FUNCTION: GAME 0x101bfcc0
-void SC_Set107ad074(int v) { g_107ad074 = v; }
+void SC_MP_EnableC4weapon(int v) { g_107ad074 = v; }
 
 // FUNCTION: GAME 0x101bfcd0
-int SC_101bfcd0() { return g_10777d28.Func_10135c40(1, 0xff); }
+int SC_MP_LoadNextMap() { return g_10777d28.Func_10135c40(1, 0xff); }
 
 // FUNCTION: GAME 0x101bfcf0
-void SC_Set107cfc58(int v) { g_107cfc58 = v; }
+void SC_MP_SetTeamGame(int v) { g_107cfc58 = v; }
 
 // FUNCTION: GAME 0x101bfd00
-void SC_Set1080d468(int v) { g_1080d468 = v; }
+void SC_Ai_SetShootOnHeardEnemyColTest(int v) { g_1080d468 = v; }
 
 // FUNCTION: GAME 0x101bfd10
-void SC_Set10779294(int v) { g_10779294 = v; }
+void SC_SetMovieBorders(int v) { g_10779294 = v; }
 
 // FUNCTION: GAME 0x101bfd20
-void SC_SetNot10777fc0(int v) { g_10777fc0 = v == 0; }
+void SC_EnableBloodWhenHit(int v) { g_10777fc0 = v == 0; }
 
 // FUNCTION: GAME 0x101bfde0
-void SC_SetVideoOpt04(int v) { REN_GetVideoOpt()->m_04 = v; }
+void SC_EnableCharacterLOD(int v) { REN_GetVideoOpt()->m_04 = v; }
 
 // FUNCTION: GAME 0x101bfe20
-void SC_SetNot10777fc4(int v) { g_10777fc4 = v == 0; }
+void SC_PC_EnableHitByAllies(int v) { g_10777fc4 = v == 0; }
 
 // FUNCTION: GAME 0x101bfe40
-void SC_Set10777fc8(int v) { g_10777fc8 = v; }
+void SC_PC_EnablePickup(int v) { g_10777fc8 = v; }
 
 // FUNCTION: GAME 0x101bf260
-void SC_CarWheelAdd(c_COM_Car *car, s_NOD *nod, s_SC_Car_AddWheel *w) { COM_CAR_WheelAdd(car, nod, w); }
+void SC_CAR_WheelAdd(c_COM_Car *car, s_NOD *nod, s_SC_Car_AddWheel *w) { COM_CAR_WheelAdd(car, nod, w); }
 
 // FUNCTION: GAME 0x101bf280
-void SC_CarEntryAdd(c_COM_Car *car, s_SC_Car_AddEntry *e) { COM_CAR_EntryAdd(car, e); }
+void SC_CAR_EntryAdd(c_COM_Car *car, s_SC_Car_AddEntry *e) { COM_CAR_EntryAdd(car, e); }
 
 // FUNCTION: GAME 0x101bf2c0
-c_COM_Ship *SC_ShipCreate(s_NOD *nod, s_SC_Ship_Init *init, s_SC_PHS_IWantToFloat *f) { return COM_Ship_Create(nod, init, f); }
+c_COM_Ship *SC_SHIP_Create(s_NOD *nod, s_SC_Ship_Init *init, s_SC_PHS_IWantToFloat *f) { return COM_Ship_Create(nod, init, f); }
 
 // FUNCTION: GAME 0x101bf2e0
-void SC_ShipEntryAdd(c_COM_Ship *ship, s_SC_Car_AddEntry *e) { COM_SHIP_EntryAdd(ship, e); }
+void SC_SHIP_EntryAdd(c_COM_Ship *ship, s_SC_Car_AddEntry *e) { COM_SHIP_EntryAdd(ship, e); }
 
 // FUNCTION: GAME 0x101bf6d0
-int SC_101bf6d0(int a, int b) { return g_10797de0.Func_1013f030(a, b); }
+int SC_MP_EndRule_SetTimeLeft(int a, int b) { return g_10797de0.Func_1013f030(a, b); }
 
 // FUNCTION: GAME 0x101bf7a0
-int SC_SphereVisible(s_sphere *s) { return REN_sphere_visible(s); }
+int SC_SphereIsVisible(s_sphere *s) { return REN_sphere_visible(s); }
 
 // FUNCTION: GAME 0x101bf860
-int SC_101bf860(int a, int b) { return GAM_100d9da0(a, b); }
+int SC_PreloadBES(int a, int b) { return GAM_100d9da0(a, b); }
 
 extern unsigned int g_difficulty;
 void GAM_10165480(const char *name);                // 0x10165480
@@ -455,13 +455,13 @@ struct s_SC_flags58 {
 };
 
 // FUNCTION: GAME 0x101bf2a0
-void SC_CarSetAirRes(c_COM_Car *car, float a, float b, float c) { COM_CAR_SetAirResistance(car, a, b, c); }
+void SC_CAR_SetAirResistance(c_COM_Car *car, float a, float b, float c) { COM_CAR_SetAirResistance(car, a, b, c); }
 
 // FUNCTION: GAME 0x101bf300
-c_COM_Heli *SC_HeliCreate(s_NOD *nod, s_SC_Heli_Init *init) { return COM_HELI_Create(nod, init); }
+c_COM_Heli *SC_HELI_Create(s_NOD *nod, s_SC_Heli_Init *init) { return COM_HELI_Create(nod, init); }
 
 // FUNCTION: GAME 0x101bf320
-void SC_HeliEntryAdd(c_COM_Heli *heli, s_SC_Car_AddEntry *e) { COM_HELI_EntryAdd(heli, e); }
+void SC_HELI_EntryAdd(c_COM_Heli *heli, s_SC_Car_AddEntry *e) { COM_HELI_EntryAdd(heli, e); }
 
 // FUNCTION: GAME 0x101bf470
 int SC_MP_RestartMission()
@@ -471,7 +471,7 @@ int SC_MP_RestartMission()
 }
 
 // FUNCTION: GAME 0x101bf4c0
-int SC_101bf4c0(s_SC_2d98 *p)
+int SC_MP_P_GetAfterRecoverSide(s_SC_2d98 *p)
 {
     if (p->m_2d98)
         return *p->m_2d98;
@@ -479,10 +479,10 @@ int SC_101bf4c0(s_SC_2d98 *p)
 }
 
 // FUNCTION: GAME 0x101bf6f0
-void SC_Get107c0be8(s_SC_107c0be8 *out) { *out = g_107c0be8; }
+void SC_MP_GetSRVsettings(s_SC_107c0be8 *out) { *out = g_107c0be8; }
 
 // FUNCTION: GAME 0x101bf710
-int SC_101bf710(void *a, int b, int c)
+int SC_MP_SRV_P_SetSideClass(void *a, int b, int c)
 {
     if (!a)
         return 0;
@@ -490,7 +490,7 @@ int SC_101bf710(void *a, int b, int c)
 }
 
 // FUNCTION: GAME 0x101bf830
-void SC_TryToIgnite(s_sphere *s)
+void SC_MakeBurning(s_sphere *s)
 {
     if (g_10777d28.m_00 == 0) {
         COM_BURN_List_TryToIgnite(s, 0);
@@ -499,20 +499,20 @@ void SC_TryToIgnite(s_sphere *s)
 }
 
 // FUNCTION: GAME 0x101bf930
-int SC_101bf930(int a, int b) { return GAM_1011df90(a, b); }
+int SC_FadeTo(int a, int b) { return GAM_1011df90(a, b); }
 
 // FUNCTION: GAME 0x101bf950
-void SC_Clear106b45b0() { memset(&g_106b45b0, 0, sizeof(g_106b45b0)); }
+void SC_Debrief_Clear() { memset(&g_106b45b0, 0, sizeof(g_106b45b0)); }
 
 // FUNCTION: GAME 0x101bfac0
-void SC_Get106b45b0(s_SC_106b45b0 *out)
+void SC_Debrief_Get(s_SC_106b45b0 *out)
 {
     g_106b45b0.m_difficulty = g_difficulty;
     *out = g_106b45b0;
 }
 
 // FUNCTION: GAME 0x101bfbf0
-unsigned long SC_101bfbf0(void *pl)
+unsigned long SC_MP_GetPlofHandle(void *pl)
 {
     if (!pl)
         return 0;
@@ -520,17 +520,17 @@ unsigned long SC_101bfbf0(void *pl)
 }
 
 // FUNCTION: GAME 0x101bfc10
-void SC_Set2f70(s_SC_2f68 *p, int v)
+void SC_MP_SRV_P_SetObtainedDamageMult(s_SC_2f68 *p, int v)
 {
     if (p)
         p->m_2f70 = v;
 }
 
 // FUNCTION: GAME 0x101bfc60
-int SC_101bfc60(int a, int b) { return g_107bdcd4.Func_1014f350(a, b); }
+int SC_MP_ScriptMessage(int a, int b) { return g_107bdcd4.Func_1014f350(a, b); }
 
 // FUNCTION: GAME 0x101bfdf0
-void SC_SetFlag200000(s_SC_flags58 *p, int on)
+void SC_EnableObjectScriptWhileUnipage(s_SC_flags58 *p, int on)
 {
     if (on)
         p->m_58 |= 0x200000;
@@ -556,19 +556,19 @@ int g_10777324;
 int g_10777fcc;
 
 // FUNCTION: GAME 0x101bd240
-void SC_Set10777fb8(int v) { g_10777fb8 = v; }
+void SC_StorySkipEnable(int v) { g_10777fb8 = v; }
 
 // FUNCTION: GAME 0x101bd250
-int SC_101bd250(s_SC_obj08 *a, int b) { return GAM_10089f30(b, a, &a->m_0c); }
+int SC_NET_FillRecover(s_SC_obj08 *a, int b) { return GAM_10089f30(b, a, &a->m_0c); }
 
 // FUNCTION: GAME 0x101bd490
-unsigned int SC_Get1082ba9c() { return g_1082ba9c; }
+unsigned int SC_GetQFStep() { return g_1082ba9c; }
 
 // FUNCTION: GAME 0x101bd4a0
-void SC_Set10777324(int v) { g_10777324 = v; }
+void SC_DisplayBinocular(int v) { g_10777324 = v; }
 
 // FUNCTION: GAME 0x101bd4b0
-void SC_SetNot10777fcc(int v) { g_10777fcc = v == 0; }
+void SC_DeathCamera_Enable(int v) { g_10777fcc = v == 0; }
 
 // FUNCTION: GAME 0x101bd7b0
 void SC_SND_SetHearableRatio(float r) { SNDS_SetHearableRatio(r); }
@@ -586,7 +586,7 @@ void SC_SND_MusicStop(unsigned long a) { SNDS_Music_Stop(a); }
 void SC_SND_MusicStopFade(unsigned long a, unsigned long b) { SNDS_Music_StopFade(a, b); }
 
 // FUNCTION: GAME 0x101bd870
-int *SC_101bd870(s_SC_obj08 *p) { return &p->m_08; }
+int *SC_NOD_GetName(s_SC_obj08 *p) { return &p->m_08; }
 
 // FUNCTION: GAME 0x101bcbc0
 void SC_Ai_SetFormationType() { COM_message("SC_Ai_SetFormationType"); }
@@ -595,18 +595,18 @@ void SC_Ai_SetFormationType() { COM_message("SC_Ai_SetFormationType"); }
 void SC_Ai_SetFormationSize() { COM_message("SC_Ai_SetFormationSize"); }
 
 // FUNCTION: GAME 0x101bcec0
-s_COM_wp_blocker *SC_WP_BlockerCreate(void *p) { return COM_WP_Blocker_Create(4, p); }
+s_COM_wp_blocker *SC_Ai_Blocker_Add(void *p) { return COM_WP_Blocker_Create(4, p); }
 
 // FUNCTION: GAME 0x101bcee0
-void SC_WP_BlockerRelease(s_COM_wp_blocker *b) { COM_WP_Blocker_Release(b); }
+void SC_Ai_Blocker_Remove(s_COM_wp_blocker *b) { COM_WP_Blocker_Release(b); }
 
 // FUNCTION: GAME 0x101bcf80
-int SC_101bcf80(int a, void *b) { return GAM_10089f30(a, b, NULL); }
+int SC_GetWp(int a, void *b) { return GAM_10089f30(a, b, NULL); }
 
 void GAM_10161ad0(void *a);                         // 0x10161ad0
 void GAM_100cc760(void *a, int b, int c);           // 0x100cc760
 int GAM_101c24a0(int a, int b, int c, int d);       // 0x101c24a0
-int SC_101bc920(int a, int b, int c, int d);        // 0x101bc920
+int SC_Ai_SetBattleModeExt(int a, int b, int c, int d);        // 0x101bc920
 
 class c_GAM_106ad4b8 {
 public:
@@ -639,17 +639,17 @@ struct s_SC_plHandle {
 };
 
 // FUNCTION: GAME 0x101bd200
-void SC_101bd200(void *a)
+void SC_SRV_Item_Release(void *a)
 {
     GAM_10161ad0(a);
     GAM_100cc760(a, 0, 0);
 }
 
 // FUNCTION: GAME 0x101bd220
-int SC_101bd220(int a, int b) { return g_106ad4b8.Func_100c5030(a, b); }
+int SC_LevScr_Event(int a, int b) { return g_106ad4b8.Func_100c5030(a, b); }
 
 // FUNCTION: GAME 0x101bd470
-void SC_Raise1082ba9c(unsigned int v)
+void SC_SetQFStep(unsigned int v)
 {
     if (v > g_1082ba9c) {
         g_1082ba9c = v;
@@ -667,19 +667,19 @@ int SC_SND_PlaySound2D(unsigned long id) { return SNDS_PlaySound(0, id, NULL, 5,
 int SC_SND_MusicFadeVolume(unsigned long a, unsigned long b, unsigned long c) { return SNDS_Music_FadeVolume(a, b, c); }
 
 // FUNCTION: GAME 0x101bd850
-int SC_101bd850(int a, int b, int c, int d) { return GAM_101c24a0(a, b, c, d); }
+int SC_SND_CreateCurveSound(int a, int b, int c, int d) { return GAM_101c24a0(a, b, c, d); }
 
 // FUNCTION: GAME 0x101bcff0
-int SC_101bcff0(int i, int b) { return g_106ae080[i].Func_100c6dd0(b); }
+int SC_InitSide(int i, int b) { return g_106ae080[i].Func_100c6dd0(b); }
 
 // FUNCTION: GAME 0x101bd010
-int SC_101bd010(int *p) { return g_106ae080[*p].Func_100c6f10(p); }
+int SC_InitSideGroup(int *p) { return g_106ae080[*p].Func_100c6f10(p); }
 
 // FUNCTION: GAME 0x101bca30
-int SC_101bca30(int a, int b, int c) { return SC_101bc920(a, b, c, 0); }
+int SC_Ai_SetBattleMode(int a, int b, int c) { return SC_Ai_SetBattleModeExt(a, b, c, 0); }
 
 // FUNCTION: GAME 0x101bc120
-unsigned int SC_P_Ai_Get328(s_SC_plHandle *h)
+unsigned int SC_P_Ai_GetEnemies(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -687,7 +687,7 @@ unsigned int SC_P_Ai_Get328(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc140
-int SC_P_Ai_Get32c(s_SC_plHandle *h)
+int SC_P_Ai_GetSureEnemies(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -695,14 +695,14 @@ int SC_P_Ai_Get32c(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc220
-void SC_P_Ai_101bc220(s_SC_plHandle *h)
+void SC_P_Ai_StepOutCar(s_SC_plHandle *h)
 {
     if (h)
         h->m_pl->m_678->Func_101a4240();
 }
 
 // FUNCTION: GAME 0x101bc350
-int SC_P_Ai_GetC6c(s_SC_plHandle *h)
+int SC_P_Ai_GetPreferedWeaponSlot(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -710,7 +710,7 @@ int SC_P_Ai_GetC6c(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc480
-int SC_P_Ai_GetC70(s_SC_plHandle *h)
+int SC_P_Ai_GetStaticMode(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -718,7 +718,7 @@ int SC_P_Ai_GetC70(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc7d0
-int SC_P_Ai_Get320(s_SC_plHandle *h)
+int SC_P_Ai_GetIgnoreFlags(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -733,84 +733,84 @@ void SC_P_Ai_LookAt(s_SC_plHandle *h, c_Vector3 *a)
 }
 
 // FUNCTION: GAME 0x101bc180
-void SC_P_Ai_Set314(s_SC_plHandle *h, int a)
+void SC_P_Ai_EnableSituationUpdate(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Set314(a);
 }
 
 // FUNCTION: GAME 0x101bc0b0
-void SC_P_Ai_101bc0b0(s_SC_plHandle *h, int a)
+void SC_P_Ai_GetProps(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Func_101a4eb0(a);
 }
 
 // FUNCTION: GAME 0x101bc0d0
-void SC_P_Ai_101bc0d0(s_SC_plHandle *h, int a)
+void SC_P_Ai_SetProps(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Func_101a4d10(a);
 }
 
 // FUNCTION: GAME 0x101bbff0
-void SC_P_Ai_Set2b0(s_SC_plHandle *h, int a)
+void SC_P_Ai_EnableShooting(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Set2b0(a);
 }
 
 // FUNCTION: GAME 0x101bc010
-void SC_P_Ai_Set304(s_SC_plHandle *h, int a)
+void SC_P_Ai_SetMoveMode(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Set304(a);
 }
 
 // FUNCTION: GAME 0x101bc030
-void SC_P_Ai_Set308(s_SC_plHandle *h, int a)
+void SC_P_Ai_SetMovePos(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Set308(a);
 }
 
 // FUNCTION: GAME 0x101bc330
-void SC_P_Ai_SetC6c(s_SC_plHandle *h, int a)
+void SC_P_Ai_SetPreferedWeaponSlot(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->SetC6c(a);
 }
 
 // FUNCTION: GAME 0x101bc520
-void SC_P_Ai_101bc520(s_SC_plHandle *h, int a)
+void SC_P_Ai_Drive(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->m_678->Func_101a4610(a);
 }
 
 // FUNCTION: GAME 0x101bc370
-void SC_P_Ai_101bc370(s_SC_plHandle *h, c_Vector3 *a, int b)
+void SC_P_Ai_ShootAt(s_SC_plHandle *h, c_Vector3 *a, int b)
 {
     if (h)
         h->m_pl->m_678->Func_101a5340(a, b);
 }
 
 // FUNCTION: GAME 0x101bc3c0
-void SC_P_Ai_101bc3c0(s_SC_plHandle *h, int a, int b)
+void SC_P_Ai_HideYourself(s_SC_plHandle *h, int a, int b)
 {
     if (h)
         h->m_pl->m_678->Func_101a9df0(a, b);
 }
 
 // FUNCTION: GAME 0x101bc090
-void SC_P_Ai_ResetMove(s_SC_plHandle *h)
+void SC_P_Ai_Stop(s_SC_plHandle *h)
 {
     if (h)
         h->m_pl->m_678->Func_101a38c0();
 }
 
 // FUNCTION: GAME 0x101bbfc0
-int SC_P_Ai_GetState(s_SC_plHandle *h)
+int SC_P_Ai_GetSpecTask(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -821,7 +821,7 @@ int SC_P_Ai_GetState(s_SC_plHandle *h)
 }
 
 // STUB: GAME 0x101bc3f0 load scheduling (arg loaded after m_pl)
-int SC_P_Ai_101bc3f0(s_SC_plHandle *h, int a)
+int SC_P_Ai_LookingAt(s_SC_plHandle *h, int a)
 {
     if (!h)
         return 0;
@@ -830,28 +830,28 @@ int SC_P_Ai_101bc3f0(s_SC_plHandle *h, int a)
 }
 
 // FUNCTION: GAME 0x101bc770
-void SC_P_Ai_SetDb4(s_SC_plHandle *h, int v)
+void SC_P_Ai_GetEnemyShotAround(s_SC_plHandle *h, int v)
 {
     if (h)
         h->m_pl->m_678->m_db4 = v;
 }
 
 // FUNCTION: GAME 0x101bc790
-void SC_P_SetFlag40000(s_SC_plHandle *h)
+void SC_P_Ai_JumpInNextFrame(s_SC_plHandle *h)
 {
     if (h)
         h->m_pl->m_c8 |= 0x40000;
 }
 
 // FUNCTION: GAME 0x101bc7b0
-void SC_P_Ai_Set320(s_SC_plHandle *h, int v)
+void SC_P_Ai_SetIgnoreFlags(s_SC_plHandle *h, int v)
 {
     if (h)
         h->m_pl->m_678->m_320 = v;
 }
 
 // FUNCTION: GAME 0x101bc8b0
-void SC_P_Ai_SetE94(s_SC_plHandle *h, float v)
+void SC_P_Ai_SetMedicIngMaxActiveDist(s_SC_plHandle *h, float v)
 {
     s_GAM_PL_678 *ai = h->m_pl->m_678;
     if (ai)
@@ -859,7 +859,7 @@ void SC_P_Ai_SetE94(s_SC_plHandle *h, float v)
 }
 
 // STUB: GAME 0x101bc240 load scheduling
-int SC_P_Ai_HasPt(s_SC_plHandle *h, s_SC_plHandle *other)
+int SC_P_Ai_KnowsAboutPl(s_SC_plHandle *h, s_SC_plHandle *other)
 {
     if (!h)
         return 0;
@@ -867,7 +867,7 @@ int SC_P_Ai_HasPt(s_SC_plHandle *h, s_SC_plHandle *other)
 }
 
 // FUNCTION: GAME 0x101bc300
-float SC_P_Ai_GetB38(s_SC_plHandle *h)
+float SC_P_Ai_GetDanger(s_SC_plHandle *h)
 {
     if (!h)
         return 0.0f;
@@ -875,14 +875,14 @@ float SC_P_Ai_GetB38(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc410
-void SC_P_Ai_101bc410(s_SC_plHandle *h, int a, int b)
+void SC_P_Ai_ShouldLookAt(s_SC_plHandle *h, int a, int b)
 {
     if (h)
         h->m_pl->m_678->Func_101a9fb0(a, b, 0, 10);
 }
 
 // FUNCTION: GAME 0x101bc2c0
-int SC_P_Ai_GetC64(s_SC_plHandle *h, int *out)
+int SC_P_Ai_GetShooting(s_SC_plHandle *h, int *out)
 {
     if (!h)
         return 0;
@@ -891,7 +891,7 @@ int SC_P_Ai_GetC64(s_SC_plHandle *h, int *out)
 }
 
 // FUNCTION: GAME 0x101bc440
-void SC_P_Ai_SetC70(s_SC_plHandle *h, int v)
+void SC_P_Ai_SetStaticMode(s_SC_plHandle *h, int v)
 {
     if (h) {
         h->m_pl->m_678->m_c70 = v;
@@ -901,7 +901,7 @@ void SC_P_Ai_SetC70(s_SC_plHandle *h, int v)
 }
 
 // FUNCTION: GAME 0x101bc5b0
-float SC_P_Ai_GetB30(s_SC_plHandle *h)
+float SC_P_Ai_GetNearestEnemyDist(s_SC_plHandle *h)
 {
     if (h && h->m_pl && h->m_pl->m_678 && h->m_pl->m_678->m_328)
         return h->m_pl->m_678->m_b30;
@@ -909,7 +909,7 @@ float SC_P_Ai_GetB30(s_SC_plHandle *h)
 }
 
 // STUB: GAME 0x101bc7f0 load scheduling
-void SC_P_SetFlag800000Off(s_SC_plHandle *h, int on)
+void SC_P_Ai_EnableSayTo(s_SC_plHandle *h, int on)
 {
     if (h) {
         if (on)
@@ -920,7 +920,7 @@ void SC_P_SetFlag800000Off(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bc870
-void SC_P_SetFlagCc100(s_SC_plHandle *h, int on)
+void SC_P_Ai_WalkThruAIs(s_SC_plHandle *h, int on)
 {
     if (h) {
         if (on)
@@ -931,7 +931,7 @@ void SC_P_SetFlagCc100(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bc050
-void SC_P_Ai_101bc050(s_SC_plHandle *h, int a)
+void SC_P_Ai_Go(s_SC_plHandle *h, int a)
 {
     if (h) {
         h->m_pl->m_678->Func_101a76b0();
@@ -940,24 +940,24 @@ void SC_P_Ai_101bc050(s_SC_plHandle *h, int a)
 }
 
 // FUNCTION: GAME 0x101bc0f0
-void SC_P_Ai_GetC30(s_SC_plHandle *h, c_Vector3 *out)
+void SC_P_Ai_GetGrenateProps(s_SC_plHandle *h, c_Vector3 *out)
 {
     if (h)
         *out = h->m_pl->m_678->m_c30;
 }
 
 // FUNCTION: GAME 0x101bbb80
-void SC_P_Set2c30(s_SC_plHandle *h, int b, int c)
+void SC_P_SetLinkedView(s_SC_plHandle *h, int b, int c)
 {
     h->m_pl->m_2c = c;
     h->m_pl->m_30 = b;
 }
 
 // FUNCTION: GAME 0x101bba90
-void SC_P_SaveGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->SaveGlobals(id); }
+void SC_P_WriteHealthToGlobalVar(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->SaveGlobals(id); }
 
 // FUNCTION: GAME 0x101bbab0
-void SC_P_LoadGlobals(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->LoadGlobals(id); }
+void SC_P_ReadHealthFromGlobalVar(s_SC_plHandle *h, unsigned int id) { h->m_pl->m_2d0->LoadGlobals(id); }
 
 int GAM_101b07b0(int a, int b, int c);              // 0x101b07b0
 
@@ -967,60 +967,60 @@ int g_106b4514;
 int g_106b4518;
 
 // FUNCTION: GAME 0x101bb1c0
-int SC_P_101bb1c0(s_SC_plHandle *h) { return h->m_pl->Func_1017cb00(); }
+int SC_P_ExitSceneMwp(s_SC_plHandle *h) { return h->m_pl->Func_1017cb00(); }
 
 // FUNCTION: GAME 0x101bb200
-int SC_P_GetCurWeaponId(s_SC_plHandle *h) { return h->m_pl->m_curWeaponId; }
+int SC_P_GetCurWeap(s_SC_plHandle *h) { return h->m_pl->m_curWeaponId; }
 
 // FUNCTION: GAME 0x101bb5a0
-void SC_P_SelectWeapon(s_SC_plHandle *h, unsigned int slot) { h->m_pl->SelectWeapon(slot); }
+void SC_P_SetSelWeapon(s_SC_plHandle *h, unsigned int slot) { h->m_pl->SelectWeapon(slot); }
 
 // FUNCTION: GAME 0x101bb780
-int SC_P_GetFlagCc1(s_SC_plHandle *h) { return h->m_pl->m_cc & 1; }
+int SC_P_GetInvisibleForAi(s_SC_plHandle *h) { return h->m_pl->m_cc & 1; }
 
 // FUNCTION: GAME 0x101bb990
-int SC_P_GetFlag20000(s_SC_plHandle *h) { return (h->m_pl->m_c8 >> 17) & 1; }
+int SC_P_UsesBinocular(s_SC_plHandle *h) { return (h->m_pl->m_c8 >> 17) & 1; }
 
 // FUNCTION: GAME 0x101bb0d0
-void SC_P_101bb0d0(s_SC_plHandle *h, int a)
+void SC_P_ExitShip(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->Func_1017d070(a);
 }
 
 // FUNCTION: GAME 0x101bb0f0
-void SC_P_101bb0f0(s_SC_plHandle *h, int a)
+void SC_P_ExitHeli(s_SC_plHandle *h, int a)
 {
     if (h)
         h->m_pl->Func_1017d320(1, a);
 }
 
 // FUNCTION: GAME 0x101bac10
-void SC_P_Set6a8(s_SC_plHandle *h, float v)
+void SC_P_SetChat(s_SC_plHandle *h, float v)
 {
     if (h && h->m_pl)
         h->m_pl->m_6a8 = v;
 }
 
 // FUNCTION: GAME 0x101babf0
-void SC_P_Set6dc(s_SC_plHandle *h, int v)
+void SC_P_SetSpeachDist(s_SC_plHandle *h, int v)
 {
     if (h)
         h->m_pl->m_6dc = v;
 }
 
 // FUNCTION: GAME 0x101bad60
-void SC_Clear106b4514(int v)
+void SC_Radio_Disable(int v)
 {
     if (!g_106b4518 && g_106b4514 == v)
         g_106b4514 = 0;
 }
 
 // FUNCTION: GAME 0x101badf0
-int SC_101badf0(int a, int b, int c) { return GAM_101b07b0(a, b, c); }
+int SC_P_GetBySideGroupMember(int a, int b, int c) { return GAM_101b07b0(a, b, c); }
 
 // FUNCTION: GAME 0x101baee0
-c_GAM_PL_18 *SC_P_Get18If1(s_SC_plHandle *h)
+c_GAM_PL_18 *SC_P_IsInCar(s_SC_plHandle *h)
 {
     if (h && h->m_pl->m_14 == 1)
         return h->m_pl->m_18;
@@ -1028,7 +1028,7 @@ c_GAM_PL_18 *SC_P_Get18If1(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101baf30
-c_GAM_PL_18 *SC_P_Get18If3(s_SC_plHandle *h)
+c_GAM_PL_18 *SC_P_IsInHeli(s_SC_plHandle *h)
 {
     if (h && h->m_pl->m_14 == 3)
         return h->m_pl->m_18;
@@ -1036,7 +1036,7 @@ c_GAM_PL_18 *SC_P_Get18If3(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101baf50
-c_GAM_PL_18 *SC_P_Get18If2(s_SC_plHandle *h)
+c_GAM_PL_18 *SC_P_IsInShip(s_SC_plHandle *h)
 {
     if (h && h->m_pl->m_14 == 2)
         return h->m_pl->m_18;
@@ -1047,7 +1047,7 @@ float GAM_10118e30(c_GAM_player *pl);               // 0x10118e30
 int GAM_10118d80(c_GAM_player *pl);                 // 0x10118d80
 
 // FUNCTION: GAME 0x101bb300
-float SC_P_101bb300(s_SC_plHandle *h)
+float SC_P_GetWillTalk(s_SC_plHandle *h)
 {
     if (!h)
         return 0.0f;
@@ -1058,7 +1058,7 @@ float SC_P_101bb300(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bb330
-int SC_P_101bb330(s_SC_plHandle *h)
+int SC_P_GetTalking(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -1132,7 +1132,7 @@ void SC_P_SetAmmo(s_SC_plHandle *h, unsigned int type, int count)
 }
 
 // FUNCTION: GAME 0x101bb750
-void SC_P_SetFlagCc1(s_SC_plHandle *h, int on)
+void SC_P_SetInvisibleForAi(s_SC_plHandle *h, int on)
 {
     if (on)
         h->m_pl->m_cc |= 1;
@@ -1141,7 +1141,7 @@ void SC_P_SetFlagCc1(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bba00
-void SC_P_SetFlagCc4Off(s_SC_plHandle *h, int on)
+void SC_P_EnableHeadEqpFlyOff(s_SC_plHandle *h, int on)
 {
     if (on)
         h->m_pl->m_cc &= ~4;
@@ -1150,7 +1150,7 @@ void SC_P_SetFlagCc4Off(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bba30
-void SC_P_SetFlagCc8Off(s_SC_plHandle *h, int on)
+void SC_P_EnableHitAnimations(s_SC_plHandle *h, int on)
 {
     if (on)
         h->m_pl->m_cc &= ~8;
@@ -1159,7 +1159,7 @@ void SC_P_SetFlagCc8Off(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bba60
-void SC_P_SetFlagCc10Off(s_SC_plHandle *h, int on)
+void SC_P_EnableSearchDeathBodies(s_SC_plHandle *h, int on)
 {
     if (on)
         h->m_pl->m_cc &= ~16;
@@ -1168,7 +1168,7 @@ void SC_P_SetFlagCc10Off(s_SC_plHandle *h, int on)
 }
 
 // FUNCTION: GAME 0x101bb720
-int SC_P_IsNotFlag2000(s_SC_plHandle *h)
+int SC_P_GetActive(s_SC_plHandle *h)
 {
     if (h && h->m_pl)
         return (~h->m_pl->m_c8 >> 13) & 1;
@@ -1176,14 +1176,14 @@ int SC_P_IsNotFlag2000(s_SC_plHandle *h)
 }
 
 // STUB: GAME 0x101bbba0 load scheduling
-void SC_P_Ai_101bbba0(s_SC_plHandle *h, s_SC_plHandle *other, int a, int b)
+void SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, int a, int b)
 {
     s_GAM_PL_678 *ai = h->m_pl->m_678;
     ai->Func_101a5b20(other->m_pl, a, b);
 }
 
 // FUNCTION: GAME 0x101bad30
-int SC_Get106b4514(int *out)
+int SC_Radio_Get(int *out)
 {
     if (g_106b4514 && !g_106b4518) {
         *out = g_106b4514;
@@ -1193,14 +1193,14 @@ int SC_Get106b4514(int *out)
 }
 
 // FUNCTION: GAME 0x101bac60
-void SC_P_101bac60(s_SC_plHandle *h, float a)
+void SC_P_SetHp(s_SC_plHandle *h, float a)
 {
     if (h && h->m_pl)
         h->m_pl->Func_10188e70(a, 0, 0, -1.0f, 0);
 }
 
 // FUNCTION: GAME 0x101baf00
-c_GAM_PL_18 *SC_P_Get18If1Ex(s_SC_plHandle *h, int *out)
+c_GAM_PL_18 *SC_P_IsInCarEx(s_SC_plHandle *h, int *out)
 {
     if (h && h->m_pl->m_14 == 1) {
         *out = h->m_pl->m_1c->m_0c;
@@ -1268,7 +1268,7 @@ float SC_P_GetPhase(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bbbd0
-int SC_P_IsSpecAnim(s_SC_plHandle *h)
+int SC_P_IsInSpecStativ(s_SC_plHandle *h)
 {
     if (h && h->m_pl) {
         if (h->m_pl->m_a1c && !h->m_pl->m_a20)
@@ -1290,7 +1290,7 @@ int SC_P_HasWeapon(s_SC_plHandle *h, int id)
 }
 
 // FUNCTION: GAME 0x101bb1d0
-unsigned long SC_P_TakeFlag80(s_SC_plHandle *h)
+unsigned long SC_P_GetHasShoot(s_SC_plHandle *h)
 {
     if (!h)
         return 0;
@@ -1301,7 +1301,7 @@ unsigned long SC_P_TakeFlag80(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bac30
-int SC_P_Is6a8Zero(s_SC_plHandle *h)
+int SC_P_CanChat(s_SC_plHandle *h)
 {
     if (h && h->m_pl && h->m_pl->m_6a8 <= 0.0f)
         return 1;
@@ -1309,7 +1309,7 @@ int SC_P_Is6a8Zero(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bac90
-void SC_P_101bac90(s_SC_plHandle *h)
+void SC_P_Heal(s_SC_plHandle *h)
 {
     if (h && h->m_pl) {
         c_GAM_player *pl = h->m_pl;
@@ -1338,10 +1338,10 @@ c_Vector3 g_10779138;
 s_NOD *g_1022fc90;
 
 // FUNCTION: GAME 0x101b9520
-int SC_101b9520(int a, int b) { return GAM_10089680(a, b); }
+int SC_SetMissileTrace(int a, int b) { return GAM_10089680(a, b); }
 
 // FUNCTION: GAME 0x101b9880
-void SC_Set10779138(float x, float y, float z)
+void SC_SetSceneVisibilityMult(float x, float y, float z)
 {
     g_10779138.x = x;
     g_10779138.y = y;
@@ -1349,14 +1349,14 @@ void SC_Set10779138(float x, float y, float z)
 }
 
 // FUNCTION: GAME 0x101ba240
-void SC_P_Set_fc(s_SC_plHandle *h, float v)
+void SC_P_SetRot(s_SC_plHandle *h, float v)
 {
     if (h)
         h->m_pl->Set_fc(v);
 }
 
 // FUNCTION: GAME 0x101ba260
-float SC_P_Get_fc(s_SC_plHandle *h)
+float SC_P_GetRot(s_SC_plHandle *h)
 {
     if (!h)
         return 0.0f;
@@ -1364,14 +1364,14 @@ float SC_P_Get_fc(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101ba320
-void SC_P_101ba320(s_SC_plHandle *h)
+void SC_P_DoKill(s_SC_plHandle *h)
 {
     if (h)
         h->m_pl->m_2d0->Func_10191fa0();
 }
 
 // FUNCTION: GAME 0x101badd0
-int SC_Is106b4514(int a, int v)
+int SC_P_Radio_Used(int a, int v)
 {
     if (g_106b4514 == v && g_106b4518)
         return 1;
@@ -1379,7 +1379,7 @@ int SC_Is106b4514(int a, int v)
 }
 
 // FUNCTION: GAME 0x101be440
-s_NOD *SC_GetNodEntity(char *name)
+s_NOD *SC_NOD_GetNoMessage_Entity(char *name)
 {
     if (g_1022fc90)
         return BES_GetNodEntity(g_1022fc90, name);
@@ -1387,7 +1387,7 @@ s_NOD *SC_GetNodEntity(char *name)
 }
 
 // FUNCTION: GAME 0x101be540
-void SC_SetFlag1(s_SC_flags58 *p, int on)
+void SC_NOD_Hide(s_SC_flags58 *p, int on)
 {
     if (p) {
         if (on)
@@ -1398,7 +1398,7 @@ void SC_SetFlag1(s_SC_flags58 *p, int on)
 }
 
 // FUNCTION: GAME 0x101be990
-void SC_SetFlag8000(s_SC_flags58 *p, int on)
+void SC_DUMMY_Set_DoNotRenHier2(s_SC_flags58 *p, int on)
 {
     if (on)
         p->m_58 |= 0x8000;
@@ -1421,10 +1421,10 @@ int SC_MANM_GetIndex(c_GAM_manm *m, const char *name)
 }
 
 // FUNCTION: GAME 0x101be8c0
-int SC_MANM_101be8c0(c_GAM_manm *m, int a) { return m->Func_10033940(a); }
+int SC_MANM_GetLength(c_GAM_manm *m, int a) { return m->Func_10033940(a); }
 
 // FUNCTION: GAME 0x101bef60
-float SC_101bef60(int a, int b)
+float SC_DOBJ_CameraLooksAtCollision(int a, int b)
 {
     float f = 1.0f;
     SC_101bed30(a, b, &f);
@@ -1432,7 +1432,7 @@ float SC_101bef60(int a, int b)
 }
 
 // FUNCTION: GAME 0x101bf120
-float SC_101bf120(int a, int b)
+float SC_DOBJ_CameraLooksAt(int a, int b)
 {
     float f = 1.0f;
     SC_101bef90(a, b, &f);
@@ -1447,7 +1447,7 @@ struct s_SC_10c {
 };
 
 // FUNCTION: GAME 0x101bf490
-void SC_Set10c(s_SC_10c *p, int v)
+void SC_MP_P_SetRecoverTime(s_SC_10c *p, int v)
 {
     if (p) {
         p->m_10c = 1;
@@ -1495,32 +1495,32 @@ void SC_EventImpuls(char *name)
 }
 
 // FUNCTION: GAME 0x101b93b0
-int SC_SND_MusicPlay2(unsigned long a, unsigned long b)
+int SC_MissionFailedEx(unsigned long a, unsigned long b)
 {
     SNDS_Music_Play(a, b, (void *)1);
     return g_10777d28.Func_101366e0(0);
 }
 
 // FUNCTION: GAME 0x101b9560
-void SC_CreatePtcExt(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
+void SC_CreatePtc_Ext(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
 {
     COM_Create_PtcExt(id, nod, a, b, c, d, 0, NULL);
 }
 
 // FUNCTION: GAME 0x101b9590
-void SC_CreatePtcExtVec(unsigned long id, c_Vector3 *pos, float a, float b, float c, float d)
+void SC_CreatePtcVec_Ext(unsigned long id, c_Vector3 *pos, float a, float b, float c, float d)
 {
     COM_Create_PtcExt(id, NULL, a, b, c, d, 0, pos);
 }
 
 // FUNCTION: GAME 0x101b95c0
-void SC_CreatePtcExt1(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
+void SC_CreatePtcInNodSpace_Ext(unsigned long id, s_NOD *nod, float a, float b, float c, float d)
 {
     COM_Create_PtcExt(id, nod, a, b, c, d, 1, NULL);
 }
 
 // FUNCTION: GAME 0x101b9fa0
-int SC_P_101b9fa0(s_SC_plHandle *h)
+int SC_P_IsReady(s_SC_plHandle *h)
 {
     if (h && h->m_pl && h->m_pl->m_000 == 1 && !h->m_pl->Is_2d0_08_NotPositive())
         return 1;
@@ -1528,17 +1528,17 @@ int SC_P_101b9fa0(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101ba190
-void SC_P_GetDc(s_SC_plHandle *h, c_Vector3 *out)
+void SC_P_GetDir(s_SC_plHandle *h, c_Vector3 *out)
 {
     if (h)
         *out = h->m_pl->m_dc;
 }
 
 // FUNCTION: GAME 0x101bbad0
-void SC_P_SaveAmmo(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->SaveAmmo(a, b); }
+void SC_P_WriteAmmoToGlobalVar(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->SaveAmmo(a, b); }
 
 // FUNCTION: GAME 0x101bbaf0
-void SC_P_LoadAmmo(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->LoadAmmo(a, b); }
+void SC_P_ReadAmmoFromGlobalVar(s_SC_plHandle *h, unsigned int a, unsigned int b) { h->m_pl->LoadAmmo(a, b); }
 
 // FUNCTION: GAME 0x101b9040
 int SC_PC_GetPos(c_Vector3 *out)
@@ -1594,7 +1594,7 @@ void SC_P_GetHeadPos(s_SC_plHandle *h, c_Vector3 *out)
 }
 
 // FUNCTION: GAME 0x101bc5f0
-s_GAM_PL_10c *SC_P_Ai_GetB34_10c(s_SC_plHandle *h)
+s_GAM_PL_10c *SC_P_Ai_GetNearestEnemy(s_SC_plHandle *h)
 {
     if (h && h->m_pl && h->m_pl->m_678 && h->m_pl->m_678->m_328 && h->m_pl->m_678->m_b34)
         return h->m_pl->m_678->m_b34->m_10c;
@@ -1602,7 +1602,7 @@ s_GAM_PL_10c *SC_P_Ai_GetB34_10c(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bc830
-void SC_P_SetC50(s_SC_plHandle *h, int a, int b)
+void SC_P_Ai_SetPointmanBreaks(s_SC_plHandle *h, int a, int b)
 {
     if (h) {
         h->m_pl->m_c50 = a;
@@ -1622,7 +1622,7 @@ int SC_Ai_GetStealthMode(int side, int group)
 }
 
 // FUNCTION: GAME 0x101bcd30
-void SC_Ai_101bcd30(int side, int group, float a)
+void SC_Ai_StopDanger(int side, int group, float a)
 {
     s_GAM_c5e00 *g = g_106adef0.Find(side, group);
     if (g)
@@ -1656,7 +1656,7 @@ void GAM_1008abb0(s_NOD *n);                        // 0x1008abb0
 void GAM_1008c0e0(s_NOD *n);                        // 0x1008c0e0
 
 // FUNCTION: GAME 0x101bd030
-int SC_Ai_GetGroup0c(int side, int group)
+int SC_GetGroupPlayers(int side, int group)
 {
     s_GAM_c5e00 *g = g_106adef0.Find(side, group);
     if (g)
@@ -1675,7 +1675,7 @@ void SC_Item_Preload(unsigned int id)
 }
 
 // FUNCTION: GAME 0x101bd4f0
-int SC_SND_PlaySoundCtrl(unsigned long id)
+int SC_SND_Ambient_Play(unsigned long id)
 {
     return SNDS_PlaySound(COM_SndExt_GetPlayer(5), id, COM_SndCtrl_Create(NULL, 4, 0), 4, 0, 0x8000, 0, 0);
 }
@@ -1711,7 +1711,7 @@ int SC_DOBJ_IsBurning(s_NOD *n, float f)
 }
 
 // FUNCTION: GAME 0x101be0d0
-int SC_DOBJ_IsBurningAny(s_NOD *n)
+int SC_DOBJ_IsBurning2(s_NOD *n)
 {
     if (!n->m_burn) {
         COM_message("%s is not burnable", n->m_name);
@@ -1814,7 +1814,7 @@ void SC_DOBJ_BurnCreateBlockers(s_NOD *n, s_sphere *s, unsigned long a)
 }
 
 // FUNCTION: GAME 0x101be400
-s_NOD *SC_NOD_Get(s_NOD *root, char *name)
+s_NOD *SC_NOD_GetNoMessage(s_NOD *root, char *name)
 {
     if (root)
         return BES_GetNod(root, name);
@@ -1824,7 +1824,7 @@ s_NOD *SC_NOD_Get(s_NOD *root, char *name)
 }
 
 // FUNCTION: GAME 0x101be7c0
-void SC_PC_WeaponToggle(int on)
+void SC_FPV_AttachMagazine(int on)
 {
     if (g_curPlayer && g_curPlayer->EnsureWeapon()) {
         if (on)
@@ -1835,7 +1835,7 @@ void SC_PC_WeaponToggle(int on)
 }
 
 // FUNCTION: GAME 0x101bed00
-float SC_101bed00(int a, int b)
+float SC_ANM_GetFrameTime(int a, int b)
 {
     s_GAM_cfc60 *p = GAM_100cfc60(a);
     if (p && p->m_04)
@@ -1844,7 +1844,7 @@ float SC_101bed00(int a, int b)
 }
 
 // FUNCTION: GAME 0x101bf150
-void SC_SetLowest106ae1f8(float x, float y, float z)
+void SC_ACTIVE_Add(float x, float y, float z)
 {
     if (y < g_106ae1f8.y) {
         g_106ae1f8.x = x;
@@ -1861,7 +1861,7 @@ void GAM_UP_Open(int a, int b)
 }
 
 // FUNCTION: GAME 0x101bf760
-void SC_AllAi_ClearCC4()
+void SC_ClearImpossibleWayTargets()
 {
     for (unsigned int i = 0; i < g_plList.m_count; i++) {
         s_GAM_PL_678 *ai = g_plList.m_players[i]->m_678;
@@ -1883,7 +1883,7 @@ void SC_PreloadWeapon(unsigned int id, int a)
 }
 
 // FUNCTION: GAME 0x101bfb20
-void SC_MP_AddScore(s_SC_2f68 *p, int v)
+void SC_P_MP_AddPoints(s_SC_2f68 *p, int v)
 {
     if (p && v) {
         p->m_2d88 += v;
@@ -1893,7 +1893,7 @@ void SC_MP_AddScore(s_SC_2f68 *p, int v)
 }
 
 // FUNCTION: GAME 0x101bfb60
-s_SC_2f68 *SC_MP_GetBest2d88(int *out)
+s_SC_2f68 *SC_MP_GetMaxPointsPl(int *out)
 {
     int best = 0xf0000001;
     s_SC_2f68 *ret = NULL;
@@ -1909,7 +1909,7 @@ s_SC_2f68 *SC_MP_GetBest2d88(int *out)
 }
 
 // FUNCTION: GAME 0x101bfba0
-s_SC_2f68 *SC_MP_GetBest2d7c(int *out)
+s_SC_2f68 *SC_MP_GetMaxFragsPl(int *out)
 {
     int best = 0xf0000001;
     s_SC_2f68 *ret = NULL;
@@ -1925,7 +1925,7 @@ s_SC_2f68 *SC_MP_GetBest2d7c(int *out)
 }
 
 // FUNCTION: GAME 0x101b90b0
-void SC_PC_EnableMovementAndLooking_90b0(int on)
+void SC_PC_EnableMovementAndLooking(int on)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_EnableMovementAndLooking() failed");
@@ -1964,7 +1964,7 @@ void SC_PC_EnableWeaponsUsing(int on)
 }
 
 // FUNCTION: GAME 0x101b90f0
-void SC_PC_EnableMovementAndLooking_90f0(int on)
+void SC_PC_EnableMovement(int on)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_EnableMovementAndLooking() failed");
@@ -1990,7 +1990,7 @@ void SC_EventEnable(char *name, int on)
 }
 
 // FUNCTION: GAME 0x101bace0
-void SC_MP_Signal(int v)
+void SC_Radio_Enable(int v)
 {
     g_106b4514 = v;
     g_106b4518 = 0;
@@ -1998,7 +1998,7 @@ void SC_MP_Signal(int v)
 }
 
 // FUNCTION: GAME 0x101bad80
-void SC_MP_Signal2(int a, int v)
+void SC_P_Radio_Enable(int a, int v)
 {
     g_106b4514 = v;
     g_106b4518 = 0;
@@ -2021,7 +2021,7 @@ void SC_P_ScriptMessage(unsigned long id, unsigned long p1, unsigned long p2)
 }
 
 // FUNCTION: GAME 0x101bb9b0
-void SC_P_SetFlag80000000Off(s_SC_plHandle *h, int on)
+void SC_P_EnableBinocular(s_SC_plHandle *h, int on)
 {
     // Reads the local player's flags but writes them to h's player.
     if (on)
@@ -2084,7 +2084,7 @@ int SC_P_Ai_GetMode(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bbd20
-void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode, c_Vector3 *pos)
+void SC_P_Ai_SetBattleModeExt(s_SC_plHandle *h, int mode, c_Vector3 *pos)
 {
     if (!h)
         return;
@@ -2189,7 +2189,7 @@ void SC_P_Ai_SetMode(s_SC_plHandle *h, int mode)
 }
 
 // FUNCTION: GAME 0x101bc270
-void SC_P_Ai_SetMoveTarget(s_SC_plHandle *h, c_Vector3 *pos)
+void SC_P_Ai_SetBattleProps(s_SC_plHandle *h, c_Vector3 *pos)
 {
     if (h) {
         s_GAM_PL_678 *ai = h->m_pl->m_678;
@@ -2317,14 +2317,14 @@ void SC_SND_PlaySound3D(unsigned long id, void *pos)
 }
 
 // FUNCTION: GAME 0x101bd6a0
-void SC_SND_PlaySoundPl(unsigned long id, s_SC_plHandle *h, unsigned long a)
+void SC_SND_PlaySound3Dpl(unsigned long id, s_SC_plHandle *h, unsigned long a)
 {
     if (h && h->m_pl)
         SNDS_PlaySound(0, id, COM_SndCtrl_Create(h->m_pl, 0x1a, a), 0x1a, 0, 0x80001000, 0, 0);
 }
 
 // FUNCTION: GAME 0x101bd770
-void SC_SND_PlaySoundSide(unsigned long id, int side)
+void SC_SND_PlaySound2DSpec(unsigned long id, int side)
 {
     unsigned long p;
     switch (side) {
@@ -2342,7 +2342,7 @@ void SC_SND_PlaySoundSide(unsigned long id, int side)
 }
 
 // STUB: GAME 0x101be3a0 tail-duplicated message path not reproduced
-s_NOD *SC_NOD_GetEx(s_NOD *root, char *name)
+s_NOD *SC_NOD_Get(s_NOD *root, char *name)
 {
     s_NOD *n = NULL;
     if (!root)
@@ -2371,7 +2371,7 @@ struct s_SC_objHas04 {
 };
 
 // STUB: GAME 0x101be460 original copies memberwise, ours uses rep movsd
-void SC_Get5c(s_SC_objHas04 *p, s_SC_5c *out) { *out = *p->m_04->m_5c; }
+void SC_NOD_GetTransform(s_SC_objHas04 *p, s_SC_5c *out) { *out = *p->m_04->m_5c; }
 
 // FUNCTION: GAME 0x101be940
 void SC_DUMMY_Set_DoNotRenHier(char *name, int on)
@@ -2389,7 +2389,7 @@ void SC_DUMMY_Set_DoNotRenHier(char *name, int on)
 }
 
 // FUNCTION: GAME 0x101bf1c0
-void SC_GetLocalTime(int *out)
+void SC_GetSystemTime(int *out)
 {
     SYSTEMTIME st;
     GetLocalTime(&st);
@@ -2410,7 +2410,7 @@ int g_1082f940;
 s_SC_sph g_1082f944;
 
 // FUNCTION: GAME 0x101bf880
-void SC_Set1082f944(s_SC_sph *s)
+void SC_GetLoudShot(s_SC_sph *s)
 {
     g_1082f940 = 1;
     g_1082f944 = *s;
@@ -2451,7 +2451,7 @@ struct s_SC_P_status {
 };
 
 // FUNCTION: GAME 0x101ba2c0
-void SC_P_GetStatus(s_SC_plHandle *h, s_SC_P_status *out)
+void SC_P_GetInfo(s_SC_plHandle *h, s_SC_P_status *out)
 {
     if (h) {
         c_GAM_player *pl = h->m_pl;
@@ -2488,7 +2488,7 @@ int SC_P_Ai_GetPeaceMode(s_SC_plHandle *h)
 }
 
 // STUB: GAME 0x101bc540 null-check branch layout
-void SC_P_Ai_GoTo(s_SC_plHandle *h, c_Vector3 *pos, float f)
+void SC_P_Ai_ThrowGrenade(s_SC_plHandle *h, c_Vector3 *pos, float f)
 {
     if (h) {
         c_GAM_player *pl = h->m_pl;
@@ -2513,7 +2513,7 @@ void SC_P_Ai_Script_WatchPlayer(s_SC_plHandle *h, s_SC_plHandle *target, int a)
 }
 
 // FUNCTION: GAME 0x101bfef0
-int SC_MP_CountPlayers(int useAlt)
+int SC_MP_SRV_GetTeamsNrDifference(int useAlt)
 {
     int n = 0;
     for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
@@ -2810,7 +2810,7 @@ int GAM_MP_CountRefs(int v)
 }
 
 // STUB: GAME 0x10169310 the zero register is hoisted out of the loop
-void GAM_MP_ClearStats()
+void SC_MP_SRV_ClearPlsStats()
 {
     for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
         if (*p) {
@@ -2849,7 +2849,7 @@ struct s_SC_plHandleV {
 };
 
 // FUNCTION: GAME 0x101bae10
-void SC_101bae10(s_SC_plHandleV *h, float f)
+void SC_P_DoAnim(s_SC_plHandleV *h, float f)
 {
     if (h) {
         s_SC_plView *p = h->m_pl;
@@ -2860,7 +2860,7 @@ void SC_101bae10(s_SC_plHandleV *h, float f)
 }
 
 // FUNCTION: GAME 0x101bae50
-void SC_101bae50(s_SC_plHandleV *h, float f)
+void SC_P_DoAnimLooped(s_SC_plHandleV *h, float f)
 {
     if (h) {
         s_SC_plView *p = h->m_pl;
@@ -2883,7 +2883,7 @@ void GAM_10115f40(int v);                           // 0x10115f40
 void GAM_10115f10(const unsigned short *s);         // 0x10115f10
 
 // FUNCTION: GAME 0x101bfae0
-void SC_101bfae0(int id, char *text)
+void SC_GameInfo(int id, char *text)
 {
     if (id)
         GAM_10115f40(id);
@@ -2896,7 +2896,7 @@ void GAM_10119f90(int a);                           // 0x10119f90
 void GAM_1011a0c0(c_GAM_player *p, int a);          // 0x1011a0c0
 
 // FUNCTION: GAME 0x101bb8e0
-void SC_101bb8e0(s_SC_plHandle *h)
+void SC_P_RemoveAllSpeech(s_SC_plHandle *h)
 {
     switch ((int)h) {
     case 0:
@@ -2911,7 +2911,7 @@ void SC_101bb8e0(s_SC_plHandle *h)
 }
 
 // FUNCTION: GAME 0x101bb920
-void SC_101bb920(s_SC_plHandle *h, int a)
+void SC_P_RemoveAllSpeechEx(s_SC_plHandle *h, int a)
 {
     switch ((int)h) {
     case 0:
@@ -2932,7 +2932,7 @@ struct s_SC_side28 {
 };
 
 // STUB: GAME 0x101bfc30 index arithmetic is folded differently
-void SC_101bfc30(int side, int a, int b)
+void SC_MP_SetSideStats(int side, int a, int b)
 {
     s_SC_side28 *t = (s_SC_side28 *)&g_106adef0;
     t[side + 15].m_00 = a;
@@ -2946,7 +2946,7 @@ void GAM_100d1f60();                                // 0x100d1f60
 void GAM_100cc8d0();                                // 0x100cc8d0
 
 // FUNCTION: GAME 0x101bffa0
-void SC_101bffa0()
+void SC_MP_SRV_InitGameAfterInactive()
 {
     char msg;
     GAM_101d1330(1);
@@ -2978,7 +2978,7 @@ void SC_Set_GoToPC_snd(unsigned int i, int a, int b, int c)
 }
 
 // STUB: GAME 0x101c0300 zero argument is materialised in a register
-int SC_101c0300(s_SC_plHandle *h)
+int SC_MissionFailedDeathPlayer(s_SC_plHandle *h)
 {
     if (h)
         return g_10777d28.Func_101366e0((int)h->m_pl);
@@ -3055,7 +3055,7 @@ struct s_SC_plHandle0 {
 };
 
 // FUNCTION: GAME 0x101baf70
-void SC_P_Remove(s_SC_plHandle0 *h)
+void SC_P_Release(s_SC_plHandle0 *h)
 {
     if (h) {
         GAM_RemovePlayerFromLists((int)h->m_pl);
@@ -3241,7 +3241,7 @@ void SC_P_Recover(s_SC_plHandle *h, float *pos, int b)
 }
 
 // FUNCTION: GAME 0x101bb290
-void SC_P_RecoverEx(s_SC_plHandle *h, float *pos, int b, int c)
+void SC_P_Recover2(s_SC_plHandle *h, float *pos, int b, int c)
 {
     if (h && h->m_pl) {
         s_GAM_recover r;
@@ -3341,7 +3341,7 @@ struct s_GAM_out28 {
 };
 
 // FUNCTION: GAME 0x101ba0d0
-int SC_P_Get3a8(s_SC_plHandle *h, s_GAM_out28 *out)
+int SC_P_GetWeapons(s_SC_plHandle *h, s_GAM_out28 *out)
 {
     if (!h)
         return 0;
@@ -3463,7 +3463,7 @@ void GAM_1013ac30(unsigned int i, int a)
 }
 
 // FUNCTION: GAME 0x101bbb10
-int SC_P_GetWeaponSlotType(s_SC_plHandle *h, int i)
+int SC_P_GetAmmoInWeap(s_SC_plHandle *h, int i)
 {
     c_GAM_weapon *w = h->m_pl->m_weapons[i];
     if (!w)
@@ -3477,7 +3477,7 @@ public:
 };
 
 // FUNCTION: GAME 0x101bc3a0
-void SC_101bc3a0(s_SC_plHandle *h)
+void SC_P_Ai_ForgetEnemies(s_SC_plHandle *h)
 {
     if (h)
         ((c_GAM_pl318 *)&h->m_pl->m_678->m_318)->Func_101927d0();
@@ -3614,7 +3614,7 @@ static inline void SC_GetObjPos(c_SC_posObj *p, c_Vector3 *out)
 }
 
 // FUNCTION: GAME 0x101bd880
-void SC_GetRefPos(s_SC_posRef *r, c_Vector3 *out)
+void SC_NOD_GetPivotWorld(s_SC_posRef *r, c_Vector3 *out)
 {
     c_SC_posObj *p = r->m_04;
     s_SC_m16 tmp;
@@ -3643,7 +3643,7 @@ struct s_SC_plRef {
 extern int g_10778140;
 
 // FUNCTION: GAME 0x101ba1c0
-void SC_P_Teleport(s_SC_plRef *pl, c_Vector3 *pos)
+void SC_P_SetPos(s_SC_plRef *pl, c_Vector3 *pos)
 {
     if (!pl)
         return;
@@ -3693,7 +3693,7 @@ void GAM_10118ee0(unsigned short *txt, c_Vector3 *pos, c_SC_plSpk *p, int a, int
     float *t, float dur, int c, int d);              // 0x10118ee0
 
 // STUB: GAME 0x101ba610 duration temp register choice (eax vs ecx)
-void SC_P_SpeechW(s_SC_plRef2 *pl, unsigned short *txt, float *time, int c)
+void SC_P_SpeechMes3W(s_SC_plRef2 *pl, unsigned short *txt, float *time, int c)
 {
     if (!pl)
         return;
@@ -4012,7 +4012,7 @@ struct s_SC_sndSrc {
 };
 
 // FUNCTION: GAME 0x101bd5e0
-void SC_SND_PlayAt(unsigned long id, s_SC_sndSrc *src, float *t)
+void SC_SND_PlaySound3Dlink(unsigned long id, s_SC_sndSrc *src, float *t)
 {
     float v;
     if (t)
@@ -4037,7 +4037,7 @@ struct s_SC_pathObj {
 s_SC_pathObj *SC_GetPathObj(int id);                // 0x100cfc60
 
 // STUB: GAME 0x101beac0 reload of p->m_04 scheduled differently
-int SC_PathSamplePos(int id, float t, c_Vector3 *out)
+int SC_NOD_GetPosFromANM(int id, float t, c_Vector3 *out)
 {
     struct {
         c_Vector3 pos;
@@ -4075,7 +4075,7 @@ struct s_SC_light44 {
 };
 
 // FUNCTION: GAME 0x101bfd40
-void SC_AddExLight(s_SC_lightDef *d)
+void SC_CreateLight(s_SC_lightDef *d)
 {
     s_SC_light44 l;
     unsigned long fl;
@@ -4110,7 +4110,7 @@ struct s_SC_entPos {
 };
 
 // FUNCTION: GAME 0x101c0250
-int SC_GetEntityPos(char *name, s_SC_entPos *out)
+int SC_GetScriptHelper(char *name, s_SC_entPos *out)
 {
     if (!g_1022fc90)
         return 0;
@@ -4145,7 +4145,7 @@ struct s_SC_nodHdr {
 };
 
 // FUNCTION: GAME 0x101be4b0
-void SC_NOD_SetRot(s_NOD *n, s_SC_m9 *m)
+void SC_NOD_SetTransform(s_NOD *n, s_SC_m9 *m)
 {
     s_SC_nodHdr *h = (s_SC_nodHdr *)n;
     s_SC_m9 *d = h->m_04->m_5c;
@@ -4370,7 +4370,7 @@ void SC_NOD_AddDynamic(s_NOD *root, char *name, s_SC_addDyn *a)
 }
 
 // FUNCTION: GAME 0x101bc920
-void SC_P_Ai_SetBattleModeExt(int side, int group, int mode, c_Vector3 *pos)
+void SC_Ai_SetBattleModeExt(int side, int group, int mode, c_Vector3 *pos)
 {
     unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
     int v;
@@ -4435,7 +4435,7 @@ struct s_SC_posObjEx {
 };
 
 // FUNCTION: GAME 0x101bf7b0
-void SC_NOD_GetPosRot(c_SC_posObj *p, c_Vector3 *out, float *rot)
+void SC_GetPos_VecRz(c_SC_posObj *p, c_Vector3 *out, float *rot)
 {
     if (out)
         SC_GetObjPos(p, out);

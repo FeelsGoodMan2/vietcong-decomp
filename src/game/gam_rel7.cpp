@@ -47,7 +47,7 @@ struct s_GAM_sphere {
 };
 
 // FUNCTION: GAME 0x101bd270
-void GAM_FindInSphere(s_GAM_sphere *s, int **out, unsigned int *count)
+void SC_GetPls(s_GAM_sphere *s, int **out, unsigned int *count)
 {
     float r = s->m_r;
     float r2 = r * r;
@@ -74,7 +74,7 @@ struct s_GAM_plInfo {
 };
 
 // FUNCTION: GAME 0x101bf390
-int GAM_ListPlayers(s_GAM_plInfo *out, unsigned int *max, int side)
+int SC_MP_EnumPlayers(s_GAM_plInfo *out, unsigned int *max, int side)
 {
     unsigned int i;
     unsigned int n = 0;

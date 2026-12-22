@@ -427,7 +427,7 @@ extern s_GAM_wmodel g_106bf1a8[];
 extern char g_108302a4[];
 extern int g_1020da7c;
 void GAM_1011ed30();                                // 0x1011ed30
-void SC_P_Speech(s_GAM_mpPl *pl, unsigned long id, float *time); // 0x101ba6c0
+void SC_P_Speech2(s_GAM_mpPl *pl, unsigned long id, float *time); // 0x101ba6c0
 s_GAM_weapon *GAM_WEAP_Create(c_GAM_player *pl, int id, int arg); // 0x101c6940
 void GAM_SendHit(s_GAM_mpPl *p, int a, void *data, int len, c_Vector3 *pos, int e, c_Vector3 *v1, c_Vector3 *v2,
                  c_Vector3 *v3, int f, int g, int h); // 0x10161300
@@ -448,7 +448,7 @@ inline void GAM_PickupSpeech(unsigned int id)
             COM_EXCP_SetProc(0, 0x132278);
             if (s) {
                 float t = 1.6f;
-                SC_P_Speech(g_1080d458->m_10c, s, &t);
+                SC_P_Speech2(g_1080d458->m_10c, s, &t);
             }
         }
     }

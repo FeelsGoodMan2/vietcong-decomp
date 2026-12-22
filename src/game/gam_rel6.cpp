@@ -331,7 +331,7 @@ int GAM_QuickLoad(int testOnly)
 }
 
 // FUNCTION: GAME 0x101b8cd0
-float GAM_DistToSeg(c_Vector3 *p, c_Vector3 *a, c_Vector3 *b)
+float SC_GetLineDist(c_Vector3 *p, c_Vector3 *a, c_Vector3 *b)
 {
     c_Vector3 r;
     c_Vector3 d = *b - *a;
@@ -341,7 +341,7 @@ float GAM_DistToSeg(c_Vector3 *p, c_Vector3 *a, c_Vector3 *b)
 }
 
 // FUNCTION: GAME 0x101b8d80
-float GAM_DistToSeg2D(c_Vector3 *p, c_Vector3 *a, c_Vector3 *b)
+float SC_GetLineDistXY(c_Vector3 *p, c_Vector3 *a, c_Vector3 *b)
 {
     c_Vector3 r;
     c_Vector3 d = *b - *a;
@@ -362,7 +362,7 @@ struct s_GAM_plB {
 extern float g_106adef0[][10];
 
 // FUNCTION: GAME 0x101bc690
-void GAM_TellSeen(s_GAM_plB *a, s_GAM_plB *b, int kind)
+void SC_P_Ai_UpdateSituation(s_GAM_plB *a, s_GAM_plB *b, int kind)
 {
     if (a && b && a->m_body && a->m_body->m_678 && b->m_body
         && g_106adef0[a->m_body->m_side][b->m_body->m_side] < 0.0f) {

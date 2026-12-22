@@ -36,7 +36,7 @@ void GAM_AddSubtitle(unsigned short *txt, unsigned short *who, c_GAM_spkPl *p, u
         *time = v * 0.001f + t;
 
 // FUNCTION: GAME 0x101ba340
-void SC_P_SpeechSndC(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, float *time, int c)
+void SC_P_SpeachMes(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, float *time, int c)
 {
     if (!pl)
         return;
@@ -53,7 +53,7 @@ void SC_P_SpeechSndC(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, floa
 }
 
 // FUNCTION: GAME 0x101ba430
-void SC_P_SpeechSnd(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, float *time)
+void SC_P_Speach(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, float *time)
 {
     if (!pl)
         return;
@@ -70,7 +70,7 @@ void SC_P_SpeechSnd(s_GAM_spkRef *pl, unsigned long id, unsigned long snd, float
 }
 
 // FUNCTION: GAME 0x101ba520
-void SC_P_SpeechC(s_GAM_spkRef *pl, unsigned long id, float *time, int c)
+void SC_P_SpeechMes2(s_GAM_spkRef *pl, unsigned long id, float *time, int c)
 {
     if (!pl)
         return;
@@ -87,7 +87,7 @@ void SC_P_SpeechC(s_GAM_spkRef *pl, unsigned long id, float *time, int c)
 }
 
 // FUNCTION: GAME 0x101ba6c0
-void SC_P_Speech(s_GAM_spkRef *pl, unsigned long id, float *time)
+void SC_P_Speech2(s_GAM_spkRef *pl, unsigned long id, float *time)
 {
     if (!pl)
         return;
@@ -104,7 +104,7 @@ void SC_P_Speech(s_GAM_spkRef *pl, unsigned long id, float *time)
 }
 
 // FUNCTION: GAME 0x101ba7b0
-void SC_SpeechRadioSndC(unsigned long id, unsigned long snd, float *time, int c)
+void SC_SpeachRadioMes(unsigned long id, unsigned long snd, float *time, int c)
 {
     float t;
     unsigned long ms;
@@ -116,7 +116,7 @@ void SC_SpeechRadioSndC(unsigned long id, unsigned long snd, float *time, int c)
 }
 
 // FUNCTION: GAME 0x101ba890
-void SC_SpeechRadioSnd(unsigned long id, unsigned long snd, float *time)
+void SC_SpeachRadio(unsigned long id, unsigned long snd, float *time)
 {
     float t;
     unsigned long ms;
@@ -128,7 +128,7 @@ void SC_SpeechRadioSnd(unsigned long id, unsigned long snd, float *time)
 }
 
 // FUNCTION: GAME 0x101ba970
-void SC_SpeechRadioSndEx(int a, unsigned long id, unsigned long snd, float *time)
+void SC_P_SpeachRadio(int a, unsigned long id, unsigned long snd, float *time)
 {
     float t;
     unsigned long ms;
@@ -140,7 +140,7 @@ void SC_SpeechRadioSndEx(int a, unsigned long id, unsigned long snd, float *time
 }
 
 // FUNCTION: GAME 0x101baa50
-void SC_SpeechRadioC(unsigned long id, float *time, int c)
+void SC_SpeechRadioMes2(unsigned long id, float *time, int c)
 {
     float t;
     s_GAM_spInfo info;
@@ -152,7 +152,7 @@ void SC_SpeechRadioC(unsigned long id, float *time, int c)
 }
 
 // FUNCTION: GAME 0x101bab20
-void SC_SpeechRadio(unsigned long id, float *time)
+void SC_SpeechRadio2(unsigned long id, float *time)
 {
     float t;
     s_GAM_spInfo info;
@@ -736,7 +736,7 @@ struct s_GAM_mpP {
 extern s_GAM_mpP *g_107ae9c8[64];
 
 // FUNCTION: GAME 0x101b9c60
-s_GAM_mpP *GAM_MP_GetNearest(c_Vector3 *p, float *dist)
+s_GAM_mpP *SC_GetNearestPlayer(c_Vector3 *p, float *dist)
 {
     s_GAM_mpP *r = NULL;
     float best = 3.402823466e+38f;

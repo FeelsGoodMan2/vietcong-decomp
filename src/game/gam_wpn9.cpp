@@ -150,7 +150,7 @@ void SC_CreateMissile(unsigned int id, c_GAM_plyC *p, c_Vector3 *pos, c_Vector3 
 }
 
 // FUNCTION: GAME 0x101bd340
-void GAM_LinePlayers(c_Vector3 *from, c_Vector3 *dir, void **out, unsigned int *num)
+void SC_GetPlsInLine(c_Vector3 *from, c_Vector3 *dir, void **out, unsigned int *num)
 {
     unsigned int n = 0;
     float len = V_Len(*dir);
@@ -180,7 +180,7 @@ extern unsigned int g_108125e4;
 extern s_SC_tbl12 *g_108125e8;
 
 // FUNCTION: GAME 0x101bd900
-void SC_AddNames(int id, char *a, char *b)
+void SC_NOD_SetDSTR(int id, char *a, char *b)
 {
     if (g_108125e4 == g_108125e0) {
         g_108125e0 += 0x40;
@@ -271,7 +271,7 @@ struct s_SC_stat9 { float m_0; int m_4[20]; };
 extern s_SC_stat9 g_106b45b0;
 
 // FUNCTION: GAME 0x101bf970
-void GAM_AddStats(s_SC_stat9 *s)
+void SC_Debrief_Add(s_SC_stat9 *s)
 {
     g_106b45b0.m_0 += s->m_0;
     g_106b45b0.m_4[0] += s->m_4[0];

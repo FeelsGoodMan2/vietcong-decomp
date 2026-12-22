@@ -179,3 +179,4 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - A global used by one translation unit only is `static` in the original; VC6 then drops repeated null tests (script list 0x110a15cc).
 - `(pos & 0xffffffff00000000) + lo` gives `xor eax,eax; add; adc`, while `(u64)hi << 32` calls a 64-bit helper.
 - One reused length variable (`l = 4; memcpy(p, &x, l); pos += l; l = n * 4; ...`) keeps `add 4` separate. `((unsigned int)p[i] & 0xff)` on a char keeps the redundant `and`.
+- Script functions: game.dll registers them in 0x101c0500 (`push fn; push "SC_Name(argtypes)ret"; push ctx; call SCR_EnableFnToScript`), so their names and argument types are the original ones. Use them, do not invent.

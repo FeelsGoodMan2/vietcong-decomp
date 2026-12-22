@@ -706,8 +706,8 @@ extern int g_1020da7c;
 extern int g_10777d2c;
 extern float g_106b457c;
 extern c_GAM_plyS *g_1080d458;
-void *GAM_FindObj(int a, int b, int c);             // 0x101badf0
-void GAM_ObjPos(void *o, c_Vector3 *p);             // 0x101ba150
+void *SC_P_GetBySideGroupMember(int a, int b, int c);             // 0x101badf0
+void SC_P_GetPos(void *o, c_Vector3 *p);             // 0x101ba150
 class c_GAM_radio {
 public:
     int CanCall(int a);                             // 0x100c5c80
@@ -720,11 +720,11 @@ int c_GAM_radio::CanCall(int a)
 {
     if (g_1020da7c != 2 || !m_2a8 || g_10777d2c == 7 || g_106b457c > 0.0f || !g_1080d458)
         return 0;
-    void *o = GAM_FindObj(0, 0, 4);
+    void *o = SC_P_GetBySideGroupMember(0, 0, 4);
     if (!o)
         return 0;
     c_Vector3 p;
-    GAM_ObjPos(o, &p);
+    SC_P_GetPos(o, &p);
     return V_Dist(p, g_1080d458->GetPos()) > 15.0f ? 1 : 2;
 }
 
