@@ -366,7 +366,7 @@ void GAM_HudHealth(s_GAM_plyH *p, float dt)
     float k = (g_1071d8c0[0] + 1.0f) * 0.5f;
     if (k > 1.0f)
         k = 1.0f;
-    GAM_DrawHealth(g_10762b00 + 11.0f, g_107414c0 + g_107632d8 - 19.0f, a, b, k);
+    GAM_DrawHealth(g_10762b00 + 11.0f, g_107632d8 + g_107414c0 - 19.0f, a, b, k);
 }
 
 struct s_GAM_slider {

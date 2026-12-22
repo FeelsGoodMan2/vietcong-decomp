@@ -430,7 +430,7 @@ float g_106c2c00;
 // FUNCTION: GAME 0x100d1f80
 void GAM_100d1f80()
 {
-    g_106ae1e8 = g_102039a4 = 0xaaaaaaaa;
+    g_102039a4 = g_106ae1e8 = 0xaaaaaaaa;
     g_106c2bfc = 0.0f;
     g_106b4500 = 0.0f;
     g_106c2c00 = 0.0f;
@@ -3208,7 +3208,7 @@ void c_GAM_mwpRel::Release()
         COM_HELI_Release((c_COM_Heli *)m_b4);
         break;
     default:
-        COM_message("c_GAM_mwpRel::Init(), unsupported link %d", m_b0);
+        COM_message("c_GAM_mwp::Init(), unsupported link %d", m_b0);
     }
     for (int i = 0; i < 3; i++) {
         if (m_bc[i]) {

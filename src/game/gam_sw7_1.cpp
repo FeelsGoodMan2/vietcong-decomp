@@ -983,7 +983,7 @@ inline void WBuf_Add(const void *data, unsigned int len)
 void GAM_WBuf_Begin(int v)
 {
     if (g_102536e8) {
-        COM_message("ED_SCN2_Save_Beg");
+        COM_message("ED_SCN2_Save_BeginB error");
         g_102536e8 = 0;
     }
     WBuf_Add(&v, 4);

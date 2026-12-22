@@ -305,7 +305,7 @@ extern unsigned int g_1079e0e8;
 extern unsigned int g_107bddf0;
 extern int g_1075cde0;
 extern HICON g_1079ca74;
-void GAM_LimitText(unsigned short *out, const unsigned short *sep, int brief); // 0x101259e0
+void GAM_LimitText(unsigned short *out, const char *sep, int brief); // 0x101259e0
 void GAM_SrvDlgText(int line, unsigned short *text); // 0x1013fe70
 
 inline BOOL GAM_TrayIcon(HWND wnd, UINT id, HICON icon, unsigned short *tip)
@@ -346,7 +346,7 @@ void GAM_SrvDlgUpdate()
         GAM_SrvDlgText(0, g_10795fd0);
         changed = 1;
     }
-    GAM_LimitText(txt, L"       ", 1);
+    GAM_LimitText(txt, "       ", 1);
     if (!COM_UNI_strings_same(txt, g_107961d0)) {
         wcscpy(g_107961d0, txt);
         GAM_SrvDlgText(1, txt);
@@ -359,7 +359,7 @@ void GAM_SrvDlgUpdate()
         GAM_SrvDlgText(2, txt);
     } else if (!changed)
         return;
-    GAM_LimitText(lim, L"  ", 1);
+    GAM_LimitText(lim, "  ", 1);
     max = min(g_1079e0e8, g_107bddf0);
     cur = max < g_107bf210.m_num ? max : g_107bf210.m_num;
     swprintf(tip, UNI_AnsiToUniBuf("%s\nPlayers: %d / %d", 0), WTXT_Get(g_1075cde0), cur, max);

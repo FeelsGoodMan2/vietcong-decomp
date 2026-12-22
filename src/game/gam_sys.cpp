@@ -953,7 +953,7 @@ int g_10778448;
 int g_1077844c;
 
 // FUNCTION: GAME 0x101368b0
-void GAM_101368b0() { g_10778448 = g_1077844c = 0; }
+void GAM_101368b0() { g_1077844c = g_10778448 = 0; }
 
 struct s_GAM_f2 {
     float a, b;
@@ -1165,7 +1165,7 @@ int g_107c03b0;
 int g_107c06b4;
 
 // FUNCTION: GAME 0x1014b150
-void GAM_1014b150() { g_107c03b0 = g_107c06b4 = 0; }
+void GAM_1014b150() { g_107c06b4 = g_107c03b0 = 0; }
 
 // FUNCTION: GAME 0x1014b320
 unsigned int GAM_BitsToBytes(unsigned int n)
@@ -2910,12 +2910,12 @@ struct s_GAM_slot220 {
 };
 
 // GLOBAL: GAME 0x107ad084
-s_GAM_slot220 g_107ad088[3];
+s_GAM_slot220 g_107ad084[3];
 
 // STUB: GAME 0x1014b070 the float constant is kept in a register
 void GAM_1014b070()
 {
-    s_GAM_slot220 *s = g_107ad088;
+    s_GAM_slot220 *s = g_107ad084;
     int n = 3;
     do {
         s->m_00 = 0;
@@ -2933,7 +2933,7 @@ void GAM_1014b070()
 int GAM_1016d660(int *out)
 {
     for (unsigned int i = 0; i < 3; i++) {
-        if (g_107ad088[i].m_08) {
+        if (g_107ad084[i].m_08) {
             if (out)
                 *out = i;
             return 1;

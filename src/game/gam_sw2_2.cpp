@@ -149,7 +149,7 @@ void ED_PickRay(s_NOD *n, c_Vector3 *a, c_Vector3 *b, float *best, s_NOD **hit, 
                 goto kids;
         }
         float d = BES_NOD_LineIntersectCfaces(n, a, b, &p);
-        if (d - 0.01f < *best) {
+        if (d - 0.0001f < *best) {
             *best = d;
             *hit = n;
             if (pos)

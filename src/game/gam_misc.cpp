@@ -2449,7 +2449,7 @@ void HUD_SPCH_RadioBegin()
 {
     if (g_10768770)
         COM_message("HUD_SPCH_RadioBegin() error");
-    g_10768770 = g_10768788 = ++g_10768774;
+    g_10768788 = g_10768770 = ++g_10768774;
     g_10768778 = 1;
     g_106b4508.Func_100cdee0();
 }
@@ -4939,7 +4939,7 @@ float g_106ad280;
 // FUNCTION: GAME 0x100b4030
 void GAM_100b4030()
 {
-    float t = g_102030f4 * g_102030f4 * g_10203134;
+    float t = g_10203134 * g_102030f4 * g_102030f4;
     g_106ad280 = (t + t) * 0.2f;
 }
 
@@ -4953,7 +4953,7 @@ float g_106ad240;
 // FUNCTION: GAME 0x100b6c40
 void GAM_100b6c40()
 {
-    float t = g_10203174 * g_10203174 * g_102031c8;
+    float t = g_102031c8 * g_10203174 * g_10203174;
     g_106ad240 = (t + t) * 0.2f;
 }
 
@@ -4967,7 +4967,7 @@ float g_106ad1f0;
 // FUNCTION: GAME 0x100b99b0
 void GAM_100b99b0()
 {
-    float t = g_10203210 * g_10203210 * g_10203264;
+    float t = g_10203264 * g_10203210 * g_10203210;
     g_106ad1f0 = (t + t) * 0.2f;
 }
 

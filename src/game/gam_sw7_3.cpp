@@ -44,7 +44,7 @@ void GAM_WBuf_Append(const void *data, unsigned int len); // 0x1007c510
 inline void WBuf_Check()
 {
     if (g_102536e8) {
-        COM_message("ED_SCN2_Save_Beg");
+        COM_message("ED_SCN2_Save_BeginB error");
         g_102536e8 = 0;
     }
 }

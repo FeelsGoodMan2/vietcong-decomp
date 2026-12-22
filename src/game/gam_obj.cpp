@@ -894,7 +894,7 @@ int g_10225410;
 int g_10777710;
 
 // FUNCTION: GAME 0x100367c0
-void GAM_100367c0() { g_10225408 = g_1022540c = 0; }
+void GAM_100367c0() { g_1022540c = g_10225408 = 0; }
 
 // STUB: GAME 0x100367d0 branch layout
 int GAM_100367d0()
@@ -1238,7 +1238,7 @@ float g_106ad27c;
 float g_106ad1b8;
 
 // FUNCTION: GAME 0x100a7e20
-void GAM_100a7e20() { g_106ad27c = g_10202f60 * g_10202f78; }
+void GAM_100a7e20() { g_106ad27c = g_10202f78 * g_10202f60; }
 
 // FUNCTION: GAME 0x100a7e40
 void GAM_100a7e40() { g_106ad1b8 = g_106ad27c * 3.0f; }
@@ -1271,7 +1271,7 @@ float g_106ad278;
 // FUNCTION: GAME 0x100b1290
 void GAM_100b1290()
 {
-    float t = g_10203074 * g_10203074 * g_102030b8;
+    float t = g_102030b8 * (g_10203074 * g_10203074);
     g_106ad244 = (t + t) * 0.2f;
 }
 
@@ -1290,7 +1290,7 @@ float g_106ad284;
 // FUNCTION: GAME 0x100bec30
 void GAM_100bec30()
 {
-    float t = g_1020338c * g_1020338c * g_102033d4;
+    float t = g_102033d4 * (g_1020338c * g_1020338c);
     g_106ac560 = t + t;
 }
 
@@ -1318,7 +1318,7 @@ int g_106b4540;
 int g_106b4544;
 
 // FUNCTION: GAME 0x100c4a10
-void GAM_100c4a10() { g_106b4544 = g_106b4540 = 0; }
+void GAM_100c4a10() { g_106b4540 = g_106b4544 = 0; }
 
 struct s_GAM_106b4378 {
     unsigned char _00[0x64];

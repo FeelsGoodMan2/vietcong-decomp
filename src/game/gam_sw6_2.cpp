@@ -625,8 +625,8 @@ int c_GAM_poseP::GetPose(float *a, float *b)
     }
     unsigned int i, j;
     float x = COM_hlp_SetZero2Pi(m_44 - 0.3926991f);
-    if (x <= 5.890486f && x >= 0.3926991f) {
-        i = 2 - (int)((x - 0.392699079) * -1.273239555);
+    if (x <= 5.8904862f && x >= 0.3926991f) {
+        i = 2 - (int)((x - 0.39269907865673304) * -1.2732395545981432);
         if (i > 8)
             i = 8;
     } else

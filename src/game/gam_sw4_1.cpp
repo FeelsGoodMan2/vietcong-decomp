@@ -583,10 +583,10 @@ extern int g_10777444, g_10776d18;
 void GAM_HudClock(char *t)
 {
     g_1077748c->FontH(3);
-    float y0 = g_10209680 * 10.0f + g_10209674 + g_107414bc - 1.0f;
+    float y0 = g_10209680 * 10.0f + g_107414bc + g_10209674 - 1.0f;
     float h = g_10209670 + g_107414bc - 1.0f - y0;
     float y = (h - g_1077748c->FontH(3)) * 0.5f + y0;
-    float x = g_1020966c + g_107414b8 - 1.0f - 15.0f;
+    float x = g_107414b8 + g_1020966c - 1.0f - 15.0f;
     x -= g_1077748c->TextW(3, 1.0f, t);
     g_1071db90[g_10777444].m_0 = 0;
     g_1071db90[g_10777444].m_4 = t;
@@ -613,7 +613,7 @@ int GAM_StatRest()
         if (g_107632d4->m_10[i].m_8 >= g_107632d4->m_14 && !g_107632d4->m_10[i].m_2c)
             n++;
     if (n > 0) {
-        GAM_HudRect2(g_10768218 + 1.0f, g_1076821c - 1.0f, g_10770d28 + g_10768218 - 1.0f, g_102096d4 + g_1076821c - 0.5f, g_107632d4->m_3c);
+        GAM_HudRect2(g_10768218 + 1.0f, g_1076821c - 1.0f, g_10768218 + g_10770d28 - 1.0f, g_1076821c + g_102096d4 - 0.5f, g_107632d4->m_3c);
         float x = g_10768218;
         int first = 0;
         int k;
@@ -623,7 +623,7 @@ int GAM_StatRest()
                 continue;
             if (!first) {
                 first = 1;
-                g_1076821c = g_102096d4 + g_1076821c;
+                g_1076821c = g_1076821c + g_102096d4;
             }
             g_10768218 = x;
             GAM_StatRow(k);

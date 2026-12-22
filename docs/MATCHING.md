@@ -86,6 +86,15 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - `fld st(0); fadd [x]` can come from an embedded assignment, `c.x += (d = h * 0.05f);`.
 - `test ecx,ecx; jl` on a computed index: an inline `GetIdx()` returning -1 when out of range, then `if (k >= 0)`.
 - An int copy of a float global used after a call is a local: `float a = g; ... a - f()`.
+- `compare.py` masks every relocated operand: a wrong float, string, global or callee still says MATCH.
+  Run `tools/checkrefs.py game` as well; it must end with `0 wrong`.
+- Commutative operands and chained stores (`a + b`, `a = b = 0`): the bytes are equal either way, checkrefs tells the order. Swap them in the source.
+- Global reloaded after a char write or `strcpy`: count and array are members of one global struct, not separate externs.
+- `lea ebp,[i*8]` with a dead `add ebp,base`: a struct copy, `T s = arr[i];`.
+- Unrotated inner loop ending in `jmp top`: a label and `goto again`, or an inline `Count()`/`Find()` with a constant argument.
+- `fmul a; fmul b` that gets folded: put the first product in a local or an inline helper.
+- `add ecx,eax; mov [ecx],edx` in a buffer append: an inline `Append(const void *, len)` called with 4.
+- Result lives in the argument slot: reassign the parameter (`a = New(a)`).
 
 ## Known unsolved patterns (stubbed)
 

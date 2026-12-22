@@ -625,7 +625,7 @@ int GAM_MenuHit(float x, float y, s_GAM_menuT *m)
     g_107620f0 = m;
     unsigned int w = (unsigned int)g_10723310;
     if (w <= 640) {
-        g_107414b8 = g_10209660 + g_10762b00;
+        g_107414b8 = g_10762b00 + g_10209660;
         g_1020966c = w - g_10209660 * 2.0f;
     } else if (w <= 1024) {
         g_107414b8 = g_10209664 + g_10762b00;
