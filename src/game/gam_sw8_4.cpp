@@ -461,12 +461,12 @@ struct s_GAM_voiceOut {
     unsigned int m_24;
 };
 
-// STUB: GAME 0x1010b7f0 operand order of the length
+// FUNCTION: GAME 0x1010b7f0
 int GAM_VoiceCb(unsigned int fl, unsigned int id, c_GAM_voiceDlg *dlg, s_GAM_voiceOut *o)
 {
-    unsigned int n = id & 0xff;
-    unsigned int start = id & 0x80000000;
-    unsigned int stop = id & 0x40000000;
+    int n = 0xff & id;
+    int start = id & 0x80000000;
+    int stop = id & 0x40000000;
     if (!g_1071d018)
         return 0;
     if (fl & 8)
@@ -476,11 +476,8 @@ int GAM_VoiceCb(unsigned int fl, unsigned int id, c_GAM_voiceDlg *dlg, s_GAM_voi
         o->m_4 = g_1071cd50[n].y;
         o->m_8 = 0.0f;
     }
-    if (fl & 2) {
-        float y = g_1071cd50[n].y;
-        float x = g_1071cd50[n].x;
-        o->m_c = GAM_fsqrt(y * y + x * x);
-    }
+    if (fl & 2)
+        o->m_c = GAM_fsqrt(g_1071cd50[n].x * g_1071cd50[n].x + g_1071cd50[n].y * g_1071cd50[n].y);
     if (fl & 0x40) {
         if (!g_1071d01c) {
             if (g_1071cbd8) {
@@ -490,7 +487,7 @@ int GAM_VoiceCb(unsigned int fl, unsigned int id, c_GAM_voiceDlg *dlg, s_GAM_voi
             }
             return 0;
         }
-        unsigned int len = g_1071cee0[0].m_4;
+        int len = g_1071cee0[0].m_4;
         if (len > o->m_24)
             len = o->m_24;
         GAM_CopyMem(o->m_20, g_1071cee0[0].m_0, len);
@@ -499,10 +496,10 @@ int GAM_VoiceCb(unsigned int fl, unsigned int id, c_GAM_voiceDlg *dlg, s_GAM_voi
             g_1071cee0[0].m_0 = 0;
         }
         for (unsigned int i = 0; i < 2; i++)
-            g_1071cee0[i] = g_1071cee0[i + 1];
+            g_1071cee0[i] = g_1071cee0[(i + 1)];
         g_1071d01c--;
     }
-    if (fl & 0x80000000) {
+    if (0x80000000 & fl) {
         if (start)
             dlg->Notify(0, 0x80001001, 0, 0);
         if (stop)

@@ -483,8 +483,7 @@ void ED_LigDlgFill(HWND w)
 
 class c_ED_gizmo {
 public:
-    void Init(float a, int b, int c, unsigned int c0, unsigned int c1, unsigned int c2, unsigned int c3, unsigned int c4,
-        int d, int x, int y, int w, int h, c_Vector3 *pos, c_Vector3 *dir, c_Vector3 *up, float n, float f, float sx, float sy, int e); // 0x100a1670
+    void Init(float a, int b, int c, unsigned int c0, unsigned int c1, unsigned int c2, unsigned int c3, unsigned int c4, int d, int x, int y, int w, int h, c_Vector3 *pos, c_Vector3 *dir, c_Vector3 *up, float n, float f, float sx, float sy, int e); // 0x100a1670
     void Update();                                  // 0x100a1960
 };
 extern c_ED_gizmo g_1022ceb8;
@@ -531,10 +530,9 @@ inline float ED_TanHalf(float a)
     return (float)tan(a * 0.5f);
 }
 
-// STUB: GAME 0x1004d3f0 one fstp scheduled after the vtable load
+// FUNCTION: GAME 0x1004d3f0
 void ED_Start()
 {
-    POINT pt;
     float h, w;
     ED_InitA(0);
     GetCurrentDirectoryA(0xff, g_102535dc);
@@ -547,6 +545,7 @@ void ED_Start()
         ED_SCS_Load(f, 0, 0);
         BF_FileClose(f);
     }
+    POINT pt;
     g_1054eee8 &= ~2;
     g_1054eef0 = GAM_Ticks();
     SetFocus(g_1077748c->GetWnd());
@@ -576,9 +575,10 @@ void ED_Start()
     pt.x = pt.x - g_1077748c->GetW() / 2;
     pt.y = g_1077748c->GetH() / 2 - pt.y;
     w = g_1077748c->GetCam()->m_c * 0.79786f;
-    h = ED_TanHalf(w);
+    float v = ED_TanHalf(w);
+    h = v;
     h *= g_1077748c->GetCam()->m_10;
-    w = g_1077748c->IsWide() == 1 ? g_1077748c->GetWide() * h * 1.333333f : h * g_1077748c->GetCam()->m_18;
+    w = g_1077748c->IsWide() == 1 ? g_1077748c->GetWide() * h * 1.333333f : g_1077748c->GetCam()->m_18 * h;
     g_1022ceb8.Init(1.0f, 0xa, 5, 0xff808080, 0xffa0a0a0, 0xffff0000, 0xff00ff00, 0xff0000ff, 9, pt.x, pt.y,
         g_1077748c->GetW(), g_1077748c->GetH(), &g_1077748c->GetCam()->m_0, &g_1077748c->GetCam()->m_24,
         &g_1077748c->GetCam()->m_30, g_1077748c->GetCam()->m_10, g_1077748c->GetZoom() * g_1077748c->GetCam()->m_14,

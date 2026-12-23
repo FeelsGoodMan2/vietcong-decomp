@@ -675,7 +675,7 @@ address,name,size,match
 0x1004cc60,ED_SaveSettings,448,100.00
 0x1004ce20,ED_StatusMode,736,100.00
 0x1004d100,ED_StatusSel,752,100.00
-0x1004d3f0,ED_Start,928,99.35
+0x1004d3f0,ED_Start,928,100.00
 0x1004d790,GAM_EditorRelease,208,100.00
 0x1004d860,ED_Exit,768,100.00
 0x1004dc60,ED_ENT_PlaceAheadOfCamera,1168,87.76
@@ -1457,7 +1457,7 @@ address,name,size,match
 0x1010ac60,GAM_LoadCtr,736,24.18
 0x1010b2a0,GAM_SaveAudioCfg,384,100.00
 0x1010b420,GAM_LoadAudioCfg,544,100.00
-0x1010b7f0,GAM_VoiceCb,384,98.96
+0x1010b7f0,GAM_VoiceCb,384,100.00
 0x1010b970,GAM_VoiceIn,320,100.00
 0x1010e2b0,c_GAM_dirDlg::Start,800,100.00
 0x1010e5d0,c_GAM_sndPage::Refresh,288,100.00
