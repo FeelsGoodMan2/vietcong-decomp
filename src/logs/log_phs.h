@@ -53,8 +53,9 @@ public:
     float Dot(c_Vector3 b); // 0x10029920
     c_Vector3(float ax, float ay, float az); // 0x10003280
     c_Vector3 Neg(); // 0x100298e0
-    float Len(); // 0x1002e440
-    void AddTo(c_Vector3 b); // 0x100298c0
+    void Inc(c_Vector3 b); // 0x100298c0
+    float Length(); // 0x1002e440
+    c_Vector3 Div(float f); // 0x1004b170
     void Scale(float f); // 0x100b0690
 };
 
@@ -66,6 +67,7 @@ public:
 
     c_Matrix() {}
     c_Matrix(const c_Matrix &a) { memcpy(this, &a, sizeof(c_Matrix)); }
+    c_Matrix &Mul(const c_Matrix &b); // 0x1004c980
 };
 
 class c_COM_ColMat;
@@ -80,6 +82,11 @@ c_Matrix LOG_10005920(c_Matrix a, c_Matrix b); // 0x10005920
 void LOG_100a3180(c_Matrix *m, int *idx, float *d); // 0x100a3180
 void LOG_100250a0(c_Matrix *m, int *idx, float *b); // 0x100250a0
 c_Vector3 LOG_10012a70(const c_Vector3 &v, const c_Matrix &m); // 0x10012a70
+c_Vector3 LOG_10005de0(const c_Vector3 &v, const c_Matrix *m); // 0x10005de0
+c_Vector3 LOG_10010810(c_Matrix *m); // 0x10010810
+c_Vector3 LOG_10029940(const c_Vector3 &v, float f); // 0x10029940
+// matrix to rotation, scale and position
+void LOG_1000f570(c_Matrix *m, float *rx, float *ry, float *rz, float *sx, float *sy, float *sz, float *px, float *py, float *pz); // 0x1000f570
 
 // rotation, scale and position a node matrix is built from (sure)
 struct s_NODtrs { c_Vector3 m_pos, m_rot, m_scale; };
@@ -102,6 +109,8 @@ public:
     c_Vector3 ToWorld(c_Vector3 v); // 0x100b06b0
     int M_10008790(); // 0x10008790
     c_Matrix M_100087b0(); // 0x100087b0
+    void SetPos(float x, float y, float z); // 0x10012b20
+    void SetRot(float x, float y, float z); // 0x10012b50
 
     __forceinline void Rebuild();
     // the original inlines the recursive flag test one level or not at all
@@ -212,7 +221,8 @@ public:
     float m_1f0;                // +0x1f0  0.1
     float m_1f4;                // +0x1f4  seconds until the next test whether the object moved
     c_Vector3 m_1f8;            // +0x1f8  -1e20 = not set; world centre at the last test, see m_1f4
-    c_Vector3 m_204[4];         // +0x204  contact points or directions, m_234 entries
+    c_Vector3 m_204[3];         // +0x204  contact points, m_234 of them
+    float m_228[3];             // +0x228  their distances from the centre
     int m_234;                  // +0x234
     int m_nWheel;               // +0x238  sure: size of the arrays below
     c_Vector3 *m_23c;           // +0x23c  sure: AddWheel argument 1 (mount point)
@@ -430,8 +440,6 @@ public:
     float MoveObj(c_PHS_obj *o, c_Vector3 d, c_Vector3 *hit, c_Vector3 *n, c_PHS_obj **other, c_PHS_obj **other2, c_COM_ColMat **mats); // 0x100b48e0
     float TurnObj(c_PHS_obj *o, float t, int a, int b, int c, int d, int e); // 0x100b6990
     void M_100be010(c_PHS_obj *o, c_Vector3 *hit, c_Vector3 *n, c_Vector3 *c, float d, float e, c_PHS_obj *other, c_PHS_obj *other2, c_COM_ColMat **mats); // 0x100be010
-    bool M_100c1b60(c_PHS_obj *o, c_Vector3 hit, c_Vector3 n, float t, c_COM_ColMat **mats, c_PHS_obj *other2); // 0x100c1b60
-    bool SetSleep(c_PHS_obj *o, bool on); // 0x100c3c50
     void Relist(c_PHS_obj *o); // 0x100b3130
     bool NotRelated(c_PHS_obj *o, c_PHS_obj *other, c_PHS_obj *from); // 0x100b37f0
     void VertsToFaces(c_PHS_obj *o, bool tree); // 0x100b3c60
@@ -450,6 +458,67 @@ public:
     int HitTris(s_PHS_tri3 *tri, unsigned int num, c_Vector3 *p, c_Vector3 *d, int *idx, float *t, c_Vector3 *n); // 0x100bbbf0
     int HitSpheres(s_sphere *s, unsigned int num, c_Vector3 *p, c_Vector3 *d, float *t, c_Vector3 *n, int *idx); // 0x100bbda0
     void GetSphereW(c_PHS_obj *o, s_sphere *s); // 0x100bbed0
+    ulong ObjectsHitLine(c_Vector3 *p, c_Vector3 *d, c_LogNode **out, ulong max, ulong flags); // 0x100ba460
+    bool SphereHitsFaces(c_PHS_obj *o, s_sphere *s, float r); // 0x100bcb40
+    bool SphereInBox(c_PHS_obj *o, s_sphere *s, float r); // 0x100bcdd0
+    void SetForceTree(c_PHS_obj *o, c_Vector3 *vel, c_Vector3 *p, float f, int i, bool clear, c_PHS_obj *from); // 0x100bdbf0
+    void AddMomentum(c_PHS_obj *o, c_Vector3 *dir, c_Vector3 *pos, float f); // 0x100c1660
+    void GetKinetics(c_PHS_obj *o, c_Vector3 *pos, float *mass, c_Vector3 *vel, int *num, float *f, c_Vector3 *p, c_Vector3 *acc); // 0x100c2a20
+    void SetKinetics(c_PHS_obj *o, c_Vector3 *pos, float mass, c_Vector3 *vel, int num, float *f, c_Vector3 *p); // 0x100c2dd0
+    bool GetChildren(c_PHS_obj *o, c_PHS_do **out, ulong *n); // 0x100c31b0
+    bool GetObjFaces(c_PHS_obj *o, c_Vector3 *v, c_COM_ColMat **mat, ulong *n); // 0x100c3220
+    int GetColSphere(c_PHS_obj *o, s_sphere *s, c_COM_ColMat **mat); // 0x100c3300
+    bool GetNetInfo(c_PHS_obj *o, struct s_PHS_netinfo *p, ulong *size); // 0x100c3420
+    bool SetNetInfo(c_PHS_obj *o, struct s_PHS_netinfo *p); // 0x100c3820
+    bool SetNetInfo2(c_PHS_obj *o, struct s_PHS_netinfo *a, struct s_PHS_netinfo *b, float t); // 0x100c3a20
+    bool SetRest(c_PHS_obj *o, bool rest); // 0x100c3c50
+    void SetStatic(c_PHS_obj *o, struct s_PHS_static *a, struct s_PHS_static *b, float t); // 0x100c3d90
+    void GetStatic(c_PHS_obj *o, struct s_PHS_static *s); // 0x100c44c0
+    bool GetColFace(c_PHS_obj *o, int i, struct s_PHS_colface *f, c_COM_ColMat **mat); // 0x100c47b0
+    bool GetColTri3(c_PHS_obj *o, int i, struct s_PHS_colface *f, c_COM_ColMat **mat); // 0x100c4af0
+    bool GetColSph(c_PHS_obj *o, int i, s_sphere *s, c_COM_ColMat **mat); // 0x100c4e20
+    int HitObject(c_PHS_obj *o, int second, c_Vector3 *p, c_Vector3 *d, float *t, c_COM_ColMat **mat, c_Vector3 *n, int *item, float r, int flags); // 0x100bb000
+    bool LineHitsBox(c_PHS_obj *o, c_Vector3 *a, c_Vector3 *b, float r); // 0x100bd0f0
+    bool RestTest(c_PHS_obj *o, c_Vector3 p, c_Vector3 n, float dt, ulong *mats, int soft); // 0x100c1b60
+    int HitItem(c_PHS_obj *o, int second, c_Vector3 *p, c_Vector3 *d, float *t, c_COM_ColMat **mat, c_Vector3 *n, int *item, float r); // 0x100c4ea0
+    c_Vector3 M_100cc570(c_PHS_obj *o, c_Vector3 *a); // 0x100cc570
+
+    // out of the list of all objects, all motion cleared
+    __forceinline void Stop(c_PHS_obj *o)
+    {
+        o->m_4 = 1;
+        if (m_all == o)
+            m_all = o->m_allNext;
+        if (o->m_allPrev)
+            o->m_allPrev->m_allNext = o->m_allNext;
+        if (o->m_allNext)
+            o->m_allNext->m_allPrev = o->m_allPrev;
+        o->m_allNext = 0;
+        o->m_allPrev = 0;
+        o->m_90.x = 0;
+        o->m_90.y = 0;
+        o->m_90.z = 0;
+        o->m_nForce = 0;
+        o->m_1e0 = 1.0f;
+    }
+    // back into the list of all objects
+    void Wake(c_PHS_obj *o)
+    {
+        o->m_4 = 0;
+        o->m_allPrev = 0;
+        o->m_allNext = m_all;
+        if (m_all)
+            m_all->m_allPrev = o;
+        m_all = o;
+        o->m_1f4 = 0;
+        o->m_1f8.x = -1e20f;
+        o->m_1f8.y = -1e20f;
+        o->m_1f8.z = -1e20f;
+        o->m_90.x = 0;
+        o->m_90.y = 0;
+        o->m_90.z = 0;
+        o->m_nForce = 0;
+    }
 };
 
 // inverse by LU decomposition
@@ -493,5 +562,31 @@ inline c_Vector3 PHS_MulCoordP(const c_Vector3 &vv, const c_Matrix &m)
     r.z = (m.m[2] * v->x + m.m[6] * v->y + m.m[10] * v->z + m.m[14]) * w;
     return r;
 }
+
+// state sent over the network (size 0x25 + 4 + 16 per force point; without them while at rest)
+#pragma pack(push, 1)
+struct s_PHS_netinfo {
+    unsigned char m_rest;       // +0x00  sure: c_PHS_obj::m_4
+    float m_rot[3];             // +0x01  sure
+    float m_pos[3];             // +0x0d  sure
+    float m_vel[3];             // +0x19  sure: c_PHS_obj::m_90
+    float m_nForce;             // +0x25  sure
+    float m_force[1];           // +0x29  sure: per force point its value and x, y, z
+};
+#pragma pack(pop)
+
+// s_PHS_do_static: place of an object at rest
+struct s_PHS_static {
+    int m_0;
+    c_Vector3 m_pos;            // +0x04  sure
+    c_Vector3 m_rot;            // +0x10  sure
+};
+
+// world space collision triangle for the callers outside of the engine
+struct s_PHS_colface {
+    c_Vector3 m_v[3];           // +0x00  sure
+    c_Vector3 m_n;              // +0x24  sure: unit normal
+    float m_d;                  // +0x30  sure: m_n * m_v[0]
+};
 
 #endif

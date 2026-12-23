@@ -204,3 +204,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Static array with `atexit(ret)` but no `??_L`/`??_M`: the array sits in a struct with an empty destructor (`struct S { c_Vector3 v[20]; ~S() {} };`).
 - `while (1) { if (!(o = next)) break; ... }` keeps the loop test at the top; `while (next)` and `for (;;)` get rotated.
 - `__forceinline` helpers get past the inline budget in very large functions; the budget also decides whether an empty constructor is called.
+- Euler matrix (`LOG_10006b60`, `LOG_100087b0` and inline copies): assign `m[0]`..`m[15]` in natural order with the zeros in place, products as `-nz * cy * sx` and `-nx * cy * sy`.
+- One float reused for several purposes (friction, length, time) can fix the frame of a big function; a single `return res` at the end keeps `res` in memory.
+- `r / F(x)` with an identity inline gives `fdivr`; `inline void Assign(c_Vector3 *a, c_Vector3 b)` loads all three words before storing.

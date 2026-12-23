@@ -143,7 +143,7 @@ int fs_world::Step(float t)
                 break;
             next = o->m_allNext;
             if (o->m_flags & 0x80) {
-                SetSleep(o, true);
+                SetRest(o, true);
                 continue;
             }
             // an object that did not move for 3 seconds goes to sleep
@@ -151,7 +151,7 @@ int fs_world::Step(float t)
                 c_Vector3 p = PHS_MulCoordP(o->m_centerAll, c_Matrix(o->m_do->m_nod->RefMat()));
                 c_Vector3 q = Sub(p, o->m_1f8);
                 if (DotR(q, q) < 0.0025f) {
-                    SetSleep(o, true);
+                    SetRest(o, true);
                     continue;
                 }
                 o->m_1f8 = p;
@@ -161,7 +161,7 @@ int fs_world::Step(float t)
             o->m_58 = MulCoordZ(o->m_centerAll, c_Matrix(o->m_do->m_nod->RefMatC()));
             // fell out of the world
             if (m_box.z0 - 100.0f > o->m_58.z) {
-                SetSleep(o, true);
+                SetRest(o, true);
                 o->m_flags |= 0x40;
                 continue;
             }
@@ -268,7 +268,7 @@ int fs_world::Step(float t)
                         }
                     } else {
                         M_100be010(o, &hit, &n, 0, 0, 0, other, other2, mats);
-                        M_100c1b60(o, hit, n, t, mats, other2);
+                        RestTest(o, hit, n, t, (ulong *)mats, (int)other2);
                     }
                     MoveObj(o, 0.001f * n, 0, 0, 0, 0, 0);
                     if (o->m_234 > 1 && o->m_nForce > 0 && !turn) {
@@ -304,7 +304,7 @@ int fs_world::Step(float t)
                                 dir = n.Neg();
                             else
                                 dir = n;
-                            float val = sum.Len() / l.Len();
+                            float val = sum.Length() / l.Length();
                             if (val > 0.01f) {
                                 o->m_nForce = 0;
                                 o->AddForceW(dir, val);
@@ -333,7 +333,7 @@ int fs_world::Step(float t)
                         if (M_100c6cd0(o, j) == true)
                             break;
                     if (o->m_nWheel == 0 || j == o->m_nWheel) {
-                        o->m_90.AddTo(t * grav.Add(Accel(o)));
+                        o->m_90.Inc(t * grav.Add(Accel(o)));
                         M_100d3090(o);
                     }
                     TurnObj(o, step, 0, 0, 0, 0, 0);
