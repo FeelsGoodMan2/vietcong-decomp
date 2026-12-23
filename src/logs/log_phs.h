@@ -47,6 +47,9 @@ public:
     c_Vector3() {}
     c_Vector3 Sub(c_Vector3 b); // 0x10010ec0
     c_Vector3 Add(c_Vector3 b); // 0x10029dc0
+    c_Vector3 Cross(c_Vector3 b); // 0x10012930
+    void Normalize(); // 0x10012990
+    float Dot(c_Vector3 b); // 0x10029920
 };
 
 struct s_sphere { c_Vector3 m_pos; float m_r; };
@@ -90,6 +93,7 @@ public:
     int _6c[8];
     c_PHS_do *m_phs;            // +0x8c
 
+    c_Vector3 ToWorld(c_Vector3 v); // 0x100b06b0
     int M_10008790(); // 0x10008790
     c_Matrix M_100087b0(); // 0x100087b0
 
@@ -109,8 +113,8 @@ __forceinline void c_LogNode::Rebuild()
         *m_childFlags[i] |= 4;
     m_flags &= ~4;
     if (m_parent) {
+        c_Matrix t;
         if (m_trs) {
-            c_Matrix t;
             LOG_10006b60(&t, m_trs->m_rot.x, m_trs->m_rot.y, m_trs->m_rot.z, m_trs->m_scale.x, m_trs->m_scale.y, m_trs->m_scale.z, m_trs->m_pos.x, m_trs->m_pos.y, m_trs->m_pos.z);
             m_mat = LOG_10005920(m_parent->M_100087b0(), t);
         } else {
@@ -338,6 +342,18 @@ public:
             o->m_next->m_prev = o->m_prev;
     }
     inline c_PHS_cell *Child(int i);
+    // same without the local for the mask
+    c_PHS_cell *ChildM(int i)
+    {
+        if (m_child && (m_mask & (1 << i))) {
+            int k = 0;
+            int n = 0;
+            for (; k < i; k++)
+                n += (m_mask & (1 << k)) >> k;
+            return m_child[n];
+        }
+        return 0;
+    }
 
     c_PHS_cell *Get(int i); // 0x100acce0
     c_PHS_cell *Add(int i); // 0x100aca00
@@ -395,6 +411,27 @@ public:
     int Init(s_PHS_Init *p); // 0x100addd0
     int Remove(c_PHS_obj *o); // 0x100ae9b0
     void SetParent(c_PHS_obj *o, c_PHS_obj *parent); // 0x100aebe0
+    void DrawObj(c_PHS_obj *o, bool a, bool b); // 0x100aec30
+    void DrawCell(c_PHS_cell *c, bool a, bool b); // 0x100b07a0
+    void Draw(bool a, bool b); // 0x100b0840
+    void Relist(c_PHS_obj *o); // 0x100b3130
+    bool NotRelated(c_PHS_obj *o, c_PHS_obj *other, c_PHS_obj *from); // 0x100b37f0
+    void VertsToFaces(c_PHS_obj *o, bool tree); // 0x100b3c60
+    void UpdateFaces(c_PHS_obj *o, bool tree); // 0x100b3870
+    int GetFaces(c_PHS_obj *o, s_PHS_face **out, int flags); // 0x100b3e60
+    int GetFacesSphere(c_PHS_obj *o, c_Vector3 *pos, float r, s_PHS_face **out, int flags); // 0x100b3f20
+    int GetCollFaces(c_PHS_obj *o, c_Vector3 *pos, float r, s_PHS_face **out); // 0x100b4010
+    float ApplyForces(c_PHS_obj *o, float dt); // 0x100b9500
+    float MoveSphere(s_sphere *s, c_Vector3 *v, c_PHS_obj *o, c_Vector3 *hit, c_Vector3 *n); // 0x100bc0e0
+    int GridFaces(c_PHS_obj *o, s_sphere *s, float r, s_PHS_face *out, int max); // 0x100bc520
+    int GetSpheresNear(c_PHS_obj *o, c_Vector3 *pos, float r, s_sphere *out, c_PHS_obj **objs); // 0x100b4550
+    int ObjectsInSphere(s_sphere *s, c_LogNode **out, unsigned int max, int flags); // 0x100b9ab0
+    int CellInSphere(c_PHS_cell *c, s_sphere *s, c_LogNode **out, unsigned int max, int flags); // 0x100ba070
+    int CellHitLine(c_PHS_cell *c, c_Vector3 *p, c_Vector3 *d, c_LogNode **out, unsigned int max, int flags); // 0x100bac40
+    int HitFaces(c_PHS_obj *o, c_Vector3 *p, c_Vector3 *d, int *idx, float *t, c_Vector3 *n, int flags); // 0x100bb9d0
+    int HitTris(s_PHS_tri3 *tri, unsigned int num, c_Vector3 *p, c_Vector3 *d, int *idx, float *t, c_Vector3 *n); // 0x100bbbf0
+    int HitSpheres(s_sphere *s, unsigned int num, c_Vector3 *p, c_Vector3 *d, float *t, c_Vector3 *n, int *idx); // 0x100bbda0
+    void GetSphereW(c_PHS_obj *o, s_sphere *s); // 0x100bbed0
 };
 
 // inverse by LU decomposition
@@ -424,6 +461,18 @@ inline c_Vector3 PHS_MulCoord(const c_Vector3 &v, const c_Matrix &m)
     r.x = (m.m[0] * v.x + m.m[4] * v.y + m.m[8] * v.z + m.m[12]) * w;
     r.y = (m.m[1] * v.x + m.m[5] * v.y + m.m[9] * v.z + m.m[13]) * w;
     r.z = (m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z + m.m[14]) * w;
+    return r;
+}
+
+// same through a local alias pointer: the terms are evaluated in another order (this one matches more often)
+inline c_Vector3 PHS_MulCoordP(const c_Vector3 &vv, const c_Matrix &m)
+{
+    const c_Vector3 *v = &vv;
+    float w = 1.0f / (m.m[3] * v->x + m.m[7] * v->y + m.m[11] * v->z + m.m[15]);
+    c_Vector3 r;
+    r.x = (m.m[0] * v->x + m.m[4] * v->y + m.m[8] * v->z + m.m[12]) * w;
+    r.y = (m.m[1] * v->x + m.m[5] * v->y + m.m[9] * v->z + m.m[13]) * w;
+    r.z = (m.m[2] * v->x + m.m[6] * v->y + m.m[10] * v->z + m.m[14]) * w;
     return r;
 }
 

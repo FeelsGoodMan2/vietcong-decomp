@@ -195,3 +195,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `__try/__except(1)` in plain C is reproduced by MSVC6, so an `fs:[0]` frame alone is no reason to skip (its filter and handler are separate rows in functions.csv). In such a function the slot order of the outer locals depends on the variable NAMES: compile a dummy with candidate names, read the order from /FAs, rename.
 - An extra `mov [ebp-x], reg` that is never read back is the result of an inline getter (`GetId() == id`) or an inline's parameter.
 - `*p = GetViewPos(a)` in a small void inline shares the vector temporary. `if (l > 0.0f) Scale(1.0f / l);` gives the memory-based Normalize.
+- Point times matrix: the fld order changes with `const T &v`, a local alias `const T *v = &vv` or by value, and even with unrelated locals of the caller. `0 != (f & 2)` gives `and; test dl,dl`; `for (i = 0, k = -1; ...)` fixes xor/or order.
+- Which variable gets spilled: declare a pointer after the box copies, test a member mask directly instead of through a local. A local moved out of an inner `if` lets two by-value struct results share a slot.
+- `T a[1]` of a struct with a class-array member gives the `??_H` constructor call.
