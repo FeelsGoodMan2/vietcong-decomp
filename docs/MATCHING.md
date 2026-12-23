@@ -192,3 +192,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Matrix copies: `const M &m = Get(); M inv; inv = F(m);`, `M m; m = Ref();` and `M m = Get();` give different frame sizes and fld orders: try all three.
 - A static array whose class has an empty inline destructor gives the guard byte plus `atexit(ret)`. `int k = 0; int n = 0; for (; k < i; k++)` fixes the order of two `xor`s.
 - An inline called through the field (`o->m_cell->Unlink(o)`), not through the equal local, gives `cmp [eax]; mov ebp,eax`.
+- `__try/__except(1)` in plain C is reproduced by MSVC6, so an `fs:[0]` frame alone is no reason to skip (its filter and handler are separate rows in functions.csv). In such a function the slot order of the outer locals depends on the variable NAMES: compile a dummy with candidate names, read the order from /FAs, rename.
+- An extra `mov [ebp-x], reg` that is never read back is the result of an inline getter (`GetId() == id`) or an inline's parameter.
+- `*p = GetViewPos(a)` in a small void inline shares the vector temporary. `if (l > 0.0f) Scale(1.0f / l);` gives the memory-based Normalize.
