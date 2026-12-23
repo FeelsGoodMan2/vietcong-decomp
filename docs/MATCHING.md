@@ -213,3 +213,4 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `mov eax,[g]; dec eax; jne` is `switch (g) { case 1: }`. A store at the end of every switch branch is the assignment repeated in each case. Two separate `push ""` come from an inline getter returning 0 and `if (!s) Set(""); else Set(s);`.
 - `fstp` to a global after `add esp,4` and the pops: an inline setter taking a `float`.
 - `cmp eax, ebx` against a zero register where ours has `test eax, eax`: store the call result in a local first (`res = F(); if (res)`).
+- Size rounding `shr; inc; shl` is `(n / 0x1000000 + 1) * 0x1000000`; the version with shifts folds to `and; add`. `new T[n + 1]` with a non-inline constructor and destructor gives the vector iterator calls of the array Grow functions.
