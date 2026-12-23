@@ -115,7 +115,7 @@ struct s_LM_tex {
     int m_10;                   // +0x10
     int m_id;                   // +0x14
     void *m_data;               // +0x18
-    s_LM_tex();
+    s_LM_tex() throw();
     ~s_LM_tex(); // 0x100848b0
 };
 
@@ -418,12 +418,7 @@ s_LM_tex *s_LMG_app::FindTex(int id)
     return 0;
 }
 
-inline s_LM_tex *TexNew()
-{
-    return new s_LM_tex;
-}
-
-inline s_LM_tex::s_LM_tex()
+inline s_LM_tex::s_LM_tex() throw()
 {
     memset(this, 0, sizeof(*this));
     if (g_10372924->m_tex) {
@@ -433,6 +428,11 @@ inline s_LM_tex::s_LM_tex()
         g_10372924->m_tex = this;
     }
     g_10372924->m_texLast = this;
+}
+
+inline s_LM_tex *TexNew()
+{
+    return new s_LM_tex;
 }
 
 inline void TexDtor(s_LM_tex *t)

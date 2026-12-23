@@ -19,7 +19,7 @@ Matching decompilation of Vietcong 1.60: C++ that MSVC6 SP5 compiles to the orig
 - Every commit that changes annotations must also refresh `data/` and `docs/*.svg` (see loop), or CI's README check fails.
 - If a function does not match after 1–2 real attempts, mark it `// STUB: GAME 0x... <one-line reason>` and move on.
 - Skip: scalar deleting dtors (`test [esp+8],1` + `operator delete`), SEH funclets, atexit initialisers,
-  functions with `fs:[0]` frames, virtual calls on classes nobody has mapped yet.
+  virtual calls on classes nobody has mapped yet.
 
 ## Loop (game.dll; other modules work the same, with `VC_MODULE=logs` set for find.py and cdump.py)
 

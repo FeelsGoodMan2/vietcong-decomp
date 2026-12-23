@@ -51,6 +51,7 @@ Headers and libraries are taken from `VC6_DIR`.
 - `/O2`: no frame pointer; functions are COMDATs aligned to 16 bytes with `nop` padding.
 - `/G6`: Pentium Pro scheduling. Without it the instruction order differs.
 - `/MT`: static multithreaded LIBCMT (TLS imports).
+- `/GX` (`game.dll`, `logs.dll`): C++ exception frames (`push -1; push handler; mov eax, fs:[0]`) around `new X(...)` and locals with destructors.
 
 Other findings:
 - Functions from `logs.dll` are called through the import table, so declare them `__declspec(dllimport)`.

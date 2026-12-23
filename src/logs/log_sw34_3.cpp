@@ -47,7 +47,7 @@ public:
     c_Vector3 m_80;         // +0x80
     c_Vector3 m_8c;         // +0x8c
 
-    c_COM_sneak(char *name, unsigned long *n, void *p); // 0x1010abf0
+    c_COM_sneak(char *name, unsigned long *n, void *p) throw(); // 0x1010abf0
     ~c_COM_sneak();                                     // 0x1010e660
     void M_1010d390(c_Vector3 *a, float b, float c, s_COL_past_info *d); // 0x1010d390
 };

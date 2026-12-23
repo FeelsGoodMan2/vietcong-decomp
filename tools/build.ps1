@@ -21,8 +21,8 @@ $common = @("/nologo", "/c", "/MT", "/W3", "/O2", "/D", "WIN32", "/D", "NDEBUG",
 $flags = @{
     "pdcs"     = @()
     "pd3d8"    = @()
-    "logs"     = @()
-    "game"     = @("/Ob2")
+    "logs"     = @("/GX")
+    "game"     = @("/GX", "/Ob2")
     "launcher" = @()
 }
 

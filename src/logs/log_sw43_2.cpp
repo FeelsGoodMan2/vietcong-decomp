@@ -16,11 +16,10 @@ public:
     void M_100fe2d0(c_Vector3 *d); // 0x100fe2d0
 };
 
-// vector class of the static array: its empty constructor and destructor are called
-class c_PHS_vec : public c_Vector3 {
-public:
-    c_PHS_vec() {} // 0x1002e430
-    ~c_PHS_vec() {} // 0x100b3060
+// the array sits in a struct with an empty destructor (0x100b3060), which is registered with atexit
+struct s_ForceArr {
+    c_Vector3 v[20];
+    ~s_ForceArr() {}
 };
 
 c_SPO *LOG_100ff8e0(); // 0x100ff8e0
@@ -130,7 +129,7 @@ inline c_Vector3 MulCoordZ(const c_Vector3 &v, const c_Matrix &m)
 inline c_PHS_obj *Obj(c_LogNode *n) { return n->m_phs->m_obj; }
 
 // Moves all awake objects by t seconds.
-// STUB: LOGS 0x100b08c0 needs /GX (frame for the new c_SPO_Walker); fld order in the point * matrix sums, a few registers
+// STUB: LOGS 0x100b08c0 fld order in the point * matrix sums, a few registers
 int fs_world::Step(float t)
 {
     if (t > 0.0f) {
@@ -284,11 +283,11 @@ int fs_world::Step(float t)
                     TurnObj(o, step, 0, 0, 0, 0, 0);
                     if (o->m_nForce > 0 && !turn) {
                         // once more with only the part of the turning that goes around the contact point
-                        static c_PHS_vec force[20]; // 0x10f238e8
+                        static s_ForceArr force; // 0x10f238e8
                         static float forceVal[20]; // 0x10f30de0
                         int nForce = o->m_nForce;
                         for (j = 0; j < nForce; j++) {
-                            (c_Vector3 &)force[j] = o->m_force[j];
+                            force.v[j] = o->m_force[j];
                             forceVal[j] = o->m_forceVal[j];
                         }
                         c_Vector3 c = LOG_10012a70(o->m_centerAll, o->m_do->m_nod->M_100087b0());
@@ -313,7 +312,7 @@ int fs_world::Step(float t)
                             }
                         }
                         for (j = 0; j < nForce; j++) {
-                            o->m_force[j] = (c_Vector3 &)force[j];
+                            o->m_force[j] = force.v[j];
                             o->m_forceVal[j] = forceVal[j];
                         }
                         o->m_nForce = nForce;

@@ -11,11 +11,10 @@ public:
     void Release(); // 0x100fe330
 };
 
-// c_Vector3 of the original has an empty destructor, which registers the static array below with atexit
-class c_Vector3S : public c_Vector3 {
-public:
-    c_Vector3S() {}
-    ~c_Vector3S() {}
+// the array sits in a struct with an empty destructor, which is registered with atexit
+struct s_PosArr {
+    c_Vector3 v[500];
+    ~s_PosArr() {}
 };
 
 inline c_Vector3 Mul(const c_Vector3 &a, float f)
@@ -65,10 +64,10 @@ int c_PHS_obj::GetSphere(c_Vector3 *c, float *mass, float *r, int n)
         c_PHS_obj *root = this;
         while (root->m_parent)
             root = root->m_parent;
-        static c_Vector3S s_pos[500];
+        static s_PosArr s_pos;
         static float s_mass[500];
         static float s_rad[500];
-        int num = root->GetSphere(s_pos, s_mass, s_rad, 0);
+        int num = root->GetSphere(s_pos.v, s_mass, s_rad, 0);
         if (num == -1)
             return -1;
         c->x = 0;
@@ -76,14 +75,14 @@ int c_PHS_obj::GetSphere(c_Vector3 *c, float *mass, float *r, int n)
         c->z = 0;
         *mass = 0;
         for (i = 0; i < num; i++) {
-            *c = Add(*c, Mul(s_pos[i], s_mass[i]));
+            *c = Add(*c, Mul(s_pos.v[i], s_mass[i]));
             *mass += s_mass[i];
         }
         if (*mass != 0.0f)
             *c = Div(*c, *mass);
         *r = 0;
         for (i = 0; i < num; i++) {
-            float d = Dist(s_pos[i], *c) + s_rad[i];
+            float d = Dist(s_pos.v[i], *c) + s_rad[i];
             if (d > *r)
                 *r = d;
         }

@@ -199,3 +199,8 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Which variable gets spilled: declare a pointer after the box copies, test a member mask directly instead of through a local. A local moved out of an inner `if` lets two by-value struct results share a slot.
 - `T a[1]` of a struct with a class-array member gives the `??_H` constructor call.
 - Last resort for the fld order of inlined float sums: unused locals (`int a0 = o->m_n; int a0b = a0;`) in the surrounding blocks change the order without generating code (matched 0x100b9500). Try a grid of 0-4 pairs per block with permute.py. Term order in the source and variable names have no effect there.
+- `game.dll` and `logs.dll` were built with `/GX`: a C++ `fs:[0]` frame comes from `new X(...)` with a constructor that may throw or from locals with destructors; write the plain C++ and the frame appears.
+- A frame in ours that the original lacks: declare the constructor or callee `throw()` (in the original it was defined earlier in the same file).
+- Static array with `atexit(ret)` but no `??_L`/`??_M`: the array sits in a struct with an empty destructor (`struct S { c_Vector3 v[20]; ~S() {} };`).
+- `while (1) { if (!(o = next)) break; ... }` keeps the loop test at the top; `while (next)` and `for (;;)` get rotated.
+- `__forceinline` helpers get past the inline budget in very large functions; the budget also decides whether an empty constructor is called.

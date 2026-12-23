@@ -593,7 +593,7 @@ class Target:
         self.om = [x.split(" ")[0] for x in self.ol]
         self.env = dict(os.environ, PATH=BIN + ";" + os.environ["PATH"], TMP=tmp, TEMP=tmp,
                         INCLUDE=os.path.join(C.ROOT, "include") + ";" + os.path.dirname(path) + ";" + VC + r"\INCLUDE")
-        self.flags = "/nologo /c /MT /W0 /O2 /DWIN32 /DNDEBUG /D_WINDOWS".split() + (["/Ob2"] if mod == "game" else [])
+        self.flags = "/nologo /c /MT /W0 /O2 /DWIN32 /DNDEBUG /D_WINDOWS".split() + ({"game": ["/GX", "/Ob2"], "logs": ["/GX"]}.get(mod, []))
         if "_gb_" not in os.path.basename(path):
             self.flags.append("/G6")
         with open(os.path.join(tmp, "pre.h"), "w", encoding="utf-8") as f:

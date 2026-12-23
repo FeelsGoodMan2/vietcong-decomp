@@ -219,7 +219,7 @@ public:
     int m_10, m_14;             // +0x10
     int m_18, m_1c, m_20;       // +0x18
     int m_24, m_28, m_2c, m_30, m_34, m_38; // +0x24
-    c_FaceBuf()
+    c_FaceBuf() throw()
     {
         m_0 = 0;
         m_10 = 0;
