@@ -181,3 +181,7 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - One reused length variable (`l = 4; memcpy(p, &x, l); pos += l; l = n * 4; ...`) keeps `add 4` separate. `((unsigned int)p[i] & 0xff)` on a char keeps the redundant `and`.
 - Script functions: game.dll registers them in 0x101c0500 (`push fn; push "SC_Name(argtypes)ret"; push ctx; call SCR_EnableFnToScript`), so their names and argument types are the original ones. Use them, do not invent.
 - Structures that scripts pass to `SC_*` functions are in `src/game/sc_types.h` (original names and layout); include it after `c_Vector3`.
+- Array append as an inline member that returns the new element fixes the registers after `rep stosd`; `T *h = &arr[i];` at the top of a loop body gives the hoisted `lea`.
+- Right or nearly right frame size but wrong slots: map original to own stack slots on the aligned instructions, then move vectors between function and block scope (GAM_MISS_NetCame went from 24 % to 99.8 %).
+- A spilled outer counter or pointer can mean that the inner loop reuses the same variable. `not ecx; test ch,20h` is `(~flags & 0x2000)`.
+- Weapon definitions (`w_*` commands, parser WEAP_CompileFile): record in `src/game/gam_weapdef.h`.
