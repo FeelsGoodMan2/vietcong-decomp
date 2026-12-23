@@ -209,3 +209,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `r / F(x)` with an identity inline gives `fdivr`; `inline void Assign(c_Vector3 *a, c_Vector3 b)` loads all three words before storing.
 - `/GX` frames: a state set before the constructor body means members with destructors (one state each). `return Add(T(a))` with `const T &` passes the constructor's `eax`.
 - `n > 0` on an unsigned gives `jbe`, plain `n` gives `je`; `delete p` and `operator delete(p)` pick different registers. `{ char alloc; T *first, *last, *end; }` with `delete first` in the destructor is the STL `vector`.
+- A loop counter that becomes a countdown in ours but not in the original: declare the index parameter of the called (virtual) method `unsigned short`. `for (k = 1; k < 4; k++) f(&t[k - 1], &t[k])` decides which pointer is kept.
+- `mov eax,[g]; dec eax; jne` is `switch (g) { case 1: }`. A store at the end of every switch branch is the assignment repeated in each case. Two separate `push ""` come from an inline getter returning 0 and `if (!s) Set(""); else Set(s);`.
+- `fstp` to a global after `add esp,4` and the pops: an inline setter taking a `float`.
