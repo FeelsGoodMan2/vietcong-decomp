@@ -188,3 +188,7 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Switches: writing each `case x: break;` separately changes the pivot of the compare tree; `case N: r = 0; break;` keeps the case in the jump table. Block-local variables stop tail merging, function-scope ones allow it.
 - An inline that takes a class by value is not inlined when its argument contains another inline call: take `const T &`. An empty default constructor in c_Vector3/c_Matrix avoids an extra copy.
 - A frame that is only too small usually means a wrong buffer size (`text[260]`, not 256). HeapAlloc as a macro with `n*4` keeps `lea [eax*4]`, an inline Alloc gives `shl`. `if (x != N) return 0; return N;` gives `neg/sbb/and`.
+- Physics engine (logs.dll 0x100a7000-0x100dd000): classes and an address overview are in `src/logs/log_phs.h`; use it in every file of that range.
+- Matrix copies: `const M &m = Get(); M inv; inv = F(m);`, `M m; m = Ref();` and `M m = Get();` give different frame sizes and fld orders: try all three.
+- A static array whose class has an empty inline destructor gives the guard byte plus `atexit(ret)`. `int k = 0; int n = 0; for (; k < i; k++)` fixes the order of two `xor`s.
+- An inline called through the field (`o->m_cell->Unlink(o)`), not through the equal local, gives `cmp [eax]; mov ebp,eax`.
