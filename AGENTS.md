@@ -29,6 +29,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | 
 .venv/Scripts/python.exe tools/compare.py game -v --only 0xADDR | grep "≠" | grep -v "\* "   # differing lines
 .venv/Scripts/python.exe tools/dump.py ADDR...                                        # annotated disassembly: args/locals, callee signatures, strings
 .venv/Scripts/python.exe tools/cdump.py ADDR                                          # plain disassembly
+.venv/Scripts/python.exe tools/pseudo.py ADDR                                         # Ghidra pseudo-C: only for the logic of big functions
 .venv/Scripts/python.exe tools/find.py todo|scan|names ...                            # pick work, resolve imports/strings
 .venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try hand-marked statement orders
 .venv/Scripts/python.exe tools/autopermute.py game --min 90                           # finish near-miss stubs on the CPU; then --apply

@@ -61,7 +61,8 @@ Other findings:
 
 - **Ghidra 12.2** from the official release (<https://github.com/NationalSecurityAgency/ghidra/releases>), SHA-256 `2c2cd776…a7be67`. Unpacked locally in `G:\tools\ghidra_12.2_PUBLIC` (set `GHIDRA_DIR` for another path). Requires JDK 21+.
   - `powershell -File tools\ghidra_import.ps1` imports all modules into `ghidra/vietcong.gpr` (gitignored) and runs auto-analysis. Mangled exports are demangled automatically.
-  - `tools/ghidra_scripts/ExportDecompiled.java` dumps Ghidra's pseudo-C of a module as reference material.
+  - `tools/ghidra_scripts/ExportDecompiled.java` dumps Ghidra's pseudo-C of a module as reference material; `tools/pseudo.py ADDR` prints one function from it. Export (from cmd in the repo root, `logs` likewise):
+    `G:\tools\ghidra_12.2_PUBLIC\support\analyzeHeadless.bat ghidra vietcong -process game.dll -noanalysis -readOnly -scriptPath tools\ghidra_scripts -postScript ExportDecompiled.java G:\vietcong-decomp\build\ghidra\game.c`
   - Start the GUI with `G:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat` → *File → Open Project* → `ghidra/vietcong.gpr`.
 - **dumpbin** from VS 2022 is enough for disassembly; `tools/find_functions.py` uses it.
 
