@@ -219,3 +219,4 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - An unexplained value kept on the stack is often an earlier variable reused for something else (`num` of buttons, later a height; `&got`): merge the two variables. Large frames of switch-local variables shrink with one struct at function scope.
 - `cmp eax, esi` (zero register) after a call used as a condition: a nested `?:` in an inline, `(f & 2) ? 0 : (f & 4) ? 1 : p ? p->F() : 0`; the `&&`/`||` form gives `test eax, eax`.
 - `(float)(m * 3.0f) / (d * 12.566371f)` keeps the two `fmul` when `d` was just set to a constant; without the cast they are folded.
+- Very large float functions: write several equivalent helpers (`Mul`/`Dot`/`Len`/`Add`/`Sub` with by-value, `const &` and member forms) and choose one per call site by the aligned diff; greedy search over the call sites gains 1-4 points per function (MoveObj, TurnObj and the impact reached 93-95 % aligned this way).

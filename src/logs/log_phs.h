@@ -489,6 +489,15 @@ public:
     bool LineHitsBox(c_PHS_obj *o, c_Vector3 *a, c_Vector3 *b, float r); // 0x100bd0f0
     bool RestTest(c_PHS_obj *o, c_Vector3 p, c_Vector3 n, float dt, ulong *mats, int soft); // 0x100c1b60
     int HitItem(c_PHS_obj *o, int second, c_Vector3 *p, c_Vector3 *d, float *t, c_COM_ColMat **mat, c_Vector3 *n, int *item, float r); // 0x100c4ea0
+    // box (lo, hi) that o sweeps while moving by d, in the object space given by inv
+    void M_100d14d0(c_PHS_obj *o, c_Vector3 *d, c_Matrix *inv, c_Vector3 *hi, c_Vector3 *lo); // 0x100d14d0
+    // drops the faces outside of the box, returns the new count
+    int M_100d1220(s_PHS_face **f, int n, c_Matrix *inv, c_Vector3 *hi, c_Vector3 *lo); // 0x100d1220
+    void M_100d1dd0(c_PHS_obj *o, c_Vector3 *d); // 0x100d1dd0
+    // same as M_100d14d0 for turning during t seconds
+    void M_100d1690(c_PHS_obj *o, float t, c_Vector3 *hi, c_Vector3 *lo); // 0x100d1690
+    // sound of o hitting something at pos with the change of speed v; m0, m1: material numbers of both sides
+    void M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, unsigned long m0, unsigned long m1); // 0x100cf8d0
     c_Vector3 M_100cc570(c_PHS_obj *o, c_Vector3 *a); // 0x100cc570
 
     // out of the list of all objects, all motion cleared

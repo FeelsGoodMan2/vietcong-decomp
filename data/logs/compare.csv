@@ -1143,6 +1143,8 @@ address,name,size,match
 0x100b3f20,fs_world::GetFacesSphere,240,100.00
 0x100b4010,fs_world::GetCollFaces,1344,99.70
 0x100b4550,fs_world::GetSpheresNear,912,100.00
+0x100b48e0,fs_world::MoveObj,8304,17.28
+0x100b6990,fs_world::TurnObj,11120,17.45
 0x100b9500,fs_world::ApplyForces,1424,100.00
 0x100b9ab0,fs_world::ObjectsInSphere,1472,100.00
 0x100ba070,fs_world::CellInSphere,1008,87.70
@@ -1160,6 +1162,7 @@ address,name,size,match
 0x100bcdd0,fs_world::SphereInBox,800,100.00
 0x100bd0f0,fs_world::LineHitsBox,2816,93.82
 0x100bdbf0,fs_world::SetForceTree,1056,100.00
+0x100be010,fs_world::M_100be010,13760,20.26
 0x100c1660,fs_world::AddMomentum,1280,100.00
 0x100c1b60,fs_world::RestTest,3808,72.27
 0x100c2a20,fs_world::GetKinetics,944,100.00
