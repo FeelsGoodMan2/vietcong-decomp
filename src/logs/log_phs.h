@@ -116,6 +116,9 @@ public:
     // the original inlines the recursive flag test one level or not at all
     __forceinline void Update() { if (!(m_flags & 2) && ((m_flags & 4) || (m_parent && m_parent->M_10008790()))) Rebuild(); }
     __forceinline void UpdateC() { if (!(m_flags & 2) && M_10008790()) Rebuild(); }
+    // matrix out of date; as ?: the compare after the call uses the zero register (cmp eax, esi)
+    __forceinline int IsOld() { return (m_flags & 2) ? 0 : (m_flags & 4) ? 1 : m_parent ? m_parent->M_10008790() : 0; }
+    __forceinline c_Matrix GetMatT() { if (IsOld()) Rebuild(); return m_mat; }
     __forceinline c_Matrix GetMat() { Update(); return m_mat; }
     __forceinline c_Matrix &RefMatC() { UpdateC(); return m_mat; }
     __forceinline c_Matrix &RefMat() { Update(); return m_mat; }
@@ -425,6 +428,11 @@ public:
     void LoadSounds(); // 0x100ad2d0
     void ReindexMats(c_PHS_obj *o); // 0x100add30
     int Init(s_PHS_Init *p); // 0x100addd0
+    // new object from a mesh, or as a copy of another one; put into the world lists unless flags & 2
+    c_PHS_obj *Create(c_PHS_do *d, int nExt, s_PHS_face **ext, float mass, float f, c_Vector3 *center, int flags, c_COM_ColMat *mat, int nFace,
+                      c_Vector3 *corners, c_COM_ColMat **faceMat, int nTri3, c_Vector3 *tri3, c_COM_ColMat **tri3Mat, int nSph, s_sphere *sph,
+                      s_sphere *own, float dens, int q, float r, float t, c_Vector3 *u, bool s); // 0x100ade30
+    c_PHS_obj *CreateCopy(c_PHS_do *d, c_PHS_obj *from, int flags, int a); // 0x100ae450
     int Remove(c_PHS_obj *o); // 0x100ae9b0
     void SetParent(c_PHS_obj *o, c_PHS_obj *parent); // 0x100aebe0
     void DrawObj(c_PHS_obj *o, bool a, bool b); // 0x100aec30

@@ -1095,6 +1095,8 @@ address,name,size,match
 0x100a7140,LOG_100a7140,32,100.00
 0x100a7160,PHS_GetSndPhsInfo,176,100.00
 0x100a7210,LOG_100a7210,352,100.00
+0x100a73a0,c_PHS_obj::c_PHS_obj,7072,36.23
+0x100a8f30,c_PHS_obj::c_PHS_obj,5936,60.95
 0x100aa660,c_PHS_obj::~c_PHS_obj,1712,98.95
 0x100aad10,c_PHS_obj::AddForce,96,100.00
 0x100aad70,c_PHS_obj::AddForceW,992,100.00
@@ -1117,6 +1119,8 @@ address,name,size,match
 0x100ad2d0,fs_world::LoadSounds,2448,19.08
 0x100add30,fs_world::ReindexMats,160,100.00
 0x100addd0,fs_world::Init,96,100.00
+0x100ade30,fs_world::Create,1600,80.25
+0x100ae450,fs_world::CreateCopy,1376,94.40
 0x100ae9b0,fs_world::Remove,560,99.82
 0x100aebe0,fs_world::SetParent,48,100.00
 0x100aec30,fs_world::DrawObj,6656,17.47

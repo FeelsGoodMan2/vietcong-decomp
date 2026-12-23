@@ -217,3 +217,5 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - A destructor of the original without vtable stores is the implicit one: do not define it, annotate it with the definition inside `#if 0` (see log_sw50_4.cpp). A second constructor overload that is only declared reproduces mixed inline and called member constructors.
 - mpilib helpers: `short p = *(int *)&global_precision;` gives `mov eax,[g]; mov si,ax`. No unwind state before a call inside a constructor: the callee is `throw()` or the call is part of a member's constructor.
 - An unexplained value kept on the stack is often an earlier variable reused for something else (`num` of buttons, later a height; `&got`): merge the two variables. Large frames of switch-local variables shrink with one struct at function scope.
+- `cmp eax, esi` (zero register) after a call used as a condition: a nested `?:` in an inline, `(f & 2) ? 0 : (f & 4) ? 1 : p ? p->F() : 0`; the `&&`/`||` form gives `test eax, eax`.
+- `(float)(m * 3.0f) / (d * 12.566371f)` keeps the two `fmul` when `d` was just set to a constant; without the cast they are folded.
