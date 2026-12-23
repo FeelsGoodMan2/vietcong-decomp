@@ -214,3 +214,5 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `fstp` to a global after `add esp,4` and the pops: an inline setter taking a `float`.
 - `cmp eax, ebx` against a zero register where ours has `test eax, eax`: store the call result in a local first (`res = F(); if (res)`).
 - Size rounding `shr; inc; shl` is `(n / 0x1000000 + 1) * 0x1000000`; the version with shifts folds to `and; add`. `new T[n + 1]` with a non-inline constructor and destructor gives the vector iterator calls of the array Grow functions.
+- A destructor of the original without vtable stores is the implicit one: do not define it, annotate it with the definition inside `#if 0` (see log_sw50_4.cpp). A second constructor overload that is only declared reproduces mixed inline and called member constructors.
+- mpilib helpers: `short p = *(int *)&global_precision;` gives `mov eax,[g]; mov si,ax`. No unwind state before a call inside a constructor: the callee is `throw()` or the call is part of a member's constructor.

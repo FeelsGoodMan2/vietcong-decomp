@@ -425,6 +425,7 @@ address,name,size,match
 0x10043c80,CRPT_CreateCertificateFolder,720,96.94
 0x10043f50,CRPT_CheckCertificateFolder,800,94.00
 0x10044270,CRPT_GenerateKey,112,100.00
+0x100442e0,c_CRPT_Key::Generate,368,100.00
 0x10044460,c_LogKeyBase::M_10044460,32,100.00
 0x10044920,s_LogDigits::s_LogDigits,32,100.00
 0x10044940,c_LogHashList::Clear,112,100.00
@@ -487,6 +488,7 @@ address,name,size,match
 0x1004b390,c_LogUvMesh::Release,128,100.00
 0x1004b410,c_LogUvMeshList::Clear,48,100.00
 0x1004b8d0,c_LogUvPacker::M_1004b8d0,400,100.00
+0x1004bd70,c_LogUvPage::M_1004bd70,480,93.54
 0x1004c980,c_LogMat4::Mul,144,100.00
 0x1004ca10,c_LogMat4::RotZ,64,100.00
 0x1004ca50,c_LogUvPage::MinMax,272,100.00
@@ -553,6 +555,7 @@ address,name,size,match
 0x10056cd0,c_LogDownload::Wait,32,100.00
 0x10056cf0,c_LogDownload::c_LogDownload,64,100.00
 0x10056d40,c_LogDownload::Release,64,100.00
+0x10056d80,HTTP_NewFile,144,100.00
 0x10056e10,COM_InitI3D,144,100.00
 0x10056ea0,COM_ReleaseI3D,48,100.00
 0x10056ed0,LOG_10056ed0,224,100.00
@@ -872,6 +875,7 @@ address,name,size,match
 0x10086980,LOG_10086980,272,12.50
 0x10086bf0,LOG_10086bf0,448,25.89
 0x10086db0,LOG_10086db0,400,63.25
+0x10086f30,LOG_10086f30,400,100.00
 0x1008a460,LOG_1008a460,80,100.00
 0x1008c440,LOG_1008c440,80,100.00
 0x1008c490,LOG_1008c490,128,100.00
@@ -1108,6 +1112,7 @@ address,name,size,match
 0x100b07a0,fs_world::DrawCell,160,100.00
 0x100b0840,fs_world::Draw,128,100.00
 0x100b08c0,fs_world::Step,10144,27.12
+0x100b3070,LOG_100b3070,192,100.00
 0x100b3130,fs_world::Relist,1744,57.40
 0x100b37f0,fs_world::NotRelated,128,100.00
 0x100b3870,fs_world::UpdateFaces,1008,100.00
@@ -1248,9 +1253,17 @@ address,name,size,match
 0x100eac10,COM_RenderFacesOverScreen,192,100.00
 0x100eace0,REN_setfog,208,100.00
 0x100eadf0,c_LogInteger::c_LogInteger,96,100.00
+0x100eaf00,c_LogInteger::Randomize,528,100.00
 0x100eb110,c_LogInteger::c_LogInteger,64,100.00
+0x100eb150,LOG_100eb150,240,100.00
 0x100eb240,c_LogInteger::Generate,96,100.00
 0x100eb2a0,c_Big::M_100eb2a0,208,16.35
+0x100eb650,LOG_100eb650,224,100.00
+0x100eb730,LOG_100eb730,272,100.00
+0x100eb840,LOG_100eb840,272,100.00
+0x100eb950,LOG_100eb950,144,100.00
+0x100eb9e0,LOG_100eb9e0,192,100.00
+0x100ebaa0,LOG_100ebaa0,640,30.94
 0x100ebd20,LOG_100ebd20,48,100.00
 0x100ebd50,mp_addc,112,100.00
 0x100ebdc0,mp_shift_right_bits,176,100.00
@@ -1267,8 +1280,22 @@ address,name,size,match
 0x100ece00,countbits,112,100.00
 0x100ece70,mp_modexp,976,100.00
 0x100ed240,LOG_100ed240,128,100.00
+0x100ed2c0,LOG_100ed2c0,512,100.00
 0x100eda90,LOG_100eda90,80,100.00
+0x100edae0,LOG_100edae0,688,50.29
+0x100ee080,LOG_100ee080,608,100.00
+0x100ee2e0,LOG_100ee2e0,240,100.00
+0x100ee3d0,LOG_100ee3d0,176,100.00
+0x100ee480,c_RSAPub::c_RSAPub,304,100.00
+0x100ee650,c_RSAPub::~c_RSAPub,176,100.00
+0x100ee720,c_RSAPub::Encrypt,592,100.00
+0x100ee970,c_RSAPub::Decrypt,640,22.66
+0x100eebf0,c_RSAPub::Verify,176,100.00
+0x100eeca0,c_InvRSA::c_InvRSA,384,100.00
+0x100eeea0,c_InvRSA::~c_InvRSA,432,100.00
 0x100efc80,c_LogInteger::BitCount,128,12.50
+0x100efd20,c_InvRSA::SignRaw,592,100.00
+0x100eff70,c_InvRSA::Decrypt,640,17.34
 0x100f01e0,c_RandomNumberGenerator::GenerateBit,48,100.00
 0x100f0210,c_RandomNumberGenerator::GenerateBlock,48,100.00
 0x100f0240,c_RandomNumberGenerator::GenerateWord32,144,16.67
@@ -1489,6 +1516,7 @@ address,name,size,match
 0x1010ad10,c_COM_sneak::c_COM_sneak,256,100.00
 0x1010c940,LOG_1010c940,208,37.50
 0x1010e660,c_COM_sneak::~c_COM_sneak,224,100.00
+0x1010efc0,COM_SNEAK_Create,192,100.00
 0x1010f080,COM_SNEAK_Create,64,100.00
 0x1010f0c0,COM_SNEAK_Release,48,100.00
 0x1010f0f0,COM_SNEAK_Move,32,100.00
@@ -1663,6 +1691,7 @@ address,name,size,match
 0x10126890,c_RecvQueue::Run,416,100.00
 0x10126a30,c_RecvQueue::Add,160,100.00
 0x10126ad0,c_RecvQueue::SendPending,400,26.50
+0x10126d10,UNET_NewConnection,112,100.00
 0x101281b0,UTXT_GetFolder,16,100.00
 0x101281c0,UTXT_LogCharacters,208,100.00
 0x10128290,UTXT_LogSpaces,256,100.00
@@ -1687,7 +1716,11 @@ address,name,size,match
 0x10128bf0,LOG_10128bf0,64,95.31
 0x10128c30,LOG_10128c30,400,100.00
 0x10128dc0,AVI_PlayAVI,736,100.00
+0x101290a0,c_LogScript::c_LogScript,240,100.00
+0x10129190,c_LogScript::~c_LogScript,96,100.00
 0x101291f0,LOG_101291f0,32,100.00
+0x10129210,SCR_LoadScript,576,49.65
+0x10129450,SCR_LoadScript2,496,48.19
 0x10129650,SCR_EnableFnToScript,64,100.00
 0x10129690,SCR_ExecScript,416,100.00
 0x10129830,SCR_GetExecError,48,100.00
@@ -1730,6 +1763,7 @@ address,name,size,match
 0x1012c900,SDB_LIST::M_1012c900,592,100.00
 0x1012cb50,SDB_LIST::M_1012cb50,608,100.00
 0x1012cdb0,SDB_LIST::M_1012cdb0,384,100.00
+0x1012d250,SDB_LIST::M_1012d250,192,90.10
 0x1012d310,SDB_LIST::M_1012d310,192,100.00
 0x1012d3d0,SDB_LIST::M_1012d3d0,336,100.00
 0x1012d520,SDB_LIST::M_1012d520,80,100.00
@@ -1985,6 +2019,7 @@ address,name,size,match
 0x1013d670,COM_DesktopWrite,64,100.00
 0x1013d6b0,COM_LZW_Compress,128,100.00
 0x1013d730,COM_LZW_Decompress,128,100.00
+0x1013d7b0,COM_DoVersionsTest,256,100.00
 0x1013d8b0,COM_AddToLogFile,368,100.00
 0x1013db50,COM_RemoveDirectory,48,100.00
 0x1013db80,LOG_1013db80,352,100.00
