@@ -302,7 +302,8 @@ c_PHS_obj::~c_PHS_obj()
     m_38c = 0;
     m_390 = 0;
     m_dens = 2000.0f;
-    m_398 = PHS_Radius(m_mass, 3.9788734e-05f) /* 1 / (4 pi 2000) */;
+    // 1 / (4 pi 2000)
+    m_398 = PHS_Radius(m_mass, 3.9788734e-05f);
     m_39c = 0;
     m_3a0 = m_radiusAll * 2.0f;
     m_3a8.x = m_3a8.y = m_3a8.z = 0;

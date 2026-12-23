@@ -59,7 +59,8 @@ inline void MatRotAxis(c_Matrix *m, const c_Vector3 &a, float ang)
 }
 
 // Turns the object around its centre by all force points; always returns 1.
-// STUB: LOGS 0x100b9500 fld order in the point * matrix sums
+// The unused locals a*, b* generate no code; they only fix the order of the fld in the point * matrix sums.
+// FUNCTION: LOGS 0x100b9500
 float fs_world::ApplyForces(c_PHS_obj *o, float dt)
 {
     c_Matrix m = o->m_do->m_nod->GetMatC();
@@ -69,6 +70,10 @@ float fs_world::ApplyForces(c_PHS_obj *o, float dt)
     rot.m[0] = rot.m[5] = rot.m[10] = rot.m[15] = 1.0f;
     bool turned = false;
     for (int i = 0; i < o->m_nForce; i++) {
+        int a0 = o->m_nVert;
+        int a0b = a0;
+        int a1 = o->m_nVert;
+        int a1b = a1;
         c_Vector3 d = Sub(PHS_MulCoord(o->m_force[i], m), c);
         d = LOG_10012a70(d, rot);
         d.Normalize();
@@ -81,6 +86,12 @@ float fs_world::ApplyForces(c_PHS_obj *o, float dt)
         }
     }
     if (turned) {
+        int b0 = o->m_nVert;
+        int b0b = b0;
+        int b1 = o->m_nVert;
+        int b1b = b1;
+        int b2 = o->m_nVert;
+        int b2b = b2;
         c_LogMat4 t0, t1;
         t0.Translate(-c.x, -c.y, -c.z);
         t1.Translate(c.x, c.y, c.z);
