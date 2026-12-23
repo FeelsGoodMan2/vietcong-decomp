@@ -185,3 +185,6 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Right or nearly right frame size but wrong slots: map original to own stack slots on the aligned instructions, then move vectors between function and block scope (GAM_MISS_NetCame went from 24 % to 99.8 %).
 - A spilled outer counter or pointer can mean that the inner loop reuses the same variable. `not ecx; test ch,20h` is `(~flags & 0x2000)`.
 - Weapon definitions (`w_*` commands, parser WEAP_CompileFile): record in `src/game/gam_weapdef.h`.
+- Switches: writing each `case x: break;` separately changes the pivot of the compare tree; `case N: r = 0; break;` keeps the case in the jump table. Block-local variables stop tail merging, function-scope ones allow it.
+- An inline that takes a class by value is not inlined when its argument contains another inline call: take `const T &`. An empty default constructor in c_Vector3/c_Matrix avoids an extra copy.
+- A frame that is only too small usually means a wrong buffer size (`text[260]`, not 256). HeapAlloc as a macro with `n*4` keeps `lea [eax*4]`, an inline Alloc gives `shl`. `if (x != N) return 0; return N;` gives `neg/sbb/and`.
