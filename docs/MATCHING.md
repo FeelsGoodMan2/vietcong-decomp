@@ -220,3 +220,4 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `cmp eax, esi` (zero register) after a call used as a condition: a nested `?:` in an inline, `(f & 2) ? 0 : (f & 4) ? 1 : p ? p->F() : 0`; the `&&`/`||` form gives `test eax, eax`.
 - `(float)(m * 3.0f) / (d * 12.566371f)` keeps the two `fmul` when `d` was just set to a constant; without the cast they are folded.
 - Very large float functions: write several equivalent helpers (`Mul`/`Dot`/`Len`/`Add`/`Sub` with by-value, `const &` and member forms) and choose one per call site by the aligned diff; greedy search over the call sites gains 1-4 points per function (MoveObj, TurnObj and the impact reached 93-95 % aligned this way).
+- Style `Set(int id, ...)` switches match when the cases stand in the order of the original blocks. A message handler that reuses its return variable for data (`res = n; ... return res`) keeps the original's register.
