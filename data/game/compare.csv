@@ -2875,7 +2875,7 @@ address,name,size,match
 0x101ca450,c_weap::MountedGunSound,592,98.99
 0x101ca6a0,c_weap::CanReload,320,86.25
 0x101ca7f0,c_GAM_weapon::Func_101ca7f0,160,100.00
-0x101ca890,c_weap::Trigger,2800,99.79
+0x101ca890,c_weap::Trigger,2800,100.00
 0x101cb380,GAM_BodyHitFx,320,64.69
 0x101cb4c0,GAM_MISS_NetCame,2336,99.79
 0x101cbde0,GAM_WEAP_SetDamageDO,192,100.00

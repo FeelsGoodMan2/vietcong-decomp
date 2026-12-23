@@ -136,7 +136,7 @@ public:
     int m_mine;                     // +0xf8
 };
 
-// STUB: GAME 0x101ca890 ecx/edx swapped in the test of the continuous fire flag
+// FUNCTION: GAME 0x101ca890
 void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
 {
     c_Vector3 q;
@@ -161,7 +161,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
     if (m_def->m_item) {
         if (m_own->m_68c == 0.0f && fire == 1) {
             switch (m_def->m_item) {
-            case 1:                 // medkit
+            case 1:
+                // medkit
                 if (m_own->FindNearWoundedFriend(&w)) {
                     m_own->USE_DoHeal(w, 1);
                     m_own->ReleaseWeaponAfterTime(this, 2.3f);
@@ -173,19 +174,22 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                     return;
                 }
                 break;
-            case 2:                 // medbag
+            case 2:
+                // medbag
                 if (m_own->m_2d0->IsWounded())
                     m_own->USE_DoHeal(m_own, 2);
                 else if (m_own->FindNearWoundedFriend(&w))
                     m_own->USE_DoHeal(w, 2);
                 break;
-            case 3:                 // ammobag
+            case 3:
+                // ammobag
                 if (m_own->FindNear_1017b1c0(&w))
                     m_own->USE_GiveAmmo(w);
                 else
                     m_own->USE_GiveAmmo(m_own);
                 break;
-            case 7:                 // intel
+            case 7:
+                // intel
                 if (m_own->m_400)
                     m_own->SelectSlot(2, 0, 0);
                 else if (m_own->m_3fc)
@@ -196,7 +200,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
             }
         }
         switch (m_def->m_item) {
-        case 5:                     // grenades
+        case 5:
+            // grenades
         case 11:
             if (m_c4 == 0.0f && !m_state) {
                 if (fire == 1) {
@@ -217,12 +222,14 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                         m_state = 1;
                     break;
                 }
-            } else if (m_state == 1) {
+            }
+            else if (m_state == 1) {
                 m_state = 2;
                 if (fire) {
                     m_c8 = 1;
                     m_own->SetAction(2, 1);
-                } else {
+                }
+                else {
                     m_c8 = 2;
                     m_own->SetAction(4, 1);
                 }
@@ -230,7 +237,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                     g_10803618.Play(4, 0);
             }
             break;
-        case 8:                     // booby trap
+        case 8:
+            // booby trap
             if (fire == 1) {
                 switch (m_state) {
                 case 2:
@@ -263,27 +271,32 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                         g_102198d8++;
                         m_bc = 1.0f;
                         m_state = 1;
-                    } else
+                    }
+                    else
                         COM_message("Cannot place pin_A");
                     break;
                 }
-            } else if (click) {
+            }
+            else if (click) {
                 if (m_def->m_item == 8) {
                     switch (m_state) {
-                    case 2: {
-                        m_state = 0;
-                        int own = m_own->GetNetId();
-                        s_GAM_mobj *o = GAM_FindMobj(own, m_c8);
-                        if (o && o->m_0)
-                            GAM_10165570(own, o->m_0, 0);
-                        m_c8 = 0;
-                        break;
-                    }
+                    case 2:
+                        {
+                            m_state = 0;
+                            int own = m_own->GetNetId();
+                            s_GAM_mobj *o = GAM_FindMobj(own, m_c8);
+                            if (o && o->m_0) {
+                                GAM_10165570(own, o->m_0, 0);
+                            }
+                            m_c8 = 0;
+                            break;
+                        }
                     }
                 }
             }
             break;
-        case 9:                     // lightstick
+        case 9:
+            // lightstick
             if (m_bc == 0.0f && fire == 1 && m_own == g_1080d458) {
                 g_10803618.Play(2, 0);
                 m_own->RemoveAmmo(0x16, 1);
@@ -292,7 +305,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                     m_dc = 1.0f;
             }
             break;
-        case 12:                    // claymore
+        case 12:
+            // claymore
             if (fire == 1) {
                 switch (m_state) {
                 case 2:
@@ -319,7 +333,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
                         m_state = 1;
                         m_bc = 1.0f;
                         ToggleBayonet();
-                    } else
+                    }
+                    else
                         COM_message("Cannot place mine");
                     break;
                 }
@@ -358,18 +373,21 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
             if (!(fire & 2))
                 return;
             s_WEAP_batch *b = &m_def->m_batches[m_curBatch];
-            if (!(b->m_flags & WEAP_BF_CONTFIRE))
+            unsigned int v = b->m_flags;
+            if (!(v & WEAP_BF_CONTFIRE))
                 return;
         }
         short id = GetCurBatchMagazineId();
-        short need = m_def->m_batches[m_curBatch].m_ammos;
+        float k2 = m_def->m_batches[m_curBatch].m_ammos;
+        short need = k2;
         if (m_own) {
             m_own->SetMax_6e8(0, GAM_Rnd1() * 4.0f + 8.0f);
             if (m_def->m_mag[id].m_size > 0) {
                 if (m_mag[id] >= need) {
                     Shot();
                     m_mag[id] -= need;
-                } else if (m_own->GetAmmo(m_def->m_mag[id].m_ammoType) > 0)
+                }
+                else if (m_own->GetAmmo(m_def->m_mag[id].m_ammoType) > 0)
                     StartReload(1);
                 else if (m_own->m_678)
                     m_own->AddAmmo(m_def->m_mag[id].m_ammoType, m_def->m_mag[id].m_size);
@@ -393,7 +411,8 @@ void c_weap::Trigger(int fire, int alt, int click, c_Vector3 *dir)
     if ((fire & 1) || ((fire & 2) && (m_def->m_batches[0].m_flags & WEAP_BF_CONTFIRE))) {
         m_curBatch = 0;
         m_24 = 0;
-    } else if ((alt & 1) || ((alt & 2) && (m_def->m_batches[1].m_flags & WEAP_BF_CONTFIRE))) {
+    }
+    else if ((alt & 1) || ((alt & 2) && (m_def->m_batches[1].m_flags & WEAP_BF_CONTFIRE))) {
         m_24 = 0;
         m_curBatch = 1;
     }
