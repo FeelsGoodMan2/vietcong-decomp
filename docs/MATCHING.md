@@ -212,3 +212,4 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - A loop counter that becomes a countdown in ours but not in the original: declare the index parameter of the called (virtual) method `unsigned short`. `for (k = 1; k < 4; k++) f(&t[k - 1], &t[k])` decides which pointer is kept.
 - `mov eax,[g]; dec eax; jne` is `switch (g) { case 1: }`. A store at the end of every switch branch is the assignment repeated in each case. Two separate `push ""` come from an inline getter returning 0 and `if (!s) Set(""); else Set(s);`.
 - `fstp` to a global after `add esp,4` and the pops: an inline setter taking a `float`.
+- `cmp eax, ebx` against a zero register where ours has `test eax, eax`: store the call result in a local first (`res = F(); if (res)`).
