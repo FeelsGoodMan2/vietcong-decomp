@@ -360,6 +360,7 @@ address,name,size,match
 0x10018590,c_GAM_hnode2::Handle,80,68.75
 0x10018840,c_GAM_table::Notify,1424,44.38
 0x10018dd0,c_GAM_listBox::Resize,80,100.00
+0x10018e20,c_GAM_w83b8::Paint,2240,16.34
 0x100196d0,GAM_SliderCb,96,100.00
 0x10019770,c_GAM_arr16::Insert,144,100.00
 0x10019800,c_GAM_arr16::Grow,336,100.00
@@ -1454,6 +1455,7 @@ address,name,size,match
 0x100dda80,c_GAM_saveDlg14::SetShot,320,75.94
 0x100ddbb0,c_GAM_saveDlg14::HandleMsg,1008,56.15
 0x100de1a0,GAM_100de1a0,32,100.00
+0x100de1c0,c_GAM_w871c::c_GAM_w871c,2960,100.00
 0x100ded70,c_GAM_w871c::~c_GAM_w871c,128,100.00
 0x100dedf0,c_GAM_sgDlg::SaveReg,224,100.00
 0x100deed0,c_GAM_sgDlg::Notify,1056,100.00
@@ -1469,6 +1471,7 @@ address,name,size,match
 0x100e0d70,c_GAM_okDlg::Validate,128,88.28
 0x100e0df0,c_GAM_hudSel::Commit,240,100.00
 0x100e0ee0,GAM_OkNodeMsg,96,100.00
+0x100e0f40,c_GAM_w8774::c_GAM_w8774,4032,91.84
 0x100e1f30,c_GAM_w8774::~c_GAM_w8774,336,100.00
 0x100e2080,c_GAM_closeNode::Close,48,100.00
 0x100e2460,c_GAM_mpList::GetText,1200,100.00
@@ -1492,6 +1495,7 @@ address,name,size,match
 0x100e4320,GAM_GuiInit,112,100.00
 0x100e4390,GAM_100e4390,80,100.00
 0x100e43e0,GAM_100e43e0,1280,99.92
+0x100e48e0,GAM_100e48e0,1760,46.99
 0x100e4fc0,GAM_100e4fc0,80,100.00
 0x100e5010,GG_SPLASH_Init,1472,97.69
 0x100e55d0,GG_SPLASH_DoTick,672,87.65
@@ -1499,6 +1503,7 @@ address,name,size,match
 0x100e5900,GAM_100e5900,1184,34.04
 0x100e5d60,GAM_100e5d60,64,100.00
 0x100e5da0,GAM_100e5da0,48,100.00
+0x100e5dd0,GAM_100e5dd0,1776,100.00
 0x100e64c0,GAM_MenuShutdown,864,62.38
 0x100e6830,GAM_100e6830,48,100.00
 0x100e6860,GAM_RedrawSides,192,100.00
@@ -1510,7 +1515,9 @@ address,name,size,match
 0x100e6cb0,c_GAM_e6cTree::FreeTree,144,100.00
 0x100e6d40,c_GAM_e6d40::Func_100e6d40,16,100.00
 0x100e6d50,c_GAM_e6d50::LoadFile,192,100.00
+0x100e6e10,s_GAM_pageMan::Func_100e6e10,4448,15.27
 0x100e7f90,c_GAM_newsView::SetText,304,100.00
+0x100e80c0,GAM_NewsProc,4032,19.84
 0x100e8f40,c_GAM_news5::Layout,272,100.00
 0x100e9050,c_GAM_console::AddLine,304,25.99
 0x100e9170,c_GAM_helpFile::ParseHead,432,100.00
@@ -1531,6 +1538,7 @@ address,name,size,match
 0x100eacb0,GAM_100eacb0,64,100.00
 0x100eacf0,GAM_100eacf0,32,100.00
 0x100ead10,GAM_100ead10,96,50.00
+0x100ead70,GAM_100ead70,2976,97.68
 0x100eb910,GAM_MMLog,192,100.00
 0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100eba40,GAM_FreeMeshA,256,100.00
@@ -1551,9 +1559,14 @@ address,name,size,match
 0x100eea00,GAM_FreeMeshB,176,100.00
 0x100eeab0,GAM_FreeTwoBufs,96,100.00
 0x100eeb10,c_GAM_efCall::Call,32,100.00
+0x100eeb50,c_GAM_mpWnd::c_GAM_mpWnd,4288,78.73
 0x100efc40,c_GAM_w886c::~c_GAM_w886c,560,100.00
 0x100efe70,c_GAM_efe70::Func_100efe70,352,100.00
+0x100effd0,c_GAM_mpWnd::HostMsg,1776,36.37
 0x100f06c0,c_GAM_mpWnd::OnTimer,256,100.00
+0x100f07c0,c_GAM_mpWnd::HandleMsg,3664,23.58
+0x100f15f0,c_GAM_mpWnd::Layout,2944,98.81
+0x100f2170,c_GAM_mpWnd::SetPage,7568,31.30
 0x100f41a0,c_GAM_mpWnd::Refresh,528,100.00
 0x100f4cf0,c_GAM_srvBrowser::SaveFilters,384,100.00
 0x100f4e70,c_GAM_favs::Load,1040,26.63
@@ -1578,6 +1591,7 @@ address,name,size,match
 0x100f9cd0,GAM_FreeFree4,128,100.00
 0x100f9d50,GAM_SaveServerOpts,288,34.72
 0x100f9e50,GAM_100f9e50,48,100.00
+0x100f9ea0,c_GAM_w88f0::c_GAM_w88f0,6528,99.31
 0x100fb830,c_GAM_nodeF0::~c_GAM_nodeF0,128,100.00
 0x100fbea0,c_GAM_srvEdit::ReadTexts,336,100.00
 0x100fcfb0,c_GAM_keyDlg::OnCheck,240,100.00
@@ -1585,6 +1599,7 @@ address,name,size,match
 0x100fd200,c_GAM_optPage::SetOpt,336,82.14
 0x100fd370,c_GAM_w891c::c_GAM_w891c,1632,66.79
 0x100fda00,c_GAM_w891c::~c_GAM_w891c,288,100.00
+0x100fdb20,c_GAM_cfgDlg::HandleMsg,2656,62.09
 0x100fe590,c_GAM_srvDlg::Layout,400,100.00
 0x100fe720,c_GAM_vmDlg::ShowVal,352,100.00
 0x100fe880,c_GAM_vmDlg::Show,320,39.06
@@ -1604,6 +1619,7 @@ address,name,size,match
 0x101004a0,c_GAM_optPanel::Refresh,128,100.00
 0x10100520,c_GAM_optPageA::SetNames,352,53.98
 0x10100680,c_GAM_optPageA::SetNums,336,24.70
+0x10100800,c_GAM_w8974::c_GAM_w8974,1872,100.00
 0x10100f70,c_GAM_node974::~c_GAM_node974,112,100.00
 0x10101220,c_GAM_labelWnd::SetLabel,496,26.01
 0x10101410,c_GAM_srvPage::SaveFile,304,100.00
@@ -1647,6 +1663,7 @@ address,name,size,match
 0x101052b0,s_GAM_rec5::ReleaseAll,80,100.00
 0x10105300,c_GAM_menuTop::Open,960,48.75
 0x101056c0,c_GAM_101056c0::Func_101056c0,32,100.00
+0x101056e0,c_GAM_w8de0::c_GAM_w8de0,1984,100.00
 0x10105ec0,c_GAM_refF::~c_GAM_refF,16,100.00
 0x10105ed0,c_GAM_wnd14::Layout,816,30.88
 0x10106200,c_GAM_srvDlg::OnKey,992,65.93
@@ -1655,7 +1672,10 @@ address,name,size,match
 0x101068e0,c_GAM_srvDlg::Fill,176,100.00
 0x10106990,c_GAM_itemDlg::SetIds,384,100.00
 0x10106b10,c_GAM_srvDlg::Store,176,100.00
+0x10106bc0,c_GAM_w8e14::c_GAM_w8e14,3936,100.00
 0x10107b40,c_GAM_w8e14::~c_GAM_w8e14,144,100.00
+0x101081d0,c_GAM_w86b::Refresh,1936,100.00
+0x10108960,c_GAM_w86b::HandleMsg,2016,83.09
 0x10109140,c_GAM_dlgCtl::Capture,304,100.00
 0x10109270,c_GAM_dlgCtl::Assign,640,100.00
 0x101094f0,c_GAM_dlgCtl::Func_101094f0,1120,99.73
@@ -1669,7 +1689,9 @@ address,name,size,match
 0x1010b420,GAM_LoadAudioCfg,544,100.00
 0x1010b7f0,GAM_VoiceCb,384,100.00
 0x1010b970,GAM_VoiceIn,320,100.00
+0x1010bad0,c_GAM_w8e44::c_GAM_w8e44,4576,100.00
 0x1010ccd0,c_GAM_w8e44::~c_GAM_w8e44,368,100.00
+0x1010db10,c_GAM_w8e44::Layout,1968,21.85
 0x1010e2b0,c_GAM_dirDlg::Start,800,100.00
 0x1010e5d0,c_GAM_sndPage::Refresh,288,100.00
 0x1010e6f0,c_GAM_sndPage::Fill,800,100.00
@@ -1680,6 +1702,7 @@ address,name,size,match
 0x1010f670,c_GAM_w8e74::~c_GAM_w8e74,352,100.00
 0x1010f7d0,c_GAM_genPage::Reset,336,100.00
 0x1010f920,c_GAM_frameB::Layout,368,26.09
+0x1010fbb0,c_GAM_w8ea0::c_GAM_w8ea0,2016,100.00
 0x101103b0,c_GAM_w8ea0::~c_GAM_w8ea0,304,95.07
 0x101104e0,c_GAM_gfxDlg::SetValues,512,100.00
 0x10110940,c_GAM_frame::Layout,272,37.50
