@@ -21,7 +21,8 @@
 //   100aca00-100acd30  c_PHS_cell: Add, Remove, Get; choice of the child cell for a box
 //   100acec0-100ad2d0  fs_world constructor, Release; sound tables and their tokenizer
 //   100add30-100aebe0  fs_world: ReindexMats, Init, Create 100ade30, CreateCopy 100ae450 (both exception frames), Remove, SetParent
-//   100aec30-100b08c0  ?, debug drawing 100b0840, time step 100b08c0
+//   100aec30-100b0840  debug drawing: object 100aec30, cell 100b07a0, world 100b0840
+//   100b08c0-100b3060  time step of all awake objects (Step)
 //   100b3130-100b3870  object was teleported
 //   100b9ab0-100ba460  objects in a sphere or box
 //   100bb000-100bdbf0  collision of an object with a sphere or line, bounding sphere, faces near a sphere
@@ -50,6 +51,11 @@ public:
     c_Vector3 Cross(c_Vector3 b); // 0x10012930
     void Normalize(); // 0x10012990
     float Dot(c_Vector3 b); // 0x10029920
+    c_Vector3(float ax, float ay, float az); // 0x10003280
+    c_Vector3 Neg(); // 0x100298e0
+    float Len(); // 0x1002e440
+    void AddTo(c_Vector3 b); // 0x100298c0
+    void Scale(float f); // 0x100b0690
 };
 
 struct s_sphere { c_Vector3 m_pos; float m_r; };
@@ -173,7 +179,7 @@ struct s_PHS_wheelx {
 class c_PHS_obj {
 public:
     c_PHS_do *m_do;             // +0x000  sure; 0 for a dummy object made of world faces only
-    unsigned char m_4;          // +0x004
+    unsigned char m_4;          // +0x004  sure: 1 = asleep, not in the m_all list
     unsigned char m_5;          // +0x005
     unsigned char m_6;          // +0x006  last constructor argument
     int m_nVert;                // +0x008  sure: distinct vertices
@@ -189,7 +195,7 @@ public:
     s_PHS_face *m_face;         // +0x03c  sure: world space faces
     c_Vector3 m_center;         // +0x040  sure: centre of mass, object space
     c_Vector3 m_centerAll;      // +0x04c  sure: centre including child objects (SetSphere)
-    int _58[3];
+    c_Vector3 m_58;             // +0x058  sure: world position of m_centerAll, set by Step
     float m_radius;             // +0x064  sure: bounding radius around m_center
     float m_radiusAll;          // +0x068  sure: same including child objects
     c_Vector3 m_min;            // +0x06c  sure: object space box
@@ -204,9 +210,9 @@ public:
     float m_1e0;                // +0x1e0
     c_Vector3 m_centerW;        // +0x1e4  sure: world position of m_center
     float m_1f0;                // +0x1f0  0.1
-    int m_1f4;                  // +0x1f4
-    c_Vector3 m_1f8;            // +0x1f8  -1e20 = not set
-    int _204[12];
+    float m_1f4;                // +0x1f4  seconds until the next test whether the object moved
+    c_Vector3 m_1f8;            // +0x1f8  -1e20 = not set; world centre at the last test, see m_1f4
+    c_Vector3 m_204[4];         // +0x204  contact points or directions, m_234 entries
     int m_234;                  // +0x234
     int m_nWheel;               // +0x238  sure: size of the arrays below
     c_Vector3 *m_23c;           // +0x23c  sure: AddWheel argument 1 (mount point)
@@ -262,8 +268,8 @@ public:
     int m_nSph;                 // +0x380  sure: second sphere set
     s_sphere *m_sphs;           // +0x384  sure
     int *m_ref;                 // +0x388  sure: number of objects sharing the mesh arrays
-    int m_38c;                  // +0x38c
-    int m_390;                  // +0x390
+    float m_38c;                // +0x38c  time since the last step
+    float m_390;                // +0x390  length of a step, 0 = every frame
     float m_dens;               // +0x394  sure: density, default 2000
     float m_398;                // +0x398  sure: radius of a ball of that mass and density
     int m_39c;                  // +0x39c
@@ -393,7 +399,7 @@ public:
     c_PHS_cell *m_root;         // +0x0024  sure
     c_PHS_obj *m_all;           // +0x0028  sure: m_allNext list
     c_PHS_obj *m_outside;       // +0x002c  sure: m_next list
-    int m_30, m_34;             // +0x0030
+    int m_30, m_34;             // +0x0030  really floats: x and y of the gravity vector, m_gravity is its z
     float m_gravity;            // +0x0038  -10, guess
     int m_snd[23][23];          // +0x003c  sure: snd\physics.txt, one value per pair of materials
     int m_snd2[23][23];         // +0x0880
@@ -414,6 +420,18 @@ public:
     void DrawObj(c_PHS_obj *o, bool a, bool b); // 0x100aec30
     void DrawCell(c_PHS_cell *c, bool a, bool b); // 0x100b07a0
     void Draw(bool a, bool b); // 0x100b0840
+    int Step(float t); // 0x100b08c0
+    c_Vector3 Accel(c_PHS_obj *o); // 0x100d2530
+    void M_100d3090(c_PHS_obj *o); // 0x100d3090
+    void M_100c93e0(c_PHS_obj *o, float t, c_Vector3 *d); // 0x100c93e0
+    void M_100ca5b0(c_PHS_obj *o); // 0x100ca5b0
+    bool M_100c6cd0(c_PHS_obj *o, int wheel); // 0x100c6cd0
+    // moves o by d until the first hit; returns the free part of the way, 1 = no hit
+    float MoveObj(c_PHS_obj *o, c_Vector3 d, c_Vector3 *hit, c_Vector3 *n, c_PHS_obj **other, c_PHS_obj **other2, c_COM_ColMat **mats); // 0x100b48e0
+    float TurnObj(c_PHS_obj *o, float t, int a, int b, int c, int d, int e); // 0x100b6990
+    void M_100be010(c_PHS_obj *o, c_Vector3 *hit, c_Vector3 *n, c_Vector3 *c, float d, float e, c_PHS_obj *other, c_PHS_obj *other2, c_COM_ColMat **mats); // 0x100be010
+    bool M_100c1b60(c_PHS_obj *o, c_Vector3 hit, c_Vector3 n, float t, c_COM_ColMat **mats, c_PHS_obj *other2); // 0x100c1b60
+    bool SetSleep(c_PHS_obj *o, bool on); // 0x100c3c50
     void Relist(c_PHS_obj *o); // 0x100b3130
     bool NotRelated(c_PHS_obj *o, c_PHS_obj *other, c_PHS_obj *from); // 0x100b37f0
     void VertsToFaces(c_PHS_obj *o, bool tree); // 0x100b3c60

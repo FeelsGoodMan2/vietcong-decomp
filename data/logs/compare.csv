@@ -1103,9 +1103,11 @@ address,name,size,match
 0x100addd0,fs_world::Init,96,100.00
 0x100ae9b0,fs_world::Remove,560,99.82
 0x100aebe0,fs_world::SetParent,48,100.00
+0x100aec30,fs_world::DrawObj,6656,17.47
 0x100b06b0,c_LogNode::ToWorld,240,100.00
 0x100b07a0,fs_world::DrawCell,160,100.00
 0x100b0840,fs_world::Draw,128,100.00
+0x100b08c0,fs_world::Step,10080,13.23
 0x100b3130,fs_world::Relist,1744,57.40
 0x100b37f0,fs_world::NotRelated,128,100.00
 0x100b3870,fs_world::UpdateFaces,1008,100.00
