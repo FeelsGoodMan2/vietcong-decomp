@@ -37,6 +37,7 @@
 #ifndef VC_LOG_PHS_H
 #define VC_LOG_PHS_H
 
+#include <math.h>
 #include <string.h>
 
 typedef unsigned long ulong;
@@ -56,6 +57,7 @@ public:
     void Inc(c_Vector3 b); // 0x100298c0
     float Length(); // 0x1002e440
     c_Vector3 Div(float f); // 0x1004b170
+    void Dec(c_Vector3 b); // 0x10078ed0
     void Scale(float f); // 0x100b0690
 };
 
@@ -500,6 +502,25 @@ public:
     void M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, unsigned long m0, unsigned long m1); // 0x100cf8d0
     c_Vector3 M_100cc570(c_PHS_obj *o, c_Vector3 *a); // 0x100cc570
 
+    // slip of a wheel on the ground, 0 while it is in the air
+    float M_100cf3d0(c_PHS_obj *o, int wheel); // 0x100cf3d0
+    float M_100cd890(c_PHS_obj *o, int wheel); // 0x100cd890
+
+    bool OnGround(c_PHS_obj *o, int wheel); // inline
+    c_Vector3 M_100c69e0(c_PHS_obj *o, int wheel); // 0x100c69e0  acceleration by one spring
+    c_Vector3 M_100c6f20(c_PHS_obj *o); // 0x100c6f20  acceleration by all wheels
+    c_Vector3 M_100cde90(c_PHS_obj *o, int wheel); // 0x100cde90  acceleration by motor, brakes and grip of one wheel
+    int M_100c59a0(c_PHS_obj *o, int wheel); // 0x100c59a0
+    c_Vector3 M_100c7210(c_PHS_obj *o); // 0x100c7210
+    void M_100c8560(c_PHS_obj *o); // 0x100c8560
+    void M_100c8b80(c_PHS_obj *o, float t); // 0x100c8b80
+    void M_100c9020(c_PHS_obj *o, float t); // 0x100c9020
+
+    bool SetWheel(c_PHS_obj *o, int id, c_Vector3 *a, c_Vector3 *b, c_Vector3 *c, float *d, float *e, float *f, float *g, float *h, float *i, float *j, float *k,
+                  float *l, float *m, float *n, float *p, float *q, unsigned char *r, float *s, float *t, float *u, float *v); // 0x100cef10
+    bool GetWheel(c_PHS_obj *o, int id, c_Vector3 *a, c_Vector3 *b, c_Vector3 *c, float *d, float *e, float *f, float *g, float *h, float *i, float *j, float *k,
+                  float *l, float *m, float *n, float *p, float *q, unsigned char *r, float *s, float *t, float *u, float *v); // 0x100cf120
+
     // out of the list of all objects, all motion cleared
     __forceinline void Stop(c_PHS_obj *o)
     {
@@ -605,5 +626,279 @@ struct s_PHS_colface {
     c_Vector3 m_n;              // +0x24  sure: unit normal
     float m_d;                  // +0x30  sure: m_n * m_v[0]
 };
+
+// Vector helpers in several equivalent forms: arguments by value or by reference and the way of the temporaries decide which x87
+// code the compiler makes, so each call site uses the form that comes closest to the original.
+__forceinline c_Vector3 V_Make(float x, float y, float z)
+{
+    c_Vector3 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
+__forceinline c_Vector3 V_Add(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_AddR(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_AddV(c_Vector3 a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_AddM(const c_Vector3 &a, const c_Vector3 &b) { return V_Make(a.x + b.x, a.y + b.y, a.z + b.z); }
+
+__forceinline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_SubR(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_SubV(c_Vector3 a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_SubM(const c_Vector3 &a, const c_Vector3 &b) { return V_Make(a.x - b.x, a.y - b.y, a.z - b.z); }
+
+__forceinline c_Vector3 V_Mul(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+__forceinline c_Vector3 V_MulK(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = f * a.x;
+    r.y = f * a.y;
+    r.z = f * a.z;
+    return r;
+}
+
+__forceinline c_Vector3 V_MulV(c_Vector3 a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+__forceinline c_Vector3 V_MulM(const c_Vector3 &a, float f) { return V_Make(a.x * f, a.y * f, a.z * f); }
+
+__forceinline float V_Dot(const c_Vector3 &a, c_Vector3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+__forceinline float V_DotR(const c_Vector3 &a, const c_Vector3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+__forceinline float V_DotL(c_Vector3 a, c_Vector3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+__forceinline float V_DotP(const c_Vector3 *a, const c_Vector3 *b) { return a->x * b->x + a->y * b->y + a->z * b->z; }
+__forceinline float V_Len3(float x, float y, float z) { return (float)sqrt(x * x + y * y + z * z); }
+__forceinline float V_Len(c_Vector3 v) { return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
+__forceinline float V_LenR(const c_Vector3 &v) { return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
+__forceinline float V_LenX(const c_Vector3 &v) { return V_Len3(v.x, v.y, v.z); }
+
+__forceinline c_Vector3 V_Cross(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+__forceinline c_Vector3 V_CrossV(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+__forceinline void V_Scale(c_Vector3 *v, float f)
+{
+    v->x *= f;
+    v->y *= f;
+    v->z *= f;
+}
+
+__forceinline void V_Norm(c_Vector3 *v)
+{
+    float l = (float)sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    if (l > 0.0f)
+        V_Scale(v, 1.0f / l);
+}
+
+__forceinline void V_NormX(c_Vector3 *v)
+{
+    float l = V_Len3(v->x, v->y, v->z);
+    if (l > 0.0f)
+        V_Scale(v, 1.0f / l);
+}
+
+__forceinline void V_NormK(c_Vector3 *v)
+{
+    float l = (float)sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    if (l > 0.0f) {
+        l = 1.0f / l;
+        v->x = l * v->x;
+        v->y = l * v->y;
+        v->z = l * v->z;
+    }
+}
+
+__forceinline void V_NormM(c_Vector3 *v)
+{
+    float l = (float)sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    if (l > 0.0f)
+        *v = V_Mul(*v, 1.0f / l);
+}
+
+// *a += b, *a -= b, through a copy of b
+__forceinline void V_Inc(c_Vector3 *a, c_Vector3 b) { a->x += b.x; a->y += b.y; a->z += b.z; }
+__forceinline void V_Dec(c_Vector3 *a, c_Vector3 b) { a->x -= b.x; a->y -= b.y; a->z -= b.z; }
+
+// *a = b, by single words, through a copy, as floats
+__forceinline void V_Set(c_Vector3 *a, const c_Vector3 &b) { *a = b; }
+__forceinline void V_SetV(c_Vector3 *a, c_Vector3 b) { *a = b; }
+__forceinline void V_SetW(c_Vector3 *a, const c_Vector3 &b) { a->x = b.x; a->y = b.y; a->z = b.z; }
+__forceinline void V_SetM(c_Vector3 *a, const c_Vector3 &b) { *a = V_Make(b.x, b.y, b.z); }
+// *v = (x, y, z)
+__forceinline void V_Put(c_Vector3 *v, float x, float y, float z) { v->x = x; v->y = y; v->z = z; }
+__forceinline void V_PutM(c_Vector3 *v, float x, float y, float z) { *v = V_Make(x, y, z); }
+
+// point times matrix, the forms of PHS_MulCoord
+__forceinline c_Vector3 V_Point(const c_Vector3 &vv, const c_Matrix &m) { return PHS_MulCoordP(vv, m); }
+__forceinline c_Vector3 V_PointC(const c_Vector3 &v, const c_Matrix &m) { return PHS_MulCoord(v, m); }
+__forceinline c_Vector3 V_PointM(const c_Vector3 &vv, const c_Matrix &mm)
+{
+    const c_Matrix *m = &mm;
+    const c_Vector3 *v = &vv;
+    float w = 1.0f / (m->m[3] * v->x + m->m[7] * v->y + m->m[11] * v->z + m->m[15]);
+    c_Vector3 r;
+    r.x = (m->m[0] * v->x + m->m[4] * v->y + m->m[8] * v->z + m->m[12]) * w;
+    r.y = (m->m[1] * v->x + m->m[5] * v->y + m->m[9] * v->z + m->m[13]) * w;
+    r.z = (m->m[2] * v->x + m->m[6] * v->y + m->m[10] * v->z + m->m[14]) * w;
+    return r;
+}
+__forceinline c_Vector3 V_PointV(c_Vector3 v, const c_Matrix &m)
+{
+    c_Vector3 r;
+    float w = 1.0f / (m.m[3] * v.x + m.m[7] * v.y + m.m[11] * v.z + m.m[15]);
+    r.x = (m.m[0] * v.x + m.m[4] * v.y + m.m[8] * v.z + m.m[12]) * w;
+    r.y = (m.m[1] * v.x + m.m[5] * v.y + m.m[9] * v.z + m.m[13]) * w;
+    r.z = (m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z + m.m[14]) * w;
+    return r;
+}
+
+// position in a matrix, the null pointer gives (0, 0, 0)
+__forceinline c_Vector3 V_MatPos(const c_Matrix *m)
+{
+    c_Vector3 r;
+    if (!m) {
+        memset(&r, 0, sizeof(r));
+        return r;
+    }
+    float w = 1.0f / m->m[15];
+    r.x = w * m->m[12];
+    r.y = w * m->m[13];
+    r.z = w * m->m[14];
+    return r;
+}
+
+// rotation (euler angles), scale and position as a matrix, inline copy of LOG_10006b60
+__forceinline void V_Euler(float *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
+{
+    float cx = (float)cos(rx);
+    float cy = (float)cos(ry);
+    float cz = (float)cos(rz);
+    float nx = (float)sin(rx);
+    float ny = (float)sin(ry);
+    float nz = (float)sin(rz);
+    m[0] = cz * cy * sx;
+    m[1] = -nz * cy * sx;
+    m[2] = ny * sx;
+    m[3] = 0;
+    m[4] = (ny * nx * cz + nz * cx) * sy;
+    float t = nz * ny;
+    m[5] = cz * cx * sy - nx * sy * t;
+    m[6] = -nx * cy * sy;
+    m[7] = 0;
+    m[8] = nz * nx * sz - ny * cz * cx * sz;
+    m[9] = (cx * t + nx * cz) * sz;
+    m[10] = cy * cx * sz;
+    m[11] = 0;
+    m[12] = px;
+    m[13] = py;
+    m[14] = pz;
+    m[15] = 1.0f;
+}
+
+// c_LogNode::GetMat with this inline copy for a node with a parent, and with ROOT also for one without
+#define V_TRS(n) n->m_trs->m_rot.x, n->m_trs->m_rot.y, n->m_trs->m_rot.z, n->m_trs->m_scale.x, n->m_trs->m_scale.y, n->m_trs->m_scale.z, \
+                 n->m_trs->m_pos.x, n->m_trs->m_pos.y, n->m_trs->m_pos.z
+#define V_NODE(name, ROOT) \
+__forceinline c_Matrix &name(c_LogNode *n) \
+{ \
+    if (!(n->m_flags & 2) && ((n->m_flags & 4) || (n->m_parent && n->m_parent->M_10008790()))) { \
+        for (unsigned int i = 0; i < n->m_num; i++) \
+            *n->m_childFlags[i] |= 4; \
+        n->m_flags &= ~4; \
+        if (n->m_parent) { \
+            c_Matrix t; \
+            if (n->m_trs) { \
+                V_Euler(t.m, V_TRS(n)); \
+                n->m_mat = LOG_10005920(n->m_parent->M_100087b0(), t); \
+            } else { \
+                n->m_mat = LOG_10005920(n->m_parent->M_100087b0(), *n->m_local); \
+            } \
+        } else { \
+            if (n->m_trs) \
+                ROOT; \
+            else \
+                n->m_mat = *n->m_local; \
+        } \
+    } \
+    return n->m_mat; \
+}
+V_NODE(V_NodeMat, LOG_10006b60(&n->m_mat, V_TRS(n)))
+V_NODE(V_NodeMatB, V_Euler(n->m_mat.m, V_TRS(n)))
 
 #endif

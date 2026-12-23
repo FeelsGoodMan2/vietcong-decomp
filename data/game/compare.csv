@@ -1763,6 +1763,7 @@ address,name,size,match
 0x10115f40,GAM_10115f40,32,100.00
 0x10115f60,GAM_DrawFadeText,336,100.00
 0x101162a0,GAM_DrawFade,352,33.52
+0x10116f20,GAM_10116f20,1088,100.00
 0x10117360,s_HUD_MenuR::Open,192,100.00
 0x10117420,c_HUD_Menu::AddItem,256,100.00
 0x101177b0,c_GAM_txtMenu::Draw,176,90.34
@@ -1852,6 +1853,7 @@ address,name,size,match
 0x10120660,GAM_ScoreHeader,1024,100.00
 0x10121600,GAM_StatNext,928,100.00
 0x10122480,GAM_StatRest,272,100.00
+0x10122590,GAM_DrawScore,1088,99.45
 0x101229d0,GAM_AddLine,144,100.00
 0x10122a60,GAM_HudRect3,320,100.00
 0x10122ba0,GAM_AddMsgLine,176,100.00
@@ -1867,6 +1869,7 @@ address,name,size,match
 0x10125e10,SC_HUD_RadarShowPos,64,100.00
 0x10125e50,GAM_SaveScriptState,176,100.00
 0x10125f00,GAM_LoadScriptState,192,100.00
+0x10125fc0,GAM_10125fc0,1072,22.95
 0x101263b0,SC_MP_SetIconHUD,64,100.00
 0x101263f0,GAM_PlaySound5,48,100.00
 0x10126420,s_SAV_10126420::Get,144,100.00
@@ -1926,6 +1929,7 @@ address,name,size,match
 0x1012b150,GAM_DrawCamLock,128,100.00
 0x1012bd00,GAM_DrawAiVisib,256,100.00
 0x1012ce30,GAM_MatFromDirUpT,176,13.64
+0x1012cee0,GAM_HangTick,3248,10.71
 0x1012db90,GAM_MatFromDirUp,176,14.77
 0x1012dc40,GAM_AxisRotMat,240,100.00
 0x1012e3e0,GAM_1012e3e0,32,100.00
@@ -1962,6 +1966,7 @@ address,name,size,match
 0x101366e0,c_GAM_misEnd::Die,288,88.89
 0x10136840,GAM_CNS_Process,80,100.00
 0x101368b0,GAM_101368b0,16,100.00
+0x10136b10,GAM_DoTick,3712,93.88
 0x10138790,GAM_WeaponDlgProc,368,100.00
 0x10138af0,GAM_FillEffList,208,100.00
 0x10138ff0,GAM_OptDlgProc,288,100.00
@@ -1972,6 +1977,7 @@ address,name,size,match
 0x10139b50,c_GAM_menuFade::Update,544,100.00
 0x1013ab60,GAM_OptDlgProc,160,100.00
 0x1013ac30,GAM_1013ac30,48,100.00
+0x1013ac60,GAM_ReportMods,1120,20.80
 0x1013b0c0,GAM_CopyProgress,336,98.21
 0x1013b210,GAM_CopyFile,608,98.85
 0x1013b470,GAM_OnFileFound,64,100.00
@@ -1993,7 +1999,9 @@ address,name,size,match
 0x1013cc90,GAM_MP_LoadIni,144,84.03
 0x1013cd20,c_GAM_joinMenu::Open,480,100.00
 0x1013cf00,c_GAM_joinMenu::Join,608,28.95
+0x1013d160,c_GAM_joinMenu::Func_1013d160,976,84.63
 0x1013d530,c_GAM_3d530::GetInfo,112,100.00
+0x1013d5a0,c_GAM_joinMenu::Func_1013d5a0,1088,100.00
 0x1013d9e0,c_GAM_d9e0::Start,32,100.00
 0x1013da00,c_GAM_joinMenu::SetPage,1040,100.00
 0x1013de10,c_GAM_joinMenu::Input,576,99.31
@@ -2076,6 +2084,7 @@ address,name,size,match
 0x101454d0,GAM_AddCheatCmds,640,100.00
 0x10145750,GAM_GiveWeapon,224,100.00
 0x10147170,c_GAM_147170::Release,192,100.00
+0x10147230,c_GAM_spectator::Draw,1040,41.73
 0x10148060,c_GNET_SpectatorCtrl::IsModeValid,160,100.00
 0x10148100,c_GAM_ctrlRot::UpdateRenderData,384,100.00
 0x10148280,c_GAM_ctrlRot::CtrlRotateX,416,100.00
@@ -2168,11 +2177,15 @@ address,name,size,match
 0x10151ee0,GNET_SRV_RecoverPlayer,400,100.00
 0x10152070,GNET_PL_Recover,896,74.89
 0x10152400,c_GAM_mpPl::SendState,432,100.00
+0x101525b0,GNET_SRV_PL_Status,3232,16.74
+0x101532e0,GNET_CLN_PL_SideWeap,1088,100.00
 0x10153720,GNET_SRV_Loadout,944,20.34
 0x10154700,c_GAM_netPl4::Tick,256,71.09
 0x10154800,c_GAM_mpPl::Capture,368,96.74
+0x10154e30,c_GAM_netPl4::Send,3040,15.16
 0x10155a60,GAM_SendStats,352,100.00
 0x10155bc0,GAM_NetPlayersTick,208,100.00
+0x10156680,GNET_SRV_CameMissile,3616,23.31
 0x101574d0,GAM_NetUpdateHp,224,100.00
 0x101575b0,c_GAM_idRef::Kill,144,100.00
 0x10157640,s_SC_2f68::Func_10157640,80,100.00
@@ -2181,6 +2194,7 @@ address,name,size,match
 0x10157950,c_GAM_mpPl::LoadEquip,272,100.00
 0x10157ce0,c_GAM_blob260::SetData,96,100.00
 0x10157d40,c_GAM_mpPl::Init,288,100.00
+0x10157e60,c_GAM_mpPl::Tick,3664,31.71
 0x10158b30,c_GAM_stats::Load,368,100.00
 0x10158ca0,c_GAM_stats::Save,320,100.00
 0x101592c0,c_GNET_player12::SendCreateMessage,1248,68.03
@@ -2370,6 +2384,7 @@ address,name,size,match
 0x10172ca0,c_GAM_player::AddAnim,96,100.00
 0x10173210,GAM_IsAnimId_10173210,496,100.00
 0x10173400,c_GAM_animPl::Update,736,36.55
+0x101736e0,c_GAM_player::DoTick_Anim,8560,18.43
 0x10175d40,GAM_PL_InputIsIdle,432,100.00
 0x10176bf0,c_GAM_plP::SetWeapons,384,100.00
 0x10177110,c_GAM_ply7::StepSound,320,96.56
@@ -2472,6 +2487,7 @@ address,name,size,match
 0x101883a0,c_GAM_player::GetAmmo,16,100.00
 0x101883b0,c_GAM_player::SetAmmo,48,100.00
 0x101883e0,c_GAM_player::UpdateWeapons,96,100.00
+0x10188440,c_GAM_ply60::DropAll,1088,98.35
 0x10188880,c_GAM_plP::Knock,400,84.25
 0x101893a0,c_GAM_ply7::SetAreaHP,288,18.75
 0x1018b980,c_GAM_player::Set_d0,32,100.00
@@ -2496,6 +2512,7 @@ address,name,size,match
 0x1018cc80,c_GAM_player::Is_2d0_08_NotPositive,32,100.00
 0x1018cca0,c_GAM_player::Is_2d0_Inside,32,100.00
 0x1018ccc0,c_GAM_player::UpdateColObj,80,100.00
+0x1018cd10,c_GAM_ply8::Func_1018cd10,1008,28.47
 0x1018d140,c_GAM_player::LineCollideThru,48,100.00
 0x1018d170,c_GAM_player::Func_1018d170,208,100.00
 0x1018d240,c_GAM_player::Get_2d0Entry,80,100.00
@@ -2591,6 +2608,7 @@ address,name,size,match
 0x101a2930,GAM_OrderFollow,240,97.50
 0x101a2a20,GAM_CallRegroup,368,100.00
 0x101a2fa0,GAM_AI_OrderFollow,384,100.00
+0x101a3360,s_GAM_aiS::Func_101a3360,1008,22.02
 0x101a3780,s_GAM_PL_678::Func_101a3780,80,100.00
 0x101a37d0,c_GAM_brainB::Wake,240,100.00
 0x101a38c0,s_GAM_PL_678::Func_101a38c0,32,100.00
@@ -2626,6 +2644,7 @@ address,name,size,match
 0x101a76c0,c_GAM_ai::UpdateBody,1056,19.13
 0x101a8d60,GAM_InitRanges,160,21.25
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
+0x101a9070,c_GAM_ai9::FindFree,1104,14.22
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
 0x101a9df0,c_GAM_ai9::GoHide,288,25.69
 0x101a9f10,c_GAM_aiS::Facing,160,75.00
@@ -2657,6 +2676,7 @@ address,name,size,match
 0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ad300,c_GAM_10803618::Func_101ad300,400,100.00
 0x101ad490,c_GAM_ad280::ForceAnim_DoStatic,176,100.00
+0x101ad540,c_GAM_burn::Update,1040,39.33
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae720,GAM_LoadHands,304,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,26.25
@@ -3117,6 +3137,7 @@ address,name,size,match
 0x101c1cd0,GAM_LoadSpeech,272,77.21
 0x101c1de0,GAM_101c1de0,32,100.00
 0x101c1e00,GAM_DiffRange,416,100.00
+0x101c1fa0,GAM_AiSay,1088,61.86
 0x101c23e0,c_GAM_reach::Test,160,100.00
 0x101c2480,c_GAM_c2480::Get,32,100.00
 0x101c24a0,GAM_CurveSnd_Create,128,100.00
@@ -3197,6 +3218,7 @@ address,name,size,match
 0x101cffc0,s_GAM_mat16::RotX,64,100.00
 0x101d0000,GAM_LU_Solve,208,100.00
 0x101d02f0,c_GAM_vehW::GetPos,224,97.32
+0x101d03d0,c_GAM_mwp::GetBarrel,944,65.68
 0x101d07d0,s_GAM_d07d0::Func_101d07d0,32,100.00
 0x101d07f0,GAM_FindN78,32,100.00
 0x101d0810,GAM_PhsTeleported,64,100.00
