@@ -207,3 +207,5 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Euler matrix (`LOG_10006b60`, `LOG_100087b0` and inline copies): assign `m[0]`..`m[15]` in natural order with the zeros in place, products as `-nz * cy * sx` and `-nx * cy * sy`.
 - One float reused for several purposes (friction, length, time) can fix the frame of a big function; a single `return res` at the end keeps `res` in memory.
 - `r / F(x)` with an identity inline gives `fdivr`; `inline void Assign(c_Vector3 *a, c_Vector3 b)` loads all three words before storing.
+- `/GX` frames: a state set before the constructor body means members with destructors (one state each). `return Add(T(a))` with `const T &` passes the constructor's `eax`.
+- `n > 0` on an unsigned gives `jbe`, plain `n` gives `je`; `delete p` and `operator delete(p)` pick different registers. `{ char alloc; T *first, *last, *end; }` with `delete first` in the destructor is the STL `vector`.

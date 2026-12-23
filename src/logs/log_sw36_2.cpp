@@ -19,9 +19,6 @@ public:
     // rotation (Euler angles, radians), scale and translation
     __forceinline void Euler(float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
     {
-        m[3] = 0;
-        m[7] = 0;
-        m[11] = 0;
         float cx = (float)cos(rx);
         float cy = (float)cos(ry);
         float cz = (float)cos(rz);
@@ -29,15 +26,18 @@ public:
         float ny = (float)sin(ry);
         float nz = (float)sin(rz);
         m[0] = cz * cy * sx;
-        m[1] = -(nz * cy * sx);
+        m[1] = -nz * cy * sx;
         m[2] = ny * sx;
+        m[3] = 0;
         m[4] = (ny * nx * cz + nz * cx) * sy;
         float t = nz * ny;
         m[5] = cz * cx * sy - nx * sy * t;
-        m[6] = -(nx * cy * sy);
+        m[6] = -nx * cy * sy;
+        m[7] = 0;
         m[8] = nz * nx * sz - ny * cz * cx * sz;
         m[9] = (cx * t + nx * cz) * sz;
         m[10] = cy * cx * sz;
+        m[11] = 0;
         m[12] = px;
         m[13] = py;
         m[14] = pz;
@@ -191,13 +191,13 @@ public:
 };
 
 
-// STUB: LOGS 0x10006b60 store order of m[12..15] and x87 order
+// STUB: LOGS 0x10006b60 x87 order of one sum
 void LOG_10006b60(c_Matrix *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
 {
     m->Euler(rx, ry, rz, sx, sy, sz, px, py, pz);
 }
 
-// STUB: LOGS 0x100087b0 store order of m[12..15] in the inlined Euler matrix
+// STUB: LOGS 0x100087b0 x87 order and scheduling in the inlined Euler matrix
 c_Matrix c_POS::GetMatrix()
 {
     Update();
