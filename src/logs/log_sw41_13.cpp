@@ -1,0 +1,60 @@
+// logs.dll: viewer centering on the faces of a model.
+class c_Vector3 {
+public:
+    float x, y, z;
+    c_Vector3() {}
+    c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
+    c_Vector3 operator*(float f) const { return c_Vector3(x * f, y * f, z * f); }
+};
+
+inline c_Vector3 operator+(c_Vector3 a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+
+struct s_Item {
+    int _00[0x38 / 4];
+    c_Vector3 m_pos;            // +0x38
+    c_Vector3 m_e1;             // +0x44
+    c_Vector3 m_e2;             // +0x50
+};
+
+struct s_ItemIter {
+    int m_state;
+    unsigned int m_idx;
+    unsigned int m_flags;
+};
+
+struct s_LMV_app {
+    int _00[2];
+    c_Vector3 m_offset;         // +0x08
+    c_Vector3 m_center;         // +0x14
+};
+
+extern s_LMV_app *g_10372930;
+
+s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags); // 0x10086880
+s_Item *LOG_10086980(s_ItemIter *it); // 0x10086980
+
+// STUB: LOGS 0x10086db0 fpu scheduling of the centroid sum
+void LOG_10086db0()
+{
+    s_ItemIter it;
+    unsigned int n = 0;
+    c_Vector3 sum(0.0f, 0.0f, 0.0f);
+    for (s_Item *p = LOG_10086880(&it, 0xb); p; p = LOG_10086980(&it)) {
+        c_Vector3 a = p->m_e1 + p->m_pos;
+        c_Vector3 b = p->m_e2 + p->m_pos;
+        c_Vector3 c = (a + p->m_pos + b) * 0.33333334f;
+        sum.x = c.x + sum.x;
+        sum.y = c.y + sum.y;
+        sum.z = c.z + sum.z;
+        n++;
+    }
+    if (n) {
+        float f = (float)n;
+        sum.x /= f;
+        sum.y /= f;
+        sum.z /= f;
+    }
+    g_10372930->m_offset.x = sum.x - g_10372930->m_center.x;
+    g_10372930->m_offset.y = sum.y - g_10372930->m_center.y;
+    g_10372930->m_offset.z = sum.z - g_10372930->m_center.z;
+}

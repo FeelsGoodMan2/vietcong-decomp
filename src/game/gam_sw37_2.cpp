@@ -58,28 +58,31 @@ public:
     int m_2a8;
 };
 
-// STUB: GAME 0x10168450 two instructions swapped around movsx
+// FUNCTION: GAME 0x10168450
 void c_GAM_mp3034::Reset()
 {
     if (g_10777d28 == 1 && m_0 && m_0->m_f4 && m_0->m_f4->m_4 != 3) {
-        for (unsigned int i = 0; i < 20; i++) {
-            if (m_slots[i].m_id)
+        for (unsigned int i = 0; 20 > i; i++) {
+            int n;
+            if (m_slots[i].m_id != 0)
                 m_1e0.Put(m_slots[i].m_id, 0);
             memset(&m_slots[i], 0, sizeof(s_SW37_slot));
             float x = m_0->m_2d28[i] / m_0->m_268 - m_0->m_264;
-            double r = fmod(x, 1.0);
-            int n;
-            if (r < 0.2f)
+            float w = fmod(x, 1.0);
+            if (w < 0.2f)
                 n = (int)x;
-            else if (r > 0.8f)
-                n = (int)x + 1;
             else {
-                COM_message("GNGetWeap() failed");
-                n = 0;
+                float v = fmod(x, 1.0);
+                if (v > 0.8f)
+                    n = (int)x + 1;
+                else {
+                    COM_message("GNGetWeap() failed");
+                    n = 0;
+                }
             }
             m_slots[i].m_id = n;
             m_slots[i].m_8 = 0;
-            if (m_slots[i].m_id)
+            if (m_slots[i].m_id != 0)
                 m_slots[i].m_4 = ((s_SW37_weap *)g_10830024[m_slots[i].m_id])->m_a8;
         }
         memset(m_194, 0, sizeof m_194);
