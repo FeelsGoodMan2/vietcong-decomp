@@ -136,7 +136,7 @@ address,name,size,match
 0x10008440,c_GAM_fwd::Func_10008440,32,100.00
 0x100089c0,c_GUI_fontX::WrapHeight,896,10.16
 0x10008d40,c_GUI_fontV::Save,752,100.00
-0x10009030,c_GAM_sprite::Add,992,99.80
+0x10009030,c_GAM_sprite::Add,992,100.00
 0x10009430,c_GAM_font::c_GAM_font,272,100.00
 0x10009540,c_GAM_font::~c_GAM_font,176,100.00
 0x100095f0,c_REC_file::Begin,368,100.00

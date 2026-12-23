@@ -319,7 +319,7 @@ public:
     int m_20;
 };
 
-// STUB: GAME 0x10009030 font loading; register allocation not matched
+// FUNCTION: GAME 0x10009030
 int c_GAM_sprite::Add(c_GAM_pakFile *f, int key)
 {
     s_GAM_pakKey k;
@@ -362,7 +362,8 @@ int c_GAM_sprite::Add(c_GAM_pakFile *f, int key)
             continue;
         type = 1;
         void *data;
-        if (!f->Find(&type, &data, &size)) {
+        err = f->Find(&type, &data, &size);
+        if (!err) {
             s_GAM_ch *ch = (s_GAM_ch *)GAM_Alloc(0x14, "character header", 0x12341234);
             if (ch) {
                 GAM_CopyMem(ch, data, size);
