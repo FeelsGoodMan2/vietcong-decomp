@@ -91,8 +91,7 @@ struct s_QF_side {
 };
 struct s_QF_var {
     unsigned int m_num;
-    struct { int m_0; int _4[2]; } m_e[2];
-    int _1c;
+    int m_e[7];
 };
 struct s_QF_mission {
     char *m_name;
@@ -270,7 +269,7 @@ void c_GAM_progress::Begin(void *a)
         g_10777330 = 1;
     for (k = 0; k < m_mission[set->m_mission].m_var[set->m_side][set->m_variant].m_num; k++) {
         r = (unsigned int)rand() % num;
-        int v = m_mission[set->m_mission].m_var[set->m_side][set->m_variant].m_e[k].m_0;
+        int v = m_mission[set->m_mission].m_var[set->m_side][set->m_variant].m_e[k];
         m_side[set->m_side].m_ally[v].Spawn(set->m_side, v, list[r]->m_4);
         g_1082dfa0[g_1082df9c].m_4 = m_side[set->m_side].m_ally[v].m_8;
         g_1082dfa0[g_1082df9c].m_8 = 0;

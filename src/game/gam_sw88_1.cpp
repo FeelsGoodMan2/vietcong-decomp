@@ -264,7 +264,7 @@ search:
         c_GAM_ply8 *p = g_1080c774[i];
         if (p->m_0 == 1 && p->m_2d0->m_8 > 0.0f && (~p->m_c8 & 0x2000) && !(p->m_cc & 1)) {
             float d = V_DistSq(p->m_d0, pos);
-            if (d < range2 && g_106adef0[me->m_8][p->m_8] < 0.0f) {
+            if (d < range2 && g_106adef0[p->m_8][me->m_8] < 0.0f) {
                 float dist = (float)sqrt(d);
                 float chance;
                 if (p->m_c8 & 0x200)

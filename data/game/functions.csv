@@ -4253,7 +4253,7 @@ address,size,name,kind
 0x101d618b,18,_atexit,lib
 0x101d619d,47,,lib
 0x101d61cc,207,_floor,lib
-0x101d629b,13,,lib
+0x101d629b,13,_srand,lib
 0x101d62a8,34,_rand,lib
 0x101d62ca,98,,lib
 0x101d632c,212,,lib

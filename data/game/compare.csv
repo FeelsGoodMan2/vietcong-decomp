@@ -2730,7 +2730,7 @@ address,name,size,match
 0x1019e870,c_GAM_fireSeq::Tick,368,100.00
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x1019f4f0,c_GAM_ai::TryGrenade,1040,64.71
-0x1019f910,c_GAM_ai7::CheckWhileLink,2160,14.44
+0x1019f910,c_GAM_ai7::CheckWhileLink,2160,14.49
 0x101a0270,c_GAM_ai7::ShootMounted,2144,15.49
 0x101a0de0,c_GAM_ai::FillCmd,5712,17.37
 0x101a24b0,c_GAM_aiS::DrawWay,416,95.43
@@ -3412,7 +3412,7 @@ address,name,size,match
 0x101d2a30,c_GAM_qfAlly::Spawn,368,100.00
 0x101d2ba0,c_GAM_qfPc::Spawn,304,100.00
 0x101d2cd0,c_GAM_qfEnemy::Spawn,512,100.00
-0x101d2ed0,c_GAM_progress::Begin,2528,17.76
+0x101d2ed0,c_GAM_progress::Begin,2528,19.78
 0x101d38c0,c_GAM_pgst::Save,112,100.00
 0x101d3930,c_GAM_progress::GetNews,928,100.00
 0x101d3d10,GAM_StatKill,272,100.00

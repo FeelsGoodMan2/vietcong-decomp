@@ -245,7 +245,7 @@ int GAM_10153ae0(unsigned char *m, int skip)
                 GAM_BitGet(m, &pos, &v, 0x16);
                 st->m_14.z = GAM_UnpackFloat(v, 5, 16);
             }
-            if (pl && pl->m_118 != 0.0f) {
+            if (pl && pl->m_118 == 0.0f) {
                 float dist = V_Len(V_Sub(st->m_14, pl->m_134));
                 if (dist > 15.0f)
                     pl->m_118 = pl->m_11c = 1.0f;
