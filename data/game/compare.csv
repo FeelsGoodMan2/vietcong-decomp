@@ -1335,6 +1335,7 @@ address,name,size,match
 0x100cfbd0,GAM_FreePe8,144,100.00
 0x100cfc60,GAM_LoadPe8,208,100.00
 0x100cfd30,c_GAM_spkTimer::Tick,256,100.00
+0x100cfe30,c_GAM_ViewAnim::GetCamera,1024,79.00
 0x100d0230,s_GAM_d0230::Func_100d0230,48,79.17
 0x100d0260,c_GAM_svObj::Save,192,100.00
 0x100d0530,c_GAM_sndList::Add,128,100.00
@@ -1424,6 +1425,7 @@ address,name,size,match
 0x100d9420,c_GAM_bmap::Free,128,100.00
 0x100d94a0,c_GAM_bmap::GetA,96,100.00
 0x100d9500,c_GAM_bmap::GetB,112,100.00
+0x100d9570,c_GAM_ambMap::Sample,1024,29.10
 0x100d9940,s_GAM_d9940::Get14,16,100.00
 0x100d9950,s_GAM_d9940::Get14Or1,32,100.00
 0x100d9970,c_GAM_spwiz::Reset,112,100.00
@@ -1948,10 +1950,14 @@ address,name,size,match
 0x1012af30,GAM_DrawOsi,128,41.41
 0x1012b150,GAM_DrawCamLock,128,100.00
 0x1012bd00,GAM_DrawAiVisib,256,100.00
+0x1012c5d0,GAM_FreeCamTick,880,32.39
+0x1012c930,GAM_HangInit,1280,39.61
 0x1012ce30,GAM_MatFromDirUpT,176,13.64
 0x1012cee0,GAM_HangTick,3248,10.71
 0x1012db90,GAM_MatFromDirUp,176,14.77
 0x1012dc40,GAM_AxisRotMat,240,100.00
+0x1012dd30,GAM_HangFollow,752,40.16
+0x1012e030,GAM_HangFromNode,912,93.42
 0x1012e3e0,GAM_1012e3e0,32,100.00
 0x1012e400,GAM_SetInWater,368,100.00
 0x1012e570,GAM_Get3pvCamera,784,92.86
@@ -2109,6 +2115,7 @@ address,name,size,match
 0x10145830,GAM_CNS_Exec,5984,86.80
 0x10147170,c_GAM_147170::Release,192,100.00
 0x10147230,c_GAM_spectator::Draw,1040,41.73
+0x10147650,c_GNET_SpectatorCtrl::FillCamera,1936,44.06
 0x10148060,c_GNET_SpectatorCtrl::IsModeValid,160,100.00
 0x10148100,c_GAM_ctrlRot::UpdateRenderData,384,100.00
 0x10148280,c_GAM_ctrlRot::CtrlRotateX,416,100.00
@@ -2230,6 +2237,7 @@ address,name,size,match
 0x1015a670,GNET_CLN_NDO_StatusSingle,448,100.00
 0x1015a830,GAM_MP_DisconnectAll,64,100.00
 0x1015a870,GNET_DoTick_Host,6912,34.97
+0x1015c370,GAM_1015c370,14816,29.65
 0x10160250,GAM_10160250,96,100.00
 0x101602b0,GAM_SrvUpdate,1200,100.00
 0x10160760,GNET_NDO_Add,464,100.00
@@ -2411,6 +2419,7 @@ address,name,size,match
 0x10172560,c_GAM_player::ReleaseSphDO,96,100.00
 0x101725c0,c_GAM_player::SphDo_Update,752,100.00
 0x101728b0,c_GAM_plP::RecoilTick,432,97.22
+0x10172a60,c_GAM_player::GetViewRy,576,85.07
 0x10172ca0,c_GAM_player::AddAnim,96,100.00
 0x10173210,GAM_IsAnimId_10173210,496,100.00
 0x10173400,c_GAM_animPl::Update,736,36.55

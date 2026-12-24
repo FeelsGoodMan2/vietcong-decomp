@@ -509,7 +509,7 @@ void c_GAM_blob260::SetData(void *src, unsigned int n)
 int g_1020da80;
 extern void *g_1020da84;
 int GAM_1015a870(int a);                            // 0x1015a870
-int GAM_1015c370(int a);                            // 0x1015c370
+int GAM_1015c370(float dt);                         // 0x1015c370
 int GAM_101aa470();                                 // 0x101aa470
 
 class c_GAM_6ad4b8 {
