@@ -66,7 +66,7 @@ int c_GAM_saveDlg14::HandleMsg(c_GAM_list14 *ctl, unsigned int msg, int a, int b
             k = m_170->GetData(m_170->GetSel());
             if (k == -1)
                 break;
-            goto start;
+            goto take;
         }
         break;
     case 0x101:
@@ -74,14 +74,16 @@ int c_GAM_saveDlg14::HandleMsg(c_GAM_list14 *ctl, unsigned int msg, int a, int b
             k = m_170->GetData(m_170->GetSel());
             if (k == 0xeeeeeeee)
                 break;
-start:
-            char path[0x104];
-            GAM_GetRegistryPath(path, "SingleGame");
-            HKEY h = GAM_RegCreate(path);
-            if (h) {
-                GAM_RegSetDword(h, "SaveType", m_174->GetSel());
-                GAM_RegClose(h);
+            {
+                char path[0x104];
+                GAM_GetRegistryPath(path, "SingleGame");
+                HKEY h = GAM_RegCreate(path);
+                if (h) {
+                    GAM_RegSetDword(h, "SaveType", m_174->GetSel());
+                    GAM_RegClose(h);
+                }
             }
+take:
             m_1a0 = new int;
             *m_1a0 = m_198[k].m_0;
             *m_194 = m_1a0;

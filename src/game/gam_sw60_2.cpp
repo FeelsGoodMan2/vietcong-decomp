@@ -120,7 +120,7 @@ int GAM_10125fc0(s_GAM_icon *list, unsigned int num)
             default:
                 return -4;
             }
-            x = g_1020977c + g_10209768 + x;
+            y = g_1020977c + g_10209768 + y;
         }
     }
     return 0;

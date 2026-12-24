@@ -84,5 +84,5 @@ int c_ED_tracks::Near(int frame, s_ED_key *out, int dir)
 found:
     if (out)
         *out = k;
-    return i;
+    return k.m_0;
 }

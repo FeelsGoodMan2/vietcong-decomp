@@ -38,7 +38,10 @@ struct s_GAM_plHp {
     int m_c;
     int m_10;
 };
-class c_GAM_plCtl { public: int IsCurPlayer(); };           // 0x101a52d0
+class c_GAM_plCtl {
+public:
+    int IsCurPlayer();                              // 0x101a52d0
+};
 class c_GAM_player {
 public:
     void Resupply(int full, int extra);             // 0x10187fe0
@@ -66,8 +69,14 @@ public:
     int Load(char *name, unsigned int *num);        // 0x10141580
     int Remove(unsigned int i);                     // 0x10141ab0
 };
-class c_GAM_dwnld { public: int Step(); };                  // 0x101120f0
-class c_GAM_mapCtl { public: void RestartMap(); };          // 0x1014f150
+class c_GAM_dwnld {
+public:
+    int Step();                                     // 0x101120f0
+};
+class c_GAM_mapCtl {
+public:
+    void RestartMap();                              // 0x1014f150
+};
 class c_GAM_replay {
 public:
     void Start(char *name);                         // 0x1016a7f0
@@ -75,8 +84,14 @@ public:
     int Load(char *name);                           // 0x1016aad0
     int m_mode;
 };
-class c_GAM_camera { public: void SetMode(int m); };        // 0x10128c80
-class c_GAM_pgst { public: void Save(); };                  // 0x101d38c0
+class c_GAM_camera {
+public:
+    void SetMode(int m);                            // 0x10128c80
+};
+class c_GAM_pgst {
+public:
+    void Save();                                    // 0x101d38c0
+};
 
 extern HANDLE g_1077774c;
 struct s_GAM_mpBind {

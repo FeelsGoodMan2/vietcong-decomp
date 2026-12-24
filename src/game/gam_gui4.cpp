@@ -228,7 +228,7 @@ int GUI_GetSelFile(char *src, char *dst, int idx)
         for (i = 0; i < idx; i++) {
             pos += strlen(src + pos) + 1;
             if (!strlen(src + pos))
-                break;
+                return i;
         }
         strcpy(dst, src + pos);
         if (strlen(dst))
@@ -323,8 +323,8 @@ void c_GUI_label::Draw()
         r.bottom = y;
         f->Draw(m_canvas, m_text, m_fmt, &r);
         f->Release();
-        Flush(&m_rc);
     }
+    Flush(&m_rc);
 }
 
 class c_GUI_memo2 : public c_GUI_base {
@@ -360,9 +360,10 @@ int c_GUI_memo2::Clear()
     s.m_page = 0;
     s.m_min = 0;
     m_bar->SetInfo(&s);
-    if (m_bar)
+    if (m_bar) {
         m_bar->Hide(0x20);
-    m_104 = 0;
+        m_104 = 0;
+    }
     Redraw();
     return m_max;
 }

@@ -706,7 +706,7 @@ int GAM_1015c370(float dt)
             par.m_28 = 0;
             memset(par.m_2c, 0, sizeof(par.m_2c));
             if (g_1020da94[0].m_num > 0)
-                memcpy(par.m_2c, g_1020da94[0].m_cls, sizeof(par.m_2c));
+                memcpy(par.m_2c, g_1020da94[0].m_cls, g_1020da94[0].m_num * sizeof(int));
             par.m_24 = 0;
             par.m_8 = g_1020da94[0].m_id;
             par.m_10 = 0xff;

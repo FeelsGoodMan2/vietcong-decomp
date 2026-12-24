@@ -190,7 +190,7 @@ int GG_SPLASH_Init(unsigned long mode, char *result)
     c_GAM_bitmap *back = new c_GAM_bitmap("DEV\\VERSION\\fampdemo.jpg");
     s_GUI_bmpSet t;
     GAM_ZeroMem(&t, sizeof t);
-    t.m_00 = 0;
+    t.m_00 = -1;
     t.m_08 = 4;
     t.m_04 = back;
     pic->SetBitmap(&t);

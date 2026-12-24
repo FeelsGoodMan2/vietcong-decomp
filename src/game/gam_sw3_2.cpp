@@ -383,8 +383,8 @@ int ED_ReadCol(FILE *f, s_ED_nod *n)
         void *t = p->m_5c;
         if (ED_fread(t, 1, 0x24, f) < 0x24)
             return 0;
+        n->m_4->m_flags |= 4;
     }
-    n->m_4->m_flags |= 4;
     return 1;
 }
 

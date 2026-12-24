@@ -398,8 +398,8 @@ void GAM_OptDefaults(char *o)
     VER_GetVersionInfo((s_VER_Settings *)&v);
     switch (v.m_lang) {
     case 2:
+    case 7:
     case 8:
-    case 9:
     case 10:
         g_10208ab0[0].m_val = 1;
         break;
@@ -407,7 +407,7 @@ void GAM_OptDefaults(char *o)
     case 4:
     case 5:
     case 6:
-    case 7:
+    case 9:
         g_10208ab0[0].m_val = 0;
         break;
     default:

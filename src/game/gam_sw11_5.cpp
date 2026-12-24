@@ -368,8 +368,8 @@ DWORD WINAPI GAM_UpdateThread(s_GAM_updReq *q)
         UNET_Exit();
         if (found)
             g_1071cbb0 = 1;
+        LG(1, "Thread ended");
     }
-    LG(1, "Thread ended");
     return (DWORD)-1;
 }
 

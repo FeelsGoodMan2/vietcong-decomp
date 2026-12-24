@@ -557,8 +557,10 @@ inline void ED_LibFill(HWND w)
     HWND l = GetDlgItem(w, 0x42a);
     SendMessageA(l, 0x184, 0, 0);
     for (unsigned int i = 0; i < g_10250b48.m_0; i++) {
-        if (!g_10250b48.m_13cc[i])
-            SendMessageA(l, 0x180, 0, (LPARAM)g_10250b48.m_42c[i]);
+        LPARAM s = (LPARAM)g_10250b48.m_13cc[i];
+        if (!s)
+            s = (LPARAM)g_10250b48.m_42c[i];
+        SendMessageA(l, 0x180, 0, s);
         if (g_10250b48.m_44[i])
             SendMessageA(l, 0x185, 1, i);
     }

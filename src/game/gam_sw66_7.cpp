@@ -159,7 +159,7 @@ s_GAM_plW *GAM_PL_Create(s_GAM_plParW *p, int a)
 
     pl->m_268 = GAM_RND01() * 2.5f + 0.4f;
     float r1 = GAM_RND01();
-    pl->m_264 = GAM_RND01() + r1;
+    pl->m_264 = (float)rand() + r1;         // the original does not scale this one
     for (int i = 0; i < 20; i++)
         pl->m_2d28[i] = pl->m_268 * pl->m_264;
 

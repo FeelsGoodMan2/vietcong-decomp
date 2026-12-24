@@ -1367,14 +1367,14 @@ int g_1071bbd4;
 
 void GAM_100e3cb0();                                // 0x100e3cb0
 
-// STUB: GAME 0x100e3e20 store order of global and flag clear
+// FUNCTION: GAME 0x100e3e20
 void GAM_100e3e20(int a, int id)
 {
     if (g_1071bbac == id) {
         g_1071bbac = -1;
-        g_1071bbd4 &= ~1;
-        GAM_100e3cb0();
     }
+    g_1071bbd4 &= ~1;
+    GAM_100e3cb0();
 }
 
 class c_GAM_1071bad4 {
@@ -2107,14 +2107,14 @@ struct s_GAM_d0230 {
     float m_80;                     // +0x80
 };
 
-// STUB: GAME 0x100d0230 store is scheduled after the argument push
+// FUNCTION: GAME 0x100d0230
 void s_GAM_d0230::Func_100d0230()
 {
     m_80 = 0.0f;
     if (!g_10779294) {
         g_10777374 = 0.0f;
-        g_10770e58.Func_1011e500(0);
     }
+    g_10770e58.Func_1011e500(0);
 }
 
 class c_GAM_refG : public c_GAM_refObj {
@@ -3221,7 +3221,7 @@ void GAM_Music_Release()
         delete g_1071bb6c;
         g_1071bb6c = NULL;
         delete g_1071baac;
+        g_1071baac = NULL;
     }
-    g_1071baac = NULL;
     g_1071bbd0 = 0;
 }

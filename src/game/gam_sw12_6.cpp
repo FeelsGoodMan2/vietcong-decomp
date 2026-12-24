@@ -269,7 +269,9 @@ void GAM_LoadComco()
             break;
         }
         CRP_GetFilename(name, path, 1);
-        if (BF_FileExist(path)) {
+        if (!BF_FileExist(path))
+            return;
+        {
             size = (unsigned int)BF_FileSize(path);
             data = (char *)HeapAlloc(g_1077774c, 0, size + 1);
             CRP_ReadFile(name, data, size);

@@ -186,10 +186,10 @@ c_GAM_w89a0::c_GAM_w89a0(s_GAM_rcInit *p) : c_GAM_wnd(p)
     m_178 = new c_GAM_w80e8(&s);
     m_178->SetTextW(WTXT_Get(0x189c));
     m_178->SetCaption(WTXT_Get(0x18a6));
-    GAM_GetRegistryPath(g_1071c788, "Multiplayer");
     int ok = 1;
     m_180[0] = 0;
     m_17c = 0;
+    GAM_GetRegistryPath(g_1071c788, "Multiplayer");
     HKEY k = GAM_RegOpen(g_1071c788);
     if (k) {
         if (GAM_RegQuery(k, "Direct port", (BYTE *)&m_17c, 4))

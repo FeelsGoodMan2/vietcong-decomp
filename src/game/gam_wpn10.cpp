@@ -347,14 +347,15 @@ struct s_GAM_dmgInfo {
     int m_18;
     int m_1c;
 };
-void GAM_DmgReport(int src, s_GAM_dmg *d, int a);   // 0x101611c0
+void GAM_DmgReport(int src, float dmg, int a);       // 0x101611c0
 
 // STUB: GAME 0x101cbea0 x87 value kept over the branch
 void GAM_WEAP_DamageDO(s_GAM_dmg *d, int *who, int c, float t, int e)
 {
     int src = -1;
+    float f = 0.0f;
     if (who) {
-        float f = t - d->m_18;
+        f = t - d->m_18;
         if (f <= 0.0f)
             return;
         f += d->m_14;
@@ -387,8 +388,8 @@ void GAM_WEAP_DamageDO(s_GAM_dmg *d, int *who, int c, float t, int e)
         COM_message("GAM_WEAP_DamageDO [ %s ]\n%s", d->m_4->m_8, SCR_GetExecError(sc->m_78));
         return;
     }
-    if (who && *who && src != -1)
-        GAM_DmgReport(src, d, e);
+    if (who && *(int *)r && src != -1)
+        GAM_DmgReport(src, f, e);
 }
 
 struct s_GAM_misT { int _00[0x13]; unsigned long m_4c; };

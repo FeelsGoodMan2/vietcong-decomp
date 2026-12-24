@@ -288,11 +288,14 @@ extern int g_10779068;
 extern int g_1077907c;
 extern c_GAM_player *g_1080d458;
 
+class c_GAM_poseP {                             // c_GAM_player +0x14
+public:
+    int GetPose(int *ids, float *w);                // 0x1017df30
+};
 class c_GAM_player {
 public:
     void Func_1018a2b0(int a);
     int CheckLod(int *out);                         // 0x10179550
-    int GetPose(int *ids, float *w);                // 0x1017df30
     void UpdateStats();                             // 0x1018d170
     void SelectWeapon(unsigned int slot);           // 0x1018e4d0
 
@@ -500,7 +503,7 @@ void c_GAM_player::Func_1018a2b0(int a)
         m_f4 = 0.0f;
         t = 0.0f;
         if (m_2d0->m_8 > 0.0f) {
-            n = GetPose(id, w);
+            n = ((c_GAM_poseP *)&m_14)->GetPose(id, w);
             if (m_1c->m_10 == 1) {
                 id[0] = 0;
                 fixed = 1;
@@ -525,7 +528,7 @@ void c_GAM_player::Func_1018a2b0(int a)
         float w[4];
         int id[4];
         if (m_2d0->m_8 > 0.0f)
-            n = GetPose(id, w);
+            n = ((c_GAM_poseP *)&m_14)->GetPose(id, w);
         else {
             n = 1;
             id[0] = 9;

@@ -611,7 +611,8 @@ void LIB_Remove(unsigned int idx)
         g_104f5adc[j] = g_104f5adc[j + 1];
     memset(&g_104f5adc[j], 0, sizeof(s_ED_libEnt));
     if (idx == g_104f5ad8)
-        idx = LIB_FindSel(g_104f5ad8 - 1);
+        idx = g_104f5ad8 - 1;
+    idx = LIB_FindSel(idx);
     if (idx == 0xeeeeeeee && g_104f5ad8 > 0)
         idx = 0;
     g_104f5ad4 = idx;

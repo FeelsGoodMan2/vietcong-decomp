@@ -409,7 +409,7 @@ int GAM_FxAddFlies(s_GAM_grs *l, c_Vector3 *p, float a, int b, int c, int fl, fl
 inline int GAM_FxAddFliesT(c_Vector3 *p, float a, int b, int c, int fl, float d, float e, float f, float g, float h, int i, float j)
 {
     if (!g_106ad2a0)
-        return 0;
+        return -1;
     return GAM_FxAddFlies(&g_106acec0, p, a, b, c, fl, d, e, f, g, h, i, j);
 }
 

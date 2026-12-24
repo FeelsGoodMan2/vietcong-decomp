@@ -173,10 +173,9 @@ inline void GAM_AddFrag(int who, int by)
         v = GAM_MpPl(who);
         if (v) {
             v->m_2d84++;
-            if (who == by) {
+            if (who == by)
                 v->m_2d7c--;
-                v->m_2d78 = 0;
-            }
+            v->m_2d78 = 0;
         }
     }
     if (by && by != who && v) {
@@ -260,12 +259,13 @@ void GAM_CliSend(int id, char *buf, int len, int rel, float d)
     g_1079e180++;
     GNET_SendMode(*buf, rel, d, fl);
     s_GAM_mpPl *p = GAM_MpPl(id);
-    if (p) {
-        p->m_link.m_conn->Send(buf, len, fl, (int)(d * 1000.0f));
-        return;
-    }
-    if (g_107c0f4c == id && g_107c0f54) {
-        g_107c0f54->Send(buf, len, fl, (int)(d * 1000.0f));
+    c_GAM_netConn *c = 0;
+    if (p)
+        c = p->m_link.m_conn;
+    else if (g_107c0f4c == id)
+        c = g_107c0f54;
+    if (c) {
+        c->Send(buf, len, fl, (int)(d * 1000.0f));
         return;
     }
 

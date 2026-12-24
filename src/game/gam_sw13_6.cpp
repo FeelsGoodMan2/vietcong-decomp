@@ -333,6 +333,7 @@ int c_GUI_fontX::WrapHeight(int ansi, void *s, unsigned int w)
         if (c == '\n') {
             y += m_18;
             x = 0;
+            prev = 1;
         } else {
             int sp = c == ' ' || c == '\t';
             if (sp || !prev) {

@@ -19,7 +19,7 @@ public:
 class c_GUI_fontA {
 public:
     void Release();                                 // 0x100054f0
-    int TextOut(c_GUI_bmpA *dst, int col, int x, int y, unsigned short *s); // 0x10007470
+    int PutText(c_GUI_bmpA *dst, int col, int x, int y, unsigned short *s); // 0x10007470
     int CalcRectA(char *s, RECT *r, int f);         // 0x10007660
     int CalcRect(unsigned short *s, RECT *r, int f); // 0x10007680
 };
@@ -266,10 +266,10 @@ void c_GUI_editA::Draw()
         if (m_10c != m_110 || m_10c != 0) {
             m_1c->SetColor(m_5c);
             m_1c->Fill(m_128 + x1 + 2, r.top, m_128 + x2 + 2, m_c.bottom - r.top);
+            m_1c->SetColor(m_58);
         }
-        m_1c->SetColor(m_58);
         font->CalcRect(buf, &r, 0x20);
-        font->TextOut(m_1c, fg, r.left, r.top, buf);
+        font->PutText(m_1c, fg, r.left, r.top, buf);
         if (m_11c) {
             m_1c->SetColor(m_70);
             if (!GAM_wcslen(buf)) {

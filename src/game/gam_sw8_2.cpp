@@ -394,9 +394,9 @@ int GAM_CalcHintW()
         x = (av - tot) * 0.5f + g_10762b00;
     } else {
         g_1076884c = av / tot;
-        x = g_10762b00 + g_1020968c;
+        x = g_10762b00;
     }
-    g_10776510 = x;
+    g_10776510 = x + g_1020968c;
     g_10770d28 = tot;
     return 0;
 }

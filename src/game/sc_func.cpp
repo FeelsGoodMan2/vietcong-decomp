@@ -3098,16 +3098,15 @@ public:
     int m_00;
 };
 
-// STUB: GAME 0x101c5860 load order of a vs this (edi/esi)
+// FUNCTION: GAME 0x101c5860
 void c_GAM_c5860::Func_101c5860(int a, int b)
 {
-    if (b)
-        return;
-    Func_101c59e0(a);
-    int r = GAM_100cd610(m_00, 0);
-    if (!r)
-        return;
-    g_106bf1a8[r].Preload(r);
+    if (!b) {
+        Func_101c59e0(a);
+        int r = GAM_100cd610(m_00, 0);
+        if (r)
+            g_106bf1a8[r].Preload(r);
+    }
     Func_101c58b0(a);
 }
 
@@ -3723,10 +3722,9 @@ void SC_AI_ResetToPlayer(s_SC_aiOwner **list, unsigned int n)
             s->m_60 = 0;
             s->m_170 = 0;
             s->Func_101a4040();
-            if (s->m_1dc == 4) {
+            if (s->m_1dc == 4)
                 s->m_1dc = 0;
-                s->m_cc4 = 0;
-            }
+            s->m_cc4 = 0;
             s->m_238 = 1;
             s->m_218 = g_curPlayer;
         }

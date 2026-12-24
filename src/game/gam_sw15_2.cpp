@@ -302,7 +302,7 @@ public:
 extern int g_10779294;
 extern int g_1080366c;
 
-// STUB: GAME 0x1017f3c0 ebx/ebp swapped (this and zero)
+// FUNCTION: GAME 0x1017f3c0
 void c_GAM_player::FilterInput(s_GAM_input *in)
 {
     if (m_448 && (m_448->m_ec > 0.0f || m_448->m_f0 > 0.0f)) {
@@ -382,7 +382,7 @@ void c_GAM_player::FilterInput(s_GAM_input *in)
         if (m_448 && m_448->m_40 > 0.0f)
             in->m_54 = 0;
     }
-    if (m_4 == 1 && (g_10779294 || (m_cc & 2) || g_1080366c)) {
+    if (m_4 == 1 && (g_10779294 || (m_cc & 0x200) || g_1080366c)) {
         in->m_74 = 0;
         in->m_78 = 0;
         memset(in->m_a8, 0, sizeof(in->m_a8));
@@ -679,17 +679,17 @@ void c_GAM_player::Release()
         HeapFree(g_1077774c, 0, t);
 }
 
-// STUB: GAME 0x101b56d0 push 6 scheduling, zero register in a cmp
+// FUNCTION: GAME 0x101b56d0
 int c_GAM_player::Teleport(c_Vector3 *p, s_GAM_corpse *h)
 {
     unsigned int i, k;
     if (m_304) {
         SphSet(0, *p);
         SphBig(0, *p);
-        if (SphHit()) {
-            SphDo_Update();
-            return 0;
-        }
+    }
+    if (SphHit()) {
+        SphDo_Update();
+        return 0;
     }
     m_d0 = *p;
     memset(&m_dc, 0, sizeof(m_dc));
@@ -723,10 +723,11 @@ extern s_GAM_seats g_106ae090[];
 void c_GAM_player::UpdateIdleLook(float dt)
 {
     int still;
-    if (V_Dist(m_6f0[2], m_d0) > 3.0f)
+    if (V_Dist(m_6f0[2], m_d0) > 3.0f) {
         for (int i = 9; i > 0; i--)
             m_6f0[i] = m_6f0[i - 1];
-    m_6f0[0] = m_d0;
+        m_6f0[0] = m_d0;
+    }
     if (!m_678)
         return;
     still = V_LenP(&m_dc) < 0.1f;
@@ -742,10 +743,9 @@ void c_GAM_player::UpdateIdleLook(float dt)
     case 2:
         if (still) {
         m_77c -= dt;
-        if (m_77c < 0.0f) {
+        if (m_77c < 0.0f)
             m_770 = 1;
-            m_678->m_290 = 1;
-        }
+        m_678->m_290 = 1;
         m_778 -= dt;
         if (m_778 <= 0.0f) {
             m_778 = GAM_Rnd1() * 2.0f + 3.0f;
