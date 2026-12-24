@@ -2249,6 +2249,7 @@ address,name,size,match
 0x10150620,GAM_SendPlayerIds,192,100.00
 0x101506e0,GAM_SanitizePlayerName,176,22.73
 0x10150780,GAM_CheckWeap,272,100.00
+0x10150890,GAM_10150890,2192,40.69
 0x10151310,GAM_10151310,1376,100.00
 0x10151870,GAM_RemoveClient,192,100.00
 0x10151930,c_GAM_2d8c::FreePairs,160,100.00
@@ -2677,6 +2678,7 @@ address,name,size,match
 0x10192470,c_GAM_grpSave::Save,352,100.00
 0x101927f0,c_GAM_aiS::BurstTick,208,100.00
 0x101928c0,c_GAM_aiMask::Accepts,192,100.00
+0x10192980,c_GAM_seen::Add,2240,20.62
 0x10193240,c_GAM_aiMemory::Remove,224,7.14
 0x10193310,c_GAM_seen::DropDead,224,100.00
 0x10193600,c_GAM_spots::GetBest,352,100.00
@@ -2702,6 +2704,7 @@ address,name,size,match
 0x10197ea0,c_GAM_ai7::Follow,272,100.00
 0x10197fb0,c_GAM_ai7::FollowPlayer,288,100.00
 0x101980d0,c_GAM_ai7::Visit,272,100.00
+0x10198400,c_GAM_aiS::Func_10198400,2096,16.84
 0x10198cb0,c_GAM_ai7::Func_10198cb0,1792,20.81
 0x101993f0,c_GAM_botFire::Update,704,71.31
 0x101996c0,c_GAM_vault66::Update,1072,11.85
@@ -2781,6 +2784,7 @@ address,name,size,match
 0x101aaa10,c_GAM_PlScript::DoTick,256,27.34
 0x101aab20,c_GAM_PlScript::TimeTick,368,100.00
 0x101aac90,c_GAM_PlScript12::Save,784,100.00
+0x101aafa0,c_GAM_PlScript83::Load,2160,43.01
 0x101ab820,GAM_101ab820,1056,33.14
 0x101abca0,GAM_CallNear,176,100.00
 0x101abd50,GAM_ResetGroupPts,112,84.82
@@ -2815,6 +2819,7 @@ address,name,size,match
 0x101b1610,GAM_101b1610,32,100.00
 0x101b1630,GAM_InitDirTab,128,100.00
 0x101b16b0,GAM_101b16b0,1424,25.28
+0x101b1c80,GAM_101b1c80,2288,25.79
 0x101b2550,GAM_101b2550,4688,29.46
 0x101b38d0,GAM_CopyRgba,32,100.00
 0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
@@ -3342,6 +3347,7 @@ address,name,size,match
 0x101ce370,c_GAM_flash::Start,208,100.00
 0x101ce440,c_GAM_flash::Draw,288,100.00
 0x101ce560,GAM_WEAP_BlastFx,1120,41.07
+0x101ce9c0,GAM_101ce9c0,2208,17.98
 0x101cf270,GAM_DeleteScripts,128,100.00
 0x101cf310,c_GAM_mwp::Init,816,100.00
 0x101cf640,c_GAM_mwpRel::Release,192,100.00
