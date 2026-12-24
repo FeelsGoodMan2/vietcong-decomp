@@ -936,6 +936,7 @@ address,name,size,match
 0x1007f860,ED_SCN2_SaveIds,816,65.93
 0x10080c00,ED_SaveSlotNames,720,100.00
 0x100811a0,ED_SCN_Save,960,100.00
+0x10081560,ED_SaveScs,1152,100.00
 0x10081e00,GAM_10081e00,368,52.72
 0x10081f70,GAM_LoadEmits,160,100.00
 0x10082010,GAM_LoadLight,304,100.00
@@ -1004,6 +1005,7 @@ address,name,size,match
 0x1008abb0,GAM_LinkSelf,64,100.00
 0x1008abf0,ED_SceneUndoEnd,432,100.00
 0x1008ada0,ED_SareaStore,448,100.00
+0x1008b1b0,ED_SareaDlgProc,1184,100.00
 0x1008b690,ED_SaveAreas,240,100.00
 0x1008b780,ED_SAREA_Load,528,51.14
 0x1008b990,GAM_SndSwInit,16,100.00
@@ -1040,6 +1042,7 @@ address,name,size,match
 0x1008efd0,ED_SaveItem8,224,100.00
 0x1008f0b0,ED_SaveItem4,224,100.00
 0x1008f190,ED_SaveItemBase,192,100.00
+0x1008f250,GAM_1008f250,1072,24.16
 0x1008fe20,GAM_LoadRec,144,100.00
 0x1008feb0,ED_ReadCol,304,79.61
 0x1008fff0,ED_ReadWp,368,100.00
@@ -1050,6 +1053,7 @@ address,name,size,match
 0x100906b0,ED_ReadScrC,208,100.00
 0x10090780,ED_ReadScrD,224,100.00
 0x10090860,ED_ReadScrE,224,100.00
+0x10090940,GAM_10090940,992,26.41
 0x10093850,GAM_LoadRes,752,100.00
 0x10093b40,GAM_FreeLists,192,100.00
 0x10093c00,ED_ImportSounds,480,100.00
@@ -1067,6 +1071,7 @@ address,name,size,match
 0x10098960,GAM_10098960,32,100.00
 0x10098980,GAM_ScriptDlgProc,256,35.55
 0x1009a9c0,ED_FreeOctName,240,100.00
+0x1009c780,GAM_1009c780,1168,100.00
 0x1009cc10,GAM_OptDlgProc,960,63.85
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b20,ED_FindByType,96,40.62
@@ -1188,6 +1193,7 @@ address,name,size,match
 0x100c3380,GAM_FxSecDrawE,336,100.00
 0x100c34d0,GAM_FxGrpFreeE,176,100.00
 0x100c3580,GAM_AniCreate,768,10.42
+0x100c3880,GAM_100c3880,1008,35.32
 0x100c3cc0,GAM_FxRay,272,12.87
 0x100c3de0,GAM_AniNoise,928,100.00
 0x100c4180,GAM_FxTick,576,98.96
@@ -1324,6 +1330,7 @@ address,name,size,match
 0x100d0230,s_GAM_d0230::Func_100d0230,48,79.17
 0x100d0260,c_GAM_svObj::Save,192,100.00
 0x100d0530,c_GAM_sndList::Add,128,100.00
+0x100d05b0,c_GAM_bombing::Tick,1104,19.66
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
 0x100d0ab0,c_GAM_ldObj::Load,192,100.00
 0x100d0b70,c_GAM_LevelScript::Save,192,100.00
@@ -1429,6 +1436,7 @@ address,name,size,match
 0x100daab0,c_GAM_dabTab::Release,256,100.00
 0x100dabb0,c_GAM_dabA::Pick,256,100.00
 0x100dacb0,c_GAM_dabB::Pick,256,100.00
+0x100dadb0,GAM_100dadb0,1136,57.57
 0x100db220,ED_UserDlg,544,100.00
 0x100db530,c_GAM_dlgRec::Save,224,100.00
 0x100db610,GAM_InitAxes,128,100.00
@@ -1680,6 +1688,7 @@ address,name,size,match
 0x10109270,c_GAM_dlgCtl::Assign,640,100.00
 0x101094f0,c_GAM_dlgCtl::Func_101094f0,1120,99.73
 0x10109950,c_GAM_10109950::Func_10109950,720,100.00
+0x10109e40,c_GAM_dlgCtl::LoadCfg,1104,41.12
 0x1010a290,c_OPT_Controls::LoadFile,976,40.37
 0x1010a660,c_GAM_dlgCtl::SetDefault,544,100.00
 0x1010a880,c_GAM_dlgCtl::InitProfiles,720,100.00
@@ -2185,6 +2194,7 @@ address,name,size,match
 0x10154e30,c_GAM_netPl4::Send,3040,15.16
 0x10155a60,GAM_SendStats,352,100.00
 0x10155bc0,GAM_NetPlayersTick,208,100.00
+0x10155c90,GAM_10155c90,1104,56.70
 0x10156680,GNET_SRV_CameMissile,3616,23.31
 0x101574d0,GAM_NetUpdateHp,224,100.00
 0x101575b0,c_GAM_idRef::Kill,144,100.00
@@ -2489,6 +2499,7 @@ address,name,size,match
 0x101883e0,c_GAM_player::UpdateWeapons,96,100.00
 0x10188440,c_GAM_ply60::DropAll,1088,98.35
 0x10188880,c_GAM_plP::Knock,400,84.25
+0x10188a10,c_GAM_player::Die,1136,49.65
 0x101893a0,c_GAM_ply7::SetAreaHP,288,18.75
 0x1018b980,c_GAM_player::Set_d0,32,100.00
 0x1018b9a0,c_GAM_player::Get_d0,48,100.00
@@ -2639,6 +2650,7 @@ address,name,size,match
 0x101a5690,c_GAM_aiS::IsLineClearT,432,100.00
 0x101a5ac0,s_GAM_PL_678::FindPt,96,100.00
 0x101a5b20,c_GAM_ai::CanSee,992,52.32
+0x101a5f30,c_GAM_ai7::Look,1008,22.52
 0x101a7540,c_GAM_ai8::FindMine,368,100.00
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
 0x101a76c0,c_GAM_ai::UpdateBody,1056,19.13
@@ -2661,6 +2673,7 @@ address,name,size,match
 0x101aaa10,c_GAM_PlScript::DoTick,256,27.34
 0x101aab20,c_GAM_PlScript::TimeTick,368,100.00
 0x101aac90,c_GAM_PlScript12::Save,784,100.00
+0x101ab820,GAM_101ab820,1056,33.14
 0x101abca0,GAM_CallNear,176,100.00
 0x101abd50,GAM_ResetGroupPts,112,84.82
 0x101abdc0,GAM_101abdc0,144,100.00
@@ -3269,4 +3282,5 @@ address,name,size,match
 0x101d45f0,GAM_Claymores_Load,224,100.00
 0x101d46d0,s_SAV_101d46d0::Get,160,100.00
 0x101d4770,c_GAM_flagSt::Set,240,100.00
+0x101d4ca0,GAM_Fragments,1168,23.20
 0x101d5120,GAM_LoadMapFpv,320,100.00
