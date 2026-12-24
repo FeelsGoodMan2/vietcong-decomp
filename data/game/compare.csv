@@ -1307,6 +1307,7 @@ address,name,size,match
 0x100ca770,GAM_DumpPhsTree,272,100.00
 0x100cb820,c_GAM_Item8::Func_100cb820,448,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
+0x100cba00,c_GAM_Item8::Tick,1920,74.84
 0x100cc180,c_GAM_witem::Reset,144,100.00
 0x100cc210,GAM_GlowPos,176,100.00
 0x100cc2c0,GAM_ItemCreate,1184,86.23
@@ -1567,6 +1568,7 @@ address,name,size,match
 0x100e9170,c_GAM_helpFile::ParseHead,432,100.00
 0x100e9320,c_GAM_helpFile::Load,336,64.88
 0x100e9470,c_GAM_helpFile::ParseRef,448,68.97
+0x100e98b0,c_GAM_console::Exec,2112,31.58
 0x100ea0f0,c_GAM_slotWnd8::Highlight,176,97.73
 0x100ea1a0,GAM_SquashLine,96,20.83
 0x100ea210,GAM_TokenLen,80,100.00
@@ -1987,6 +1989,7 @@ address,name,size,match
 0x1012af30,GAM_DrawOsi,128,41.41
 0x1012b150,GAM_DrawCamLock,128,100.00
 0x1012bd00,GAM_DrawAiVisib,256,100.00
+0x1012be00,GAM_1012be00,2000,97.45
 0x1012c5d0,GAM_FreeCamTick,880,32.39
 0x1012c930,GAM_HangInit,1280,86.48
 0x1012ce30,GAM_MatFromDirUpT,176,13.64
@@ -2042,6 +2045,7 @@ address,name,size,match
 0x10139af0,GAM_10139af0,32,100.00
 0x10139b10,GAM_10139b10,64,100.00
 0x10139b50,c_GAM_menuFade::Update,544,100.00
+0x1013a340,GAM_1013a340,2096,65.17
 0x1013ab60,GAM_OptDlgProc,160,100.00
 0x1013ac30,GAM_1013ac30,48,100.00
 0x1013ac60,GAM_ReportMods,1120,20.80
@@ -2648,6 +2652,7 @@ address,name,size,match
 0x1018f850,GAM_PL_ResetWeapons,304,100.00
 0x101908b0,GAM_CreatePl,400,38.75
 0x10190a50,c_GAM_player::Reset_49c,32,100.00
+0x10190a70,c_GAM_player::Recover,2128,37.73
 0x101912c0,c_GAM_player::Max_b34,32,100.00
 0x101912e0,GAM_PL_ReleaseAnims,208,43.27
 0x10191670,s_GAM_animSto::Load,224,100.00
@@ -2702,6 +2707,7 @@ address,name,size,match
 0x1019b1e0,c_GAM_brainB::Recoil,176,66.48
 0x1019b2a0,c_GAM_aiS::IdleTick,416,100.00
 0x1019b440,c_GAM_aiS::Tick,11152,18.86
+0x1019e030,GAM_1019e030,2000,15.85
 0x1019e870,c_GAM_fireSeq::Tick,368,100.00
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x1019f4f0,c_GAM_ai::TryGrenade,1040,64.71
@@ -2754,6 +2760,7 @@ address,name,size,match
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
 0x101a9070,c_GAM_ai9::FindFree,1104,14.13
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
+0x101a9650,c_GAM_ai9::Func_101a9650,1856,17.19
 0x101a9df0,c_GAM_ai9::GoHide,288,25.69
 0x101a9f10,c_GAM_aiS::Facing,160,75.00
 0x101a9fb0,c_GAM_ai8::ForceLook,336,99.11
@@ -3336,6 +3343,7 @@ address,name,size,match
 0x101cf700,s_GAM_cf730::Activate,48,100.00
 0x101cf730,s_GAM_cf730::Clear,16,100.00
 0x101cf740,c_GAM_turret::Turn,208,100.00
+0x101cf810,c_GAM_mwp::SetAtTarget,2048,13.33
 0x101cffc0,s_GAM_mat16::RotX,64,100.00
 0x101d0000,GAM_LU_Solve,208,100.00
 0x101d02f0,c_GAM_vehW::GetPos,224,97.32

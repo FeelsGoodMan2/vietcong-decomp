@@ -154,7 +154,7 @@ public:
 };
 extern c_GAM_sndQ g_10803618;
 
-// STUB: GAME 0x101ac350 block layout; emutest: no difference, uncovered are only repeated weapon tests
+// STUB: GAME 0x101ac350 block layout; emutest: no difference, uncovered are mostly repeated weapon tests
 float c_GAM_sndQ::Play(int a, int *b)
 {
     if (!g_1080d458)
