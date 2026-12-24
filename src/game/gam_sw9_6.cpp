@@ -228,8 +228,8 @@ void GNET_SRV_Init(s_GAM_srvPar *p)
         GetWindowRect(g_1020da90, &rc);
         SetWindowPos(g_1020da90, (HWND)1, GetSystemMetrics(0) - rc.right, 0, 0, 0, 1);
         ShowWindow(g_1020da90, 5);
-        GAM_SrvDlgUpdate();
     }
+    GAM_SrvDlgUpdate();
     for (unsigned int i = 0; i < 3; i++)
         if (g_1020da60[i].m_0 == g_1020da7c)
             break;

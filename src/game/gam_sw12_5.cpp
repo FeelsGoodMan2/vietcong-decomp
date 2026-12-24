@@ -7,7 +7,7 @@
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) unsigned short *WTXT_Get(unsigned long id);
 __declspec(dllimport) void COM_TXT_ConvertToSmallCaseString(char *s);
-__declspec(dllimport) void *BF_FileOpen(char *n, int a, unsigned long b);
+__declspec(dllimport) void *BF_FileOpen(char *n, unsigned long a, int b);
 __declspec(dllimport) unsigned long BF_GetFileSourceBF(void *f, char *n, unsigned long *len);
 __declspec(dllimport) void BF_FileClose(void *f);
 __declspec(dllimport) void COM_TXT_ReleativeToDir(char *n, char *dir);

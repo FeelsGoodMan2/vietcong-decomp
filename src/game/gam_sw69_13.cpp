@@ -138,7 +138,8 @@ void c_ED_ent_list::Pick(unsigned int x, unsigned int y, s_ED_hit *out, void *a,
     c_Vector3 ax = cam->m_30;
     c_Vector3 side = V_Cross(cam->m_24, ax);
     s_ED_mat mat;
-    c_Vector3 dir = TransformI(&v, GAM_MatFromAxes(&side, &cam->m_24, &cam->m_30, &mat));
+    GAM_MatFromAxes(&side, &cam->m_24, &cam->m_30, &mat);
+    c_Vector3 dir = TransformI(&v, &mat);
     s_ED_pick p;
     p.m_0 = cam->m_0;
     p.m_c.x = dir.x * 1000.0f;

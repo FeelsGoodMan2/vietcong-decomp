@@ -337,7 +337,7 @@ void c_GAM_player::UpdateBurn(float dt)
     if (g_106b4558 > 0 && (m_c8 & 0x100)) {
         m_ac4 = 1.8f;
         if (this == g_1080d458)
-            GAM_10163170(m_10c->m_id, dt * 20.0f);
+            GAM_10163170(m_10c->m_id, dt * 10.0f);
         m_980.m_4 -= dt;
         if (m_980.m_4 < 0.0f) {
             m_980.m_4 = 0.8f;

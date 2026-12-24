@@ -228,7 +228,7 @@ void c_SW37_panel::Layout()
     m_120 = m_110;
     m_120.y += h;
     m_150 = g_1071bb50 + 1;
-    m_154 = m_130.w - g_1071bafc - g_1071bb50 - 1;
+    m_154 = m_18 - g_1071bafc - g_1071bb50 - 1;
     m_158 = g_1071bac0;
     m_15c = g_1071bafc;
 }

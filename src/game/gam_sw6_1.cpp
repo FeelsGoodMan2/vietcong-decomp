@@ -57,9 +57,9 @@ int GAM_FindScriptName(char *s)
                     return i;
             }
         }
+        LG(1, "'%s', line %d", s, g_1082caa8);
+        g_1082cab0++;
     }
-    LG(1, "'%s', line %d", s, g_1082caa8);
-    g_1082cab0++;
     return -1;
 }
 

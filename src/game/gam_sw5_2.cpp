@@ -704,7 +704,7 @@ int c_GAM_banList::Load(char *name, unsigned int *num)
         unsigned int k = m_num;
         for (unsigned int i = 0; i < n; i++) {
             m_arr[k].Load(f);
-            for (unsigned int j = 0; j < m_num; j++)
+            for (unsigned int j = 0; j < m_num; i++)        // the original counts i here, not j
                 if (m_arr[k].Same(m_arr[0]))
                     break;
             if (j < m_num)

@@ -201,9 +201,9 @@ int c_GAM_joinDlg::Join(s_GAM_srv *srv, s_GAM_pass *pw)
         pw->m_1c = VER_PackTime(st.wYear, st.wMonth, st.wDay);
         int t = pw->m_14;
         g_1071bbf8 = g_1071bbfc = GAM_10023a30();
-        char key[48];
-        GAM_10023540((int)key, (int)pw->m_4, (int)".");
+        char key[64];
         g_1071bbf0 = 0;
+        GAM_10023540((int)key, (int)pw->m_4, (int)".");
         char *p = key;
         for (int k = 4; k; k--) {
             int len = GAM_StrLen(p);

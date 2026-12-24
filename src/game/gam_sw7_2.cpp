@@ -242,7 +242,11 @@ void ED_LayoutProps(HWND h, int init)
         }
     }
     g_1054d338 = g_1022fca0;
-    if (g_1022fca0 && !g_1022fc9c->m_4)
+    if (!g_1022fca0)
+        g_1054d33c = 0;
+    else if (g_1022fc9c->m_4)
+        g_1054d33c = (s_ED_ent7 *)g_1022fc9c->m_4;
+    else
         g_1054d33c = g_1022fc94[g_1022fc9c->m_0]->m_8;
     unsigned int f = ED_SelProps();
     g_1054d334 = f;

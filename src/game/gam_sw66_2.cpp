@@ -40,8 +40,10 @@ int GAM_CreditsTick(float dt)
     if (0 == (g_10224db4 & 1))
         return -1;
     g_10225404 -= dt;
-    if (g_10225404 <= 0.0f) {
-        g_10225404 = 0.0f;
+    if (g_10225404 > 0.0f)
+        return 0;
+    g_10225404 = 0.0f;
+    {
         while (0 != (g_10224db4 & 2)) {
             int len = 0;
             g_10224dc0 = 0;

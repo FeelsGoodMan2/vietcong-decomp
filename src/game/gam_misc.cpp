@@ -204,11 +204,10 @@ void GAM_1013c980()
 {
     COM_fpu_set();
     COM_SndExt_ResetPlayers();
-    if (g_10777858 == 2) {
+    if (g_10777858 == 2)
         GAM_1013c240(1, 1, 1, 0);
-        g_10777858 = 1;
-        GAM_1013c240(1, 1, 1, 1);
-    }
+    g_10777858 = 1;
+    GAM_1013c240(1, 1, 1, 1);
 }
 
 // GLOBAL: GAME 0x1077929c
@@ -309,10 +308,8 @@ public:
 // STUB: GAME 0x10141d20 loop-invariant hoisting of v[0]/v[1] differs
 int c_GAM_list20::Has(int *v)
 {
-    int x = v[0];
-    int y = v[1];
     for (unsigned int i = 0; i < m_04; i++) {
-        if (m_08[i].m_08 == x && m_08[i].m_0c == y && m_08[i].m_10 == v[2])
+        if (m_08[i].m_08 == v[0] && m_08[i].m_0c == v[1] && m_08[i].m_10 == v[2])
             return 1;
     }
     return 0;
@@ -816,8 +813,10 @@ void c_GAM_attObj::Detach()
         ISKE_RemAttObjExt(m_580, m_10, m_0c);
         BES_ReleaseNOD(m_10);
         EQP_Release(m_0c);
-        m_08 = (int)(m_0c = m_10 = NULL);
+        m_10 = NULL;
+        m_0c = NULL;
     }
+    m_08 = 0;
 }
 
 struct s_GAM_animRef {
@@ -3631,16 +3630,19 @@ unsigned int GAM_SelFlags()
     case 0:
         return 0;
     case 1: {
-        unsigned int v = g_1022fc9c[0].m_04;
-        if (v)
-            return v;
-        return GAM_1004e380(g_1022fc94[g_1022fc9c[0].m_id]->m_08);
+        s_GAM_hnode *v = (s_GAM_hnode *)g_1022fc9c[0].m_04;
+        if (!v)
+            v = g_1022fc94[g_1022fc9c[0].m_id]->m_08;
+        return GAM_1004e380(v);
     }
     }
     unsigned int r = 0x73ee;
-    for (unsigned int i = 0; i < g_1022fca0; i++)
-        if (!g_1022fc9c[i].m_04)
-            r &= GAM_1004e380(g_1022fc94[g_1022fc9c[i].m_id]->m_08);
+    for (unsigned int i = 0; i < g_1022fca0; i++) {
+        s_GAM_hnode *v = (s_GAM_hnode *)g_1022fc9c[i].m_04;
+        if (!v)
+            v = g_1022fc94[g_1022fc9c[i].m_id]->m_08;
+        r &= GAM_1004e380(v);
+    }
     return r;
 }
 
@@ -3919,7 +3921,7 @@ static inline unsigned int GAM_ClampU(unsigned int v, unsigned int lo, unsigned 
 }
 
 // STUB: GAME 0x10102e10 switch case block order
-unsigned int GAM_LimClamp(s_GAM_lim *l, int type, unsigned int v)
+unsigned int __stdcall GAM_LimClamp(s_GAM_lim *l, int type, unsigned int v)
 {
     switch (type) {
     case 1:
@@ -4995,12 +4997,12 @@ void c_GAM_mat10::SetPair(int i, int j, float v)
 
 // GLOBAL: GAME 0x106c4e38
 int g_106c4e38;
-char *GAM_10139390(int a, int b, int c);            // 0x10139390
+char *GAM_10139390();                               // 0x10139390
 
 // STUB: GAME 0x10079b90 import call takes the helper's args left on the stack (deferred pop)
 void GAM_BuildOct(int a)
 {
-    COL_BuildOCT_from_NOD_2(GAM_10139390(0, a, g_106c4e38), a, g_106c4e38, 0);
+    COL_BuildOCT_from_NOD_2(GAM_10139390(), 0, a, g_106c4e38);
     COL_OCT_Fill_ColMats();
 }
 
@@ -7634,7 +7636,7 @@ int GAM_UniPage_Traps(int x, int y, int arg, int a4, int a5)
     GAM_ZeroMem(&r, sizeof(r));
     r.m_04 = 0;
     r.m_00 = 0;
-    r.m_08 = (int)(GAM_ScrX(w) * 1024.0f);
+    r.m_08 = (int)(GAM_ScrX(d) * 1024.0f);
     r.m_0c = (int)(GAM_ScrY(h) * 768.0f);
     r.m_1c = x;
     r.m_18 = y;

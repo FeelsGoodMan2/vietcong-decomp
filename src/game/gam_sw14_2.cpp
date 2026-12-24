@@ -522,9 +522,8 @@ int GAM_FxSecTouchA(s_GAM_fxSecA **l, c_Vector3 *pos, float r)
 {
     if (*l)
         for (s_GAM_fxSecA *s = *l; s; s = s->m_14)
-            for (s_GAM_fxA *o = s->m_10; o; o = o->m_next)
-                if (!o->m_e0) {
-                    c_Vector3 c = o->m_0->m_c;
+            for (s_GAM_fxA *o = s->m_10; o; o = o->m_next) {
+                    c_Vector3 c = (o->m_e0 ? (s_GAM_colO *)o->m_e0 : o->m_0)->m_c;
                     if (V_Touch(*pos, c, g_10203074, r)) {
                         c_Vector3 d = V_Sub(*pos, c);
                         float len = d.z * d.z + d.y * d.y + d.x * d.x;

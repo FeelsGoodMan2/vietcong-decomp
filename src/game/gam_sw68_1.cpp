@@ -146,7 +146,7 @@ int GAM_HangInit(s_GAM_hang *h, c_PHS_dynamo *k, c_Vector3 *pos, c_Vector3 *dir,
     h->m_64 = f64;
     h->m_7c = f7c;
     h->m_68 = f68;
-    h->m_30 = V_Sub(k->m_pos, *pos);
+    h->m_30 = V_Sub(k->m_pos, *dir);                // pos is never read in the original
     h->m_last.x = h->m_last.y = h->m_last.z = 0.0f;
     h->m_8c = k->m_pos;
     if ((h->m_98 == 0 || h->m_98 == 1) && h->m_9c == 0) {

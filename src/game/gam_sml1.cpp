@@ -200,11 +200,12 @@ void c_GAM_witem::Reset()
 {
     unsigned int i;
     m_0 &= ~2;
-    if (!g_106bf1a8[m_8].m_20 && g_10830024[g_106bf1a8[m_8].m_0] && m_2c == 4)
+    if (!g_106bf1a8[m_8].m_20 && g_10830024[g_106bf1a8[m_8].m_0] && m_2c == 4) {
         for (i = 0; i < 2; i++)
             m_30[i] = g_10830024[g_106bf1a8[m_8].m_0]->m_a8[i].m_0;
-    for (unsigned int j = 0; j < 0x40; j++)
-        m_3c[j] |= 2;
+        for (unsigned int j = 0; j < 0x40; j++)
+            m_3c[j] |= 2;
+    }
 }
 
 struct s_GAM_matS { float m[4][4]; };

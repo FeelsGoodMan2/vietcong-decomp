@@ -731,10 +731,10 @@ int GAM_NewMissile(s_GAM_misNew *n)
             pos = V_Add(V_Mul(d, ft), n->m_from);
             GAM_100c4460(&n->m_from, &pos);
         }
+        s_COM_COL_info_col *h = hits;
         for (i = 0; i < ray.m_num; i++) {
-            s_COM_COL_info_col *h = &hits[i];
             if (h->m_t > ft)
-                continue;
+                continue;                           // h stays here for good, also in the original
             pos = V_Add(V_Mul(d, h->m_t), n->m_from);
             if (h->m_type == 3 && !PHS_GetObjectGhostFlag((c_PHS_do *)h->m_obj)) {
                 int who = n->m_who && n->m_who->m_kind == 1 ? 3 : 1;
@@ -749,6 +749,7 @@ int GAM_NewMissile(s_GAM_misNew *n)
                 } else
                     ((c_PHS_do *)hits[i].m_obj)->m_refs--;
             }
+            h++;
         }
         d3 = V_Mul(d, ft);
         end = V_Add(d3, n->m_from);

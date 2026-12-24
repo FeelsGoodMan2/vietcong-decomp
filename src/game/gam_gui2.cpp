@@ -622,7 +622,7 @@ int c_GUI_text::Ends(s_GUI_line *a, s_GUI_line *b)
 }
 
 // STUB: GAME 0x10021ef0 zero shared between quoted and n, not has
-int GUI_Split(char *src, char *dst, char *delim, char *quote)
+int GUI_Split(char *dst, char *src, char *delim, char *quote)
 {
     int quoted = 0;
     int n = 0;
@@ -666,10 +666,9 @@ int GUI_Split(char *src, char *dst, char *delim, char *quote)
         }
         c = *++src;
     }
-    if (has) {
+    if (has)
         n++;
-        *dst = 0;
-    }
+    *dst = 0;
     return n;
 }
 

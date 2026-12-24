@@ -499,7 +499,7 @@ copy:
     SetFileAttributesA(dst, FILE_ATTRIBUTE_NORMAL);
     do {
         n = fread(g_10777b74, 1, 0x100000, r);
-        fwrite(g_10777b74, 1, n, b);
+        fwrite(g_10777b74, n, 1, b);
     } while (n == 0x100000);
     fclose(r);
     fclose(b);

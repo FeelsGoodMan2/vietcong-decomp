@@ -952,9 +952,11 @@ void s_GAM_PL_678::Func_10199bc0()
     s_GAM_weapDef *d = (s_GAM_weapDef *)g_10830024[o->m_weaponIds[idx]];
     if (d && m_b30 < d->m_24c && o->m_weapons[1])
         sel = 1;
-    if (o->m_weaponIds[sel] != cur && m_e60 > 0.0f)
-        return;
-    o->SelectWeapon(sel);
+    if (o->m_weaponIds[sel] != cur) {
+        if (m_e60 > 0.0f)
+            return;
+        o->SelectWeapon(sel);
+    }
     m_e60 = 5.0f;
 }
 

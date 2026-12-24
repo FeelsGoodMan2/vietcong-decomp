@@ -278,9 +278,9 @@ int GAM_StatLayout()
         x = (a - h) * 0.5f + g_107632d8;
     } else {
         g_107633f0 = a / h;
-        x = g_107632d8 + g_102096ac;
+        x = g_107632d8;
     }
-    g_1077646c = x;
+    g_1077646c = x + g_102096ac;
     g_10770d2c = h;
     return 0;
 }
@@ -343,9 +343,12 @@ int c_GAM_animOwn::Start(int flags)
 
 class c_GAM_optDef {
 public:
-    int Conv(int v);                                // 0x1000b400
     int _00[5];
     int m_off;
+};
+class c_GAM_optCtl {
+public:
+    int Conv(int v);                                // 0x1000b400
 };
 extern c_GAM_optDef g_102065d0[];
 struct s_GAM_optRow {
@@ -383,7 +386,7 @@ int c_GAM_optDlg::OnMsg(int id, int msg, int val, int d)
         for (i = 0; i < 13; i++) {
             if (m_11c[i] == id) {
                 c_GAM_optDef *o = &g_102065d0[m_124[i].m_def];
-                *(int *)(m_13c + o->m_off) = o->Conv(val);
+                *(int *)(m_13c + o->m_off) = ((c_GAM_optCtl *)id)->Conv(val);
                 r = 1;
                 break;
             }

@@ -388,9 +388,9 @@ void c_GAM_player::UpdateMove(float dt)
         break;
     case 1:
         GAM_GetInput(&in, dt);
+        FilterInput(&in);
         break;
     }
-    FilterInput(&in);
     mv = GAM_Axis(in.m_c, in.m_0, -0.01f);
     m_78 += mv + GAM_Axis(in.m_10, in.m_0, 0.01f);
     mv = GAM_Axis(in.m_4, in.m_0, -0.01f);
@@ -560,10 +560,12 @@ void c_GAM_ai::UpdateBody(float dt)
     }
     if (m_c70)
         return;
-    if (m_e10 <= 0.0f || !m_e0c) {
+    if (!(m_e10 > 0.0f) || !m_e0c) {
+        if (m_e10 > 0.0f) {
+            m_e10 = 0.0f;
+            m_e14 = 0.0f;
+        }
     none:
-        m_e10 = 0.0f;
-        m_e14 = 0.0f;
         if (m_e0c) {
             SKE_GetBoneEndLoc(m_e0c->m_378->m_0, 4, &v);
             if (V_Dist2Sq(v, m_0->m_d0) < 0.3f && V_LenSq(m_0->m_dc.x, m_0->m_dc.y, m_0->m_dc.z) < 0.8f) {
@@ -612,9 +614,9 @@ void c_GAM_ai::UpdateBody(float dt)
             memset(&m_2cc, 0, sizeof(m_2cc));
             m_2d8 = 0.5f;
             m_2dc = 1;
-            m_b40 = 2;
-            m_b3c = 3.0f;
         }
+        m_b40 = 2;
+        m_b3c = 3.0f;
         if (m_e14 > 0.0f)
             kind = 1;
         LookAt(&v, m_e10, kind, 6);

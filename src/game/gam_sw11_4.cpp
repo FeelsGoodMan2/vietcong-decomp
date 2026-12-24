@@ -141,8 +141,8 @@ void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, 
         while (k) {
             unsigned int k0 = k;
             unsigned short *p = &s[pos + k];
-            if (*p && *p != ' ' && *p != '.' && *p != ',') {
-                while (k > 0) {
+            if (*p && *p != ' ') {
+                while (*p != '.' && *p != ',' && k > 0) {
                     p--;
                     k--;
                     if (*p == ' ')

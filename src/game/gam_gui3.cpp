@@ -168,7 +168,8 @@ int c_GUI_scroll::SetSlide(s_GUI_slideInfo *s)
     float st = s->m_step;
     m_110 = st;
     if (st == 0.0f)
-        m_step = (m_max - m_min) * 0.01f;
+        st = (m_max - m_min) * 0.01f;
+    m_step = st;
     if (s->m_flags & 1)
         m_130 = m_130 & ~2 | 1;
     if (s->m_flags & 2)
@@ -490,6 +491,7 @@ int c_GUI_memo::SetFont(c_GUI_text *f)
     m_font = f;
     f->GetHeight(sz);
     int n = m_num;
+    int total = n;
     for (int i = 0; i < n; i++)
         if ((unsigned int)i < m_num)
             m_lines[i]->m_h = sz[0];
@@ -505,11 +507,12 @@ int c_GUI_memo::SetFont(c_GUI_text *f)
             page = (unsigned int)m_rc.bottom / (unsigned int)(w2 - 1);
         }
         s.m_page = (float)page;
-        s.m_max = (float)n;
+        s.m_max = (float)total;
         m_bar->SetInfo(&s);
-        if (m_bar)
+        if (m_bar) {
             m_bar->Show(0x20);
-        m_104 = 1;
+            m_104 = 1;
+        }
     }
     return 0;
 }

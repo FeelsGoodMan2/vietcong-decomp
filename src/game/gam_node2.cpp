@@ -529,12 +529,8 @@ unsigned int GAM_TokenLen(const char *s)
 {
     unsigned int i = 0;
     unsigned int n = GAM_StrLen(s);
-    for (;; i++) {
-        if (i < n && (s[i] == ' ' || s[i] == '=' || s[i] == '"'))
-            break;
-        if (s[i] == '(' || s[i] == ')' || s[i] == ',')
-            break;
-    }
+    while ((i < n && (s[i] == ' ' || s[i] == '=' || s[i] == '"')) || s[i] == '(' || s[i] == ')' || s[i] == ',')
+        i++;
     return i;
 }
 

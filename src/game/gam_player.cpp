@@ -1997,9 +1997,11 @@ void c_GAM_player::SaveAmmo(unsigned int id, unsigned int last)
 {
     SC_sgi(id, 12345);
     id++;
-    if (id <= last)
-        for (int i = 0; i < GAM_PL_AMMO_TYPES; i++)
-            SC_sgi(id++, m_ammo[i]);
+    for (int i = 0; i < GAM_PL_AMMO_TYPES; i++) {
+        if (id <= last)
+            SC_sgi(id, m_ammo[i]);
+        id++;
+    }
 }
 
 // STUB: GAME 0x101ae8a0 register allocation (ebx/ebp loop)
@@ -2007,9 +2009,11 @@ void c_GAM_player::LoadAmmo(unsigned int id, unsigned int last)
 {
     if (SC_ggi(id) == 12345) {
         id++;
-        if (id <= last)
-            for (int i = 0; i < GAM_PL_AMMO_TYPES; i++)
-                m_ammo[i] = SC_ggi(id++);
+        for (int i = 0; i < GAM_PL_AMMO_TYPES; i++) {
+            if (id <= last)
+                m_ammo[i] = SC_ggi(id);
+            id++;
+        }
     }
 }
 

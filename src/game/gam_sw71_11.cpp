@@ -217,7 +217,7 @@ void c_GUI_list2::Func_1000ef20()
         if (!(m_2c & 0x40000000) && m_f4 + 1 != m_128)
             ((c_GAM_5a60 *)m_1c)->Func_10005b00(rc.left, rc.top, m_rc.right - sbw - 1, rc.bottom);
         else
-            ((c_GAM_5a60 *)m_1c)->Func_10005b00(rc.left + 1, rc.top, m_rc.right - sbw - 1, rc.bottom);
+            ((c_GAM_5a60 *)m_1c)->Func_10005b00(rc.left, rc.top + 1, m_rc.right - sbw - 1, rc.bottom);
     }
 
     if (m_2c & 0x80000000) {

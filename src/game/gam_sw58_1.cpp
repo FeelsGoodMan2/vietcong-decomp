@@ -468,7 +468,7 @@ void c_GAM_player::DoTick_Anim(float dt)
                     s->m_anim = m_b04 + 1;
                     break;
                 case 2:
-                    if (!m_a1c[4].m_0 && !m_a1c[4].m_4)
+                    if (m_a1c[4].m_0 && !m_a1c[4].m_4)
                         s->m_anim = 0x3ec;
                     else
                         s->m_anim = g_10210d7c[m_a7c][rand() % g_10210d70[m_a7c]];
@@ -479,9 +479,9 @@ void c_GAM_player::DoTick_Anim(float dt)
                     s->m_dead = 3;
                     break;
                 case 3:
-                    if (s->m_num == 1 && g_10804014[s->m_l[0].m_grp][s->m_l[0].m_anim]->Last() <= s->m_l[0].m_t)
-                        s->m_dead = 5;
-                    break;
+                    if (s->m_num != 1 || !(g_10804014[s->m_l[0].m_grp][s->m_l[0].m_anim]->Last() <= s->m_l[0].m_t))
+                        break;
+                    s->m_dead = 5;
                 case 5:
                     if (-m_2d0->m_10 >= m_2d0->m_8)
                         s->m_anim = 0x35f;
@@ -491,9 +491,9 @@ void c_GAM_player::DoTick_Anim(float dt)
                         s->m_anim = 0x352;
                     break;
                 case 4:
-                    if (s->m_num == 1 && g_10804014[s->m_l[0].m_grp][s->m_l[0].m_anim]->Last() <= s->m_l[0].m_t)
-                        s->m_dead = 6;
-                    break;
+                    if (s->m_num != 1 || !(g_10804014[s->m_l[0].m_grp][s->m_l[0].m_anim]->Last() <= s->m_l[0].m_t))
+                        break;
+                    s->m_dead = 6;
                 case 6:
                     if (-m_2d0->m_10 >= m_2d0->m_8)
                         last = 1;

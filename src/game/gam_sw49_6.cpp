@@ -321,7 +321,7 @@ void c_GAM_loader12::F_101361b0(s_GAM_loadDef *p)
         s_GAM_v16arr *v = new s_GAM_v16arr(p->m_10, p->m_14, p->m_18);
         int x;
         m_258 = v;
-        if (v->GetCur(&m_25c, &x, &m_260))
+        if (v->GetCur((s_GAM_mapDef **)&x, (int *)&m_25c, &m_260))
             COM_message("GetCurrentMission failed");
     }
 }

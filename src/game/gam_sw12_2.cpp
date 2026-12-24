@@ -159,12 +159,13 @@ int GNET_CLN_LoadMap(unsigned char *m, int silent)
                 COM_message("GNET_CLN_LoadMap failed 001");
                 goto end;
             }
-        } else
+        } else {
             COM_EXCP_SetProc(0, 0xef423);
+            g_107cfc48 = 0.0f;
+        }
         {
             unsigned int r;
             int retry;
-            g_107cfc48 = 0.0f;
             g_1020db50 = 0;
             g_1020db54 = 0;
             r = GAM_LoadMap(m);
