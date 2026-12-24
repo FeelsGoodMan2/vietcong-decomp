@@ -31,6 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | 
 .venv/Scripts/python.exe tools/cdump.py ADDR                                          # plain disassembly
 .venv/Scripts/python.exe tools/pseudo.py ADDR                                         # Ghidra pseudo-C: only for the logic of big functions
 .venv/Scripts/python.exe tools/find.py todo|scan|names ...                            # pick work, resolve imports/strings
+.venv/Scripts/python.exe tools/emutest.py game 0xADDR                                 # run original and ours on the same inputs: does a STUB behave the same? (--all)
 .venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try hand-marked statement orders
 .venv/Scripts/python.exe tools/autopermute.py game --min 90                           # finish near-miss stubs on the CPU; then --apply
 ```
