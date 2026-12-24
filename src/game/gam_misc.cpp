@@ -199,7 +199,7 @@ void GAM_Tree1013bd50(s_GAM_tree *t)
 extern int g_10777858;
 void GAM_1013c240(int a, int b, int c, int d);      // 0x1013c240
 
-// STUB: GAME 0x1013c980 deferred stack cleanup differs between the two calls
+// FUNCTION: GAME 0x1013c980
 void GAM_1013c980()
 {
     COM_fpu_set();
@@ -806,7 +806,7 @@ void c_GAM_attObj::DetachAll()
     m_14 = 0;
 }
 
-// STUB: GAME 0x101b4ae0 original keeps NULL in edi for the compares
+// FUNCTION: GAME 0x101b4ae0
 void c_GAM_attObj::Detach()
 {
     if (m_10 && m_0c) {

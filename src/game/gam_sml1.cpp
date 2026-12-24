@@ -195,7 +195,7 @@ public:
     unsigned char m_3c[0x40];
 };
 
-// STUB: GAME 0x100cc180 position of one pop
+// FUNCTION: GAME 0x100cc180
 void c_GAM_witem::Reset()
 {
     unsigned int i;

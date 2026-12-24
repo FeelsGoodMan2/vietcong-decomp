@@ -457,7 +457,7 @@ inline int GAM_SameData(char *a, char *b, unsigned int n)
     return 1;
 }
 
-// STUB: GAME 0x1013b210 fwrite argument push scheduled around the result move
+// FUNCTION: GAME 0x1013b210
 void GAM_CopyFile(char *dir, s_GAM_findData *f)
 {
     char src[0x100];

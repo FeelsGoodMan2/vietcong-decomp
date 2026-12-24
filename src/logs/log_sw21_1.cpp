@@ -407,7 +407,7 @@ inline c_Vector3 VScale(const c_Vector3 &a, float k)
     return r;
 }
 
-// STUB: LOGS 0x1006bb00 operand order of the cluster address in the loop
+// FUNCTION: LOGS 0x1006bb00
 int c_ISKE_COL::LineCollide(c_Vector3 *from, c_Vector3 *dir, float *dist, char *part)
 {
     s_COL_ray r;

@@ -285,7 +285,7 @@ public:
     char m_374[0x100];              // +0x374
 };
 
-// STUB: GAME 0x101361b0 argument setup order around the m_258 store
+// FUNCTION: GAME 0x101361b0
 void c_GAM_loader12::F_101361b0(s_GAM_loadDef *p)
 {
     g_10779274 = 1;

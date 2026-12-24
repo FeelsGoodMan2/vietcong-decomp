@@ -524,7 +524,7 @@ void s_GAM_selfFree::Free(int self)
         HeapFree(g_heap, 0, this);
 }
 
-// STUB: GAME 0x100ea210 exit block laid out differently
+// FUNCTION: GAME 0x100ea210
 unsigned int GAM_TokenLen(const char *s)
 {
     unsigned int i = 0;

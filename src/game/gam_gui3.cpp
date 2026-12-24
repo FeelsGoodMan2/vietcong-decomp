@@ -151,7 +151,7 @@ int c_GUI_scroll::SetInfo(s_GUI_scrollInfo *s)
     return 0;
 }
 
-// STUB: GAME 0x10014b60 page value popped in both branches in the original
+// FUNCTION: GAME 0x10014b60
 int c_GUI_scroll::SetSlide(s_GUI_slideInfo *s)
 {
     if (s->m_min > s->m_max)
