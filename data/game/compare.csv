@@ -1988,6 +1988,7 @@ address,name,size,match
 0x1012ab30,GAM_DrawMouse,368,100.00
 0x1012af30,GAM_DrawOsi,128,41.41
 0x1012b150,GAM_DrawCamLock,128,100.00
+0x1012b1d0,GAM_1012b1d0,2240,32.86
 0x1012bd00,GAM_DrawAiVisib,256,100.00
 0x1012be00,GAM_1012be00,2000,97.45
 0x1012c5d0,GAM_FreeCamTick,880,32.39
@@ -2234,6 +2235,7 @@ address,name,size,match
 0x1014d1c0,GAM_JoinLocal,288,100.00
 0x1014d2e0,GAM_PL_Create,1216,32.07
 0x1014d7b0,GAM_NSP_ServerInit,144,100.00
+0x1014d840,GNET_GAM_Create,2288,31.47
 0x1014e5a0,GNET_SRV_RemoveClient,1232,44.16
 0x1014ea80,GAM_1014ea80,448,100.00
 0x1014ec40,GNET_CLN_LoadDone,1040,100.00
@@ -2282,6 +2284,7 @@ address,name,size,match
 0x101592c0,c_GNET_player12::SendCreateMessage,1248,68.03
 0x101597a0,c_GNET_player12::SendCreateMessageToClient,816,100.00
 0x10159ad0,c_GAM_mpPl::Tick,320,100.00
+0x10159c10,c_GAM_mpPl::SendInput,2304,20.31
 0x1015a4e0,GAM_NdoStatus2,400,100.00
 0x1015a670,GNET_CLN_NDO_StatusSingle,448,100.00
 0x1015a830,GAM_MP_DisconnectAll,64,100.00
@@ -2387,6 +2390,7 @@ address,name,size,match
 0x10169040,c_GAM_netPing::Tick,112,100.00
 0x10169310,SC_MP_SRV_ClearPlsStats,64,20.31
 0x10169340,GAM_10169340,48,100.00
+0x10169370,GAM_OpenResult,2112,21.12
 0x10169ca0,GAM_NewResultFile,208,100.00
 0x10169d70,GAM_10169d70,144,100.00
 0x10169e00,GAM_10169e00,112,100.00
@@ -2487,6 +2491,7 @@ address,name,size,match
 0x10177ce0,c_GAM_player::GetSAreaValue,128,100.00
 0x10177d60,c_GAM_player::DropWeapon,784,63.01
 0x101782e0,c_GAM_plx::Clear6c0,16,100.00
+0x101782f0,c_GAM_player::PICK_Do,2352,34.10
 0x10178c30,c_GAM_player::PICK_DoAmmo,160,100.00
 0x10178cd0,c_GAM_plx::Get6b8,32,100.00
 0x10178cf0,c_GAM_player::CheckPickup,992,18.04
@@ -2719,6 +2724,7 @@ address,name,size,match
 0x1019e870,c_GAM_fireSeq::Tick,368,100.00
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x1019f4f0,c_GAM_ai::TryGrenade,1040,64.71
+0x101a0270,c_GAM_ai7::ShootMounted,2144,15.49
 0x101a0de0,c_GAM_ai::FillCmd,5712,17.37
 0x101a24b0,c_GAM_aiS::DrawWay,416,95.43
 0x101a2900,s_GAM_PL_678::Func_101a2900,48,100.00
@@ -2764,6 +2770,7 @@ address,name,size,match
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
 0x101a76c0,c_GAM_ai::UpdateBody,1072,19.31
 0x101a7ac0,c_GAM_ai7::Func_101a7ac0,1872,46.63
+0x101a8200,c_GAM_aiS::Func_101a8200,2304,19.44
 0x101a8d60,GAM_InitRanges,160,21.25
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
 0x101a9070,c_GAM_ai9::FindFree,1104,14.13
@@ -2822,6 +2829,7 @@ address,name,size,match
 0x101b1c80,GAM_101b1c80,2288,25.79
 0x101b2550,GAM_101b2550,4688,29.46
 0x101b38d0,GAM_CopyRgba,32,100.00
+0x101b38f0,GAM_101b38f0,2288,100.00
 0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
 0x101b4240,SC_InitXset,144,100.00
 0x101b42d0,GAM_ReleaseXSet,48,100.00
