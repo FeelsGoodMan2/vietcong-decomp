@@ -268,6 +268,7 @@ address,name,size,match
 0x10010d20,c_GUI_desk7::Create,944,37.61
 0x10011710,c_GUI_edit7::IsTextKey,384,92.71
 0x10011890,GUI_TranslateKey,1200,100.00
+0x10011d40,c_GUI_root::AddMods,1552,27.96
 0x10012340,GUI_GetKeyMask,224,100.00
 0x10012440,c_GAM_refA::~c_GAM_refA,16,100.00
 0x10012450,c_GUI_caption7::OnMouse,432,100.00
@@ -596,6 +597,7 @@ address,name,size,match
 0x10027280,c_GAM_trackS::Interp,320,32.50
 0x100273b0,c_ED_tracks::Remove,336,100.00
 0x10028c80,GAM_MatFromAxes,96,100.00
+0x10029500,c_ED_tracks::Rotate,1536,15.30
 0x10029b50,c_GAM_vec::Sub,32,100.00
 0x10029b70,c_GAM_mat44::Identity,32,100.00
 0x1002a510,ED_KeySub,320,100.00
@@ -640,6 +642,7 @@ address,name,size,match
 0x10033800,c_GAM_res4Arr::RemoveAt,224,100.00
 0x100338e0,s_GAM_namedList::Find,96,100.00
 0x10033940,c_GAM_manm2::GetDur,48,87.50
+0x10033970,c_GAM_manm::Func_10033970,1360,16.18
 0x10033f80,c_GAM_mtx4::operator*,144,100.00
 0x10034010,c_ED_anims::FindA,208,15.87
 0x100340c0,c_ED_anims::FindB,176,100.00
@@ -913,6 +916,7 @@ address,name,size,match
 0x100744b0,ED_EditLod,784,68.24
 0x100747c0,ED_CmdFlags,256,40.23
 0x100748c0,ED_CmdSelFlags,608,33.88
+0x10074b20,GAM_SoundPickDlg,1584,96.53
 0x10075150,ED_SpinFloatProc,1264,79.75
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,16,62.50
@@ -1384,6 +1388,7 @@ address,name,size,match
 0x100d22d0,SC_AGS_Set,16,100.00
 0x100d22e0,GAM_DbgPlayers,800,100.00
 0x100d2600,GAM_DlgFillText,160,84.38
+0x100d26a0,GAM_DbgPlayerDlg,1584,100.00
 0x100d2d00,s_SC_save::Save,48,100.00
 0x100d2d30,s_SC_save::Load,48,100.00
 0x100d2d60,s_SC_save::Extend,48,100.00
@@ -1496,6 +1501,7 @@ address,name,size,match
 0x100e0370,GAM_FillList,144,100.00
 0x100e0400,c_GAM_quickDlg::FillTexts,288,100.00
 0x100e0520,c_GAM_quickOpt::Save,320,100.00
+0x100e0660,c_GAM_w8748::Func_100e0660,1568,25.77
 0x100e0c80,c_GAM_hudSwitch::Switch,240,100.00
 0x100e0d70,c_GAM_okDlg::Validate,128,88.28
 0x100e0df0,c_GAM_hudSel::Commit,240,100.00
@@ -1578,6 +1584,7 @@ address,name,size,match
 0x100ed7f0,GAM_FindAdapter,304,100.00
 0x100ed920,GAM_FindCaps,448,100.00
 0x100edae0,GAM_FreeNames,240,100.00
+0x100edbd0,GAM_GetNames,1568,81.38
 0x100ee1d0,GAM_100ee1d0,32,100.00
 0x100ee1f0,GAM_MpMenuInit,288,100.00
 0x100ee310,c_GAM_ddbb0::Func_100ee310,528,100.00
@@ -1623,6 +1630,7 @@ address,name,size,match
 0x100f9e50,GAM_100f9e50,48,100.00
 0x100f9ea0,c_GAM_w88f0::c_GAM_w88f0,6528,99.31
 0x100fb830,c_GAM_nodeF0::~c_GAM_nodeF0,128,100.00
+0x100fb8b0,c_GAM_keyDlg::OnMsg,1520,100.00
 0x100fbea0,c_GAM_srvEdit::ReadTexts,336,100.00
 0x100fcfb0,c_GAM_keyDlg::OnCheck,240,100.00
 0x100fd0a0,c_GAM_optPage::SetNames,352,100.00
@@ -1705,6 +1713,7 @@ address,name,size,match
 0x10106b10,c_GAM_srvDlg::Store,176,100.00
 0x10106bc0,c_GAM_w8e14::c_GAM_w8e14,3936,100.00
 0x10107b40,c_GAM_w8e14::~c_GAM_w8e14,144,100.00
+0x10107bd0,c_GAM_w8e14::Layout,1648,19.66
 0x101081d0,c_GAM_w86b::Refresh,1936,100.00
 0x10108960,c_GAM_w86b::HandleMsg,2016,83.09
 0x10109140,c_GAM_dlgCtl::Capture,304,100.00
@@ -1785,8 +1794,10 @@ address,name,size,match
 0x10112ac0,GAM_HUD_GetTextByID,864,100.00
 0x10112e20,GAM_10112e20,80,100.00
 0x10112e70,GAM_AddQuadW,272,100.00
+0x10112f80,GAM_HudCrosshair,1504,30.72
 0x10113580,GAM_HudHealth,336,100.00
 0x101136d0,GAM_DrawBar,448,100.00
+0x10113890,GAM_HudAmmo,1520,31.05
 0x101140a0,GAM_DrawMapIcon,336,100.00
 0x10114530,GAM_MapMarks,768,100.00
 0x10115aa0,GAM_HudState,1104,100.00
@@ -1982,6 +1993,7 @@ address,name,size,match
 0x10131400,GAM_Nop_10131400,16,100.00
 0x10131410,GAM_CamToSpectator,192,100.00
 0x101314d0,GAM_PushEvt9,48,100.00
+0x10131500,GAM_10131500,1520,98.29
 0x10131af0,GAM_FrameTick,1056,100.00
 0x10131f10,GAM_MainTick,1104,97.37
 0x10132360,c_GAM_specCam::Get,432,34.72
@@ -2460,6 +2472,7 @@ address,name,size,match
 0x10179220,c_GAM_player::DropPickups,816,97.79
 0x10179550,c_GAM_plP::CheckLod,448,100.00
 0x10179710,c_GAM_player::GetWeaponClass,128,100.00
+0x10179790,c_GAM_player::InteractGet,1504,39.89
 0x1017a8b0,c_GAM_nodeM::ToWorld,240,100.00
 0x1017a9a0,c_GAM_plP::USE_DoHeal,464,100.00
 0x1017af90,c_GAM_plP::FindNear,384,79.69
@@ -2707,6 +2720,7 @@ address,name,size,match
 0x101a5ac0,s_GAM_PL_678::FindPt,96,100.00
 0x101a5b20,c_GAM_ai::CanSee,992,52.32
 0x101a5f30,c_GAM_ai7::Look,1008,22.52
+0x101a6390,c_GAM_eyes::Look,1552,23.00
 0x101a7540,c_GAM_ai8::FindMine,368,100.00
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
 0x101a76c0,c_GAM_ai::UpdateBody,1056,19.13
