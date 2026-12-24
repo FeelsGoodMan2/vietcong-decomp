@@ -136,6 +136,7 @@ address,name,size,match
 0x10008400,c_GAM_fwd::Func_10008400,32,100.00
 0x10008420,c_GAM_fwd::Func_10008420,32,100.00
 0x10008440,c_GAM_fwd::Func_10008440,32,100.00
+0x10008460,c_GAM_fwd::Func_10008460,1376,14.61
 0x100089c0,c_GUI_fontX::WrapHeight,896,10.16
 0x10008d40,c_GUI_fontV::Save,752,100.00
 0x10009030,c_GAM_sprite::Add,992,100.00
@@ -249,6 +250,7 @@ address,name,size,match
 0x1000ee50,c_GAM_inner::Func_1000ee50,32,100.00
 0x1000ee70,c_GAM_inner::Func_1000ee70,32,100.00
 0x1000ee90,c_GUI_list2::HitTest,144,100.00
+0x1000ef20,c_GUI_list2::Func_1000ef20,1488,69.89
 0x1000f4f0,GAM_ValNodeMsg,80,26.25
 0x1000f530,c_GAM_rangeNode::Handle,80,68.75
 0x1000f580,c_GUI_listT::OnMouse,880,97.50
@@ -449,6 +451,7 @@ address,name,size,match
 0x1001ef80,c_GUI_triArr::Resize,192,100.00
 0x1001f2a0,GAM_GetExport,736,100.00
 0x1001f580,GAM_GetImports,944,37.61
+0x1001f930,GAM_1001f930,1440,25.83
 0x1001fed0,GAM_1001fed0,16,100.00
 0x1001fee0,c_SPL_curve::c_SPL_curve,272,100.00
 0x1001fff0,c_GAM_curve2::Eval,176,100.00
@@ -607,6 +610,7 @@ address,name,size,match
 0x1002b970,ED_FillTimeline,384,100.00
 0x1002bec0,ED_TrackKey,384,100.00
 0x1002c040,GUI_DlgFloat,192,100.00
+0x1002c100,ED_TrackShow,1520,98.95
 0x1002cfe0,ED_TrackCmd,1280,61.80
 0x1002de10,GUI_NameDlgProc,208,100.00
 0x1002dee0,ED_TrackProc,720,100.00
@@ -685,6 +689,7 @@ address,name,size,match
 0x10038430,GAM_ED_SCN2_Inport_Pip,896,35.16
 0x10038a30,GAM_FindMenu,96,100.00
 0x10038a90,GAM_ED_SelectCameraSector,160,100.00
+0x10038b30,GAM_10038b30,1408,36.93
 0x100390b0,GAM_Nop_100390b0,16,100.00
 0x100390c0,GAM_Nop_100390c0,16,100.00
 0x100390d0,GAM_Nop_100390d0,16,100.00
@@ -1003,6 +1008,7 @@ address,name,size,match
 0x10089920,ED_LightSel,240,100.00
 0x10089e40,GAM_FindPoint,240,31.67
 0x10089f30,GAM_10089f30,32,100.00
+0x10089f50,GAM_10089f50,1408,48.15
 0x1008a4d0,ED_InitDyn,288,100.00
 0x1008a5f0,ED_InitDynTree,176,100.00
 0x1008a6a0,ED_InitBurnTree,272,100.00
@@ -1568,6 +1574,7 @@ address,name,size,match
 0x100ebb40,GAM_FreeFree3,112,100.00
 0x100ebe60,GAM_UpdateThread,704,47.87
 0x100ed120,GAM_LoadTx3Dir,224,100.00
+0x100ed200,GAM_LoadAccess,1552,27.51
 0x100ed7f0,GAM_FindAdapter,304,100.00
 0x100ed920,GAM_FindCaps,448,100.00
 0x100edae0,GAM_FreeNames,240,100.00
@@ -1888,6 +1895,7 @@ address,name,size,match
 0x10122d30,GAM_DrawTexts,272,50.37
 0x10122e50,GAM_10122e50,16,100.00
 0x10122e60,GAM_SbHead,6688,30.14
+0x10124870,GAM_SbRows,1392,57.54
 0x10124de0,GAM_ScoreBoard,864,100.00
 0x101259c0,SC_MP_HUD_SetTabInfo,32,100.00
 0x101259e0,GAM_LimitText,224,100.00
@@ -1932,6 +1940,7 @@ address,name,size,match
 0x10127c00,c_GAM_setters::Set3c,16,100.00
 0x10127c10,c_GAM_setters::Set4c,16,100.00
 0x10127c20,c_GAM_setters::Set50,16,100.00
+0x10127c30,c_GAM_viewCfg::Func_10127c30,1504,27.66
 0x101281f0,c_GAM_range2::InRange,32,100.00
 0x10128210,c_GAM_viewCfg::c_GAM_viewCfg,112,100.00
 0x10128280,c_GAM_bufs::Free,48,100.00
@@ -2210,6 +2219,7 @@ address,name,size,match
 0x10150620,GAM_SendPlayerIds,192,100.00
 0x101506e0,GAM_SanitizePlayerName,176,22.73
 0x10150780,GAM_CheckWeap,272,100.00
+0x10151310,GAM_10151310,1376,100.00
 0x10151870,GAM_RemoveClient,192,100.00
 0x10151930,c_GAM_2d8c::FreePairs,160,100.00
 0x10151bf0,GNET_PL_DoRecover,768,72.40
@@ -2225,6 +2235,7 @@ address,name,size,match
 0x10155a60,GAM_SendStats,352,100.00
 0x10155bc0,GAM_NetPlayersTick,208,100.00
 0x10155c90,GAM_10155c90,1104,56.70
+0x101560f0,GAM_DecodeMissile,1216,20.23
 0x10156680,GNET_SRV_CameMissile,3616,23.31
 0x101574d0,GAM_NetUpdateHp,224,100.00
 0x101575b0,c_GAM_idRef::Kill,144,100.00
@@ -2674,6 +2685,7 @@ address,name,size,match
 0x101a4270,s_GAM_PL_678::EnterHeli,160,100.00
 0x101a4540,c_GAM_path2::MaxTurn,208,100.00
 0x101a4610,c_GAM_ai9::Drive,320,70.00
+0x101a4750,c_GAM_vehDrv::Func_101a4750,1440,23.96
 0x101a4cc0,s_GAM_PL_678::Set27c,16,100.00
 0x101a4cd0,s_GAM_PL_678::Get27c,16,100.00
 0x101a4ce0,s_GAM_PL_678::Set2b0,16,100.00
@@ -2747,6 +2759,7 @@ address,name,size,match
 0x101b1310,c_GAM_animPair::Release,224,100.00
 0x101b1610,GAM_101b1610,32,100.00
 0x101b1630,GAM_InitDirTab,128,100.00
+0x101b16b0,GAM_101b16b0,1424,25.28
 0x101b38d0,GAM_CopyRgba,32,100.00
 0x101b41e0,GAM_OPT_SetControlsStart,96,100.00
 0x101b4240,SC_InitXset,144,100.00
@@ -3224,6 +3237,7 @@ address,name,size,match
 0x101c58b0,c_GAM_psOwner::PreloadSounds,304,100.00
 0x101c59e0,c_GAM_wpnDef12::LoadModels,1232,100.00
 0x101c5eb0,c_GAM_c5eb0::Init,96,26.04
+0x101c5f10,c_GAM_c5f10::Func_101c5f10,1488,28.36
 0x101c64d0,c_weap::Scr3pv_Shot,512,100.00
 0x101c66d0,c_weap::Scr3pv_SetBayonet,256,100.00
 0x101c67d0,c_weap::Scr3pv_Reload,368,100.00
