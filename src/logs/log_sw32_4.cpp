@@ -160,7 +160,7 @@ struct s_LadNode {
 
 class c_BES_BarAnim {
 public:
-    s_NOD **m_data;             // +0x00
+    s_NOD *m_nod;               // +0x00
     int m_side[2];              // +0x04
     c_Vector3 m_loc[4];         // +0x0c
     c_Vector3 m_wld[4];         // +0x3c
@@ -169,7 +169,7 @@ public:
 
 class c_BES_Ladder {
 public:
-    s_NOD **m_data;             // +0x00
+    s_NOD *m_nod;               // +0x00
     c_Vector3 m_loc[4];         // +0x04
     c_Vector3 m_wld[4];         // +0x34
     int _64[12];
@@ -301,7 +301,7 @@ void COM_BARANIM_Tree_Create(s_NOD *n)
     s_BarNode *b = g_110c9c9c;
     for (k = 0; k < g_110c9ba8; b++, k++) {
         memset(&b->m_pos, 0, sizeof(b->m_pos));
-        c_Matrix *m = PosMat((*b->m_bar->m_data)->m_pos);
+        c_Matrix *m = PosMat(b->m_bar->m_nod->m_pos);
         for (unsigned int j = 0; j < 4; j++) {
             b->m_bar->m_wld[j] = Transform(m, b->m_bar->m_loc[j]);
             VAdd(b->m_pos, b->m_bar->m_wld[j]);
@@ -385,7 +385,7 @@ void COM_LADDER_Tree_Create(s_NOD *n)
     s_LadNode *b = g_110c9c34;
     for (k = 0; k < g_110a5088; b++, k++) {
         memset(&b->m_pos, 0, sizeof(b->m_pos));
-        c_Matrix *m = PosMat((*b->m_lad->m_data)->m_pos);
+        c_Matrix *m = PosMat(b->m_lad->m_nod->m_pos);
         for (unsigned int j = 0; j < 4; j++) {
             b->m_lad->m_wld[j] = Transform(m, b->m_lad->m_loc[j]);
             VAdd(b->m_pos, b->m_lad->m_wld[j]);

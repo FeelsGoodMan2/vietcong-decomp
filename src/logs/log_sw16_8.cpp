@@ -113,8 +113,8 @@ s_BES_Info *BES_ReadInfo(char *name, s_BES_Info *out)
                             goto fail;
                         if (n1 != BF_FileRead(f, out->m_0, n1))
                             goto fail;
+                        BF_FileSeek(f, 0x40 - n1, 1);
                     }
-                    BF_FileSeek(f, 0x40 - n1, 1);
                     if (n2 > 0) {
                         out->m_4 = (char *)HeapAlloc(g_110cb9f0, 0, n2);
                         if (!out->m_4)

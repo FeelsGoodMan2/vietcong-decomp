@@ -643,15 +643,16 @@ void COM_MSHDEF_XGetSpeechPhase(s_COM_speech_phase *p)
                 w = w / (k->m_t - t);
                 b = k->m_phase;
             }
+            if (a != -1)
+                goto found;
             break;
         }
     }
-    if (a == -1) {
-        k--;
-        a = k[-1].m_phase;
-        b = k->m_phase;
-        w = 1.0f;
-    }
+    k--;
+    a = k[-1].m_phase;
+    b = k->m_phase;
+    w = 1.0f;
+found:
     p->m_a = a;
     p->m_b = b;
     p->m_wa = 1.0f - w;

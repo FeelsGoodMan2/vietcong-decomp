@@ -433,7 +433,8 @@ uint NET_DisconnectPlayer(void *h, void *player)
         void *p = 0;
         r2 = LOG_10130970(c->m_mutex, -1);
         if (!NET_OK(r2)) {
-            NET_Release(h);
+            // the original loses the error code here
+            r2 = NET_Release(h);
             return NET_Return("end NET_KickPlayer #3", r2);
         }
         s_NetClient *q = c->m_clients;

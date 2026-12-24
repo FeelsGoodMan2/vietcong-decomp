@@ -186,7 +186,8 @@ int SCR_LoadScript2(int h)
     void *data = 0;
     if (!sdb || !BF_FileExist(sdb))
         data = LOG_FindData(src->m_name);
-    delete sdb;
+    if (sdb)
+        delete sdb;
     c_LogScript *s = new c_LogScript(src, g_101840c0, data);
     LOG_LinkScript(s);
     return s->m_44;

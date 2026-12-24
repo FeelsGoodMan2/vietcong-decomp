@@ -204,7 +204,7 @@ float fs_world::TurnObj(c_PHS_obj *o, float t, int a, int b, int c, int d, int e
     c_Vector3 lo, hi;
     M_100d1690(o, t, &hi, &lo);
     lo.z -= 10.0f;
-    nFace = M_100d1220(g_10f161e0, nFace, &inv, &hi, &lo);
+    M_100d1220(g_10f161e0, nFace, &inv, &hi, &lo);
     static s_SphereArr sph; // 0x10f31dd0
     int nSph = GetSpheresNear(o, &pos, r, sph.v, g_10f13ad0);
     s_sphere s;

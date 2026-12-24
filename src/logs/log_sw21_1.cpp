@@ -591,7 +591,7 @@ char c_partNames::Find(char *name, int *num)
             t[1] = b[k + 1];
             t[2] = 0;
             *num = atoi(t);
-            break;
+            return m_e[i].m_id;
         }
     }
     return 15;

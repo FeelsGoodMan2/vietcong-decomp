@@ -155,7 +155,7 @@ int CALC_NearestLineLine(c_Vector3 *a0, c_Vector3 *a1, c_Vector3 *b0, c_Vector3 
     float ab = a.x * b.x + a.y * b.y + a.z * b.z;
     float bb = b.x * b.x + b.y * b.y + b.z * b.z;
     float D = bb * (a.x * a.x + a.y * a.y + a.z * a.z) - ab * ab;
-    if (fabs(D) < 0.0001)
+    if (fabs(D) < 0.00000001)
         return 0;
     *s = (ab * wb - (w.x * a.x + w.y * a.y + w.z * a.z) * bb) / D;
     *t = (*s * ab + wb) / bb;

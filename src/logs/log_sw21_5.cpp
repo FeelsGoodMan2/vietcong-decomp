@@ -439,7 +439,7 @@ void LOG_1007bf80(unsigned int start, unsigned int end)
         sum += (e->m_13c + e->m_140 + e->m_144) * 0.5f;
         e++;
     }
-    float r = sum / len;
+    float r = len / sum;
     e = f;
     for (i = start; i < end; i++) {
         e->m_138->m_40 = r * g_10372914;
@@ -603,8 +603,8 @@ inline char RunDiff(char *q, int n, int *left)
 // STUB: LOGS 0x1007d000 register allocation of the run counter and remaining count
 char LOG_1007d000(char *p, int unused, int *left)
 {
-    int n;
-    if (*left == 1) {
+    int n = *left;
+    if (n == 1) {
         *left = 0;
         return -1;
     }
