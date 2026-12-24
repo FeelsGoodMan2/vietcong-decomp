@@ -2577,6 +2577,7 @@ address,name,size,match
 0x101813f0,c_GAM_player::UpdateWalker,256,100.00
 0x101814f0,c_GAM_player::Get_10c_48,16,100.00
 0x10181500,c_GAM_player::Get_10c_28,16,100.00
+0x10181510,c_GAM_player::Tick,23568,22.95
 0x101874f0,c_GAM_player::Get_85c,16,100.00
 0x10187500,c_GAM_player::GetType,16,100.00
 0x101876e0,c_GAM_player::GetStanceSize,160,100.00
