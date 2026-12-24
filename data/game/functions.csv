@@ -2702,7 +2702,8 @@ address,size,name,kind
 0x1013fd30,131,,code
 0x1013fdc0,174,,code
 0x1013fe70,224,,code
-0x1013ff50,2795,,code
+0x1013ff50,320,,code
+0x10140090,2475,,code
 0x10140a3c,123,,orphan
 0x10140ac0,108,,code
 0x10140b30,567,,code

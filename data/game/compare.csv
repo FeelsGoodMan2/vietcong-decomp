@@ -2109,6 +2109,8 @@ address,name,size,match
 0x1013fd30,c_GAM_vote::Func_1013fd30,144,100.00
 0x1013fdc0,c_GAM_voteAct::Run,176,100.00
 0x1013fe70,GAM_SrvDlgText,224,100.00
+0x1013ff50,GAM_1013ff50,304,51.97
+0x10140090,GAM_10140090,2608,68.71
 0x10140ac0,GAM_OpenDedicated,112,100.00
 0x10140b30,GAM_SrvDlgUpdate,576,100.00
 0x10140d70,GAM_InitStamp,896,100.00
@@ -2125,6 +2127,7 @@ address,name,size,match
 0x10141bd0,c_GAM_banList::RemoveIp,336,100.00
 0x10141d20,c_GAM_list20::Has,80,6.25
 0x10141d70,c_GAM_list20::HasName,80,100.00
+0x10141dc0,GAM_10141dc0,2960,100.00
 0x10142950,GAM_10142950,64,100.00
 0x10142990,GAM_SendAdminCmd,240,100.00
 0x10142a80,GAM_10142a80,1920,30.21
@@ -2262,6 +2265,7 @@ address,name,size,match
 0x101525b0,GNET_SRV_PL_Status,3232,16.74
 0x101532e0,GNET_CLN_PL_SideWeap,1088,100.00
 0x10153720,GNET_SRV_Loadout,944,20.34
+0x10153ae0,GAM_10153ae0,2400,15.46
 0x10154700,c_GAM_netPl4::Tick,256,71.09
 0x10154800,c_GAM_mpPl::Capture,368,96.74
 0x10154e30,c_GAM_netPl4::Send,3040,15.16
@@ -2660,6 +2664,7 @@ address,name,size,match
 0x1018f5d0,GAM_AiNoise,528,58.90
 0x1018f7e0,GAM_PL_ReleaseAllWeapons,112,100.00
 0x1018f850,GAM_PL_ResetWeapons,304,100.00
+0x1018f980,GAM_LoadPlCfg,2672,23.69
 0x101908b0,GAM_CreatePl,400,38.75
 0x10190a50,c_GAM_player::Reset_49c,32,100.00
 0x10190a70,c_GAM_player::Recover,2128,37.73
@@ -2724,6 +2729,7 @@ address,name,size,match
 0x1019e870,c_GAM_fireSeq::Tick,368,100.00
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x1019f4f0,c_GAM_ai::TryGrenade,1040,64.71
+0x1019f910,c_GAM_ai7::CheckWhileLink,2160,14.44
 0x101a0270,c_GAM_ai7::ShootMounted,2144,15.49
 0x101a0de0,c_GAM_ai::FillCmd,5712,17.37
 0x101a24b0,c_GAM_aiS::DrawWay,416,95.43
@@ -2766,6 +2772,7 @@ address,name,size,match
 0x101a5b20,c_GAM_ai::CanSee,992,52.32
 0x101a5f30,c_GAM_ai7::Look,1008,22.52
 0x101a6390,c_GAM_eyes::Look,1552,23.00
+0x101a69c0,c_GAM_ai7::Func_101a69c0,2848,23.84
 0x101a7540,c_GAM_ai8::FindMine,368,100.00
 0x101a76b0,s_GAM_PL_678::Func_101a76b0,16,100.00
 0x101a76c0,c_GAM_ai::UpdateBody,1072,19.31
@@ -3404,6 +3411,7 @@ address,name,size,match
 0x101d2a30,c_GAM_qfAlly::Spawn,368,100.00
 0x101d2ba0,c_GAM_qfPc::Spawn,304,100.00
 0x101d2cd0,c_GAM_qfEnemy::Spawn,512,100.00
+0x101d2ed0,c_GAM_progress::Begin,2528,17.76
 0x101d38c0,c_GAM_pgst::Save,112,100.00
 0x101d3930,c_GAM_progress::GetNews,928,100.00
 0x101d3d10,GAM_StatKill,272,100.00
