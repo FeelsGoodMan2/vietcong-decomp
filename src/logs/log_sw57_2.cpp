@@ -74,7 +74,7 @@ __forceinline void SetHit(s_PHS_snd *s, c_PHS_obj *o, c_Vector3 *pos, c_Vector3 
 }
 
 // v == 0: o is rolling or driving over the material m0; else o has hit something with the change of speed v.
-// STUB: LOGS 0x100cf8d0 complete; not reread against the original yet
+// STUB: LOGS 0x100cf8d0 complete; registers, stack layout and scheduling
 void fs_world::M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, unsigned long m0, unsigned long m1)
 {
     int i;
@@ -219,7 +219,8 @@ void fs_world::M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, unsigned l
     }
     float e = g_1017cacc - 1.0f + 0.3f;
     e = e < -0.000001f || e > 0.000001f ? 1.0f / e : 1.0f;
-    if (e / o->m_mass * o->m_mass > V_LenX(*v) * o->m_mass) {
+    // mass 0 gives NaN here, which the original treats as "not greater"; this compiler run reverses the comparison
+    if (o->m_mass != 0.0f && e / o->m_mass * o->m_mass > V_LenX(*v) * o->m_mass) {
         if (soft == true)
             return;
         soft = true;
@@ -255,7 +256,7 @@ void fs_world::M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, unsigned l
 c_Vector3 LOG_1002e470(float k, const c_Vector3 &a); // 0x1002e470
 
 // Speed of the wheel along its axle and the difference between its turning and the way over the ground.
-// STUB: LOGS 0x100cf3d0 complete; not reread against the original yet
+// STUB: LOGS 0x100cf3d0 complete; registers, stack layout and scheduling
 float fs_world::M_100cf3d0(c_PHS_obj *o, int wheel)
 {
     c_Matrix m = o->m_do->m_nod->M_100087b0();

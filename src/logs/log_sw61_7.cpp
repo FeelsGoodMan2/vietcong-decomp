@@ -16,6 +16,8 @@ struct s_NODske {
     unsigned short _08;
     unsigned short m_ofs;       // +0x0a  offset of the bone rotation, in bytes
     s_quat m_rot;               // +0x0c  rotation in the model
+    int _1c[27];
+    s_NODske *m_88;             // +0x88
 };
 
 struct s_NOD {
@@ -52,7 +54,7 @@ public:
 void c_LOG_10059190::M_10059190(s_NOD *nod, c_Vector3 *from, c_Vector3 *to)
 {
     s_quat inv = nod->m_ske->m_rot;
-    inv = nod->m_ske->m_rot;
+    inv = nod->m_ske->m_88->m_rot;
     inv.x = -inv.x;
     inv.y = -inv.y;
     inv.z = -inv.z;

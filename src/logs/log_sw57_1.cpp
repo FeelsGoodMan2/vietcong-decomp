@@ -23,7 +23,7 @@ int LOG_100d74a0(c_Vector3 *a, c_Vector3 *b, c_Vector3 *v, c_Vector3 *n, c_Vecto
 extern s_PHS_water *g_10f24a70[100];
 
 // Box of o in its object space, stretched by the way d (world space). inv: world to object space.
-// STUB: LOGS 0x100d14d0 complete; not reread against the original yet
+// STUB: LOGS 0x100d14d0 complete; registers, stack layout and scheduling
 void fs_world::M_100d14d0(c_PHS_obj *o, c_Vector3 *d, c_Matrix *inv, c_Vector3 *hi, c_Vector3 *lo)
 {
     c_LogNode *n = o->m_do->m_nod;
@@ -45,7 +45,7 @@ void fs_world::M_100d14d0(c_PHS_obj *o, c_Vector3 *d, c_Matrix *inv, c_Vector3 *
         hi->z += v.z;
 }
 
-// STUB: LOGS 0x100d1220 complete; not reread against the original yet
+// STUB: LOGS 0x100d1220 complete; registers, stack layout and scheduling
 int fs_world::M_100d1220(s_PHS_face **f, int n, c_Matrix *inv, c_Vector3 *hi, c_Vector3 *lo)
 {
     for (int i = 0; i < n; i++) {
@@ -103,7 +103,7 @@ __forceinline c_Matrix MatMul(const c_Matrix &a, const c_Matrix &b)
 }
 
 // Box of o in its object space, stretched by the turning of all force points during t seconds.
-// STUB: LOGS 0x100d1690 complete; not reread against the original yet
+// STUB: LOGS 0x100d1690 complete; registers, stack layout and scheduling
 void fs_world::M_100d1690(c_PHS_obj *o, float t, c_Vector3 *hi, c_Vector3 *lo)
 {
     c_Vector3 p[8];
@@ -165,7 +165,7 @@ inline c_Vector3 Along(c_Vector3 *v, const c_Vector3 &n)
 }
 
 // Before o moves by d: finds the water surface below or above the end of the way, stores liquid and depth, and makes the splash.
-// STUB: LOGS 0x100d1dd0 complete; not reread against the original yet
+// STUB: LOGS 0x100d1dd0 complete; registers, stack layout and scheduling
 void fs_world::M_100d1dd0(c_PHS_obj *o, c_Vector3 *d)
 {
     c_Matrix mat = o->m_do->m_nod->RefMatC();

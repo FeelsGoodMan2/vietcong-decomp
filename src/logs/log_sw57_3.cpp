@@ -254,7 +254,7 @@ __forceinline void BoxCorners(c_Vector3 *v, const s_bound &b)
 
 // Fills the shapes of p (m_face or m_sph for collisions with the world, m_tri3 or m_sphs for missiles) as the object is set up.
 // Returns 1 if the object is a sphere for the world. *same: the missiles use the same shape.
-// STUB: LOGS 0x100a4a30 complete; not reread against the original yet
+// STUB: LOGS 0x100a4a30 complete; registers, stack layout and scheduling; kind and shape stay undefined on some paths, as in the original
 int PHS_FillPHSInfoCollisions(I3D_obj *o, s_PHS_CreateDO *p, int *same)
 {
     int res;

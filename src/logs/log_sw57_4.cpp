@@ -16,7 +16,7 @@ c_Vector3 LOG_1002e470(float f, const c_Vector3 &v); // 0x1002e470
 #define WHEELMAT(o, i) ((c_COM_ColMat *)(o)->m_29c[i])
 
 // Acceleration of the object by the spring of one wheel.
-// STUB: LOGS 0x100c69e0 complete; not reread against the original yet
+// STUB: LOGS 0x100c69e0 complete; registers, stack layout and scheduling
 c_Vector3 fs_world::M_100c69e0(c_PHS_obj *o, int wheel)
 {
     c_Matrix m = o->m_do->m_nod->GetMat();
@@ -27,7 +27,7 @@ c_Vector3 fs_world::M_100c69e0(c_PHS_obj *o, int wheel)
 }
 
 // Is the wheel on the ground? The rest of the work is left over in the original too.
-// STUB: LOGS 0x100c6cd0 complete; not reread against the original yet
+// STUB: LOGS 0x100c6cd0 complete; registers, stack layout and scheduling
 bool fs_world::M_100c6cd0(c_PHS_obj *o, int wheel)
 {
     c_Matrix m = o->m_do->m_nod->GetMat();
@@ -39,7 +39,7 @@ bool fs_world::M_100c6cd0(c_PHS_obj *o, int wheel)
 }
 
 // Acceleration of the object by all wheels: springs along the normal of the ground, and grip.
-// STUB: LOGS 0x100c6f20 complete; not reread against the original yet
+// STUB: LOGS 0x100c6f20 complete; registers, stack layout and scheduling
 c_Vector3 fs_world::M_100c6f20(c_PHS_obj *o)
 {
     c_Vector3 sum;
@@ -73,7 +73,7 @@ __forceinline bool fs_world::OnGround(c_PHS_obj *o, int wheel)
 }
 
 // Turning speed the wheel would have without slipping, with the sign of the direction; in the air the present one.
-// STUB: LOGS 0x100cd890 complete; not reread against the original yet
+// STUB: LOGS 0x100cd890 complete; registers, stack layout and scheduling
 float fs_world::M_100cd890(c_PHS_obj *o, int wheel)
 {
     if (!OnGround(o, wheel))
@@ -106,7 +106,7 @@ __forceinline float Grip(c_PHS_obj *o, int wheel, float slip)
 
 // Acceleration of the object by one wheel: motor or brakes, changes the turning speed of the wheel;
 // the part of the speed across the wheel is taken from the speed of the object.
-// STUB: LOGS 0x100cde90 complete; not reread against the original yet
+// STUB: LOGS 0x100cde90 complete; registers, stack layout and scheduling
 c_Vector3 fs_world::M_100cde90(c_PHS_obj *o, int wheel)
 {
     c_Vector3 res;
