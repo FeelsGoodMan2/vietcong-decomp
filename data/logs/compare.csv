@@ -179,6 +179,7 @@ address,name,size,match
 0x10020820,COM_DebugerRelease,16,100.00
 0x10020b90,c_COM_BURN_obj::StopAll,256,100.00
 0x10020c90,c_COM_BURN_obj::FreeBlockers,48,100.00
+0x10020cc0,c_COM_BURN_obj::DoTick,1168,92.47
 0x10021680,c_COM_BURN_obj::FreeQueue,48,100.00
 0x100216b0,c_COM_BURN_obj::NetBurn,304,100.00
 0x10021af0,c_COM_BURN_obj::Save,304,100.00
@@ -326,6 +327,7 @@ address,name,size,match
 0x10033460,COL_MoveSphere,256,100.00
 0x10033560,COM_MAI_Zscene_MoveSphere,528,100.00
 0x10033990,LOG_10033990,160,100.00
+0x10033e70,LOG_10033e70,1072,14.65
 0x10034610,LOG_10034610,512,100.00
 0x10034810,COM_COLMAT_GetFromName,144,100.00
 0x100348a0,c_FaceSoup::Init,400,100.00
@@ -369,11 +371,14 @@ address,name,size,match
 0x1003be90,c_COM_FaceOctTree::AddFace,160,100.00
 0x1003bf30,c_COM_FaceOctTree::Clear,16,100.00
 0x1003bf40,c_COM_FaceOctTree::Load,160,100.00
+0x1003bfe0,c_COM_FaceOctTree::Read,1168,98.12
 0x1003c470,c_COM_FaceOctTree::Write,752,100.00
 0x1003c760,c_COM_FaceOctTree::GetZ,16,100.00
 0x1003cab0,c_COM_FaceOctTree::Release,160,100.00
+0x1003cb50,c_COM_FaceOctTree::Build,1104,100.00
 0x1003cfa0,c_COM_FaceOctTree::BuildZ,320,100.00
 0x1003d0e0,c_COM_FaceOctTree::QuantizeBounds,352,100.00
+0x1003d240,c_COM_FaceOctTree::BuildNode,1216,9.29
 0x1003d6e0,c_COM_FaceOctTree::PackFaces,80,100.00
 0x1003d730,c_COM_FaceOctTree::FreeNode,144,100.00
 0x1003d7c0,c_COM_FaceOctTree::CheckSum,288,100.00
@@ -518,6 +523,7 @@ address,name,size,match
 0x1004b1c0,c_LogUvMesh::FitRotate,448,94.64
 0x1004b390,c_LogUvMesh::Release,128,100.00
 0x1004b410,c_LogUvMeshList::Clear,48,100.00
+0x1004b440,c_LogUvPacker::M_1004b440,1168,61.64
 0x1004b8d0,c_LogUvPacker::M_1004b8d0,400,100.00
 0x1004ba60,c_LogUvPacker::M_1004ba60,784,100.00
 0x1004bd70,c_LogUvPage::M_1004bd70,480,100.00
@@ -529,6 +535,7 @@ address,name,size,match
 0x1004d5e0,c_LogUvMesh::ShortestEdge,176,13.07
 0x1004da30,c_LogMat4::Translate,64,100.00
 0x1004da70,c_Poly::M_1004da70,288,39.24
+0x1004e220,c_STgen::M_1004e220,1248,4.17
 0x1004e6c0,s_VertPool::M_1004e6c0,304,100.00
 0x1004eeb0,c_LogUnwrap::M_1004eeb0,1376,13.81
 0x1004f510,LOG_1004f510,160,100.00
@@ -615,6 +622,7 @@ address,name,size,match
 0x10059420,c_SKE_DTH::M_10059420,880,15.11
 0x100597c0,LOG_100597c0,80,100.00
 0x10059810,c_LogPtrArray::Free,96,100.00
+0x10059870,s_IKRopes::M_10059870,1120,6.61
 0x1005a0d0,c_SKE_DTH::M_1005a0d0,336,49.70
 0x1005b5e0,c_SKE_DTH::M_1005b5e0,272,32.35
 0x1005b6f0,c_SKE_DTH::M_1005b6f0,848,97.88
@@ -898,6 +906,7 @@ address,name,size,match
 0x1007d000,LOG_1007d000,96,25.00
 0x1007d430,LDT_TranslateFileName,144,100.00
 0x1007d4c0,LMG_CreateObjName,48,100.00
+0x1007d800,LOG_1007d800,1168,100.00
 0x1007dc90,LOG_1007dc90,288,100.00
 0x1007ddb0,LOG_1007ddb0,288,100.00
 0x1007ded0,LOG_1007ded0,288,100.00
@@ -906,6 +915,7 @@ address,name,size,match
 0x100808c0,LOG_100808c0,256,66.02
 0x10083750,LDT_ReleaseLoaded,288,100.00
 0x10083870,LDT_Release,128,100.00
+0x10084040,s_IMG_layers::M_10084040,1072,10.35
 0x10084860,s_LM_tex::s_LM_tex,80,100.00
 0x100848b0,s_LM_tex::~s_LM_tex,96,100.00
 0x10084910,s_LM_tex::Delete,96,100.00
@@ -1204,6 +1214,8 @@ address,name,size,match
 0x100c69e0,fs_world::M_100c69e0,784,50.51
 0x100c6cd0,fs_world::M_100c6cd0,592,46.62
 0x100c6f20,fs_world::M_100c6f20,800,23.88
+0x100c8b80,fs_worldB::M_100c8b80,1168,22.43
+0x100ca5b0,fs_world::M_100ca5b0,1120,99.11
 0x100cd890,fs_world::M_100cd890,1552,21.97
 0x100cde90,fs_world::M_100cde90,4160,29.59
 0x100cef10,fs_world::SetWheel,528,100.00
@@ -1577,6 +1589,7 @@ address,name,size,match
 0x1010aa30,LOG_1010aa30,448,88.62
 0x1010abf0,c_COM_sneak::c_COM_sneak,256,29.30
 0x1010ad10,c_COM_sneak::c_COM_sneak,256,100.00
+0x1010bfe0,LOG_1010bfe0,1152,95.92
 0x1010c940,LOG_1010c940,208,37.50
 0x1010e660,c_COM_sneak::~c_COM_sneak,224,100.00
 0x1010efc0,COM_SNEAK_Create,192,100.00
@@ -1755,6 +1768,8 @@ address,name,size,match
 0x10126a30,c_RecvQueue::Add,160,100.00
 0x10126ad0,c_RecvQueue::SendPending,400,26.50
 0x10126d10,UNET_NewConnection,112,100.00
+0x10126f60,LOG_10126f60,1152,31.60
+0x101273f0,LOG_101273f0,1136,46.83
 0x101281b0,UTXT_GetFolder,16,100.00
 0x101281c0,UTXT_LogCharacters,208,100.00
 0x10128290,UTXT_LogSpaces,256,100.00
@@ -2053,6 +2068,7 @@ address,name,size,match
 0x10139df0,COM_DBG_TestX,64,100.00
 0x10139ff0,LOG_10139ff0,144,100.00
 0x1013a080,LOG_1013a080,272,16.91
+0x1013a1a0,LOG_1013a1a0,1232,19.64
 0x1013a630,LOG_1013a630,400,22.75
 0x1013c220,COM_EXCP_Init,80,100.00
 0x1013c280,COM_EXCP_SetProc,64,100.00
