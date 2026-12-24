@@ -164,9 +164,10 @@ struct s_LogTexData {
 
 void LOG_1012efb0(void *p, int size, int n, int v); // 0x1012efb0
 
-// STUB: LOGS 0x10049350 m_w * m_h operand order
+// FUNCTION: LOGS 0x10049350
 int LOG_10049350(char *name, unsigned char caps, s_LogTexData *out, unsigned int mode)
 {
+    unsigned char w = caps;
     unsigned int headerOnly = mode & 0x10000000;
     unsigned int skip = mode & 0xffff;
     unsigned int i, n, total;
@@ -179,36 +180,37 @@ int LOG_10049350(char *name, unsigned char caps, s_LogTexData *out, unsigned int
         return 0;
     }
     raw = 0;
+    unsigned char v = w;
     switch (dds->m_fourcc) {
     case 0:
         raw = 1;
         break;
     case DXT1:
-        if (!(caps & 1)) {
+        if (!(v & 1)) {
             dds->DeCompress();
             raw = 1;
         }
         break;
     case DXT2:
-        if (!(caps & 2)) {
+        if (!(v & 2)) {
             dds->DeCompress();
             raw = 1;
         }
         break;
     case DXT3:
-        if (!(caps & 4)) {
+        if (!(v & 4)) {
             dds->DeCompress();
             raw = 1;
         }
         break;
     case DXT5:
-        if (!(caps & 0x10)) {
+        if (!(v & 0x10)) {
             dds->DeCompress();
             raw = 1;
         }
         break;
     case DXT4:
-        if (!(caps & 8)) {
+        if (!(v & 8)) {
             dds->DeCompress();
             raw = 1;
         }
@@ -224,26 +226,28 @@ int LOG_10049350(char *name, unsigned char caps, s_LogTexData *out, unsigned int
         if (dds->HasAlpha()) {
             out->m_flags |= 1;
             out->m_bpp = 4;
-        } else {
-            out->m_bpp = 3;
         }
+        else
+            out->m_bpp = 3;
         out->m_mips = 0;
         out->m_size = dds->Height() * out->m_bpp * dds->Width();
         if (!headerOnly) {
             d = (unsigned char *)malloc(out->m_size + 1);
             out->m_data = d;
-            if (out->m_bpp == 4) {
+            if (out->m_bpp == 4)
                 LOG_1012ef80(d, dds->m_rgba, out->m_size);
-            } else {
-                for (i = 0; i < dds->Height() * dds->Width(); i++) {
+            else {
+                for (i = 0; i < dds->Height() * dds->Width();) {
                     d[0] = dds->m_rgba[i].b;
                     d[2] = dds->m_rgba[i].r;
                     d[1] = dds->m_rgba[i].g;
                     d += out->m_bpp;
+                    i++;
                 }
             }
         }
-    } else {
+    }
+    else {
         n = 0;
         total = 0;
         for (p = dds; p; p = p->m_next) {
@@ -254,13 +258,13 @@ int LOG_10049350(char *name, unsigned char caps, s_LogTexData *out, unsigned int
         }
         out->m_mips = n;
         out->m_size = dds->m_dxtSize;
-        out->m_flags |= 2;
+        out->m_flags = out->m_flags | 2;
         out->m_fourcc = dds->m_fourcc;
-        out->m_bpp = BlockBytes(dds->m_fourcc) * 8 / 16;
+        out->m_bpp = 8 * BlockBytes(dds->m_fourcc) / 16;
         if (!headerOnly) {
             out->m_data = (unsigned char *)malloc(total + 1);
-            d = out->m_data;
             p = dds;
+            d = out->m_data;
             for (i = 0; i < n; i++) {
                 LOG_1012ef80(d, p->m_dxt, p->m_dxtSize);
                 d += p->m_dxtSize;

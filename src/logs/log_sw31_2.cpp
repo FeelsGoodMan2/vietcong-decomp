@@ -56,21 +56,22 @@ void LOG_10128b40()
     g_1106ec64 = 0;
 }
 
-// STUB: LOGS 0x10128bf0 switch compare tail (jne;jmp vs je;jmp)
+// FUNCTION: LOGS 0x10128bf0
 LRESULT CALLBACK LOG_10128bf0(HWND wnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
+    case WM_KEYDOWN:
+        if (VK_ESCAPE != wp)
+            break;
     case WM_CLOSE:
-    case WM_RBUTTONDOWN:
-quit:
+    quit:
         g_1106ec6c = true;
         break;
-    case WM_KEYDOWN:
-        if (wp == VK_ESCAPE)
-            goto quit;
-        break;
+    case WM_RBUTTONDOWN:
+        goto quit;
     }
-    return DefWindowProc(wnd, msg, wp, lp);
+    LRESULT CALLBACK v = DefWindowProc(wnd, msg, wp, lp);
+    return v;
 }
 
 // FUNCTION: LOGS 0x10128c30

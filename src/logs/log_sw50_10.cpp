@@ -72,9 +72,10 @@ public:
 static __inline float LOG_Min(const float &a, const float &b) { return a < b ? a : b; }
 static __inline float LOG_Max(const float &a, const float &b) { return a > b ? a : b; }
 
-// STUB: LOGS 0x1004bd70 93.5 %, order of the doubled margin add and of the shared destructor tail
+// FUNCTION: LOGS 0x1004bd70
 float c_LogUvPage::M_1004bd70(c_LogUvMesh &src, int a, int b, float margin, int c, float maxW, float maxH, float best)
 {
+    float r;
     c_LogUvMesh m(src);
     M_1004bf50(&m, a, b, margin, c);
     s_LogV3 lo, hi;
@@ -82,16 +83,15 @@ float c_LogUvPage::M_1004bd70(c_LogUvMesh &src, int a, int b, float margin, int 
     lo.y = LOG_Min(m_18, m.m_min.y);
     hi.x = LOG_Max(m_20, m.m_max.x);
     hi.y = LOG_Max(m_24, m.m_max.y);
-    float w = hi.x - lo.x;
-    if (w + (margin + margin) <= maxW) {
-        float h = hi.y - lo.y;
-        if (h + (margin + margin) <= maxH) {
-            float r = (m.m_area + m_2c) / (w * h);
-            if (r <= best)
-                return r;
-            if (!Collides(&m, margin))
-                return r;
+    if ((hi.x - lo.x) + (margin + margin) <= maxW && (hi.y - lo.y) + (margin + margin) <= maxH) {
+        r = (m.m_area + m_2c) / ((hi.x - lo.x) * (hi.y - lo.y));
+        if (r <= best) {
+            return r;
         }
+        if (!Collides(&m, margin)) {
+            return r;
+        }
+        return 0.0f;
     }
     return 0.0f;
 }

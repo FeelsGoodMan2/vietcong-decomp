@@ -471,17 +471,20 @@ void c_WPH::Release()
     m_nx = 0;
 }
 
-// STUB: LOGS 0x10133650 fld/imul scheduling
+// FUNCTION: LOGS 0x10133650
 void c_WPHx::GetInRange(s_sphere *s, unsigned short *out, unsigned long *n)
 {
+    c_COM_WP *w;
     if (!g_110a5138) {
         *n = 0;
         return;
     }
     float rad = s->m_r;
     int r = (int)(rad * m_inv) + 1;
-    float x = s->m_pos.x - m_minx;
-    float y = s->m_pos.y - m_miny;
+    float v = s->m_pos.x;
+    float x = v - m_minx;
+    float q = s->m_pos.y;
+    float y = q - m_miny;
     if (x < 0.0f)
         x -= m_size;
     if (y < 0.0f)
@@ -489,7 +492,7 @@ void c_WPHx::GetInRange(s_sphere *s, unsigned short *out, unsigned long *n)
     int cx = (int)(x * m_inv);
     int cy = (int)(y * m_inv);
     int x0 = cx - r > 0 ? cx - r : 0;
-    int y0 = cy - r > 0 ? cy - r : 0;
+    int y0 = 0 < cy - r ? cy - r : 0;
     int x1 = cx + r < m_nx - 1 ? cx + r : m_nx - 1;
     int y1 = cy + r < m_ny - 1 ? cy + r : m_ny - 1;
     float rr = s->m_r + 0.3f;
@@ -499,7 +502,7 @@ void c_WPHx::GetInRange(s_sphere *s, unsigned short *out, unsigned long *n)
         for (int j = y0; j <= y1; j++) {
             s_WPHcell *c = &m_cell[m_nx * j + i];
             for (unsigned int k = 0; k < c->m_n; k++) {
-                c_COM_WP *w = &g_110a6508[(unsigned short)c->m_id[k]];
+                w = &g_110a6508[(unsigned short)c->m_id[k]];
                 if (VDistSq(w->GetPos(), s->m_pos) < rr) {
                     if (cnt == *n) {
                         if (*n) {
@@ -517,7 +520,7 @@ void c_WPHx::GetInRange(s_sphere *s, unsigned short *out, unsigned long *n)
     *n = cnt;
 }
 
-// STUB: LOGS 0x10133910 fld/imul scheduling
+// FUNCTION: LOGS 0x10133910
 void c_WPHx::GetInRangeFree(s_sphere *s, unsigned short *out, unsigned long *n)
 {
     if (!g_110a5138) {
@@ -525,9 +528,11 @@ void c_WPHx::GetInRangeFree(s_sphere *s, unsigned short *out, unsigned long *n)
         return;
     }
     float rad = s->m_r;
+    float q = s->m_pos.x;
     int r = (int)(rad * m_inv) + 1;
-    float x = s->m_pos.x - m_minx;
-    float y = s->m_pos.y - m_miny;
+    float x = q - m_minx;
+    float v = s->m_pos.y;
+    float y = (v - m_miny);
     if (x < 0.0f)
         x -= m_size;
     if (y < 0.0f)
@@ -536,17 +541,16 @@ void c_WPHx::GetInRangeFree(s_sphere *s, unsigned short *out, unsigned long *n)
     int cy = (int)(y * m_inv);
     int x0 = cx - r > 0 ? cx - r : 0;
     int y0 = cy - r > 0 ? cy - r : 0;
-    int x1 = cx + r < m_nx - 1 ? cx + r : m_nx - 1;
+    int x1 = r + cx < m_nx - 1 ? cx + r : m_nx - 1;
     int y1 = cy + r < m_ny - 1 ? cy + r : m_ny - 1;
-    float rr = s->m_r + 0.3f;
+    float rr = 0.3f + s->m_r;
+    long cnt = 0;
     rr *= rr;
-    unsigned long cnt = 0;
     for (int i = x0; i <= x1; i++) {
         for (int j = y0; j <= y1; j++) {
             s_WPHcell *c = &m_cell[m_nx * j + i];
             for (unsigned int k = 0; k < c->m_n; k++) {
-                c_COM_WP *w = &g_110a6508[(unsigned short)c->m_id[k]];
-                if (VDist2Sq(w->GetPos(), s->m_pos) < rr) {
+                if (VDist2Sq((&g_110a6508[(unsigned short)c->m_id[k]])->GetPos(), s->m_pos) < rr) {
                     if (cnt == *n) {
                         if (*n) {
                             LG(2, "c_COM_wph::GetInRangeXY reached limit");

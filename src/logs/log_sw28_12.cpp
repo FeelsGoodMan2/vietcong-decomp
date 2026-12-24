@@ -216,9 +216,10 @@ int LOG_1004f840(s_LogRect2 *a, s_LogRect2 *b)
     return 0;
 }
 
-// STUB: LOGS 0x1004f890 fld/fmul operand order
+// FUNCTION: LOGS 0x1004f890
 int LOG_1004f890(s_LogPt2 *p0, s_LogPt2 *p1, s_LogPt2 *q0, s_LogPt2 *q1, float *t, float *u, float *v)
 {
+    float w;
     s_LogPt2 d, e, f;
     float det, inv, a, b;
     d.x = p1->x - p0->x;
@@ -227,7 +228,8 @@ int LOG_1004f890(s_LogPt2 *p0, s_LogPt2 *p1, s_LogPt2 *q0, s_LogPt2 *q1, float *
     e.y = q0->y - q1->y;
     f.x = q0->x - p0->x;
     f.y = q0->y - p0->y;
-    det = d.x * e.y - d.y * e.x;
+    w = d.y;
+    det = d.x * e.y - w * e.x;
     if (det == 0.0f)
         return 0;
     inv = 1.0f / det;

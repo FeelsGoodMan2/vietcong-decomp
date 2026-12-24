@@ -93,7 +93,7 @@ static inline void Perspective(float *m, float fov)
     m[5] = m[0] = 1.0f / (float)tan(fov * 0.008726646);
 }
 
-// STUB: LOGS 0x1008c170 99%: one fmul scheduled after mov ecx,0x10 in the inlined perspective matrix setup
+// FUNCTION: LOGS 0x1008c170
 void LOG_1008c170()
 {
     g_10372930 = new s_LMV_app;
@@ -102,19 +102,19 @@ void LOG_1008c170()
     g_10372930->m_58 = 0.5f;
     g_10372930->m_hwnd = CreateDialogParamA(g_110cb8ec, MAKEINTRESOURCEA(0x9f), 0, (DLGPROC)LOG_1008a460, 0);
     if (g_10372930->m_hwnd) {
-        SetWindowLongA(g_10372930->m_hwnd, GWL_STYLE, GetWindowLongA(g_10372930->m_hwnd, GWL_STYLE) & 0xfff7ffff);
+        SetWindowLongA(g_10372930->m_hwnd, GWL_STYLE, 0xfff7ffff & GetWindowLongA(g_10372930->m_hwnd, GWL_STYLE));
         SetWindowPos(g_10372930->m_hwnd, 0, 0, 0, 0x280, 0x1e0, SWP_NOMOVE);
         ShowWindow(g_10372930->m_hwnd, SW_SHOW);
         GetClientRect(g_10372930->m_hwnd, &g_10372930->m_rect);
         g_10372930->m_40 = (float)(g_10372930->m_rect.right - g_10372930->m_rect.left);
         g_10372930->m_44 = (float)(g_10372930->m_rect.bottom - g_10372930->m_rect.top);
-        g_10372930->m_48 = g_10372930->m_40 * 0.5f;
+        g_10372930->m_48 = 0.5f * g_10372930->m_40;
         g_10372930->m_4c = g_10372930->m_44 * 0.5f;
         g_10372930->m_9c = CreateBuf((int)g_10372930->m_40, (int)g_10372930->m_44);
         g_10372930->m_50 = 0.99f;
         LOG_10086bf0(&g_10372924->m_d0, &g_10372924->m_dc);
         g_10372930->m_28 = 0.78539819f;
-        g_10372930->m_24 = (float)atan(tan(g_10372930->m_28 * 0.5f) / (g_10372930->m_40 / g_10372930->m_44)) * 2.0f;
+        g_10372930->m_24 = (float)atan(tan(0.5f * (g_10372930->m_28)) / (g_10372930->m_40 / g_10372930->m_44)) * 2.0f;
         Perspective(g_10372930->m_c0, g_10372930->m_24 * 0.5f);
         g_10372930->m_100 = g_10372930->m_c0[0];
     }

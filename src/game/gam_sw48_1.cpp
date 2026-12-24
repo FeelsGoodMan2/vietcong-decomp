@@ -344,35 +344,35 @@ public:
 
 };
 
-// STUB: GAME 0x1000d950 register and slot choice in the record stores
+// FUNCTION: GAME 0x1000d950
 c_GAM_w81c4::c_GAM_w81c4(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     m_120.Resize(0x1000);
-    for (unsigned int i = 0; i < m_120.m_04; i++)
+    s_GUI_scrollInfo si;
+    for (int i = 0; i < m_120.m_04; i++)
         m_120.m_00[i] = 0;
     m_108 = 0;
     MarkDirty();
     m_f4 = 0xeeeeeeee;
     m_f8 = 0;
     m_100 = 0;
+    int font;
     m_fc = 1;
+    s_GAM_rcInit s;
     m_20->GetMetric(0x16, &m_110);
     m_110--;
-    int font;
     m_20->GetMetric(0x11, &font);
     SetFont(font);
     m_f0 = 0;
-    s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
     m_20->GetMetric(0x16, &s.m_08);
+    s.m_0c = p->m_0c;
     s.m_04 = 0;
     s.m_00 = p->m_08 - s.m_08;
-    s.m_0c = p->m_0c;
-    s.m_10 = 0;
     s.m_18 = this;
+    s.m_10 = 0;
     s.m_1c = p->m_1c;
     m_12c = new c_GAM_w82d8(&s);
-    s_GUI_scrollInfo si;
     si.m_min = 0;
     si.m_page = 0;
     si.m_max = 0;

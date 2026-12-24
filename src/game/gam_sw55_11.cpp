@@ -33,15 +33,16 @@ extern unsigned int g_1071bafc;
 extern int g_1071bb50;
 extern c_GAM_sprite *g_1071bac8, *g_1071bb5c;
 
-// STUB: GAME 0x100e43e0 one stack slot
+// FUNCTION: GAME 0x100e43e0
 int GAM_100e43e0(c_GAM_styleP *st, int w, unsigned int h, unsigned int flags)
 {
+    unsigned int v = h;
     int line;
     g_1071bac8 = 0;
     g_1071bb5c = 0;
-    if (h < 600) {
+    if (v < 600) {
         line = 0xe;
-        h = 9;
+        v = 9;
         g_1071bac0 = 0x48;
         g_1071bafc = 0x10;
         g_1071bb50 = 5;
@@ -50,9 +51,10 @@ int GAM_100e43e0(c_GAM_styleP *st, int w, unsigned int h, unsigned int flags)
             g_1071bac8 = new c_GAM_sprite("G\\TEXTURES\\gui\\Fnt\\tahoma14.fnt");
             g_1071bb5c = new c_GAM_sprite("G\\TEXTURES\\gui\\Fnt\\tahoma21.fnt");
         }
-    } else if (h < 0x300) {
+    }
+    else if (v < 0x300) {
         line = 0x10;
-        h = 0xb;
+        v = 0xb;
         g_1071bac0 = 0x4c;
         g_1071bafc = 0x12;
         g_1071bb50 = 6;
@@ -61,9 +63,10 @@ int GAM_100e43e0(c_GAM_styleP *st, int w, unsigned int h, unsigned int flags)
             g_1071bac8 = new c_GAM_sprite("G\\TEXTURES\\gui\\Fnt\\tahoma15.fnt");
             g_1071bb5c = new c_GAM_sprite("G\\TEXTURES\\gui\\Fnt\\tahoma23.fnt");
         }
-    } else {
+    }
+    else {
         line = 0x14;
-        h = 0xd;
+        v = 0xd;
         g_1071bac0 = 0x74;
         g_1071bafc = 0x16;
         g_1071bb50 = 8;
@@ -73,7 +76,7 @@ int GAM_100e43e0(c_GAM_styleP *st, int w, unsigned int h, unsigned int flags)
             g_1071bb5c = new c_GAM_sprite("G\\TEXTURES\\gui\\Fnt\\tahoma27.fnt");
         }
     }
-    st->Set(0x15, (void *)h);
+    st->Set(0x15, (void *)v);
     st->Set(0x16, (void *)line);
     st->Set(0x18, (void *)g_1071bac0);
     st->Set(0x19, (void *)g_1071bafc);

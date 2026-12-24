@@ -179,7 +179,7 @@ public:
     s_GAM_box m_17c;                // +0x17c
 };
 
-// STUB: GAME 0x1010f070 argument load order
+// FUNCTION: GAME 0x1010f070
 c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     m_28 |= 0x800;
@@ -188,6 +188,8 @@ c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
         m_1c = 0;
     }
     m_f0 = 0xb;
+    int cnt;
+    unsigned int i;
     m_f4 = HeapAlloc(g_1077774c, 0, 0x2c);
     Layout();
     int font = *(int *)((char *)this + 0x90);
@@ -207,7 +209,6 @@ c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
     s.m_rc = m_13c;
     m_100 = new c_GAM_w8360(&s);
     m_100->SetSlot3(0, font);
-    int cnt;
     GAM_ZeroMem(&cnt, sizeof cnt);
     s_GAM_selSt sel;
     GAM_ZeroMem(&sel, sizeof sel);
@@ -233,7 +234,6 @@ c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
     s_GUI_gcell cell;
     GAM_ZeroMem(&cell, sizeof cell);
     row[1] = s.m_rc.h;
-    int i;
     int r = 0;
     for (i = 0; i < 11; i++) {
         if (!g_10208aa4[i].m_count)
@@ -244,8 +244,8 @@ c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
         m_114[i]->SetTextW(WTXT_Get(g_10208aa4[i].m_text));
         m_114[i]->SetCaption(WTXT_Get(g_10208aa4[i].m_text + 1));
         m_114[i]->SetSlot2(1, *(int *)((char *)this + 0x54));
-        cell.m_0 = m_114[i];
         cell.m_4 = i;
+        cell.m_0 = m_114[i];
         m_104->SetCell(r, 0, &cell);
     }
     s.m_rc.w = width[1];
@@ -258,12 +258,12 @@ c_GAM_w8e74::c_GAM_w8e74(s_GAM_rcInit *p) : c_GAM_wnd(p)
         c_GAM_w8140 *c = new c_GAM_w8140(&s);
         m_118[i] = c;
         c->SetCaption(WTXT_Get(g_10208aa4[i].m_text + 1));
-        for (unsigned int k = 0; k < g_10208aa4[i].m_count; k++) {
+        for (int k = 0; k < g_10208aa4[i].m_count; k++) {
             int idx = c->AddItemB((int)WTXT_Get(g_10208a20[g_10208aa4[i].m_first + k]));
             c->Func_1000b3e0(idx, k);
         }
-        cell.m_0 = m_118[i];
         cell.m_4 = i;
+        cell.m_0 = m_118[i];
         m_104->SetCell(n, 1, &cell);
         n++;
     }

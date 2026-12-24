@@ -668,24 +668,26 @@ void ghiResetBuffer(GHIBuffer *buffer)
     buffer->data[0] = 0;
 }
 
-// STUB: LOGS 0x1014df00 eax/edx swap (pos, data)
+// FUNCTION: LOGS 0x1014df00
 int ghiSendBufferedData(GHIBuffer *buffer, GHIConnection *connection)
 {
+    GHIConnection *v = connection;
     int writeFlag, exceptFlag, result;
     do {
-        if (!SocketSelect(connection->socket, NULL, &writeFlag, &exceptFlag) || exceptFlag) {
-            connection->completed = 1;
-            connection->result = 5;
-            connection->socketError = WSAGetLastError();
+        if (!SocketSelect(v->socket, NULL, &writeFlag, &exceptFlag) || exceptFlag) {
+            v->completed = 1;
+            v->result = 5;
+            v->socketError = WSAGetLastError();
             return 0;
         }
         if (!writeFlag)
             return 1;
-        result = ghiDoSend(connection, connection->sendBuffer.data + connection->sendBuffer.pos,
-                           connection->sendBuffer.len - connection->sendBuffer.pos);
-        if (result == -1)
+        char *w = v->sendBuffer.pos + v->sendBuffer.data;
+        int q = v->sendBuffer.len - v->sendBuffer.pos;
+        result = ghiDoSend(v, w, q);
+        if (-1 == result)
             return 0;
-        connection->sendBuffer.pos += result;
-    } while (connection->sendBuffer.pos < connection->sendBuffer.len);
+        v->sendBuffer.pos += result;
+    } while (v->sendBuffer.pos < v->sendBuffer.len);
     return 1;
 }

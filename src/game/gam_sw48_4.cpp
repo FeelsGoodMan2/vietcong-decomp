@@ -193,7 +193,7 @@ public:
     int m_100, m_104, m_108, m_10c, m_110; // +0x100
 };
 
-// STUB: GAME 0x10013750 store order of the range record
+// FUNCTION: GAME 0x10013750
 void c_GAM_w827c::Place(RECT *a, RECT *b)
 {
     s_GAM_rcInit s;
@@ -209,19 +209,20 @@ void c_GAM_w827c::Place(RECT *a, RECT *b)
         m_f0->Set30(m_30);
         m_f0->SetSlot2(1, m_54);
     }
-    if (!m_f4 && b->right > 0 && b->bottom > 0) {
+    if (!(!(!m_f4 && b->right > 0 && b->bottom > 0))) {
         *(RECT *)&s = *b;
-        m_f4 = new c_GAM_w8334(&s);
         s_GAM_rangeCfg c;
+        m_f4 = new c_GAM_w8334(&s);
         GAM_ZeroMem(&c, sizeof c);
+        c.m_10 = m_10c;
         c.m_8 = m_104;
         c.m_4 = m_100;
-        c.m_10 = m_10c;
-        c.m_c = m_108;
         c.m_14 = m_110;
+        c.m_c = m_108;
         c.m_0 = 1;
         m_f4->SetCfg(&c);
-    } else if (m_f4) {
+    }
+    else if (m_f4) {
         m_f4->Release();
         m_f4 = 0;
     }
