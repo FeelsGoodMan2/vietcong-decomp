@@ -590,6 +590,8 @@ class Linked:
             if name == self.symbol:                 # recursion
                 a = addr
                 self.symbols[a] = name
+            elif name == "__except_list":           # fs:[0], absolute symbol of the C library
+                a = 0
             elif sec > 0 and not typ & 0x20:
                 a = module.variable(name) or self.start[sec - 1] + value
             else:
