@@ -2546,6 +2546,7 @@ address,name,size,match
 0x1017f3c0,c_GAM_player::FilterInput,752,100.00
 0x1017f6b0,c_GAM_plP::SetAction,304,100.00
 0x1017f7e0,s_GAM_1017f7e0::Set,224,100.00
+0x1017fcc0,c_GAM_player::LADDER_DoTick,3488,18.95
 0x10180a70,c_GAM_player::Func_10180a70,272,100.00
 0x10180b80,c_GAM_player::CurWeapon_101c98c0,16,100.00
 0x10180b90,c_GAM_player::UpdateSpheres,304,100.00
@@ -2676,6 +2677,7 @@ address,name,size,match
 0x10193ea0,c_GAM_cfg32::Save,304,100.00
 0x10193fd0,c_GAM_cfg32::Load,464,100.00
 0x101941a0,c_GAM_aiCfg::Init,208,84.62
+0x10194fd0,s_GAM_PL_678::Load,3936,19.49
 0x10195f30,c_GAM_visSt::IsHidden,176,100.00
 0x10195fe0,c_GAM_ai7::FindSpot,320,100.00
 0x10196120,c_GAM_ai7::Func_10196120,1744,34.46
@@ -2699,6 +2701,7 @@ address,name,size,match
 0x1019aa70,s_GAM_aiS::Func_1019aa70,1808,31.42
 0x1019b1e0,c_GAM_brainB::Recoil,176,66.48
 0x1019b2a0,c_GAM_aiS::IdleTick,416,100.00
+0x1019b440,c_GAM_aiS::Tick,11152,18.86
 0x1019e870,c_GAM_fireSeq::Tick,368,100.00
 0x1019e9e0,s_GAM_PL_678::Func_1019e9e0,32,100.00
 0x1019f4f0,c_GAM_ai::TryGrenade,1040,64.71
@@ -2779,10 +2782,12 @@ address,name,size,match
 0x101ac080,c_GAM_marks::Init,384,100.00
 0x101ac200,c_GAM_ad280::Destroy,240,100.00
 0x101ac2f0,c_GAM_ac2f0::Clear,96,100.00
+0x101ac350,c_GAM_sndQ::Play,3856,31.56
 0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ad300,c_GAM_10803618::Func_101ad300,400,100.00
 0x101ad490,c_GAM_ad280::ForceAnim_DoStatic,176,100.00
 0x101ad540,c_GAM_burn::Update,1040,39.33
+0x101ad960,c_GAM_sndQ::Update,3440,31.54
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae720,GAM_LoadHands,304,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,95.00
