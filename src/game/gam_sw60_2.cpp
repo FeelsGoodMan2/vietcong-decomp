@@ -91,7 +91,7 @@ int GAM_10125fc0(s_GAM_icon *list, unsigned int num)
             v[3].u = tu / g_1020976c;
             v[3].v = (g_10209768 + tv) / g_10209770;
             g_1077748c->Draw(v, 2, 0x144, 6, g_1075cd78[g_10209748], 3, 0, 1);
-            char s[96];
+            char s[100];
             switch (e->m_4) {
             case 0:
                 break;

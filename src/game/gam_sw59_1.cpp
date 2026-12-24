@@ -164,8 +164,8 @@ void c_GAM_netPl4::Send(int p, float t, int full, int d)
             c->m_280.m_38 = c->m_280.m_34 - c->m_280.m_28;
             if (full || c->m_280.m_4 != l->m_4)
                 flags |= 1;
-            if (full || f || d || (float)fabs(c->m_280.m_14 - l->m_14) > 0.1f
-                || (float)fabs(c->m_280.m_18 - l->m_18) > 0.1f || (float)fabs(c->m_280.m_1c - l->m_1c) > 0.1f)
+            if (full || f || d || (float)fabs(c->m_280.m_14 - l->m_14) > 0.05f
+                || (float)fabs(c->m_280.m_18 - l->m_18) > 0.05f || (float)fabs(c->m_280.m_1c - l->m_1c) > 0.05f)
                 flags |= 0x100;
             if (full || (float)fabs(c->m_280.m_20 - l->m_20) > 0.08f)
                 flags |= 8;
@@ -201,8 +201,8 @@ void c_GAM_netPl4::Send(int p, float t, int full, int d)
                 flags |= 0x4000;
             if (full || GAM_Differ(&c->m_280.m_4e, &l->m_4e))
                 flags |= 0x20000;
-            if (full || c->m_280.m_8 != l->m_8 || (float)fabs(c->m_280.m_c - l->m_c) > 0.1f
-                || (float)fabs(c->m_280.m_10 - l->m_10) > 0.1f)
+            if (full || c->m_280.m_8 != l->m_8 || (float)fabs(c->m_280.m_c - l->m_c) > 0.05f
+                || (float)fabs(c->m_280.m_10 - l->m_10) > 0.05f)
                 flags |= 0x80000;
             for (k = 0; k < 16; k++) {
                 if (c->m_280.m_60[k] != l->m_60[k]) {
@@ -266,7 +266,7 @@ void c_GAM_netPl4::Send(int p, float t, int full, int d)
                 GAM_PackFloat(c->m_280.m_18, 5, 16, &v);
                 GAM_PackBits(buf, &pos, &v, 22);
                 l->m_18 = c->m_280.m_18;
-                if (!full && !d && (float)fabs(c->m_280.m_1c - l->m_1c) <= 0.1f) {
+                if (!full && !d && (float)fabs(c->m_280.m_1c - l->m_1c) <= 0.05f) {
                     v = 0;
                     GAM_PackBits(buf, &pos, &v, 1);
                 } else {

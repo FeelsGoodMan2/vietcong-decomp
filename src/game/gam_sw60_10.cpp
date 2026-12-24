@@ -18,7 +18,7 @@ extern s_GAM_ply60a *g_1080c774[];
 
 class c_GAM_ai9 {
 public:
-    int TestPos(float x, float y, float *z, int a, int b); // 0x101a8ea0
+    int TestPos(float x, float y, float *z, int a, int b); // 0x101a8ea0 (b: c_Vector3 *, gets the position)
     int FindFree(float *z);
     s_GAM_ply60a *m_0;
 };
@@ -37,7 +37,7 @@ inline float V_DistSq2(float x, float y, c_Vector3 b)
     return dx * dx + dy * dy;
 }
 
-// STUB: GAME 0x101a9070 complete; not reread against the original yet
+// STUB: GAME 0x101a9070 register and float scheduling
 int c_GAM_ai9::FindFree(float *z)
 {
     c_Vector3 pos[10];
@@ -71,12 +71,12 @@ int c_GAM_ai9::FindFree(float *z)
             for (m = 0; m < n; m++)
                 if (V_DistSq2(x, a1, pos[m]) < 1.0f)
                     break;
-            if (m >= n && TestPos(x, a1, z, 0, 0))
+            if (m >= n && TestPos(x, a1, 0, 0, (int)z))
                 return 1;
             for (m = 0; m < n; m++)
                 if (V_DistSq2(x, a2, pos[m]) < 1.0f)
                     break;
-            if (m >= n && TestPos(x, a2, z, 0, 0))
+            if (m >= n && TestPos(x, a2, 0, 0, (int)z))
                 return 1;
         }
         switch (rand() % 2) {
@@ -94,13 +94,13 @@ int c_GAM_ai9::FindFree(float *z)
             for (m = 0; m < n; m++)
                 if (V_DistSq2(a1, y, pos[m]) < 1.0f)
                     break;
-            if (m >= n && TestPos(a1, y, z, 0, 0))
+            if (m >= n && TestPos(a1, y, 0, 0, (int)z))
                 return 1;
             if (a1 != a2) {
                 for (m = 0; m < n; m++)
                     if (V_DistSq2(a2, y, pos[m]) < 1.0f)
                         break;
-                if (m >= n && TestPos(a2, y, z, 0, 0))
+                if (m >= n && TestPos(a2, y, 0, 0, (int)z))
                     return 1;
             }
         }

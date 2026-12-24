@@ -18,7 +18,7 @@ extern HANDLE g_1077774c;
 class c_Vector3 {
 public:
     float Len() const { return (float)sqrt(x * x + y * y + z * z); }
-    float Len2() const { return (float)sqrt(x * x + z * z); }
+    float Len2() const { return (float)sqrt(x * x + y * y); }
     float x, y, z;
 };
 inline float V_LenSq(const c_Vector3 &v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
@@ -662,7 +662,7 @@ void c_GAM_player::DoTick_Anim(float dt)
                                     else if (m_6e4 > 99 && m_6e4 <= 104) {
                                         if (!((c_GAM_ply7 *)this)->GetText(m_6e4, &id))
                                             id = 0xc9;
-                                    } else if (m_678 && m_678->m_b38 > 0.1f && !(m_c8 & 8))
+                                    } else if (m_678 && m_678->m_b38 <= 0.1f && !(m_c8 & 8))
                                         id = 0xc8;
                                     else
                                         id = 0xcb;

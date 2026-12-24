@@ -29,7 +29,7 @@ public:
 };
 extern c_GAM_drv615 *g_1077748c;
 
-// STUB: GAME 0x1013ac60 complete; not reread against the original yet
+// STUB: GAME 0x1013ac60 registers and stack slots
 void GAM_ReportMods(char *out)
 {
     float y = 5.0f;

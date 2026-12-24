@@ -2644,7 +2644,7 @@ address,name,size,match
 0x101a76c0,c_GAM_ai::UpdateBody,1056,19.13
 0x101a8d60,GAM_InitRanges,160,21.25
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
-0x101a9070,c_GAM_ai9::FindFree,1104,14.22
+0x101a9070,c_GAM_ai9::FindFree,1104,14.13
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
 0x101a9df0,c_GAM_ai9::GoHide,288,25.69
 0x101a9f10,c_GAM_aiS::Facing,160,75.00
