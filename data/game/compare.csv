@@ -219,6 +219,7 @@ address,name,size,match
 0x1000c5c0,c_GAM_c210::GetSel,96,100.00
 0x1000c620,c_GUI_inputR::OnMsg2,416,100.00
 0x1000c7c0,c_GUI_edit::OnMouse,848,92.33
+0x1000cb10,c_GUI_inputR::OnKey,2384,61.24
 0x1000d4d0,c_GAM_editW::MeasureTo,144,100.00
 0x1000d560,c_GUI_editA::Draw,1008,93.55
 0x1000d950,c_GAM_w81c4::c_GAM_w81c4,560,100.00
@@ -635,10 +636,12 @@ address,name,size,match
 0x10031f40,GAM_LoadAnimFile,128,100.00
 0x10031fc0,GAM_10031fc0,640,100.00
 0x10032240,GAM_10032240,544,100.00
+0x10032460,GAM_RangeSample,1744,42.89
 0x10032b80,GAM_RangePos,32,100.00
 0x10032ba0,GAM_Delete24590,32,100.00
 0x10032bc0,GAM_RangeLen,32,100.00
 0x10032be0,GAM_ParRange,128,100.00
+0x10032ee0,c_GAM_wnode::GetWorld,880,46.82
 0x10033250,GAM_MatMul,112,100.00
 0x100332c0,c_GAM_tree::IsHidden,32,100.00
 0x100332e0,GAM_QuatSlerp,304,100.00
@@ -713,6 +716,7 @@ address,name,size,match
 0x1003a070,ED_DeselectRootType0d,160,33.12
 0x1003a520,ED_MatFromAngles,240,100.00
 0x1003a610,ED_CopyNodeProps,448,25.22
+0x1003a7d0,ED_MatInv,784,89.80
 0x1003aae0,c_ED_slotC::Clone,400,100.00
 0x1003ba50,s_ED_slot::Prop,768,17.06
 0x10041cd0,c_GAM_vec3f::Div,80,100.00
@@ -720,6 +724,7 @@ address,name,size,match
 0x10041d40,c_GAM_mat44::Init,64,100.00
 0x10041d80,c_GAM_mat44::SetTranslate,64,100.00
 0x10041dc0,c_ED_matC::Translate,240,75.00
+0x10041eb0,GAM_MatDecompose,1728,99.94
 0x10042570,c_GAM_tree::SetPos,48,100.00
 0x100425a0,c_GAM_tree::SetRot,48,100.00
 0x100425d0,c_GAM_tree::SetScale,48,100.00
@@ -754,12 +759,14 @@ address,name,size,match
 0x100475d0,c_ED_ent_list::ComSel_ChangeLMDensity,144,100.00
 0x10047660,c_ED_ent_list::ComSel_ChangeObjProp,256,100.00
 0x10047760,c_ED_entListS::SetBesFlags,304,98.68
+0x10047890,c_ED_ent_list::Detach,688,100.00
 0x10047b40,c_ED_ent_list::DeleteSel,1360,100.00
 0x10048090,ED_GetNodeTypeRights,416,100.00
 0x10048230,c_ED_ent_list::Pick,1328,34.34
 0x10048770,c_ED_ent_listP::Pick,880,100.00
 0x100499d0,GAM_Dehomogenize,112,25.89
 0x10049a40,c_ED_ent_listB::Collect,992,100.00
+0x10049e20,c_ED_ent_list::Rebuild,400,100.00
 0x10049fb0,c_ED_ent_list::LoadBES,512,100.00
 0x1004a1b0,c_ED_ent_list::GetEntityID,64,100.00
 0x1004a1f0,c_ED_ent_list::FindInSlot,112,15.18
@@ -1390,7 +1397,9 @@ address,name,size,match
 0x100ceda0,GAM_PLAY_EnumSingleGames,320,100.00
 0x100ceee0,GAM_GetDrillCamps,176,100.00
 0x100cef90,GAM_GetProfiles,112,100.00
+0x100cf000,GAM_100cf000,480,100.00
 0x100cf1e0,GAM_100cf1e0,48,100.00
+0x100cf210,GAM_100cf210,1152,100.00
 0x100cf690,GAM_100cf690,64,100.00
 0x100cf6d0,GAM_100cf6d0,48,100.00
 0x100cf700,GAM_SaveStatics,288,100.00
@@ -1405,6 +1414,7 @@ address,name,size,match
 0x100cfe30,c_GAM_ViewAnim::GetCamera,1024,79.00
 0x100d0230,s_GAM_d0230::Func_100d0230,48,100.00
 0x100d0260,c_GAM_svObj::Save,192,100.00
+0x100d0320,s_GAM_sav50::Load,528,100.00
 0x100d0530,c_GAM_sndList::Add,128,100.00
 0x100d05b0,c_GAM_bombing::Tick,1104,19.66
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
@@ -1457,6 +1467,7 @@ address,name,size,match
 0x100d3250,c_GAM_ccoll::Collect,112,83.93
 0x100d32c0,c_GAM_ScriptHelper::Save,192,100.00
 0x100d3380,s_GAM_d3380::Extend,64,100.00
+0x100d33c0,s_SC_save3::Get,528,100.00
 0x100d35d0,s_SC_trip5::Set,48,100.00
 0x100d3600,c_GAM_chk::Tick,624,26.12
 0x100d3880,c_GAM_chk::Start,224,100.00
@@ -1473,6 +1484,7 @@ address,name,size,match
 0x100d3ee0,GAM_100d3ee0,1040,20.77
 0x100d4300,GAM_100d4300,544,12.32
 0x100d44a0,GAM_100d44a0,1488,10.89
+0x100d4b20,GAM_100d4b20,496,100.00
 0x100d4d10,GAM_ClearEnt40,64,100.00
 0x100d4d50,GAM_TouchCells,256,80.86
 0x100d4e50,GAM_CellTick,192,100.00
@@ -1496,6 +1508,7 @@ address,name,size,match
 0x100d7780,c_GAM_cells8::Func_100d7780,304,100.00
 0x100d78b0,c_GAM_cellI::Tick,1168,48.03
 0x100d7d60,GAM_100d7d60,2272,22.76
+0x100d8a80,GAM_100d8a80,352,100.00
 0x100d8be0,GAM_100d8be0,32,100.00
 0x100d8c00,GAM_CellsTick,320,100.00
 0x100d8d40,GAM_100d8d40,16,100.00
@@ -2832,6 +2845,7 @@ address,name,size,match
 0x10190a70,c_GAM_player::Recover,2128,37.73
 0x101912c0,c_GAM_player::Max_b34,32,100.00
 0x101912e0,GAM_PL_ReleaseAnims,208,43.27
+0x101913c0,GAM_101913c0,688,100.00
 0x10191670,s_GAM_animSto::Load,224,100.00
 0x10191750,c_GAM_PL_LIST::AddPlayer,48,100.00
 0x10191780,c_GAM_PL_LIST::RemovePlayer,112,100.00
@@ -3001,6 +3015,7 @@ address,name,size,match
 0x101b07b0,GAM_101b07b0,112,100.00
 0x101b09e0,c_GAM_player::EXPL_DoDamage,2256,13.61
 0x101b1310,c_GAM_animPair::Release,224,100.00
+0x101b13f0,GAM_101b13f0,544,100.00
 0x101b1610,GAM_101b1610,32,100.00
 0x101b1630,GAM_InitDirTab,128,100.00
 0x101b16b0,GAM_101b16b0,1424,25.28
