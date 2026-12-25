@@ -516,6 +516,7 @@ public:
     int M_100c59a0(c_PHS_obj *o, int wheel); // 0x100c59a0
     c_Vector3 M_100c7210(c_PHS_obj *o); // 0x100c7210
     void M_100c8560(c_PHS_obj *o); // 0x100c8560
+    c_Vector3 M_100caa10(c_PHS_obj *o); // 0x100caa10  turning (axis times speed) around the point the axles aim at
     void M_100c8b80(c_PHS_obj *o, float t); // 0x100c8b80
     void M_100c9020(c_PHS_obj *o, float t); // 0x100c9020
 

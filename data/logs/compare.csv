@@ -1243,12 +1243,17 @@ address,name,size,match
 0x100c4af0,fs_world::GetColTri3,816,100.00
 0x100c4e20,fs_world::GetColSph,128,100.00
 0x100c4ea0,fs_world::HitItem,2816,98.44
+0x100c59a0,fs_worldA::M_100c59a0,3488,9.52
 0x100c69e0,fs_world::M_100c69e0,784,50.51
 0x100c6cd0,fs_world::M_100c6cd0,592,46.62
 0x100c6f20,fs_world::M_100c6f20,800,23.88
+0x100c7210,fs_world::M_100c7210,4240,20.97
 0x100c8560,fs_world::M_100c8560,1664,31.19
 0x100c8b80,fs_worldB::M_100c8b80,1168,22.43
+0x100c93e0,fs_world::M_100c93e0,4144,13.03
 0x100ca5b0,fs_world::M_100ca5b0,1120,99.11
+0x100caa10,fs_world::M_100caa10,6432,14.37
+0x100cc570,fs_world::M_100cc570,4368,21.86
 0x100cd890,fs_world::M_100cd890,1552,21.97
 0x100cde90,fs_world::M_100cde90,4160,29.59
 0x100cef10,fs_world::SetWheel,528,100.00
