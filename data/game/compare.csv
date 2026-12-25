@@ -22,6 +22,8 @@ address,name,size,match
 0x10001d00,c_GAM_node::Func_10001d00,96,100.00
 0x10001d60,c_GAM_1d60::Func_10001d60,32,100.00
 0x10001d80,c_GAM_node::SetOwner,80,100.00
+0x10001dd0,c_GAM_nodeOwner::Notify,656,18.29
+0x10002060,c_GAM_node::Mouse,656,31.25
 0x10002520,c_GAM_node::Forward,48,100.00
 0x10002550,c_GUI_node::Broadcast,208,100.00
 0x10002620,c_GAM_node::Func_10002620,48,100.00
@@ -670,6 +672,7 @@ address,name,size,match
 0x10036ec0,GAM_CustomGamesInit,16,100.00
 0x10036ed0,GAM_CustomGamesSet,64,100.00
 0x10036f10,GAM_LoadTexDBs,112,100.00
+0x10036f80,GAM_10036f80,656,58.69
 0x10037200,GAM_ReloadTexDB,176,100.00
 0x100372e0,GAM_NodPairs_Release,176,100.00
 0x10037390,GAM_Nop_10037390,16,100.00
@@ -1675,6 +1678,7 @@ address,name,size,match
 0x100f6cd0,c_GAM_w88c4::c_GAM_w88c4,1360,100.00
 0x100f7240,c_GAM_refD::~c_GAM_refD,16,100.00
 0x100f7250,c_GAM_frameC::Layout,384,100.00
+0x100f73d0,c_GAM_w88c4::Msg,608,34.70
 0x100f7650,GAM_100f7650,32,100.00
 0x100f7690,c_GAM_w8898::~c_GAM_w8898,144,100.00
 0x100f7720,c_GAM_modDlg::Init,1136,19.28
@@ -1872,6 +1876,7 @@ address,name,size,match
 0x10116f20,GAM_10116f20,1088,100.00
 0x10117360,s_HUD_MenuR::Open,192,100.00
 0x10117420,c_HUD_Menu::AddItem,256,100.00
+0x10117520,c_GAM_txtMenu::DrawRow,656,89.18
 0x101177b0,c_GAM_txtMenu::Draw,176,90.34
 0x10117aa0,c_GAM_srvList::Collect,144,100.00
 0x10117b30,GAM_10117b30,1296,41.74
@@ -1957,6 +1962,7 @@ address,name,size,match
 0x1011f010,GAM_HudWrap,944,99.36
 0x1011f3c0,GAM_HudClock,272,100.00
 0x1011f4d0,GAM_HudMenuBuild,2832,47.14
+0x1011fec0,GAM_1011fec0,624,100.00
 0x10120130,GAM_MenuHit,368,100.00
 0x101202a0,GAM_CalcHintW,448,97.54
 0x10120460,GAM_StatLayout,208,94.71
@@ -2339,6 +2345,7 @@ address,name,size,match
 0x10157690,c_GAM_mpPl::Reset,320,100.00
 0x101577d0,c_GAM_mpPl::CreatePl,368,57.07
 0x10157950,c_GAM_mpPl::LoadEquip,272,100.00
+0x10157a60,c_GAM_mpPl::Func_10157a60,640,100.00
 0x10157ce0,c_GAM_blob260::SetData,96,100.00
 0x10157d40,c_GAM_mpPl::Init,288,100.00
 0x10157e60,c_GAM_mpPl::Tick,3664,31.71
@@ -2353,6 +2360,7 @@ address,name,size,match
 0x1015a830,GAM_MP_DisconnectAll,64,100.00
 0x1015a870,GNET_DoTick_Host,6912,34.97
 0x1015c370,GAM_1015c370,14800,30.15
+0x1015fd00,GAM_1015fd00,1360,97.79
 0x10160250,GAM_10160250,96,100.00
 0x101602b0,GAM_SrvUpdate,1200,100.00
 0x10160760,GNET_NDO_Add,464,100.00
@@ -2454,6 +2462,7 @@ address,name,size,match
 0x10168a90,c_GAM_srvInv::Add,784,100.00
 0x10168da0,c_GAM_ammoInv::AddAmmo,144,100.00
 0x10169040,c_GAM_netPing::Tick,112,100.00
+0x101690b0,c_GAM_ammoInv::SetSlot,608,100.00
 0x10169310,SC_MP_SRV_ClearPlsStats,64,20.31
 0x10169340,GAM_10169340,48,100.00
 0x10169370,GAM_OpenResult,2112,21.12
@@ -2491,6 +2500,7 @@ address,name,size,match
 0x1016c960,c_GAM_download::RecvHashes,432,100.00
 0x1016cb10,c_GAM_fileSend::SendPart,384,100.00
 0x1016cc90,c_GAM_lenTab::Set,176,100.00
+0x1016cd40,c_GAM_download::Data,624,78.37
 0x1016cfb0,c_GAM_demoList::MoveUnfinished,320,100.00
 0x1016d180,c_GAM_sendQueue::Update,816,70.96
 0x1016d4b0,c_GAM_list84::Add,208,100.00
@@ -2719,6 +2729,7 @@ address,name,size,match
 0x1018e4d0,c_GAM_player::SelectWeapon,160,100.00
 0x1018e570,c_GAM_plP::ChangeNetWeap,416,56.01
 0x1018e710,GAM_PL_LIST_ReleasePlayers,352,100.00
+0x1018e870,GAM_1018e870,640,36.56
 0x1018eaf0,GAM_PL_UpdateAll,80,100.00
 0x1018eb40,GAM_PL_UpdateTransforms,192,100.00
 0x1018ec00,GAM_PL_Func_1018ec00,112,100.00
@@ -3507,5 +3518,6 @@ address,name,size,match
 0x101d45f0,GAM_Claymores_Load,224,100.00
 0x101d46d0,s_SAV_101d46d0::Get,160,100.00
 0x101d4770,c_GAM_flagSt::Set,240,100.00
+0x101d4860,GAM_101d4860,624,37.66
 0x101d4ca0,GAM_Fragments,1168,23.20
 0x101d5120,GAM_LoadMapFpv,320,100.00
