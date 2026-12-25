@@ -731,6 +731,7 @@ address,name,size,match
 0x10043330,ED_PickRect,368,100.00
 0x100434a0,c_GAM_selObj::Visit,304,100.00
 0x100435d0,ED_PickRay,432,100.00
+0x10043780,ED_AddBound,880,21.36
 0x10043af0,c_GAM_mat44::Copy,32,100.00
 0x10043b10,c_GAM_rayTree::Query,112,100.00
 0x10043b80,GAM_CollectSectorSpheres,112,100.00
@@ -757,6 +758,7 @@ address,name,size,match
 0x10048770,c_ED_ent_listP::Pick,880,100.00
 0x100499d0,GAM_Dehomogenize,112,25.89
 0x10049a40,c_ED_ent_listB::Collect,992,100.00
+0x10049fb0,c_ED_ent_list::LoadBES,512,100.00
 0x1004a1b0,c_ED_ent_list::GetEntityID,64,100.00
 0x1004a1f0,c_ED_ent_list::FindInSlot,112,15.18
 0x1004a260,GAM_Tree58Find,48,100.00
@@ -932,6 +934,7 @@ address,name,size,match
 0x10075150,ED_SpinFloatProc,1264,79.75
 0x10079b80,GAM_BuildOct,16,100.00
 0x10079b90,GAM_BuildOct,48,87.50
+0x10079bc0,ED_SCN_Init,192,100.00
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00
 0x10079f80,GAM_BuildStaticBounds,48,100.00
 0x10079fb0,GAM_10079fb0,64,100.00
@@ -965,6 +968,7 @@ address,name,size,match
 0x1007f380,ED_SCN2_SaveC,1248,100.00
 0x1007f860,ED_SCN2_SaveIds,816,65.93
 0x10080c00,ED_SaveSlotNames,720,100.00
+0x10080f20,GAM_SCO_OPEN_ReadInfo,640,100.00
 0x100811a0,ED_SCN_Save,960,100.00
 0x10081560,ED_SaveScs,1152,100.00
 0x100819e0,ED_SCN2_LoadEntities,1056,37.97
@@ -977,6 +981,7 @@ address,name,size,match
 0x10082380,ED_SCN2_Load_Nod,6944,33.47
 0x10083e30,c_GAM_intVec::Add,128,100.00
 0x10083eb0,GAM_LoadSceneProps,208,100.00
+0x10083f80,ED_SCN2_Open,2848,40.31
 0x10084aa0,ANED_FillEventList,160,100.00
 0x10084b40,ANED_LoadModel,240,100.00
 0x10084c30,ED_FillClipInfo,272,100.00
@@ -1018,6 +1023,7 @@ address,name,size,match
 0x100884a0,c_ED_groups::RemoveAt,112,26.79
 0x10088500,c_GAM_hgrps::Apply,64,100.00
 0x10088540,c_ED_groups::Save,272,95.22
+0x10088650,c_GAM_hgrps::Load,480,100.00
 0x10088830,c_GAM_hgrps::HideBelow,112,46.43
 0x100888a0,c_ED_groups::ClearMark8000,96,64.58
 0x10088900,ED_UpdateUndoMenu,336,100.00
@@ -2045,6 +2051,7 @@ address,name,size,match
 0x10128ca0,c_GAM_cam::Toggle08,16,100.00
 0x10128d00,GAM_SNDS_Callback,2720,40.29
 0x101297b0,GAM_101297b0,48,100.00
+0x10129980,GAM_Init,1296,43.67
 0x10129e70,GAM_ShowCursor,80,100.00
 0x1012a0f0,GAM_ReleaseAll,896,100.00
 0x1012a7b0,GAM_DbgSound,896,100.00
@@ -2101,6 +2108,8 @@ address,name,size,match
 0x10136840,GAM_CNS_Process,80,100.00
 0x101368b0,GAM_101368b0,16,100.00
 0x10136b10,GAM_DoTick,3712,93.88
+0x10137f20,GAM_LoadScene,576,100.00
+0x10138160,GAM_TryToLoadScene,624,100.00
 0x10138790,GAM_WeaponDlgProc,368,100.00
 0x10138af0,GAM_FillEffList,208,100.00
 0x10138ff0,GAM_OptDlgProc,288,100.00
@@ -2124,6 +2133,7 @@ address,name,size,match
 0x1013bd30,GAM_1013bd30,32,100.00
 0x1013bd50,GAM_Tree1013bd50,80,100.00
 0x1013beb0,GAM_Release,912,100.00
+0x1013c240,GAM_ChangeEditor_Game,1856,100.00
 0x1013c980,GAM_1013c980,64,100.00
 0x1013c9c0,GAM_ApplyVideoOpt,496,97.98
 0x1013cbb0,GAM_RandomizeSlots,144,100.00
@@ -2968,6 +2978,7 @@ address,name,size,match
 0x101b7660,GAM_SAV_Save,1744,28.33
 0x101b7d30,GAM_ReadHeader,64,100.00
 0x101b7d70,GAM_LoadPreview,224,100.00
+0x101b7e50,GAM_SAV_Load,2480,100.00
 0x101b8800,GAM_SAV_NOD_ScriptsSave,176,100.00
 0x101b88b0,GAM_SAV_EntScriptsLoad,288,100.00
 0x101b89d0,GAM_QuickSave,256,100.00
