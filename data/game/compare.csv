@@ -1208,6 +1208,7 @@ address,name,size,match
 0x100bc780,GAM_ChainInit,848,100.00
 0x100bcad0,GAM_EffTickOne,2016,12.10
 0x100bd630,WEA_InitPart,304,100.00
+0x100bd760,GAM_NoiseHit,2560,17.03
 0x100be190,GAM_EffOwnerTick,1184,14.27
 0x100be820,GAM_EffRemove,272,100.00
 0x100be930,GAM_SprAdd,768,100.00
@@ -1592,6 +1593,7 @@ address,name,size,match
 0x100eba40,GAM_FreeMeshA,256,100.00
 0x100ebb40,GAM_FreeFree3,112,100.00
 0x100ebe60,GAM_UpdateThread,704,47.87
+0x100ec320,GAM_100ec320,3632,32.85
 0x100ed120,GAM_LoadTx3Dir,224,100.00
 0x100ed200,GAM_LoadAccess,1552,27.51
 0x100ed7f0,GAM_FindAdapter,304,100.00
@@ -1638,6 +1640,7 @@ address,name,size,match
 0x100f7c40,c_GAM_modDlg::Fill,288,100.00
 0x100f81f0,c_GAM_bodyPage::Apply,560,100.00
 0x100f8c90,GAM_SplitTokens,160,100.00
+0x100f8d30,GAM_100f8d30,4032,24.55
 0x100f9cd0,GAM_FreeFree4,128,100.00
 0x100f9d50,GAM_SaveServerOpts,288,34.72
 0x100f9e50,GAM_100f9e50,48,100.00
@@ -1646,6 +1649,7 @@ address,name,size,match
 0x100fb8b0,c_GAM_keyDlg::OnMsg,1520,100.00
 0x100fbea0,c_GAM_srvEdit::ReadTexts,336,100.00
 0x100fbff0,c_GAM_w88f0::InitPass,1616,82.61
+0x100fc640,c_GAM_w88f0::Layout,2432,10.81
 0x100fcfb0,c_GAM_keyDlg::OnCheck,240,100.00
 0x100fd0a0,c_GAM_optPage::SetNames,352,100.00
 0x100fd200,c_GAM_optPage::SetOpt,336,82.14
@@ -1746,6 +1750,7 @@ address,name,size,match
 0x1010b970,GAM_VoiceIn,320,100.00
 0x1010bad0,c_GAM_w8e44::c_GAM_w8e44,4576,100.00
 0x1010ccd0,c_GAM_w8e44::~c_GAM_w8e44,368,100.00
+0x1010ce40,c_GAM_voiceDlg::Notify,3264,47.06
 0x1010db10,c_GAM_w8e44::Layout,1968,21.85
 0x1010e2b0,c_GAM_dirDlg::Start,800,100.00
 0x1010e5d0,c_GAM_sndPage::Refresh,288,100.00
@@ -1914,7 +1919,9 @@ address,name,size,match
 0x10120460,GAM_StatLayout,208,94.71
 0x10120530,GAM_HudRect2,304,100.00
 0x10120660,GAM_ScoreHeader,1024,100.00
+0x10120a60,GAM_StatRow,2992,37.37
 0x10121600,GAM_StatNext,928,100.00
+0x101219a0,GAM_101219a0,2800,38.71
 0x10122480,GAM_StatRest,272,100.00
 0x10122590,GAM_DrawScore,1088,99.45
 0x101229d0,GAM_AddLine,144,100.00
@@ -1986,6 +1993,7 @@ address,name,size,match
 0x10128c10,GAM_GetRegistryPath,80,100.00
 0x10128c80,c_GAM_cam::SetMode,32,100.00
 0x10128ca0,c_GAM_cam::Toggle08,16,100.00
+0x10128d00,GAM_SNDS_Callback,2720,40.29
 0x101297b0,GAM_101297b0,48,100.00
 0x10129e70,GAM_ShowCursor,80,100.00
 0x1012a0f0,GAM_ReleaseAll,896,100.00
