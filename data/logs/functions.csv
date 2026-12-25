@@ -3300,8 +3300,8 @@ address,size,name,kind
 0x101505bf,60,_fprintf,lib
 0x101505fb,49,,lib
 0x1015062c,19,_fopen,lib
-0x1015063f,11,,lib
-0x1015064a,22,,lib
+0x1015063f,11,??3@YAXPAX@Z,lib
+0x1015064a,22,??2@YAPAXI@Z,lib
 0x10150660,104,,lib
 0x101506c8,24,,lib
 0x101506e0,8,,lib

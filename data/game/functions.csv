@@ -4191,8 +4191,8 @@ address,size,name,kind
 0x101d5260,6,_GetSaveFileNameA@4,lib
 0x101d5266,6,_GetOpenFileNameA@4,lib
 0x101d526c,6,_GAM_ChooseColor@4,lib
-0x101d5272,11,,lib
-0x101d527d,14,,lib
+0x101d5272,11,??3@YAXPAX@Z,lib
+0x101d527d,14,??2@YAPAXI@Z,lib
 0x101d528b,52,,lib
 0x101d52bf,7,,lib
 0x101d52c6,7,,lib
