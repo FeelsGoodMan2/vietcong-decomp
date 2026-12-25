@@ -831,6 +831,7 @@ address,name,size,match
 0x1004e610,GAM_SelFlags,128,31.25
 0x1004e690,ED_ApplySelView,256,100.00
 0x1004e790,ED_Render,384,100.00
+0x1004e910,ED_ChangeMode,2064,50.24
 0x1004f110,ED_WIN_OnSelChanged,336,97.92
 0x1004f260,ED_WIN_Layout,288,100.00
 0x1004f380,ED_WIN_Init,1168,100.00
@@ -906,6 +907,7 @@ address,name,size,match
 0x10062410,c_ED_cmds::DropSel,272,100.00
 0x100643a0,GAM_SceneWiz3Proc,128,100.00
 0x10064850,GAM_SceneWiz1Proc,1184,100.00
+0x10064cf0,ED_SCN_New,2928,41.29
 0x10065850,ED_SCN_Open,704,100.00
 0x10065b10,ED_BackupSave,496,100.00
 0x10065e50,GAM_MenuCheck,64,100.00
@@ -929,8 +931,10 @@ address,name,size,match
 0x10068750,ED_FreeAttached,304,100.00
 0x10068880,ED_FillGroups,320,100.00
 0x100689c0,ED_LoadHelper,448,100.00
+0x10068b80,ED_LoadRespawnColors,672,93.45
 0x10068e20,ED_RespawnCount,384,19.79
 0x10068f90,ED_RespawnPick,480,100.00
+0x10069170,ED_LoadSpecColors,656,63.26
 0x10069410,ED_SpecCount,368,20.65
 0x10069570,ED_SpecPick,512,100.00
 0x10070bd0,ED_LayoutProps,464,47.63
@@ -1333,6 +1337,7 @@ address,name,size,match
 0x100c84c0,GAM_Nop_100c84c0,16,100.00
 0x100c84e0,c_GAM_PLAY_group_ai::CP_Add,80,100.00
 0x100c8530,c_GAM_ptQ::Peek,64,100.00
+0x100c8570,c_GAM_ent920sub::Func_100c8570,432,48.15
 0x100c87d0,c_GAM_noises::Add,144,100.00
 0x100c89a0,GAM_SetSkinIds,352,100.00
 0x100c8b00,GAM_GameplayInit,848,100.00
@@ -1431,6 +1436,7 @@ address,name,size,match
 0x100d1410,GAM_100d1410,16,100.00
 0x100d1420,GAM_100d1420,48,100.00
 0x100d1450,GAM_100d1450,64,100.00
+0x100d1490,SC_MP_SRV_InitWeaponsRecovery,592,67.57
 0x100d16e0,GAM_StopAllPhys,112,100.00
 0x100d1750,s_GAM_HackLog::MissionInit,80,100.00
 0x100d17a0,s_GAM_d17a0::Clear,32,100.00
@@ -1689,6 +1695,7 @@ address,name,size,match
 0x100f07c0,c_GAM_mpWnd::HandleMsg,3664,23.58
 0x100f15f0,c_GAM_mpWnd::Layout,2944,98.81
 0x100f2170,c_GAM_mpWnd::SetPage,7568,31.30
+0x100f3f10,c_GAM_mpWnd::ColWidth,672,26.79
 0x100f41a0,c_GAM_mpWnd::Refresh,528,100.00
 0x100f43b0,c_GAM_mpWnd::Func_100f43b0,2368,35.60
 0x100f4cf0,c_GAM_srvBrowser::SaveFilters,384,100.00
@@ -1710,6 +1717,7 @@ address,name,size,match
 0x100f7720,c_GAM_modDlg::Init,1136,19.28
 0x100f7b90,c_GAM_modDlg::AddMod,176,100.00
 0x100f7c40,c_GAM_modDlg::Fill,288,100.00
+0x100f7f30,c_GAM_f7f30::Func_100f7f30,704,41.62
 0x100f81f0,c_GAM_bodyPage::Apply,560,100.00
 0x100f8c90,GAM_SplitTokens,160,100.00
 0x100f8d30,GAM_100f8d30,4032,24.55
@@ -1843,6 +1851,7 @@ address,name,size,match
 0x1010fbb0,c_GAM_w8ea0::c_GAM_w8ea0,2016,100.00
 0x101103b0,c_GAM_w8ea0::~c_GAM_w8ea0,304,95.07
 0x101104e0,c_GAM_gfxDlg::SetValues,512,100.00
+0x101106e0,c_GAM_gfxDlg::HandleMsg,624,31.73
 0x10110940,c_GAM_frame::Layout,272,37.50
 0x10110a50,GAM_10110a50,32,100.00
 0x10110a70,c_GAM_10110a70::Func_10110a70,432,38.43
@@ -1959,12 +1968,14 @@ address,name,size,match
 0x1011bdc0,SC_ShowHelp,128,46.09
 0x1011be50,GAM_CON_ExpandKeys,384,100.00
 0x1011bfd0,GAM_DashPts,208,4.81
+0x1011c090,GAM_TipFrame,592,33.28
 0x1011c2f0,GAM_CON_PrintText,544,34.19
 0x1011c510,GAM_TipIconA,1056,97.25
 0x1011c930,GAM_TipIconB,1056,97.25
 0x1011cd50,GAM_TipIconC,1056,97.25
 0x1011d170,GAM_TipDraw,912,100.00
 0x1011d500,GAM_TipObjectives,992,100.00
+0x1011d8e0,GAM_1011d8e0,704,100.00
 0x1011dba0,GAM_TipGauges,896,100.00
 0x1011df20,GAM_1011df20,48,100.00
 0x1011df50,GAM_1011df50,64,100.00
@@ -2035,6 +2046,7 @@ address,name,size,match
 0x10126be0,GAM_DrawStance,336,100.00
 0x10126d30,c_GAM_104::Clear,16,100.00
 0x10126d40,c_GAM_blips::Add,320,100.00
+0x10126e80,c_GAM_flash91::Draw,672,27.38
 0x10127160,GAM_10127160,48,100.00
 0x10127190,GAM_10127190,16,100.00
 0x101271a0,c_GAM_threatList::Add,192,100.00
@@ -2096,6 +2108,7 @@ address,name,size,match
 0x1012a0f0,GAM_ReleaseAll,896,100.00
 0x1012a7b0,GAM_DbgSound,896,100.00
 0x1012ab30,GAM_DrawMouse,368,100.00
+0x1012aca0,GAM_1012aca0,624,40.54
 0x1012af30,GAM_DrawOsi,128,41.41
 0x1012b150,GAM_DrawCamLock,128,100.00
 0x1012b1d0,GAM_1012b1d0,2240,32.86
@@ -2148,6 +2161,7 @@ address,name,size,match
 0x10136840,GAM_CNS_Process,80,100.00
 0x10136890,GAM_DoTickDedicated,32,100.00
 0x101368b0,GAM_101368b0,16,100.00
+0x101368c0,GAM_101368c0,576,42.71
 0x10136b10,GAM_DoTick,3712,93.88
 0x10137b10,GAM_DED_CheckCmdLine,688,94.77
 0x10137dc0,GAM_GetAppWindowName,32,100.00
@@ -2327,6 +2341,7 @@ address,name,size,match
 0x101488b0,c_GAM_ctrlRot::Update,800,83.00
 0x10148be0,GAM_TreeCollect,128,100.00
 0x10148c60,c_GAM_spect::LoadCams,944,11.65
+0x10149060,c_GAM_anims::Load,720,13.19
 0x10149320,c_GAM_49320::Cur,48,100.00
 0x101493b0,s_GAM_493b0::Init,32,100.00
 0x101493d0,c_GAM_replayShot::Shot,112,100.00
@@ -2336,8 +2351,10 @@ address,name,size,match
 0x10149ab0,GAM_MP_InetStats_Init,16,100.00
 0x10149ac0,c_GAM_srvStats::Add,368,100.00
 0x10149c30,c_GNET_SrvStats::PlInvMsl,80,100.00
+0x10149c80,c_GAM_7793b0::Send,640,30.16
 0x10149f20,c_SW37_hist::Pack,352,100.00
 0x1014a080,c_GAM_modeList::Read,272,15.44
+0x1014a190,c_GAM_srvInfo::Write,736,98.10
 0x1014a470,c_GAM_srvInfo::Save,208,100.00
 0x1014a540,c_GAM_binds12::Load,768,100.00
 0x1014a840,c_GAM_a840::Clear,112,100.00
@@ -2443,6 +2460,7 @@ address,name,size,match
 0x10157e60,c_GAM_mpPl::Tick,3664,31.71
 0x10158b30,c_GAM_stats::Load,368,100.00
 0x10158ca0,c_GAM_stats::Save,320,100.00
+0x10159030,GAM_10159030,656,100.00
 0x101592c0,c_GNET_player12::SendCreateMessage,1248,68.03
 0x101597a0,c_GNET_player12::SendCreateMessageToClient,816,100.00
 0x10159ad0,c_GAM_mpPl::Tick,320,100.00
@@ -2961,6 +2979,7 @@ address,name,size,match
 0x101a76c0,c_GAM_ai::UpdateBody,1072,19.31
 0x101a7ac0,c_GAM_ai7::Func_101a7ac0,1872,46.63
 0x101a8200,c_GAM_aiS::Func_101a8200,2304,19.44
+0x101a8b10,c_GAM_ai9::Func_101a8b10,592,60.30
 0x101a8d60,GAM_InitRanges,160,21.25
 0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
 0x101a9070,c_GAM_ai9::FindFree,1104,14.13
@@ -3139,6 +3158,7 @@ address,name,size,match
 0x101b9850,SC_SetMapFpvModel,32,100.00
 0x101b9870,SC_MWP_Create,16,100.00
 0x101b9880,SC_SetSceneVisibilityMult,32,100.00
+0x101b98a0,SC_SetObjectScript,544,100.00
 0x101b9ac0,SC_CreateMissile,320,100.00
 0x101b9c00,SC_PreloadSound,32,100.00
 0x101b9c20,SC_FadeSoundPlayer,32,100.00
@@ -3146,6 +3166,7 @@ address,name,size,match
 0x101b9c50,SC_Wtxt,16,100.00
 0x101b9c60,SC_GetNearestPlayer,224,100.00
 0x101b9d40,SC_SwitchSceneSCS,112,100.00
+0x101b9db0,SC_P_Create,496,38.51
 0x101b9fa0,SC_P_IsReady,48,100.00
 0x101b9fd0,SC_P_GetName,16,100.00
 0x101b9fe0,SC_P_ChangeSideGroupMemId,176,100.00
@@ -3371,6 +3392,7 @@ address,name,size,match
 0x101be460,SC_NOD_GetTransform,32,18.75
 0x101be4b0,SC_NOD_SetTransform,144,100.00
 0x101be540,SC_NOD_Hide,48,100.00
+0x101be570,SC_NOD_GetPosInOtherSpace,624,14.74
 0x101be7c0,SC_FPV_AttachMagazine,64,100.00
 0x101be800,SC_MANM_Create,112,100.00
 0x101be870,SC_MANM_Release,32,100.00
