@@ -1506,15 +1506,18 @@ address,name,size,match
 0x100db220,ED_UserDlg,544,100.00
 0x100db530,c_GAM_dlgRec::Save,224,100.00
 0x100db610,GAM_InitAxes,128,100.00
+0x100db690,GAM_GrowLight,960,39.48
 0x100dba40,GAM_Nop_100dba40,16,100.00
 0x100dba50,c_GAM_dlgSub::Save,400,100.00
 0x100dbbe0,GAM_LoadGrow,288,100.00
+0x100dbd00,s_GAM_ent40c::Load,704,100.00
 0x100dc170,c_GAM_growSet::Load,288,93.40
 0x100dc440,s_SC_dc440::Init,48,100.00
 0x100dc470,c_GAM_ligPending::Apply,80,100.00
 0x100dc4c0,c_GAM_sav58::Save,112,100.00
 0x100dc530,c_SC_lightState::Load,160,100.00
 0x100dc5d0,c_GAM_ligBlend::Set,96,100.00
+0x100dc630,c_GAM_ligs12::Tick,672,97.92
 0x100dc8d0,c_GAM_geff::Load,224,100.00
 0x100dcb80,c_GAM_animIt::Render,384,100.00
 0x100dcd00,GAM_GEFF_Load,480,98.54
@@ -1533,6 +1536,7 @@ address,name,size,match
 0x100ded70,c_GAM_w871c::~c_GAM_w871c,128,100.00
 0x100dedf0,c_GAM_sgDlg::SaveReg,224,100.00
 0x100deed0,c_GAM_sgDlg::Notify,1056,100.00
+0x100df2f0,c_GAM_w871c::Layout,624,15.22
 0x100df590,c_GAM_w8748::c_GAM_w8748,1568,99.55
 0x100dfbd0,c_GAM_w8748::~c_GAM_w8748,208,100.00
 0x100dfca0,c_GAM_mapDlg::OnMsg,368,100.00
@@ -1549,6 +1553,7 @@ address,name,size,match
 0x100e0f40,c_GAM_w8774::c_GAM_w8774,4032,91.84
 0x100e1f30,c_GAM_w8774::~c_GAM_w8774,336,100.00
 0x100e2080,c_GAM_closeNode::Close,48,100.00
+0x100e20b0,c_GAM_w8774::Layout,928,25.43
 0x100e2460,c_GAM_mpList::GetText,1200,100.00
 0x100e2910,c_GAM_quickPage::Fill,592,100.00
 0x100e2b60,c_GAM_reconO::Grade,272,100.00
@@ -1598,6 +1603,7 @@ address,name,size,match
 0x100e9170,c_GAM_helpFile::ParseHead,432,100.00
 0x100e9320,c_GAM_helpFile::Load,336,64.88
 0x100e9470,c_GAM_helpFile::ParseRef,448,68.97
+0x100e9630,c_GAM_console::Func_100e9630,640,100.00
 0x100e98b0,c_GAM_console::Exec,2112,31.58
 0x100ea0f0,c_GAM_slotWnd8::Highlight,176,97.73
 0x100ea1a0,GAM_SquashLine,96,20.83
@@ -1619,6 +1625,7 @@ address,name,size,match
 0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100eba40,GAM_FreeMeshA,256,100.00
 0x100ebb40,GAM_FreeFree3,112,100.00
+0x100ebbb0,GAM_ParseVersion,688,86.19
 0x100ebe60,GAM_UpdateThread,704,47.87
 0x100ec320,GAM_100ec320,3632,32.85
 0x100ed120,GAM_LoadTx3Dir,224,100.00
@@ -2394,6 +2401,7 @@ address,name,size,match
 0x101640e0,GAM_101640e0,48,100.00
 0x10164110,GAM_EndResults,336,100.00
 0x10164260,GAM_SendPings,320,100.00
+0x101643a0,GAM_101643a0,624,40.71
 0x10164600,GAM_KickTick,240,92.92
 0x101646f0,GAM_SetSlotVal,192,44.27
 0x101647a0,GNET_CLN_AuthReply,768,100.00
@@ -2422,6 +2430,7 @@ address,name,size,match
 0x10165de0,GAM_10165de0,48,100.00
 0x10165e10,GAM_10165e10,96,100.00
 0x10165e70,GAM_UpdateAutoKick,720,100.00
+0x10166140,GAM_10166140,784,26.15
 0x10166440,GAM_10166440,96,100.00
 0x101664a0,GAM_101664a0,80,100.00
 0x101664f0,GAM_101664f0,96,100.00
@@ -2493,6 +2502,7 @@ address,name,size,match
 0x1016dfc0,c_GAM_netConn::Send,128,100.00
 0x1016e040,c_GAM_pinger::OnMsg,224,100.00
 0x1016e120,c_GAM_netConn::GetInfo,112,100.00
+0x1016e190,c_GAM_dummyConn::Func_1016e190,672,48.96
 0x1016e430,c_GAM_netStat::Estimate,240,93.75
 0x1016e520,c_GAM_netStat::AddSample,864,100.00
 0x1016e880,GAM_1016e880,48,100.00
