@@ -3292,7 +3292,7 @@ address,size,name,kind
 0x1015035d,179,,lib
 0x10150410,29,,lib
 0x1015042d,179,,lib
-0x101504e0,58,,lib
+0x101504e0,58,__chkstk,lib
 0x1015051a,10,__CIfmod,lib
 0x10150524,30,,lib
 0x10150542,49,_fclose,lib

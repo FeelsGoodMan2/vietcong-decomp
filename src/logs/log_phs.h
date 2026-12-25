@@ -489,6 +489,9 @@ public:
     bool GetColSph(c_PHS_obj *o, int i, s_sphere *s, c_COM_ColMat **mat); // 0x100c4e20
     int HitObject(c_PHS_obj *o, int second, c_Vector3 *p, c_Vector3 *d, float *t, c_COM_ColMat **mat, c_Vector3 *n, int *item, float r, int flags); // 0x100bb000
     bool LineHitsBox(c_PHS_obj *o, c_Vector3 *a, c_Vector3 *b, float r); // 0x100bd0f0
+    int M_100d5d10(s_sphere *s); // 0x100d5d10
+    int M_100d62b0(c_PHS_cell *c, s_sphere *s); // 0x100d62b0
+    ulong M_100d4e10(c_PHS_obj *o, c_Vector3 *a, c_Vector3 *b, s_PHS_face *f, ulong n); // 0x100d4e10
     bool RestTest(c_PHS_obj *o, c_Vector3 p, c_Vector3 n, float dt, ulong *mats, int soft); // 0x100c1b60
     int HitItem(c_PHS_obj *o, int second, c_Vector3 *p, c_Vector3 *d, float *t, c_COM_ColMat **mat, c_Vector3 *n, int *item, float r); // 0x100c4ea0
     // box (lo, hi) that o sweeps while moving by d, in the object space given by inv
