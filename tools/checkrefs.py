@@ -5,6 +5,7 @@ original and compared with the symbol the recompiled code uses:
   const   float/double constants and string literals: contents must be equal
   global  symbols named g_XXXXXXXX: the address must be equal
   call    functions annotated in src/ or declared with a trailing `// 0xADDR`: address must be equal
+  label   jump table entries and other addresses inside the function: same offset (swapped switch cases)
 
 Usage: .venv/Scripts/python tools/checkrefs.py <module>      exit code 1 if anything differs
 """
@@ -109,11 +110,11 @@ def main():
                     mask = {off + j for off, *_ in refs for j in range(4)}
                     orig = pe.read(addr - base, len(code)) or b""
                     if len(orig) == len(code) and all(i in mask or code[i] == orig[i] for i in range(len(code))):
-                        funcs.append((addr, name, path, line, o, orig, refs))
+                        funcs.append((addr, name, path, line, o, orig, refs, sec, value))
                         known.setdefault(n, set()).add(addr)
-    counts = {"const": 0, "global": 0, "call": 0}
+    counts = {"const": 0, "global": 0, "call": 0, "label": 0}
     results = {}  # address -> messages of its best candidate (overloads can have equal bytes)
-    for addr, name, path, line, o, orig, refs in sorted(funcs, key=lambda f: f[0]):
+    for addr, name, path, line, o, orig, refs, fsec, fval in sorted(funcs, key=lambda f: f[0]):
         messages = []
         for off, rtype, addend, sym in refs:
             raw = struct.unpack_from("<I", orig, off)[0]
@@ -123,7 +124,7 @@ def main():
                 target = (raw - addend) & 0xffffffff
             else:
                 continue
-            n, _, sec, typ = sym
+            n, val, sec, typ = sym
             g = GLOBAL.match(n)
             msg = None
             if n.startswith(("__real@", "??_C@", "$SG")) and sec > 0:
@@ -147,6 +148,10 @@ def main():
                 kind = "global"
                 if int(g.group(1), 16) != target:
                     msg = f"{n}, original {target:08x}"
+            elif rtype == 6 and sec == fsec:
+                kind = "label"
+                if target != addr + val - fval:
+                    msg = f"offset {val - fval:#x}, original {target - addr:#x}"
             elif n in known:
                 kind = "call"
                 if target not in known[n]:

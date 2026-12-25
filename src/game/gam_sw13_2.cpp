@@ -502,6 +502,7 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
     if (v == 0x10) {
         switch (key & 0xffff) {
         case VK_RIGHT:
+        case VK_DOWN:
             if (n && !Send(0x502, cur, 2)) {
                 Mark(-1, 0);
                 if (key & 0x80000) {
@@ -519,7 +520,6 @@ int c_GUI_listV::OnKey(int msg, unsigned int key, int c)
                 Send(0x501, cur, 2);
             }
             break;
-        case VK_DOWN:
         case VK_LEFT:
         case VK_UP:
             if (n && !Send(0x502, cur, 2)) {

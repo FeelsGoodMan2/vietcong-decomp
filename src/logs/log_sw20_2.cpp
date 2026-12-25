@@ -521,8 +521,8 @@ static inline int SND_SetSpeakers(ulong n)
     ulong cfg;
     switch (n) {
     case 1: cfg = DSSPEAKER_HEADPHONE; break;
-    case 2: cfg = DSSPEAKER_QUAD; break;
-    case 3: cfg = DSSPEAKER_STEREO; break;
+    case 3: cfg = DSSPEAKER_QUAD; break;
+    case 2: cfg = DSSPEAKER_STEREO; break;
     case 4: cfg = 6; break;
     default: return 0;
     }
