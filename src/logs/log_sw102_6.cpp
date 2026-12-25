@@ -2,7 +2,7 @@
 #include <math.h>
 #include "log_phs.h"
 
-// cuts the polygon in at the plane (p, pn), keeps the side pn points to; ids: edges a corner lies on, new corners get those of both
+// cuts the polygon in at the plane (p, pn), keeps the side pn points away from; ids: edges a corner lies on, new corners get those of both
 // ends in common and id. Returns the number of corners, also in nOut.
 int LOG_100d9480(c_Vector3 *in, int n, char *ids, c_Vector3 *p, c_Vector3 *pn, char id, c_Vector3 *out, int *nOut, char *outIds); // 0x100d9480
 
