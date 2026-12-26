@@ -2008,7 +2008,8 @@ address,size,name,kind
 0x100f0bf0,16,,code
 0x100f0c00,16,,code
 0x100f0c10,16,,code
-0x100f0c20,500,,code
+0x100f0c20,8,,code
+0x100f0c30,484,,code
 0x100f0e20,662,,code
 0x100f10c0,499,,code
 0x100f12c0,181,,code
