@@ -5,7 +5,7 @@
 extern HANDLE g_110cbaf4;
 
 void LOG_10139e30(void *f, char *fmt, ...); // 0x10139e30
-void LOG_1013a780(void *f, void *a, unsigned long addr); // 0x1013a780
+int LOG_1013a780(void *f, void *a, unsigned long addr); // 0x1013a780
 void LOG_1013a8e0(void *f, EXCEPTION_RECORD *r, int a); // 0x1013a8e0
 
 static __forceinline void NewLine(HANDLE h)

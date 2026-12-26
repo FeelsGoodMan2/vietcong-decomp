@@ -1870,6 +1870,8 @@ struct IMediaControl *g_1106ec70;
 struct IGraphBuilder *g_1106ec74;
 struct IVideoWindow *g_1106ec78;
 struct IGraphBuilder *g_1106ec7c;
+char g_1106ec80[260];
+char g_1106ed84[3001];
 struct SDB_LIST g_1106f940;
 int g_1106f948[50000];
 char g_110a0688[480];
