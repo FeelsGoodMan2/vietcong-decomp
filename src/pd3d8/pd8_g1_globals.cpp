@@ -106,3 +106,6 @@ int g_texPending[100];
 
 // GLOBAL: PD3D8 0x1008ba6c
 char g_1008ba6c[1];
+
+// GLOBAL: PD3D8 0x100321b4
+int g_100321b4 = 1;

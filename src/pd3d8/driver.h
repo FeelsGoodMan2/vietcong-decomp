@@ -1008,6 +1008,7 @@ int get_image_import_address_table(void *base, const char *dllName, DWORD **outT
 int PD8_GetFVFVertexSize(DWORD fvf);                                  // 0x100042e0
 int PD8_Get_D3DFORMAT_info(D3DFORMAT fmt, PD8_fmtInfo *out);          // 0x100043a0
 void PD8_ReleaseFontVBs();                                            // 0x10013c50
+extern int g_100321b4;                                                // 0x100321b4 (light states not set yet)
 const char * __stdcall DXGetErrorString8A(HRESULT hr);                // 0x1001c920
 HBITMAP PD8_CreateDIBFromBuf(int w, int h, int bpp, int srcPitch, const void *srcBits); // 0x10009d10
 void PD8_GetDIBInfo(HBITMAP hbmp, int *outW, int *outH, int *outBpp, int *outPitch, BYTE *outBits); // 0x10009e00
@@ -1055,7 +1056,7 @@ __declspec(dllimport) void COM_INFW_Create();
 __declspec(dllimport) void COM_INFW_Release();
 __declspec(dllimport) int BF_FileExist(char *name);
 __declspec(dllimport) void COM_EXCP_SetProc(unsigned long slot, unsigned long value);
-__declspec(dllimport) void *INI_read_file(const char *file, char *section, const char *format, unsigned long *count, int flags);
+__declspec(dllimport) void *INI_read_file(const char *file, char *section, char *format, unsigned long *count, int flags);
 __declspec(dllimport) void INI_release(void *data);
 __declspec(dllimport) void COM_LDR_IncRefCount();
 __declspec(dllimport) void COM_LDR_DecRefCount();

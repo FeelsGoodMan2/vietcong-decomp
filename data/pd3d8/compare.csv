@@ -18,6 +18,7 @@ address,name,size,match
 0x10002850,PD8_list::DisableAllLights,192,100.00
 0x10002910,PD8_list::DisableLights,128,100.00
 0x10002990,PD8_list::Vf10002990,144,81.94
+0x10002a20,PD8_list::Vf10002a20,960,11.88
 0x10002f80,PD8_list::RebuildTable0,272,100.00
 0x10003090,PD8_list::RebuildTable1,272,100.00
 0x100031a0,PD8_list::Vf100031a0,320,100.00

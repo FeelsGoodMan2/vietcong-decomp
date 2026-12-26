@@ -24,7 +24,8 @@ SMALL = {"char", "signed char", "unsigned char", "bool", "short", "unsigned shor
 
 def sizes(mod):
     out = dict(KNOWN, **STRUCT)
-    for line in open(os.path.join(ROOT, "build", "ghidra", mod + ".types.txt"), encoding="utf-8"):
+    types = os.path.join(ROOT, "build", "ghidra", mod + ".types.txt")
+    for line in open(types, encoding="utf-8") if os.path.exists(types) else ():
         if line.startswith("S|"):
             _, n, s = line.strip().split("|")
             out.setdefault(n, int(s))
