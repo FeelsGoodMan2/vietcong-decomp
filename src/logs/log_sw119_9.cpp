@@ -107,7 +107,6 @@ public:
     virtual void e0();
     virtual ulong TexLoad(char *name, int a, int b);    // +0x194
     V64(f)
-    virtual void g0();
     virtual int CheckShader(c_SH *s, ulong *tex);       // +0x298
     virtual void SetShaders(c_SH **s, ulong *sb);       // +0x29c
 };
@@ -133,7 +132,7 @@ void COM_message(char *fmt, ...); // 0x101383a0
         g_10ff79d8[1][k] = out[1]; \
     }
 
-// STUB: LOGS 0x10104e00 stack layout
+// FUNCTION: LOGS 0x10104e00
 int COM_SH_Init(int f)
 {
     char name[96];

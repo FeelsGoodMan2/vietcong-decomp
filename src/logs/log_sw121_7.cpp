@@ -59,7 +59,7 @@ public:
     virtual ulong GetHeight();                      // +0x3c
     V4(d) V4(e) V4(f)
     virtual c_Vector3 *GetCamPos();                 // +0x70
-    V16(g) V4(h) virtual void h0(); virtual void h1();
+    V16(g) V4(h) virtual void h0();
     virtual void Draw(void *v, int n, ulong fvf, int prim, void *tex, int a, int b, int c); // +0xc8
     V64(i) V16(j) V4(k) virtual void k0(); virtual void k1(); virtual void k2();
     virtual void Project(uint n, c_Vector3 *pos, c_Vector3 *screen, float *vis, int a);      // +0x228
