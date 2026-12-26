@@ -472,6 +472,9 @@ def translate(code, ip, lo, hi):
                     out.append("t=%s;v=m.rd(R[4]);R[4]=(R[4]+4)&4294967295;return m.call(t,v,%d)"
                                % (t if t is not None else get(o[0], ins), ins.address))
                 done = True
+            elif m == "loop":
+                out.append("R[1]=(R[1]-1)&4294967295;c=R[1]!=0;m.cov.add((%d,c));return %d if c else %d" % (ins.address, o[0].imm & M32, after))
+                done = True
             elif m[0] == "j":
                 c = "R[1]==0" if m == "jecxz" else "m.cond(%r)" % m[1:]
                 if top:
