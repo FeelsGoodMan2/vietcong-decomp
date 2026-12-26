@@ -263,8 +263,11 @@ address,name,size,match
 0x10028350,CALC_NearestPointLine,224,100.00
 0x10028430,CALC_NearestPointLineSegment,352,100.00
 0x10028590,CALC_NearestLineLine,384,97.14
+0x10028710,CALC_InterCFaceSphere,1584,80.18
+0x10028d30,CALC_InterSphereMovCface,2960,15.78
 0x100298e0,c_Vector3::operator-,64,100.00
 0x10029940,LOG_10029940,80,100.00
+0x10029990,CALC_MovSphereInterLineSeg,1072,90.76
 0x10029dc0,c_Vector3::Add,80,100.00
 0x10029e10,CALC_InterLineCface,272,96.32
 0x10029f20,CALC_InterLineCfaceFront,272,96.32
@@ -273,6 +276,7 @@ address,name,size,match
 0x1002a5a0,LOG_1002a5a0,144,100.00
 0x1002a630,CALC_CLIP_UV2D,2016,14.24
 0x1002af30,LOG_1002af30,224,100.00
+0x1002b010,CALC_NearestPointCface,832,98.20
 0x1002b350,COM_InterpolateAngles,64,100.00
 0x1002b3b0,COM_COL_RayFace,48,100.00
 0x1002b3e0,c_COM_Car::Init,672,100.00
@@ -379,6 +383,8 @@ address,name,size,match
 0x100353d0,COL_OBJ_GetPos,48,100.00
 0x10035400,COL_OBJ_SetDir,32,100.00
 0x10035420,COL_OBJ_GetDir,48,100.00
+0x10035450,LOG_10035450,5312,17.11
+0x10036910,LOG_10036910,7216,19.53
 0x10038550,COM_COL_SphDO_GetSpheres,368,100.00
 0x100386c0,COL_OBJ_DoTick,2640,13.48
 0x100391f0,COM_COL_GetSphereCollisionsMinZNormal,336,100.00
@@ -391,6 +397,7 @@ address,name,size,match
 0x1003a100,COM_COL_SphDO_Remove,80,100.00
 0x1003a150,COM_COL_SphDO_CollideStatic,592,100.00
 0x1003a3a0,COL_GetLinesCollision,560,100.00
+0x1003a5d0,COM_COL_IsVisible2,480,100.00
 0x1003a7b0,COL_GetFirstLineCollision,672,100.00
 0x1003aa50,COM_COL_IsVisible2Single,176,100.00
 0x1003ab00,COL_OBJ_CollideLine,208,100.00
@@ -399,6 +406,7 @@ address,name,size,match
 0x1003ac30,COL_Get_COL_cface_index,64,100.00
 0x1003ac70,WAT_Get_COL_cface_index,32,100.00
 0x1003ac90,COL_GetMissileCollisions,608,74.01
+0x1003af20,COL_GetMissileSphCollisions,512,100.00
 0x1003b120,WAT_GetMissileCollisions,640,26.56
 0x1003b3c0,LOG_1003b3c0,1408,22.51
 0x1003b970,LOG_1003b970,1232,28.17
@@ -409,6 +417,7 @@ address,name,size,match
 0x1003bfe0,c_COM_FaceOctTree::Read,1168,98.12
 0x1003c470,c_COM_FaceOctTree::Write,752,100.00
 0x1003c760,c_COM_FaceOctTree::GetZ,16,100.00
+0x1003c770,c_COM_FaceOctTree::GetSphere,832,100.00
 0x1003cab0,c_COM_FaceOctTree::Release,160,100.00
 0x1003cb50,c_COM_FaceOctTree::Build,1104,100.00
 0x1003cfa0,c_COM_FaceOctTree::BuildZ,320,100.00
