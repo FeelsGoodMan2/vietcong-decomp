@@ -230,7 +230,7 @@ ulong NSP_Client_Init(s_NSP_ClientInit *init)
     return 0;
 }
 
-// STUB: LOGS 0x1009b0c0 byte compare form
+// FUNCTION: LOGS 0x1009b0c0
 ulong NSP_Client_Close()
 {
     LG(3, "NSP_Client_Close()");
@@ -251,7 +251,7 @@ ulong NSP_Client_Close()
         SNDS_Player_Destroy(g_10efced0);
         void **enc = g_10efcebc;
         if (enc) {
-            int type = g_10efceb9;
+            unsigned int type = g_10efceb9;
             if (type >= 2 && type <= 3) {
                 speex_encoder_destroy(enc[0]);
                 speex_bits_destroy(enc + 1);

@@ -771,30 +771,32 @@ int GAM_PL_LIST_ReleasePlayers()
     return 1;
 }
 
-// STUB: GAME 0x1016ee70 placement of the two failure blocks
+// FUNCTION: GAME 0x1016ee70
 int GAM_AddAttObj(c_ISKE *iske, char *bes, char *eqp, int load, s_NOD **outNod, void **outEqp, int x)
 {
+    s_NOD *nod;
     char nb[256];
     char ne[256];
     strcpy(nb, bes);
     COM_TXT_ConvertToSmallCaseString(nb);
     strcpy(ne, eqp);
     COM_TXT_ConvertToSmallCaseString(ne);
-    s_NOD *nod = g_1080c758.FindNod(nb);
+    nod = g_1080c758.FindNod(nb);
     void *seq = g_1080c758.FindSeq(ne);
     if (!nod) {
-        if (!load && !BF_FileExist(bes))
+        if (!load && !BF_FileExist(bes)) {
             goto noNod;
+        }
         nod = (s_NOD *)g_1080c758.AddNod(nb, 0);
     }
     if (!seq) {
         if (!load && !BF_FileExist(eqp)) {
             if (nod)
                 BES_ReleaseNOD(nod);
-            return 0;
         noNod:
             if (seq)
                 EQP_Release(seq);
+            return 0;
             return 0;
         }
         seq = g_1080c758.AddSeq(ne, 0);
@@ -805,6 +807,7 @@ int GAM_AddAttObj(c_ISKE *iske, char *bes, char *eqp, int load, s_NOD **outNod, 
         *outEqp = seq;
     ISKE_AddAttObjExt(iske, nod, seq, x);
     return 1;
+    char *v = bes;
 }
 
 struct s_GAM_plInput {

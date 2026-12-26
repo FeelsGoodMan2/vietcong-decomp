@@ -27,13 +27,15 @@ static __forceinline c_Vector3 XForm(const c_Vector3 &v, const c_Matrix &m)
     return r;
 }
 
-// STUB: LOGS 0x100ca5b0 frame 0x148 vs 0x188 (one matrix slot more in the original), rest matches
+// FUNCTION: LOGS 0x100ca5b0
 void fs_world::M_100ca5b0(c_PHS_obj *o)
 {
     for (int k = 0; k < o->m_nWheel; k++)
         ((fs_worldW *)this)->M_100c59a0(o, k);
-    c_LogNode *nod = o->m_do->m_nod;
-    c_Matrix m = nod->GetMat();
+    c_LogNode *nod;
+    c_Matrix m;
+    nod = o->m_do->m_nod;
+    m = nod->GetMat();
     c_Vector3 c;
     c = XForm(o->m_centerAll, m);
     int mat = 0;

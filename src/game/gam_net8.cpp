@@ -367,15 +367,15 @@ public:
     char *m_13c;
 };
 
-// STUB: GAME 0x10100250 register choice, original returns 0 from a preset eax
+// FUNCTION: GAME 0x10100250
 int c_GAM_optDlg::OnMsg(int id, int msg, int val, int d)
 {
-    int r = 0;
     unsigned int i;
+    int r = 0;
     switch (msg) {
     case 0xd01:
         for (i = 0; i < 13; i++) {
-            if (m_11c[i] == id) {
+            if (id == m_11c[i]) {
                 *(int *)(m_13c + g_102065d0[m_124[i].m_def].m_off) = val;
                 r = 1;
                 break;
@@ -383,10 +383,10 @@ int c_GAM_optDlg::OnMsg(int id, int msg, int val, int d)
         }
         break;
     case 0x701:
-        for (i = 0; i < 13; i++) {
-            if (m_11c[i] == id) {
+        for (i = 0; 13 > i; i++) {
+            if (id == m_11c[i]) {
                 c_GAM_optDef *o = &g_102065d0[m_124[i].m_def];
-                *(int *)(m_13c + o->m_off) = ((c_GAM_optCtl *)id)->Conv(val);
+                *(int *)(o->m_off + m_13c) = ((c_GAM_optCtl *)id)->Conv(val);
                 r = 1;
                 break;
             }

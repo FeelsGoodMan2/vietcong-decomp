@@ -18,13 +18,13 @@ struct s_GAM_profKey {
 };
 extern s_GAM_profKey g_102065d0[38];
 
-// STUB: GAME 0x100f8ac0 register allocation
+// FUNCTION: GAME 0x100f8ac0
 int GAM_MMProfile(void *p)
 {
     char *b = (char *)p;
     GAM_ZeroMem(p, 0x1c8);
     unsigned int i;
-    for (i = 0; i < 38; i++)
+    for (i = 0; 38 > i; i++)
         *(int *)(b + g_102065d0[i].m_off) = g_102065d0[i].m_def;
     *(int *)(b + 0x15c) = -1;
     GAM_GetRegistryPath(g_1071c788, "Multiplayer");

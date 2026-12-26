@@ -60,7 +60,7 @@ public:
     void M_1004e7f0(int i); // 0x1004e7f0
 };
 
-// STUB: LOGS 0x1004e9e0 99.7%, four SIB operand orders; emutest OK
+// FUNCTION: LOGS 0x1004e9e0
 void c_LogUnwrap::M_1004e9e0(int n, s_Item *items, s_FaceGroup *g, c_LogUvMesh *m)
 {
     m_verts = new c_Vector3[g->m_n * 3];
@@ -102,7 +102,6 @@ void c_LogUnwrap::M_1004e9e0(int n, s_Item *items, s_FaceGroup *g, c_LogUvMesh *
     m_group = g;
     m_items = items;
     M_1004e7f0(0);
-
     m->m_vertN = m_vertN;
     m->m_verts = new c_Vector3[m_vertN];
     for (i = 0; i < m_vertN; i++)
@@ -140,9 +139,10 @@ void c_LogUnwrap::M_1004e9e0(int n, s_Item *items, s_FaceGroup *g, c_LogUvMesh *
             m->m_nrms[k++] = m_tris[g->m_p[i].m_0].m_0;
         }
         if (g->m_p[i].m_c < 0) {
-            m->m_nrms[k++] = m_tris[g->m_p[i].m_0].m_8;
-            m->m_nrms[k++] = m_tris[g->m_p[i].m_0].m_0;
-            m->m_nrms[k++] = m_tris[g->m_p[i].m_0].m_4;
+            s_FaceGroup *v = g;
+            m->m_nrms[k++] = m_tris[v->m_p[i].m_0].m_8;
+            m->m_nrms[k++] = m_tris[v->m_p[i].m_0].m_0;
+            m->m_nrms[k++] = m_tris[v->m_p[i].m_0].m_4;
         }
     }
     for (i = 0; i < g->m_n; i++) {

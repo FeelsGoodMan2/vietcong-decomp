@@ -58,11 +58,13 @@ static inline void V_AddV(float *a, c_Vector3 b)
     a[2] += b.z;
 }
 
-// STUB: LOGS 0x10075fc0 x87 operand order
+// FUNCTION: LOGS 0x10075fc0
 void LOG_10075fc0(void *sec, float *light)
 {
-    s_SecData *d = (s_SecData *)SPO_GetSectorUserData(sec);
-    V_Add(light + 3, d->m_08);
+    void *w = SPO_GetSectorUserData(sec);
+    s_SecData *d = (s_SecData *)w;
+    float *v = light + 3;
+    V_Add(v, d->m_08);
     V_Add(light + 6, d->m_24);
     V_AddV(light, d->m_18);
 }

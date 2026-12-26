@@ -47,28 +47,29 @@ extern float g_10777374, g_10777484, g_10777488, g_10770d30;
 extern int g_1075cd78;
 void GAM_AddQuadW(s_GAM_quadW *q, float s);         // 0x10112e70
 
-// STUB: GAME 0x1011e260 frame and register details
+// FUNCTION: GAME 0x1011e260
 void GAM_1011e260(int a)
 {
+    s_GAM_quadW q;
+    unsigned int num;
     if (a)
         g_10777374 = 2.0f;
     else if (!(g_10777374 > 0.0f))
         return;
+    num = 0;
     s_GAM_vtx v[12];
-    s_GAM_quadW q;
-    unsigned int num = 0;
     q.num = &num;
-    q.buf = v;
     q.u0 = 0;
+    q.buf = v;
     q.v0 = 0;
     q.u1 = 1.0f;
     q.v1 = 1.0f;
     q.x0 = -2.0f;
     q.y0 = -2.0f;
-    q.x1 = (float)g_1077748c->GetW() + 2.0f;
+    q.x1 = 2.0f + (float)g_1077748c->GetW();
     float t = 1.0f < g_10777374 ? 1.0f : g_10777374;
-    q.col = 0xff000000;
     q.y1 = (float)g_1077748c->GetH() * t * 0.15f;
+    q.col = 0xff000000;
     GAM_AddQuadW(&q, 1.0f);
     t = 1.0f < g_10777374 ? 1.0f : g_10777374;
     q.y0 = (float)g_1077748c->GetH() * (1.0f - t * 0.15f);
@@ -90,24 +91,25 @@ public:
     int m_18[1];
 };
 
-// STUB: GAME 0x1011e990 frame and register details
+// FUNCTION: GAME 0x1011e990
 void c_GAM_wmenu91::Draw()
 {
     s_GAM_vtx v[6];
     s_GAM_quadW q;
     unsigned int num, i, w, h;
-    if (!m_0)
+    if (m_0 == 0)
         return;
     q.num = &num;
-    q.buf = v;
     float y = 10.0f;
+    q.buf = v;
     for (i = 0; i < m_14; i++) {
         if (m_c > 0.0f && m_10 == i) {
             if (fmod(m_c, 0.15000000596046448) < 0.079999998211860657)
                 q.col = 0xffffffff;
             else
                 q.col = 0x55ffffff;
-        } else if (m_10 == i)
+        }
+        else if (m_10 == i)
             q.col = 0xffffff - ((int)(m_8 * -255.0f) << 24);
         else
             q.col = 0xffffff - ((int)(m_8 * -127.5f) << 24);

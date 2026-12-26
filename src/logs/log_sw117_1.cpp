@@ -143,35 +143,36 @@ inline float V_PlaneDist(const s_plane *pl, const c_Vector3 *p)
     return pl->m_d - pl->m_n.x * p->x - p->y * pl->m_n.y - p->z * pl->m_n.z;
 }
 
-// STUB: LOGS 0x1002b010 register order of the first plane product
+// FUNCTION: LOGS 0x1002b010
 void CALC_NearestPointCface(c_cface *f, c_Vector3 *p, c_Vector3 *out, float *dist)
 {
+    c_Vector3 *w = p;
+    float l;
+    c_cface *v = f;
     c_Vector3 q;
-    s_plane *pl = &f->m_pl;
-    q = p->Add(V_Mul(V_PlaneDist(pl, p), pl->m_n));
-    if (CALC_PointInsideFace(&q, f->m_v, &pl->m_n)) {
-        if (out)
+    s_plane *pl = &v->m_pl;
+    q = w->Add(V_Mul(V_PlaneDist(pl, w), pl->m_n));
+    if (CALC_PointInsideFace(&q, v->m_v, &pl->m_n)) {
+        if (out != 0)
             *out = q;
         if (dist)
-            *dist = V_Dist(q, *p);
+            *dist = V_Dist(q, *w);
         return;
     }
-    c_Vector3 best;
-    c_Vector3 d;
-    d = f->m_v[1] - f->m_v[0];
-    CALC_NearestPointLineSegment(p, &f->m_v[0], &d, &q);
-    float min = V_DistSq(*p, q);
-    best = q;
-    d = f->m_v[2] - f->m_v[0];
-    CALC_NearestPointLineSegment(p, &f->m_v[0], &d, &q);
-    float l = V_DistSq(*p, q);
+    c_Vector3 d = v->m_v[1] - v->m_v[0];
+    CALC_NearestPointLineSegment(w, &v->m_v[0], &d, &q);
+    float min = V_DistSq(*w, q);
+    c_Vector3 best = q;
+    d = v->m_v[2] - v->m_v[0];
+    CALC_NearestPointLineSegment(w, &v->m_v[0], &d, &q);
+    l = V_DistSq(*w, q);
     if (l < min) {
         min = l;
         best = q;
     }
-    d = f->m_v[2] - f->m_v[1];
-    CALC_NearestPointLineSegment(p, &f->m_v[1], &d, &q);
-    l = V_DistSq(*p, q);
+    d = v->m_v[2] - v->m_v[1];
+    CALC_NearestPointLineSegment(w, &v->m_v[1], &d, &q);
+    l = V_DistSq(*w, q);
     if (l < min) {
         min = l;
         best = q;

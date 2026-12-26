@@ -186,7 +186,7 @@ extern s_GAM_msgId122 g_107bdc88;
 class c_GAM_netObj;
 int GAM_100cc760(int id, unsigned char defer, c_GAM_netObj *obj); // 0x100cc760
 
-// STUB: GAME 0x101618a0 flag byte loaded as byte
+// FUNCTION: GAME 0x101618a0
 int GAM_101618a0(int from, unsigned char *m)
 {
     COM_EXCP_SetProc(0, 0x119bd0);
@@ -217,7 +217,8 @@ int GAM_101618a0(int from, unsigned char *m)
         g_107c0bc0.m_type = 0x36;
         g_107c0bc0.m_id = *(int *)(m + 1);
         g_107c0bc0.m_from = from;
-        g_107c0bc0.m_9 = item->m_flags & 1;
+        unsigned int v = item->m_flags;
+        g_107c0bc0.m_9 = v & 1;
         GAM_1014b800(2, &g_107c0bc0, 0xa, 1, 0);
         COM_EXCP_SetProc(0, 0x132270);
         if (g_1080d458 && g_1080d458->m_10c && *g_1080d458->m_10c == g_107c0bc0.m_from) {
@@ -227,7 +228,8 @@ int GAM_101618a0(int from, unsigned char *m)
         COM_EXCP_SetProc(0, 0x132273);
         GAM_100cc760(g_107c0bc0.m_id, g_107c0bc0.m_9, 0);
         COM_EXCP_SetProc(0, 0x132274);
-    } else {
+    }
+    else {
         COM_EXCP_SetProc(0, 0x119bd3);
         g_107bdc88.m_type = 0x37;
         g_107bdc88.m_val = *(int *)(m + 1);

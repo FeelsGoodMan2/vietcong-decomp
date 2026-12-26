@@ -125,7 +125,7 @@ static __forceinline int EAX_Query(ulong id)
     return 0;
 }
 
-// STUB: LOGS 0x10115240 written from the disassembly
+// FUNCTION: LOGS 0x10115240
 int LOG_10115240(s_SNDS_BufferFormat *fmt, int env)
 {
     if (g_10ff818c || !env)
@@ -133,16 +133,12 @@ int LOG_10115240(s_SNDS_BufferFormat *fmt, int env)
     WAVEFORMATEX wf;
     LOG_10130670(&wf, 0x14);
     wf.wFormatTag = 1;
-    wf.nChannels = 1;
-    wf.nSamplesPerSec = fmt->m_rate;
     wf.wBitsPerSample = (WORD)fmt->m_bits;
+    wf.nSamplesPerSec = fmt->m_rate;
+    wf.nChannels = 1;
     wf.nBlockAlign = wf.wBitsPerSample >> 3;
     wf.nAvgBytesPerSec = wf.nBlockAlign * wf.nSamplesPerSec;
-    if (LOG_10114500(&g_10ff89d0, (int *)&wf, 0x100, 1, 1, 0, 0) && env != 1
-        && EAX_Query(0) && EAX_Query(1) && EAX_Query(2) && EAX_Query(3) && EAX_Query(4)
-        && EAX_Query(5) && EAX_Query(6) && EAX_Query(7) && EAX_Query(8) && EAX_Query(9)
-        && EAX_Query(10) && EAX_Query(11) && EAX_Query(12)
-        && LOG_101138c0(13) && LOG_101138c0(14) && LOG_101138c0(15))
+    if (LOG_10114500(&g_10ff89d0, (int *)&wf, 0x100, 1, 1, 0, 0) && env != 1 && EAX_Query(0) && EAX_Query(1) && EAX_Query(2) && EAX_Query(3) && EAX_Query(4) && EAX_Query(5) && EAX_Query(6) && EAX_Query(7) && EAX_Query(8) && EAX_Query(9) && EAX_Query(10) && EAX_Query(11) && EAX_Query(12) && LOG_101138c0(13) && LOG_101138c0(14) && LOG_101138c0(15))
         return 2;
     return 0;
 }

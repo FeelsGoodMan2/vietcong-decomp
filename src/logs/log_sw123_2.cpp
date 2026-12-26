@@ -233,12 +233,13 @@ public:
     int M_1004bf50(c_LogUvMesh *m, int a, int b, float margin, int c);
 };
 
-// STUB: LOGS 0x1004bf50 order of the dot product terms in the two transform loops; emutest OK
+// FUNCTION: LOGS 0x1004bf50
 int c_LogUvPage::M_1004bf50(c_LogUvMesh *m, int a, int b, float margin, int c)
 {
     s_LogUvEdge *e = (s_LogUvEdge *)b;
+    c_Vector3 n;
     int i;
-    c_Vector3 n = UV_Sub(e->m_v[1], e->m_v[0]);
+    n = UV_Sub(e->m_v[1], e->m_v[0]);
     c_Vector3 f = UV_Sub(m->m_verts[m->m_nrms[a].v[1]], m->m_verts[m->m_nrms[a].v[0]]);
     float ang = UV_Dot(n, f) / (UV_Len(f) * UV_Len(n));
     if (ang <= -1.0f)
@@ -279,19 +280,16 @@ int c_LogUvPage::M_1004bf50(c_LogUvMesh *m, int a, int b, float margin, int c)
         else if ((char)c == 'B')
             d = UV_Add(UV_Sub(e->m_v[1], m->m_verts[m->m_nrms[a].v[0]]), UV_Mul(n, margin));
         else
-            d = UV_Mul(UV_AddV(e->m_v[0], e->m_v[1]), 0.5f)
-                    .Minus(UV_Mul(UV_AddV(m->m_verts[m->m_nrms[a].v[0]], m->m_verts[m->m_nrms[a].v[1]]), 0.5f))
-                    .Add(UV_Mul(n, margin));
-    } else {
+            d = UV_Mul(UV_AddV(e->m_v[0], e->m_v[1]), 0.5f) .Minus(UV_Mul(UV_AddV(m->m_verts[m->m_nrms[a].v[0]], m->m_verts[m->m_nrms[a].v[1]]), 0.5f)) .Add(UV_Mul(n, margin));
+    }
+    else {
         margin *= 1.10000002f;
         if ((char)c == 'A')
             d = e->m_v[0].Minus(m->m_verts[m->m_nrms[a].v[0]]).Add(LOG_1002e470(margin, n));
         else if ((char)c == 'B')
             d = e->m_v[1].Minus(m->m_verts[m->m_nrms[a].v[1]]).Add(LOG_1002e470(margin, n));
         else
-            d = e->m_v[0].Add(e->m_v[1]).Div(2.0f)
-                    .Minus(m->m_verts[m->m_nrms[a].v[0]].Add(m->m_verts[m->m_nrms[a].v[1]]).Div(2.0f))
-                    .Add(LOG_1002e470(margin, n));
+            d = e->m_v[0].Add(e->m_v[1]).Div(2.0f) .Minus(m->m_verts[m->m_nrms[a].v[0]].Add(m->m_verts[m->m_nrms[a].v[1]]).Div(2.0f)) .Add(LOG_1002e470(margin, n));
     }
     for (i = 0; i < m->m_vertN; i++)
         m->m_verts[i].Inc(d);

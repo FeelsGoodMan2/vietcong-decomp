@@ -80,12 +80,12 @@ int LOG_10052ab0(char *name); // 0x10052ab0
     GRASS_FREE(d->m_8.m_y.m_v); \
     GRASS_FREE(d->m_8.m_x.m_v);
 
-// STUB: LOGS 0x10052bc0 4 bytes: base/index order in one of the free loops
+// FUNCTION: LOGS 0x10052bc0
 int c_Grass::M_10052bc0(char *name, s_GrassMapDesc *d)
 {
-    int i, j;
     if (LOG_10052ab0(name))
         return -1;
+    int i, j;
     m_step = g_1036f828[0];
 
     CURVE_RANGE(d->m_8.m_x, m_x0, m_x1, 1)
@@ -102,8 +102,9 @@ int c_Grass::M_10052bc0(char *name, s_GrassMapDesc *d)
     d->m_n = m_nNod;
     d->m_t = (s_GrassTypeDesc *)HeapAlloc(g_110cb9f0, 0, d->m_n * sizeof(s_GrassTypeDesc));
     if (!d->m_t) {
-        GRASS_FREE(d->m_8.m_y.m_v);
-        GRASS_FREE(d->m_8.m_x.m_v);
+        s_GrassMapDesc *v = d;
+        GRASS_FREE(v->m_8.m_y.m_v);
+        GRASS_FREE(v->m_8.m_x.m_v);
         return -3;
     }
     for (i = 0; i < d->m_n; i++) {

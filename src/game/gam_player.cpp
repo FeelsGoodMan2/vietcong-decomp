@@ -2004,14 +2004,15 @@ void c_GAM_player::SaveAmmo(unsigned int id, unsigned int last)
     }
 }
 
-// STUB: GAME 0x101ae8a0 register allocation (ebx/ebp loop)
+// FUNCTION: GAME 0x101ae8a0
 void c_GAM_player::LoadAmmo(unsigned int id, unsigned int last)
 {
-    if (SC_ggi(id) == 12345) {
+    if (12345 == SC_ggi(id)) {
         id++;
-        for (int i = 0; i < GAM_PL_AMMO_TYPES; i++) {
+        for (int i = 0; i < GAM_PL_AMMO_TYPES;) {
             if (id <= last)
                 m_ammo[i] = SC_ggi(id);
+            i++;
             id++;
         }
     }

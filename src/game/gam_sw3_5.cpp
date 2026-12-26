@@ -90,24 +90,26 @@ int GAM_GrsTick(s_GAM_lk4 *s, float dt);            // 0x100b0550
 int GAM_GrsFill(s_GAM_lk4 *s, s_GAM_vtx *v, int max, int *n); // 0x100b0690
 int GAM_FreeLk4(s_GAM_lk4 *p);                      // 0x100b0810
 
-// STUB: GAME 0x100b09a0 order of the return blocks after the loop
+// FUNCTION: GAME 0x100b09a0
 int GAM_GrsDraw(s_GAM_grs *l)
 {
     c_Vector3 cam = g_1077748c->GetCam()->m_0;
     float far1 = g_1077748c->GetCam()->m_14;
     s_GAM_lk4 *s = l->m_0;
-    while (s) {
-        int n;
-        if (V_DistSq(cam, s->m_0) <= V_Sq(GAM_LkR(s) + far1)) {
-            if (GAM_GrsFill(s, l->m_4, l->m_8, &n))
-                return -2;
-            if (n > 2) {
-                if (n / 3 <= 0)
-                    return -3;
-                g_1077748c->DrawTris(l->m_4, n / 3, 0x142, 4, l->m_c, 0, 0, 1);
+    if (s) {
+        do {
+            int n;
+            if (V_DistSq(cam, s->m_0) <= V_Sq(GAM_LkR(s) + far1)) {
+                if (GAM_GrsFill(s, l->m_4, l->m_8, &n))
+                    return -2;
+                if (n > 2) {
+                    if (n / 3 <= 0)
+                        return -3;
+                    g_1077748c->DrawTris(l->m_4, n / 3, 0x142, 4, l->m_c, 0, 0, 1);
+                }
             }
-        }
-        s = s->m_30;
+            s = s->m_30;
+        } while (s);
     }
     return 0;
 }

@@ -676,13 +676,13 @@ void CNS_AddCmdTxt(char *s)
     }
 }
 
-// STUB: LOGS 0x100428d0 store scheduling
+// FUNCTION: LOGS 0x100428d0
 void CNS_Open(int mode)
 {
     g_1036ca6c = mode;
+    g_1036ce90 = 1;
     g_1036d040 = 0;
     g_1036ca74 = 0;
-    g_1036ce90 = 1;
     g_1036d044 = g_1036d048 = g_1036ce98;
     g_1036b604 = 1;
 }

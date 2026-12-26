@@ -1234,7 +1234,7 @@ address,name,size,match
 0x100b0690,GAM_GrsFill,384,100.00
 0x100b0810,GAM_FreeLk4,128,100.00
 0x100b0890,GAM_GrsAdd,272,100.00
-0x100b09a0,GAM_GrsDraw,304,86.51
+0x100b09a0,GAM_GrsDraw,304,100.00
 0x100b0ad0,GAM_Walker_Init,192,100.00
 0x100b0b90,GAM_WayPathTo,400,100.00
 0x100b0d20,GAM_100b0d20,624,18.11
@@ -1787,7 +1787,7 @@ address,name,size,match
 0x100f7d60,c_GAM_modDlg::Func_100f7d60,464,18.32
 0x100f7f30,c_GAM_f7f30::Func_100f7f30,704,41.62
 0x100f81f0,c_GAM_bodyPage::Apply,560,100.00
-0x100f8ac0,GAM_MMProfile,464,99.78
+0x100f8ac0,GAM_MMProfile,464,100.00
 0x100f8c90,GAM_SplitTokens,160,100.00
 0x100f8d30,GAM_100f8d30,4032,24.55
 0x100f9cd0,GAM_FreeFree4,128,100.00
@@ -1820,7 +1820,7 @@ address,name,size,match
 0x100ff700,c_GAM_cfgDlg::Load,1408,20.03
 0x100ffc50,c_GAM_optPanel::c_GAM_optPanel,1392,32.18
 0x101001c0,c_GAM_node948::~c_GAM_node948,144,100.00
-0x10100250,c_GAM_optDlg::OnMsg,192,98.96
+0x10100250,c_GAM_optDlg::OnMsg,192,100.00
 0x10100310,c_SW37_table::Layout,400,81.50
 0x101004a0,c_GAM_optPanel::Refresh,128,100.00
 0x10100520,c_GAM_optPageA::SetNames,352,53.98
@@ -2069,7 +2069,7 @@ address,name,size,match
 0x1011e020,GAM_1011e020,64,57.81
 0x1011e060,GAM_FadeTick,176,100.00
 0x1011e110,GAM_FindNorth,336,61.01
-0x1011e260,GAM_1011e260,448,91.96
+0x1011e260,GAM_1011e260,448,100.00
 0x1011e420,GAM_DrawFull,224,100.00
 0x1011e500,c_GAM_txt3::Set,112,100.00
 0x1011e570,c_GAM_typer::Tick,192,100.00
@@ -2079,7 +2079,7 @@ address,name,size,match
 0x1011e810,SC_ShowMovieInfo,128,83.59
 0x1011e890,SC_HUD_DisableRadar,16,100.00
 0x1011e8a0,c_GAM_slotSel::Open,224,43.30
-0x1011e990,c_GAM_wmenu91::Draw,496,97.78
+0x1011e990,c_GAM_wmenu91::Draw,496,100.00
 0x1011eb80,GAM_DlgQPrev,160,100.00
 0x1011ec20,GAM_DlgQNext,128,100.00
 0x1011eca0,GAM_PickWeaponFromMenu,144,39.58
@@ -2603,7 +2603,7 @@ address,name,size,match
 0x101614f0,GNET_SRV_CreateItem,736,88.45
 0x101617d0,GAM_MsgPickup,144,100.00
 0x10161860,GAM_10161860,64,100.00
-0x101618a0,GAM_101618a0,496,99.80
+0x101618a0,GAM_101618a0,496,100.00
 0x10161a90,GAM_10161a90,64,100.00
 0x10161ad0,GAM_10161ad0,48,100.00
 0x10161b00,GAM_10161b00,48,100.00
@@ -2767,7 +2767,7 @@ address,name,size,match
 0x1016ead0,c_GAM_eqpSet::Release,224,100.00
 0x1016ebb0,c_GAM_preload::AddNod,352,100.00
 0x1016ed10,c_GAM_preload::AddSeq,352,100.00
-0x1016ee70,GAM_AddAttObj,512,87.30
+0x1016ee70,GAM_AddAttObj,512,100.00
 0x1016f070,c_GAM_player::Load,2976,24.80
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
 0x1016fc10,c_GAM_player::Release,768,99.22
@@ -3176,7 +3176,7 @@ address,name,size,match
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae720,GAM_LoadHands,304,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,95.00
-0x101ae8a0,c_GAM_player::LoadAmmo,80,95.00
+0x101ae8a0,c_GAM_player::LoadAmmo,80,100.00
 0x101ae8f0,c_GAM_player::FindWeaponDef,112,100.00
 0x101ae960,c_GAM_seatW::GetAngle,224,100.00
 0x101aea40,GAM_RotVec,352,100.00

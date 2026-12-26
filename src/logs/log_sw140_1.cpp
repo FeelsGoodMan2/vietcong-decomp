@@ -23,46 +23,48 @@ static inline c_Vector3 SubV(const c_Vector3 &a, c_Vector3 b)
     return r;
 }
 
-// STUB: LOGS 0x100d4820 x87 sum order in point*matrix, registers
+// FUNCTION: LOGS 0x100d4820
 ulong c_PHS_engine::M_100d4820(c_PHS_cell *c, c_Vector3 *a, c_Vector3 *b, s_NOD **out, ulong n, ulong f)
 {
-    if (c && n > 0) {
-        ulong num = 0;
-        for (int i = 0; i < 8; i++) {
-            num += M_100d4820(c->Child(i), a, b, out + num, n - num, f);
-            if (num >= n)
-                return num;
+    c_Vector3 p;
+    ulong num;
+    num = 0;
+    if (!(c && n > 0))
+        return 0;
+    for (int i = 0; i < 8; i++) {
+        num += M_100d4820(c->Child(i), a, b, out + num, n - num, f);
+        if (num >= n) {
+            return num;
         }
-        for (c_PHS_obj *o = c->m_first; o; o = o->m_next) {
-            c_Matrix m = o->m_do->m_nod->GetMat();
-            c_Vector3 p = PHS_MulCoord(o->m_centerAll, m);
-            c_Vector3 mn, mx;
-            mn.x = p.x - o->m_radiusAll;
-            mn.y = p.y - o->m_radiusAll;
-            mn.z = p.z - o->m_radiusAll;
-            mx.x = p.x + o->m_radiusAll;
-            mx.y = p.y + o->m_radiusAll;
-            mx.z = p.z + o->m_radiusAll;
-            if (f & 4) {
-                if (o->m_mass > 0.0001f)
-                    continue;
-            } else if (f & 2) {
-                if (!(o->m_flags & 0x10))
-                    continue;
-            } else {
-                if (!(o->m_mass > 0.0001f) && (f & 1))
-                    continue;
-            }
-            if (LOG_100dcae0(a, b, &mn, &mx) == true) {
-                out[num] = (s_NOD *)o->m_do->m_4;
-                num++;
-                if (num >= n)
-                    return num;
-            }
-        }
-        return num;
     }
-    return 0;
+    for (c_PHS_obj *o = c->m_first; o; o = o->m_next) {
+        p = PHS_MulCoord(o->m_centerAll, (o->m_do->m_nod->GetMat()));
+        c_Vector3 mn, mx;
+        mn.x = p.x - o->m_radiusAll;
+        mn.y = p.y - o->m_radiusAll;
+        mn.z = p.z - o->m_radiusAll;
+        mx.x = p.x + o->m_radiusAll;
+        mx.y = p.y + o->m_radiusAll;
+        mx.z = p.z + o->m_radiusAll;
+        if (f & 4) {
+            if (o->m_mass > 0.0001f)
+                continue;
+        }
+        else if (f & 2) {
+            if (!(o->m_flags & 0x10))
+                continue;
+        }
+        else if (!(o->m_mass > 0.0001f) && (f & 1))
+            continue;
+        if (LOG_100dcae0(a, b, &mn, &mx) == true) {
+            out[num] = (s_NOD *)o->m_do->m_4;
+            num++;
+            if (num >= n) {
+                return num;
+            }
+        }
+    }
+    return num;
 }
 
 // STUB: LOGS 0x100d4be0 x87 sum order in point*matrix, order of the corner stores

@@ -286,30 +286,32 @@ inline float Cross2(const s_LogPt2 &a, const s_LogPt2 &b)
     return a.x * b.y - a.y * b.x;
 }
 
-// STUB: LOGS 0x100f8360 load order of one product
+// FUNCTION: LOGS 0x100f8360
 unsigned long LOG_100f8360(s_LogPt2 *p, s_LogPolyVert *edges, float c, float k, s_View *view)
 {
+    s_LogPolyVert *v = edges;
     float best;
     int found = 0;
-    while (edges) {
-        s_LogPolyVert *n = edges->m_next;
-        float nx = -(n->y - edges->y);
-        float ny = n->x - edges->x;
+    while (v) {
+        s_LogPolyVert *n = v->m_next;
+        float nx = -(n->y - v->y);
+        float ny = n->x - v->x;
         float det = nx * p->x + ny * p->y;
         if (det < -0.0001f || det > 0.0001f) {
-            float t = Cross2(*p, *(s_LogPt2 *)edges) / det;
+            float t = Cross2(*p, *(s_LogPt2 *)v) / det;
             if (t >= -0.0001f && t <= 1.0001f) {
-                float s = (nx * edges->x + ny * edges->y) / det;
+                float s = (nx * v->x + ny * v->y) / det;
                 if (s >= 0.999f) {
                     if (!found) {
                         best = s;
                         found = 1;
-                    } else if (best < s)
+                    }
+                    else if (best < s)
                         best = s;
                 }
             }
         }
-        edges = n->m_next;
+        v = n->m_next;
     }
     best = 1.0f / best;
     if (c + 0.0001f >= best)

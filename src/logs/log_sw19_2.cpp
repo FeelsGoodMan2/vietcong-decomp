@@ -145,20 +145,21 @@ int CALC_InterLineGlobe(c_Vector3 &o, c_Vector3 &d, s_sphere *s)
     return CALC_InterLineGlobeOpt(o, n, l, s, 0);
 }
 
-// STUB: LOGS 0x10028590 position of pop esi
+// FUNCTION: LOGS 0x10028590
 int CALC_NearestLineLine(c_Vector3 *a0, c_Vector3 *a1, c_Vector3 *b0, c_Vector3 *b1, float *s, float *t)
 {
     c_Vector3 b = *b1 - *b0;
     c_Vector3 a = *a1 - *a0;
     c_Vector3 w = *a0 - *b0;
-    float wb = w.x * b.x + w.y * b.y + w.z * b.z;
-    float ab = a.x * b.x + a.y * b.y + a.z * b.z;
-    float bb = b.x * b.x + b.y * b.y + b.z * b.z;
+    float v = a.z;
+    float wb = w.z * b.z + w.x * b.x + w.y * b.y;
+    float ab = a.x * b.x + a.y * b.y + (v * b.z);
+    float bb = b.x * b.x + (b.y * b.y + b.z * b.z);
     float D = bb * (a.x * a.x + a.y * a.y + a.z * a.z) - ab * ab;
-    if (fabs(D) < 0.00000001)
+    if (0.00000001 > fabs(D))
         return 0;
-    *s = (ab * wb - (w.x * a.x + w.y * a.y + w.z * a.z) * bb) / D;
-    *t = (*s * ab + wb) / bb;
+    *s = (wb * ab - (w.x * a.x + w.y * a.y + a.z * w.z) * bb) / D;
+    *t = (ab * *s + wb) / bb;
     return 1;
 }
 
