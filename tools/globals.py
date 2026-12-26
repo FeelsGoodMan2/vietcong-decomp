@@ -332,6 +332,8 @@ def main():
         if a + total > a + gap:
             count["reach over the next one"] += 1
             print("%08x %s size %x reaches over %08x" % (a, text, total, adr[i + 1]))
+    if count["inside another one"] > 20:                       # one wrong size would rewrite hundreds of files
+        sys.exit("%d globals inside another one: check the sizes above (declare arrays as g_X[]); nothing written" % count["inside another one"])
     with open(own, "w", encoding="utf-8", newline="\n") as w:
         w.write("// Definitions of the globals that the other files declare extern, with the initial values of the original.\n"
                 "// Written by tools/globals.py; do not edit. Structs held by value are opaque blocks of the right size here.\n"

@@ -35,7 +35,7 @@ public:
     int m_refs;                 // +0x21c
     s_NetEvent *m_event;        // +0x220
     c_LogDownload(c_LogRefSrc *p);
-    virtual void V0();
+    virtual void V0(); // 0x10056d30
     ~c_LogDownload() { m_4->Release(); LOG_10130a90(m_event); }
     int Wait();
     void Release();

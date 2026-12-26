@@ -120,10 +120,10 @@ class c_LogRng {
 public:
     virtual ~c_LogRng() {}
     virtual byte GenerateByte() = 0;
-    virtual int GenerateBit();
-    virtual unsigned long GenerateWord32();
-    virtual int M_10044460();
-    virtual void GenerateBlock(byte *output, unsigned int size);
+    virtual int GenerateBit(); // 0x100f01e0
+    virtual unsigned long GenerateWord32(unsigned long lo, unsigned long hi); // 0x100f0240
+    virtual int M_10044460(unsigned short a, unsigned short b); // 0x10044460
+    virtual void GenerateBlock(byte *output, unsigned int size); // 0x100f0210
 };
 
 class c_CRPT_Random : public c_LogRng {

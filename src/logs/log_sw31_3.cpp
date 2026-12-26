@@ -161,7 +161,7 @@ static SCRIPT *g_110a15cc;     // one translation unit in the original, too
 void COM_message(char *fmt, ...); // 0x101383a0
 SCRIPT *LOG_101291f0(SCRIPT *p); // 0x101291f0
 int SCR_DeleteScript(int h); // 0x10129860
-extern "C" int __cdecl LOG_stricmp(const char *a, const char *b); // 0x10151360
+#define LOG_stricmp _stricmp  // 0x10151360, the CRT's
 
 static inline SCRIPT *SCR_Find(int h)
 {

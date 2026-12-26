@@ -130,8 +130,18 @@ unsigned int c_LogDecryptor::M_100f0aa0(byte *in, byte *out, unsigned int len)
     return total;
 }
 
+class c_LogRng {
+public:
+    virtual ~c_LogRng() {}
+    virtual byte GenerateByte() = 0;
+};
+class c_CRPT_Random : public c_LogRng {
+public:
+    virtual byte GenerateByte();
+};
+
 // FUNCTION: LOGS 0x100f0b10
-int LOG_100f0b10()
+byte c_CRPT_Random::GenerateByte()
 {
     return rand() % 256;
 }

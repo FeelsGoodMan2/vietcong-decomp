@@ -659,7 +659,7 @@ public:
 };
 extern class c_RenDev *g_1036f8a0;
 #define g_1036f8a0 (*(c_RenDevCam **)&g_1036f8a0)
-unsigned long COM_WAY_FindSndSw(c_Vector3 *p);
+unsigned long COM_WAY_FindSndSw(c_Vector3 *p); // 0x101329a0
 
 // STUB: LOGS 0x10109670 esi/edi swap between env and vecext
 float COM_SndCtrl_GetObstructionRatio(s_COM_sndctrl_vecext *v)

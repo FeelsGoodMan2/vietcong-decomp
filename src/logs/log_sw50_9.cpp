@@ -36,7 +36,7 @@ public:
         conn->V0();
         m_event = LOG_10130a80(0);
     }
-    virtual void V0();
+    virtual void V0(); // 0x10056d30
 };
 
 // FUNCTION: LOGS 0x10056d80

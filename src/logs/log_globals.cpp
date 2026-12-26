@@ -89,6 +89,7 @@ struct s_ColSphere;
 struct s_DBG_10241598 { int m[1]; };
 struct s_DrawVert { int m[4]; };
 struct s_EFF { int m[12]; };
+struct s_El10efd368 { int m[21001]; };
 struct s_FlareType { int m[8]; };
 struct s_GrassOut { int m[8]; };
 struct s_GrassVtx;
@@ -347,6 +348,16 @@ char g_10174d90[9][30] = {
   { 102, 105, 108, 101 },
   { 99, 111, 109, 98, 111 },
   { 107, 101, 121 },
+};
+char g_10174ea0[8][10] = {
+  { 120 },
+  { 105 },
+  { 102 },
+  { 105, 105, 105 },
+  { 115 },
+  { 115 },
+  { 105 },
+  { 105, 105, 105, 105 },
 };
 char g_10174ef0[1684] = {
   76, 111, 97, 100, 0, 0, 0, 0, 80, 114, 101, 112,
@@ -1582,7 +1593,8 @@ struct s_NetMutex *g_10efcef4;
 int g_10efcef8;
 float g_10efcefc;
 char g_10efcf00[100];
-char g_10efcf64[85032];
+char g_10efcf64[1028];
+struct s_El10efd368 g_10efd368[1];
 class c_PHS_obj *g_10f11b8c[1000];
 struct s_PHS_face *g_10f12b30[1000];
 class c_PHS_obj *g_10f13ad0[1000];
@@ -1693,6 +1705,7 @@ int g_10fe6d64;
 float g_10fe6d68;
 float g_10fe6d70[6];
 struct s_REN_VideoOpt g_10fe6d88;
+int g_10fe6dc8;
 struct c_cface *g_10fe6dd0[10000];
 struct I3D_CameraProp g_10ff0a10;
 int g_10ff0a50;
@@ -1703,6 +1716,7 @@ float g_10ff34a4;
 int g_10ff34a8;
 struct s_NOD *g_10ff34ac;
 int g_10ff34b0;
+int g_10ff34bc;
 char g_10ff37e4[500];
 char g_10ff39d8[504];
 class c_COM_SDW *g_10ff3bd0;
@@ -1962,6 +1976,7 @@ char g_110ce5e4[256];
 unsigned long g_110ce6e8;
 char g_110ce6ec[260];
 unsigned long g_110ce7f0;
+int g_110ce7f4;
 unsigned long g_110ce7f8;
 char *g_110ce7fc;
 char *g_110ce800;

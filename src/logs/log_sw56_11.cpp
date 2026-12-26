@@ -103,13 +103,13 @@ public:
     unsigned int m_len;         // +0x1c
     c_RSAPub() {}
 
-    virtual unsigned int MaxPlaintextLength();
-    virtual unsigned int CipherTextLength();
+    virtual unsigned int MaxPlaintextLength(); // 0x100ee5b0
+    virtual unsigned int CipherTextLength(); // 0x100ee5c0
     virtual void Encrypt(c_LogRng &rng, const byte *in, unsigned int len, byte *out);
     virtual unsigned int Decrypt(const byte *cipher, byte *plain);
     virtual bool Verify(const byte *message, unsigned int messageLen, const byte *sig);
-    virtual unsigned int MaxMessageLength();
-    virtual unsigned int SignatureLength();
+    virtual unsigned int MaxMessageLength(); // 0x100ee5d0
+    virtual unsigned int SignatureLength(); // 0x100eee60
 };
 
 class c_InvRSA : public c_RSAPub, public c_Sig {
@@ -123,8 +123,8 @@ public:
     c_InvRSA(c_LogRng &rng, int keybits, c_LogInteger e);
     virtual unsigned int Decrypt(const byte *cipher, byte *plain);
     virtual void Sign(class c_LogRng &rng, const byte *in, unsigned int len, byte *out);
-    virtual unsigned int MaxMessageLength();
-    virtual unsigned int SignatureLength();
+    virtual unsigned int MaxMessageLength(); // 0x100ee5d0
+    virtual unsigned int SignatureLength(); // 0x100eee60
 };
 
 // STUB: LOGS 0x100ef070 complete logic; inline or called destructors of the temporaries differ

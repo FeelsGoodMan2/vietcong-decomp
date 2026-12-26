@@ -15,7 +15,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare import ROOT  # noqa: E402
 from emulink import Module  # noqa: E402
 from globals import KNOWN, STRUCT, undecorate  # noqa: E402
+import functools  # noqa: E402
 import glob  # noqa: E402
+from pe import PE  # noqa: E402
 
 SMALL = {"char", "signed char", "unsigned char", "bool", "short", "unsigned short", "int", "unsigned int", "long", "unsigned long", "float"}
 
@@ -93,6 +95,17 @@ def objects(path, pairs):
         f.write(struct.pack("<HHIIIHH", 0x14c, 0, 0, 20, count, 0, 0) + syms + struct.pack("<I", len(text) + 4) + text)
 
 
+def empty(mod, a):
+    """The original is just `ret` or `xor eax, eax; ret`."""
+    code = image(mod).read(a - image(mod).image_base, 3)
+    return code[:1] == b"\xc3" or code == b"\x33\xc0\xc3"
+
+
+@functools.lru_cache(None)
+def image(mod):
+    return PE(os.path.join(ROOT, "orig", mod + ".dll"))
+
+
 def main():
     mod, log, out = sys.argv[1:4]
     m, size = Module(mod), sizes(mod)
@@ -117,6 +130,8 @@ def main():
         c, f = shape(s, size), shape(d, size)
         why = ""
         if c and f:
+            if c[0] == f[0] == "__cdecl" and empty(mod, a):       # reads no argument, so any number of them is right
+                c = f
             if c[0] != f[0]:
                 why = "%s, defined %s" % (c[0], f[0])
             elif c[1] != f[1] and not (f[0] == "__cdecl" and (f[3] or c[3] or c[1] > f[1])):

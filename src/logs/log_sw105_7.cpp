@@ -63,7 +63,9 @@ public:
     void M_100fd9f0(s_SPO_sector *s); // 0x100fd9f0
 };
 
-struct s_POSscale { void GetScale(c_Vector3 *out); }; // 0x10008670
+struct s_POSscale {
+    void GetScale(c_Vector3 *out); // 0x10008670
+};
 
 extern s_SPO_cam g_10ff76a8;
 extern c_SPO g_10ff76e8;
