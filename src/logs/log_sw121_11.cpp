@@ -125,7 +125,7 @@ static __forceinline int CompFunc(char *s)
     return 4;
 }
 
-// STUB: LOGS 0x100dd760 register allocation
+// STUB: LOGS 0x100dd760 register allocation; reread, 200 random files equal (real/r129a.py)
 int LOG_100dd760(char *name)
 {
     char tok[100];
