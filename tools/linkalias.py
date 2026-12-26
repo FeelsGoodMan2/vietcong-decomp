@@ -125,7 +125,7 @@ def main():
                 why = "result %s, defined %s" % (c[2], f[2])
             elif c[2] in "iq" and f[2] == "v":
                 why = "uses a result, defined void"
-        elif s[0] == "?" and d[0] == "?":
+        elif s[0] == "?" and d[0] == "?" and not s.startswith("?F_"):   # F_: address in tools/globals.py
             why = "not understood"
         if why:
             bad.append("%08x %s\n    %s  [%s]\n    %s  [%s]" % (a, why, undecorate(s), x[1], undecorate(d), os.path.basename(m.notes[a][2])))
