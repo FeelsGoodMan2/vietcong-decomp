@@ -144,7 +144,7 @@ void LOG_10130670(void *p, int n); // 0x10130670
 void LOG_101306a0(char *d, char *s); // 0x101306a0
 void LOG_1012ef80(void *d, void *s, ulong n); // 0x1012ef80
 int LOG_1012efe0(char *s); // 0x1012efe0
-void LOG_10110c30(); // 0x10110c30
+int LOG_10110c30(unsigned long id, struct s_SNDwaiting *w); // 0x10110c30
 uint LOG_10092a40(void *c, int a); // 0x10092a40
 uint LOG_10094440(s_NetProvider *p); // 0x10094440
 uint LOG_100947b0(s_NetProvider *p); // 0x100947b0

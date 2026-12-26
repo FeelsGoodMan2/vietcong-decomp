@@ -9,7 +9,7 @@ struct s_PHS_wheelMat {
 
 class fs_worldW : public fs_world {
 public:
-    int M_100c59a0(c_PHS_obj *o, int wheel); // 0x100c59a0
+    void M_100c59a0(c_PHS_obj *o, int wheel); // 0x100c59a0
     void M_100cf8d0(c_PHS_obj *o, c_Vector3 *pos, c_Vector3 *v, ulong m0, ulong m1); // 0x100cf8d0
     void M_100ca5b0x(c_PHS_obj *o);
 };

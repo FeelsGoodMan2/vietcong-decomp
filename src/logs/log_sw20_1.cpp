@@ -251,7 +251,7 @@ int LOG_10118af0(s_SNDplayer *p); // 0x10118af0
 int LOG_10118c80(s_SNDplayer *p); // 0x10118c80
 void LOG_10119130(); // 0x10119130
 int LOG_10113630(ulong speech, ulong *snd); // 0x10113630
-void LOG_10110bb0(void *p); // 0x10110bb0
+int LOG_10110bb0(ulong id, struct s_SNDwaiting *w); // 0x10110bb0
 
 struct s_SNDS_PlayerInit {
     int m_00;                   // +0x00

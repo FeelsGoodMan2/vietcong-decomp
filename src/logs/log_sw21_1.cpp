@@ -105,7 +105,7 @@ public:
     int m_0;
     s_SKE_boneInfo *m_info;     // +0x04
 
-    c_Matrix GetMatrix(); // 0x10105970
+    void GetSphereMat(c_Matrix *out); // 0x10105970
     void SetGlobalRotation(float x, float y, float z, float w); // 0x10105940
 };
 
@@ -236,7 +236,7 @@ void *SKE_DTH_Init(c_ISKE *s); // 0x1005bc60
 int LOG_10027c00(c_Vector3 *from, c_Vector3 *ndir, float len, s_sphere *s, float *dist); // 0x10027c00
 int LOG_10027eb0(c_Vector3 *from, c_Vector3 *dir, s_sphere *s, float *dist); // 0x10027eb0
 void Calculate_BSphere_spheres(s_sphere *s, unsigned long n, unsigned long iter, s_sphere *out); // 0x10027690
-int LOG_100e4610(s_sphere *s); // 0x100e4610
+int REN_sphere_visible(s_sphere *s); // 0x100e4610
 c_ske_bone *LOG_10107f10(c_ske_bone *b, c_ske_skelet *s); // 0x10107f10
 void LOG_100ffc00(s_NOD *n, c_SPO_Walker *w); // 0x100ffc00
 void COM_EXCP_SetProc(unsigned long i, unsigned long v); // 0x1013c280
@@ -385,7 +385,8 @@ void c_ISKE_COL::AddCluster(s_COL_input *in)
 int c_ISKE_COL::GetBound(s_sphere *out)
 {
     if (m_bound) {
-        c_Matrix m = m_bone->GetMatrix();
+        c_Matrix m;
+        m_bone->GetSphereMat(&m);
         out->m_pos = MulCoord(&m_bound->m_pos, m.m);
         out->m_r = m_bound->m_r;
         return 1;
@@ -421,7 +422,8 @@ int c_ISKE_COL::LineCollide(c_Vector3 *from, c_Vector3 *dir, float *dist, char *
     r.m_len = len;
     r.m_dist = &d;
     if (m_bound) {
-        c_Matrix m = m_bone->GetMatrix();
+        c_Matrix m;
+        m_bone->GetSphereMat(&m);
         s_sphere s;
         s_sphere *b = m_bound;
         s.m_pos = MulCoord(&b->m_pos, m.m);
@@ -447,7 +449,8 @@ int c_ISKE_COL::LineCollide(c_Vector3 *from, c_Vector3 *dir, float *dist, char *
 int c_ISKE_COL_cluster::Collide(s_COL_ray *r)
 {
     *r->m_dist = 3.402823466e+38f;
-    c_Matrix m = m_bone->GetMatrix();
+    c_Matrix m;
+        m_bone->GetSphereMat(&m);
     s_sphere s;
     if (m_bound) {
         s_sphere *b = m_bound;
@@ -516,11 +519,12 @@ int ISKE_COL_LineCollideThru(c_ISKE_COL *c, s_ISKE_COL_info *info)
 int ISKE_COL_IsVisible(c_ISKE_COL *c)
 {
     if (c->m_bound) {
-        c_Matrix m = c->m_bone->GetMatrix();
+        c_Matrix m;
+        c->m_bone->GetSphereMat(&m);
         s_sphere s;
         s.m_pos = MulCoord(&c->m_bound->m_pos, m.m);
         s.m_r = c->m_bound->m_r;
-        return LOG_100e4610(&s);
+        return REN_sphere_visible(&s);
     }
     return 1;
 }

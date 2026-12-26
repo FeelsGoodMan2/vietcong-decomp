@@ -223,7 +223,7 @@ struct s_NOD {
 void BES_ReleaseNOD(s_NOD *n); // 0x1000cb30
 s_NOD *BES_FindNodNameBegin(s_NOD *n, char *name, unsigned long len, int one, int stop); // 0x100167f0
 int LOG_10138670(char *a, char *b, unsigned long n); // 0x10138670
-int LOG_100a3180(c_Matrix *m, int *idx, float *d); // 0x100a3180
+void LOG_100a3180(c_Matrix *m, int *idx, float *d); // 0x100a3180
 void LOG_100250a0(c_Matrix *m, int *idx, float *b); // 0x100250a0
 c_Vector3 LOG_10010810(c_Matrix *m); // 0x10010810
 c_Vector3 LOG_10012a70(const c_Vector3 &v, const c_Matrix &m); // 0x10012a70

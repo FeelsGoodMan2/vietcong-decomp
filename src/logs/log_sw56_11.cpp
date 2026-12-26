@@ -94,7 +94,7 @@ struct c_Ver : public c_C {
     c_Ver(); // 0x100efd10
     virtual bool Verify(const byte *message, unsigned int messageLen, const byte *sig) = 0;
 };
-struct c_Sig : public c_C { virtual void Sign(byte *in, unsigned int len, byte *out) = 0; };
+struct c_Sig : public c_C { virtual void Sign(class c_LogRng &rng, const byte *in, unsigned int len, byte *out) = 0; };
 
 class c_RSAPub : public c_Enc, public c_Dec, public c_Ver {
 public:
@@ -122,7 +122,7 @@ public:
     c_LogInteger m_u;           // +0x4c
     c_InvRSA(c_LogRng &rng, int keybits, c_LogInteger e);
     virtual unsigned int Decrypt(const byte *cipher, byte *plain);
-    virtual void Sign(byte *in, unsigned int len, byte *out);
+    virtual void Sign(class c_LogRng &rng, const byte *in, unsigned int len, byte *out);
     virtual unsigned int MaxMessageLength();
     virtual unsigned int SignatureLength();
 };

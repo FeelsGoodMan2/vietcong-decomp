@@ -282,10 +282,10 @@ void LOG_10008160(s_MatParts **p); // 0x10008160
 int LOG_10008b20(s_MeshPart *p, char *src); // 0x10008b20
 void *LOG_10008310(s_Mesh *m, s_NOD *n, int type); // 0x10008310
 s_NOD *LOG_10008dc0(s_NOD *parent, char *buf, unsigned int *pos, unsigned int size); // 0x10008dc0
-void *BES_CreateShadowObject(s_NOD *n, s_NOD *parent, s_Mesh *m); // 0x100181c0
+void BES_CreateShadowObject(s_NOD *n, s_NOD *parent, s_Mesh *m); // 0x100181c0
 void *LOG_10034d10(s_Mesh *m); // 0x10034d10
 int LOG_10006c50(char *prop, c_Matrix *out); // 0x10006c50
-void *LOG_100185a0(s_NOD *n, c_Matrix *info, s_Mesh *m); // 0x100185a0
+void LOG_100185a0(s_NOD *n, c_Matrix *info, s_Mesh *m); // 0x100185a0
 
 struct s_LodDummy {
     s_NOD *m_owner;             // +0x00

@@ -205,7 +205,7 @@ public:
 
     void Build(); // 0x101330f0
     void Release(); // 0x101335e0
-    int FindNear(c_Vector3 *p, short *out, unsigned long *n); // 0x10133bc0
+    void FindNear(c_Vector3 *p, short *out, unsigned long *n); // 0x10133bc0
 };
 
 struct s_wpLink {

@@ -56,7 +56,7 @@ public:
     s_NOD *m_nod;               // +0x1c
     float m_time;               // +0x20
     void Init(s_NOD *n);
-    void Clone(s_NOD *n);
+    c_COM_event *Clone(s_NOD *n);
     void Delete();
     void DoTick(float dt); // 0x10049c00
 };
@@ -167,7 +167,7 @@ static inline float FF(float f)
 }
 
 // FUNCTION: LOGS 0x10049b60
-void c_COM_event::Clone(s_NOD *n)
+c_COM_event *c_COM_event::Clone(s_NOD *n)
 {
     c_COM_event *e = BES_CreateEvent(n, 0);
     e->m_ptc = m_ptc;
@@ -176,6 +176,7 @@ void c_COM_event::Clone(s_NOD *n)
     e->m_period = FF(m_period);
     e->m_random = FF(m_random);
     e->m_sound = m_sound;
+    return e;
 }
 
 // FUNCTION: LOGS 0x10049ba0

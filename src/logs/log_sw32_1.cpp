@@ -252,11 +252,11 @@ int LOG_10130770(unsigned short *a, unsigned short *b)
 }
 
 // FUNCTION: LOGS 0x101307d0
-void LOG_101307d0(char *d, char *fmt, ...)
+int LOG_101307d0(char *d, char *fmt, ...)
 {
     va_list v;
     va_start(v, fmt);
-    vsprintf(d, fmt, v);
+    return vsprintf(d, fmt, v);
 }
 
 // FUNCTION: LOGS 0x101307f0

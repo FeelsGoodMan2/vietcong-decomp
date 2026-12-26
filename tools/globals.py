@@ -352,4 +352,5 @@ def main():
         fix(src, plan, shown)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -34,7 +34,7 @@ struct s_NOD {
 
 class c_ske_bone {
 public:
-    c_Matrix GetSphereMat(); // 0x10105970
+    void GetSphereMat(c_Matrix *out); // 0x10105970
 };
 
 class c_ISKE_COL {
@@ -274,7 +274,8 @@ void c_ISKE::SelectLod(c_Vector3 *eye, float k)
         return;
     if (m_lod->m_force == -1) {
         if (m_col && m_col->m_bone) {
-            c_Matrix m = m_col->m_bone->GetSphereMat();
+            c_Matrix m;
+            m_col->m_bone->GetSphereMat(&m);
             c_Vector3 c = Transform(m_col->m_bound, &m);
             k *= Dist2(*eye, c);
             float d2 = k * g_1018c984;

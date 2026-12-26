@@ -136,7 +136,7 @@ struct c_C {
 struct c_Enc : public c_A { virtual void Encrypt(c_LogRng &rng, const byte *in, unsigned int len, byte *out) = 0; };
 struct c_Dec : public c_A { virtual unsigned int Decrypt(const byte *cipher, byte *plain) = 0; };
 struct c_Ver : public c_C { virtual bool Verify(const byte *message, unsigned int messageLen, const byte *sig) = 0; };
-struct c_Sig : public c_C { virtual void Sign(byte *in, unsigned int len, byte *out) = 0; };
+struct c_Sig : public c_C { virtual void Sign(class c_LogRng &rng, const byte *in, unsigned int len, byte *out) = 0; };
 
 class c_RSAPub : public c_Enc, public c_Dec, public c_Ver {
 public:
@@ -165,7 +165,7 @@ public:
     c_InvRSA(const c_LogInteger &n, const c_LogInteger &e, const c_LogInteger &d, const c_LogInteger &p,
              const c_LogInteger &q, const c_LogInteger &dp, const c_LogInteger &dq, const c_LogInteger &u);
     virtual unsigned int Decrypt(const byte *cipher, byte *plain);
-    virtual void Sign(byte *in, unsigned int len, byte *out);
+    virtual void Sign(class c_LogRng &rng, const byte *in, unsigned int len, byte *out);
     virtual unsigned int MaxMessageLength();
     virtual unsigned int SignatureLength();
 };
