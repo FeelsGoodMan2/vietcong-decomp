@@ -177,17 +177,19 @@ extern int g_10efce40;
 extern s_NspPlayer *g_10efce44;
 extern s_SNDS_BufferFormat g_10efce48;
 extern s_NSP_ServerInit g_10efce58;
-extern f_NspSend g_10efce64;
-extern ulong g_10efce68;
-extern int g_10efce80;
+extern struct s_NSP_ServerInit g_10efce58;
+#define g_10efce64 (*(f_NspSend *)((char *)&g_10efce58 + 0xc))
+#define g_10efce68 (*(ulong *)((char *)&g_10efce58 + 0x10))
+#define g_10efce80 (*(int *)((char *)&g_10efce58 + 0x28))
 extern float g_10efce84;
 extern s_NspClient g_10efce88;
 extern unsigned char *g_10efcedc;
 extern int g_10efcee0;
 extern int g_10efcee4;
-extern s_VoiceEnc *g_10efcebc;
-extern SpeexMode g_10186358;
-extern SpeexMode g_10186540;
+extern struct s_NspClient g_10efce88;
+#define g_10efcebc (*(s_VoiceEnc **)((char *)&g_10efce88 + 0x34))
+extern "C" SpeexMode speex_nb_mode; // 0x10186358
+extern "C" SpeexMode speex_wb_mode; // 0x10186540
 
 void LG(ulong lvl, char *fmt, ...); // 0x10138220
 int SNDS_GetHearableRatio(float *f);
@@ -932,11 +934,11 @@ ulong NSP_Server_Init(s_NSP_ServerInit *init)
         SpeexMode *mode;
         switch (codec) {
         case 2:
-            mode = &g_10186358;
+            mode = &speex_nb_mode;
             g_10efce58.m_rate = 8000;
             break;
         case 3:
-            mode = &g_10186540;
+            mode = &speex_wb_mode;
             g_10efce58.m_rate = 16000;
             break;
         }
@@ -1023,12 +1025,12 @@ static inline s_VoiceEnc *NSP_CreateDecoder(int codec)
     case 2:
         e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
         LOG_10130670(e, sizeof(s_VoiceEnc));
-        e->m_state = speex_decoder_init(&g_10186358);
+        e->m_state = speex_decoder_init(&speex_nb_mode);
         break;
     case 3:
         e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
         LOG_10130670(e, sizeof(s_VoiceEnc));
-        e->m_state = speex_decoder_init(&g_10186540);
+        e->m_state = speex_decoder_init(&speex_wb_mode);
         break;
     default:
         return 0;

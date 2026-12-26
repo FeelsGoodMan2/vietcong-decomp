@@ -238,8 +238,10 @@ public:
 
 extern c_RenDev *g_1036f8a0;
 extern s_NOD *g_10240f28;
-extern s_NOD *(*g_1018f094)(int, int, void *);
-extern int g_10ff77ac;
+extern void (__cdecl *g_1018f094)(struct s_NOD *,int,void *);
+#define g_1018f094 (*(s_NOD *(**)(int, int, void *))&g_1018f094)
+extern struct s_SPO_item *g_10ff77ac;
+#define g_10ff77ac (*(int *)&g_10ff77ac)
 extern s_SPO_sector *g_10ff77b0;
 extern c_Vector3 g_10ff77a0;
 extern float g_10ff7798;

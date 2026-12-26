@@ -208,8 +208,10 @@ s_NOD *LOG_10008dc0(s_NOD *parent, char *buf, unsigned int *pos, unsigned int si
 extern unsigned int g_1018c970;
 extern int g_1018c974;
 extern s_MatParts *g_1018c98c;
-extern void *g_1018cee8;
-extern s_sphere *g_1018ceec;
+extern class c_ISKE *g_1018cee8;
+#define g_1018cee8 (*(void **)&g_1018cee8)
+extern void *g_1018ceec;
+#define g_1018ceec (*(s_sphere **)&g_1018ceec)
 extern c_partNames *g_1018f090;
 extern unsigned long g_1022d620;
 extern int g_101730e0[6];

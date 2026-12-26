@@ -79,7 +79,8 @@ public:
     void M_10105ea0(s_SKE_frame *f); // 0x10105ea0
 };
 
-extern float g_10ef8c4c;
+extern struct s_SKE_metrics g_10ef8c40;
+#define g_10ef8c4c (*(float *)((char *)&g_10ef8c40 + 0xc))
 extern int g_10efcdf4;
 extern ulong g_10ff7a3c;
 

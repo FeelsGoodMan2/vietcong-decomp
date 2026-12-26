@@ -357,7 +357,8 @@ s_NOD *BES_NOD_CreateSndSw(unsigned long flags)
     return n;
 }
 
-extern void *(*g_1018f094)(s_NOD *n, unsigned long msg, void *arg);
+extern void (__cdecl *g_1018f094)(struct s_NOD *,int,void *);
+#define g_1018f094 (*(void *(**)(s_NOD *n, unsigned long msg, void *arg))&g_1018f094)
 
 // FUNCTION: LOGS 0x10015ad0
 s_NOD *BES_NOD_CreateUserDefined(unsigned long type)

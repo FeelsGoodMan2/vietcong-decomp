@@ -3,7 +3,8 @@
 #include <string.h>
 
 extern HANDLE g_110cb9f0;
-extern FARPROC g_1036f88c;
+extern class c_RenDev * (__cdecl *g_1036f88c)(void);
+#define g_1036f88c (*(FARPROC *)&g_1036f88c)
 extern FARPROC g_1036f894;
 
 void LG(unsigned long level, char *fmt, ...); // 0x10138220

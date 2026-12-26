@@ -43,9 +43,10 @@ extern s_NetEventNode *g_10efce10;
 extern s_NetMutex *g_10efce1c;
 extern int g_10efce20;
 extern s_NspPlayer *g_10efce44;
-extern void (*g_10efce64)(int, ulong, s_NspDesc *);
-extern ulong g_10efce68;
-extern int g_10efce80;
+extern struct s_NSP_ServerInit g_10efce58;
+#define g_10efce64 (*(void (**)(int, ulong, s_NspDesc *))((char *)&g_10efce58 + 0xc))
+#define g_10efce68 (*(ulong *)((char *)&g_10efce58 + 0x10))
+#define g_10efce80 (*(int *)((char *)&g_10efce58 + 0x28))
 extern unsigned char *g_10efcedc;
 extern HANDLE g_110cb9f0;
 

@@ -16,7 +16,8 @@ public:
     virtual void v130(int a); // +0x130
 };
 
-extern c_REN_dev *g_1036f8a0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_REN_dev **)&g_1036f8a0)
 
 struct s_SPO_secRef { void *m_sec; s_SPO_secRef *m_next; };
 

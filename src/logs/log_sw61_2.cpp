@@ -20,9 +20,10 @@ struct s_BFdir {
 };
 
 extern HANDLE g_110cb9f0;
-extern unsigned int g_10241040;
-extern s_BFdirItem **g_10241044;
-extern unsigned int g_10241048;
+extern struct s_BFdir g_10241040;
+#define g_10241040 (*(unsigned int *)&g_10241040)
+#define g_10241044 (*(s_BFdirItem ***)((char *)&g_10241040 + 0x4))
+#define g_10241048 (*(unsigned int *)((char *)&g_10241040 + 0x8))
 
 int LOG_100194d0(char *name, unsigned int *idx); // 0x100194d0
 void LOG_1012ef80(void *d, void *s, unsigned long n); // 0x1012ef80

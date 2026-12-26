@@ -211,10 +211,12 @@ struct s_SNDS_BufferFormat {
 
 extern HANDLE g_110cb9f0;
 extern int g_10ff8a6c;          // initialised
-extern int g_10ff818c;          // no sound
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff818c (*(int *)((char *)&g_10ff8180 + 0xc)) // no sound
 extern int g_10ff8178;          // music on
 extern void *g_10ff809c;        // players
-extern void *g_10ff8a60;        // musics
+extern struct s_WTab *g_10ff8a60;
+#define g_10ff8a60 (*(void **)&g_10ff8a60) // musics
 extern ulong g_10ff8714;        // music player
 extern ulong g_10ff7e98;        // default player
 extern ulong g_10ff89c8;        // next player id
@@ -224,9 +226,9 @@ extern s_SNDgroup **g_10ff80d8; // groups
 extern ulong g_10ff8788;        // max group id
 extern s_SNDvoice *g_10ff8794;  // voices
 extern ulong g_10ff80e4;        // voices
-extern ulong g_10ff8184;        // voices
-extern s_SNDS_WorldParams g_10ff86c0;
-extern s_SNDS_OptionsParams g_10ff86dc;
+#define g_10ff8184 (*(ulong *)((char *)&g_10ff8180 + 0x4)) // voices
+#define g_10ff86c0 (*(s_SNDS_WorldParams *)((char *)&g_10ff8180 + 0x540))
+#define g_10ff86dc (*(s_SNDS_OptionsParams *)((char *)&g_10ff8180 + 0x55c))
 
 static inline void SND_AppRelease(s_SNDapp *a, s_SNDplayer *p)
 {

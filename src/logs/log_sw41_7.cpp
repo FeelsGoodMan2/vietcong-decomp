@@ -45,7 +45,8 @@ struct s_NetNode {
 
 extern int g_10efce00;
 extern s_NetMutex *g_10efce04;
-extern s_NetNode *g_10efce08;
+extern int g_10efce08;
+#define g_10efce08 (*(s_NetNode **)&g_10efce08)
 extern int g_10efce0c;
 extern HANDLE g_110cb9f0;
 

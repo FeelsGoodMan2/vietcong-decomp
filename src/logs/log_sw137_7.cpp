@@ -1,7 +1,7 @@
 // logs.dll: physics engine, water faces around a point.
 #include <string.h>
 
-class c_cface;
+struct c_cface;
 
 class c_Vector3 {
 public:

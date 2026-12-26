@@ -37,9 +37,10 @@ public:
 
 extern HANDLE g_110cb9f0;
 extern c_RenDev *g_1036f8a0;
-extern float g_1036f85c;
-extern float g_1036f860;
-extern float g_1036f864;
+extern float g_1036f828[];
+#define g_1036f85c (*(float *)((char *)&g_1036f828 + 0x34))
+#define g_1036f860 (*(float *)((char *)&g_1036f828 + 0x38))
+#define g_1036f864 (*(float *)((char *)&g_1036f828 + 0x3c))
 
 s_NOD *BES_Load(char *name, unsigned long flags, void *arg); // 0x1000c6c0
 void BES_ReleaseNOD(s_NOD *n); // 0x1000cb30

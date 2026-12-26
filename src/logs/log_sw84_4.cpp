@@ -36,7 +36,8 @@ class c_WPHx {
 public:
     void GetInRangeFree(s_sphere *s, unsigned short *out, unsigned long *n); // 0x10133910
 };
-extern c_WPHx g_110a5110;
+extern class c_WPH g_110a5110;
+#define g_110a5110 (*(c_WPHx *)&g_110a5110)
 
 class c_COM_FaceOctTree {
 public:

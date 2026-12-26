@@ -127,7 +127,8 @@ extern float g_1036f7a4;
 extern unsigned int g_1036f7a8;
 extern unsigned int g_1036f7ac;
 extern void (*g_1036f7b0)(void *, unsigned long);
-extern s_LogEventPtc g_10fa3cf4[];
+extern struct s_PtcDef g_10fa3ce0[];
+#define g_10fa3cf4 ((s_LogEventPtc *)((char *)&g_10fa3ce0 + 0x14))
 
 void COM_message(char *fmt, ...); // 0x101383a0
 void LG(unsigned long level, char *fmt, ...); // 0x10138220

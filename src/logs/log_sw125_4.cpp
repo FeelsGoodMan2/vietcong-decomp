@@ -69,7 +69,7 @@ extern int g_1018c998;
 extern float g_1018cee0;
 extern float g_10249fdc;
 extern ulong g_103682e8;
-class s_COM_GROW_type {
+struct s_COM_GROW_type {
 public:
     int _00[6];
 };
@@ -92,7 +92,8 @@ extern float g_10efcefc;
 extern char g_10efcf00[];
 extern int g_10ff34b0;
 extern int g_10ff34a8;
-extern s_lig_scene_lighting g_10fa66fc;
+extern class c_LIG g_10fa6300;
+#define g_10fa66fc (*(s_lig_scene_lighting *)((char *)&g_10fa6300 + 0x3fc))
 extern s_COM_SceneLightFog g_10fa6a18;
 extern ulong g_10fa6a10;
 extern int g_10fa62d4;

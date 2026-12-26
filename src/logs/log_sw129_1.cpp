@@ -497,7 +497,7 @@ public:
     c_POS *m_pos;               // +0x04
     unsigned int m_n;           // +0x08
     int _0c;
-    class c_cface *m_face;      // +0x10
+    struct c_cface *m_face;      // +0x10
     void M_10017ff0(); // 0x10017ff0
 };
 
@@ -507,7 +507,7 @@ struct s_EFF;
 s_REN_VideoOpt *REN_GetVideoOpt(); // 0x100eadc0
 void PHS_Object_GetBSphere(c_PHS_do *p, s_sphere *s); // 0x100a3a00
 int REN_sphere_visible(s_sphere *s); // 0x100e4610
-void COM_SDWO_Compute(class c_cface *f, int n, s_sphere *s, float a, float b, float c); // 0x100f9800
+void COM_SDWO_Compute(struct c_cface *f, int n, s_sphere *s, float a, float b, float c); // 0x100f9800
 s_Vert_xyzdif *COM_SDWO_GetShadowData(ulong *n); // 0x100f9840
 s_EFF *PTC_Create_RotatedZ(ulong k, c_Vector3 *v, float rz, float a, float b); // 0x100df6b0
 

@@ -237,7 +237,8 @@ public:
     void Build(void *buf, int stride, int a, int n); // 0x1011e210
 };
 
-extern c_FaceBuf *g_10338c90;
+extern class c_OctTree *g_10338c90;
+#define g_10338c90 (*(c_FaceBuf **)&g_10338c90)
 extern int g_1024d420;
 extern int g_103300b0;
 extern void *g_102767e8;

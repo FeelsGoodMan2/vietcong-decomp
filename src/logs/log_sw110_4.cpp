@@ -140,17 +140,20 @@ struct s_WTab;
 
 extern HANDLE g_110cb9f0;
 extern int g_10ff8a6c;
-extern int g_10ff818c;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff818c (*(int *)((char *)&g_10ff8180 + 0xc))
 extern int g_10ff8178;
-extern void (*g_10ff8710)(int a, int b, int c);
-extern s_WTab *g_10ff8770;      // music definitions
+#define g_10ff8710 (*(void (**)(int a, int b, int c))((char *)&g_10ff8180 + 0x590))
+extern struct s_SNDmusicFile *g_10ff8770;
+#define g_10ff8770 (*(s_WTab **)&g_10ff8770) // music definitions
 extern s_WTab *g_10ff8774;      // music variants
 extern s_WTab *g_10ff8a60;      // musics
 extern ulong g_10ff8714;        // music player
-extern ulong g_10ff8748;
-extern s_SNDS_OptionsParams g_10ff86dc;
-extern ulong g_10ff86f0;
-extern ulong g_10ff86f4;
+extern struct s_SNDS_SoundCapability g_10ff8738;
+#define g_10ff8748 (*(ulong *)((char *)&g_10ff8738 + 0x10))
+#define g_10ff86dc (*(s_SNDS_OptionsParams *)((char *)&g_10ff8180 + 0x55c))
+#define g_10ff86f0 (*(ulong *)((char *)&g_10ff8180 + 0x570))
+#define g_10ff86f4 (*(ulong *)((char *)&g_10ff8180 + 0x574))
 extern s_SNDdef **g_10ff7e9c;
 extern s_SNDgroup **g_10ff80d8;
 extern ulong g_10ff89c4;        // max sound id

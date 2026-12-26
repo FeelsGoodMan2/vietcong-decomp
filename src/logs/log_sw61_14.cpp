@@ -25,13 +25,16 @@ extern char g_10240f30[];
 extern char g_10241098[];
 extern int g_10241034;
 extern int g_10241038;
-extern unsigned int g_10241040;
+extern struct s_BFdir g_10241040;
+#define g_10241040 (*(unsigned int *)&g_10241040)
 extern int g_10241074;
 extern int g_10241078;
-extern int g_10241080;
+extern unsigned long g_10241080;
+#define g_10241080 (*(int *)&g_10241080)
 extern int g_10241084;
 extern int (*g_10241088)(int, char *, int);
-extern void *g_10241090;
+extern struct s_WTab *g_10241090;
+#define g_10241090 (*(void **)&g_10241090)
 extern int g_10241094;
 extern int g_1024119c;
 

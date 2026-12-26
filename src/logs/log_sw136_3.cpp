@@ -73,7 +73,7 @@ static __forceinline c_Vector3 V_Cross(const c_Vector3 &a, c_Vector3 b)
     return r;
 }
 
-class c_cface;
+struct c_cface;
 class c_PHS_do;
 struct s_COM_COL_sphdo;
 

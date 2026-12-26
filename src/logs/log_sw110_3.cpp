@@ -117,16 +117,18 @@ struct s_SNDS_DebugInfo {
 
 extern HANDLE g_110cb9f0;
 extern s_SNDS_InitData g_10ff8180;
-extern ulong g_10ff8184;        // voices
-extern int g_10ff8188;          // EAX environment
-extern int g_10ff818c;          // no sound
-extern int g_10ff8190;
-extern ulong g_10ff8194;
-extern ulong g_10ff8198;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff8184 (*(ulong *)((char *)&g_10ff8180 + 0x4)) // voices
+#define g_10ff8188 (*(int *)((char *)&g_10ff8180 + 0x8)) // EAX environment
+#define g_10ff818c (*(int *)((char *)&g_10ff8180 + 0xc)) // no sound
+#define g_10ff8190 (*(int *)((char *)&g_10ff8180 + 0x10))
+#define g_10ff8194 (*(ulong *)((char *)&g_10ff8180 + 0x14))
+#define g_10ff8198 (*(ulong *)((char *)&g_10ff8180 + 0x18))
 extern int g_10ff8a6c;          // initialised
 extern int g_10ff8a70;          // capabilities tested
 extern int g_10ff8178;          // music on
-extern s_WTab *g_10ff809c;      // players
+extern void *g_10ff809c;
+#define g_10ff809c (*(s_WTab **)&g_10ff809c) // players
 extern s_WTab *g_10ff876c;      // files
 extern s_WTab *g_10ff8a60;      // musics
 extern ulong g_10ff8714;        // music player
@@ -157,7 +159,7 @@ extern ulong g_10ff80a0;
 extern ulong g_10ff80a4;
 extern int g_10ff80a8;
 extern ulong g_10ff80ac;        // speakers found
-extern ulong g_10ff86f0;        // speakers wanted
+#define g_10ff86f0 (*(ulong *)((char *)&g_10ff8180 + 0x570)) // speakers wanted
 extern ulong g_10ff80e0;
 extern ulong g_10ff8780;
 extern ulong g_10ff8758;
@@ -166,10 +168,12 @@ extern float g_10181804[5];
 extern float g_10181834[4];
 extern IDirectSound *g_10ff8764;
 extern IDirectSoundCapture *g_10ff8718;
-extern IUnknown *g_10ff8a1c;
-extern IUnknown *g_10ff8a28;
-extern IUnknown *g_10ff8a2c;
-extern int g_10ff8a68;          // EAX version
+extern struct s_SNDbuf g_10ff8a18;
+#define g_10ff8a1c (*(IUnknown **)((char *)&g_10ff8a18 + 0x4))
+#define g_10ff8a28 (*(IUnknown **)((char *)&g_10ff8a18 + 0x10))
+#define g_10ff8a2c (*(IUnknown **)((char *)&g_10ff8a18 + 0x14))
+extern unsigned long g_10ff8a68;
+#define g_10ff8a68 (*(int *)&g_10ff8a68) // EAX version
 extern HMIXER g_10ff875c;
 extern s_SNDS_SoundCapability g_10ff8738;
 extern s_SNDS_SoundCapabilityExt g_10ff80f0;

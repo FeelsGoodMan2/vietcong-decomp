@@ -14,7 +14,7 @@ static inline c_Vector3 Cross(const c_Vector3 &a, const c_Vector3 &b)
 }
 static inline float Dot(const c_Vector3 &a, const c_Vector3 &b) { return a.z * b.z + a.y * b.y + a.x * b.x; }
 
-class c_cface {
+struct c_cface {
 public:
     c_Vector3 m_v0, m_v1, m_v2; // +0x00
 };

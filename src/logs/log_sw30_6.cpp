@@ -136,7 +136,8 @@ public:
 };
 
 extern HANDLE g_110cb9f0;
-extern float g_1018c984;
+extern struct s_REN_spwiz g_1018c978;
+#define g_1018c984 (*(float *)((char *)&g_1018c978 + 0xc))
 
 void LG(unsigned long level, char *fmt, ...); // 0x10138220
 void COM_message(char *fmt, ...); // 0x101383a0

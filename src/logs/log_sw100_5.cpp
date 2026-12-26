@@ -4,7 +4,8 @@
 typedef unsigned long ulong;
 typedef unsigned int uint;
 
-struct c_Vector3 {
+class c_Vector3 {
+public:
     float x, y, z;
     c_Vector3() {}
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
@@ -91,7 +92,8 @@ extern int g_10fa62e0;
 extern int g_10ff0a50;
 extern c_Vector3 g_10fa69c8[6];
 extern float g_10fe6d70[6];
-extern int g_10fa6a34;
+extern struct s_COM_SceneLightFog g_10fa6a18;
+#define g_10fa6a34 (*(int *)((char *)&g_10fa6a18 + 0x1c))
 extern I3D_CameraProp g_10ff0a10;
 
 void LG(ulong lvl, char *fmt, ...); // 0x10138220

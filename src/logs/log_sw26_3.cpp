@@ -284,7 +284,8 @@ public:
     virtual void SetWorldMatrix(void *m); // +0x130
 };
 
-extern c_RenDevDraw *g_1036f8a0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_RenDevDraw **)&g_1036f8a0)
 extern ulong g_10338c88;
 extern s_COM_COL_sphdo *g_103320b4[256];
 

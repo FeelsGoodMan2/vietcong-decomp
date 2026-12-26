@@ -63,7 +63,8 @@ struct s_LogEventPtc {          // 0x30 bytes
 extern s_BurnFlame g_10174830[3];
 extern s_BurnQueued g_10241908[512];
 extern float g_10244f5c;
-extern s_LogEventPtc g_10fa3cf4[];
+extern struct s_PtcDef g_10fa3ce0[];
+#define g_10fa3cf4 ((s_LogEventPtc *)((char *)&g_10fa3ce0 + 0x14))
 extern HANDLE g_110cb9f0;
 
 void COM_message(char *fmt, ...); // 0x101383a0

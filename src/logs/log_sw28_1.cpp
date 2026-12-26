@@ -50,7 +50,8 @@ struct s_CNS_execommand {
 extern unsigned long g_103682e8;
 extern c_COM_ColMat *g_103682ec[26][27];
 extern c_COM_ColMat *g_10368de4[26][27];
-extern s_LogGrowType g_103698e0[];
+extern struct s_COM_GROW_type g_103698e0[];
+#define g_103698e0 ((s_LogGrowType *)&g_103698e0)
 extern s_COM_EffSph **(*g_1036a4e0)(c_Vector3 *, c_Vector3 *, unsigned long *);
 
 extern HANDLE g_110cb9f0;

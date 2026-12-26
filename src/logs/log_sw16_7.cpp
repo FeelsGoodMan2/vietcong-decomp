@@ -81,10 +81,12 @@ struct s_BFdirItem {
 extern s_BFopen *g_10241058;
 extern unsigned int g_1024105c;
 extern unsigned int g_10241060;
-extern unsigned int g_10241040;
-extern s_BFdirItem **g_10241044;
+extern struct s_BFdir g_10241040;
+#define g_10241040 (*(unsigned int *)&g_10241040)
+#define g_10241044 (*(s_BFdirItem ***)((char *)&g_10241040 + 0x4))
 extern int g_10241094;
-extern int (*g_10241088)(int, void *, int);
+extern int (__cdecl *g_10241088)(int,char *,int);
+#define g_10241088 (*(int (**)(int, void *, int))&g_10241088)
 
 int COM_fclose(void *f); // 0x10130570
 void LOG_10130670(void *p, unsigned long n); // 0x10130670

@@ -135,7 +135,8 @@ extern HANDLE g_110cb9f0;
 extern s_EFF g_10f9cd70[512];
 extern s_PtcDef g_10fa3ce0[200];
 extern I3D_CameraProp g_10ff0a10;
-extern float g_10ff0a30;
+extern struct I3D_CameraProp g_10ff0a10;
+#define g_10ff0a30 (*(float *)((char *)&g_10ff0a10 + 0x20))
 
 int REN_sphere_visible(s_sphere *s); // 0x100e4610
 void *COM_SPO_FindSectorFromPoint(c_Vector3 *p); // 0x100fe640

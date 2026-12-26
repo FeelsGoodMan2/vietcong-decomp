@@ -103,10 +103,11 @@ extern HANDLE g_110cb9f0;
 extern s_SNDdef **g_10ff7e9c;   // sounds
 extern s_SNDvoice *g_10ff8794;  // voices
 extern ulong g_10ff80e4;        // voices
-extern ulong g_10ff8198;
-extern ulong g_10ff86c8;
-extern ulong g_10ff86cc;
-extern ulong g_10ff86d0;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff8198 (*(ulong *)((char *)&g_10ff8180 + 0x18))
+#define g_10ff86c8 (*(ulong *)((char *)&g_10ff8180 + 0x548))
+#define g_10ff86cc (*(ulong *)((char *)&g_10ff8180 + 0x54c))
+#define g_10ff86d0 (*(ulong *)((char *)&g_10ff8180 + 0x550))
 
 int SNDC_SampleClose(void *h); // 0x101107c0
 int LOG_10114870(s_SNDbuf *b); // 0x10114870

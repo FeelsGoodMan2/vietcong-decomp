@@ -255,7 +255,8 @@ public:
 };
 
 extern c_RenDev *g_1036f8a0;
-extern int (*g_1018f094)(s_NOD *, int, void *);
+extern void (__cdecl *g_1018f094)(struct s_NOD *,int,void *);
+#define g_1018f094 (*(int (**)(s_NOD *, int, void *))&g_1018f094)
 
 extern s_NOD *g_10ff34ac;
 extern int g_10ff34b0;
@@ -278,7 +279,8 @@ extern void *g_10fa6934;
 extern void *g_10fa6938;
 extern float g_10fa6958;
 extern c_RenBuffer *g_10ff34a0;
-extern c_REN_lights g_10fa6300;
+extern class c_LIG g_10fa6300;
+#define g_10fa6300 (*(c_REN_lights *)&g_10fa6300)
 
 void LG(ulong lvl, char *fmt, ...); // 0x10138220
 void COM_message(char *fmt, ...); // 0x101383a0

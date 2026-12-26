@@ -210,7 +210,8 @@ struct s_SNDS_BufferFormat {
 
 extern HANDLE g_110cb9f0;
 extern int g_10ff8a6c;          // initialised
-extern int g_10ff818c;          // no sound
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff818c (*(int *)((char *)&g_10ff8180 + 0xc)) // no sound
 extern int g_10ff8178;          // music on
 extern void *g_10ff809c;        // players
 extern void *g_10ff8a60;        // musics

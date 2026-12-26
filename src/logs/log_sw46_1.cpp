@@ -30,7 +30,8 @@ struct s_GridLevel {
     s_LogLink *m_freeLink;      // +0x3c
 };
 
-extern s_GridLevel *g_1018c968;
+extern struct s_LogLinkPool *g_1018c968;
+#define g_1018c968 (*(s_GridLevel **)&g_1018c968)
 
 int LOG_10002310(s_GridLevel *t); // 0x10002310
 

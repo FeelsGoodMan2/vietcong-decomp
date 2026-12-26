@@ -75,7 +75,8 @@ struct s_BTree;
 struct s_SPO_occBox;
 struct _collision_design_template;
 
-extern s_BTree g_10ff7748;
+extern class c_SPO g_10ff76e8;
+#define g_10ff7748 (*(s_BTree *)((char *)&g_10ff76e8 + 0x60))
 extern s_SPO_item *g_10ff77ac;
 
 int LOG_10001370(s_BTree *t, void *key, void *v); // 0x10001370

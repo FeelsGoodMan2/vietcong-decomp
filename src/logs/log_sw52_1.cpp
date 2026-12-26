@@ -50,7 +50,8 @@ public:
     void AddIske(s_NOD_ls52 *n, c_ISKE_ls52 *iske);    // 0x100e4a40
 };
 
-extern c_RenList_ls52 *g_10ff34a0;
+extern class c_RenBuffer *g_10ff34a0;
+#define g_10ff34a0 (*(c_RenList_ls52 **)&g_10ff34a0)
 
 // FUNCTION: LOGS 0x10010900
 void BES_RenderSpecial(s_POS_ls52 *pos, unsigned long flags, s_NOD_ls52 *nod, unsigned long k) {
@@ -164,10 +165,13 @@ void BES_NOD_ClearTransform(s_NOD_ls52 *nod) {
 
 // ---- COM_Register_ED_UD_function -------------------------------------------
 typedef void *(*t_ED_UD_fn)(s_NOD_ls52 *, unsigned long, void *);
-extern t_ED_UD_fn g_1018f094;
-extern int g_110cb8ec;
+extern void (__cdecl *g_1018f094)(struct s_NOD *,int,void *);
+#define g_1018f094 (*(t_ED_UD_fn *)&g_1018f094)
+extern struct HINSTANCE__ *g_110cb8ec;
+#define g_110cb8ec (*(int *)&g_110cb8ec)
 extern int g_110cbaf8;
-extern int g_110cbafc;
+extern void *g_110cbafc;
+#define g_110cbafc (*(int *)&g_110cbafc)
 
 // FUNCTION: LOGS 0x10015be0
 void COM_Register_ED_UD_function(t_ED_UD_fn fn) {
@@ -209,7 +213,8 @@ public:
     void Release(int flag); // 0x1012ef10
 };
 
-extern c_Debuger_ls52 g_1106f940;
+extern struct SDB_LIST g_1106f940;
+#define g_1106f940 (*(c_Debuger_ls52 *)&g_1106f940)
 
 // FUNCTION: LOGS 0x10020820
 void COM_DebugerRelease() {
@@ -253,12 +258,14 @@ public:
     virtual void FreeItem(void *item); // +0x2dc
 };
 
-extern c_RenDevObj_ls52 *g_1036f8a0;
-extern int g_10249fe0;
-extern void *g_10249fe4;
-extern void *g_10249fe8;
-extern void *g_10249fec;
-extern void **g_10249ff0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_RenDevObj_ls52 **)&g_1036f8a0)
+extern struct s_BurnLights g_10249fe0;
+#define g_10249fe0 (*(int *)&g_10249fe0)
+#define g_10249fe4 (*(void **)((char *)&g_10249fe0 + 0x4))
+#define g_10249fe8 (*(void **)((char *)&g_10249fe0 + 0x8))
+#define g_10249fec (*(void **)((char *)&g_10249fe0 + 0xc))
+#define g_10249ff0 (*(void ***)((char *)&g_10249fe0 + 0x10))
 
 // FUNCTION: LOGS 0x10027180
 void COM_BURNLIGHT_Release() {

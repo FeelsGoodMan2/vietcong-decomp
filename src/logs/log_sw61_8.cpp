@@ -43,13 +43,15 @@ public:
 };
 
 extern c_RenDev *g_1036f8a0;
-extern c_COM_BURN_obj *g_10245fd8[0x1000];
-extern unsigned int g_1024a018;
+extern struct s_BurnLights g_10245f68;
+#define g_10245fd8 ((c_COM_BURN_obj **)((char *)&g_10245f68 + 0x70))
+extern struct s_BurnLights g_10249fe0;
+#define g_1024a018 (*(unsigned int *)((char *)&g_10249fe0 + 0x38))
 
 void *COM_SndCtrl_Create(void *p, ulong type, ulong x); // 0x10108f70
 int SNDS_PlaySound(ulong id, ulong snd, void *a, ulong b, ulong c, ulong d, ulong e, ulong f); // 0x1011b280
 
-class s_BurnLights {
+struct s_BurnLights {
 public:
     float m_radius;             // +0x00
     float m_timer;              // +0x04

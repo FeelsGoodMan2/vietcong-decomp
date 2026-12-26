@@ -170,8 +170,9 @@ extern s_SNDdef **g_10ff7e9c;   // sounds
 extern s_SNDgroup **g_10ff80d8; // groups
 extern s_SNDvoice *g_10ff8794;  // voices
 extern ulong g_10ff80e4;        // voices
-extern s_SNDS_WorldParams g_10ff86c0;
-extern ulong g_10ff86c8;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff86c0 (*(s_SNDS_WorldParams *)((char *)&g_10ff8180 + 0x540))
+#define g_10ff86c8 (*(ulong *)((char *)&g_10ff8180 + 0x548))
 extern float g_10ff8760;
 
 int SNDC_SampleClose(void *h); // 0x101107c0

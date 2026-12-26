@@ -100,10 +100,12 @@ struct s_SNDS_OptionsParams {
 };
 
 extern s_SNDdef **g_10ff7e9c;   // sounds
-extern s_SNDS_OptionsParams g_10ff86dc;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff86dc (*(s_SNDS_OptionsParams *)((char *)&g_10ff8180 + 0x55c))
 extern float g_10ff8174;
-extern ulong g_10ff873c;        // lowest frequency
-extern ulong g_10ff8740;        // highest frequency
+extern struct s_SNDS_SoundCapability g_10ff8738;
+#define g_10ff873c (*(ulong *)((char *)&g_10ff8738 + 0x4)) // lowest frequency
+#define g_10ff8740 (*(ulong *)((char *)&g_10ff8738 + 0x8)) // highest frequency
 extern ulong g_10ff8a68;        // EAX version
 extern float g_10181830[];
 extern float g_10181848[];

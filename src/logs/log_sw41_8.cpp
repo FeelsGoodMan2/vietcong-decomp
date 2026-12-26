@@ -22,8 +22,8 @@ struct s_SpyConn {
     qr_implementation_s *m_qr;  // +0x1b0
 };
 
-extern SpeexMode g_10186358;
-extern SpeexMode g_10186540;
+extern "C" SpeexMode speex_nb_mode; // 0x10186358
+extern "C" SpeexMode speex_wb_mode; // 0x10186540
 extern int g_10efce0c;
 extern HANDLE g_110cb9f0;
 
@@ -53,7 +53,7 @@ s_VoiceEnc *LOG_10099490(uint mode, int unused, int rate)
     }
     s_VoiceEnc *e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
     LOG_10130670(e, sizeof(s_VoiceEnc));
-    e->m_state = mode == 2 ? speex_encoder_init(&g_10186358) : speex_encoder_init(&g_10186540);
+    e->m_state = mode == 2 ? speex_encoder_init(&speex_nb_mode) : speex_encoder_init(&speex_wb_mode);
     speex_encoder_ctl(e->m_state, 3, &e->m_frame);
     int v = 3;
     speex_encoder_ctl(e->m_state, 0x10, &v);

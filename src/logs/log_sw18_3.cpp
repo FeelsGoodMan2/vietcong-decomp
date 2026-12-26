@@ -9,7 +9,8 @@ void BF_FileClose(void *f); // 0x1001a2c0
 void LOG_10138ad0(); // 0x10138ad0
 void COM_message(char *fmt, ...); // 0x101383a0
 
-extern char g_110cb9f8[0x8c];
+extern struct s_COM_WPOS g_110cb9f8;
+#define g_110cb9f8 ((char *)&g_110cb9f8)
 extern char g_110ce5e4[256];
 
 extern "C" __declspec(dllimport) DWORD __stdcall SHGetValueA(HKEY k, const char *sub, const char *val, DWORD *type, void *data, DWORD *n);

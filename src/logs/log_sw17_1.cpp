@@ -283,9 +283,11 @@ public:
     void M_100d6a20(c_PHS_obj *o, float b); // 0x100d6a20
 };
 
-extern c_PHS_engine g_10f1f658;
+extern class fs_world g_10f1f658;
+#define g_10f1f658 (*(c_PHS_engine *)&g_10f1f658)
 extern HANDLE g_110cb9f0;
-extern c_REN_dev *g_1036f8a0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_REN_dev **)&g_1036f8a0)
 
 int M_100ac9d0(c_PHS_obj *o); // 0x100ac9d0
 void M_100a2510(s_PHS_CreateDO *p); // 0x100a2510

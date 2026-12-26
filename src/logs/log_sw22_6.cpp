@@ -178,20 +178,24 @@ public:
 };
 
 extern c_RenDev *g_1036f8a0;
-extern c_REN_lights g_10fa6300;
+extern class c_LIG g_10fa6300;
+#define g_10fa6300 (*(c_REN_lights *)&g_10fa6300)
 extern int g_10ff34a8;
 extern s_lig_scene_lighting g_10fa6960;
 extern int g_10fa62e0;
 extern s_COM_SceneLightFog g_10fa6a18;
-extern s_RenCamera g_10ff0a10;
+extern struct I3D_CameraProp g_10ff0a10;
+#define g_10ff0a10 (*(s_RenCamera *)&g_10ff0a10)
 extern ulong g_110ce7f8;
-extern ulong g_10fa6a14;
+extern unsigned int g_10fa6a14;
+#define g_10fa6a14 (*(ulong *)&g_10fa6a14)
 extern void *g_10fa6934;
 extern void *g_10fa6938;
 extern void *g_10fa693c;
 extern uint g_10fa6930;
 extern ulong g_10fa6940;
-extern uint g_10fa6948;
+extern unsigned long g_10fa6948;
+#define g_10fa6948 (*(uint *)&g_10fa6948)
 extern int g_10fa694c;
 extern ulong g_10fa6950;
 extern float g_10fa6954;

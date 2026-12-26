@@ -20,7 +20,7 @@ public:
     unsigned long m_flags;      // +0x210
 };
 
-class c_cface {
+struct c_cface {
 public:
     c_Vector3 m_v0;             // +0x00
     int _0c[6];

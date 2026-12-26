@@ -47,7 +47,8 @@ public:
     virtual HWND GetHwnd();         // +0x60
     virtual HINSTANCE GetInstance(); // +0x64
 };
-extern c_LogOSI *g_1036f8a0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_LogOSI **)&g_1036f8a0)
 
 struct s_COM_WPOS {
     RECT m_rc[7];               // +0x00

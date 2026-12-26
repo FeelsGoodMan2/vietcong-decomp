@@ -367,7 +367,8 @@ public:
     void Update(int a); // 0x100e9650
 };
 
-extern c_REN_lights g_10fa6300;
+extern class c_LIG g_10fa6300;
+#define g_10fa6300 (*(c_REN_lights *)&g_10fa6300)
 
 inline void c_RenBuffer::Clear()
 {

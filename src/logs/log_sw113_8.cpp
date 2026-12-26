@@ -51,7 +51,8 @@ struct s_SNDvolGroup {
 
 extern HANDLE g_110cb9f0;
 extern int g_10ff8768;          // length of the sound root
-extern char g_10ff85bc[];       // sound root
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff85bc ((char *)((char *)&g_10ff8180 + 0x43c)) // sound root
 
 void *BF_FileOpen(char *name, ulong mode, int flag); // 0x1001a120
 void BF_FileClose(void *f); // 0x1001a2c0

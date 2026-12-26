@@ -181,14 +181,16 @@ extern s_BurnColor *g_10244f58;
 extern float g_10244f5c;
 extern s_NOD *g_10244f60[];
 extern s_BurnLights g_10245f68;
-extern s_BurnLightState g_10245f70;
-extern unsigned int g_10245fd0;
-extern unsigned int g_10245fd4;
-extern c_COM_BURN_obj *g_10245fd8[0x1000];
+extern struct s_BurnLights g_10245f68;
+#define g_10245f70 (*(s_BurnLightState *)((char *)&g_10245f68 + 0x8))
+#define g_10245fd0 (*(unsigned int *)((char *)&g_10245f68 + 0x68))
+#define g_10245fd4 (*(unsigned int *)((char *)&g_10245f68 + 0x6c))
+#define g_10245fd8 ((c_COM_BURN_obj **)((char *)&g_10245f68 + 0x70))
 extern unsigned int g_10249fd8;
 extern float g_10249fdc;
-extern unsigned int g_1024a018;
-extern unsigned char g_1024a01c[];
+extern struct s_BurnLights g_10249fe0;
+#define g_1024a018 (*(unsigned int *)((char *)&g_10249fe0 + 0x38))
+#define g_1024a01c ((unsigned char *)((char *)&g_10249fe0 + 0x3c))
 
 int LOG_100a3d20(void *ent); // 0x100a3d20
 s_BurnRec *LOG_10068880(char *file, char *sect, char *fmt, unsigned int *n, int a); // 0x10068880

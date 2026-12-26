@@ -351,7 +351,8 @@ void PHS_DO_Release(c_PHS_do *p, int ext);
 void COM_message(char *fmt, ...); // 0x101383a0
 
 extern void (*g_10ff7d24)(void *, int);
-extern void (*g_1036f7b0)(void *, int);
+extern void (__cdecl *g_1036f7b0)(void *,unsigned long);
+#define g_1036f7b0 (*(void (**)(void *, int))&g_1036f7b0)
 
 class c_POS {
 public:
@@ -656,7 +657,8 @@ public:
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
     virtual c_Vector3 *GetCamPos();
 };
-extern c_RenDevCam *g_1036f8a0;
+extern class c_RenDev *g_1036f8a0;
+#define g_1036f8a0 (*(c_RenDevCam **)&g_1036f8a0)
 unsigned long COM_WAY_FindSndSw(c_Vector3 *p);
 
 // STUB: LOGS 0x10109670 esi/edi swap between env and vecext

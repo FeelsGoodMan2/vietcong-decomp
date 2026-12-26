@@ -53,7 +53,8 @@ struct s_LMG_app {
     unsigned char m_4c;         // +0x4c
 };
 
-extern void (*g_1036f7b4)(int id);
+extern int g_1036f7b4;
+#define g_1036f7b4 (*(void (**)(int id))&g_1036f7b4)
 extern s_LMG_app *g_10372924;
 
 class c_LogUvPacker {

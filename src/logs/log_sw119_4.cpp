@@ -110,10 +110,12 @@ struct I3D_CameraProp {
 };
 
 extern c_RenDev *g_1036f8a0;
-extern int g_10fe6d8c;
-extern float g_10fe6d90;
-extern float g_10fe6dc0;
-extern float g_10ff0a30;
+extern struct s_REN_VideoOpt g_10fe6d88;
+#define g_10fe6d8c (*(int *)((char *)&g_10fe6d88 + 0x4))
+#define g_10fe6d90 (*(float *)((char *)&g_10fe6d88 + 0x8))
+#define g_10fe6dc0 (*(float *)((char *)&g_10fe6d88 + 0x38))
+extern struct I3D_CameraProp g_10ff0a10;
+#define g_10ff0a30 (*(float *)((char *)&g_10ff0a10 + 0x20))
 extern I3D_CameraProp g_10ff0a10;
 extern int g_10ff0a50;
 extern c_Vector3 g_10fa69c8[6];

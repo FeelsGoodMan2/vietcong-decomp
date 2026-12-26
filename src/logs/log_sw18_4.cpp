@@ -73,7 +73,8 @@ struct s_INPobjInfo {
 extern HWND g_110c9cb8;
 extern s_INPdev *g_110c9cbc;    // keyboard
 extern int g_110c9cb0;
-extern s_INPmouse g_110c9ccc;
+extern struct INP_Mouse g_110c9cc0;
+#define g_110c9ccc (*(s_INPmouse *)((char *)&g_110c9cc0 + 0xc))
 extern long g_110c9dc8;
 extern s_INPdev *g_110ca2d0;    // DirectInput
 extern s_INPdev *g_110ca338;    // mouse

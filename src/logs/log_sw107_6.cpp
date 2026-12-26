@@ -14,7 +14,7 @@ struct s_sphere {
     float m_r;
 };
 
-class c_cface {
+struct c_cface {
 public:
     int _00[19];
 };

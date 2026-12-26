@@ -73,7 +73,8 @@ struct s_LogEventPtc {          // 0x30 bytes
 extern int g_10244f50;
 extern int g_10244f54;
 extern float g_10244f5c;
-extern s_LogEventPtc g_10fa3cf4[];
+extern struct s_PtcDef g_10fa3ce0[];
+#define g_10fa3cf4 ((s_LogEventPtc *)((char *)&g_10fa3ce0 + 0x14))
 
 class c_COM_BURN_obj {
 public:

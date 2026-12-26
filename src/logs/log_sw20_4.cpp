@@ -231,7 +231,8 @@ extern ulong g_10ff8788;        // max group id
 extern s_SNDvoice *g_10ff8794;  // voices
 extern ulong g_10ff80e4;        // voices
 extern ulong g_10ff8184;        // voices
-extern s_SNDS_WorldParams g_10ff86c0;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff86c0 (*(s_SNDS_WorldParams *)((char *)&g_10ff8180 + 0x540))
 extern s_SNDS_OptionsParams g_10ff86dc;
 
 static inline void SND_AppRelease(s_SNDapp *a, s_SNDplayer *p)
@@ -300,14 +301,16 @@ extern s_SNDbuf g_10ff8a18;
 extern float g_10ff8760;
 extern float g_10ff8174;
 extern ulong g_10ff8784;
-extern ulong g_10ff8194;
-extern IKsPropertySet *g_10ff89e4;
+#define g_10ff8194 (*(ulong *)((char *)&g_10ff8180 + 0x14))
+extern struct s_SNDbuf g_10ff89d0;
+#define g_10ff89e4 (*(IKsPropertySet **)((char *)&g_10ff89d0 + 0x14))
 extern const GUID g_10160fd0;
 extern const GUID g_10161020;
 extern const GUID g_10161040;
-extern char g_10ff8134[64];
-extern char g_10ff80f0[64];
-extern void (*g_10ff8710)(int a, int b, int c);
+extern struct s_SNDS_SoundCapabilityExt g_10ff80f0;
+#define g_10ff8134 ((char *)((char *)&g_10ff80f0 + 0x44))
+#define g_10ff80f0 (*(char (*)[64])&g_10ff80f0)
+#define g_10ff8710 (*(void (**)(int a, int b, int c))((char *)&g_10ff8180 + 0x590))
 
 ulong LOG_10130f50(ulong n); // 0x10130f50
 ulong LOG_1012efe0(const char *s); // 0x1012efe0

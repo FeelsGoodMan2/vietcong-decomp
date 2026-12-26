@@ -165,7 +165,8 @@ public:
 extern c_RenDev *g_1036f8a0;
 extern c_ISKE_COL *g_10efcc70;  // collision set of the last block 0x53
 extern float g_10177794;        // 1.0f
-extern float g_10ef8c4c;        // scale from SKE_InitializeMetrics
+extern struct s_SKE_metrics g_10ef8c40;
+#define g_10ef8c4c (*(float *)((char *)&g_10ef8c40 + 0xc)) // scale from SKE_InitializeMetrics
 extern int g_10efcdf4;          // skeletons are scaled
 
 c_ISKE_COL *LOG_1006b7d0(unsigned int n); // 0x1006b7d0

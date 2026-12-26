@@ -355,7 +355,8 @@ s_NOD *BES_GetParentEntity(s_NOD *n)
     return n;
 }
 
-extern s_NOD *(*g_1018f094)(s_NOD *n, unsigned long msg, void *arg);
+extern void (__cdecl *g_1018f094)(struct s_NOD *,int,void *);
+#define g_1018f094 (*(s_NOD *(**)(s_NOD *n, unsigned long msg, void *arg))&g_1018f094)
 
 void LOG_100fea50(void *sector, I3D_obj *o); // 0x100fea50
 void *LOG_100fe5c0(void *sector, I3D_obj *o, int a, int *b); // 0x100fe5c0

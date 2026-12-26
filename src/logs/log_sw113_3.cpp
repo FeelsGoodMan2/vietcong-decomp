@@ -30,9 +30,11 @@ struct s_SNDenv {               // 0x48 bytes
 
 extern HANDLE g_110cb9f0;
 extern s_WTab *g_10ff876c;
-extern int g_10ff818c;
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff818c (*(int *)((char *)&g_10ff8180 + 0xc))
 extern s_SNDbuf g_10ff89d0;
-extern IKsPropertySet *g_10ff89e4;
+extern struct s_SNDbuf g_10ff89d0;
+#define g_10ff89e4 (*(IKsPropertySet **)((char *)&g_10ff89d0 + 0x14))
 extern const GUID g_10160fd0;
 
 void *BF_FileOpen(char *name, ulong mode); // 0x1001a0f0

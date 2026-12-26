@@ -345,8 +345,10 @@ struct s_BurnPos {
     int m_90;                   // +0x90
 };
 
-extern unsigned int g_1024a018;
-extern c_COM_BURN_obj *g_10245fd8[0x1000];
+extern struct s_BurnLights g_10249fe0;
+#define g_1024a018 (*(unsigned int *)((char *)&g_10249fe0 + 0x38))
+extern struct s_BurnLights g_10245f68;
+#define g_10245fd8 ((c_COM_BURN_obj **)((char *)&g_10245f68 + 0x70))
 
 static inline void LOG_PosRelease(c_POS *p, ulong *link)
 {

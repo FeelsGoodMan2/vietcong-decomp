@@ -116,9 +116,11 @@ extern s_NetMutex *g_10efce14;
 extern ulong g_10efce18;
 extern s_NetMutex *g_10efce1c;
 extern s_NspPlayer *g_10efce44;
-extern ulong g_10efce68;
-extern int g_10efce94;
-extern int g_10efce98;
+extern struct s_NSP_ServerInit g_10efce58;
+#define g_10efce68 (*(ulong *)((char *)&g_10efce58 + 0x10))
+extern struct s_NspClient g_10efce88;
+#define g_10efce94 (*(int *)((char *)&g_10efce88 + 0xc))
+#define g_10efce98 (*(int *)((char *)&g_10efce88 + 0x10))
 extern int g_10efcee0;
 extern int g_10efcee4;
 

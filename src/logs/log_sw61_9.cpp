@@ -78,8 +78,10 @@ struct s_BurnLights {
     void Tick(float t); // 0x100260f0
 };
 
-extern c_COM_BURN_obj *g_10245fd8[0x1000];
-extern unsigned int g_1024a018;
+extern struct s_BurnLights g_10245f68;
+#define g_10245fd8 ((c_COM_BURN_obj **)((char *)&g_10245f68 + 0x70))
+extern struct s_BurnLights g_10249fe0;
+#define g_1024a018 (*(unsigned int *)((char *)&g_10249fe0 + 0x38))
 extern int g_10244f50;
 extern int g_10244f54;
 extern float g_10244f5c;

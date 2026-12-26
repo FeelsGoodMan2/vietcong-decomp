@@ -293,7 +293,8 @@ extern float g_10ff8174;
 extern float g_10ff8760;
 extern int g_10ff80ec;
 extern char g_10ff7f98[];
-extern ulong g_10ff86f8[6];
+extern struct s_SNDS_InitData g_10ff8180;
+#define g_10ff86f8 ((ulong *)((char *)&g_10ff8180 + 0x578))
 extern void *g_10ff876c;
 extern ulong g_10ff7db8;
 extern ulong g_10ff7db4;

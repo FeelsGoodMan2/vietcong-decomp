@@ -166,7 +166,8 @@ public:
 };
 
 extern int g_10ff34b0;
-extern c_RenList *g_10ff34a0;
+extern class c_RenBuffer *g_10ff34a0;
+#define g_10ff34a0 (*(c_RenList **)&g_10ff34a0)
 
 int COM_SPO_ItemIsVisible(void *item); // 0x100fe920
 int COM_SPO_SectorInteriorIsVisible(void *sec); // 0x100fe8d0

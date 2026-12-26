@@ -133,9 +133,10 @@ void speex_encoder_destroy(void *state); // 0x1013e9d0
 
 extern int g_10efce20;
 extern s_NspPlayer *g_10efce44;
-extern f_NspSend g_10efce64;
-extern ulong g_10efce68;
-extern int g_10efce80;
+extern struct s_NSP_ServerInit g_10efce58;
+#define g_10efce64 (*(f_NspSend *)((char *)&g_10efce58 + 0xc))
+#define g_10efce68 (*(ulong *)((char *)&g_10efce58 + 0x10))
+#define g_10efce80 (*(int *)((char *)&g_10efce58 + 0x28))
 extern unsigned char *g_10efcedc;
 extern int g_10efcee0;
 extern int g_10efcee4;
@@ -190,18 +191,20 @@ struct s_NspClient {            // 0x10efce88, 0x54 bytes
 };
 
 extern s_NspClient g_10efce88;
-extern int g_10efce48[4];
+extern struct s_SNDS_BufferFormat g_10efce48;
+#define g_10efce48 ((int *)&g_10efce48)
 extern s_NSP_ClientInit g_10efce28;
-extern unsigned short g_10efcea9;
-extern unsigned short g_10efceab;
-extern unsigned short g_10efcead;
-extern ulong g_10efceb1;
-extern unsigned char g_10efceb9;
-extern void **g_10efcebc;
-extern int g_10efcec4;
-extern char *g_10efcec8;
-extern unsigned char *g_10efcecc;
-extern ulong g_10efced0;
+extern struct s_NspClient g_10efce88;
+#define g_10efcea9 (*(unsigned short *)((char *)&g_10efce88 + 0x21))
+#define g_10efceab (*(unsigned short *)((char *)&g_10efce88 + 0x23))
+#define g_10efcead (*(unsigned short *)((char *)&g_10efce88 + 0x25))
+#define g_10efceb1 (*(ulong *)((char *)&g_10efce88 + 0x29))
+#define g_10efceb9 (*(unsigned char *)((char *)&g_10efce88 + 0x31))
+#define g_10efcebc (*(void ***)((char *)&g_10efce88 + 0x34))
+#define g_10efcec4 (*(int *)((char *)&g_10efce88 + 0x3c))
+#define g_10efcec8 (*(char **)((char *)&g_10efce88 + 0x40))
+#define g_10efcecc (*(unsigned char **)((char *)&g_10efce88 + 0x44))
+#define g_10efced0 (*(ulong *)((char *)&g_10efce88 + 0x48))
 
 // FUNCTION: LOGS 0x1009afb0
 ulong NSP_Client_Init(s_NSP_ClientInit *init)

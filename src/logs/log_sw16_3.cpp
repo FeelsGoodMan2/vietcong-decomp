@@ -40,7 +40,8 @@ struct s_BTree {
     s_LogLink *m_freeLink;      // +0x3c
 };
 
-extern s_BTree *g_1018c968;
+extern struct s_LogLinkPool *g_1018c968;
+#define g_1018c968 (*(s_BTree **)&g_1018c968)
 
 int LOG_100012a0(s_BTree *t, int order, int keySize, BCMP cmp, BADD add, BADD find, BADD remove, BFREE fr);
 void *LOG_10001060(void *list, void *v); // 0x10001060

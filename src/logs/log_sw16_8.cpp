@@ -69,7 +69,8 @@ struct s_BESchunk {
     unsigned long m_size;       // +0x04
 };
 
-extern unsigned long g_101730e0[6];
+extern int g_101730e0[];
+#define g_101730e0 ((unsigned long *)&g_101730e0)
 
 void *BF_FileOpen(char *name, unsigned long mode); // 0x1001a0f0
 unsigned long BF_FileRead(void *f, void *buf, unsigned long n); // 0x1001a7a0

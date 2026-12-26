@@ -28,7 +28,8 @@ struct s_LMV_app {
     ~s_LMV_app();
 };
 
-extern s_LMG_app2 *g_10372924;
+extern struct s_LMG_app *g_10372924;
+#define g_10372924 (*(s_LMG_app2 **)&g_10372924)
 extern s_LMV_app *g_10372930;
 
 void LOG_1008b760(); // 0x1008b760

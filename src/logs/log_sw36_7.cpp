@@ -57,8 +57,9 @@ struct s_BFrecord {
 #pragma pack(pop)
 
 extern HANDLE g_110cb9f0;
-extern unsigned int g_10241040; // number of files
-extern s_BFdirItem **g_10241044;
+extern struct s_BFdir g_10241040;
+#define g_10241040 (*(unsigned int *)&g_10241040) // number of files
+#define g_10241044 (*(s_BFdirItem ***)((char *)&g_10241040 + 0x4))
 extern u64 g_10241068;          // bytes in all files
 extern unsigned char g_10173eec[16];
 

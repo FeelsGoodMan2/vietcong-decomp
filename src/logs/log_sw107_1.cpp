@@ -196,9 +196,11 @@ public:
 };
 
 extern c_RenDev *g_1036f8a0;
-extern c_Vector3 g_10ff0a10;    // camera position
-extern float g_10ff0a30;
-extern float g_1018c97c;
+extern struct I3D_CameraProp g_10ff0a10;
+#define g_10ff0a10 (*(c_Vector3 *)&g_10ff0a10) // camera position
+#define g_10ff0a30 (*(float *)((char *)&g_10ff0a10 + 0x20))
+extern struct s_REN_spwiz g_1018c978;
+#define g_1018c97c (*(float *)((char *)&g_1018c978 + 0x4))
 
 c_Vector3 LOG_10010810(c_Matrix *m); // 0x10010810
 s_NOD *COM_BES_GetLodDummyLOD(s_NOD *n); // 0x10011340

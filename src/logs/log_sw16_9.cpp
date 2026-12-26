@@ -75,9 +75,12 @@ struct s_BFsource {
 extern s_BFopen *g_10241058;
 extern unsigned int g_10241060;
 extern int g_10241084;
-extern int (*g_10241088)(int, void *, int);
-extern void *g_10241090;
-extern int g_10241040[];
+extern int (__cdecl *g_10241088)(int,char *,int);
+#define g_10241088 (*(int (**)(int, void *, int))&g_10241088)
+extern struct s_WTab *g_10241090;
+#define g_10241090 (*(void **)&g_10241090)
+extern struct s_BFdir g_10241040;
+#define g_10241040 ((int *)&g_10241040)
 extern int g_1024119c;
 
 unsigned __int64 LOG_1012f350(void *f, unsigned __int64 pos, unsigned long mode); // 0x1012f350

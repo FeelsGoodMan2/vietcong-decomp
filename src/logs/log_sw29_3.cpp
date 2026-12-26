@@ -99,9 +99,10 @@ extern HANDLE g_110cb9f0;
 extern unsigned long g_110ce808;
 extern int g_10176438;
 extern s_GrassOut g_1036f808;
-extern float g_1036f85c;
-extern float g_1036f860;
-extern float g_1036f864;
+extern float g_1036f828[];
+#define g_1036f85c (*(float *)((char *)&g_1036f828 + 0x34))
+#define g_1036f860 (*(float *)((char *)&g_1036f828 + 0x38))
+#define g_1036f864 (*(float *)((char *)&g_1036f828 + 0x3c))
 extern float g_1036f868;
 extern float g_1036f86c;
 extern int g_1036f870;
