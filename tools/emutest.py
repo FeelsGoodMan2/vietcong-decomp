@@ -4,8 +4,8 @@ Emulates the original function from the DLL and ours from build/<module>/*.obj o
 compares what can be seen from outside: calls with their arguments, memory writes (at every call and at the end)
 and the return value. For functions marked STUB, whose bytes differ. Build first: tools/build.ps1 <module>.
 
-Usage: .venv/Scripts/python tools/emutest.py game|logs 0xADDR... [options]
-       .venv/Scripts/python tools/emutest.py game|logs --all [--jobs 12] [--seconds 20] [--out FILE]
+Usage: .venv/Scripts/python tools/emutest.py game|logs|pd3d8 0xADDR... [options]
+       .venv/Scripts/python tools/emutest.py game|logs|pd3d8 --all [--jobs 12] [--seconds 20] [--out FILE]
 
 Verdicts
   DIFF   the first difference, with the input that shows it; worth a look by a human
@@ -1302,7 +1302,7 @@ def report(module, addr, verdict, text, seconds):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("module", choices=("game", "logs"))
+    ap.add_argument("module", choices=("game", "logs", "pd3d8"))
     ap.add_argument("addresses", nargs="*", metavar="0xADDR")
     ap.add_argument("--all", action="store_true", help="every function marked STUB")
     ap.add_argument("--jobs", type=int, default=12)
