@@ -216,9 +216,9 @@ void LOG_100fc860(c_Vector3 *p, float *r, unsigned int n, s_NOD *nod); // 0x100f
 void LOG_100fcaf0(c_Vector3 *p, float *r, unsigned int n, s_NOD *nod); // 0x100fcaf0
 void LOG_100fcf50(void *sec, c_Vector3 *from, c_Vector3 *to, s_SPO_sector **secOut, c_Vector3 *out); // 0x100fcf50
 void LOG_100fd270(s_SPO_design *d); // 0x100fd270
-void LOG_100feb20(); // 0x100feb20
-void LOG_100ff090(); // 0x100ff090
-void LOG_100ff3d0(); // 0x100ff3d0
+void LOG_100feb20(struct s_SPO_area *list); // 0x100feb20
+void LOG_100ff090(struct s_SPO_area *list); // 0x100ff090
+void LOG_100ff3d0(struct s_SPO_area *list); // 0x100ff3d0
 _collision_design_template *LOG_10103760(int nIdx, int nVert); // 0x10103760
 int LOG_101037f0(_collision_design_template *t); // 0x101037f0
 int LOG_10103830(); // 0x10103830
@@ -576,15 +576,15 @@ void COM_SPO_RemoveItem(void *sec, void *item)
 void COM_SPO_UpdateHelpDrawStates(int a, int b, int c)
 {
     if (a == 1)
-        LOG_10103f90(LOG_100feb20);
+        LOG_10103f90((void (*)())LOG_100feb20);
     else
         LOG_10103f90(0);
     if (b == 1)
-        LOG_10103fa0(LOG_100ff090);
+        LOG_10103fa0((void (*)())LOG_100ff090);
     else
         LOG_10103fa0(0);
     if (c == 1)
-        LOG_10103fb0(LOG_100ff3d0);
+        LOG_10103fb0((void (*)())LOG_100ff3d0);
     else
         LOG_10103fb0(0);
 }

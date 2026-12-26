@@ -1627,6 +1627,7 @@ address,name,size,match
 0x100c7210,fs_world::M_100c7210,4240,20.97
 0x100c8560,fs_world::M_100c8560,1664,31.19
 0x100c8b80,fs_worldB::M_100c8b80,1168,22.43
+0x100c9020,fs_worldC::M_100c9020,960,83.02
 0x100c93e0,fs_world::M_100c93e0,4144,13.03
 0x100ca5b0,fs_world::M_100ca5b0,1120,100.00
 0x100caa10,fs_world::M_100caa10,6432,14.37
@@ -1682,9 +1683,16 @@ address,name,size,match
 0x100d9480,LOG_100d9480,576,16.67
 0x100d96c0,LOG_100d96c0,3504,9.82
 0x100da690,LOG_100da690,2384,13.21
+0x100db1a0,LOG_100db1a0,320,31.56
 0x100db2f0,LOG_100db2f0,2624,20.46
 0x100dbe40,LOG_100dbe40,1120,11.88
+0x100dc320,LOG_100dc320,928,11.96
+0x100dc6f0,LOG_100dc6f0,208,93.27
+0x100dc7c0,LOG_100dc7c0,208,93.27
+0x100dc890,LOG_100dc890,416,43.51
+0x100dca20,LOG_100dca20,192,100.00
 0x100dcae0,LOG_100dcae0,112,100.00
+0x100dcb50,LOG_100dcb50,352,98.01
 0x100dccb0,LOG_100dccb0,592,38.68
 0x100dcef0,LOG_100dcef0,176,19.89
 0x100dcfa0,COM_LinePlaneCollision,48,100.00
@@ -1771,9 +1779,13 @@ address,name,size,match
 0x100e74d0,c_SEC::Release,208,100.00
 0x100e75a0,c_SEC::Render,368,100.00
 0x100e7710,c_SEC::M_100e7710,2832,19.84
+0x100e8230,c_ISKE_ls52::SetPos4,960,15.52
 0x100e8610,LOG_100e8610,48,100.00
 0x100e8640,LOG_100e8640,112,100.00
 0x100e86b0,LOG_100e86b0,800,33.88
+0x100e8a60,LOG_100e8a60,16,100.00
+0x100e8a70,c_REN_Ocluder::Render,256,25.39
+0x100e8b60,c_ISKE_ls52::SetPos2,592,15.20
 0x100e8dc0,c_REN_Ocluder::Release,80,100.00
 0x100e8e10,c_REN_Ocluder::Compute,224,100.00
 0x100e8ef0,REN_DB_SetSize,288,100.00
@@ -1791,6 +1803,7 @@ address,name,size,match
 0x100e9600,COM_REN_GetSceneLighting,32,100.00
 0x100e9620,COM_REN_GetSceneLightingTrue,16,100.00
 0x100e9630,COM_REN_SetSceneLighting,32,100.00
+0x100e9650,c_REN_lights::Update,816,12.13
 0x100e9980,c_REN_lights::UpdateLighting,32,100.00
 0x100e99a0,COM_RenderSphere,1440,18.19
 0x100e9f50,REN_Set_COM_GAM_props,16,100.00
@@ -1815,6 +1828,7 @@ address,name,size,match
 0x100ea7d0,COM_LDR_UpdAlpha,16,100.00
 0x100ea7e0,COM_LDR_DoRender,64,100.00
 0x100ea820,COM_LDR_Check,208,100.00
+0x100ea8f0,COM_LDR_RenderDownload,688,28.34
 0x100eabb0,COM_LDR_Download_Init,48,100.00
 0x100eabe0,COM_LDR_Download_Release,48,100.00
 0x100eac10,COM_RenderFacesOverScreen,192,100.00
@@ -1823,6 +1837,7 @@ address,name,size,match
 0x100eadb0,REN_Get_REN_camera,16,100.00
 0x100eadc0,REN_GetVideoOpt,16,100.00
 0x100eadf0,c_LogInteger::c_LogInteger,96,100.00
+0x100eae50,c_LogInteger::Decode,176,100.00
 0x100eaf00,c_LogInteger::Randomize,528,100.00
 0x100eb110,c_LogInteger::c_LogInteger,64,100.00
 0x100eb150,LOG_100eb150,240,100.00
@@ -1854,6 +1869,7 @@ address,name,size,match
 0x100ed240,LOG_100ed240,128,100.00
 0x100ed2c0,LOG_100ed2c0,512,100.00
 0x100ed4c0,LOG_100ed4c0,944,70.13
+0x100ed870,LOG_100ed870,560,14.82
 0x100eda90,LOG_100eda90,80,100.00
 0x100edae0,LOG_100edae0,688,50.29
 0x100edd70,LOG_100edd70,800,24.50
@@ -1989,7 +2005,10 @@ address,name,size,match
 0x100fe970,LOG_100fe970,224,100.00
 0x100fea50,COM_SPO_RemoveItem,112,100.00
 0x100feac0,COM_SPO_UpdateHelpDrawStates,96,100.00
+0x100feb20,LOG_100feb20,832,17.43
 0x100fee60,LOG_100fee60,560,100.00
+0x100ff090,LOG_100ff090,832,16.83
+0x100ff3d0,LOG_100ff3d0,832,17.07
 0x100ff710,COM_SPO_UpdateSectorDependances,176,100.00
 0x100ff7c0,COM_SPO_UpdateSectorItemsDependences,32,100.00
 0x100ff7e0,COM_SPO_ClearLightsSectors,32,100.00
