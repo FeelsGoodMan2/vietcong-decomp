@@ -251,6 +251,9 @@ static inline void SND_AppRelease(s_SNDapp *a, s_SNDplayer *p)
 }
 
 
+// the VC6 headers have only the versions without the 8; the interfaces used here are the same
+extern "C" HRESULT WINAPI DirectSoundCreate8(const GUID *guid, LPDIRECTSOUND *ds, LPUNKNOWN outer);
+extern "C" HRESULT WINAPI DirectSoundCaptureCreate8(const GUID *guid, LPDIRECTSOUNDCAPTURE *ds, LPUNKNOWN outer);
 extern IDirectSound *g_10ff8764;
 extern IDirectSoundCapture *g_10ff8718;
 
@@ -460,7 +463,7 @@ int LOG_10114870(s_SNDbuf *b)
 // FUNCTION: LOGS 0x101148e0
 int LOG_101148e0(HWND hwnd, s_SNDS_BufferFormat *fmt)
 {
-    if (DirectSoundCreate(0, &g_10ff8764, 0) < 0) {
+    if (DirectSoundCreate8(0, &g_10ff8764, 0) < 0) {
         if (g_10ff8a74) {
             MessageBoxA(0, "No soundcard installed on your system or drivers mising!", "Fatal error", 0);
             g_10ff8a74 = 1;
@@ -480,7 +483,7 @@ int LOG_101148e0(HWND hwnd, s_SNDS_BufferFormat *fmt)
         LG(1, "!SNDS_Init: Initialization of primary buffer failed");
         goto fail;
     }
-    if (DirectSoundCaptureCreate(0, &g_10ff8718, 0) < 0) {
+    if (DirectSoundCaptureCreate8(0, &g_10ff8718, 0) < 0) {
         LG(1, "!SNDS_Init: initialization of prefered sound capture interface failed");
     fail:
         g_10ff8764->Release();

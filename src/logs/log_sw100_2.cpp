@@ -24,7 +24,7 @@ extern int g_110ce80c;
 extern char g_110ce810[6][1024];
 
 void COM_message(char *fmt, ...); // 0x101383a0
-void LOG_10139e30(int lvl, char *fmt, ...); // 0x10139e30
+void LOG_10139e30(void *f, char *fmt, ...); // 0x10139e30
 void LOG_1013b3a0(struct _EXCEPTION_POINTERS *ep, char *name); // 0x1013b3a0
 
 static inline int LOG_NoFile()

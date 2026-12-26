@@ -110,7 +110,8 @@ def main():
     mod, log, out = sys.argv[1:4]
     m, size = Module(mod), sizes(mod)
     paths = {os.path.splitext(os.path.basename(p))[0].lower(): p for p in glob.glob(os.path.join(ROOT, "src", mod, "**", "*.c*"), recursive=True)}
-    pairs, bad, seen = [], [], set()
+    bad, seen = [], set()
+    pairs = [("_DirectInput8Create@20", "_DirectInput8Create")]   # imported by its undecorated name (libs/dinput8.def)
     for line in open(log, errors="replace"):
         x = re.match(r"(\S+?)\.obj : error LNK2001: unresolved external symbol (.*)", line)
         if not x:
@@ -125,6 +126,8 @@ def main():
         if a not in m.notes:
             continue
         d = m.symbol.get(a)
+        if s == pairs[0][0]:
+            continue
         if not d or d == s or s in seen:
             continue
         c, f = shape(s, size), shape(d, size)

@@ -28,6 +28,7 @@ HANDLE LOG_101309c0(int owner); // 0x101309c0
 ulong LOG_10130a40(HANDLE h, int set); // 0x10130a40
 ulong LOG_10130d40(); // 0x10130d40
 int LOG_10130d50(s_WTab *t, ulong id, void *obj, ulong timeout); // 0x10130d50
+int LOG_10130dd0(s_WTab *t, int b, int c); // 0x10130dd0
 int LOG_10130e10(s_WTab *t, int idx, ulong *id, s_QMsg **out); // 0x10130e10
 ulong LOG_10130e30(s_WTab *t, ulong id); // 0x10130e30
 s_WTab *LOG_10130f00(void *release, int a); // 0x10130f00
@@ -232,5 +233,32 @@ int c_UNET_Connection::Recv(ulong *id, int *type, int *size, int *data)
     LOG_10130e30(m_14, n);
     *type = m->m_0;
     *id = n;
+    return 0;
+}
+
+// STUB: LOGS 0x101267a0 register choice for m_14 before the pushes
+int c_UNET_Connection::V6(int id, int len)
+{
+    s_QMsg *m;
+    int r = LOG_10130dd0(m_14, id, (int)&m);
+    if (r) {
+        if (r != 0xc && r != 3)
+            return 0xff;
+        return 7;
+    }
+    switch (m->m_0) {
+    case 1:
+        if (len && (uint)len < (uint)(m->m_c - m->m_10)) {
+            m->m_10 += len;
+            LOG_10130e30(m_14, id);
+            return 0;
+        }
+        LOG_10130e30(m_14, id);
+        break;
+    default:
+        LOG_10130e30(m_14, id);
+        break;
+    }
+    LOG_10130e30(m_14, id);
     return 0;
 }

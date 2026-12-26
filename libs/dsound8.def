@@ -1,0 +1,5 @@
+LIBRARY DSOUND.dll
+EXPORTS
+    GetDeviceID@8 @9 NONAME
+    DirectSoundCreate8@12 @11 NONAME
+    DirectSoundCaptureCreate8@12 @12 NONAME
