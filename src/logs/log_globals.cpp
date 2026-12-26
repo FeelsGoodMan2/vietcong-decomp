@@ -1682,6 +1682,7 @@ int g_10fe6d64;
 float g_10fe6d68;
 float g_10fe6d70[6];
 struct s_REN_VideoOpt g_10fe6d88;
+struct c_cface *g_10fe6dd0[10000];
 struct I3D_CameraProp g_10ff0a10;
 int g_10ff0a50;
 float g_10ff3488;
