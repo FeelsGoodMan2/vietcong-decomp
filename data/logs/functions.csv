@@ -1334,10 +1334,7 @@ address,size,name,kind
 0x1008f5a0,466,?COM_MSHDEF_XLoadSpeech@@YAPAXPAXPAD@Z,export
 0x1008f780,158,?COM_MSHDEF_XGetSpeechPhase@@YAXPAUs_COM_speech_phase@@@Z,export
 0x1008f820,169,,code
-0x1008f8d0,311,,code
-0x1008fa07,105,,code
-0x1008fa70,1070,,code
-0x1008fe9e,7234,,code
+0x1008f8d0,8616,,code
 0x10091ae0,544,,code
 0x10091d00,184,,code
 0x10091dc0,102,,code

@@ -341,6 +341,7 @@ struct s_SkelLoad {
     void **m_out;               // +0x00
     s_NOD *m_nod;               // +0x04
     int m_8;                    // +0x08
+    int m_c;                    // +0x0c, flags, written by 1008f8d0
 };
 
 int LOG_1008f8d0(s_SkelLoad *s, char *buf, unsigned int pos, unsigned int size, int a, int b); // 0x1008f8d0
