@@ -22,7 +22,8 @@ struct s_UTXTlang {
 };
 
 extern HANDLE g_110cb9f0;
-extern s_UTXTlang g_10ff94b8[];
+extern struct s_UTXT_init_languages g_10ff94b0;
+#define g_10ff94b8 ((s_UTXTlang *)((char *)&g_10ff94b0 + 0x8))
 extern ulong g_10ff9800[60000];
 extern unsigned short *g_11034184[60000];
 extern ulong g_1106eb04;

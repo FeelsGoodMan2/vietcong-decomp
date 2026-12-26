@@ -259,6 +259,7 @@ address,size,name,kind
 0x1001e760,372,,code
 0x1001e8e0,200,,code
 0x1001e9b0,1456,,code
+0x1001ed70,496,,code
 0x1001ef60,4338,,code
 0x10020060,775,,code
 0x10020370,824,,code
@@ -1468,6 +1469,7 @@ address,size,name,kind
 0x1009dd10,459,,code
 0x1009dee0,912,,code
 0x1009e270,1606,,code
+0x1009e6c0,502,,code
 0x1009e8c0,622,?NET_SetGameServerInfo@@YAIPAXPAD111K@Z,export
 0x1009eb30,611,?NET_SendUsageStatistics@@YAIPAXPAUs_NetStatistics@@@Z,export
 0x1009eda0,362,?NET_GetHostInfo_String@@YAIPAX0PAD11PAK@Z,export

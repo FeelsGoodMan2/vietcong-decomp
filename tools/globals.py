@@ -31,7 +31,7 @@ KNOWN = {"tagRECT": 16, "_GUID": 16, "HWND__": 4, "HINSTANCE__": 4, "HMENU__": 4
          "HICON__": 4, "tagOFNA": 76, "HMIXER__": 4, "HBRUSH__": 4, "tagSIZE": 8, "_SYSTEMTIME": 16, "_FILETIME": 8, "tagMSG": 28, "_IMAGELIST": 4, "_MEMORYSTATUS": 32}
 
 # structs that no file spells out completely, or that some file makes too long
-STRUCT = {"s_SNDbuf": 0x48, "s_REN_VideoOpt": 0x40, "INP_Mouse": 0x108}
+STRUCT = {"s_SNDbuf": 0x48, "s_REN_VideoOpt": 0x40, "INP_Mouse": 0x108, "s_UTXT_init_languages": 0x350, "s_SdbFind": 0xc}
 
 
 def undefined(path):
