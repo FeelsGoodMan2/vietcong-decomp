@@ -16,11 +16,24 @@ struct gt3;
 struct st3box {
     float min[3];
     float max[3];
-    unsigned long _18;
+    union {
+        unsigned long _18;
+        float vol;
+    };
 };
 __declspec(dllimport) gt3 *gt3create(st3box *box);
 __declspec(dllimport) unsigned int gt3newtable(gt3 *t, float a, float b, float c);
 __declspec(dllimport) gt3 *gt3delete(gt3 *t);
+__declspec(dllimport) unsigned int gt3insert(gt3 *t, st3box *box, void *item);
+__declspec(dllimport) unsigned int gt3remove(gt3 *t, st3box *box, void *item);
+__declspec(dllimport) unsigned int gt3search(gt3 *t, st3box *box, void **out, unsigned int max);
+
+struct s_lig_scene_lighting {
+    float amb_r, amb_g, amb_b;      // +0x00
+    float dir_x, dir_y, dir_z;      // +0x0c
+    float dif_r, dif_g, dif_b;      // +0x18
+};
+__declspec(dllimport) s_lig_scene_lighting *COM_REN_GetSceneLighting();
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 __declspec(dllimport) void COM_WPOS_Get(unsigned long id, RECT *rect, unsigned long *flags);
 
@@ -29,12 +42,28 @@ struct I3D_state {
     unsigned long m_data[14];
 };
 
-// Material, same layout as in pdcs.dll (only the fields used so far).
+// Material, same layout as in pdcs.dll (SIZE 0x78).
 struct I3D_material {
-    unsigned char _00[0x08];
+    unsigned long m_00;             // +0x00
+    unsigned long m_04;             // +0x04
     char m_name[0x20];              // +0x08
     char *m_maps[5];                // +0x28
-    unsigned char _3c[0x38];
+    unsigned long m_3c;             // +0x3c
+    int m_tex;                      // +0x40
+    unsigned long m_44;             // +0x44
+    unsigned long m_48;             // +0x48
+    unsigned long m_4c;             // +0x4c
+    unsigned long m_50;             // +0x50
+    unsigned long m_54;             // +0x54
+    unsigned long m_58;             // +0x58
+    unsigned long m_5c;             // +0x5c
+    unsigned long m_60;             // +0x60
+    unsigned long m_64;             // +0x64
+    unsigned long m_68;             // +0x68
+    unsigned long m_6c;             // +0x6c
+    unsigned char m_70;             // +0x70
+    unsigned char m_71;             // +0x71
+    unsigned char _72[2];
     int m_refs;                     // +0x74
 
     void Release();                 // 0x1001a340
@@ -78,15 +107,19 @@ struct PD8_texture {
     D3DFORMAT m_format;             // +0x30
     unsigned int m_firstLevel;      // +0x34
     unsigned char m_38;             // +0x38
-    unsigned char _39[7];
+    unsigned char _39[3];
+    unsigned long m_3c;             // +0x3c
     int m_40;                       // +0x40
 };
 
 // SIZE 0x18
 struct PD8_fontChar {
-    unsigned char _00[0x10];
+    float m_u0;                     // +0x00
+    float m_v0;                     // +0x04
+    float m_u1;                     // +0x08
+    float m_v1;                     // +0x0c
     float m_width;                  // +0x10
-    unsigned long _14;
+    float m_height;                 // +0x14
 };
 
 // Bitmap font: glyphs indexed by character code (only the fields used so far).
@@ -119,6 +152,21 @@ struct PD8_sprite {
 inline DWORD F2DW(float f) { return *(DWORD *)&f; }
 
 // SIZE 0x34
+struct PD8_modeDepth {
+    UINT m_bpp;                     // +0x00
+    D3DFORMAT m_format;             // +0x04
+    UINT m_numRefreshes;            // +0x08
+    UINT m_refreshes[10];           // +0x0c
+};
+
+// SIZE 0xdc (allocated in Vf000)
+struct PD8_modeFull {
+    UINT m_width;                   // +0x00
+    UINT m_height;                  // +0x04
+    UINT m_numDepths;               // +0x08
+    PD8_modeDepth m_depths[4];      // +0x0c
+};
+
 // Display mode of an enumerated adapter (only the fields used so far).
 struct PD8_mode {
     int m_width;                    // +0x00
@@ -156,11 +204,15 @@ struct PD8_shPass {
 struct PD8_shader {
     unsigned int m_numPasses;       // +0x00
     PD8_shPass *m_passes;           // +0x04
+    unsigned int m_08;              // +0x08
 };
 
-// Render state built by PD8_BuildStageState (only its size is known so far).
+// Render state built by PD8_BuildStageState (SIZE 0x44).
 struct PD8_stageState {
-    unsigned char _00[0x44];
+    int m_tex[4];                   // +0x00
+    unsigned long m_mode[4];        // +0x10
+    unsigned char m_hasUv[4];       // +0x20
+    float m_uv[4][2];               // +0x24
 };
 
 // Entry of the texture reference list after g_mtex.
@@ -175,6 +227,7 @@ public:
     PD8_texRefList() { m_count = 0; }
     ~PD8_texRefList() { m_count = 0; }
     int Find(const char *name);     // 0x10015fc0
+    int Insert(int texId);          // 0x10016120
 
     int m_count;                    // +0x00
     PD8_texRef m_refs[1];           // +0x04
@@ -256,20 +309,262 @@ struct PD8_node {
     PD8_holder *m_44;               // +0x44
 };
 
+// Mesh part inside I3D_meshDesc (SIZE 0x1c).
+struct PD8_meshPart {
+    I3D_material *m_mat;            // +0x00
+    unsigned int m_numVerts;        // +0x04
+    unsigned long m_fvf;            // +0x08
+    unsigned int m_stride;          // +0x0c
+    unsigned int m_numFaces;        // +0x10
+    const BYTE *m_verts;            // +0x14
+    const DWORD *m_indices;         // +0x18
+};
+
 // Mesh description passed to Vf091 (only the fields used so far).
 struct I3D_meshDesc {
     unsigned int m_numParts;        // +0x00
+    unsigned long _04;
+    unsigned long _08;
+    PD8_meshPart *m_parts;          // +0x0c
 };
 
-// Texture database (TEXdb in pdcs.dll).
+// Texture database (TEXdb / TEXdir / TEXentry in pdcs.dll).
+struct PD8_texentry {
+    char *name;                     // +0x00
+    int m_04;                       // +0x04
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+};
+
+struct _iobuf;
+
+struct PD8_texdir {
+    void AddEntry(const char *path, int level, int sublevel);   // 0x1001b8a0
+    void Write(struct _iobuf *fp);                              // 0x1001b9c0
+    void Read(void *file);                                      // 0x1001baa0
+
+    const char *FindEntry(int level, int sublevel, int variant) const
+    {
+        for (unsigned int i = 0; i < m_numEntries; i++) {
+            if (m_entries[i].m_04 == level && m_entries[i].m_08 == sublevel && m_entries[i].m_0c == variant)
+                return m_entries[i].name;
+        }
+        return NULL;
+    }
+
+    char *m_name;                   // +0x00
+    int m_nameLen;                  // +0x04
+    unsigned int m_numEntries;      // +0x08
+    PD8_texentry *m_entries;        // +0x0c
+};
+
 struct PD8_texdb {
-    void Close();                   // 0x1001c230
-    int Open(const char *name);     // 0x1001c330
+    int AddName(const char *name, int insert);                  // 0x1001bb90
+    PD8_texdir *FindDir(const char *name, int *pos);            // 0x1001bdb0
+    void AddFile(const char *path, int level, int sublevel);    // 0x1001bef0
+    void AddPath(const char *path);                             // 0x1001c070
+    void Close();                                               // 0x1001c230
+    int Open(const char *name);                                 // 0x1001c330
+    void Save(const char *name);                                // 0x1001c470
+
+    unsigned int m_numDirs;         // +0x000
+    unsigned int m_maxDirs;         // +0x004
+    PD8_texdir *m_dirs;             // +0x008
+    unsigned int m_numNames;        // +0x00c
+    char *m_names[0x200];           // +0x010
+    int m_nameLens[0x200];          // +0x810
 };
 
 // SIZE 0xc
 struct S_vector {
     float x, y, z;
+
+    S_vector operator-(S_vector v) const;           // 0x10008120
+    float Dot(S_vector v) const;                    // 0x100083a0
+    S_vector Cross(S_vector v) const;               // 0x100083c0
+    void Normalize();                               // 0x10008420
+};
+
+struct PD8_prs {
+    float px, py, pz;               // +0x00
+    float rx, ry, rz;               // +0x0c
+    float sx, sy, sz;               // +0x18
+};
+
+// Frame / transform node (only the fields used so far).
+struct PD8_frame {
+    PD8_frame *m_parent;            // +0x00
+    unsigned int m_numDeps;         // +0x04
+    unsigned long **m_deps;         // +0x08
+    D3DMATRIX m_worldMat;           // +0x0c
+    S_vector m_worldScale;          // +0x4c
+    float m_maxScale;               // +0x58
+    PD8_prs *m_prs;                 // +0x5c
+    unsigned long _60;
+    unsigned long m_flags;          // +0x64
+    D3DMATRIX *m_localMat;          // +0x68
+
+    D3DMATRIX UpdateMatrix();                       // 0x10003e00
+    int HasFlag4();                                 // 0x100041e0
+    int HasFlag8();                                 // 0x10011ea0
+    void UpdateScale(S_vector *out);                // 0x10011ec0
+};
+
+struct PD8_fmtInfo {
+    unsigned char rLoss;            // +0x00
+    unsigned char rShift;           // +0x01
+    unsigned char gLoss;            // +0x02
+    unsigned char gShift;           // +0x03
+    unsigned char bLoss;            // +0x04
+    unsigned char bShift;           // +0x05
+    unsigned char aLoss;            // +0x06
+    unsigned char aShift;           // +0x07
+    unsigned char bpp;              // +0x08
+};
+
+// SIZE 0x68
+struct PD8_meshBlock {
+    I3D_material *m_mat;            // +0x00
+    unsigned long _04;
+    unsigned int m_08;              // +0x08
+    unsigned int m_0c;              // +0x0c
+    int *m_10;                      // +0x10
+    S_vector m_spherePos;           // +0x14
+    float m_sphereRad;              // +0x20
+    unsigned int m_vbStride;        // +0x24
+    unsigned int m_28;              // +0x28
+    unsigned int m_2c;              // +0x2c
+    unsigned int m_posOff;          // +0x30
+    unsigned int m_34;              // +0x34
+    unsigned int m_normOff;         // +0x38
+    unsigned int m_3c;              // +0x3c
+    unsigned int m_40;              // +0x40
+    S_vector *m_44;                 // +0x44
+    unsigned long *m_48;            // +0x48
+    S_vector *m_4c;                 // +0x4c
+    void *m_50;                     // +0x50
+    void *m_54;                     // +0x54
+    void *m_58;                     // +0x58
+    unsigned long m_5c;             // +0x5c
+    IDirect3DVertexBuffer8 *m_vb;   // +0x60
+    IDirect3DIndexBuffer8 *m_ib;    // +0x64
+
+    void Free();                                    // 0x10011fc0
+    void UploadPosNormColor();                      // 0x100120a0
+    void UploadUVs();                               // 0x10012170
+    void ReleaseBuffers();                          // 0x10012310
+    void CreateBuffers();                           // 0x10012210
+    void Render(struct I3D_obj *obj, int flags);    // 0x1000ff30
+};
+
+struct PD8_volume {
+    PD8_volume *m_parent;           // +0x00
+    unsigned int m_numChildren;     // +0x04
+    void **m_children;              // +0x08
+    unsigned char _0c[0x50];
+    void *m_5c;                     // +0x5c
+    int m_refs;                     // +0x60
+    unsigned long m_childKey;       // +0x64
+    void *m_68;                     // +0x68
+
+    void Release(void *child);                      // 0x10011df0
+};
+
+struct _collision_design_template;
+class c_SPO_Walker;
+
+struct PD8_collision {
+    unsigned long _00;
+    unsigned long _04;
+    _collision_design_template *m_tmpl; // +0x08
+    unsigned long _0c;
+    PD8_volume *m_volume;           // +0x10
+    unsigned long m_childKey;       // +0x14
+};
+
+struct PD8_nodeLink {
+    unsigned char _00[0x10];
+    PD8_nodeLink *m_next;           // +0x10
+};
+
+struct PD8_movieBuf {
+    void *m_base;                   // +0x00
+    unsigned long m_reserved;       // +0x04
+    unsigned long m_committed;      // +0x08
+    unsigned long m_used;           // +0x0c
+};
+
+struct st_img_imageinfo {
+    unsigned long m_00;             // +0x00
+    unsigned int m_width;           // +0x04
+    unsigned int m_height;          // +0x08
+    unsigned long m_flags;          // +0x0c
+    unsigned int m_dataSize;        // +0x10
+    unsigned int m_bpp;             // +0x14
+    D3DFORMAT m_format;             // +0x18
+    unsigned int m_mipCount;        // +0x1c
+    unsigned char *m_data;          // +0x20
+};
+
+struct PD8_mesh {
+    unsigned int m_numBlocks;       // +0x00
+    PD8_meshBlock *m_blocks;        // +0x04
+    int m_08;                       // +0x08
+    int m_0c;                       // +0x0c
+    unsigned int m_10;              // +0x10
+};
+
+struct PD8_objOwner {
+    unsigned long _00;
+    PD8_frame *m_frame;             // +0x04
+    char m_name[1];                 // +0x08
+};
+
+struct PD8_objProps {
+    unsigned long m_flags;          // +0x00
+    int m_04;                       // +0x04
+    unsigned char m_08;             // +0x08
+    unsigned char _09[3];
+    int m_0c;                       // +0x0c
+    int m_10;                       // +0x10
+    float m_14;                     // +0x14
+    float m_18;                     // +0x18
+};
+
+struct I3D_obj;
+
+struct PD8_lodGroup {
+    unsigned long m_00;             // +0x00
+    unsigned int m_count;           // +0x04
+    unsigned long *m_08;            // +0x08
+    I3D_obj **m_objs;               // +0x0c
+};
+
+struct PD8_objBounds {
+    S_vector m_localPos;            // +0x00
+    S_vector m_worldPos;            // +0x0c
+    float m_rad;                    // +0x18
+    PD8_frame *m_frame;             // +0x1c
+    unsigned long m_flags;          // +0x20
+};
+
+struct PD8_blockData {
+    int m_valid;                    // +0x00
+    unsigned int m_block;           // +0x04
+    unsigned int m_numFaces;        // +0x08
+    S_vector *m_verts;              // +0x0c
+    I3D_material **m_faceMats;      // +0x10
+};
+
+struct PD8_vertUvOut {
+    unsigned int m_numVerts;        // +0x00
+    BYTE *m_buf;                    // +0x04
+};
+
+struct PD8_setTexMsg {
+    int m_useAlt;                   // +0x00
+    unsigned int m_block;           // +0x04
+    int m_tex;                      // +0x08
 };
 
 // Camera parameters read by Vf031 (only the fields used so far).
@@ -282,21 +577,25 @@ struct PD8_camera {
     unsigned long _1c[2];
     S_vector m_dir;                 // +0x24
     S_vector m_up;                  // +0x30
+    int m_3c;                       // +0x3c
 };
 
-// Parameters block referenced by PD8_item::m_params (only the fields used so far).
+// Parameters block referenced by PD8_item::m_params (SIZE 0x44).
+struct PD8_item;
 struct PD8_itemParams {
     float m_00;                     // +0x00
     float m_04;                     // +0x04
     float m_08;                     // +0x08
     float m_0c;                     // +0x0c
-    unsigned char _10[0x08];
+    float m_10;                     // +0x10
+    float m_14;                     // +0x14
     float m_18;                     // +0x18
     float m_1c;                     // +0x1c
     unsigned long m_flags;          // +0x20
-    unsigned long _24;
+    PD8_frame *m_24;                // +0x24
     S_vector m_28;                  // +0x28
     S_vector m_34;                  // +0x34
+    PD8_item *m_item;               // +0x40
 
     float GetNear() const { return m_18; }
     float GetFar() const { return m_1c; }
@@ -306,20 +605,37 @@ struct PD8_itemParams {
     void SetFar(float v) { m_1c = v; m_flags |= 4; }
 };
 
+struct PD8_sphere {
+    S_vector m_pos;                 // +0x00
+    float m_rad;                    // +0x0c
+};
+
+struct PD8_secLinkInit {
+    unsigned char _00[0x10];
+    PD8_secLinkInit *m_next;        // +0x10
+};
+
 // Item of g_list, linked to its I3D_obj (I3D_obj::m_item).
 // SIZE 0x9c
 struct PD8_item {
+    PD8_item(int id, PD8_itemParams *params, unsigned long flags); // 0x100013c0
+    ~PD8_item();                    // 0x100018c0
+    int CalcInfluence(const PD8_sphere *sph); // 0x10001470
+    void Update();                  // 0x10001610
+    int Vf10001850(int a);          // 0x10001850
+
     int m_id;                       // +0x00
-    unsigned char _04[0x78];
+    D3DLIGHT8 m_light;              // +0x04 (size 0x68)
+    S_vector m_spherePos;           // +0x6c
+    float m_sphereRad;              // +0x78
     unsigned long m_flags;          // +0x7c
-    unsigned char _80[0x08];
+    float m_80;                     // +0x80
+    float m_84;                     // +0x84
     PD8_itemParams *m_params;       // +0x88
     int m_8c;                       // +0x8c
     struct PD8_link *m_keys;        // +0x90
     PD8_item *m_next;               // +0x94
     PD8_item *m_prev;               // +0x98
-
-    int Vf10001850(int a);          // 0x10001850
 };
 
 // Singly linked list node used by the iteration methods (Vf197/Vf198).
@@ -346,30 +662,65 @@ struct PD8_refObj {
 
 // VTABLE: PD3D8 0x1002b6a0
 // SIZE 0x48
-class I3D_obj {
-public:
+struct I3D_obj {
     virtual void Vf000();
     virtual void Vf001(int a, int b);
-    virtual void Vf002(int a, int b);
-    virtual void Vf003(int a, int b);
-    virtual void Vf004(int a, int b, int c);
-    virtual void Vf005(int a);
-    virtual void Vf006(int a);
-    virtual void Vf007(int a, int b);
-    virtual void Vf008(int a);
-    virtual void Vf009(int a);
+    virtual void Vf002(int blockIdx, const int *uv);
+    virtual void Vf003(int *outFirst, int *outSecond);
+    virtual int Vf004(int onlyFirst, PD8_itemParams **outParams, int maxOut);
+    virtual unsigned int Vf005(int useAlt);
+    virtual unsigned int Vf006(int blockIdx);
+    virtual unsigned int Vf007(int *out, int useAlt);
+    virtual int Vf008(void *info);
+    virtual int Vf009(int blockIdx);
     virtual int Vf010(int a, int b, int c, int d, int e, int f, int g);
     virtual void Vf011(int a, int b);
-    virtual void Vf012(int a, int b);
-    virtual void Vf013(int a, int b);
-    virtual void Vf014(int a, int b, int c);
+    virtual unsigned short Vf012(unsigned short blockIdx, void **out);
+    virtual unsigned short Vf013(unsigned short blockIdx, void **out);
+    virtual unsigned short Vf014(unsigned short blockIdx, void **out, unsigned short *out2);
 
-    unsigned char _04[0x18];
-    void *m_1c;                     // +0x1c
-    unsigned long m_flags;          // +0x20
-    unsigned char _24[0x1c];
+    void Sub_1000d7c0(int *out);                    // 0x1000d7c0
+    void Sub_1000d830(int level, const int *val);   // 0x1000d830
+    void Sub_1000d8b0(void *param);                 // 0x1000d8b0
+    void UpdateWindAnim(int checkZones);            // 0x1000d250
+    void UpdateUVAnim();                            // 0x1000d560
+    void GetDebugMatString(char *buf);              // 0x1000d690
+    void Sub_1000e2d0(int on);                      // 0x1000e2d0
+    void Sub_1000e300(const float *val);            // 0x1000e300
+    void Sub_1000e320(const float *val);            // 0x1000e320
+    void Sub_1000e370(const unsigned long *val);    // 0x1000e370
+    void Sub_1000e3b0(const unsigned long *val);    // 0x1000e3b0
+    void GetBlockData(PD8_blockData *data);         // 0x1000e3e0
+    void CopyPropsFrom(const I3D_obj *src);         // 0x1000e5a0
+    void Sub_1000e750(const PD8_setTexMsg *msg);    // 0x1000e750
+    void ExtractVertsUV(PD8_vertUvOut *out);        // 0x1000e7b0
+    void Sub_1000e8c0();                            // 0x1000e8c0
+    void PruneSectors();                            // 0x1000f0a0
+    void Destroy();                                 // 0x1000fc10
+    void UpdateLightmapUVs();                       // 0x100123d0
+
+    unsigned long m_objFlags;       // +0x04
+    PD8_objOwner *m_08;             // +0x08
+    PD8_objBounds *m_0c;            // +0x0c
+    unsigned long _10;
+    int m_lodType;                  // +0x14
+    PD8_lodGroup *m_18;             // +0x18
+    union {
+        struct {
+            void *m_1c;             // +0x1c
+            unsigned long m_flags;  // +0x20
+        };
+        PD8_mesh *m_meshes[2];      // +0x1c, +0x20
+    };
+    unsigned long _24;
+    PD8_objProps *m_28;             // +0x28
+    void *m_2c;                     // +0x2c
+    unsigned long m_30;             // +0x30
+    void *m_34;                     // +0x34
+    PD8_nodeLink *m_38;             // +0x38
+    PD8_link *m_3c;                 // +0x3c
     PD8_item *m_item;               // +0x40
-    unsigned long _44;
+    c_SPO_Walker *m_44;             // +0x44
 };
 
 // Two linked lists of 0x9c-byte items, a global singleton (g_list).
@@ -377,11 +728,20 @@ class PD8_list {
 public:
     int Add(int id, I3D_obj *obj);                  // 0x10001b80
     void *Insert(I3D_obj *obj);                     // 0x10001c50
+    int SetupLights(const PD8_sphere *sph, int useGlobal, int useShadowMap, PD8_link *sectors, int useAmbient); // 0x10001d30
+    void CountLights(const PD8_sphere *sph, const PD8_link *sectors, int *outFirst, int *outSecond); // 0x10002210
+    int GetLights(const PD8_sphere *sph, int onlyFirst, const PD8_link *sectors, PD8_itemParams **outParams, int maxOut); // 0x10002380
     int Remove(int id);                             // 0x10002500
     int Vf10002640(int a);                          // 0x10002640
+    int FindBestLight(PD8_item **items, int count); // 0x10002770
+    void DisableAllLights();                        // 0x10002850
+    void DisableLights(int setAmbient);             // 0x10002910
     int Vf10002990();                               // 0x10002990
     int Vf10002a20();                               // 0x10002a20
+    void RebuildTable0(st3box *worldBox);           // 0x10002f80
+    void RebuildTable1(st3box *worldBox);           // 0x10003090
     int Vf100031a0(int a, int b, int c);            // 0x100031a0
+    int ResetLights();                              // 0x10003360
     void Init();                                    // 0x10001970
     void Clear();                                   // 0x100033d0
 
@@ -424,8 +784,8 @@ public:
     virtual int Reset();
     virtual unsigned int Vf015();
     virtual unsigned int Vf016();
-    virtual void Vf017(int a, int b);
-    virtual void Vf018();
+    virtual int Vf017(int a, int b);
+    virtual int Vf018();
     virtual void SetTitle(const char *text);
     virtual void Vf020();
     virtual int Vf021(int *out);
@@ -450,14 +810,14 @@ public:
     virtual int Vf040();
     virtual void Vf041(int a, int b, int c);
     virtual void Vf042();
-    virtual void Vf043(int a);
-    virtual void Vf044(int a);
+    virtual I3D_material *Vf043(I3D_material *mat);
+    virtual I3D_material *Vf044(I3D_material *mat);
     virtual void Vf045();
     virtual void MATLIST_CheckRelease();
     virtual void Vf047(I3D_material *mat);
     virtual void Vf048(I3D_material *mat);
     virtual void Vf049(void (*callback)(const char *path));
-    virtual void Vf050(const void *verts, int primCount, DWORD fvf, int primType, int tex, int f, int g, int h);
+    virtual int Vf050(const void *verts, int primCount, DWORD fvf, int primType, int tex, int f, int g, int h);
     virtual int Vf051();
     virtual void Vf052();
     virtual void Vf053();
@@ -469,13 +829,13 @@ public:
     virtual int Vf059(int i);
     virtual float FntGetWidth(int fnt, float scale, const char *text);
     virtual int FntGetIndexToWidth(int fnt, float scale, float width, const char *text);
-    virtual void Vf062(int a, int b, int c, int d, int e, int f, int g);
-    virtual void Vf063();
+    virtual void Vf062(float x, float y, int fnt, float sx, float sy, DWORD color, const char *text);
+    virtual void __cdecl Vf063(float x, float y, int fnt, float sx, float sy, DWORD color, const char *fmt, ...);
     virtual float FntGetWidthW(int fnt, float scale, const unsigned short *text);
     virtual int FntGetIndexToWidthW(int fnt, float scale, float width, const unsigned short *text);
-    virtual void Vf066(int a, int b, int c, int d, int e, int f, int g);
+    virtual void Vf066(float x, float y, int fnt, float sx, float sy, DWORD color, const unsigned short *text);
     virtual int Vf067(const PD8_fontDesc *desc);
-    virtual void Vf068(const PD8_fontDesc *desc);
+    virtual int Vf068(const PD8_fontDesc *desc);
     virtual void Vf069(int mode);
     virtual void Vf070(int mode);
     virtual void Vf071(unsigned long v);
@@ -502,7 +862,7 @@ public:
     virtual void Vf092(PD8_refObj *obj, int *out, int c);
     virtual int Vf093(PD8_refObj *obj, int a);
     virtual void Vf094(int v);
-    virtual void Vf095(int a);
+    virtual int Vf095(int a);
     virtual void Vf096();
     virtual int Vf097();
     virtual void Vf098(int a);
@@ -513,7 +873,7 @@ public:
     virtual void TEX_Release(int tex);
     virtual void Vf104(int tex);
     virtual int Vf105(int tex, int *w, int *h);
-    virtual void Vf106(int a, int b);
+    virtual int Vf106(int a, int b);
     virtual void Vf107(float dt);
     virtual int Vf108(const char *name);
     virtual int Vf109();
@@ -547,8 +907,8 @@ public:
     virtual int Vf137();
     virtual void Vf138(int a, int b, int c, int d, int e);
     virtual void Vf139(int a, int b, int c, int d, int e, int f);
-    virtual void Vf140(int a, int b, int c);
-    virtual void Vf141(int a, int b, int c, int d, int e);
+    virtual int Vf140(int a, int b, int c);
+    virtual int Vf141(int a, int b, int c, int d, int e);
     virtual void SaveScr();
     virtual void Vf143();
     virtual void Vf144();
@@ -567,10 +927,10 @@ public:
     virtual BYTE *Vf157(IDirect3DIndexBuffer8 *ib, UINT offset, UINT size, int d);
     virtual void Vf158(IDirect3DIndexBuffer8 *ib);
     virtual void Vf159(IUnknown *obj);
-    virtual void Vf160(int a, int b);
+    virtual int Vf160(int a, int b);
     virtual void VSH_Release(int vsh);
     virtual void Vf162(const unsigned long *v);
-    virtual void Vf163(int a, int b);
+    virtual unsigned long Vf163(int a, int b);
     virtual void Vf164(unsigned long token);
     virtual void Vf165(unsigned long token);
     virtual int SH_Validate(const PD8_shader *sh, const int *textures);
@@ -609,7 +969,7 @@ public:
     virtual int Vf199(const void *a, const void *b, unsigned int count);
     virtual HBITMAP BB_GetContentImage(int w, int h);
     virtual HBITMAP Vf201();
-    virtual void Vf202(int a);
+    virtual HBITMAP Vf202(int a);
     virtual int BB_StoreContentImage(int w, int h, BYTE *out);
     virtual int BB_GetPixelColorRGB(unsigned int x, unsigned int y, BYTE *rgb);
 
@@ -634,7 +994,60 @@ void PD8_Nop();                                                       // 0x10003
 void PD8_ReleaseShaders();                                            // 0x10012800
 HRESULT PD8_GetVidMem(DWORD *total, DWORD *avail);                    // 0x1001c840
 void PD8_TexPrepare();                                                // 0x1001aca0
-void PD8_GenerateLightmap(void *lightmap, int tex);                   // 0x10019580
+int PD8_GenerateLightmap(void *lightmap, int tex);                    // 0x10019580
+int PD8_LoadIFL(const char *name, int flags, int origSlot);           // 0x10018260
+int PD8_LCP_Load(const char *path, st_img_imageinfo *img);            // 0x10019490
+int PD8_Free(void *p);                                                // 0x100013b0
+S_vector PD8_GetMatPos(const D3DMATRIX *m);                           // 0x100032e0
+D3DMATRIX PD8_MatMul(D3DMATRIX a, D3DMATRIX b);                       // 0x10004170
+void PD8_SetFogColor(DWORD color);                                    // 0x10015630
+void PD8_SetFogStart(DWORD start);                                    // 0x10015650
+void PD8_SetFogEnd(DWORD end);                                        // 0x10015670
+void PD8_SetCullMode(DWORD mode);                                     // 0x10015690
+int get_image_import_address_table(void *base, const char *dllName, DWORD **outTable, int *outCount); // 0x10001000
+int PD8_GetFVFVertexSize(DWORD fvf);                                  // 0x100042e0
+int PD8_Get_D3DFORMAT_info(D3DFORMAT fmt, PD8_fmtInfo *out);          // 0x100043a0
+void PD8_ReleaseFontVBs();                                            // 0x10013c50
+const char * __stdcall DXGetErrorString8A(HRESULT hr);                // 0x1001c920
+HBITMAP PD8_CreateDIBFromBuf(int w, int h, int bpp, int srcPitch, const void *srcBits); // 0x10009d10
+void PD8_GetDIBInfo(HBITMAP hbmp, int *outW, int *outH, int *outBpp, int *outPitch, BYTE *outBits); // 0x10009e00
+void PD8_BuildPRSMatrix(D3DMATRIX *out, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz); // 0x1000e660
+void PD8_ExtractMatrixScale(const D3DMATRIX *m, float *outSx, float *outSy, float *outSz); // 0x1000c2c0
+void PD8_CopyMaterial(I3D_material *dst, const I3D_material *src);    // 0x1000d020
+S_vector PD8_TransformPoint(const S_vector *v, const D3DMATRIX *m);   // 0x1000e200
+void PD8_DownsampleImage(st_img_imageinfo *img, unsigned int newW, unsigned int newH); // 0x10016570
+bool PD8_InitNullTexture();                                           // 0x100167a0
+void PD8_FillMemPF_fromRGB(D3DLOCKED_RECT *lr, st_img_imageinfo *img, D3DFORMAT fmt); // 0x10016f40
+void PD8_FillMemPF_fromRGBA(D3DLOCKED_RECT *lr, st_img_imageinfo *img, D3DFORMAT fmt); // 0x10017090
+int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int slot); // 0x100172a0
+int PD8_CreateTexFromDDS(st_img_imageinfo *img, int mipmap, int slot); // 0x10017670
+
+struct s_REN_VideoOpt {
+    unsigned char _00[0x30];
+    int m_30;                       // +0x30
+};
+__declspec(dllimport) s_REN_VideoOpt *REN_GetVideoOpt();
+__declspec(dllimport) unsigned long COM_SPO_GetNumberOfSectors();
+__declspec(dllimport) void COM_SPO_GetAllSectorPointers(void **, unsigned long);
+__declspec(dllimport) void COM_SPO_RemoveItem(void *, void *);
+__declspec(dllimport) _collision_design_template *COM_SPO_FreeCollisionDesignTemplate(_collision_design_template *);
+__declspec(dllimport) void SPO_WALKER_Release(c_SPO_Walker *);
+__declspec(dllimport) int COM_SB_CreateFromFile(char *, unsigned long *);
+__declspec(dllimport) void COM_INFW_SetText(char *, ...);
+__declspec(dllimport) void COM_TXT_CutFilenameExtension(char *);
+
+struct s_I3D_obj_seclink;
+struct s_I3D_obj_seclink_init;
+__declspec(dllimport) s_I3D_obj_seclink *COM_SPO_CompileSecListInitialization(s_I3D_obj_seclink_init *);
+__declspec(dllimport) void *SPO_GetSectorUserData(void *);
+__declspec(dllimport) int COM_SH_Init(int);
+__declspec(dllimport) int COM_SH_Release();
+__declspec(dllimport) void COM_CreateDirectory(char *);
+__declspec(dllimport) void COM_CreateDirForFile(char *);
+__declspec(dllimport) int COM_BMP_Save(char *, void *, unsigned long, unsigned long, unsigned long);
+__declspec(dllimport) int IMG_LoadImage(char *, st_img_imageinfo *);
+__declspec(dllimport) int IMG_GetImageInfo(char *, st_img_imageinfo *);
+__declspec(dllimport) void IMG_Free(void *);
 
 // logs.dll
 __declspec(dllimport) void COM_message(char *fmt, ...);
@@ -649,10 +1062,208 @@ __declspec(dllimport) void COM_LDR_DecRefCount();
 __declspec(dllimport) void COM_LDR_UpdPerc(float perc);
 __declspec(dllimport) void COM_LDR_DoRender(int b);
 __declspec(dllimport) void OSI_Set(char *fmt, ...);
+__declspec(dllimport) void COM_SPO_UpdateOccludingDesign(struct I3D_obj *);
 
+struct s_BF_FindFile {
+    unsigned long _00[4];
+};
+__declspec(dllimport) char *BF_FindFirstFile(char *, int, s_BF_FindFile *);
+__declspec(dllimport) char *BF_FindNextFile(s_BF_FindFile *);
+__declspec(dllimport) void BF_FindFileStop(s_BF_FindFile *);
+__declspec(dllimport) void *BF_FileOpen(char *, unsigned long);
+__declspec(dllimport) void *BF_FileOpen(char *, unsigned long, int);
+__declspec(dllimport) unsigned __int64 BF_FileSize(void *);
+__declspec(dllimport) unsigned __int64 BF_FileSize(char *);
+__declspec(dllimport) unsigned long BF_FileRead(void *, void *, unsigned long);
+__declspec(dllimport) void BF_FileClose(void *);
+__declspec(dllimport) void COM_TXT_ConvertToSmallCaseString(char *);
+__declspec(dllimport) void COM_TXT_leave_filename(char *);
+__declspec(dllimport) void COM_TXT_CutFilename(char *);
+__declspec(dllimport) int COM_TXT_strings_same_len(char *, char *, unsigned long);
+__declspec(dllimport) int COM_TXT_strings_compare(char *, char *);
+__declspec(dllimport) int COM_TXT_strings_same(char *, char *);
+__declspec(dllimport) void LDT_AddRef(unsigned long);
+__declspec(dllimport) void LDT_Release(unsigned long);
+__declspec(dllimport) void COM_EXCP_SetTxtProc(unsigned long, char *);
+__declspec(dllimport) void COM_LDR_UpdTxt(char *);
+__declspec(dllimport) int COM_DXTN_CompressData(void *, unsigned long, unsigned long, void *, unsigned long *, unsigned long);
+__declspec(dllimport) int COM_DXTN_DeCompressData(void *, unsigned long, unsigned long, void *, unsigned long);
+__declspec(dllimport) void LDT_GetLMapIDs(unsigned long, unsigned long *, unsigned long *, unsigned __int64 *);
+__declspec(dllimport) void LDT_GetMetrics(unsigned long, unsigned long *, unsigned long *);
+__declspec(dllimport) void *LDT_GetEngData(unsigned long);
+__declspec(dllimport) void LDT_Render(unsigned long, void *, unsigned long, unsigned long, s_lig_scene_lighting *);
+
+struct s_BF_BF {
+    void *m_00;
+    unsigned long _04[3];
+};
+__declspec(dllimport) int BF_GetFileInfo(void *, s_BF_BF *);
+__declspec(dllimport) struct _iobuf *fopen_safe(const char *, const char *);
+__declspec(dllimport) unsigned int fwrite_safe(void *, unsigned int, unsigned int, struct _iobuf *);
+__declspec(dllimport) int fclose_safe(struct _iobuf *);
+extern "C" HRESULT __stdcall DirectDrawCreateEx(GUID *lpGuid, void **lplpDD, const GUID &iid, void *pUnkOuter);
+
+class c_Vector3;
+class c_Bbox;
+struct I3D_CreateObjectProp;
+__declspec(dllimport) void COM_SHM_InitPos(c_Vector3 *);
+__declspec(dllimport) float COM_SHM_IsLightActive(unsigned char);
+__declspec(dllimport) void BES_CalculateBSphere(I3D_CreateObjectProp *, unsigned long, c_Vector3 *, float *, c_Bbox *);
+__declspec(dllimport) void COM_CSM_Tick(unsigned long, unsigned long);
+__declspec(dllimport) int IMG_LoadDDSFromNthMipmap(char *, st_img_imageinfo *, unsigned long);
+__declspec(dllimport) int COM_is_pow2(unsigned long);
+
+struct s_NOD;
+struct s_SPO_Location;
+struct s_I3D_LM_loaded {
+    unsigned int m_numFaces;        // +0x00
+    float *m_uvs;                   // +0x04
+    unsigned long *m_faceLmIds;     // +0x08
+};
+__declspec(dllimport) s_NOD *COM_SPO_GetSPOSectorNOD(void *);
+__declspec(dllimport) void *COM_SPO_FindSectorFromPoint(c_Vector3 *);
+__declspec(dllimport) void *COM_SPO_InsertItem(void *, void *, _collision_design_template *, s_SPO_Location *);
+__declspec(dllimport) s_I3D_LM_loaded *LDT_LoadLightData(char *, unsigned long, unsigned __int64, void *);
+__declspec(dllimport) void LDT_ReleaseLoaded(s_I3D_LM_loaded *);
+
+struct s_EFF {
+    unsigned int m_type;            // +0x00
+    PD8_frame *m_frame;             // +0x04
+    S_vector m_pos;                 // +0x08
+    unsigned long _14[3];
+    BYTE **m_ptcArrays;             // +0x20
+    unsigned int *m_ptcCounts;      // +0x24
+    unsigned long _28;
+    void *m_sector;                 // +0x2c
+};
+struct s_TEFF {
+    unsigned long _00[3];
+    unsigned int m_numEmitters;     // +0x0c
+    BYTE *m_emitters;               // +0x10 (stride 0x78)
+    unsigned long _14[2];
+    float m_rad;                    // +0x1c
+    unsigned long _20[4];
+};
+struct s_PTC_SPRITE {
+    unsigned int *m_frames;         // +0x00
+    unsigned int m_numFrames;       // +0x04 (also tex idx when !m_frames)
+    float m_u0;                     // +0x08
+    float m_v0;                     // +0x0c
+    float m_u1;                     // +0x10
+    float m_v1;                     // +0x14
+    float m_aspectOrDur;            // +0x18
+};
+struct s_COM_SceneLightFog {
+    unsigned char _00[0x24];
+    float m_24;                     // +0x24
+};
+__declspec(dllimport) char *COM_Get_GUID_str(GUID *);
+__declspec(dllimport) int REN_sphere_visible(c_Vector3 *, float);
+__declspec(dllimport) s_COM_SceneLightFog *COM_REN_GetSceneLightFog();
+__declspec(dllimport) int COM_REN_GetHelpLightState();
+__declspec(dllimport) s_EFF eff[];
+__declspec(dllimport) s_TEFF teff[];
+__declspec(dllimport) s_PTC_SPRITE PTC_sprite[];
+__declspec(dllimport) unsigned long PTC_tex[];
+
+extern IDirect3D8 *g_d3d;
 extern IDirect3DDevice8 *g_d3dDevice;
 extern I3D_Driver *g_driver;
 extern HWND g_hwnd;
 extern HANDLE g_heap;
+extern int g_10035d2c;
+extern unsigned long g_cullMode;
+extern PD8_item *g_lightSearchBuf[500];
+extern PD8_list g_list;
+extern char g_iatError[1024];
+extern PD8_link g_1003a948;
+extern unsigned long g_1003b188;
+extern unsigned long g_1003b1b8;
+extern unsigned long g_100628d8;
+extern int g_1003ab04;
+extern int g_1003ab08;
+extern int g_100321f0;
+extern HRESULT g_sceneResult;
+extern int g_1006295c;
+extern int g_10062960;
+extern int g_10062944;
+extern int g_10062958;
+extern int g_1008ba60;
+extern D3DPRESENT_PARAMETERS g_present;
+extern PD8_sprite g_sprites[1];
+extern PD8_movieBuf g_movieBuf;
+extern unsigned int g_movieFrame;
+extern int g_movieActive;
+extern int g_movieNum;
+extern unsigned int g_numMeshes;
+extern unsigned int g_maxMeshes;
+extern PD8_mesh **g_meshes;
+extern PD8_texture *g_mtex[1];
+extern PD8_texRefList g_texRefs;
+extern I3D_state g_state;
+extern int g_1003b184;
+extern int g_1003b1a0;
+extern int g_100729e8;
+extern int g_10072af0;
+extern HRESULT g_lastResult;
+extern HRESULT g_transformResult;
+extern IDirect3DBaseTexture8 *g_100729c0;
+extern IDirect3DBaseTexture8 *g_10062f20;
+extern unsigned long g_shaders[2][3];
+extern DWORD g_vsh[1];
+extern float g_ptcRotTable[360][4];
+extern int g_10036078;
+extern HRESULT g_texResult;
+extern int g_10083388;
+extern unsigned int g_maxTextureWidth;
+extern unsigned int g_maxTextureHeight;
+extern unsigned int g_10083178;
+extern unsigned long g_1008317c;
+extern D3DFORMAT g_texFmtTable[2][2][8];
+extern unsigned int g_texBppTable[2][2][8];
+extern unsigned int g_texBpp[2];
+extern int g_boundTex[8];
+extern unsigned int g_squareOnlyTex;
+extern unsigned int g_texInitFlags;
+extern D3DFORMAT g_texFmt[2];
+extern char g_texExts[3][5];
+extern unsigned int g_numTexdbs;
+extern PD8_texdb *g_texdbs[1];
+extern char g_levelDir[0x200];
+extern char g_subLevelDir[0x200];
+extern int g_numMaterials;
+extern I3D_material *g_matList[1];
+extern int g_texPending[100];
+extern unsigned int g_vidmemTotal;
+extern int g_10036190;
+extern char g_1008ba6c[1];
+extern int g_100321fc;
+extern D3DPRESENT_PARAMETERS g_savedPresent;
+extern D3DDISPLAYMODE g_displayMode;
+extern RECT g_savedWinRect;
+extern RECT g_savedClientRect;
+extern unsigned char g_1005b1f8[0x40];
+extern unsigned char g_1005bb38[0x40];
+extern float g_100321f4;
+extern float g_1003618c;
+extern int g_gpuQuirk;
+extern float g_scaleX;
+extern PD8_tlVertex g_ptcVerts[1500];
+extern int g_1003ab14[1];
+extern PD8_font *g_fonts[10];
+extern int g_fontTex[10];
+extern PD8_tlVertex g_fontVerts[1000];
+extern unsigned int g_1003ab38;
+extern unsigned short g_charMap[0x10000];
+extern int g_10062968;
+extern float g_100321c8[1];
+extern int g_1005bac0;
+extern unsigned long g_1005bb0c;
+extern unsigned int g_10062f1c;
+extern unsigned char g_10062dd0[20 * 16];
+extern unsigned long g_10062980[20];
+extern int g_10072af8;
+extern PD8_fog g_fog;
+extern unsigned long g_fogEnable;
 
 #endif

@@ -35,6 +35,7 @@ typedef DWORD D3DPRIMITIVETYPE;
 #define D3DTSS_MIPFILTER        18
 
 #define D3DRS_LIGHTING          137
+#define D3DRS_AMBIENT           139
 #define D3DRS_FOGCOLOR          34
 #define D3DRS_FOGSTART          36
 #define D3DRS_FOGEND            37
@@ -308,8 +309,12 @@ struct IDirect3DBaseTexture8 : IDirect3DResource8 {
     virtual DWORD __stdcall GetLevelCount() = 0;
 };
 
-// Only the base methods are declared so far.
 struct IDirect3DTexture8 : IDirect3DBaseTexture8 {
+    virtual HRESULT __stdcall GetLevelDesc(UINT level, D3DSURFACE_DESC *desc) = 0;
+    virtual HRESULT __stdcall GetSurfaceLevel(UINT level, IDirect3DSurface8 **surface) = 0;
+    virtual HRESULT __stdcall LockRect(UINT level, D3DLOCKED_RECT *locked, const RECT *rect, DWORD flags) = 0;
+    virtual HRESULT __stdcall UnlockRect(UINT level) = 0;
+    virtual HRESULT __stdcall AddDirtyRect(const RECT *dirty) = 0;
 };
 
 struct IDirect3DDevice8 {
