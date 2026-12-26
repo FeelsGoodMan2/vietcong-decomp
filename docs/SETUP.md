@@ -63,6 +63,8 @@ Other findings:
   - `powershell -File tools\ghidra_import.ps1` imports all modules into `ghidra/vietcong.gpr` (gitignored) and runs auto-analysis. Mangled exports are demangled automatically.
   - `tools/ghidra_scripts/ExportDecompiled.java` dumps Ghidra's pseudo-C of a module as reference material; `tools/pseudo.py ADDR` prints one function from it. Export (from cmd in the repo root, `logs` likewise):
     `G:\tools\ghidra_12.2_PUBLIC\support\analyzeHeadless.bat ghidra vietcong -process game.dll -noanalysis -readOnly -scriptPath tools\ghidra_scripts -postScript ExportDecompiled.java G:\vietcong-decomp\build\ghidra\game.c`
+  - `tools/ghidra_types.py game|logs` collects our structs, signatures and globals (layouts from `cl /Z7`, seconds) and `ImportTypes.java` applies them before the export, so that the pseudo-C shows our names; nothing is saved in the project. Run it again after some batches (one module at a time, under a minute), adding
+    `-postScript ImportTypes.java G:\vietcong-decomp\build\ghidra\game.types.txt` in front of `-postScript ExportDecompiled.java` in the command above. Struct layouts are merged from all files that declare the name: where files disagree, the field most of them use wins, so check a surprising name in `dump.py`. `K_0_5` is the float constant 0.5, `v3c_Name` the virtual at +0x3c.
   - Start the GUI with `G:\tools\ghidra_12.2_PUBLIC\ghidraRun.bat` → *File → Open Project* → `ghidra/vietcong.gpr`.
 - **dumpbin** from VS 2022 is enough for disassembly; `tools/find_functions.py` uses it.
 
