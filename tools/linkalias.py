@@ -106,6 +106,9 @@ def main():
         s = s[1] if s else x[2].strip()
         p = paths.get(x[1].lower())
         a = m.resolve(s, p) if p and not re.match(r"_?\??g_[0-9a-f]{8}", s) else None
+        if a is None:                                           # LOG_10012340, M_10012340, F_10012340
+            g = re.match(r"_?\??\w*?_([0-9a-f]{8})(?:@|$)", s)
+            a = int(g[1], 16) if g and not re.match(r"_?\??g_", s) else None
         if a not in m.notes:
             continue
         d = m.symbol.get(a)
