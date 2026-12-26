@@ -2566,6 +2566,7 @@ address,name,size,match
 0x10160bb0,GAM_10160bb0,80,100.00
 0x10160c00,GAM_SetStatic,80,100.00
 0x10160c50,GNET_NDO_FillStatus,816,99.51
+0x10160f80,GAM_10160f80,544,22.43
 0x101611c0,GAM_101611c0,64,100.00
 0x10161200,GNET_SRV_SendBurning,64,100.00
 0x10161240,GAM_NetBurn,192,100.00
@@ -2573,6 +2574,7 @@ address,name,size,match
 0x101614f0,GNET_SRV_CreateItem,736,88.45
 0x101617d0,GAM_MsgPickup,144,100.00
 0x10161860,GAM_10161860,64,100.00
+0x101618a0,GAM_101618a0,496,99.80
 0x10161a90,GAM_10161a90,64,100.00
 0x10161ad0,GAM_10161ad0,48,100.00
 0x10161b00,GAM_10161b00,48,100.00
@@ -2602,6 +2604,7 @@ address,name,size,match
 0x101635a0,c_GAM_ctl4::InitSnap,272,100.00
 0x101636b0,GAM_NextSpectated,416,100.00
 0x10163850,GAM_SendChat,320,100.00
+0x10163990,GAM_SrvChat,528,57.39
 0x10163ba0,GAM_RecvChat,400,89.00
 0x10163d30,GAM_MP_IsPlayer,32,100.00
 0x10163d50,GAM_10163d50,48,100.00
@@ -2633,6 +2636,7 @@ address,name,size,match
 0x10165620,GAM_10165620,48,100.00
 0x10165650,GAM_SetClass,400,100.00
 0x101657e0,GAM_WatchConns,512,30.47
+0x101659d0,GAM_101659d0,592,84.12
 0x10165c20,GAM_VoteKick,208,100.00
 0x10165cf0,GAM_SetLoadout,176,100.00
 0x10165da0,GAM_10165da0,64,100.00
@@ -2655,6 +2659,7 @@ address,name,size,match
 0x10168700,c_GAM_srvInv::CheckShot,928,10.24
 0x10168a90,c_GAM_srvInv::Add,784,100.00
 0x10168da0,c_GAM_ammoInv::AddAmmo,144,100.00
+0x10168e30,c_GAM_srvInv::Check,560,10.71
 0x10169040,c_GAM_netPing::Tick,112,100.00
 0x101690b0,c_GAM_ammoInv::SetSlot,608,100.00
 0x10169310,SC_MP_SRV_ClearPlsStats,64,20.31
@@ -2681,16 +2686,21 @@ address,name,size,match
 0x1016b1c0,c_GAM_replay::Read,352,100.00
 0x1016b320,GAM_1016b320,64,100.00
 0x1016b360,GAM_PrintConn,336,98.81
+0x1016b4b0,GAM_1016b4b0,528,75.57
 0x1016b6c0,GNET_CLN_TraficStatus,704,100.00
 0x1016b980,GAM_1016b980,80,100.00
 0x1016b9d0,GAM_1016b9d0,80,100.00
+0x1016ba20,GAM_1016ba20,560,27.14
 0x1016bc50,c_GAM_hits::Add,80,100.00
 0x1016bca0,c_GAM_kickQueue::Tick,272,75.37
 0x1016bdc0,GAM_Nop_1016bdc0,16,100.00
 0x1016bdd0,GNET_SRV_OnGetMwpId,208,100.00
+0x1016bea0,c_GAM_bbox84::Init,496,19.96
 0x1016c090,c_GAM_download::Reset,304,100.00
+0x1016c1c0,c_GAM_dlTask::Text,272,100.00
 0x1016c2d0,c_GAM_download12::Read,784,100.00
 0x1016c5e0,c_GAM_fileSend::SendList,336,65.48
+0x1016c730,c_GAM_download12::Func_1016c730,560,100.00
 0x1016c960,c_GAM_download::RecvHashes,432,100.00
 0x1016cb10,c_GAM_fileSend::SendPart,384,100.00
 0x1016cc90,c_GAM_lenTab::Set,176,100.00
@@ -2708,6 +2718,7 @@ address,name,size,match
 0x1016daf0,c_GAM_2d28::Set,64,100.00
 0x1016db30,c_GAM_nspClient::Init,96,100.00
 0x1016db90,GAM_GetKeys,96,100.00
+0x1016dbf0,c_GAM_netConn::c_GAM_netConn,544,56.43
 0x1016de20,c_GAM_netConn::Destroy,112,100.00
 0x1016de90,c_GAM_msgQueue::Add,304,100.00
 0x1016dfc0,c_GAM_netConn::Send,128,100.00
@@ -2755,9 +2766,12 @@ address,name,size,match
 0x10175d40,GAM_PL_InputIsIdle,432,100.00
 0x10175ef0,GAM_GetInput,3328,76.86
 0x10176bf0,c_GAM_plP::SetWeapons,384,100.00
+0x10176d70,c_GAM_player::SetWeaponType,576,100.00
+0x10176fb0,c_GAM_player::GetBreathHeal,352,37.50
 0x10177110,c_GAM_ply7::StepSound,320,96.56
 0x10177250,c_GAM_animSnd::Play,624,42.95
 0x101774d0,c_GAM_player::LayerSounds,400,14.25
+0x10177670,c_GAM_player::GetCover,480,98.96
 0x10177850,c_GAM_player::UpdateCover,784,100.00
 0x10177b60,c_GAM_plP::UpdateSoundArea,384,100.00
 0x10177ce0,c_GAM_player::GetSAreaValue,128,100.00
@@ -2776,6 +2790,8 @@ address,name,size,match
 0x10179d90,c_GAM_player::USE_Do,2848,24.33
 0x1017a8b0,c_GAM_nodeM::ToWorld,240,100.00
 0x1017a9a0,c_GAM_plP::USE_DoHeal,464,100.00
+0x1017ab70,c_GAM_player::USE_GiveAmmo,560,87.50
+0x1017ada0,c_GAM_player::Func_1017ada0,496,30.04
 0x1017af90,c_GAM_plP::FindNear,384,79.69
 0x1017b110,c_GAM_player::FindNearWoundedFriend,176,100.00
 0x1017b1c0,c_GAM_player::FindNear_1017b1c0,176,100.00
@@ -2825,6 +2841,7 @@ address,name,size,match
 0x1017eb90,c_GAM_player::SetCollide,160,100.00
 0x1017ec30,c_GAM_specAnims::InitSa,384,100.00
 0x1017edb0,s_GAM_eqp3pv::Set,80,100.00
+0x1017ee00,c_GAM_a18::Tick,576,14.93
 0x1017f040,s_GAM_1017f040::Release,80,100.00
 0x1017f090,c_GAM_plP::DeadTick,320,100.00
 0x1017f1d0,s_GAM_1017f1d0::Set,48,100.00
@@ -2834,6 +2851,8 @@ address,name,size,match
 0x1017f3c0,c_GAM_player::FilterInput,752,100.00
 0x1017f6b0,c_GAM_plP::SetAction,304,100.00
 0x1017f7e0,s_GAM_1017f7e0::Set,224,100.00
+0x1017f8c0,s_GAM_1017f7e0::Tick,528,45.08
+0x1017fad0,c_GAM_player::Func_1017fad0,528,21.59
 0x1017fcc0,c_GAM_player::LADDER_DoTick,3488,18.95
 0x10180a70,c_GAM_player::Func_10180a70,272,100.00
 0x10180b80,c_GAM_player::CurWeapon_101c98c0,16,100.00
@@ -2841,6 +2860,7 @@ address,name,size,match
 0x10180cc0,c_GAM_player::LoadSpeech,256,100.00
 0x10180dc0,c_GAM_player::ReleaseSpeech,64,100.00
 0x10180e00,c_GAM_ply7::GetText,304,100.00
+0x10180f30,c_GAM_player::Func_10180f30,576,33.68
 0x10181170,c_GAM_ply7::SayAll,304,94.74
 0x101812a0,c_GAM_player::SetRadioEar,176,72.73
 0x10181340,c_GAM_player::Sabotage,176,100.00
@@ -2850,6 +2870,7 @@ address,name,size,match
 0x10181510,c_GAM_player::Tick,23568,22.95
 0x101874f0,c_GAM_player::Get_85c,16,100.00
 0x10187500,c_GAM_player::GetType,16,100.00
+0x10187510,c_GAM_c7c::Lerp,464,100.00
 0x101876e0,c_GAM_player::GetStanceSize,160,100.00
 0x10187780,c_GAM_player::GetSphere,672,100.00
 0x10187a20,GAM_Nop_10187a20,16,100.00
@@ -2952,6 +2973,7 @@ address,name,size,match
 0x10191750,c_GAM_PL_LIST::AddPlayer,48,100.00
 0x10191780,c_GAM_PL_LIST::RemovePlayer,112,100.00
 0x101917f0,s_GAM_eqpModels::Release,144,100.00
+0x10191880,c_GAM_PlayerLoader::Load,560,100.00
 0x10191ab0,c_GAM_PL_LoadedBES_list::LoadBES,912,100.00
 0x10191e40,s_GAM_PL_stat::AddValue,192,91.67
 0x10191f00,s_GAM_PL_stat::UpdateLevel,128,100.00
@@ -2964,12 +2986,15 @@ address,name,size,match
 0x10192120,s_GAM_PL_stats::Free,128,100.00
 0x101921a0,GAM_CanWalkTo,720,75.97
 0x10192470,c_GAM_grpSave::Save,352,100.00
+0x101925d0,s_GAM_PL_ai318::Load,512,90.82
 0x101927f0,c_GAM_aiS::BurstTick,208,100.00
 0x101928c0,c_GAM_aiMask::Accepts,192,100.00
 0x10192980,c_GAM_seen::Add,2240,20.62
 0x10193240,c_GAM_aiMemory::Remove,224,7.14
 0x10193310,c_GAM_seen::DropDead,224,100.00
+0x101933f0,c_GAM_spots8::Refresh,512,8.98
 0x10193600,c_GAM_spots::GetBest,352,100.00
+0x10193760,c_GAM_seen::Tick,464,22.63
 0x101939a0,c_GAM_visList::Collect,144,24.31
 0x10193a20,c_GAM_senseP::HearShot,656,19.36
 0x10193cb0,s_GAM_pos::Dist2,48,100.00
@@ -2984,6 +3009,7 @@ address,name,size,match
 0x10195fe0,c_GAM_ai7::FindSpot,320,100.00
 0x10196120,c_GAM_ai7::Func_10196120,1744,34.46
 0x10196800,c_GAM_ai7::SetSpread,272,100.00
+0x10196910,c_GAM_ai9::Func_10196910,560,43.93
 0x10196b60,c_GAM_ai7::Func_10196b60,1872,14.05
 0x101972c0,c_GAM_ai7::WakeNear,304,100.00
 0x101973f0,s_GAM_PL_678::SetE94Sq,32,100.00
