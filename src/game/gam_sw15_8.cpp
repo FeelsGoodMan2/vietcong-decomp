@@ -374,7 +374,10 @@ int GAM_VoiceProc(unsigned int msg, int id, s_GAM_voiceMsg *v)
 }
 
 void GAM_GetInput(s_GAM_input *in, float dt);       // 0x10175ef0
-void GAM_AnimSounds(c_GAM_player *p, float t0, float t1, float len, int a); // 0x10177250
+class c_GAM_animSnd {
+public:
+    void Play(c_GAM_player *p, float t0, float t1, float len, int a); // 0x10177250
+};
 inline float GAM_Axis(float a, float m, float k) { return a * m * k; }
 
 // STUB: GAME 0x1017bff0 clamp copies the value before the compare
@@ -419,7 +422,7 @@ void c_GAM_player::UpdateMove(float dt)
         old = m_68;
         m_68 += dt;
         if (m_88)
-            GAM_AnimSounds(this, old, m_68, m_8c, 1);
+            ((c_GAM_animSnd *)m_88)->Play(this, old, m_68, m_8c, 1);
         k = m_68 / m_8c;
         m_d0 = V_Add(m_a4, V_Scale(m_bc, k));
         m_100 = m_104 = m_fc = m_70;

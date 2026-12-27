@@ -283,11 +283,11 @@ static inline s_GAM_mat4 GAM_RotX(float a)
 
 class c_GAM_specCam {
 public:
-    void Get(c_Vector3 *pos, c_GAM_player *pl, float a, c_Vector3 *look);
+    c_Vector3 Get(c_GAM_player *pl, float a, c_Vector3 *look);
 };
 
 // STUB: GAME 0x10132360 RotX result built in the argument slot, frame 0x40 smaller
-void c_GAM_specCam::Get(c_Vector3 *pos, c_GAM_player *pl, float a, c_Vector3 *look)
+c_Vector3 c_GAM_specCam::Get(c_GAM_player *pl, float a, c_Vector3 *look)
 {
     c_Vector3 p, l;
     s_GAM_mat4 m;
@@ -307,7 +307,7 @@ void c_GAM_specCam::Get(c_Vector3 *pos, c_GAM_player *pl, float a, c_Vector3 *lo
     GAM_Get3pvCamera(pl, &m, &p, &l, 2.0f);
     if (look)
         *look = l;
-    *pos = p;
+    return p;
 }
 
 struct s_GAM_formPt { float m_0; float m_4; c_Vector3 m_8; };

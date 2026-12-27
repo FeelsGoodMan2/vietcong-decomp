@@ -1065,8 +1065,10 @@ address,size,name,kind
 0x10060670,406,,code
 0x10060810,7165,,code
 0x10062410,264,,code
-0x10062520,5596,,code
-0x10063b00,2202,,code
+0x10062520,2128,,code
+0x10062d70,3463,,code
+0x10063b00,2080,,code
+0x10064320,122,,code
 0x100643a0,116,,code
 0x10064420,1061,,code
 0x10064850,1181,,code
@@ -3082,7 +3084,8 @@ address,size,name,kind
 0x1016cb10,382,,code
 0x1016cc90,169,,code
 0x1016cd40,610,,code
-0x1016cfb0,456,,code
+0x1016cfb0,320,,code
+0x1016d0f0,136,,code
 0x1016d180,814,,code
 0x1016d4b0,194,,code
 0x1016d580,15,,code
@@ -3378,7 +3381,8 @@ address,size,name,kind
 0x10192120,118,,code
 0x101921a0,717,,code
 0x10192470,349,,code
-0x101925d0,540,,code
+0x101925d0,512,,code
+0x101927d0,28,,code
 0x101927f0,206,,code
 0x101928c0,192,,code
 0x10192980,2231,,code
@@ -4216,7 +4220,7 @@ address,size,name,kind
 0x101d567a,56,,lib
 0x101d56b2,94,_vsprintf,lib
 0x101d5710,47,__chkstk,lib
-0x101d573f,113,,lib
+0x101d573f,113,_vswprintf,lib
 0x101d57b0,80,__ftol,lib
 0x101d5800,52,__allmul,lib
 0x101d5834,104,,lib
@@ -4230,7 +4234,7 @@ address,size,name,kind
 0x101d59e6,106,_free,lib
 0x101d5a50,88,,lib
 0x101d5aa8,39,,lib
-0x101d5acf,18,,lib
+0x101d5acf,18,_malloc,lib
 0x101d5ae1,44,,lib
 0x101d5b0d,103,,lib
 0x101d5b74,92,,lib
@@ -4245,7 +4249,7 @@ address,size,name,kind
 0x101d5e56,49,,lib
 0x101d5e87,19,_fopen,lib
 0x101d5e9a,40,_isdigit,lib
-0x101d5ec2,46,,lib
+0x101d5ec2,46,_isalnum,lib
 0x101d5ef0,34,__CIpow,lib
 0x101d5f12,467,,lib
 0x101d60e5,40,,lib
@@ -4275,7 +4279,7 @@ address,size,name,kind
 0x101d6b53,266,,lib
 0x101d6c5d,41,,lib
 0x101d6c86,110,,lib
-0x101d6cf4,60,,lib
+0x101d6cf4,60,_fgetc,lib
 0x101d6d30,29,,lib
 0x101d6d4d,174,,lib
 0x101d6dfb,69,_fprintf,lib

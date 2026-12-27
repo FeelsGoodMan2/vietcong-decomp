@@ -63,6 +63,7 @@ address,name,size,match
 0x100030a0,c_GAM_sized::Resize,208,39.42
 0x10003170,c_GAM_node::MarkDirty,16,100.00
 0x10003180,GAM_CryptDefinitions,16,100.00
+0x10003190,GAM_DED_Release,16,100.00
 0x100031a0,GAM_100031a0,16,100.00
 0x100031b0,c_GUI_styleP::Init,272,100.00
 0x100032c0,c_GUI_SystemMaster::GetWindowPointer,96,100.00
@@ -2158,7 +2159,7 @@ address,name,size,match
 0x1011e7b0,s_SAV_1011e7b0::Get,96,100.00
 0x1011e810,SC_ShowMovieInfo,128,83.59
 0x1011e890,SC_HUD_DisableRadar,16,100.00
-0x1011e8a0,c_GAM_slotSel::Open,224,43.30
+0x1011e8a0,c_GAM_slotSel::Open,240,100.00
 0x1011e990,c_GAM_wmenu91::Draw,496,100.00
 0x1011eb80,GAM_DlgQPrev,160,100.00
 0x1011ec20,GAM_DlgQNext,128,100.00
@@ -2312,7 +2313,7 @@ address,name,size,match
 0x10131500,GAM_10131500,1520,98.29
 0x10131af0,GAM_FrameTick,1056,100.00
 0x10131f10,GAM_MainTick,1104,97.37
-0x10132360,c_GAM_specCam::Get,432,34.72
+0x10132360,c_GAM_specCam::Get,432,34.03
 0x10132500,c_GAM_endCam::Start,7696,21.17
 0x10134300,c_GAM_34300::Set0c,16,100.00
 0x10134310,c_GAM_34300::Get0c,16,100.00
@@ -2830,6 +2831,7 @@ address,name,size,match
 0x1016cc90,c_GAM_lenTab::Set,176,100.00
 0x1016cd40,c_GAM_download::Data,624,78.37
 0x1016cfb0,c_GAM_demoList::MoveUnfinished,320,100.00
+0x1016d0f0,c_GAM_6d0f0::Func_1016d0f0,144,100.00
 0x1016d180,c_GAM_sendQueue::Update,816,70.96
 0x1016d4b0,c_GAM_list84::Add,208,100.00
 0x1016d580,c_GAM_6d580::Func_1016d580,16,100.00
@@ -2931,7 +2933,7 @@ address,name,size,match
 0x1017bd20,c_GAM_plP::LookAtSpeaker,496,100.00
 0x1017bf10,c_GAM_player::GetWeapon_a0,96,26.04
 0x1017bf80,c_GAM_player::GetWeapon_a4,96,26.04
-0x1017bff0,c_GAM_player::UpdateMove,992,28.63
+0x1017bff0,c_GAM_player::UpdateMove,992,28.02
 0x1017c3e0,c_GAM_plP::GetCamera,288,100.00
 0x1017c500,GAM_InitEdges,256,100.00
 0x1017c600,c_GAM_plP::GetFreePosAround,576,28.65
@@ -3099,7 +3101,7 @@ address,name,size,match
 0x101917f0,s_GAM_eqpModels::Release,144,100.00
 0x10191880,c_GAM_PlayerLoader::Load,560,100.00
 0x10191ab0,c_GAM_PL_LoadedBES_list::LoadBES,912,100.00
-0x10191e40,s_GAM_PL_stat::AddValue,192,91.67
+0x10191e40,s_GAM_PL_stat::AddValue,192,100.00
 0x10191f00,s_GAM_PL_stat::UpdateLevel,128,100.00
 0x10191f80,s_GAM_PL_stats::IsBelowLimit,32,100.00
 0x10191fa0,s_GAM_PL_stats::Func_10191fa0,48,100.00
@@ -3111,6 +3113,7 @@ address,name,size,match
 0x101921a0,GAM_CanWalkTo,720,75.97
 0x10192470,c_GAM_grpSave::Save,352,100.00
 0x101925d0,s_GAM_PL_ai318::Load,512,90.82
+0x101927d0,c_GAM_pl318::Func_101927d0,32,100.00
 0x101927f0,c_GAM_aiS::BurstTick,208,100.00
 0x101928c0,c_GAM_aiMask::Accepts,192,100.00
 0x10192980,c_GAM_seen::Add,2240,20.62
@@ -3543,7 +3546,7 @@ address,name,size,match
 0x101bc330,SC_P_Ai_SetPreferedWeaponSlot,32,100.00
 0x101bc350,SC_P_Ai_GetPreferedWeaponSlot,32,100.00
 0x101bc370,SC_P_Ai_ShootAt,48,100.00
-0x101bc3a0,SC_P_Ai_ForgetEnemies,32,100.00
+0x101bc3a0,SC_P_Ai_ForgetEnemies,64,10.94
 0x101bc3c0,SC_P_Ai_HideYourself,48,100.00
 0x101bc3f0,SC_P_Ai_LookingAt,32,53.12
 0x101bc410,SC_P_Ai_ShouldLookAt,48,100.00
@@ -3789,7 +3792,7 @@ address,name,size,match
 0x101c69a0,c_GAM_weapon::Func_101c69a0,80,100.00
 0x101c69f0,c_GAM_weapon::Release,512,100.00
 0x101c6bf0,c_GAM_weapon::Func_101c6bf0,112,100.00
-0x101c6c60,c_GAM_weapon::Func_101c6c60,160,78.12
+0x101c6c60,c_GAM_weapon::Func_101c6c60,160,100.00
 0x101c6d00,c_GAM_weapon::Func_101c6d00,64,100.00
 0x101c6d40,c_GAM_weapon::Func_101c6d40,64,100.00
 0x101c6d80,c_GAM_wpnSave::Save,272,100.00

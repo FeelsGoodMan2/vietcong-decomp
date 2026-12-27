@@ -299,11 +299,11 @@ void c_GAM_player::ResetPhase(float t)
 }
 
 // FUNCTION: GAME 0x1018ccc0
-void c_GAM_player::UpdateColObj()
+int c_GAM_player::UpdateColObj()
 {
     COL_OBJ_SetPos(m_colObj, &m_d0);
     COL_OBJ_SetSphPtr(m_colObj, Func_10187a30(0));
-    COL_OBJ_NoCollideStatic(m_colObj, 1);
+    return COL_OBJ_NoCollideStatic(m_colObj, 1);
 }
 
 // FUNCTION: GAME 0x1018d240
@@ -800,7 +800,7 @@ int GAM_IsAnimId_10173210(unsigned int id)
 // STUB: GAME 0x10191e40
 // Same code; the second loop gets different registers (the original keeps
 // m_level in bl and the index in ecx).
-void s_GAM_PL_stat::AddValue(float *add, int *out)
+int s_GAM_PL_stat::AddValue(float *add, int *out)
 {
     m_value += *add;
     int idx = -1;
@@ -813,7 +813,7 @@ void s_GAM_PL_stat::AddValue(float *add, int *out)
         if (m_value < m_levels[idx].m_threshold)
             m_value = m_levels[idx].m_threshold;
     }
-    UpdateLevel();
+    int ret = UpdateLevel();
     for (i = 0; i < m_numLevels; i++) {
         if (m_levels[i].m_level == m_level)
             break;
@@ -821,6 +821,7 @@ void s_GAM_PL_stat::AddValue(float *add, int *out)
     *out = 0;
     if (i < m_numLevels && m_levels[i].m_14 == 3)
         *out = 1;
+    return ret;
 }
 
 // FUNCTION: GAME 0x10191f00

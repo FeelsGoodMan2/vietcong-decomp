@@ -14,9 +14,11 @@ import struct
 import sys
 
 from compare import ROOT
+from emulink import Module
 from pe import PE
 
 G = re.compile(r"^_?\??g_([0-9a-f]{8})(?:@@.*)?$")
+NAMED = re.compile(r"^_?\??(g_\w+)(?:@@[23].*)?$")     # address from its GLOBAL note
 
 
 class Obj:
@@ -53,10 +55,60 @@ class Obj:
         return bytes(self.d[raw + value:raw + end]), [(a - value, i, t) for a, i, t in r if value <= a < end]
 
 
+def comdats(o):
+    """name -> (symbol offset, section, contents) of the vtables and inline functions of an object"""
+    where = {i: (name, value, sec) for _, name, value, sec, _, i in o.syms}
+    for off, name, value, sec, cls, _ in o.syms:
+        if cls != 2 or sec <= 0 or name.startswith(("__real@", "??_C@")) or not o.section(sec)[9] & 0x1000:
+            continue
+        code, rel = o.content(value, sec)
+        refs = []
+        for a, i, t in rel:
+            n, v, k = where[i]
+            if n.startswith(("$SG", "??_C@")) and k > 0:
+                n = o.content(v, k)[0].split(b"\0")[0]
+            elif k == sec:
+                n = v - value
+            refs.append((a, t, n))
+        yield name, (off, sec, (code, repr(refs)))
+
+
+def split(objects, module):
+    """Makes vtables and inline functions with the same name but different contents private to their object. The files
+    describe a class only as far as they need it, and the linker would silently take one description for all."""
+    all_ = collections.defaultdict(dict)
+    for base, o in objects.items():
+        for name, x in comdats(o):
+            all_[name][base] = x
+    home = {s: module.stem(module.notes[a][2]) for a, s in module.symbol.items()}
+    wanted = {name for o in objects.values() for _, name, value, sec, cls, _ in o.syms if sec == 0 and not value}
+    n = 0
+    changed = set()
+    for name, places in all_.items():
+        if len({x[2] for x in places.values()}) < 2:
+            continue
+        n += 1
+        keep = [b for b in places if home.get(name) == os.path.splitext(b)[0].lower()]     # the annotated one
+        if not keep and name in wanted:
+            keep = sorted(places)[:1]
+            print("%s: other files use the version of %s" % (name, keep[0]))
+        for base, (off, sec, _) in places.items():
+            if base in keep:                                    # stays visible for the other files
+                continue
+            d = objects[base].d
+            d[off + 16] = 3
+            c = objects[base].hdr + 40 * (sec - 1) + 36
+            struct.pack_into("<I", d, c, struct.unpack_from("<I", d, c)[0] & ~0x1000)
+            changed.add(base)
+    print("%d vtables and inline functions with several versions made private" % n)
+    return changed
+
+
 def main():
     mod, src, rsp, rsp2, out = sys.argv[1:6]
     pe = PE(os.path.join(ROOT, "orig", mod + ".dll"))
     lay = Obj(src)
+    module = Module(mod)
     # the three sections layout.py added are the last ones
     area = []
     for s in pe.sections:
@@ -70,18 +122,20 @@ def main():
     os.makedirs(out, exist_ok=True)
     extra, count, undefined = {}, collections.Counter(), collections.defaultdict(set)
     lines = []
-    for line in open(rsp).read().split("\n"):
-        path = line.strip().strip('"')
-        if not path:
-            continue
-        o = Obj(path)
+    paths = [p.strip().strip('"') for p in open(rsp).read().split("\n") if p.strip()]
+    objects = {os.path.basename(p): Obj(p) for p in paths}
+    changed = split(objects, module)
+    for path in paths:
         base = os.path.basename(path)
+        o = objects[base]
         todo = []
         for off, name, value, sec, cls, i in o.syms:
-            m = G.match(name)
-            if not m or cls not in (2, 3):
+            m, q = G.match(name), NAMED.match(name)
+            a = int(m[1], 16) if m else module.globals.get(q[1]) if q else None
+            if not a or cls not in (2, 3):
                 continue
-            a = int(m[1], 16)
+            if not m:
+                count["named ones"] += 1
             k = next((k for k, (lo, hi) in enumerate(area) if lo <= a < hi), None)
             if k is None:
                 print("%s: %s is outside the data sections" % (base, name))
@@ -111,7 +165,7 @@ def main():
                 extra[new] = (first + k, a - area[k][0])
             elif sec == 0:
                 extra[name] = (first + k, a - area[k][0])
-        if todo:
+        if todo or base in changed:
             for t in todo:
                 if len(t) == 3:
                     size = struct.unpack_from("<I", o.d, o.strings)[0]

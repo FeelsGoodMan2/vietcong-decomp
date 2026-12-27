@@ -468,7 +468,7 @@ struct s_GAM_modeRec {
 
 class c_GAM_modeList {
 public:
-    void Read(char *m);                             // 0x1014a080
+    unsigned int Read(char *m);                     // 0x1014a080
 
     unsigned int m_num;
     int m_04;
@@ -476,7 +476,7 @@ public:
 };
 
 // STUB: GAME 0x1014a080 register choice for this and the record pointer
-void c_GAM_modeList::Read(char *m)
+unsigned int c_GAM_modeList::Read(char *m)
 {
     m_num = *(unsigned short *)m;
     m_04 = *(unsigned short *)(m + 2);
@@ -499,4 +499,5 @@ void c_GAM_modeList::Read(char *m)
             pos += q[0];
         }
     }
+    return pos;
 }

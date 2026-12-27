@@ -31,7 +31,7 @@ struct s_GAM_PL_statLevel {
 // One player stat (SIZE 0x1c).
 struct s_GAM_PL_stat {
     int UpdateLevel();                              // 0x10191f00
-    void AddValue(float *add, int *out);            // 0x10191e40
+    int AddValue(float *add, int *out);             // 0x10191e40
 
     char m_key;                     // +0x00
     unsigned char _01[0x07];
@@ -654,7 +654,7 @@ public:
     int LineCollideThru(s_ISKE_COL_info *info);     // 0x1018d140
     void ReleaseWeaponAfterTime(c_GAM_weapon *w, float time); // 0x1018d430
     int Get_2d0Entry(char key);                     // 0x1018d240
-    void UpdateColObj();                            // 0x1018ccc0
+    int UpdateColObj();                             // 0x1018ccc0
     void ResetPhase(float t);                       // 0x1018c800
     c_Vector3 GetWorldNeckPos();                    // 0x1018bcb0
     int AddAmmo(short type, int count);             // 0x10188310
@@ -742,7 +742,6 @@ public:
     void Eqp3pv_Add(unsigned int slot, int type, const char *name); // 0x1017e920
     void SetRadioEar(int off);                      // 0x101812a0
     void UpdateWalker(int teleport);                // 0x101813f0
-    void Func_1011a6a0();                           // 0x1011a6a0
     void Func_1017d1d0(c_COM_Heli *h, s_GAM_PL_1c *e, int a); // 0x1017d1d0
     void Func_1017cdf0(c_COM_Ship *s, s_GAM_PL_1c *e); // 0x1017cdf0
     void Func_1017cc80(c_COM_Car *c, s_GAM_PL_1c *e); // 0x1017cc80
@@ -954,7 +953,7 @@ c_GAM_weapon *GAM_WEAP_Create(c_GAM_player *pl, int id, int arg); // 0x101c6940
 class c_GAM_10803618 {
 public:
     float Func_101ac350(int a, int b);              // 0x101ac350
-    int Func_101ad300(int a, int b, int c, int d);  // 0x101ad300
+    float Func_101ad300(int a, int b, int c, int d); // 0x101ad300
     int Func_101ad490(int a);                       // 0x101ad490
 };
 class c_GAM_10778120 {

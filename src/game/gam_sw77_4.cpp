@@ -176,8 +176,8 @@ void SC_PC_EnableWeaponsUsing(int on);              // 0x101b9170
 void SC_PC_EnableExit(int on);                      // 0x101b91b0
 void SC_PC_EnableEnter(int on);                     // 0x101b91f0
 void SC_PC_EnableRadioBreak(int on);                // 0x101b9230
-int SC_PC_PlayFpvAnim(int a);                       // 0x101b9270
-int SC_PC_PlayFpvAnim2(int a, int b, int c, int d); // 0x101b9290
+float SC_PC_PlayFpvAnim(int a);                     // 0x101b9270
+float SC_PC_PlayFpvAnim2(int a, int b, int c, int d); // 0x101b9290
 int SC_PC_PlayFpvLooped(int a);                     // 0x101b92b0
 void SC_PC_EnableFlashLight(int on);                // 0x101b92c0
 unsigned long SC_P_Create(s_SC_P_Create *a);        // 0x101b9db0
@@ -407,7 +407,7 @@ c_MANM_Animation *SC_MANM_Create(char *name);       // 0x101be800
 void SC_MANM_Release(c_GAM_manm *m);                // 0x101be870
 int SC_MANM_GetIndex(c_GAM_manm *m, const char *name); // 0x101be890
 void SC_MANM_Set(c_GAM_manm *m, int idx, s_GAM_manmTgt *t, int d); // 0x101be8d0
-int SC_MANM_GetLength(c_GAM_manm *m, int a);        // 0x101be8c0
+float SC_MANM_GetLength(c_GAM_manm *m, int a);        // 0x101be8c0
 void SC_DUMMY_Set_DoNotRenHier(char *name, int on); // 0x101be940
 void SC_DUMMY_Set_DoNotRenHier2(s_SC_flags58 *p, int on); // 0x101be990
 float SC_NOD_GetWorldRotZ(s_GAM_nodW *n);           // 0x101be9c0

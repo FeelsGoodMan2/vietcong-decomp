@@ -10,7 +10,7 @@ public:
     float x, y, z;
 };
 
-struct s_MAT44 {
+struct s_GAM_mat44 {
     float m[4][4];
 };
 
@@ -45,16 +45,16 @@ struct s_ED_bbox6 {
     float minZ, maxZ;
 };
 
-void ED_MatFromAngles(s_MAT44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz); // 0x1003a520
-s_MAT44 GAM_MatMul(s_MAT44 a, s_MAT44 b);           // 0x10033250
-c_Vector3 GAM_Dehomogenize(const s_MAT44 *h);       // 0x100499d0
+void ED_MatFromAngles(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz); // 0x1003a520
+s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b);           // 0x10033250
+c_Vector3 GAM_Dehomogenize(const s_GAM_mat44 *h);       // 0x100499d0
 void GAM_10039d70(c_Vector3 *origin, c_Vector3 *axis); // 0x10039d70
 
 class c_POS {
 public:
-    s_MAT44 GetWorld();                             // 0x10032ee0
+    s_GAM_mat44 GetWorld();                             // 0x10032ee0
     int IsDirty();                                  // 0x100332c0
-    s_MAT44 GetWorldInline()
+    s_GAM_mat44 GetWorldInline()
     {
         if (!(m_flags & 2)) {
             if ((m_flags & 4) || (m_parent && m_parent->IsDirty())) {
@@ -63,7 +63,7 @@ public:
                 m_flags &= ~4;
                 if (m_parent) {
                     if (m_trs) {
-                        s_MAT44 loc;
+                        s_GAM_mat44 loc;
                         ED_MatFromAngles(&loc,
                             m_trs->rot.x, m_trs->rot.y, m_trs->rot.z,
                             m_trs->scl.x, m_trs->scl.y, m_trs->scl.z,
@@ -89,12 +89,12 @@ public:
     c_POS *m_parent;
     unsigned int m_nDeps;
     unsigned int **m_deps;
-    s_MAT44 m_world;
+    s_GAM_mat44 m_world;
     int _4c[4];
     s_POS_trs *m_trs;
     int _60;
     unsigned int m_flags;
-    s_MAT44 *m_mat;
+    s_GAM_mat44 *m_mat;
 };
 
 struct s_NOD {
@@ -121,7 +121,7 @@ extern int g_101fc3fc;
 extern int g_1054c344;
 extern unsigned int g_106ab768;
 
-static inline c_Vector3 MatMulPt(c_Vector3 v, const s_MAT44 &m)
+static inline c_Vector3 MatMulPt(c_Vector3 v, const s_GAM_mat44 &m)
 {
     float invW = 1.0f / (v.z * m.m[2][3] + v.y * m.m[1][3] + v.x * m.m[0][3] + m.m[3][3]);
     c_Vector3 r;
@@ -198,7 +198,7 @@ void c_ED_entListS::DrawSel(int a)
             if (m_nSel > 1 && ctrl != 1) {
                 origin = avg;
             } else {
-                s_MAT44 mw;
+                s_GAM_mat44 mw;
                 if (!sel->m_4)
                     mw = m_slots[sel->m_0]->m_8->m_4->GetWorldInline();
                 else
@@ -225,7 +225,7 @@ void c_ED_entListS::DrawSel(int a)
                 break;
             }
             case 3: {
-                s_MAT44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
+                s_GAM_mat44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
                 c_Vector3 z0, u;
                 z0.x = 0.0f; z0.y = 0.0f; z0.z = 0.0f;
                 u.x = 1.0f; u.y = 0.0f; u.z = 0.0f;
@@ -250,7 +250,7 @@ void c_ED_entListS::DrawSel(int a)
                 break;
             }
             case 4: {
-                s_MAT44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
+                s_GAM_mat44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
                 c_Vector3 z0, u;
                 z0.x = 0.0f; z0.y = 0.0f; z0.z = 0.0f;
                 u.x = 0.0f; u.y = 1.0f; u.z = 0.0f;
@@ -275,7 +275,7 @@ void c_ED_entListS::DrawSel(int a)
                 break;
             }
             case 5: {
-                s_MAT44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
+                s_GAM_mat44 mw = m_sel[i].m_4 ? m_sel[i].m_4->m_4->GetWorld() : m_slots[m_sel[i].m_0]->m_8->m_4->GetWorld();
                 c_Vector3 z0, u;
                 z0.x = 0.0f; z0.y = 0.0f; z0.z = 0.0f;
                 u.x = 0.0f; u.y = 0.0f; u.z = 1.0f;

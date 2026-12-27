@@ -1240,7 +1240,55 @@ void GNET_PROPS_Set_PcSide() { COM_message("GNET_PROPS_Set_PcSide"); }
 class c_GAM_6d0f0 {
 public:
     int Func_1016d0f0();                            // 0x1016d0f0
+
+    int m_00;
+    int m_04;                       // +0x04  0 all, 1 recorded, 2 downloaded: the title
+    int _08[3];
+    int m_14;                       // +0x14  title when m_04 is 0
+    int _18[8];
+    int *m_38;                      // +0x38  start of every page
+    int *m_3c;                      // +0x3c  number of every page
+    unsigned int m_40;              // +0x40
+    unsigned int m_44;              // +0x44  current page
+    int _48;
+    int m_4c;                       // +0x4c
+    int _50[3];
+    int m_5c[5];                    // +0x5c  what the caller gets
+    int m_70;                       // +0x70
+    int _74;
+    int m_78;                       // +0x78
+    int m_7c;                       // +0x7c
+    int m_80;                       // +0x80
 };
+
+// FUNCTION: GAME 0x1016d0f0
+int c_GAM_6d0f0::Func_1016d0f0()
+{
+    switch (m_04) {
+    case 0:
+        m_70 = m_14;
+        break;
+    case 1:
+        m_70 = (int)WTXT_Get(0x464);
+        break;
+    case 2:
+        m_70 = (int)WTXT_Get(0x465);
+        break;
+    }
+    if (m_44 < m_40) {
+        if (m_3c)
+            m_80 = m_3c[m_44];
+        else
+            m_80 = 0;
+        m_78 = m_4c - m_80;
+        m_7c = m_38[m_44];
+    } else {
+        m_80 = 0;
+        m_78 = 0;
+        m_7c = 0;
+    }
+    return (int)m_5c;
+}
 
 class c_GAM_6d580 {
 public:

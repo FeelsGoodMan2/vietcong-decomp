@@ -193,6 +193,9 @@ void GAM_Gvar_Init()
     SC_ClearGlobals();
 }
 
+// FUNCTION: GAME 0x10003190
+int GAM_DED_Release() { return 1; }
+
 // FUNCTION: GAME 0x10003180
 void GAM_CryptDefinitions()
 {

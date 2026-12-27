@@ -72,7 +72,7 @@ s_GAM_PL_10c *SC_PC_Get()
 void SC_PC_SetControl(int v) { g_10778120.m_0c = v; }
 
 // FUNCTION: GAME 0x101b9270
-int SC_PC_PlayFpvAnim(int a) { return g_10803618.Func_101ad300(a, 0, 0, 0); }
+float SC_PC_PlayFpvAnim(int a) { return g_10803618.Func_101ad300(a, 0, 0, 0); }
 
 // FUNCTION: GAME 0x101b92b0
 int SC_PC_PlayFpvLooped(int a) { return g_10803618.Func_101ad490(a); }
@@ -183,7 +183,7 @@ int *SC_P_GetName(s_SC_9fd0 *p)
 }
 
 // FUNCTION: GAME 0x101b9290
-int SC_PC_PlayFpvAnim2(int a, int b, int c, int d) { return g_10803618.Func_101ad300(a, b, c, d); }
+float SC_PC_PlayFpvAnim2(int a, int b, int c, int d) { return g_10803618.Func_101ad300(a, b, c, d); }
 
 // FUNCTION: GAME 0x101b9500
 int SC_SetViewAnim(int a, int b, int c, int d) { return SC_SetViewAnimEx(a, b, c, d, 0); }
@@ -1313,7 +1313,7 @@ class c_GAM_manm {
 public:
     ~c_GAM_manm();                                  // 0x10033580
     int GetIndex(const char *name);                 // 0x100338e0
-    int Func_10033940(int a);                       // 0x10033940
+    float Func_10033940(int a);                     // 0x10033940
 };
 
 // GLOBAL: GAME 0x10779138
@@ -1405,7 +1405,7 @@ int SC_MANM_GetIndex(c_GAM_manm *m, const char *name)
 }
 
 // FUNCTION: GAME 0x101be8c0
-int SC_MANM_GetLength(c_GAM_manm *m, int a) { return m->Func_10033940(a); }
+float SC_MANM_GetLength(c_GAM_manm *m, int a) { return m->Func_10033940(a); }
 
 // FUNCTION: GAME 0x101bef60
 float SC_DOBJ_CameraLooksAtCollision(int a, int b)
@@ -3444,7 +3444,25 @@ int SC_P_GetAmmoInWeap(s_SC_plHandle *h, int i)
 class c_GAM_pl318 {
 public:
     void Func_101927d0();                           // 0x101927d0
+
+    int _00[3];
+    int m_0c;                       // +0x0c  number of known enemies
+    int m_10;
+    int m_14;
+    int _18[0x200];
+    float m_818;                    // +0x818
+    int m_81c;                      // +0x81c
 };
+
+// FUNCTION: GAME 0x101927d0
+void c_GAM_pl318::Func_101927d0()
+{
+    m_10 = 0;
+    m_0c = 0;
+    m_14 = 0;
+    m_818 = 3.402823466e+38f;
+    m_81c = 0;
+}
 
 // FUNCTION: GAME 0x101bc3a0
 void SC_P_Ai_ForgetEnemies(s_SC_plHandle *h)

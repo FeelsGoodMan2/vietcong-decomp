@@ -168,6 +168,7 @@ struct s_GAM_kindObj {
     struct { int _00[31]; unsigned char m_7c; } *m_0;
 };
 struct s_GAM_plr8 {
+    s_GAM_kindObj *EnsureWeapon();                  // 0x1018d510
     int _00[0xea];
     int m_3a8[20];
     s_GAM_kindObj *m_3f8[20];
@@ -176,7 +177,6 @@ extern s_GAM_plr8 *g_1080d458;
 extern int g_10777d28;
 extern unsigned int g_102095fc[];
 int GAM_GetSlotOrder(unsigned int *ids, unsigned int *n); // 0x1010af50
-s_GAM_kindObj *GAM_CurWeapon();                     // 0x1018d510
 
 class c_GAM_slotSel {
 public:
@@ -210,7 +210,7 @@ void c_GAM_slotSel::Open(int a)
             if (ids[i] < 10) {
                 unsigned int k = g_102095fc[ids[i]];
                 if (g_1080d458->m_3f8[k] && (!g_10777d28 || !(g_1080d458->m_3f8[k]->m_0->m_7c & 0x10))) {
-                    if (g_1080d458->m_3f8[k] == GAM_CurWeapon())
+                    if (g_1080d458->m_3f8[k] == g_1080d458->EnsureWeapon())
                         m_10 = m_14;
                     m_18[m_14] = g_1080d458->m_3a8[k];
                     m_14++;
