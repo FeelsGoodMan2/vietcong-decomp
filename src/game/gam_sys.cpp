@@ -5388,7 +5388,7 @@ unsigned int GAM_ANM_ReadNumbers(char *name, unsigned int *out, unsigned int max
 }
 
 // GLOBAL: GAME 0x101fddf4
-float g_101fddf4 = 1.0f;
+float g_101fddf4 = 5.0f;
 
 // FUNCTION: GAME 0x1008e490
 BOOL CALLBACK ED_ValueDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)

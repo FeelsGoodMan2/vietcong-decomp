@@ -8,6 +8,8 @@ Structs held by value are written as an opaque block of the right size until the
 Initial values are the ones in the original. A global that lies inside another one, or that files declare
 with different types, is reported; --fix rewrites those externs in the sources to the winning declaration plus
 a macro that gives the file its own view of it (same code, one symbol).
+--alias writes the definitions even when many lie inside others and leaves the sources alone: linkdata.py then
+gives every such name its address when linking (game.dll).
 """
 import bisect
 import collections
@@ -31,7 +33,8 @@ KNOWN = {"tagRECT": 16, "_GUID": 16, "HWND__": 4, "HINSTANCE__": 4, "HMENU__": 4
          "HICON__": 4, "tagOFNA": 76, "HMIXER__": 4, "HBRUSH__": 4, "tagSIZE": 8, "_SYSTEMTIME": 16, "_FILETIME": 8, "tagMSG": 28, "_IMAGELIST": 4, "_MEMORYSTATUS": 32}
 
 # structs that no file spells out completely, or that some file makes too long
-STRUCT = {"s_SNDbuf": 0x48, "s_REN_VideoOpt": 0x40, "INP_Mouse": 0x108, "s_UTXT_init_languages": 0x350, "s_SdbFind": 0xc}
+STRUCT = {"s_SNDbuf": 0x48, "s_REN_VideoOpt": 0x40, "INP_Mouse": 0x108, "s_UTXT_init_languages": 0x350, "s_SdbFind": 0xc,
+          "s_GAM_splashTri": 24, "tagTVITEMA": 40, "_parsed_buffer_t": 0x218, "s_ED_snapState": 0x68}
 
 
 def undefined(path):
@@ -167,7 +170,7 @@ def main():
     adr = sorted(users)
     notes = {x[1]: x[2] for x in annotations(mod)}
     out, forward, opaque, funcs = [], set(), {}, {}
-    plan, shown, blobs = collections.defaultdict(dict), {}, {}
+    plan, shown, blobs, refs = collections.defaultdict(dict), {}, {}, set()
     ends = sorted(img.target | set(adr))
 
     def blob(v):
@@ -189,6 +192,7 @@ def main():
             funcs[v] = 1
             return "(int)&F_%08x" % v
         if v in users and v in shown or v in later(v):
+            refs.add(v)
             return "(int)&g_%08x" % v
         raw = img.read(v, 200).split(b"\0")[0]
         if raw and all(32 <= c < 127 or c in (9, 10, 13) for c in raw) and len(raw) > 2:
@@ -332,14 +336,14 @@ def main():
         if a + total > a + gap:
             count["reach over the next one"] += 1
             print("%08x %s size %x reaches over %08x" % (a, text, total, adr[i + 1]))
-    if count["inside another one"] > 20:                       # one wrong size would rewrite hundreds of files
+    if count["inside another one"] > 20 and "--alias" not in sys.argv:                       # one wrong size would rewrite hundreds of files
         sys.exit("%d globals inside another one: check the sizes above (declare arrays as g_X[]); nothing written" % count["inside another one"])
     with open(own, "w", encoding="utf-8", newline="\n") as w:
         w.write("// Definitions of the globals that the other files declare extern, with the initial values of the original.\n"
                 "// Written by tools/globals.py; do not edit. Structs held by value are opaque blocks of the right size here.\n"
                 "#include <stdio.h>\n#include <winsock2.h>\n#include <windows.h>\n\n")
         for k, x in sorted(forward, key=lambda x: x[1]):
-            w.write("%s %s%s;\n" % (k, x, " { int m[%d]; }" % (-(-opaque[x] // 4)) if x in opaque else ""))
+            w.write("%s %s%s;\n" % (k, x, " { public: int m[%d]; }" % (-(-opaque[x] // 4)) if x in opaque else ""))
         for v in sorted(funcs):
             w.write("extern int F_%08x; // %s\n" % (v, notes[v]))
         w.write("\n")
@@ -348,6 +352,10 @@ def main():
         for b in sorted(blobs):
             w.write(blobs[b])
         w.write("\n")
+        for v in sorted(refs):
+            w.write((shown.get(v) or "extern int g_%08x;" % v) + "\n")
+            if v not in shown:
+                print("%08x is pointed to but lies inside another one" % v)
         w.writelines(out)
     print(", ".join("%d %s" % (n, k) for k, n in count.items()))
     if "--fix" in sys.argv:

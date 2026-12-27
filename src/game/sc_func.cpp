@@ -122,7 +122,7 @@ int g_106ae198;
 // GLOBAL: GAME 0x1083010c
 c_GAM_1083010c *g_1083010c;
 // GLOBAL: GAME 0x10213994
-char g_10213994[1];
+char g_10213994[] = "Use SC_Wtxt";
 
 // FUNCTION: GAME 0x101b96f0
 void SC_RadioBatch_Begin() { GAM_1011a8b0(); }

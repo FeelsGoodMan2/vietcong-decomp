@@ -1,0 +1,144 @@
+"""Gives every global of a module its original place when linking, whatever name or type a file uses for it.
+
+Usage: .venv/Scripts/python tools/linkdata.py game build/link/game/layout0.obj build/link/game/o.rsp build/link/game/o2.rsp build/link/game/data
+
+layout0.obj comes from layout.py (the definitions of globals.py at their original distances). The files declare many globals
+with different types, or a member of a struct as a global of its own, and 544 are defined next to the code. This
+adds every such name to the data object at its address, and copies the objects that hold definitions or private
+copies to the output folder, with the symbol turned into a reference. Start values come from the definition in the source.
+"""
+import collections
+import os
+import re
+import struct
+import sys
+
+from compare import ROOT
+from pe import PE
+
+G = re.compile(r"^_?\??g_([0-9a-f]{8})(?:@@.*)?$")
+
+
+class Obj:
+    def __init__(self, path):
+        d = self.d = bytearray(open(path, "rb").read())
+        _, self.nsec, _, self.ptr, self.n, opt, _ = struct.unpack_from("<HHIIIHH", d, 0)
+        self.hdr = 20 + opt
+        self.strings = self.ptr + 18 * self.n
+        self.syms = []
+        i = 0
+        while i < self.n:
+            o = self.ptr + 18 * i
+            value, sec, _, cls, aux = struct.unpack_from("<IhHBB", d, o + 8)
+            self.syms.append((o, self.name(o), value, sec, cls, i))
+            i += 1 + aux
+
+    def name(self, o):
+        d = self.d
+        if d[o:o + 4] == b"\0\0\0\0":
+            s = self.strings + struct.unpack_from("<I", d, o + 4)[0]
+            return bytes(d[s:d.index(b"\0", s)]).decode("latin-1")
+        return bytes(d[o:o + 8]).rstrip(b"\0").decode("latin-1")
+
+    def section(self, k):
+        return struct.unpack_from("<8sIIIIIIHHI", self.d, self.hdr + 40 * (k - 1))
+
+    def content(self, value, sec):
+        """Bytes and relocations of the definition at value, up to the next symbol of the section."""
+        _, _, _, size, raw, rel, _, nrel, _, ch = self.section(sec)
+        end = min([v for _, _, v, s, _, _ in self.syms if s == sec and v > value] + [size])
+        if ch & 0x80:
+            return b"", []
+        r = [struct.unpack_from("<IIH", self.d, rel + 10 * k) for k in range(nrel)]
+        return bytes(self.d[raw + value:raw + end]), [(a - value, i, t) for a, i, t in r if value <= a < end]
+
+
+def main():
+    mod, src, rsp, rsp2, out = sys.argv[1:6]
+    pe = PE(os.path.join(ROOT, "orig", mod + ".dll"))
+    lay = Obj(src)
+    # the three sections layout.py added are the last ones
+    area = []
+    for s in pe.sections:
+        a = pe.image_base + s.va
+        if s.name == ".rdata":
+            area.append((a, a + s.raw_size))
+        elif s.name == ".data":
+            area += [(a, a + s.raw_size), (a + s.raw_size, a + s.vsize)]
+    first = lay.nsec - len(area) + 1
+    have = {name: (sec, value) for _, name, value, sec, cls, _ in lay.syms if cls == 2 and sec > 0 and G.match(name)}
+    os.makedirs(out, exist_ok=True)
+    extra, count, undefined = {}, collections.Counter(), collections.defaultdict(set)
+    lines = []
+    for line in open(rsp).read().split("\n"):
+        path = line.strip().strip('"')
+        if not path:
+            continue
+        o = Obj(path)
+        base = os.path.basename(path)
+        todo = []
+        for off, name, value, sec, cls, i in o.syms:
+            m = G.match(name)
+            if not m or cls not in (2, 3):
+                continue
+            a = int(m[1], 16)
+            k = next((k for k, (lo, hi) in enumerate(area) if lo <= a < hi), None)
+            if k is None:
+                print("%s: %s is outside the data sections" % (base, name))
+                continue
+            if sec > 0 or sec == 0 and value and cls == 2:
+                data, rel = o.content(value, sec) if sec > 0 else (b"", [])
+                if rel:
+                    count["with pointers, left in place"] += 1
+                    print("%s: %s holds pointers, stays in its file" % (base, name))
+                    continue
+                if any(data):
+                    if k == len(area) - 1:
+                        print("%s: %s has a value but lies in the zero part" % (base, name))
+                    else:
+                        _, _, _, size, raw, _, _, _, _, _ = lay.section(first + k)
+                        p = raw + a - area[k][0]
+                        keep = data.rstrip(b"\0")
+                        old = bytes(lay.d[p:p + len(keep)])
+                        if any(old) and old != keep:
+                            print("%s: %s start value differs from the other definition" % (base, name))
+                        lay.d[p:p + len(keep)] = keep
+                        count["values moved"] += 1
+                todo.append((off, cls))
+                new = name if cls == 2 else "?g_%08x@@3HA" % a
+                if cls == 3:
+                    todo[-1] = (off, cls, new)
+                extra[new] = (first + k, a - area[k][0])
+            elif sec == 0:
+                extra[name] = (first + k, a - area[k][0])
+        if todo:
+            for t in todo:
+                if len(t) == 3:
+                    size = struct.unpack_from("<I", o.d, o.strings)[0]
+                    o.d[o.strings + size:] = t[2].encode() + b"\0"
+                    struct.pack_into("<I", o.d, o.strings, len(o.d) - o.strings)
+                    struct.pack_into("<II", o.d, t[0], 0, size)
+                    count["private copies joined"] += 1
+                else:
+                    count["definitions moved"] += 1
+                struct.pack_into("<IhHB", o.d, t[0] + 8, 0, 0, 0, 2)
+            path = os.path.join(out, base).replace("/", "\\")
+            open(path.replace("\\", "/"), "wb").write(o.d)
+        lines.append(path)
+    add, strings, n = b"", bytearray(lay.d[lay.strings:]), 0
+    for name, (sec, value) in sorted(extra.items()):
+        if name in have:
+            continue
+        add += struct.pack("<IIIhHBB", 0, len(strings), value, sec, 0, 2, 0)
+        strings += name.encode("latin-1") + b"\0"
+        n += 1
+    struct.pack_into("<I", strings, 0, len(strings))
+    struct.pack_into("<I", lay.d, 12, lay.n + n)
+    dst = os.path.join(os.path.dirname(rsp2), "layout.obj")
+    open(dst, "wb").write(bytes(lay.d[:lay.strings]) + add + bytes(strings))
+    open(rsp2, "w").write("\n".join(lines) + "\n")
+    print("%d names added to the data; %s" % (n, ", ".join("%d %s" % (v, k) for k, v in count.items())))
+
+
+if __name__ == "__main__":
+    main()
