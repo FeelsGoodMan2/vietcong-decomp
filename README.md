@@ -6,6 +6,8 @@ The goal is to reconstruct the C++ source code of **Vietcong 1.60** (Pterodon / 
 
 <p align="center"><img src="docs/progress-summary.svg" alt="Progress summary" width="460"></p>
 
+**Status:** code is written for 97 % of all functions (7,631 of 8,175), and about 5,750 are byte-identical to the original. What does not match yet is mostly the bigger functions, above all in `pd3d8.dll`. The launcher has not been started. There is no playable build yet.
+
 ## Progress
 
 <p align="center"><img src="docs/progress.svg" alt="Progress details" width="820"></p>
@@ -48,7 +50,7 @@ docs/           documentation
 4. Compare with the original: `.venv\Scripts\python tools\compare.py pdcs -v --write`.
 5. Run `python tools/progress.py` to redraw the progress images, then commit.
 
-A module with no missing functions can also be linked into a working DLL: `powershell -File tools\link.ps1 pdcs` writes `build\link\pdcs.dll`. So far only `pdcs` is complete enough.
+`powershell -File tools\link.ps1 pdcs` links `pdcs` into a DLL, `build\link\pdcs.dll`. The other modules are not covered by this script yet.
 
 Regenerate a function list with `python tools/find_functions.py <module>` (uses dumpbin from VS 2022).
 
@@ -57,3 +59,17 @@ Regenerate a function list with `python tools/find_functions.py <module>` (uses 
 ## Project tracking
 
 Milestones and tasks are tracked in [Issues](../../issues) and [Milestones](../../milestones).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). A good start is a function marked `// STUB:` that is already close to a match.
+
+Much of the code was written with the help of AI (Claude and Gemini). Every match is confirmed by comparing the compiled bytes with the original, not by the AI.
+
+## License and legal
+
+Our own work in this repository (tools, documentation and the source we wrote) is under the [MIT license](LICENSE).
+
+Vietcong is the work of Pterodon and Illusion Softworks, and all rights to the game and its trademarks stay with their owners. The license gives no rights to the original game. `logs.dll` and `game.dll` also contain third-party libraries (for example Speex and the GameSpy SDK); their reconstructed parts stay under the terms of their owners.
+
+This is an unofficial, non-commercial project for preservation, research and interoperability. It is not connected with or endorsed by the rights holders. If you are one and have a concern, please open an issue.
