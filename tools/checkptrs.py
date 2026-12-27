@@ -5,6 +5,7 @@ Usage: .venv/Scripts/python tools/checkptrs.py orig/logs.dll build/link/trial/lo
 The relocation list of the original names every word that is an address. The same word of the same global must be
 relocated in our DLL too; if it is not, the source has the address of the original as a number, which is wrong once linked.
 """
+import glob
 import os
 import re
 import struct
@@ -29,12 +30,20 @@ def relocs(p):
 def main():
     orig, ours = PE(sys.argv[1]), PE(sys.argv[2])
     ro, rn = relocs(orig), relocs(ours)
-    pos = {}
+    pos, named = {}, {}
+    mod = os.path.splitext(os.path.basename(sys.argv[1]))[0]
+    for f in glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", mod, "*.*")):
+        text = open(f, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"// GLOBAL: \w+ 0x([0-9a-f]{8})[^\n]*\n(?:\s*//[^\n]*\n)*[^\n]*?(\w+)\s*(?:\[[^\]\n]*\]\s*)*[=;(]", text):
+            named[m[2]] = int(m[1], 16)
     for l in open(sys.argv[3], errors="replace"):
         m = re.match(r"\s+000\d:[0-9a-f]{8}\s+_?\??g_([0-9a-f]{8})\S*\s+([0-9a-f]{8})\s", l)
         if m:
             pos[int(m[1], 16)] = int(m[2], 16)
-    starts, bad, word = sorted(pos), 0, lambda p, a: struct.unpack("<I", p.read(a - p.image_base, 4))[0]
+        m = re.match(r"\s+000\d:[0-9a-f]{8}\s+[?_]*(\w+?)(?:@@\S*)?\s+([0-9a-f]{8})\s", l)
+        if m and m[1] in named:
+            pos[named[m[1]]] = int(m[2], 16)
+    starts, bad, word = sorted(pos), 0, lambda p, a: struct.unpack("<I", p.read(a - p.image_base, 4) or bytes(4))[0]
     for i, a in enumerate(starts):
         s = next(s for s in orig.sections if s.va <= a - orig.image_base < s.va + s.vsize)
         end = min([orig.image_base + s.va + s.vsize] + starts[i + 1:i + 2])

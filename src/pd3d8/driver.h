@@ -230,7 +230,7 @@ public:
     int Insert(int texId);          // 0x10016120
 
     int m_count;                    // +0x00
-    PD8_texRef m_refs[1];           // +0x04
+    PD8_texRef m_refs[2500];         // +0x04
 };
 
 // Settings the driver was initialised with (PD8_init_info).
@@ -1191,7 +1191,7 @@ extern int g_10062944;
 extern int g_10062958;
 extern int g_1008ba60;
 extern D3DPRESENT_PARAMETERS g_present;
-extern PD8_sprite g_sprites[1];
+extern PD8_sprite g_sprites[100];
 extern PD8_movieBuf g_movieBuf;
 extern unsigned int g_movieFrame;
 extern int g_movieActive;
@@ -1199,7 +1199,7 @@ extern int g_movieNum;
 extern unsigned int g_numMeshes;
 extern unsigned int g_maxMeshes;
 extern PD8_mesh **g_meshes;
-extern PD8_texture *g_mtex[1];
+extern PD8_texture *g_mtex[2500];
 extern PD8_texRefList g_texRefs;
 extern I3D_state g_state;
 extern int g_1003b184;
@@ -1211,7 +1211,7 @@ extern HRESULT g_transformResult;
 extern IDirect3DBaseTexture8 *g_100729c0;
 extern IDirect3DBaseTexture8 *g_10062f20;
 extern unsigned long g_shaders[2][3];
-extern DWORD g_vsh[1];
+extern DWORD g_vsh[64];
 extern float g_ptcRotTable[360][4];
 extern int g_10036078;
 extern HRESULT g_texResult;
@@ -1229,11 +1229,11 @@ extern unsigned int g_texInitFlags;
 extern D3DFORMAT g_texFmt[2];
 extern char g_texExts[3][5];
 extern unsigned int g_numTexdbs;
-extern PD8_texdb *g_texdbs[1];
+extern PD8_texdb *g_texdbs[1024];
 extern char g_levelDir[0x200];
 extern char g_subLevelDir[0x200];
 extern int g_numMaterials;
-extern I3D_material *g_matList[1];
+extern I3D_material *g_matList[16384];
 extern int g_texPending[100];
 extern unsigned int g_vidmemTotal;
 extern int g_10036190;
@@ -1250,19 +1250,19 @@ extern float g_1003618c;
 extern int g_gpuQuirk;
 extern float g_scaleX;
 extern PD8_tlVertex g_ptcVerts[1500];
-extern int g_1003ab14[1];
+extern int g_1003ab14[9];
 extern PD8_font *g_fonts[10];
 extern int g_fontTex[10];
 extern PD8_tlVertex g_fontVerts[1000];
 extern unsigned int g_1003ab38;
 extern unsigned short g_charMap[0x10000];
 extern int g_10062968;
-extern float g_100321c8[1];
+extern float g_100321c8[10];
 extern int g_1005bac0;
 extern unsigned long g_1005bb0c;
 extern unsigned int g_10062f1c;
 extern unsigned char g_10062dd0[20 * 16];
-extern unsigned long g_10062980[20];
+extern unsigned long g_10062980[276];
 extern int g_10072af8;
 extern PD8_fog g_fog;
 extern unsigned long g_fogEnable;

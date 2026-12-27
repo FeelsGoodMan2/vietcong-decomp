@@ -84,9 +84,9 @@ static inline int CompareNames(const char *a, int la, const char *b, int lb)
     if (la > lb)
         return 1;
     for (la--, lb--; la >= 0 && lb >= 0; la--, lb--) {
-        if (tolower(a[la]) < tolower(b[lb]))
+        if (toupper(a[la]) < toupper(b[lb]))
             return -1;
-        if (tolower(a[la]) > tolower(b[lb]))
+        if (toupper(a[la]) > toupper(b[lb]))
             return 1;
     }
     return 0;

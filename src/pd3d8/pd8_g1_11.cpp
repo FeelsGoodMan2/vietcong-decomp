@@ -564,8 +564,8 @@ int PD8_texRefList::Find(const char *name)
         int j = mlen - 1;
         int cmp = 0;
         while (i >= 0 && j >= 0) {
-            int c1 = tolower(name[i]);
-            int c2 = tolower(mname[j]);
+            int c1 = toupper(name[i]);
+            int c2 = toupper(mname[j]);
             if (c1 < c2) {
                 cmp = -1;
                 break;
@@ -619,8 +619,8 @@ int PD8_texRefList::Insert(int texId)
         int j = mlen - 1;
         int cmp = 0;
         while (i >= 0 && j >= 0) {
-            int c1 = tolower(name[i]);
-            int c2 = tolower(mname[j]);
+            int c1 = toupper(name[i]);
+            int c2 = toupper(mname[j]);
             if (c1 < c2) {
                 cmp = -1;
                 break;

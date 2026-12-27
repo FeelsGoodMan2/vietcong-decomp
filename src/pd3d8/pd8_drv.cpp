@@ -46,10 +46,10 @@ unsigned char g_1005b1f8[0x40];
 unsigned char g_1005bb38[0x40];
 
 // GLOBAL: PD3D8 0x100321f4
-float g_100321f4;
+float g_100321f4 = 1.0f;
 
 // GLOBAL: PD3D8 0x100321f8
-int g_100321f8;
+int g_100321f8 = 1;
 
 // GLOBAL: PD3D8 0x1005bac0
 int g_1005bac0;
@@ -58,10 +58,10 @@ int g_1005bac0;
 unsigned long g_1005bb0c;
 
 // GLOBAL: PD3D8 0x10035d2c
-int g_10035d2c;
+int g_10035d2c = 1;
 
 // GLOBAL: PD3D8 0x10036078
-int g_10036078;
+int g_10036078 = 1;
 
 // GLOBAL: PD3D8 0x10072b00
 unsigned long g_10072b00;
@@ -103,7 +103,7 @@ int g_10083388;
 int g_numMaterials;
 
 // GLOBAL: PD3D8 0x10084528
-PD8_texture *g_mtex[1];
+PD8_texture *g_mtex[2500];
 
 // GLOBAL: PD3D8 0x10086c38
 PD8_texRefList g_texRefs;
@@ -127,7 +127,7 @@ unsigned long g_1003b1b8;
 unsigned long g_100628d8;
 
 // GLOBAL: PD3D8 0x100321f0
-int g_100321f0;
+int g_100321f0 = 1;
 
 // GLOBAL: PD3D8 0x10072b08
 PD8_fog g_fog;
@@ -172,10 +172,10 @@ int g_10062968;
 unsigned int g_1003ab38;
 
 // GLOBAL: PD3D8 0x100321c8
-float g_100321c8[1];
+float g_100321c8[10] = { 1.0f, 1.0f, 1.0f, 2.0f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 // GLOBAL: PD3D8 0x1003ab14
-int g_1003ab14[1];
+int g_1003ab14[9];
 
 // GLOBAL: PD3D8 0x10062f1c
 unsigned int g_10062f1c;
@@ -184,10 +184,10 @@ unsigned int g_10062f1c;
 unsigned char g_10062dd0[20 * 16];
 
 // GLOBAL: PD3D8 0x10062980
-unsigned long g_10062980[20];
+unsigned long g_10062980[276];
 
 // GLOBAL: PD3D8 0x100729f0
-DWORD g_vsh[1];
+DWORD g_vsh[64];
 
 // GLOBAL: PD3D8 0x1003618c
 float g_vidmemFillRate;
@@ -202,7 +202,7 @@ PD8_font *g_fonts[10];
 unsigned int g_numTexdbs;
 
 // GLOBAL: PD3D8 0x10083398
-PD8_texdb *g_texdbs[1];
+PD8_texdb *g_texdbs[1024];
 
 // GLOBAL: PD3D8 0x10082f6c
 char g_levelDir[0x200];
@@ -211,7 +211,7 @@ char g_levelDir[0x200];
 char g_subLevelDir[0x200];
 
 // GLOBAL: PD3D8 0x10072b4c
-char g_texPath[MAX_PATH];
+char g_texPath[1024];
 
 // GLOBAL: PD3D8 0x1003b1cc
 unsigned short g_charMap[0x10000];
@@ -238,7 +238,7 @@ unsigned int g_vidmemTotal;
 PD8_texStats g_texStats;
 
 // GLOBAL: PD3D8 0x10072f4c
-I3D_material *g_matList[1];
+I3D_material *g_matList[16384];
 
 // GLOBAL: PD3D8 0x10072b48
 HRESULT g_texResult;
@@ -259,7 +259,7 @@ PD8_initInfo *g_initInfo;
 char g_className[0x64];
 
 // GLOBAL: PD3D8 0x1005b240
-PD8_sprite g_sprites[1];
+PD8_sprite g_sprites[100];
 
 // GLOBAL: PD3D8 0x100729c0
 IDirect3DBaseTexture8 *g_100729c0;
