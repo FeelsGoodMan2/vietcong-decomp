@@ -68,8 +68,11 @@ Much of the code was written with the help of AI (Claude and Gemini). Every matc
 
 ## License and legal
 
-Our own work in this repository (tools, documentation and the source we wrote) is under the [MIT license](LICENSE).
+This is an unofficial fan project for preservation, study and interoperability. It is not affiliated with, authorised or endorsed by the developers, the publisher or the current rights holders of Vietcong.
 
-Vietcong is the work of Pterodon and Illusion Softworks, and all rights to the game and its trademarks stay with their owners. The license gives no rights to the original game. `logs.dll` and `game.dll` also contain third-party libraries (for example Speex and the GameSpy SDK); their reconstructed parts stay under the terms of their owners.
-
-This is an unofficial, non-commercial project for preservation, research and interoperability. It is not connected with or endorsed by the rights holders. If you are one and have a concern, please open an issue.
+- **What the [MIT license](LICENSE) covers:** the tools (`tools/`), the documentation (`docs/` and the `.md` files) and other original work of the contributors. See [NOTICE.md](NOTICE.md).
+- **What it does not cover:** the reconstructed code in `src/` and `include/`, as far as it reproduces the original game or third-party libraries inside it. We claim no ownership of that and grant no rights to it.
+- **Rights to the game:** Vietcong, its code, assets and trademarks belong to their respective owners.
+- **No game files:** the repository contains no original binaries, assets or CD keys and no tools to bypass copy protection. You need your own legally obtained copy.
+- **No money:** the project is not sold and takes no donations.
+- **Rights holders:** if you have a concern, please open an issue. We will respond quickly and remove material on request.

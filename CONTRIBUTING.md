@@ -31,4 +31,4 @@ Correct behaviour comes before a better match: no inline assembly, no byte blobs
 ```
 
 Commit `data/` and `docs/*.svg` together with the sources, otherwise the check on GitHub fails.
-By contributing you agree that your contribution is under the [MIT license](LICENSE).
+By contributing you agree that your own original work is under the [MIT license](LICENSE). [NOTICE.md](NOTICE.md) says what the license does not cover.
