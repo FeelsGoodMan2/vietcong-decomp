@@ -3495,17 +3495,21 @@ public:
     s_GAM_dlnk *m_free;             // +0x18
 };
 
-// STUB: GAME 0x1005fe50 epilogue pop vs store order
+static inline void GAM_FreeDlnks(s_GAM_dlnk *p)
+{
+    while (p) {
+        s_GAM_dlnk *n = p->m_next;
+        if (p)
+            HeapFree(g_heap, 0, p);
+        p = n;
+    }
+}
+
+// FUNCTION: GAME 0x1005fe50
 void c_GAM_dlist::Append(s_GAM_dlnk *e)
 {
-    s_GAM_dlnk *p = m_free;
-    if (p) {
-        do {
-            s_GAM_dlnk *n = p->m_next;
-            if (p)
-                HeapFree(g_heap, 0, p);
-            p = n;
-        } while (p);
+    if (m_free) {
+        GAM_FreeDlnks(m_free);
         m_free = NULL;
     }
     e->m_10 = g_1025324c;
@@ -3997,14 +4001,14 @@ int c_GAM_gnWpn::GNGetWeap(int i)
     return 0;
 }
 
-// STUB: GAME 0x10144470 one jump target (empty-segment early exit)
+// FUNCTION: GAME 0x10144470
 int GAM_IsIpAddr(char *s)
 {
     unsigned int n = 0;
     if (strlen(s) <= 20) {
         unsigned int i = 0;
         unsigned int start = 0;
-        do {
+        while (n < 4 && s[i]) {
             while (s[i] && s[i] != '.')
                 i++;
             if (s[i] == '.' && n > 2)
@@ -4015,7 +4019,7 @@ int GAM_IsIpAddr(char *s)
             if (s[i])
                 i++;
             start = i;
-        } while (n < 4);
+        }
         if (s[i] == 0 && n == 4)
             return 1;
     }

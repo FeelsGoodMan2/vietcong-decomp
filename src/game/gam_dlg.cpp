@@ -641,8 +641,8 @@ int ED_ReadScrA(FILE *f, s_ED_scr *s)
     case 1:
         if (!ED_ReadBase(f, s))
             return 0;
-        s = (s_ED_scr *)&s->m_80[1];
-        return ED_fread(s, 1, 4, f) >= 4;
+        int *t = &s->m_80[1];
+        return ED_fread(t, 1, 4, f) >= 4;
     }
     return 0;
 }

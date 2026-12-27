@@ -1993,15 +1993,14 @@ void s_GAM_PL_stats::Func_10192080(int a)
 void SC_sgi(unsigned int id, int v);                // 0x101b8bc0
 int SC_ggi(unsigned int id);                        // 0x101b8c00
 
-// STUB: GAME 0x101ae850 register allocation (ebx/ebp loop)
+// FUNCTION: GAME 0x101ae850
 void c_GAM_player::SaveAmmo(unsigned int id, unsigned int last)
 {
     SC_sgi(id, 12345);
     id++;
-    for (int i = 0; i < GAM_PL_AMMO_TYPES; i++) {
+    for (int i = 0; i < GAM_PL_AMMO_TYPES; i++, id++) {
         if (id <= last)
             SC_sgi(id, m_ammo[i]);
-        id++;
     }
 }
 

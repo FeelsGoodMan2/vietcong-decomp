@@ -427,7 +427,7 @@ void GAM_InitParticleEditor()
 extern float g_10778fa0;
 extern c_Vector3 g_10778178;
 
-// STUB: GAME 0x10138420 scheduling
+// STUB: GAME 0x10138420 scheduling: push of i lands before the fstp
 void GAM_SetUserCamera(unsigned long i)
 {
     if (!(BES_CAM_GetNumber() > i)) {

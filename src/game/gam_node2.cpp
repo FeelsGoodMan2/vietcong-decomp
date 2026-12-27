@@ -1368,13 +1368,14 @@ public:
     int Handle(int code, int a, int b);             // 0x100e4290
 };
 
-// STUB: GAME 0x100e4290 one jump target (return-1 tail merge)
+// FUNCTION: GAME 0x100e4290
 int c_GAM_menuSnd::Handle(int code, int a, int b)
 {
     switch (code) {
     case 0x2a:
         if (g_1071bb60) {
             g_1071bb60->Func_10002c40(b);
+        ret1:
             return 1;
         }
         break;
@@ -1385,8 +1386,9 @@ int c_GAM_menuSnd::Handle(int code, int a, int b)
         }
         break;
     case 0x2c:
-        if (g_1071bb64 != (unsigned long)-1)
-            SNDS_PlaySound(g_1071bb64, a, 0, 0, 1, 0x80000040, 0, 0);
+        if (g_1071bb64 == (unsigned long)-1)
+            goto ret1;
+        SNDS_PlaySound(g_1071bb64, a, 0, 0, 1, 0x80000040, 0, 0);
         return 1;
     }
     return Func_10001b70(code, a, b);
