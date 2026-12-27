@@ -171,7 +171,7 @@ int GAM_Round(float x);                             // 0x10023d80
 void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
 
 // FUNCTION: GAME 0x10093c00
-void ED_ImportSounds(s_ED_sndSrc *s, s_ED_msndSrc *m, char *name, unsigned long fl)
+int ED_ImportSounds(s_ED_sndSrc *s, s_ED_msndSrc *m, char *name, unsigned long fl)
 {
     s_SNDS_ImportMSound *ms = 0;
     unsigned int n = 0;
@@ -240,7 +240,7 @@ void ED_ImportSounds(s_ED_sndSrc *s, s_ED_msndSrc *m, char *name, unsigned long 
             q = q->m_c;
         }
     }
-    SNDS_ImportSoundDatabase(is, n, ms, mn, name, fl);
+    return SNDS_ImportSoundDatabase(is, n, ms, mn, name, fl);
 }
 
 struct s_ED_sndSel { char *m_0; int m_4; };
