@@ -402,7 +402,7 @@ void ED_SetLevelThis(s_ED_level *l)
 }
 
 // FUNCTION: GAME 0x1009a9c0
-void ED_FreeOctName(char *dir, char *name, char *out)
+void ED_FreeOctName(char *dir, char *name, char *out, int maxLen)
 {
     s_BF_FindFile ff;
     char mask[0x200];
