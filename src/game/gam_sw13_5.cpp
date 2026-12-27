@@ -677,11 +677,11 @@ public:
     {
         if (m_18) {
             s_ED_scsRec *p = m_18;
-            do {
+            while (p) {
                 s_ED_scsRec *next = p->m_4;
                 GFREE0(p);
                 p = next;
-            } while (p);
+            }
             m_18 = 0;
         }
     }
@@ -710,7 +710,7 @@ public:
     s_ED_scsRec *m_18;
 };
 
-// STUB: GAME 0x10060320 list-clear loop compares with a zero register
+// FUNCTION: GAME 0x10060320
 int c_ED_scsList::Load(char *name)
 {
     unsigned int pos, i;

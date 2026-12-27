@@ -111,10 +111,10 @@ struct s_GAM_walker {
 };
 int GAM_Walker_Init(s_GAM_walker *w, c_Vector3 *pos, float r); // 0x100b0ad0
 
-__forceinline float GAM_Rnd01() { return (rand() % 1001) * 0.001f; }
-__forceinline float GAM_Rnd(float lo, float hi) { return GAM_Rnd01() * (hi - lo) + lo; }
+__forceinline double GAM_Rnd01() { return (rand() % 1001) * 0.001f; }
+__forceinline float GAM_Rnd(float lo, float hi) { return (float)(GAM_Rnd01() * (hi - lo) + lo); }
 
-// STUB: GAME 0x100b12e0 fadd order in the random offsets
+// FUNCTION: GAME 0x100b12e0
 int GAM_100b12e0(s_GAM_walker *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b)
 {
     int i = 0;

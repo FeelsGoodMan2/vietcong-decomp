@@ -3388,7 +3388,7 @@ void c_GAM_intVec::Add(int v)
 extern unsigned int g_1022fca0;
 extern s_GAM_hent *g_1022fc9c;
 
-// STUB: GAME 0x10088420 size computation / store scheduling
+// FUNCTION: GAME 0x10088420
 void c_GAM_hgrps::Reset(int idx)
 {
     s_GAM_hgrp *g = &m_grps[idx];
@@ -3397,7 +3397,7 @@ void c_GAM_hgrps::Reset(int idx)
         g->m_ents = NULL;
     }
     g->m_count = g_1022fca0;
-    g->m_ents = (s_GAM_hent *)HeapAlloc(g_heap, 0, g_1022fca0 * sizeof(s_GAM_hent));
+    g->m_ents = (s_GAM_hent *)HeapAlloc(g_heap, 0, g->m_count * sizeof(s_GAM_hent));
     memcpy(g->m_ents, g_1022fc9c, g->m_count * sizeof(s_GAM_hent));
     g->m_level = 10;
 }

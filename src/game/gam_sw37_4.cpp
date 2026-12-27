@@ -135,7 +135,9 @@ public:
                     m_4c.z = m_5c->m_18.z * m_4c.z;
                 }
             } else if (m_5c) {
-                m_4c = m_5c->m_18;
+                m_4c.x = m_5c->m_18.x;
+                m_4c.y = m_5c->m_18.y;
+                m_4c.z = m_5c->m_18.z;
             } else {
                 m_4c.x = m_4c.y = m_4c.z = 1.0f;
             }
@@ -180,7 +182,7 @@ inline c_Vector3 SW37_MatPos(s_GAM_matrix *m)
     return v;
 }
 
-// STUB: GAME 0x101be170 max expression and vector copy form
+// FUNCTION: GAME 0x101be170
 void SC_NOD_GetDummySph(s_NOD *n, char *name, s_sphere *out)
 {
     s_NOD *d = BES_GetNod(n, name);
@@ -297,7 +299,7 @@ public:
     int m_e1c;
 };
 
-// STUB: GAME 0x101a3960 zero extension of the ushort argument
+// FUNCTION: GAME 0x101a3960
 void c_GAM_ai7::MoveTo(c_Vector3 *pos, int a, float r)
 {
     if (m_e1c != 2)
@@ -317,8 +319,8 @@ void c_GAM_ai7::MoveTo(c_Vector3 *pos, int a, float r)
     if (m_1b4 != -1)
         g_106ae080[m_0->m_8].Rem(m_1b4);
     m_1b4 = a;
-    if (a != -1)
-        g_106ae080[m_0->m_8].Add(a);
+    if (m_1b4 != -1)
+        g_106ae080[m_0->m_8].Add(m_1b4);
     m_170 = 1;
     m_174 = *pos;
     m_180 = *pos;

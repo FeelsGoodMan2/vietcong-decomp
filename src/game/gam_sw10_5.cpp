@@ -136,8 +136,10 @@ inline void GAM_WBuf_Append(const void *data, unsigned int len)
         char *p = (char *)HeapAlloc(g_1077774c, 0, g_1039398c + 50000);
         memcpy(p, g_1022fc68, g_1039398c);
         g_1039398c += 50000;
-        if (g_1022fc68)
+        if (g_1022fc68) {
             HeapFree(g_1077774c, 0, g_1022fc68);
+            g_1022fc68 = 0;
+        }
         g_1022fc68 = p;
     }
     memcpy(g_1022fc68 + g_102536e8, data, len);
@@ -167,7 +169,7 @@ inline void ED_SCN2_Save_End(FILE *f)
     g_102536e8 = 0;
 }
 
-// STUB: GAME 0x1007e9c0 inline budget: original inlines one GAM_WBuf_Append fewer
+// FUNCTION: GAME 0x1007e9c0
 void ED_SCN2_SaveRec(s_ED_scnRec *r, FILE *f)
 {
     ED_SCN2_Save_BeginB(0x10);

@@ -124,12 +124,13 @@ static inline HMENU ED_MenuOwner(HMENU m, UINT id)
     return 0;
 }
 
-// STUB: GAME 0x100882d0 instruction scheduling of vtable load vs g_101fc3c4 store (90.2%)
+// FUNCTION: GAME 0x100882d0
 void ED_SwitchUsedLods()
 {
     c_GAM_drv7 *drv = g_1077748c;
     g_101fc3c4 = !g_101fc3c4;
-    HMENU m = GetSubMenu(GetMenu(drv->GetWnd()), 4);
+    HMENU menu = GetMenu(drv->GetWnd());
+    HMENU m = GetSubMenu(menu, 4);
     MENUITEMINFOA mi;
     mi.cbSize = sizeof(mi);
     mi.fMask = MIIM_STATE;
@@ -239,12 +240,7 @@ void ED_EventsSelectator()
 // STUB: GAME 0x10039650 eax/ecx register swap in mask toggle (50.0%)
 void GAM_ED_OnGridPlaneChange(unsigned long mask)
 {
-    unsigned long f = g_1022ceb8.m_1c;
-    if (mask & f)
-        f = ~mask & f;
-    else
-        f |= mask;
-    g_1022ceb8.m_1c = f;
+    g_1022ceb8.m_1c = (g_1022ceb8.m_1c & mask) ? (g_1022ceb8.m_1c & ~mask) : (g_1022ceb8.m_1c | mask);
     g_1022ceb8.m_e4 = 1;
     COM_REG_SetDword("PTE_ED_PROP_GRID_CONST", (int)g_1022ceb8.m_00);
     COM_REG_SetDword("PTE_ED_PROP_GRID_BLOCK", g_1022ceb8.m_04);

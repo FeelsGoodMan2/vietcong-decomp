@@ -604,8 +604,8 @@ void GAM_FindNorth()
     u.x = 0.0f;
     u.y = 1.0f;
     u.z = 0.0f;
-    u = GAM_WorldUp(n->m_4, u);
-    g_10770ed8 = COM_hlp_SetZero2Pi(V_Ang2(u, n->m_4->WorldPos()));
+    c_Vector3 p = GAM_WorldUp(n->m_4, u);
+    g_10770ed8 = COM_hlp_SetZero2Pi(V_Ang2(p, n->m_4->WorldPos()));
 }
 
 struct s_GAM_menuIt { int m_0; int _04[4]; };

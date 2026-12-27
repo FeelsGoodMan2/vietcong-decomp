@@ -112,7 +112,7 @@ public:
     s_GAM_cheatEnt m_8[200];
 };
 
-// STUB: GAME 0x1014a190 stack slots, logic complete
+// FUNCTION: GAME 0x1014a190
 int c_GAM_srvInfo::Write(char *file)
 {
     SetFileAttributesA(file, FILE_ATTRIBUTE_NORMAL);
@@ -121,8 +121,8 @@ int c_GAM_srvInfo::Write(char *file)
         return 0;
     fprintf(f, "players: %d\n", m_0);
     unsigned int start = m_0 < 200 ? 0 : m_4;
+    unsigned int i = start;
     if (m_0) {
-        unsigned int i = start;
         do {
             s_GAM_cheatEnt *e = &m_8[i];
             fprintf(f, "\n%d) %s\n", e->m_0, e->m_4);

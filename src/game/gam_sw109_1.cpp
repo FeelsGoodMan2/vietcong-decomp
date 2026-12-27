@@ -535,7 +535,7 @@ struct s_GAM_lfName { char s[250]; };
 extern s_GAM_lfName g_10778678[9];
 void GAM_10003180(const void *s);                   // 0x10003180
 
-// STUB: GAME 0x10138500 entry of the shift loop
+// FUNCTION: GAME 0x10138500
 void GAM_LF_Add(char *s)
 {
     FILE *f = fopen_safe("cfg\\files.cfg", "rb");
@@ -561,8 +561,8 @@ void GAM_LF_Add(char *s)
                 break;
         if (i == 9)
             i = 8;
-        for (; i > 0; i--)
-            strcpy(g_10778678[i].s, g_10778678[i - 1].s);
+        for (unsigned int j = i; j > 0; j--)
+            strcpy(g_10778678[j].s, g_10778678[j - 1].s);
         strcpy(g_10778678[0].s, buf);
     }
     GAM_10003180(g_10778678);

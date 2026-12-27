@@ -129,10 +129,12 @@ public:
     int m_570;                      // +0x570
 };
 
-// STUB: GAME 0x100f6850 stack slots
+// FUNCTION: GAME 0x100f6850
 int c_GAM_joinDlg::Join(s_GAM_srv *srv, s_GAM_pass *pw)
 {
     s_GAM_cell cell;
+    t_NetGameInit init2;
+    SYSTEMTIME st;
     if (!(srv->m_38 & 1)) {
         if (g_1071cba0) {
             HeapFree(g_1077774c, 0, g_1071cba0);
@@ -164,7 +166,6 @@ int c_GAM_joinDlg::Join(s_GAM_srv *srv, s_GAM_pass *pw)
         init.m_10 = pw ? pw->m_24 : g_1071cba0;
         res = NET_JoinGameByAddress(m_55c, &init, srv->m_4, srv->m_14);
     } else {
-        t_NetGameInit init2;
         GAM_ZeroMem(&init2, sizeof init2);
         init2.m_0 = sizeof init2;
         init2.m_0c = &g_1071c228;
@@ -196,12 +197,11 @@ int c_GAM_joinDlg::Join(s_GAM_srv *srv, s_GAM_pass *pw)
     m_558 = j;
     m_554 = 0;
     if (pw) {
-        SYSTEMTIME st;
         GetSystemTime(&st);
         pw->m_1c = VER_PackTime(st.wYear, st.wMonth, st.wDay);
         int t = pw->m_14;
-        g_1071bbf8 = g_1071bbfc = GAM_10023a30();
-        char key[64];
+        g_1071bbfc = g_1071bbf8 = GAM_10023a30();
+        char key[20];
         g_1071bbf0 = 0;
         GAM_10023540((int)key, (int)pw->m_4, (int)".");
         char *p = key;
@@ -209,8 +209,8 @@ int c_GAM_joinDlg::Join(s_GAM_srv *srv, s_GAM_pass *pw)
             int len = GAM_StrLen(p);
             int v;
             GAM_100233d0((int)&v, (int)p);
-            g_1071bbf0 = (g_1071bbf0 << 8) | v;
             p += len + 1;
+            g_1071bbf0 = (g_1071bbf0 << 8) | v;
         }
         g_1071bbf0 += 0x132e2aa;
         g_1071bbf4 = t + 0x132e2aa;

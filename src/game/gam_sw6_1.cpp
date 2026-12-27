@@ -145,9 +145,8 @@ inline c_Vector3 GAM_MatPosW(s_GAM_matW *m)
 {
     c_Vector3 v;
     if (!m) {
-        c_Vector3 z;
-        memset(&z, 0, sizeof(z));
-        return z;
+        memset(&v, 0, sizeof(v));
+        return v;
     }
     float w = 1.0f / m->m[3][3];
     v.x = m->m[3][0] * w;
@@ -187,7 +186,7 @@ public:
     s_GAM_nodW *m_64;
 };
 
-// STUB: GAME 0x101d02f0 ecx and edx swapped in the position copy
+// FUNCTION: GAME 0x101d02f0
 int c_GAM_vehW::GetPos(c_Vector3 *pos, float *ang)
 {
     if (!m_64)

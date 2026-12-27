@@ -103,12 +103,12 @@ extern int g_101fc400;
 
 inline void ED_CmdFreeList(s_ED_cmd *p)
 {
-    do {
+    while (p) {
         s_ED_cmd *n = p->m_next;
         if (p)
             HeapFree(g_1077774c, 0, p);
         p = n;
-    } while (p);
+    }
 }
 inline void ED_CmdAdd(s_ED_cmd *c)
 {
@@ -333,7 +333,7 @@ int ED_NodeIsHidden(s_NOD *n)
     return 0;
 }
 
-// STUB: GAME 0x10047760 undo-list free: store order at the list tail
+// FUNCTION: GAME 0x10047760
 void c_ED_entListS::SetBesFlags(unsigned int f)
 {
     if (!m_30)

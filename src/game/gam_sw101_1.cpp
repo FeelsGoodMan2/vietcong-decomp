@@ -91,22 +91,22 @@ struct s_GAM_fxA {
     c_Vector3 m_140;                // dead: turning
 };
 
-// STUB: GAME 0x100b14b0 stack slots of the vector temporaries
+// FUNCTION: GAME 0x100b14b0
 int GAM_FxRayA(s_GAM_fxA *o, c_Vector3 *p, c_Vector3 *d)
 {
+    s_COL_obj_init_info in;
     switch (o->m_108) {
     case 2:
         break;
     default: {
         o->m_108 = 2;
         o->m_f0 = 0;
-        s_COL_obj_init_info in;
         in.m_4 = 1;
         in.m_8 = (s_sphere *)HeapAlloc(g_1077774c, 0, sizeof(s_sphere));
         in.m_8->m_0.x = 0;
         in.m_8->m_0.y = 0;
         in.m_8->m_0.z = 0;
-        in.m_8->m_c = g_1020307c + g_10203074;
+        in.m_8->m_c = g_10203074 + g_1020307c;
         in.m_0 = 1;
         o->m_e0 = COL_OBJ_Create(&in);
         if (!o->m_e0)

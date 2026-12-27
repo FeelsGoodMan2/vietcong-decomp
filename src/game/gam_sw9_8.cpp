@@ -215,7 +215,7 @@ inline int c_GAM_player::GetUse(c_GAM_player *p)
     return 0;
 }
 
-// STUB: GAME 0x10197430 ebx/ecx swap for the two players
+// FUNCTION: GAME 0x10197430
 void c_GAM_aiS::EndOrder(int use)
 {
     int old = m_1dc;
@@ -229,17 +229,16 @@ void c_GAM_aiS::EndOrder(int use)
     m_60 = 0;
     m_170 = 0;
     UpdateOcc();
-    c_GAM_player *p = g_1080d458;
-    if (!p)
+    if (!g_1080d458)
         return;
-    switch (m_0->GetUse(p)) {
+    switch (m_0->GetUse(g_1080d458)) {
     case 3:
-        if (p->AmmoRatio() < 0.99f)
+        if (g_1080d458->AmmoRatio() < 0.99f)
             m_0->USE_GiveAmmo(g_1080d458);
         break;
     case 2:
-        if (p->m_2d0->m_8 > 0.0f && p->m_2d0->m_8 < p->m_2d0->m_c && V_Dist(p->m_d0, m_0->m_d0) < 2.5f)
-            m_0->USE_DoHeal(p, 2);
+        if (g_1080d458->m_2d0->m_8 > 0.0f && g_1080d458->m_2d0->m_8 < g_1080d458->m_2d0->m_c && V_Dist(g_1080d458->m_d0, m_0->m_d0) < 2.5f)
+            m_0->USE_DoHeal(g_1080d458, 2);
         break;
     }
 }

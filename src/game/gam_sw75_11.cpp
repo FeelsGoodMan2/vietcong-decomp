@@ -47,7 +47,7 @@ BOOL CALLBACK GAM_SoundPickDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     char val2[128];
     char dir[1024];
     char err[512];
-    int line, col, i;
+    int i, line;
 
     switch (msg) {
     case WM_COMMAND:
@@ -125,6 +125,7 @@ BOOL CALLBACK GAM_SoundPickDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         break;
     case WM_INITDIALOG:
         if (!COM_IFB_Init(&g_1054c8a0, "dev\\editor\\snd_groups.ini")) {
+            int col;
             COM_IFB_GetError(&g_1054c8a0, &line, &col, err, 0x1ff);
             COM_message("ERROR('%s') - [%d][%d]: %s\n", "dev\\editor\\snd_groups.ini", line, col, err);
             EndDialog(h, 0);

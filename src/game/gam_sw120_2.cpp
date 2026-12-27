@@ -177,7 +177,7 @@ void GAM_101264c0(float dt, c_GAM_loadOut *p)
     }
 }
 
-// STUB: GAME 0x101269f0 frame and register details
+// FUNCTION: GAME 0x101269f0
 void GAM_101269f0(float a, int b)
 {
     s_GAM_vtx v[12];
@@ -213,7 +213,6 @@ void GAM_101269f0(float a, int b)
     g_1077748c->SetState(1);
     if (a > 0.0f) {
         sprintf(text, "%d", (int)(a + 1.0f));
-        px -= 4.0f;
-        g_1077748c->PrintA(px - g_1077748c->TextWA(3, 1.0f, text), py - 2.0f, 3, 1.0f, 1.0f, 0xaabda86e, text);
+        g_1077748c->PrintA(px - 4.0f - g_1077748c->TextWA(3, 1.0f, text), py - 2.0f, 3, 1.0f, 1.0f, 0xaabda86e, text);
     }
 }

@@ -61,15 +61,15 @@ int c_GAM_saveDlg14::SetShot(int a)
     if (a != -1) {
         void *mem = HeapAlloc(g_1077774c, 0, 0x3e800);
         if (mem) {
-        c_GAM_bitmap *b = new c_GAM_bitmap(320, 200);
-        GAM_PLAY_SaveSlotLoad(a, (int)mem);
-        b->Func_10005820(0, 0, (int)mem, 320, 200, 0, 0, 320, 200);
-        s.m_00 = m_50;
-        s.m_04 = b;
-        s.m_08 = 4;
-        m_178->SetBitmap(&s);
-        b->Release();
-        HeapFree(g_1077774c, 0, mem);
+            c_GAM_bitmap *b = new c_GAM_bitmap(320, 200);
+            GAM_PLAY_SaveSlotLoad(a, (int)mem);
+            b->Func_10005820(0, 0, (int)mem, 320, 200, 0, 0, 320, 200);
+            s.m_00 = m_50;
+            s.m_04 = b;
+            s.m_08 = 4;
+            m_178->SetBitmap(&s);
+            b->Release();
+            HeapFree(g_1077774c, 0, mem);
         } else
             return 0;
     } else {

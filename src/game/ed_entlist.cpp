@@ -1141,12 +1141,12 @@ unsigned int g_1054eee8;
 
 inline void ED_CmdFreeList(s_ED_cmd *p)
 {
-    do {
+    while (p) {
         s_ED_cmd *n = p->m_next;
         if (p)
             HeapFree(g_heap, 0, p);
         p = n;
-    } while (p);
+    }
 }
 
 inline void ED_CmdAdd(s_ED_cmd *c)
@@ -1181,7 +1181,7 @@ public:
     unsigned int m_numSel;          // +0x30
 };
 
-// STUB: GAME 0x1004b8c0 undo-list free: jump/store order at the list tail, 3 bytes
+// FUNCTION: GAME 0x1004b8c0
 void c_ED_selWp::SetWpFlags(unsigned long f)
 {
     if (!m_numSel)

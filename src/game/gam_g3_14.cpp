@@ -696,15 +696,15 @@ static inline void TB_SetBtn14(int id, int state)
     }
 }
 
-// STUB: GAME 0x1005bb20 99.2% local stack offset swap between by and bw
+// FUNCTION: GAME 0x1005bb20
 void GAM_1005bb20()
 {
     if (!g_1039570c)
         return;
 
-    int by = -1;
-    int bz = -1;
     int bw = -1;
+    int bz = -1;
+    int by = -1;
     int bx = -1;
 
     switch (g_106ab768) {
@@ -727,9 +727,9 @@ void GAM_1005bb20()
         }
         break;
     case 2:
-        bx = 0;
-        by = 0;
         bz = 0;
+        by = 0;
+        bx = 0;
         switch (g_101fc3cc) {
         case 0:
         case 3:
@@ -747,9 +747,9 @@ void GAM_1005bb20()
         break;
     case 3:
         bx = 0;
-        by = 0;
-        bz = 0;
         bw = 0;
+        bz = 0;
+        by = 0;
         switch (g_106ab778) {
         case 0:
             bw = 1;

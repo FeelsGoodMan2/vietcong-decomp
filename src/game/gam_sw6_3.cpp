@@ -389,7 +389,7 @@ inline float V_Angle(c_Vector3 b, c_Vector3 a)
     return (float)atan2(a.x - b.x, a.y - b.y);
 }
 
-// STUB: GAME 0x1017af90 copy order in the angle to the other player
+// FUNCTION: GAME 0x1017af90
 void c_GAM_plP::FindNear(c_GAM_player **list, unsigned int *count, float dist, float ang)
 {
     unsigned int n = 0;
@@ -399,7 +399,7 @@ void c_GAM_plP::FindNear(c_GAM_player **list, unsigned int *count, float dist, f
             float a = COM_hlp_SetZero2Pi(V_Angle(m_d0, p->m_d0));
             float b = m_fc;
             float c = COM_hlp_SetZero2Pi(b);
-            if (fabs(COM_hlp_GetAnglesDiff(c, a)) < ang) {
+            if ((float)fabs(COM_hlp_GetAnglesDiff(c, a)) < ang) {
                 list[n++] = p;
                 if (n == *count)
                     return;
@@ -551,7 +551,8 @@ void c_GAM_plP::RecoilTick(float dt)
     switch ((unsigned int)m_14) {
     case 0: {
         float lo, hi;
-        float x = a + m_f4;
+        float x = m_f4;
+        x += a;
         if (m_phaseTime <= 1.0f) {
             lo = -1.55f;
             hi = 1.55f;
@@ -560,7 +561,8 @@ void c_GAM_plP::RecoilTick(float dt)
             float t = m_320;
             float v = 1.0f - u;
             float w = 1.0f - m_320;
-            lo = (t * -0.45f + w * -0.25f) * v - u * 1.55f;
+            lo = (t * -0.45f + w * -0.25f) * v;
+            lo += u * -1.55f;
             hi = (t * 0.6f + w * 0.15f) * v + u * 1.55f;
         }
         if (x > hi)
@@ -684,8 +686,8 @@ void GAM_AiNoise(c_GAM_player *p, c_Vector3 *pos, float r)
         c_GAM_player *q = g_plList.m_players[i];
         if (SIDE_REL(side, q->m_08) < 0.0f && q->m_2d0->m_health > 0.0f && q->m_678 && (~q->m_c8 & 0x2000)) {
             s_GAM_senseX *s = (s_GAM_senseX *)q->m_678;
-            float d = V_DistV(*pos, q->m_d0);
-            if (d < s->m_b74 && d < s->m_b70 * r) {
+            double d = V_DistV(*pos, q->m_d0);
+            if (d < s->m_b74 && d < r * s->m_b70) {
                 c_Vector3 v;
                 v = PL_ViewPos0(p);
                 ((s_GAM_senseX *)q->m_678)->m_318.Add(&v, p, -1.0f, 2.0f, 1, 0, 1);

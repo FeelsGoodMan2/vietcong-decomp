@@ -114,7 +114,7 @@ int GAM_1014c6d0(int a)
 
 struct s_GAM_nameRec { char m_name[0x20]; unsigned long m_20; };
 
-// STUB: GAME 0x1014c8a0 register details
+// FUNCTION: GAME 0x1014c8a0
 int GAM_1014c8a0(unsigned long type, void *a2, void *name, void *id, void *a5)
 {
     switch (type) {
@@ -124,7 +124,7 @@ int GAM_1014c8a0(unsigned long type, void *a2, void *name, void *id, void *a5)
         sprintf(g_107ad6e0, "NET_MSG_SERVERLOST");
         if (strlen(g_107cfc5c) <= 0x30958) {
             SYSTEMTIME t;
-            char buf[0x24];
+            char buf[0x14];
             GetLocalTime(&t);
             sprintf(buf, "%02d:%02d:%02d.%03d: ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
             strcat(g_107cfc5c, buf);

@@ -49,7 +49,7 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
         while (SendMessageA(lb, LB_DELETESTRING, 0, 0) > 0)
             ;
         int sel = 0, count = 0;
-        for (int i = 0; i < 200; i++) {
+        for (unsigned int i = 0; i < 200; i++) {
             if (teff[i].m_0[0]) {
                 sprintf(buf, "%d) %s", i, &teff[i]);
                 SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)buf);
@@ -64,7 +64,7 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
         break;
     }
     case WM_COMMAND:
-        switch ((int)(wp & 0xffff)) {
+        switch (LOWORD(wp)) {
         case 1:
             EndDialog(hwnd, 1);
             break;
@@ -72,7 +72,8 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
             EndDialog(hwnd, 0);
             break;
         case 0x3f6: {
-            int sel = SendMessageA(GetDlgItem(hwnd, 0x3f6), LB_GETCURSEL, 0, 0);
+            HWND h = GetDlgItem(hwnd, 0x3f6);
+            int sel = SendMessageA(h, LB_GETCURSEL, 0, 0);
             int count = 0;
             for (unsigned int i = 0; i < 200; i++) {
                 if (teff[i].m_0[0]) {
@@ -87,8 +88,11 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
             break;
         }
         case 0x3f7: {
-            int sel = SendMessageA(GetDlgItem(hwnd, 0x3f7), LB_GETCURSEL, 0, 0);
-            g_10778324 = sel == -1 ? 0 : sel;
+            HWND h = GetDlgItem(hwnd, 0x3f7);
+            int sel = SendMessageA(h, LB_GETCURSEL, 0, 0);
+            if (sel == -1)
+                sel = 0;
+            g_10778324 = sel;
             break;
         }
         }

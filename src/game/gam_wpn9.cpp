@@ -299,13 +299,12 @@ void SC_Debrief_Add(s_SC_DebriefInfo *s)
 
 inline c_Vector3 GAM_MatPosC(s_GAM_mat4 *m)
 {
+    c_Vector3 v;
     if (!m) {
-        c_Vector3 z;
-        memset(&z, 0, sizeof(z));
-        return z;
+        memset(&v, 0, sizeof(v));
+        return v;
     }
     float w = 1.0f / m->m[3][3];
-    c_Vector3 v;
     v.x = m->m[3][0] * w;
     v.y = m->m[3][1] * w;
     v.z = m->m[3][2] * w;
@@ -313,7 +312,7 @@ inline c_Vector3 GAM_MatPosC(s_GAM_mat4 *m)
 }
 struct s_SC_sph { c_Vector3 m_0; float m_c; };
 
-// STUB: GAME 0x101c0070 two registers swapped in the position copy
+// FUNCTION: GAME 0x101c0070
 void GAM_CollectObjs(s_GAM_objC *o, int id, s_SC_sph *out, unsigned int *n, unsigned int max, s_GAM_objC **list)
 {
     if (o->m_7c == 0x104 && (o->m_80 == id || !id) && *n < max) {

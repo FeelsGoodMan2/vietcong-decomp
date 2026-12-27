@@ -352,8 +352,8 @@ int GAM_DoTick(int active, int *quit)
                 GAM_SetMusicName(ver);
                 GAM_100e5dd0(2, 0, &g_10779260, &g_10777728);
                 g_10777858 = 8;
-                title = 0;
                 text = 0;
+                title = 0;
                 g_10826d80.GetNews(&title, &text);
                 if (title || text)
                     GAM_100ead10(0, title, text);
@@ -593,7 +593,11 @@ int GAM_DoTick(int active, int *quit)
                               g_1077748c->GetCam()->x, g_1077748c->GetCam()->y);
     }
     COM_EXCP_SetProc(0, 0x1f);
-    if (g_10779274 == 1) {
+    switch (g_10779274) {
+    default:
+        COM_LDR_Check(g_10777714);
+        break;
+    case 1:
         if (!COM_LDR_Check(g_10777714)) {
             g_10777644 += g_10777714;
             if (g_10777644 >= 1.5f) {
@@ -613,8 +617,8 @@ int GAM_DoTick(int active, int *quit)
                 COM_LDR_UpdAlpha(a);
             }
         }
-    } else
-        COM_LDR_Check(g_10777714);
+        break;
+    }
     int slot;
     if (GAM_1016d660(&slot))
         COM_LDR_RenderDownload(g_107ad080[slot].Info());

@@ -51,7 +51,7 @@ extern unsigned short g_1071c240[], g_1071c0f0[];
 extern FILE *g_1071c0ec;
 extern s_GAM_capTxt g_1071c270, g_1071c890;
 
-// STUB: GAME 0x10101f50 two DWORD stack slots swapped
+// FUNCTION: GAME 0x10101f50
 int GAM_MMInit()
 {
     DWORD n;
@@ -70,9 +70,10 @@ int GAM_MMInit()
     n = 260;
     GetUserName(name, &n);
     n = GAM_StrLen(name);
-    if (n > 20)
+    if (n > 20) {
         n = 20;
-    name[20] = 0;
+        name[20] = 0;
+    }
     int prev = ' ';
     for (unsigned int i = 0; i < n; i++) {
         if (prev == ' ') {
@@ -92,9 +93,9 @@ int GAM_MMInit()
     GAM_sprintf(name, "%s\\US", g_1071c788);
     HKEY k = GAM_RegOpen(name);
     if (k) {
-        GAM_RegQuerySize(k, "Name", &len);
+        GAM_RegQuerySize(k, "Name", &n);
         if (!GAM_RegQuery(k, "Name", (BYTE *)g_1071c240, 42))
-            g_1071c240[len / 2] = 0;
+            g_1071c240[n / 2] = 0;
         GAM_ReadCaps(k, &g_1071c270, 0);
         GAM_RegClose(k);
         GAM_WcsToStr(g_1071c228, g_1071c240);
@@ -104,9 +105,9 @@ int GAM_MMInit()
     GAM_sprintf(name, "%s\\VC", g_1071c788);
     k = GAM_RegOpen(name);
     if (k) {
-        GAM_RegQuerySize(k, "Name", &len);
+        GAM_RegQuerySize(k, "Name", &n);
         if (!GAM_RegQuery(k, "Name", (BYTE *)g_1071c0f0, 42))
-            g_1071c0f0[len / 2] = 0;
+            g_1071c0f0[n / 2] = 0;
         GAM_ReadCaps(k, &g_1071c890, 1);
         GAM_RegClose(k);
         GAM_WcsToStr(g_1071c0d4, g_1071c0f0);

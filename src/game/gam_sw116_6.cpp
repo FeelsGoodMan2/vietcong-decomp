@@ -71,8 +71,8 @@ public:
 // STUB: GAME 0x100c8860 register allocation in the loop setup
 void c_GAM_hidPts::Func_100c8860(float dt)
 {
-    s_GAM_hidPt *e = m_738;
-    for (unsigned int i = 0; i < m_734; i++, e++) {
+    for (unsigned int i = 0; i < m_734; i++) {
+        s_GAM_hidPt *e = &m_738[i];
         e->m_10 -= dt;
         if (e->m_10 > 0.0f)
             continue;
@@ -84,7 +84,8 @@ void c_GAM_hidPts::Func_100c8860(float dt)
                     a->m_318.Add(&e->m_4, (c_GAM_ply8 *)e->m_0, -1.0f, 1.0f, 0, 1, 1);
             }
         }
-        *e = m_738[--m_734];
+        m_734--;
+        *e = m_738[m_734];
     }
     if (m_20) {
         m_878 = m_878 < 10.0f ? 10.0f : m_878;

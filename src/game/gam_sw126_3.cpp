@@ -215,7 +215,7 @@ public:
     int CreateChars(int a, unsigned short *chars, unsigned int n, int d); // 0x10007010
 };
 
-// STUB: GAME 0x10007010 register use; full logic
+// FUNCTION: GAME 0x10007010
 int c_GUIB_font::CreateChars(int a, unsigned short *chars, unsigned int n, int d)
 {
     s_GAM_fontD *f = (s_GAM_fontD *)this;
@@ -250,30 +250,32 @@ int c_GUIB_font::CreateChars(int a, unsigned short *chars, unsigned int n, int d
     DeleteDC(dc);
     DeleteObject(bm);
     DeleteObject(font);
-    int max = 0;
-    unsigned int *keys;
-    unsigned int num;
-    if (!GAM_10023c40(f->m_list, &keys, &num) && num) {
-        for (unsigned int i = 0; i < num; i++) {
-            unsigned int key = keys[i];
-            int *g;
-            if (GAM_10023b60(f->m_list, key, (int)&g)) {
-                if (!(f->m_flags & 2))
-                    continue;
-                ((c_GUI_measure *)this)->Load(key, &f->m_opt, f->m_dc);
-                int *g2;
-                if (GAM_10023b60(f->m_list, key, (int)&g2))
-                    continue;
-                if (g2[1] > f->m_height)
-                    f->m_height = g2[1];
-                g = g2;
+    {
+        int max = 0;
+        unsigned int *keys;
+        unsigned int num;
+        if (!GAM_10023c40(f->m_list, &keys, &num) && num) {
+            for (unsigned int i = 0; i < num; i++) {
+                unsigned int key = keys[i];
+                int *g;
+                if (GAM_10023b60(f->m_list, key, (int)&g)) {
+                    if (!(f->m_flags & 2))
+                        continue;
+                    ((c_GUI_measure *)this)->Load(key, &f->m_opt, f->m_dc);
+                    int *g2;
+                    if (GAM_10023b60(f->m_list, key, (int)&g2))
+                        continue;
+                    if (g2[1] > f->m_height)
+                        f->m_height = g2[1];
+                    g = g2;
+                }
+                if (g[1] > max)
+                    max = g[1];
+                GAM_10023ba0(f->m_list, keys[i]);
             }
-            if (g[1] > max)
-                max = g[1];
-            GAM_10023ba0(f->m_list, keys[i]);
+            f->m_height = max;
+            GAM_Delete(keys);
         }
-        f->m_height = max;
-        GAM_Delete(keys);
     }
     f->m_flags |= 1;
     return 0;

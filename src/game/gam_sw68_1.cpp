@@ -88,6 +88,16 @@ inline c_Vector3 V_Project(const c_Vector3 &v, const float *m)
     return r;
 }
 
+inline c_Vector3 V_ProjectR(const c_Vector3 &v, const float *m)
+{
+    c_Vector3 r;
+    float w = 1.0f / (m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15]);
+    r.x = (m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12]) * w;
+    r.y = (m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13]) * w;
+    r.z = (m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14]) * w;
+    return r;
+}
+
 class c_GAM_wnode {
 public:
     c_Matrix GetWorld();                            // 0x10032ee0
@@ -218,13 +228,13 @@ int GAM_HangFollow(s_GAM_hang *h, c_PHS_dynamo *k, float dist)
 int GAM_HangFromNode(s_GAM_hang *h, c_GAM_wnode *n)
 {
     c_Matrix m;
-    c_Vector3 d, u;
+    c_Vector3 p, d, u;
     d.Set(0.0f, 1.0f, 0.0f);
     u.Set(0.0f, 0.0f, 1.0f);
     m = n->GetWorld();
-    c_Vector3 p = m.Pos();
-    d = V_Project(d, m.m);
-    u = V_Project(u, m.m);
+    p = m.Pos();
+    d = V_ProjectR(d, m.m);
+    u = V_ProjectR(u, m.m);
     d = V_Sub(d, p);
     u = d.Cross(u = u.Sub(p)).Cross(d);
     d.Normalize();

@@ -40,6 +40,7 @@ void *GAM_10139500()
     void **images;
     int num;
     void *out;
+    HMODULE h;
 
     if (!GAM_1001f930(GetCurrentProcess(), GetCurrentProcessId(), "QueryPerformanceCounter",
                       &images, (unsigned int *)&num)) {
@@ -51,16 +52,17 @@ void *GAM_10139500()
     }
     try {
         if (!GAM_GetExport((char *)0x7c4e0000, "QueryPerformanceCounter", &out, 1))
-            return out;
+            goto done;
     } catch (...) {
     }
-    HMODULE h = GetModuleHandleA("kernel32.dll");
+    h = GetModuleHandleA("kernel32.dll");
     try {
         if (!GAM_GetExport((char *)h, "QueryPerformanceCounter", &out, 1))
-            return out;
+            goto done;
     } catch (...) {
     }
     out = GetProcAddress(h, "QueryPerformanceCounter");
     COM_EXCP_SetProc(0, 0x2c84b857);
+done:
     return out;
 }

@@ -1489,9 +1489,7 @@ int c_GAM_player::GetSneakNormals(char *out)
     return 0;
 }
 
-// STUB: GAME 0x1018bba0
-// The original stores m_phaseTime into the dead argument slot before the
-// second GetViewOffset call; otherwise identical.
+// FUNCTION: GAME 0x1018bba0
 c_Vector3 c_GAM_player::GetViewPos(int a)
 {
     if (m_14)
@@ -1499,8 +1497,10 @@ c_Vector3 c_GAM_player::GetViewPos(int a)
     c_Vector3 p = m_d0;
     if (a)
         p += GetViewOffset(0, 0);
-    else
-        p += GetViewOffset(m_phaseTime, 1);
+    else {
+        float t = m_phaseTime;
+        p += GetViewOffset(t, 1);
+    }
     return p;
 }
 

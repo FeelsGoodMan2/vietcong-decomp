@@ -72,10 +72,10 @@ inline c_Vector3 GAM_MatMulP(c_Vector3 v, s_GAM_matP *m)
     if (!m)
         return v;
     c_Vector3 r;
-    float w = 1.0f / (v.x * m->m[0][3] + v.y * m->m[1][3] + v.z * m->m[2][3] + m->m[3][3]);
-    r.x = (v.x * m->m[0][0] + v.y * m->m[1][0] + v.z * m->m[2][0] + m->m[3][0]) * w;
-    r.y = (v.x * m->m[0][1] + v.y * m->m[1][1] + v.z * m->m[2][1] + m->m[3][1]) * w;
-    r.z = (v.x * m->m[0][2] + v.y * m->m[1][2] + v.z * m->m[2][2] + m->m[3][2]) * w;
+    float w = 1.0f / (v.z * m->m[2][3] + v.y * m->m[1][3] + v.x * m->m[0][3] + m->m[3][3]);
+    r.x = (v.z * m->m[2][0] + v.y * m->m[1][0] + v.x * m->m[0][0] + m->m[3][0]) * w;
+    r.y = (v.z * m->m[2][1] + v.y * m->m[1][1] + v.x * m->m[0][1] + m->m[3][1]) * w;
+    r.z = (v.z * m->m[2][2] + v.y * m->m[1][2] + v.x * m->m[0][2] + m->m[3][2]) * w;
     return r;
 }
 inline c_Vector3 GAM_NodPointP(c_GAM_nodeP *n, c_Vector3 v)
@@ -477,7 +477,7 @@ public:
     s_NOD *m_4c[2];
 };
 
-// STUB: GAME 0x101d1e00 colour blend temporaries
+// FUNCTION: GAME 0x101d1e00
 void c_GAM_trapD::Draw(int id, c_Vector3 *cam)
 {
     s_GAM_treeT *t = (s_GAM_treeT *)m_4c[1];
@@ -495,11 +495,17 @@ void c_GAM_trapD::Draw(int id, c_Vector3 *cam)
             if (d > 1.0f)
                 d = 1.0f;
             float u = 1.0f - d;
-            b.m_0 = d * 0.15f + u * 0.0f;
-            b.m_4 = d * 0.15f + u * 0.0f;
-            b.m_8 = d * 0.0f + u * 0.0f;
-            b.m_c = d * 0.0f + u * 0.2f;
-            b.m_10 = d * 0.0f + u * 0.6f;
+            s_GAM_blk14 c;
+            c.m_0 = 0.0f;
+            c.m_4 = 0.0f;
+            c.m_8 = 0.0f;
+            c.m_c = 0.2f;
+            c.m_10 = 0.6f;
+            b.m_0 = d * b.m_0 + u * c.m_0;
+            b.m_4 = d * b.m_4 + u * c.m_4;
+            b.m_8 = d * b.m_8 + u * c.m_8;
+            b.m_c = d * b.m_c + u * c.m_c;
+            b.m_10 = d * b.m_10 + u * c.m_10;
         }
         if (t->m_7c == 1) {
             c_GAM_scrT *s = t->m_80;

@@ -548,7 +548,8 @@ int GAM_10084f80(char *path)
             strcat(sto, ".sto");
             c->m_stg.LoadEvents(sto);
 
-            return g_104f59b0.m_numClips++;
+            g_104f59b0.m_numClips++;
+            return g_104f59b0.m_numClips - 1;
         }
     }
     return -1;

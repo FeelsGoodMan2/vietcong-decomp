@@ -184,9 +184,8 @@ int GAM_RecvChat(char *buf, int skip)
         strcpy(name, "Host on DC");
         break;
     }
-    int who = id;
-    if (!g_10796808.Has(who))
-        g_10794330.Print(who, name, txt, kind, 0);
+    if (!g_10796808.Has(id))
+        g_10794330.Print(id, name, txt, kind, 0);
     return len;
 }
 

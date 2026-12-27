@@ -175,7 +175,7 @@ public:
     int m_29c, m_2a0, m_2a4, m_2a8; // +0x29c
 };
 
-// STUB: GAME 0x100df590 one store order
+// FUNCTION: GAME 0x100df590
 c_GAM_w8748::c_GAM_w8748(s_GAM_rcInit *p, s_GAM_pairI *a) : c_GAM_wnd(p)
 {
     int line;
@@ -196,8 +196,8 @@ c_GAM_w8748::c_GAM_w8748(s_GAM_rcInit *p, s_GAM_pairI *a) : c_GAM_wnd(p)
     GAM_ZeroMem(&s, sizeof s);
     s.m_1c = m_20;
     s.m_18 = this;
-    s.m_24 = this;
     s.m_20 = (void *)GAM_100df570;
+    s.m_24 = this;
     s.m_10 = 0;
     s.m_rc = m_14c;
     m_f0 = new c_GAM_w81c4x(&s);

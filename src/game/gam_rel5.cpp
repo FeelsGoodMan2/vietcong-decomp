@@ -391,7 +391,7 @@ extern int g_10208a24[];
 // GLOBAL: GAME 0x10208ab0
 extern s_GAM_optInit g_10208ab0[11];
 
-// STUB: GAME 0x1010ee80 language switch table has two targets only
+// FUNCTION: GAME 0x1010ee80
 void GAM_OptDefaults(char *o)
 {
     s_GAM_verInfo v;
@@ -402,13 +402,6 @@ void GAM_OptDefaults(char *o)
     case 8:
     case 10:
         g_10208ab0[0].m_val = 1;
-        break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 9:
-        g_10208ab0[0].m_val = 0;
         break;
     default:
         g_10208ab0[0].m_val = 0;

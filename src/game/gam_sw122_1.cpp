@@ -283,7 +283,7 @@ int GAM_SrvChat(int from, unsigned char *m)
             other = 0;
             team = 0;
         }
-        for (int j = 0; j < 64; j++) {
+        for (unsigned int j = 0; j < 64; j++) {
             c_GAM_netPl122 *q = g_107ae9c8[j];
             if (!q || !q->m_id || q->m_id == from || q->m_10 == 2)
                 continue;

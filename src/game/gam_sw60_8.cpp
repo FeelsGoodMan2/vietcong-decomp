@@ -49,7 +49,7 @@ void GAM_101219a0(unsigned int team);               // 0x101219a0
 int GAM_StatRest();                                 // 0x10122480
 int GAM_HudRect2(float x0, float y0, float x1, float y1, unsigned long col); // 0x10120530
 
-// STUB: GAME 0x10122590 two instructions swapped in the scaled text loop
+// FUNCTION: GAME 0x10122590
 void GAM_DrawScore(s_GAM_scoreTab *t)
 {
     if (!t)
@@ -104,7 +104,8 @@ void GAM_DrawScore(s_GAM_scoreTab *t)
         while ((int)--g_10777460 >= 0) {
             float sy = 1.0f - (g_102096d8 - g_107633f0);
             float h1 = g_1077748c->TextH(g_10768e90[g_10777460].m_font) * g_107633f0;
-            float d = (h1 - g_1077748c->TextH(g_10768e90[g_10777460].m_font) * sy) * 0.5f;
+            float h2 = g_1077748c->TextH(g_10768e90[g_10777460].m_font) * sy;
+            float d = (h1 - h2) * 0.5f;
             g_1077748c->Print(g_1076884c * g_10768e90[g_10777460].x + g_10776510,
                               g_107633f0 * g_10768e90[g_10777460].y + g_1077646c + d,
                               g_10768e90[g_10777460].m_font, g_1076884c, sy, g_10768e90[g_10777460].m_col,

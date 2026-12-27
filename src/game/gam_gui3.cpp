@@ -386,7 +386,7 @@ int c_GUI_table::SetIcon(unsigned int row, unsigned int col, int i, c_GUI_font *
     return 0;
 }
 
-// STUB: GAME 0x10017ef0 register choice in the cell flag loop
+// FUNCTION: GAME 0x10017ef0
 int c_GUI_table::Select(int row, int on, int scroll)
 {
     int old;
@@ -397,12 +397,18 @@ int c_GUI_table::Select(int row, int on, int scroll)
         return old;
     }
     if ((unsigned int)row < m_numRows) {
-        if (m_mode != 1)
-            for (unsigned int i = 0; i < m_numCols; i++) {
+        if (m_mode != 1) {
+            unsigned int i = 0;
+            for (; i < m_numCols; i++) {
                 s_GUI_cell *c = m_rows[row]->m_cells[i];
-                if (c)
-                    c->Mark(on);
+                if (c) {
+                    if (on)
+                        c->m_flags |= 1;
+                    else
+                        c->m_flags &= ~1;
+                }
             }
+        }
         old = m_sel;
         m_sel = row;
         if (scroll) {
@@ -480,11 +486,10 @@ public:
     c_GUI_scroll *m_bar;
 };
 
-// STUB: GAME 0x1000e130 stack slot order of the metric, line count and font size locals
+// FUNCTION: GAME 0x1000e130
 int c_GUI_memo::SetFont(c_GUI_text *f)
 {
     int sz[2];
-    int w2;
     s_GUI_scrollInfo s;
     if (!f)
         return -1;
@@ -503,6 +508,7 @@ int c_GUI_memo::SetFont(c_GUI_text *f)
             m_style->GetMetric(0x16, (int *)&f);
             page = (unsigned int)(m_rc.bottom - m_110) / (unsigned int)((int)f - 1);
         } else {
+            int w2;
             m_style->GetMetric(0x16, &w2);
             page = (unsigned int)m_rc.bottom / (unsigned int)(w2 - 1);
         }

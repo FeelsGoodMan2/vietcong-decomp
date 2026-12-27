@@ -76,7 +76,7 @@ inline float Rnd(const float &lo, const float &hi)
 inline float RndSign(float &lo, float &hi)
 {
     float a = lo, b = hi;
-    if (Rnd1() < 0.5f)
+    if ((float)Rnd1() < 0.5f)
         return Rnd(-b, -a);
     return Rnd(a, b);
 }

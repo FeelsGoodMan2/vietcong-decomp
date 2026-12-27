@@ -137,7 +137,7 @@ void GAM_ApplyVideoOpt()
         o->m_3c = 0;
     o->m_40 = q.m_d;
     o->m_44 = q.m_c;
-    g_1077748c->SetTexSize((int)(pow(2.0, q.m_e * 2.0f + 1.0f) * 64.0f));
+    g_1077748c->SetTexSize((int)((float)pow(2.0, q.m_e * 2.0f + 1.0f) * 64.0f));
     g_106a2cb0.ClearMark8000();
     g_106a2cb0.HideBelow(REN_GetVideoOpt()->m_3c);
 }

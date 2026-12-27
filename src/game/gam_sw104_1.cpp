@@ -224,9 +224,10 @@ struct s_GAM_lig {
 };
 extern s_GAM_lig g_106a5240;
 
+inline float V_Len(float x, float y, float z) { return (float)sqrt(x * x + y * y + z * z); }
 inline void V_Norm(c_Vector3 &v)
 {
-    float l = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    float l = V_Len(v.x, v.y, v.z);
     if (l > 0.0f) {
         float r = 1.0f / l;
         v.x *= r;
@@ -244,7 +245,7 @@ public:
     s_GAM_lig m_60;                                 // to
 };
 
-// STUB: GAME 0x100dc630 x87 order
+// FUNCTION: GAME 0x100dc630
 void c_GAM_ligs12::Tick(float dt)
 {
     if (m_4 == 0.0f)

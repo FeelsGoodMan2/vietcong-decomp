@@ -405,7 +405,7 @@ extern int g_1071badc;
 __declspec(dllimport) int SNDS_Player_RenderFrame(unsigned long p);
 int GAM_MusicTick();                                // 0x100e3e50
 
-// STUB: GAME 0x100e55d0 second load of the reused y when the window size is not used
+// FUNCTION: GAME 0x100e55d0
 int GG_SPLASH_DoTick()
 {
     unsigned int t = GAM_10023a30();
@@ -444,9 +444,6 @@ int GG_SPLASH_DoTick()
         if (x) {
             w = g_1077748c->GetW();
             h = g_1077748c->GetH();
-        } else {
-            w = y;
-            h = y;
         }
         g_1077748c->Fill(0, 0, x, h, 1, 0, 0);
         if (x + g_1071bb30 < w)

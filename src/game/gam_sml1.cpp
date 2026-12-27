@@ -444,11 +444,11 @@ void GAM_TouchCells()
         g_106c4e48 = 0;
     c_Vector3 cam = *g_1077748c->GetCam();
     for (unsigned int i = 0; i < g_1071ba88; i++) {
-        s_GAM_cellDef *d = g_106c91e8[i].m_0;
         for (unsigned int j = 0; j < 9; j++) {
+            s_GAM_cellDef *d = g_106c91e8[i].m_0;
             if (d->m_c != 0.0f) {
-                int x = (int)((d->m_c * g_10204bb0[j].x + cam.x - g_106c91e8[i].m_18) / d->m_c);
-                int y = (int)((d->m_c * g_10204bb0[j].y + cam.y - g_106c91e8[i].m_20) / d->m_c);
+                int x = (int)((g_10204bb0[j].x * d->m_c + cam.x - g_106c91e8[i].m_18) / d->m_c);
+                int y = (int)((g_10204bb0[j].y * d->m_c + cam.y - g_106c91e8[i].m_20) / d->m_c);
                 if (x >= 0 && x < g_106c91e8[i].m_30 && y >= 0 && y < g_106c91e8[i].m_34) {
                     int k = g_106c91e8[i].m_30 * y + x;
                     if (k >= 0 && g_106c91e8[i].m_3c[k].m_0)

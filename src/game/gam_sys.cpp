@@ -835,10 +835,10 @@ void c_GAM_bufs::Free()
 // GLOBAL: GAME 0x1077816c
 float g_1077816c;
 
-static inline float GAM_FRand() { return rand() * (1.0f / 32767.0f); }
+static inline double GAM_FRand() { return rand() * (1.0f / 32767.0f); }
 
 // STUB: GAME 0x10128a10 the two constant multiplies get folded into one
-void GAM_10128a10() { g_1077816c = GAM_FRand() * 20.0f; }
+void GAM_10128a10() { g_1077816c = (float)(GAM_FRand() * 20.0f); }
 
 class c_GAM_cam {
 public:
@@ -2973,8 +2973,8 @@ void GAM_1014b070()
     s_GAM_slot220 *s = g_107ad084;
     int n = 3;
     do {
-        s->m_00 = 0;
         s->m_04 = 0;
+        s->m_00 = 0;
         s->m_08 = 0;
         s->m_0c = 0;
         s->m_210 = 0x400;
@@ -4213,6 +4213,24 @@ unsigned short *GAM_101d7632(unsigned short *s);    // 0x101d7632
 class c_GAM_txt3 {
 public:
     void Set(unsigned long *ids);                   // 0x1011e500
+    void SetU(unsigned long *ids)
+    {
+        if (ids) {
+            for (unsigned int i = 0; i < 3; i++) {
+                m_04[i] = ids[i];
+                if (ids[i])
+                    m_10[i] = GAM_101d7632(WTXT_Get(ids[i]));
+                else
+                    m_10[i] = NULL;
+            }
+            m_1c = 0;
+            m_20 = 0;
+            *(float *)&m_24 = 0.0f;
+            m_00 = 1;
+        } else {
+            m_00 = 0;
+        }
+    }
 
     int m_00;
     unsigned long m_04[3];
@@ -4242,8 +4260,8 @@ void c_GAM_txt3::Set(unsigned long *ids)
 
 extern c_GAM_txt3 g_10770e58;
 
-// STUB: GAME 0x1011e810 inlined Set: unsigned counter and float zero store differ
-void SC_ShowMovieInfo(unsigned long *ids) { g_10770e58.Set(ids); }
+// FUNCTION: GAME 0x1011e810
+void SC_ShowMovieInfo(unsigned long *ids) { g_10770e58.SetU(ids); }
 
 // GLOBAL: GAME 0x10797dd0
 HWND g_10797dd0;

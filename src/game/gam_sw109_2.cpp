@@ -124,7 +124,7 @@ int GAM_LGS_Init(GAM_LGS_init_info *info)
     return 0;
 }
 
-// STUB: GAME 0x10128610 order of the vertex stores
+// FUNCTION: GAME 0x10128610
 int GAM_LGS_Render()
 {
     g_1077748c->SetMode(1);
@@ -167,30 +167,30 @@ int GAM_LGS_Render()
         v[0].y = cy - y;
         v[0].z = 0.0f;
         v[0].rhw = 1.0f;
-        v[0].color = col;
         v[0].u = 0.0f;
         v[0].v = 0.0f;
+        v[0].color = col;
         v[1].x = cx - x;
         v[1].y = cy + y;
         v[1].z = 0.0f;
         v[1].rhw = 1.0f;
-        v[1].color = col;
         v[1].u = 0.0f;
         v[1].v = 1.0f;
+        v[1].color = col;
         v[2].x = cx + x;
         v[2].y = cy + y;
         v[2].z = 0.0f;
         v[2].rhw = 1.0f;
-        v[2].color = col;
         v[2].u = 1.0f;
         v[2].v = 1.0f;
+        v[2].color = col;
         v[3].x = cx + x;
         v[3].y = cy - y;
         v[3].z = 0.0f;
         v[3].rhw = 1.0f;
-        v[3].color = col;
         v[3].u = 1.0f;
         v[3].v = 0.0f;
+        v[3].color = col;
         ((c_GAM_drvDraw *)g_1077748c)->Draw(v, 2, 0x144, 6, g_10209c78[e->m_tex].m_tex, 6, 0, 1);
     }
     return 0;

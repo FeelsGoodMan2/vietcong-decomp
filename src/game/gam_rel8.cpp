@@ -24,6 +24,12 @@ struct s_GAM_slots8 {
             return 0;
         return m_arr[i];
     }
+    s_GAM_slot8 *GetCur()
+    {
+        if (m_other && m_cur < m_other->m_num)
+            return m_other->m_arr[m_cur];
+        return 0;
+    }
     s_GAM_slots8 *m_other;
     unsigned int m_cur;
     s_GAM_slot8 **m_arr;
@@ -38,7 +44,7 @@ public:
     s_GAM_slots8 *m_slots;          // +0x60
 };
 
-// STUB: GAME 0x100ea0f0 current slot kept in ecx instead of eax in the last lookup
+// FUNCTION: GAME 0x100ea0f0
 void c_GAM_slotWnd8::Highlight(int on)
 {
     s_GAM_slots8 *l = m_slots;
@@ -53,8 +59,7 @@ void c_GAM_slotWnd8::Highlight(int on)
             }
         }
     }
-    s_GAM_slots8 *o = m_slots->m_other;
-    (o ? o->Get(m_slots->m_cur) : 0)->Clr(0x20);
+    m_slots->GetCur()->m_w->ClrFlag(0x20);
 }
 
 class c_Vector3 {

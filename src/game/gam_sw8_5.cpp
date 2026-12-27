@@ -317,7 +317,7 @@ public:
     void *m_18;
 };
 
-// STUB: GAME 0x10112140 shared m_0 = 0 block placed in the other case
+// FUNCTION: GAME 0x10112140
 void c_GAM_updChk::Tick(float dt)
 {
     switch (m_0) {
@@ -330,11 +330,12 @@ void c_GAM_updChk::Tick(float dt)
         }
         CNS_AddTxtSysTime("HB update check: new version download failed");
         COM_AddToLogFile("hradba\\hb_updatechecks.txt", "Info: new version download failed");
-        if (m_c > 0.0f)
+        if (m_c > 0.0f) {
             m_0 = 1;
-        else
-            m_0 = 0;
-        break;
+            return;
+        }
+        m_0 = 0;
+        return;
     case 3:
         m_18 = 0;
         DWNLD_Exit();

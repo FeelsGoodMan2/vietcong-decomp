@@ -151,7 +151,7 @@ void GAM_10115700(c_GAM_player *p)
     g_1077748c->SetState(1);
 }
 
-// STUB: GAME 0x101160b0 frame and register details
+// FUNCTION: GAME 0x101160b0
 void GAM_101160b0()
 {
     if (g_1020da7c != 2 && !g_10777f70 && g_107c0fa0 && g_107c0fa0[0x3d] && *(int *)g_107c0fa0[0x3d] != 1) {
@@ -161,13 +161,13 @@ void GAM_101160b0()
                 g_1077748c->PrintW((g_10777488 - w) * 0.5f, g_10777484 - 50.0f, 0, 1.0f, 1.0f, -1, WTXT_Get(0x1c2));
             }
         } else {
-            char total[16], cur[16];
-            sprintf(total, "%02d:", ((unsigned int)g_107cfc48 + 1) / 60);
-            float w = g_1077748c->TextWA(4, 1.0f, total);
-            unsigned int s = (unsigned int)g_107cfc48 + 1;
-            sprintf(cur, "%02d:%02d", s / 60, s % 60);
+            char buf[32];
+            sprintf(buf, "%02d:", ((unsigned int)g_107cfc48 + 1) / 60);
+            float w = g_1077748c->TextWA(4, 1.0f, buf);
+            unsigned int t = (unsigned int)g_107cfc48;
+            sprintf(buf, "%02d:%02d", (t + 1) / 60, (t + 1) % 60);
             g_1077748c->PrintA(g_10777488 * 0.5f - w, g_10777484 * 0.35f, 4, 1.0f, 1.0f,
-                               0x64ffffff - ((int)(fmod(g_107cfc48, 1.0) * -100.0) << 24), cur);
+                               0x64ffffff - ((int)(fmod(g_107cfc48, 1.0) * -100.0) << 24), buf);
         }
     }
 }

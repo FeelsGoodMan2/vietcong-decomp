@@ -108,14 +108,11 @@ public:
     void Send(int p, float t, int full, int d);     // 0x10154e30
     int NeedFull()
     {
-        int r;
-        if (m_274 <= 8.0f)
-            r = 0;
-        else {
-            r = 1;
+        if (m_274 > 8.0f) {
             m_274 = 0.0f;
+            return 1;
         }
-        return r;
+        return 0;
     }
 
     unsigned char _00[0x270];
@@ -244,8 +241,8 @@ struct s_GAM_kickList {
     {
         if (m_num == 64)
             RemoveAt(0);
-        m_ent[m_num] = *e;
-        return ++m_num;
+        m_ent[m_num++] = *e;
+        return m_num;
     }
     unsigned int m_num;
     s_GAM_kickEnt m_ent[64];

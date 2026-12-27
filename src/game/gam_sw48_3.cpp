@@ -417,18 +417,18 @@ void c_GAM_btnRow::SetButtons(unsigned int mask)
     s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
     s.m_18 = m_f0;
-    s.m_04 = h - ((unsigned int)m_118 >> 1) - m_114;
     s.m_0c = m_114;
     s.m_1c = m_20;
     s.m_08 = m_110;
-    s.m_00 = (unsigned int)(w - (m_10c - 1) * m_118 - m_110 * m_10c) >> 1;
+    s.m_04 = h - ((unsigned int)m_118 >> 1) - m_114;
     s.m_20 = GAM_Btn4Msg;
     s.m_24 = this;
+    s.m_00 = (unsigned int)(w - (m_10c - 1) * m_118 - m_110 * m_10c) >> 1;
     for (i = 0; i < 4; i++)
         if (g_101fa484[i] & mask) {
             m_fc[i] = new c_GAM_w80e8(&s);
             m_fc[i]->SetTextW(GAM_10012ff0(g_101fa494[i]));
-            s.m_00 += m_118 + m_110;
+            s.m_00 += m_110 + m_118;
         }
 }
 

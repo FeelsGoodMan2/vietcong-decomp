@@ -262,38 +262,41 @@ int GAM_LoadProfile(char *a, char *b, void *c, char *name)
         BF_FileClose(h);
         if (info.m_0 != h) {
             s_BF_FindFile ff;
+            unsigned char out[0x80];
             char *f = BF_FindFirstFile("beta\\*.crd", 0, &ff);
             if (f) {
                 do {
                     void *h2 = BF_FileOpen(f, 0);
                     if (h2) {
                         unsigned char data[0x80];
-                        unsigned char out[0x80];
                         ulong len;
                         BF_FileRead(h2, data, 0x80);
                         BF_FileClose(h2);
                         len = 0x80;
-                        if (CRPT_DeCryptData(data, 0x80, out, &len, name) && len == 0x64 && out[0] <= 0x32) {
-                            int i = out[0];
-                            if (a)
-                                strcpy(a, (char *)out + 1);
-                            i += 2;
-                            int l = out[i];
-                            i++;
-                            if (l <= 0x32) {
-                                if (b)
-                                    strcpy(b, (char *)out + i);
-                                for (i = i + l + 1; i < 0x64; i++)
-                                    if (out[i] != i)
-                                        goto next;
-                                BF_FindFileStop(&ff);
-                                if (c)
-                                    memcpy(c, out, 0x64);
-                                return 1;
+                        if (CRPT_DeCryptData(data, 0x80, out, &len, name) && len == 0x64) {
+                            unsigned int i = out[0];
+                            if (i <= 0x32) {
+                                if (a)
+                                    strcpy(a, (char *)out + 1);
+                                i += 2;
+                                unsigned int l = out[i];
+                                i++;
+                                if (l <= 0x32) {
+                                    if (b)
+                                        strcpy(b, (char *)out + i);
+                                    for (i = i + l + 1; i < 0x64; i++)
+                                        if (out[i] != i)
+                                            break;
+                                    if (i == 0x64) {
+                                        BF_FindFileStop(&ff);
+                                        if (c)
+                                            memcpy(c, out, 0x64);
+                                        return 1;
+                                    }
+                                }
                             }
                         }
                     }
-                next:;
                 } while ((f = BF_FindNextFile(&ff)) != 0);
             }
             if (a)
@@ -332,22 +335,22 @@ void c_GAM_GROW_type::Func_100dbfc0(unsigned int i)
     mat.m[2][2] = 1.0f;
     mat.m[1][1] = 1.0f;
     mat.m[0][0] = 1.0f;
-    bb.m_0 = 3.40282347e+38f;
-    bb.m_8 = 3.40282347e+38f;
     bb.m_10 = 3.40282347e+38f;
+    bb.m_8 = 3.40282347e+38f;
+    bb.m_0 = 3.40282347e+38f;
     bb.m_14 = -3.40282347e+38f;
     bb.m_c = -3.40282347e+38f;
     bb.m_4 = -3.40282347e+38f;
     ED_AddBound(m_8[i], &bb, &mat);
-    float x1 = (float)fabs(bb.m_4);
     float x0 = (float)fabs(bb.m_0);
-    float mx = x1 > x0 ? x1 : x0;
-    float y1 = (float)fabs(bb.m_c);
+    float x1 = (float)fabs(bb.m_4);
+    float mx = x0 > x1 ? x0 : x1;
     float y0 = (float)fabs(bb.m_8);
-    float my = y1 > y0 ? y1 : y0;
-    float z1 = (float)fabs(bb.m_14);
+    float y1 = (float)fabs(bb.m_c);
+    float my = y0 > y1 ? y0 : y1;
     float z0 = (float)fabs(bb.m_10);
-    float mz = z1 > z0 ? z1 : z0;
+    float z1 = (float)fabs(bb.m_14);
+    float mz = z0 > z1 ? z0 : z1;
     m_10[i] = (float)sqrt(my * my + mz * mz + mx * mx);
     unsigned int n = 0;
     GAM_CollectEffSph(m_8[i], 0, &n);

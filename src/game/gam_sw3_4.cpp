@@ -375,9 +375,8 @@ inline c_Vector3 GAM_MatPosS(c_Matrix *m)
 {
     c_Vector3 v;
     if (!m) {
-        c_Vector3 z;
-        memset(&z, 0, sizeof(z));
-        return z;
+        memset(&v, 0, sizeof(v));
+        return v;
     }
     float w = 1.0f / m->m[3][3];
     v.x = m->m[3][0] * w;
@@ -413,7 +412,7 @@ inline int GAM_FxAddFliesT(c_Vector3 *p, float a, int b, int c, int fl, float d,
     return GAM_FxAddFlies(&g_106acec0, p, a, b, c, fl, d, e, f, g, h, i, j);
 }
 
-// STUB: GAME 0x100c4870 two registers swapped in the position copy
+// FUNCTION: GAME 0x100c4870
 int GAM_FxScanNodes(s_GAM_nodL *n)
 {
     if (n->m_7c == 0x102) {

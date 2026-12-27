@@ -107,7 +107,7 @@ extern c_GAM_e920List g_106ae080[10];
 extern void *g_106ad6e8;
 extern int g_106ad6d8;
 
-// STUB: GAME 0x100c8e50 call/jump alignment in the list cleanup
+// FUNCTION: GAME 0x100c8e50
 void GAM_100c8e50(int a)
 {
     for (unsigned int i = 0; i < g_106b4540; i++) {
@@ -161,8 +161,11 @@ void GAM_100c8e50(int a)
         g_106c2be8 = 0;
     }
     GAM_DelScript(g_106ad4b8.m_00);
-    for (int k = 0; k < 10; k++)
-        g_106ae080[k].Free();
+    {
+        c_GAM_e920List *s = g_106ae080;
+        for (int k = 10; k; k--, s++)
+            s->Free();
+    }
     GAM_DelScript(g_106ad4b0.m_0);
     if (g_106ad6e8) {
         HeapFree(g_1077774c, 0, g_106ad6e8);

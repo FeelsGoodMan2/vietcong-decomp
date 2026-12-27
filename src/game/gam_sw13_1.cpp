@@ -330,7 +330,7 @@ void ED_ShowSelInfo()
         if (o.m_0 != 3.4028234663852886e+38f)
             o.m_1c += o.m_0;
         for (i = 0; i < 8; i++) {
-            if (*(int *)&v[i] != 0x7f7fffff && (fabs(v[i] - g_10551e58.m_4[i]) > 0.0009f || !g_10551e58.m_0)) {
+            if (*(int *)&v[i] != 0x7f7fffff && ((float)fabs(v[i] - g_10551e58.m_4[i]) > 0.0009f || !g_10551e58.m_0)) {
                 g_10551e58.m_4[i] = v[i];
                 sprintf(buf, "%s %2.3f", g_101fdb08[i], v[i]);
                 SetDlgItemTextA(g_106a1e84, g_101fdc08[i], buf);

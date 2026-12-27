@@ -102,10 +102,19 @@ public:
     void InitPass();                                // 0x100fbff0
 };
 
-#define GAM_SETRANGE(c, lo, hi, val, step) \
+#define GAM_SETRANGE_HL(c, lo, hi, val, step) \
     c->GetCfg(&cfg); \
     cfg.m_8 = hi; \
     cfg.m_4 = lo; \
+    cfg.m_10 = 1; \
+    cfg.m_14 = step; \
+    cfg.m_c = val; \
+    c->SetCfg(&cfg);
+
+#define GAM_SETRANGE(c, lo, hi, val, step) \
+    c->GetCfg(&cfg); \
+    cfg.m_4 = lo; \
+    cfg.m_8 = hi; \
     cfg.m_10 = 1; \
     cfg.m_14 = step; \
     cfg.m_c = val; \
@@ -116,10 +125,10 @@ void c_GAM_w88f0::InitPass()
 {
     s_GAM_rangeCfg cfg;
     char buf[16];
-    GAM_SETRANGE(m_13c, g_102067d0, g_102067d4, m_3f8->m_24, 1);
+    GAM_SETRANGE_HL(m_13c, g_102067d0, g_102067d4, m_3f8->m_24, 1);
     GAM_sprintf(buf, "%d", m_3f8->m_24);
     m_134->SetTextA(buf);
-    GAM_SETRANGE(m_150, g_10206608, g_1020660c, m_3f8->m_2c, 1);
+    GAM_SETRANGE_HL(m_150, g_10206608, g_1020660c, m_3f8->m_2c, 1);
     GAM_sprintf(buf, "%d", m_3f8->m_2c);
     m_164->SetTextA(buf);
     if (m_3fc == 0 || m_3fc == 1) {
@@ -159,8 +168,8 @@ void c_GAM_w88f0::InitPass()
         m_114->SetMode(m_3f8->m_c != 0);
 
     for (unsigned int i = 0; i < m_400; i++) {
+        c_GAM_optDef *d = &g_102065d0[m_404[i].m_0c];
         s_GAM_setDef *e = &m_404[i];
-        c_GAM_optDef *d = &g_102065d0[e->m_0c];
         int val = *(int *)((char *)m_3f8 + d->m_off);
         switch (e->m_08) {
         case 1:

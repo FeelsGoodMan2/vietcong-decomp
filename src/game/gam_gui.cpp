@@ -202,7 +202,7 @@ int GUI_ParseInt(int *out, char *s)
     return 0;
 }
 
-// STUB: GAME 0x1001d1f0 one jump goes to another copy of the same tail
+// FUNCTION: GAME 0x1001d1f0
 int GUI_Unescape(unsigned short *src, unsigned short *dst, unsigned int max)
 {
     unsigned int n = 0;
@@ -211,8 +211,8 @@ int GUI_Unescape(unsigned short *src, unsigned short *dst, unsigned int max)
     for (int i = 0; src[i] && n < max;) {
         if (src[i] == '\\') {
             switch (src[i + 1]) {
-            case 't':
-                dst[n++] = 9;
+            case 'l':
+                dst[n++] = 0xf;
                 i += 2;
                 continue;
             case 'n':
@@ -223,8 +223,8 @@ int GUI_Unescape(unsigned short *src, unsigned short *dst, unsigned int max)
                 }
                 i += 2;
                 continue;
-            case 'l':
-                dst[n++] = 0xf;
+            case 't':
+                dst[n++] = 9;
                 i += 2;
                 continue;
             }

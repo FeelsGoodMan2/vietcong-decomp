@@ -103,8 +103,9 @@ void GAM_100c9530()
     int n = 10;
     s_GAM_nat82 *p = g_106ae08c;
     do {
-        x = p->m_0;
+        unsigned int v = p->m_0;
         p++;
+        x = v;
     } while (--n);
 }
 

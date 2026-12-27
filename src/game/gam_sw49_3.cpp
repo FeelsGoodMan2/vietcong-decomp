@@ -324,15 +324,18 @@ void c_GAM_gridOwner::Commit(int a)
     m_174->Func_1000b3c0(sel, &cell.m_08);
     m_fc->SetCell(a, 2, &cell);
     char buf[20];
-    switch (m_188->m_04) {
-    case 1:
-        GAM_sprintf(buf, "%02d:%02d", m_188->m_08 / 60, m_188->m_08 % 60);
+    s_GAM_188 *p = m_188;
+    switch (p->m_04) {
+    case 1: {
+        unsigned int m = p->m_08 / 60;
+        GAM_sprintf(buf, "%02d:%02d", m, p->m_08 - m * 60);
         break;
+    }
     case 2:
-        GAM_sprintf(buf, "%d", m_188->m_0c);
+        GAM_sprintf(buf, "%d", p->m_0c);
         break;
     case 4:
-        GAM_sprintf(buf, "%d", m_188->m_10);
+        GAM_sprintf(buf, "%d", p->m_10);
         break;
     }
     cell.m_08 = buf;

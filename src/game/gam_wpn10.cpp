@@ -303,7 +303,7 @@ inline float GAM_CamDist(c_Vector3 p)
     return V_DistR(g_1077748c->GetCam()->m_0, p) * g_1077748c->GetCam()->m_1c;
 }
 
-// STUB: GAME 0x101cb380 argument pushes around the distance test
+// FUNCTION: GAME 0x101cb380
 void GAM_BodyHitFx(c_Vector3 *pos, unsigned long grp, c_GAM_plyA *p)
 {
     if (g_10777fc0)
@@ -314,8 +314,12 @@ void GAM_BodyHitFx(c_Vector3 *pos, unsigned long grp, c_GAM_plyA *p)
     s_COM_ColMat_MissileGroup *g = COM_ColMat_Get_MissileGroup(grp, m);
     if (!g)
         return;
-    if (p != g_1080d458 && g->m_4)
-        PTC_Create_Static(GAM_CamDist(*pos) < 10.0f ? g->m_4 : 15UL, pos, 1.0f, 1.0f);
+    if (p != g_1080d458 && g->m_4) {
+        if (GAM_CamDist(*pos) < 10.0f)
+            PTC_Create_Static(g->m_4, pos, 1.0f, 1.0f);
+        else
+            PTC_Create_Static(15, pos, 1.0f, 1.0f);
+    }
     if (g->m_8)
         SNDS_PlaySound(0, g->m_8, COM_SndCtrl_Create(pos, 1, 0), 1, 0, 0x80000b00, 0, 0);
 }
@@ -535,12 +539,10 @@ s_GAM_useObj *GAM_FindUse(c_GAM_plyA *p)
                 c_Vector3 near1;
                 CALC_NearestPointLine(&q, &pos, &dir, &near1);
                 if (V_DistR(q, near1) <= o->m_68)
-                    break;
+                    return g_1082e494[i];
             }
         }
     }
-    if (i < g_1083034c)
-        return g_1082e494[i];
     return 0;
 }
 

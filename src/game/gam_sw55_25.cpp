@@ -130,7 +130,7 @@ extern char *g_10205998[];
 extern int g_102059c8[];
 extern int g_102059e0[];
 
-// STUB: GAME 0x100e5010 two globals kept in registers
+// FUNCTION: GAME 0x100e5010
 int GG_SPLASH_Init(unsigned long mode, char *result)
 {
     g_1071bab0 = mode;
@@ -153,7 +153,8 @@ int GG_SPLASH_Init(unsigned long mode, char *result)
         pi.m_0 = 4;
         pi.m_8 = (void *)GAM_100e4250;
         pi.m_4 = 0x80000000;
-        if (!SNDS_Player_Create(&pi, 0, &g_1071bb64))
+        int ok = SNDS_Player_Create(&pi, 0, &g_1071bb64);
+        if (!ok)
             g_1071bb64 = (unsigned long)-1;
         g_1071bb24 = 1;
     }
@@ -164,8 +165,8 @@ int GG_SPLASH_Init(unsigned long mode, char *result)
     GAM_ZeroMem(&s, sizeof s);
     s.m_rc.x = GAM_Round(x);
     s.m_rc.y = GAM_Round(y);
-    g_1071bb30 = s.m_rc.w = GAM_Round(w);
-    g_1071bac4 = s.m_rc.h = GAM_Round(h);
+    s.m_rc.w = g_1071bb30 = GAM_Round(w);
+    s.m_rc.h = g_1071bac4 = GAM_Round(h);
     s.m_10 = 0;
     s.m_1c = g_1071babc;
     if (r == 1) {
@@ -199,10 +200,11 @@ int GG_SPLASH_Init(unsigned long mode, char *result)
     s.m_20 = (void *)GAM_100e4fc0;
     if (mode == 1) {
         int v = 0;
-        for (int i = 0; i < 6; i++, v -= 10) {
+        for (unsigned int i = 0; i < 6; i++) {
             g_1071bb0c[i] = v;
             unsigned int rnd = GAM_Random(1000);
-            g_1071bb94[i] = GAM_10023a30() + rnd;
+            rnd += GAM_10023a30();
+            g_1071bb94[i] = rnd;
             char name[260];
             GAM_sprintf(name, "%s.%s", g_10205998[i], "tga");
             c_GAM_bitmap *bmp = new c_GAM_bitmap(name);
@@ -228,6 +230,7 @@ int GG_SPLASH_Init(unsigned long mode, char *result)
                 g_1071bb70[i]->SetBitmapA(hi);
                 hi->Release();
             }
+            v -= 10;
         }
     }
     COM_SndExt_StopPlayers();

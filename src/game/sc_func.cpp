@@ -3379,7 +3379,7 @@ void GAM_ResetAiList(c_GAM_player **list, unsigned int n)
 
 extern c_GAM_player *g_curPlayer;
 
-// STUB: GAME 0x101bbde0 final store register (ecx vs edx)
+// FUNCTION: GAME 0x101bbde0
 void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode)
 {
     if (!h)
@@ -3409,8 +3409,7 @@ void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode)
         COM_message("SC_P_Ai_SetBattleMode: unknown mode: %d", mode);
         return;
     }
-    s_GAM_PL_678 *a = h->m_pl->m_678;
-    a->m_20c = v;
+    h->m_pl->m_678->SetMode(v, 0);
 }
 
 // STUB: GAME 0x101b9230 eax/ecx swap
@@ -4023,7 +4022,7 @@ struct s_SC_pathObj {
 
 s_SC_pathObj *SC_GetPathObj(int id);                // 0x100cfc60
 
-// STUB: GAME 0x101beac0 reload of p->m_04 scheduled differently
+// FUNCTION: GAME 0x101beac0
 int SC_NOD_GetPosFromANM(int id, float t, c_Vector3 *out)
 {
     struct {
@@ -4034,7 +4033,8 @@ int SC_NOD_GetPosFromANM(int id, float t, c_Vector3 *out)
     s_SC_pathObj *p = SC_GetPathObj(id);
     if (p && p->m_04) {
         float len = GAM_RangeLen(p->m_04);
-        if (GAM_RangeSample(p->m_04, (float)fmod(t, len), &buf.pos.x, 0)) {
+        s_SC_range *r = p->m_04;
+        if (GAM_RangeSample(r, (float)fmod(t, len), &buf.pos.x, 0)) {
             *out = buf.pos;
             return 1;
         }

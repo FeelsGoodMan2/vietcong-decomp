@@ -157,14 +157,29 @@ extern s_GAM_itemDef95 g_106bf1ac[];
 
 inline c_Vector3 GAM_NodePos(c_GAM_wnode *n)
 {
+    c_Vector3 v;
     float *m = n->m_c;
-    if (!m)
-        return c_Vector3(0.0f, 0.0f, 0.0f);
+    if (!m) {
+        memset(&v, 0, sizeof(v));
+        return v;
+    }
     float f = 1.0f / m[15];
-    return c_Vector3(f * m[12], f * m[13], f * m[14]);
+    v.x = f * m[12];
+    v.y = f * m[13];
+    v.z = f * m[14];
+    return v;
 }
 
-// STUB: GAME 0x100cd760 position temporaries, frame 8 B short
+inline c_Vector3 V_Mul(const c_Vector3 &a, float s)
+{
+    c_Vector3 r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+
+// FUNCTION: GAME 0x100cd760
 int GAM_FindItem(c_Vector3 *p, c_Vector3 *d, unsigned int *idx)
 {
     s_PHS_colliding_info ci;
@@ -193,7 +208,7 @@ int GAM_FindItem(c_Vector3 *p, c_Vector3 *d, unsigned int *idx)
             ci.m_do = (c_PHS_do *)g_106ad2a8[i]->m_18;
             if (PHS_Object_GetCollision(&ci) && best > ci.m_t) {
                 float t = ci.m_t - 0.01f;
-                c_Vector3 v(t * d->x, t * d->y, t * d->z);
+                c_Vector3 v = V_Mul(*d, t);
                 if (!COL_GetLineCollision(p, &v, 1, 0, 0)) {
                     best = ci.m_t;
                     found = i;

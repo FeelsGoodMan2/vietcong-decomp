@@ -298,6 +298,9 @@ c_GAM_netConn::c_GAM_netConn(s_GAM_netSet *s)
         n = 0xc8;
         break;
     case 2:
+        m_494 = 0x1400;
+        n = 0x190;
+        break;
     default:
         m_494 = 0x1400;
         n = 0x190;

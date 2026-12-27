@@ -252,7 +252,7 @@ extern float g_107633f0;
 extern float g_1077646c;
 extern float g_10770d2c;
 
-// STUB: GAME 0x10120460 both branches share the store of the x position
+// FUNCTION: GAME 0x10120460
 int GAM_StatLayout()
 {
     float h = g_102096b0;
@@ -271,16 +271,14 @@ int GAM_StatLayout()
         }
     }
     h += g_102096c8;
-    float x;
     float a = g_1071d068 - (g_102096ac + g_102096ac);
     if (a > h) {
         g_107633f0 = 1.0f;
-        x = (a - h) * 0.5f + g_107632d8;
+        g_1077646c = (a - h) * 0.5f + g_107632d8 + g_102096ac;
     } else {
         g_107633f0 = a / h;
-        x = g_107632d8;
+        g_1077646c = g_107632d8 + g_102096ac;
     }
-    g_1077646c = x + g_102096ac;
     g_10770d2c = h;
     return 0;
 }

@@ -96,8 +96,8 @@ void c_GAM_txtMenu::DrawRow(float x, float y, int mode, s_GAM_txtRow *r)
         unsigned short wname[0x20];
         INP_GetKeyName(r->m_key, name, 0x20);
         UNI_AnsiToUni(name, wname);
-        float right = x + 240.0f;
-        g_1077748c->Text(right - g_1077748c->TextWidth(1, 1.0f, wname), ty, 1, 1.0f, 1.0f,
+        x += 240.0f;
+        g_1077748c->Text(x - g_1077748c->TextWidth(1, 1.0f, wname), ty, 1, 1.0f, 1.0f,
                          0x88ffeeee, wname);
     }
 }

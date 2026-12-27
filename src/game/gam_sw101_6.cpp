@@ -14,10 +14,8 @@ struct s_GAM_mat44 {
     __forceinline void Identity()
     {
         memset(m, 0, sizeof(m));
-        m[0][0] = 1.0f;
-        m[1][1] = 1.0f;
-        m[2][2] = 1.0f;
-        m[3][3] = 1.0f;
+        for (int i = 0; i < 4; i++)
+            m[i][i] = 1.0f;
     }
 };
 struct s_ED_mat { s_GAM_mat44 m; };
@@ -157,30 +155,31 @@ public:
     int *m_14;
 };
 
-// STUB: GAME 0x100d4f10 register allocation
+// FUNCTION: GAME 0x100d4f10
 void c_GAM_GROW_type::Load(char *set)
 {
     char names[64][256];
     char path[512];
-    s_BF_FindFile ff;
-    s_GAM_mat44 mat;
     m_0 = set;
     s_NOD **nods = (s_NOD **)HeapAlloc(g_1077774c, 0, 0x190);
     sprintf(path, "%s\\grow\\%c\\*.bes", GAM_10139390(), *set);
-    char *name = BF_FindFirstFile(path, 0, &ff);
-    while (name) {
-        strcpy(names[m_4], name);
-        s_NOD *n = BES_Load(name, 4, 0);
-        nods[m_4] = BES_NOD_Duplicate(n, 0, 0, 0);
-        BES_RenderNOD(nods[m_4], 0);
-        if (nods[m_4])
-            m_4++;
-        BES_ReleaseNOD(n);
-        name = BF_FindNextFile(&ff);
-        if (m_4 == 0x40) {
-            COM_message("Growtype files limit reached: 64");
-            BF_FindFileStop(&ff);
-            break;
+    {
+        s_BF_FindFile ff;
+        char *name = BF_FindFirstFile(path, 0, &ff);
+        while (name) {
+            strcpy(names[m_4], name);
+            s_NOD *n = BES_Load(name, 4, 0);
+            nods[m_4] = BES_NOD_Duplicate(n, 0, 0, 0);
+            BES_RenderNOD(nods[m_4], 0);
+            if (nods[m_4])
+                m_4++;
+            BES_ReleaseNOD(n);
+            name = BF_FindNextFile(&ff);
+            if (m_4 == 0x40) {
+                COM_message("Growtype files limit reached: 64");
+                BF_FindFileStop(&ff);
+                break;
+            }
         }
     }
     if (m_4 > 0) {
@@ -194,7 +193,8 @@ void c_GAM_GROW_type::Load(char *set)
         m_10 = (int *)HeapAlloc(g_1077774c, 0, m_4 * 4);
         m_14 = (int *)HeapAlloc(g_1077774c, 0, m_4 * 4);
         memset(m_14, 0, m_4 * 4);
-        mat.Identity();
+        struct { int _00[4]; s_GAM_mat44 m; } mat;
+        mat.m.Identity();
         for (unsigned int j = 0; j < m_4; j++)
             Func_100dbfc0(j);
         InitSqs();

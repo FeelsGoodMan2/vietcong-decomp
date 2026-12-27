@@ -355,7 +355,7 @@ extern s_GAM_hintT *g_107632d4;
 void GAM_WcsCpy(unsigned short *d, const unsigned short *s); // 0x101d75d8
 void GAM_WcsCat(unsigned short *d, const unsigned short *s); // 0x101d75ae
 
-// STUB: GAME 0x101202a0 tail of the last if/else not merged
+// FUNCTION: GAME 0x101202a0
 int GAM_CalcHintW()
 {
     float w = g_10209690;
@@ -388,15 +388,13 @@ int GAM_CalcHintW()
     }
     float tot = g_10770ec4 + w;
     float av = g_107632dc - g_1020968c * 2.0f;
-    float x;
     if (av > tot) {
         g_1076884c = 1.0f;
-        x = (av - tot) * 0.5f + g_10762b00;
+        g_10776510 = (av - tot) * 0.5f + g_10762b00 + g_1020968c;
     } else {
         g_1076884c = av / tot;
-        x = g_10762b00;
+        g_10776510 = g_10762b00 + g_1020968c;
     }
-    g_10776510 = x + g_1020968c;
     g_10770d28 = tot;
     return 0;
 }

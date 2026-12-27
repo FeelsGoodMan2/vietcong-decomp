@@ -29,7 +29,7 @@ extern int *g_107c0fa0;
 extern float g_107c0fa4;
 extern float g_107c0fa8;
 
-// STUB: GAME 0x101659d0 tail block layout
+// FUNCTION: GAME 0x101659d0
 void GAM_101659d0(float dt)
 {
     if (g_1020da7c == 2)
@@ -73,14 +73,12 @@ void GAM_101659d0(float dt)
             g_107c0fa4 = 0;
             return;
         }
-        if (!g_10777344 && info.m_14 > 700)
-            g_10777344 = 1;
     } else {
         g_10777344 = 0;
         g_107c0fa8 = 0;
-        if (info.m_14 > 700)
-            g_10777344 = 1;
     }
+    if (!g_10777344 && info.m_14 > 700)
+        g_10777344 = 1;
     g_107c0fa4 = 0;
 }
 

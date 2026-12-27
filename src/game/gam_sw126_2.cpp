@@ -130,6 +130,18 @@ public:
 };
 
 struct s_GUI_rcbuf {
+    ~s_GUI_rcbuf()
+    {
+        if (m_data) {
+            HeapFree(g_1077774c, 0, m_data);
+            m_data = 0;
+        }
+    }
+    void Release()
+    {
+        if (--m_ref == 0)
+            delete this;
+    }
     void *m_data;
     int m_ref;
 };
@@ -167,7 +179,7 @@ struct s_GUI_parent {
     int m_list;                     // +0x34
 };
 
-// STUB: GAME 0x10001660 register use; full logic
+// FUNCTION: GAME 0x10001660
 c_GAM_wnd::~c_GAM_wnd()
 {
     if ((m_flags & 0x100) && m_parent)
@@ -181,7 +193,8 @@ c_GAM_wnd::~c_GAM_wnd()
         if (m_parent)
             m_parent->Notify(0x13, (c_GAM_node *)this, 0, 0);
         m_flags &= ~4;
-        Func_10001b70(0xc0, 0, 0);
+        c_GAM_wnd *self = this;
+        self->Func_10001b70(0xc0, 0, 0);
         m_flags |= 0x10;
     }
     if ((m_flags & 0x400) && m_parent)
@@ -220,14 +233,8 @@ c_GAM_wnd::~c_GAM_wnd()
         HeapFree(g_1077774c, 0, m_b8);
         m_b8 = 0;
     }
-    s_GUI_rcbuf *s = m_bc;
-    if (s && --s->m_ref == 0) {
-        if (s->m_data) {
-            HeapFree(g_1077774c, 0, s->m_data);
-            s->m_data = 0;
-        }
-        operator delete(s);
-    }
+    if (m_bc)
+        m_bc->Release();
     GAM_10023cb0(m_e4, 1, 0);
     GAM_10023cb0(m_list, 1, 0);
 }

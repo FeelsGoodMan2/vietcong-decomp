@@ -211,7 +211,7 @@ public:
     int m_dead;                     // +0x128
 };
 
-// STUB: GAME 0x100110c0 register use; full logic
+// FUNCTION: GAME 0x100110c0
 int c_GAM_1071bad4::Func_100110c0()
 {
     if (m_busy)
@@ -236,19 +236,24 @@ int c_GAM_1071bad4::Func_100110c0()
         ((c_GUI_node *)this)->OnEvent(0x25, t, 0, 8);
     ((c_GUI_node *)this)->OnEvent(0x26, t, 0, 0);
     ((c_GUI_winQ *)this)->MergeDirty();
-    s_GUI_dirty *r = m_dirty;
-    s_GUI_blit blit;
-    blit.m_00 = (int)m_surf;
-    while (r) {
-        blit.m_04 = (int *)r;
-        blit.m_08 = (int *)r;
-        ((c_GUI_node *)this)->Broadcast(0x20, (int)&blit, (int)&m_rc, 6);
-        if (m_mode == 1) {
-            HDC dc = GetDC(m_hwnd);
-            m_surf->ToDC(dc, m_x + r->x, m_y + r->y, (int *)r);
-            ReleaseDC(m_hwnd, dc);
+    {
+        s_GUI_dirty *r = m_dirty;
+        s_GUI_blit blit;
+        blit.m_00 = (int)m_surf;
+        while (r) {
+            blit.m_04 = (int *)r;
+            blit.m_08 = (int *)r;
+            ((c_GUI_node *)this)->Broadcast(0x20, (int)&blit, (int)&m_rc, 6);
+            switch (m_mode) {
+            case 1: {
+                HDC dc = GetDC(m_hwnd);
+                m_surf->ToDC(dc, m_x + r->x, m_y + r->y, (int *)r);
+                ReleaseDC(m_hwnd, dc);
+                break;
+            }
+            }
+            r = r->m_next;
         }
-        r = r->m_next;
     }
     s_GUI_dirty *p = m_dirty;
     if (p) {
@@ -268,12 +273,9 @@ int c_GAM_1071bad4::Func_100110c0()
         }
     }
     if (m_mode == 2) {
-        int w, h;
-        ((c_GAM_fwd *)m_surf)->GetRange(&w, &h);
         s_GUI_surfInfo si;
+        ((c_GAM_fwd *)m_surf)->GetRange(&si.m_w, &si.m_h);
         si.m_fmt = ((c_GAM_fwd *)m_surf)->Get10();
-        si.m_w = w;
-        si.m_h = h;
         si.m_x = m_x;
         si.m_y = m_y;
         g_1077748c->Present(&si);

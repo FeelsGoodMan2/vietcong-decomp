@@ -43,12 +43,16 @@ struct s_GAM_geffEnt {
     }
     inline void SetPos(const c_Vector3 &v)
     {
-        m_5c->m_0 = v;
+        m_5c->m_0.x = v.x;
+        m_5c->m_0.y = v.y;
+        m_5c->m_0.z = v.z;
         m_64 |= 4;
     }
     inline void SetRot(const c_Vector3 &v)
     {
-        m_5c->m_c = v;
+        m_5c->m_c.x = v.x;
+        m_5c->m_c.y = v.y;
+        m_5c->m_c.z = v.z;
         m_64 |= 4;
     }
     inline void SetRot0()

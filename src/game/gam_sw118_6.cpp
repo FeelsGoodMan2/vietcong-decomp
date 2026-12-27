@@ -39,25 +39,22 @@ public:
     void *m_hash;
 };
 
-// STUB: GAME 0x10102840 register allocation
+// FUNCTION: GAME 0x10102840
 int c_GAM_mapList::Add(unsigned int idx, char *map, int kind, int num)
 {
     if (idx >= m_num)
         return 0xd;
-    unsigned int n;
+    unsigned int n, m;
+    int key, key2;
+    s_GAM_mapDef *grp, *def;
     GAM_MutexRead(m_hash, &n);
     char *name = (char *)HeapAlloc(g_1077774c, 0, GAM_StrLen(map) + 1);
     GAM_StrCpy(name, map);
     GAM_StrUpr(name);
     for (unsigned int i = 0; i < n; i++) {
-        int key;
-        s_GAM_mapDef *grp;
         if (!GAM_10023b80(m_hash, i, &key, &grp)) {
-            unsigned int m;
             GAM_MutexRead(grp->m_8, &m);
             for (unsigned int j = 0; j < m; j++) {
-                int key2;
-                s_GAM_mapDef *def;
                 if (!GAM_10023b80(grp->m_8, j, &key2, &def)) {
                     if (!GAM_StrCmpI(def->m_8, name)) {
                         if (!(def->m_58 & kind)) {
@@ -102,20 +99,17 @@ public:
 // STUB: GAME 0x10102ab0 register allocation
 int c_GAM_srvHost::Kick(char *map, int kind, int num)
 {
-    unsigned int n;
+    unsigned int n, m;
+    int key, key2;
+    s_GAM_mapDef *grp, *def;
     GAM_MutexRead(m_hash, &n);
     char *name = (char *)HeapAlloc(g_1077774c, 0, GAM_StrLen(map) + 1);
     GAM_StrCpy(name, map);
     GAM_StrUpr(name);
     for (unsigned int i = 0; i < n; i++) {
-        int key;
-        s_GAM_mapDef *grp;
         if (!GAM_10023b80(m_hash, i, &key, &grp)) {
-            unsigned int m;
             GAM_MutexRead(grp->m_8, &m);
             for (unsigned int j = 0; j < m; j++) {
-                int key2;
-                s_GAM_mapDef *def;
                 if (!GAM_10023b80(grp->m_8, j, &key2, &def)) {
                     if (!GAM_StrCmpI(def->m_8, name)) {
                         if (!(def->m_58 & kind)) {
@@ -159,13 +153,17 @@ int c_GAM_srvHost::Kick(char *map, int kind, int num)
 }
 
 struct s_GAM_mapRec12;
-// STUB: GAME 0x101023a0 register allocation
+// FUNCTION: GAME 0x101023a0
 int GAM_FindMap(char *map, s_GAM_mapRec12 **out, char *mod)
 {
     if (!g_1071cbac)
         return 9;
     int *keys;
     unsigned int n;
+    int *keys2;
+    unsigned int m;
+    s_GAM_mapDef *grp;
+    s_GAM_mapDef *def;
     int r = GAM_10023c40(g_1071cba4, &keys, &n);
     if (r)
         return r;
@@ -175,13 +173,9 @@ int GAM_FindMap(char *map, s_GAM_mapRec12 **out, char *mod)
     GAM_StrCpy(name, map);
     GAM_StrUpr(name);
     for (unsigned int i = 0; i < n; i++) {
-        s_GAM_mapDef *grp;
         if (!GAM_10023b60(g_1071cba4, keys[i], &grp)) {
-            int *keys2;
-            unsigned int m;
             if (!GAM_10023c40(grp->m_8, &keys2, &m) && m) {
                 for (unsigned int j = 0; j < m; j++) {
-                    s_GAM_mapDef *def;
                     if (!GAM_10023b60(grp->m_8, keys2[j], &def)) {
                         if (!GAM_StrCmpI(def->m_8, name)) {
                             GAM_10023ba0(grp->m_8, keys2[j]);

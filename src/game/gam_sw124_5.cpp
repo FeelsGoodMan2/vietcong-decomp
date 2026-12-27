@@ -17,52 +17,49 @@ void GAM_101d4ad0(c_Vector3 *pos, int a, int b, int c, float r);                
 // STUB: GAME 0x101d00d0 fcom instead of fld
 void GAM_101d00d0(float *a, int *indx, float *d)
 {
-    int i, j, k;
-    int imax;
+    int i, imax, j, k;
+    float big, dum, sum, temp;
     float vv[4];
     *d = 1.0f;
     for (i = 0; i < 4; i++) {
-        float big = 0.0f;
-        for (j = 0; j < 4; j++) {
-            float t = (float)fabs(a[i * 4 + j]);
-            if (t > big)
-                big = t;
-        }
+        big = 0.0f;
+        for (j = 0; j < 4; j++)
+            if ((temp = (float)fabs(a[i * 4 + j])) > big)
+                big = temp;
         vv[i] = 1.0f / big;
     }
     for (j = 0; j < 4; j++) {
         for (i = 0; i < j; i++) {
-            float sum = a[i * 4 + j];
+            sum = a[i * 4 + j];
             for (k = 0; k < i; k++)
                 sum -= a[i * 4 + k] * a[k * 4 + j];
             a[i * 4 + j] = sum;
         }
-        float big = 0.0f;
+        big = 0.0f;
         for (i = j; i < 4; i++) {
-            float sum = a[i * 4 + j];
+            sum = a[i * 4 + j];
             for (k = 0; k < j; k++)
                 sum -= a[i * 4 + k] * a[k * 4 + j];
             a[i * 4 + j] = sum;
-            float dum = (float)fabs(sum) * vv[i];
-            if (dum >= big) {
+            if ((dum = vv[i] * (float)fabs(sum)) >= big) {
                 big = dum;
                 imax = i;
             }
         }
         if (j != imax) {
             for (k = 0; k < 4; k++) {
-                float t = a[imax * 4 + k];
+                dum = a[imax * 4 + k];
                 a[imax * 4 + k] = a[j * 4 + k];
-                a[j * 4 + k] = t;
+                a[j * 4 + k] = dum;
             }
-            *d = -*d;
+            *d = -(*d);
             vv[imax] = vv[j];
         }
         indx[j] = imax;
         if (a[j * 4 + j] == 0.0f)
             a[j * 4 + j] = 1.0e-20f;
         if (j != 3) {
-            float dum = 1.0f / a[j * 4 + j];
+            dum = 1.0f / a[j * 4 + j];
             for (i = j + 1; i < 4; i++)
                 a[i * 4 + j] *= dum;
         }

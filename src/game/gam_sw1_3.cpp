@@ -220,7 +220,7 @@ int c_GUI_list2::HitTest(POINT *p)
     }
     return 0xeeeeeeee;
 }
-// STUB: GAME 0x1000dca0 constant and flag registers swapped (ebx/edx)
+// FUNCTION: GAME 0x1000dca0
 int c_GUI_list2::Select(unsigned int i, int on)
 {
     int old;
@@ -234,8 +234,12 @@ int c_GUI_list2::Select(unsigned int i, int on)
     }
     if (i >= m_128)
         return -1;
-    if (*(unsigned short *)&m_f0 != 1)
-        m_120[i]->Mark(on);
+    if (*(unsigned short *)&m_f0 != 1) {
+        if (on)
+            m_120[i]->m_00 |= 1;
+        else
+            m_120[i]->m_00 &= ~1;
+    }
     old = m_f4;
     if (on)
         m_f4 = i;

@@ -245,7 +245,7 @@ public:
     void *m_1d0;
 };
 
-// STUB: GAME 0x1010ea10 register allocation
+// FUNCTION: GAME 0x1010ea10
 int c_GAM_voiceWnd::OnMsg(int msg, unsigned int a, int b)
 {
     if (msg == 0x25) {
@@ -256,9 +256,9 @@ int c_GAM_voiceWnd::OnMsg(int msg, unsigned int a, int b)
     if (!g_1071d020 && g_1071d01c > 0) {
         if (g_1071cee8 < GAM_10023a30()) {
             GAM_ZeroMem(&fmt, sizeof(fmt));
-            fmt.m_0 = m_f0;
             fmt.m_4 = 0x10;
             fmt.m_8 = 1;
+            fmt.m_0 = m_f0;
             fmt.m_c = 0x8c;
             SNDS_GetSoundInfo(0x14d, &sp);
             g_1071cdc0 = sp.m_8 * 0.370370358f;

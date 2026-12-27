@@ -861,11 +861,11 @@ void c_GAM_mpWnd::Layout()
     NEXT(m_384, m_374)
     m_394.x = 0;
     m_394.w = m_2e4.w;
-    m_394.y = m_384.h + m_384.y - 1;
+    m_394.y = m_384.y + (m_384.h - 1);
     m_394.h = m_2e4.h - m_394.y;
-    m_3a4.x = bw / 2;
     m_3a4.y = lh;
     m_3a4.w = m_394.w - 4;
+    m_3a4.x = bw / 2;
     m_3a4.h = lh;
     NEXT(m_3b4, m_3a4)
     if (m_550 == 4) {

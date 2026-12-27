@@ -44,8 +44,10 @@ public:
             float t = m_320;
             float v = 1.0f - u;
             float w = 1.0f - m_320;
-            lo = (w * -0.25f + t * -0.45f) * v - u * 1.55f;
-            hi = (t * 0.6f + w * 0.15f) * v + u * 1.55f;
+            float a = w * -0.25f;
+            float b = t * -0.45f;
+            lo = (a + b) * v - u * 1.55f;
+            hi = (w * 0.15f + t * 0.6f) * v + u * 1.55f;
         }
         if (x > hi)
             x = hi;
@@ -177,7 +179,8 @@ int s_GAM_aiS::ForcedJumpTick(float dt)
         }
         LG(3, "Fjump done: %d/%d/%d:  %2.2f %2.2f %2.2f", m_0->m_8, m_0->m_c, m_0->m_10, m_e20.x, m_e20.y,
            m_e20.z);
-        m_0->m_d0 = m_e20;
+        c_Vector3 p = m_e20;
+        m_0->m_d0 = p;
         m_e1c = 0;
         m_20 = 0;
         m_50 = 0;
@@ -193,7 +196,7 @@ int s_GAM_aiS::ForcedJumpTick(float dt)
         if (!(m_0->m_338 & 1))
             break;
         c_Vector3 d = V_Sub(m_e20, m_0->m_d0);
-        if (fabs(d.z) <= 0.5f) {
+        if ((float)fabs(d.z) <= 0.5f) {
             float l = (float)sqrt(d.x * d.x + d.y * d.y);
             if (l < 6.0f) {
                 int k = (int)(l + l);

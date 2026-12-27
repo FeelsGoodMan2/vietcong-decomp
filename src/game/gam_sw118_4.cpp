@@ -115,7 +115,7 @@ DWORD WINAPI GAM_UpdateThread(s_GAM_updReq *q);     // 0x100ebe60
 extern int g_1071c784;
 extern char g_1071c788[];
 
-// STUB: GAME 0x100ec120 stack layout and schedule
+// FUNCTION: GAME 0x100ec120
 void GAM_100ec120()
 {
     s_GUI_OPT_GENERAL_Settings st;
@@ -140,11 +140,11 @@ void GAM_100ec120()
     }
     s_GAM_updReq req;
     GAM_ZeroMem(&req, sizeof(req));
+    req.m_4 = "www.pterodon.cz";
+    req.m_8 = 0x50;
     req.m_14 = g_1071c784;
     req.m_c = path;
     req.m_10 = path2;
-    req.m_8 = 0x50;
-    req.m_4 = "www.pterodon.cz";
     DWORD last = 0;
     GAM_GetRegistryPath(g_1071c788, "Multiplayer");
     HKEY h = GAM_RegOpen(g_1071c788);
