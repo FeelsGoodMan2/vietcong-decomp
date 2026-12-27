@@ -15,7 +15,7 @@ Matching decompilation of Vietcong 1.60: C++ that MSVC6 SP5 compiles to the orig
 ## Rules
 
 - Never commit game binaries (`orig/` is gitignored) or download/run untrusted binaries.
-- The repo is private. Use the existing git identity; keep personal names/emails out of commits.
+- The repo is public. Use the existing git identity; keep personal names/emails out of commits.
 - Every commit that changes annotations must also refresh `data/` and `docs/*.svg` (see loop), or CI's README check fails.
 - If a function does not match after 1–2 real attempts, mark it `// STUB: GAME 0x... <one-line reason>` and move on.
 - Skip: scalar deleting dtors (`test [esp+8],1` + `operator delete`), SEH funclets, atexit initialisers,
