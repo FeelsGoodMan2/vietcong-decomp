@@ -949,9 +949,7 @@ address,size,name,kind
 0x1004c110,91,,code
 0x1004c170,207,,code
 0x1004c240,870,,code
-0x1004c5b0,499,,code
-0x1004c7a3,1168,,code
-0x1004cc34,32,,orphan
+0x1004c5b0,1716,,code
 0x1004cc60,435,,code
 0x1004ce20,728,,code
 0x1004d100,750,,code
