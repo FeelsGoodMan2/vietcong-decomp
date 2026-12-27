@@ -79,7 +79,12 @@ class Image:
             o += size
 
     def read(self, a, n):
-        return (self.pe.read(a - self.base, n) or b"").ljust(n, b"\0")
+        # behind the file's part of a section there are zeros, not the next section of the file
+        for x in self.pe.sections:
+            if x.va <= a - self.base < x.va + max(x.vsize, x.raw_size):
+                n_file = max(0, min(n, x.va + x.raw_size - (a - self.base)))
+                return (n_file and self.pe.read(a - self.base, n_file) or b"").ljust(n, b"\0")
+        return bytes(n)
 
 
 def fix(src, plan, shown):
@@ -291,6 +296,8 @@ def main():
                 return "0x%x" % v if v > 9 else str(v)
 
             def item(o):
+                if kind == "val" and isize == 4 and a + o in img.rel:
+                    return word(o)                           # declared as a number, but the original holds an address
                 if kind in ("ptr", "fp"):
                     v = word(o)
                     t = re.sub(r"\bg_\w{8}", "", decl.replace("%s", "")) if kind == "ptr" else "%s(%s *)%s" % fp.groups()

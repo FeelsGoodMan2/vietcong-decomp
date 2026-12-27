@@ -16,6 +16,21 @@ from compare import ROOT
 from pe import PE
 
 
+def areas(pe):
+    """[name, start, end, characteristics] of the original data: constants, values, zero filled part"""
+    area = []
+    for s in pe.sections:
+        a = pe.image_base + s.va
+        if s.name == ".rdata":
+            area.append([b".rdata", a, a + s.raw_size, 0x40600040])
+        elif s.name == ".data":
+            # .data is split behind its last byte that is not zero, not where the file's part ends: that is rounded up to
+            # a page, and an array lying across it would be cut in two, with the data of the C library in between
+            mid = (a + len(pe.read(s.va, s.raw_size).rstrip(b"\0")) + 7) & ~7
+            area += [[b".data", a, mid, 0xC0600040], [b".bss", mid, a + s.vsize, 0xC0600080]]
+    return area
+
+
 def main():
     mod, src, dst = sys.argv[1:4]
     d = open(src, "rb").read()
@@ -35,14 +50,7 @@ def main():
             return strings[o:strings.index(b"\0", o)].decode()
         return bytes(s[:8]).rstrip(b"\0").decode()
 
-    # original sections: constants, then .data split where the file ends and the zero filled part begins
-    area = []
-    for s in pe.sections:
-        a = pe.image_base + s.va
-        if s.name == ".rdata":
-            area.append([b".rdata", a, a + s.raw_size, 0x40600040])
-        elif s.name == ".data":
-            area += [[b".data", a, a + s.raw_size, 0xC0600040], [b".bss", a + s.raw_size, a + s.vsize, 0xC0600080]]
+    area = areas(pe)
     new = [[n, end - a, None if ch & 0x80 else bytearray(end - a), [], ch] for n, a, end, ch in area]
 
     i, items, starts = 0, [], {}

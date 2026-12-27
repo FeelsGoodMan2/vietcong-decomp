@@ -257,12 +257,19 @@ float GAM_fcos(float x)
 class c_GAM_224320 {
 public:
     c_GAM_224320();                                 // 0x10023eb0
+    ~c_GAM_224320();                                // 0x10023ea0
 
     unsigned char _000[0x24c];
-    int m_24c;                      // +0x24c
+    void *m_24c;                      // +0x24c
     int m_250;                      // +0x250
     int m_254;                      // +0x254
 };
+
+// FUNCTION: GAME 0x10023ea0
+c_GAM_224320::~c_GAM_224320()
+{
+    operator delete(m_24c);
+}
 
 // FUNCTION: GAME 0x10023eb0
 c_GAM_224320::c_GAM_224320()

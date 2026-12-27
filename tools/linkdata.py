@@ -15,6 +15,7 @@ import sys
 
 from compare import ROOT
 from emulink import Module
+from layout import areas
 from pe import PE
 
 G = re.compile(r"^_?\??g_([0-9a-f]{8})(?:@@.*)?$")
@@ -110,13 +111,7 @@ def main():
     lay = Obj(src)
     module = Module(mod)
     # the three sections layout.py added are the last ones
-    area = []
-    for s in pe.sections:
-        a = pe.image_base + s.va
-        if s.name == ".rdata":
-            area.append((a, a + s.raw_size))
-        elif s.name == ".data":
-            area += [(a, a + s.raw_size), (a + s.raw_size, a + s.vsize)]
+    area = [(lo, hi) for _, lo, hi, _ in areas(pe)]
     first = lay.nsec - len(area) + 1
     have = {name: (sec, value) for _, name, value, sec, cls, _ in lay.syms if cls == 2 and sec > 0 and G.match(name)}
     os.makedirs(out, exist_ok=True)

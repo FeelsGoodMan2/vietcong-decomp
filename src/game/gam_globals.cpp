@@ -16,6 +16,7 @@ class c_GAM_102adac { public: int m[1]; };
 class c_GAM_1071bbe8;
 class c_GAM_1080c540 { public: int m[132]; };
 class c_GAM_1080c910 { public: int m[356]; };
+class c_GAM_224320 { public: int m[150]; };
 class c_GAM_797de0 { public: int m[3]; };
 class c_GAM_AEG { public: int m[132]; };
 class c_GAM_LevelScript { public: int m[132]; };
@@ -94,7 +95,6 @@ struct s_ED_lastSel { public: int m[2]; };
 struct s_ED_libNames { public: int m[4098]; };
 struct s_ED_measShown { public: int m[9]; };
 struct s_ED_nod;
-struct s_ED_pairArr { public: int m[3]; };
 struct s_ED_ren { public: int m[2]; };
 struct s_ED_snap;
 struct s_ED_snapState { public: int m[26]; };
@@ -502,7 +502,7 @@ struct s_GAM_actDef g_101e8a00[6] = {
   { { 0x80, 0x200f } },
   { { 0x1000, 0x2012 } },
 };
-struct s_GAM_keyDef g_101e8a30[69] = {
+struct s_GAM_keyDef g_101e8a30[59] = {
   { { 1, 3, 0x201c, 0x2058, 2, 3 } },
   { { 0x201d, 0x2059, 3, 3, 0x201e, 0x205a } },
   { { 4, 3, 0x201f, 0x205b, 0xd, 3 } },
@@ -562,16 +562,13 @@ struct s_GAM_keyDef g_101e8a30[69] = {
   { { 0x3d9d9ec7, 0x3d9d7668, 0x3e1d948e, 0, 0xa0000000, 0x3fd99999 } },
   { { 0x42d80000, 0x40200000, 0x42860000, 0xc2ff0000, 0x40000000, 0x3fb47ae1 } },
   { { 0x40000000, 0x3fc33333, 0x3eaaaaab, 0x428e0000, 0x42e80000, 0x42f40000 } },
-  { { 0x42240000, (int)&F_10128c80, (int)&F_10102d30, (int)&F_10128ca0, (int)&F_10034850, (int)&F_10134300 } },
-  { { (int)&F_10134310, 0, 0, 0x41f00000, 0x409bd70a, 0 } },
-  { { 0, 0x3fd00000, 0x3f36db6e, 0x461ab000, 0x358637be, 0x3df5c28f } },
-  { { 0x3f490fdb, 0, 0x40000000, 0x3fd33333, 0x47afc800, 0 } },
-  { { 0x55555555, 0x3fe55555, 0, 0x3ff80000, 0x3f22f983, 0x3d088889 } },
-  { { 0x3f733333, 0x3efae148, 0x3f555555, 0x3f7ae148, 0, 0x404e0000 } },
-  { { 0, 0x40000000, 0x449a4000, 0x3f7d70a4, 0x11111111, 0x3f911111 } },
-  { { 0, 0x40ac2000, 0x45610000, 0, 0xa0000000, 0x3fb99999 } },
-  { { 0x40000000, 0x3f847ae1, 0x469fff60, 0x3fcccccd, 0x404ccccd, 0x477fff00 } },
-  { { 0x39a000a0, 0xbf000000, 0x3fa66666, 0xbfc00000, 0xbc23d70a, 0 } },
+};
+int g_101e8fbc[59] = {
+  (int)&F_10128c80, (int)&F_10102d30, (int)&F_10128ca0, (int)&F_10034850, (int)&F_10134300, (int)&F_10134310, 0, 0, 0x41f00000, 0x409bd70a, 0, 0,
+  0x3fd00000, 0x3f36db6e, 0x461ab000, 0x358637be, 0x3df5c28f, 0x3f490fdb, 0, 0x40000000, 0x3fd33333, 0x47afc800, 0, 0x55555555,
+  0x3fe55555, 0, 0x3ff80000, 0x3f22f983, 0x3d088889, 0x3f733333, 0x3efae148, 0x3f555555, 0x3f7ae148, 0, 0x404e0000, 0,
+  0x40000000, 0x449a4000, 0x3f7d70a4, 0x11111111, 0x3f911111, 0, 0x40ac2000, 0x45610000, 0, -1610612736, 0x3fb99999, 0x40000000,
+  0x3f847ae1, 0x469fff60, 0x3fcccccd, 0x404ccccd, 0x477fff00, 0x39a000a0, -1090519040, 0x3fa66666, -1077936128, -1138501878,
 };
 extern struct _GUID const g_101e90a8 = { 0xbfa3edaa, 0x8e95, 0x4b0c, { 0x82, 0xa9, 0x62, 0xf4, 0xd1, 0x35, 0x3c, 0x2c } };
 extern struct _GUID const g_101e90b8 = { 0xbfa3edaa, 0x8e95, 0x4b0c, { 0x82, 0xa9, 0x62, 0xf4, 0xd1, 0x35, 0x3c, 0x2c } };
@@ -1447,8 +1444,8 @@ struct s_GAM_conCmd g_10205fa0[188] = {
 };
 int g_10206580 = 3;
 int g_10206584[4] = { 0x177a, 0x177b, 0x177c, 0x177e };
-int g_10206594[5] = { 0x10206d64, 0x10206d60, 0x10206d58, 0x10206d50, 0x177a };
-int g_102065b8[6] = { 0x10206d64, 0x10206d60, 0x10206d58, 0x10206d48, 0x10206d50 };
+int g_10206594[5] = { (int)"@70", (int)"@30", (int)"COOP", (int)"00/00", 0x177a };
+int g_102065b8[6] = { (int)"@70", (int)"@30", (int)"COOP", (int)"0000", (int)"00/00" };
 struct s_GAM_optDef g_102065d0[38] = {
   { { (int)"Friendly fire", 0, 0, 1, 1, 0 } },
 };
@@ -3404,26 +3401,7 @@ int g_102217f4;
 char g_102217f8[11032];
 struct s_W_Init g_10224310;
 int g_1022431c;
-struct HWND__ *g_10224320;
-int g_10224324;
-int g_10224328;
-struct HWND__ *g_1022432c;
-int g_10224330;
-int g_10224334;
-int g_10224338;
-int g_1022433c;
-int g_10224340;
-int g_10224344;
-int g_10224348;
-int g_1022434c;
-int g_10224350;
-int g_10224354;
-int g_10224358;
-float g_1022435c;
-float g_10224360;
-char g_10224364[260];
-char g_10224468[260];
-struct s_ED_pairArr g_1022456c;
+class c_GAM_224320 g_10224320;
 int g_10224578;
 unsigned int g_1022457c;
 void *g_10224580;
@@ -3591,6 +3569,7 @@ class c_GAM_hgrps g_106a2cb0;
 struct s_ED_libNames g_106a37c0;
 int g_106aa0bc;
 int g_106aa0c0;
+int g_106aa0c8;
 struct s_GAM_lnode *g_106aa134[100];
 char *g_106aa2c8;
 char g_106aa2d0[64];
@@ -3605,6 +3584,9 @@ int g_106ab3ac;
 int g_106ab3b0;
 class c_OctTree *g_106ab3b4;
 class c_ED_pairSet g_106ab3b8;
+int g_106ab3bc;
+int g_106ab3c0;
+int g_106ab3c4;
 struct s_NOD *g_106ab3cc[230];
 struct HWND__ *g_106ab764;
 unsigned int g_106ab768;
@@ -3861,6 +3843,7 @@ int g_1071d024;
 int g_1071d028;
 class c_GAM_updChk g_1071d030;
 class c_GAM_cb g_1071d050;
+int g_1071d060;
 float g_1071d068;
 unsigned int g_1071d06c;
 float g_1071d070;

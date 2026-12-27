@@ -5,7 +5,7 @@
 #include <windows.h>
 
 struct GHIConnection;
-struct I3D_CameraProp { int m[16]; };
+struct I3D_CameraProp { public: int m[16]; };
 class I3D_obj;
 struct IBasicVideo;
 struct IDirectSound;
@@ -13,21 +13,21 @@ struct IDirectSoundCapture;
 struct IGraphBuilder;
 struct IMediaControl;
 struct IMediaEvent;
-struct INP_Mouse { int m[66]; };
-struct INP_MouseProp { int m[7]; };
+struct INP_Mouse { public: int m[66]; };
+struct INP_MouseProp { public: int m[7]; };
 struct IVideoWindow;
 struct SCRIPT;
-struct SDB_LIST { int m[2]; };
+struct SDB_LIST { public: int m[2]; };
 class c_COM_Car;
 class c_COM_ColMat;
-class c_COM_FaceOctTree { int m[34]; };
+class c_COM_FaceOctTree { public: int m[34]; };
 class c_COM_Heli;
-struct c_COM_MainSystemInfo { int m[13]; };
+struct c_COM_MainSystemInfo { public: int m[13]; };
 class c_COM_SDW;
 class c_COM_Ship;
-class c_COM_SndExt_EarWheeze { int m[3]; };
-class c_COM_SndExt_PlayerFade { int m[22]; };
-class c_COM_WP { int m[14]; };
+class c_COM_SndExt_EarWheeze { public: int m[3]; };
+class c_COM_SndExt_PlayerFade { public: int m[22]; };
+class c_COM_WP { public: int m[14]; };
 class c_COM_event;
 class c_COM_sndsw;
 class c_COM_sneak;
@@ -35,10 +35,10 @@ class c_DepthBuf;
 class c_Grass;
 class c_ISKE;
 class c_ISKE_COL;
-class c_LIG { int m[330]; };
+class c_LIG { public: int m[330]; };
 class c_LogNode;
 class c_LogScript;
-class c_Matrix { int m[16]; };
+class c_Matrix { public: int m[16]; };
 class c_OctTree;
 class c_PHS_obj;
 class c_REN_Ocluder;
@@ -47,23 +47,23 @@ class c_RenDev;
 class c_SEC;
 class c_SH;
 class c_SHM;
-class c_SPO { int m[44]; };
-class c_Vector3 { int m[3]; };
-class c_WPH { int m[10]; };
-struct c_cface { int m[19]; };
+class c_SPO { public: int m[44]; };
+class c_Vector3 { public: int m[3]; };
+class c_WPH { public: int m[10]; };
+struct c_cface { public: int m[19]; };
 class c_partNames;
 class c_ske_quats;
-class fs_world { int m[3259]; };
-struct qr_implementation_s { int m[67]; };
+class fs_world { public: int m[3259]; };
+struct qr_implementation_s { public: int m[67]; };
 struct s_BES_Cam;
-struct s_BFdir { int m[6]; };
+struct s_BFdir { public: int m[6]; };
 struct s_BFopen;
-struct s_BTree { int m[13]; };
+struct s_BTree { public: int m[13]; };
 struct s_BarNode;
 struct s_BurnColor;
-struct s_BurnFlame { int m[10]; };
-struct s_BurnLights { int m[29]; };
-struct s_BurnQueued { int m[6]; };
+struct s_BurnFlame { public: int m[10]; };
+struct s_BurnLights { public: int m[29]; };
+struct s_BurnQueued { public: int m[6]; };
 struct s_CLIP_24;
 struct s_CLIP_poly;
 struct s_CLIP_pt;
@@ -72,115 +72,115 @@ struct s_CNS_execommand;
 struct s_COM_COL_sphdo;
 struct s_COM_EffSph;
 struct s_COM_Flare;
-struct s_COM_GROW_type { int m[6]; };
-struct s_COM_SceneLightFog { int m[11]; };
-struct s_COM_WPOS { int m[35]; };
-struct s_COM_ex { int m[24]; };
+struct s_COM_GROW_type { public: int m[6]; };
+struct s_COM_SceneLightFog { public: int m[11]; };
+struct s_COM_WPOS { public: int m[35]; };
+struct s_COM_ex { public: int m[24]; };
 struct s_COM_sarea;
 struct s_COM_wp_blocker;
 struct s_CfgColor;
 struct s_CfgCombo;
-struct s_CfgEntry { int m[20]; };
+struct s_CfgEntry { public: int m[20]; };
 struct s_CfgFloat;
 struct s_CfgInt;
 struct s_ChkHdr;
-struct s_ChkSpan { int m[8]; };
+struct s_ChkSpan { public: int m[8]; };
 struct s_ColSphere;
-struct s_DBG_10241598 { int m[1]; };
-struct s_DrawVert { int m[4]; };
-struct s_EFF { int m[12]; };
-struct s_El10efd368 { int m[21001]; };
-struct s_FlareType { int m[8]; };
-struct s_GrassOut { int m[8]; };
+struct s_DBG_10241598 { public: int m[1]; };
+struct s_DrawVert { public: int m[4]; };
+struct s_EFF { public: int m[12]; };
+struct s_El10efd368 { public: int m[21001]; };
+struct s_FlareType { public: int m[8]; };
+struct s_GrassOut { public: int m[8]; };
 struct s_GrassVtx;
 struct s_IMG_desc;
 struct s_INP_UniControl;
 struct s_INPdev;
-struct s_INPevent { int m[5]; };
-struct s_INPkey { int m[4]; };
-struct s_INPkeyChar { int m[96]; };
-struct s_INPkeyText { int m[110]; };
+struct s_INPevent { public: int m[5]; };
+struct s_INPkey { public: int m[4]; };
+struct s_INPkeyChar { public: int m[96]; };
+struct s_INPkeyText { public: int m[110]; };
 struct s_InstList;
 struct s_LMG_app;
 struct s_LMV_app;
-struct s_LMedge { int m[9]; };
+struct s_LMedge { public: int m[9]; };
 struct s_LZW;
 struct s_LadNode;
-struct s_LoadNod { int m[3]; };
+struct s_LoadNod { public: int m[3]; };
 struct s_LogEventSph;
-struct s_LogExLight { int m[21]; };
+struct s_LogExLight { public: int m[21]; };
 struct s_LogLinkPool;
 struct s_LogPoly;
 struct s_LogPolyVert;
-struct s_LogToken { int m[67]; };
-struct s_MEM_block { int m[3]; };
-struct s_MEM_stat { int m[4]; };
+struct s_LogToken { public: int m[67]; };
+struct s_MEM_block { public: int m[3]; };
+struct s_MEM_stat { public: int m[4]; };
 struct s_MatPart;
 struct s_MatParts;
-struct s_Mesh { int m[32]; };
+struct s_Mesh { public: int m[32]; };
 struct s_NOD;
-struct s_NSP_ClientInit { int m[6]; };
-struct s_NSP_ServerInit { int m[11]; };
+struct s_NSP_ClientInit { public: int m[6]; };
+struct s_NSP_ServerInit { public: int m[11]; };
 struct s_NetEventNode;
 struct s_NetHandle;
 struct s_NetHash;
 struct s_NetMutex;
-struct s_NspClient { int m[21]; };
+struct s_NspClient { public: int m[21]; };
 struct s_NspPlayer;
 struct s_OCT_link;
 struct s_OCT_node;
 struct s_OCT_obj;
 struct s_OCT_ref;
-struct s_OCT_vec { int m[3]; };
+struct s_OCT_vec { public: int m[3]; };
 struct s_OctItem;
 struct s_OctNode;
 struct s_Octree;
 struct s_PFace;
 struct s_PHS_face;
 struct s_PHS_water;
-struct s_PHS_way { int m[7]; };
-struct s_PList { int m[605]; };
-struct s_Prof { int m[8]; };
-struct s_ProfName { int m[17]; };
-struct s_PtcAnim { int m[7]; };
-struct s_PtcDef { int m[12]; };
-struct s_PtcExt { int m[11]; };
-struct s_REN_VideoOpt { int m[16]; };
-struct s_REN_spwiz { int m[5]; };
+struct s_PHS_way { public: int m[7]; };
+struct s_PList { public: int m[605]; };
+struct s_Prof { public: int m[8]; };
+struct s_ProfName { public: int m[17]; };
+struct s_PtcAnim { public: int m[7]; };
+struct s_PtcDef { public: int m[12]; };
+struct s_PtcExt { public: int m[11]; };
+struct s_REN_VideoOpt { public: int m[16]; };
+struct s_REN_spwiz { public: int m[5]; };
 struct s_RenK;
-struct s_SCRsaved { int m[6]; };
+struct s_SCRsaved { public: int m[6]; };
 struct s_SDWO;
 struct s_SDWlight;
 struct s_SHdesc;
-struct s_SKE_metrics { int m[12]; };
-struct s_SNDS_BufferFormat { int m[4]; };
-struct s_SNDS_InitData { int m[357]; };
-struct s_SNDS_SoundCapability { int m[8]; };
-struct s_SNDS_SoundCapabilityExt { int m[33]; };
-struct s_SNDbuf { int m[18]; };
-struct s_SNDcapture { int m[69]; };
-struct s_SNDctl { int m[6]; };
+struct s_SKE_metrics { public: int m[12]; };
+struct s_SNDS_BufferFormat { public: int m[4]; };
+struct s_SNDS_InitData { public: int m[357]; };
+struct s_SNDS_SoundCapability { public: int m[8]; };
+struct s_SNDS_SoundCapabilityExt { public: int m[33]; };
+struct s_SNDbuf { public: int m[18]; };
+struct s_SNDcapture { public: int m[69]; };
+struct s_SNDctl { public: int m[6]; };
 struct s_SNDdef;
 struct s_SNDgroup;
 struct s_SNDmusicFile;
 struct s_SNDvoice;
-struct s_SPO_cam { int m[16]; };
+struct s_SPO_cam { public: int m[16]; };
 struct s_SPO_item;
-struct s_SPO_mat { int m[16]; };
+struct s_SPO_mat { public: int m[16]; };
 struct s_SPO_sector;
-struct s_SPO_vec { int m[3]; };
-struct s_SPO_vec4 { int m[4]; };
-struct s_ScriptSlot { int m[6]; };
-struct s_SdbFind { int m[3]; };
-struct s_UTXT_init_languages { int m[212]; };
-struct s_VER_Settings { int m[9]; };
+struct s_SPO_vec { public: int m[3]; };
+struct s_SPO_vec4 { public: int m[4]; };
+struct s_ScriptSlot { public: int m[6]; };
+struct s_SdbFind { public: int m[3]; };
+struct s_UTXT_init_languages { public: int m[212]; };
+struct s_VER_Settings { public: int m[9]; };
 struct s_WTab;
-struct s_W_Init { int m[3]; };
+struct s_W_Init { public: int m[3]; };
 struct s_XNOD;
 struct s_colFace;
-struct s_lig_scene_lighting { int m[9]; };
-struct s_sphere { int m[4]; };
-struct s_wphOfs { int m[3]; };
+struct s_lig_scene_lighting { public: int m[9]; };
+struct s_sphere { public: int m[4]; };
+struct s_wphOfs { public: int m[3]; };
 extern int F_1014bd40; // GetUniqueID
 
 extern int d_10173474[1];
@@ -200,6 +200,8 @@ int d_10173480[1] = {
     0x4c42,
 };
 
+extern char g_101740d8[];
+extern struct qr_implementation_s g_10188e88;
 extern float const g_1016066c = 1.49011996e-07f;
 extern int const g_101606a0[16] = {
   0, 1, 2, 4, 8, 16, 32, 64, 128, 0x100, 0x200, 0x400,
@@ -305,31 +307,8 @@ struct _GUID g_10161138 = { 0x743f1dc6, 0x5aba, 0x429f, { 0x8b, 0xdf, 0xc5, 0x4d
 struct _GUID g_10161148 = { 0x83783300, 0x4063, 0x4c8a, { 0x9d, 0xb3, 0x82, 0x83, 0x0a, 0x7f, 0xeb, 0x31 } };
 struct _GUID g_10161158 = { 0x934a9523, 0xa3ca, 0x4bc5, { 0xad, 0xa0, 0xd6, 0xd9, 0x5d, 0x97, 0x94, 0x21 } };
 extern struct _GUID const g_10161168 = { 0xbf798031, 0x483a, 0x4da2, { 0xaa, 0x99, 0x5d, 0x64, 0xed, 0x36, 0x97, 0x00 } };
-extern struct _GUID const g_10161070 = { 0x55728220, 0xd33c, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
-extern struct _GUID const g_10161080 = { 0xa36d02e2, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
-extern struct _GUID const g_10161090 = { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
-extern struct _GUID const g_101610a0 = { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
-// DirectInput: the objects of the mouse and keyboard formats (GUID, offset, type, flags)
-struct s_DIobj {
-  const struct _GUID *m_guid;
-  unsigned long m_ofs, m_type, m_flags;
-};
-static const s_DIobj d_1014ef60[7] = {
-  { &g_101610a0, 0, 0x00ffff03, 0 },
-  { &g_10161090, 4, 0x00ffff03, 0 },
-  { &g_10161080, 8, 0x80ffff03, 0 },
-  { 0, 12, 0x00ffff0c, 0 },
-  { 0, 13, 0x00ffff0c, 0 },
-  { 0, 14, 0x80ffff0c, 0 },
-  { 0, 15, 0x80ffff0c, 0 },
-};
-#define KEY(n) { &g_10161070, n, 0x8000000c | (n) << 8, 0 }
-#define KEY4(n) KEY(n), KEY(n + 1), KEY(n + 2), KEY(n + 3)
-#define KEY16(n) KEY4(n), KEY4(n + 4), KEY4(n + 8), KEY4(n + 12)
-#define KEY64(n) KEY16(n), KEY16(n + 16), KEY16(n + 32), KEY16(n + 48)
-static const s_DIobj d_1014efd0[256] = { KEY64(0), KEY64(64), KEY64(128), KEY64(192) };
 extern int const g_10161364[130] = {
-  24, 16, 2, 16, 7, (int)d_1014ef60, 0, 22, 0, 0, 22, 0,
+  24, 16, 2, 16, 7, 0x1014ef60, 0, 22, 0, 0, 22, 0,
   0, 22, 0, 0, 0x1417, 0, 0, 0x1417, 0, 0, 20, 0,
   0, 20, 0, 0, 0x1415, 0, 0, 24, 0, 0, 24, 0,
   0, 0x1415, 0, 0, 0x1415, 0, 0, 0x1415, 0, 0, 0x1415, 0,
@@ -341,7 +320,7 @@ extern int const g_10161364[130] = {
   0, 0x1418, 0, 0, 0x1418, 0, 0, 0x1418, 0, 0, 0x1418, 0,
   0, 21, 0, 0, 0x1415, 0, 0, 20,
 };
-extern int const g_1016156c[7] = { 24, 16, 2, 0x100, 0x100, (int)d_1014efd0 };
+extern int const g_1016156c[7] = { 24, 16, 2, 0x100, 0x100, 0x1014efd0 };
 extern struct _GUID const g_10161588 = { 0x56a868b2, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
 extern struct _GUID const g_10161598 = { 0x56a868a9, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
 extern struct _GUID const g_101615a8 = { 0x56a868b4, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
@@ -1378,58 +1357,7 @@ float g_1018cee0;
 struct s_MatPart *g_1018cee4;
 class c_ISKE *g_1018cee8;
 void *g_1018ceec;
-struct s_LoadNod g_1018cef0[50] = {
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0 } },
-  { { 0, 0, 0x50000 } },
-  { { 3, 0x80000038, 4 } },
-  { { 0x80000078, 5, 0x800000a0 } },
-  { { 0xe, 0x800003e0, 0xf0 } },
-  { { 0x80000400, 0, 0 } },
-  { { 0, 0x60000, 1 } },
-  { { 0x80000418, 2, 0x80000430 } },
-  { { 3, 0x80000448, 4 } },
-  { { 0x80000460, 5, 0x80000478 } },
-  { { 6, 0x80000490, 0 } },
-  { { 0, 0, 0x10002 } },
-  { { 0x80001c5c, 0x800004a8, 0x80001c6e } },
-  { { 0x800004c0, 0xb5, 0x800004d8 } },
-  { { 0, 0, 0 } },
-  { { 0x330033, 0x80001730, 0x800004f0 } },
-  { { 0x8000174a, 0x80000508, 0x80001768 } },
-  { { 0x80000520, 0x800015e8, 0x80000538 } },
-  { { 0x8000178c, 0x80000550, 0x800017ae } },
-  { { 0x80000568, 0x800017c6, 0x80000580 } },
-  { { 0x800017ec, 0x80000598, 0x8000180c } },
-  { { 0x800005b0, 0x8000161a, 0x800005c8 } },
-  { { 0x80001bdc, 0x800005e0, 0x8000183a } },
-  { { 0x800005f8, 0x80001858, 0x80000610 } },
-  { { 0x80001870, 0x80000628, 0x80001686 } },
-  { { 0x80000640, 0x80001c2a, 0x80000658 } },
-  { { 0x8000188c, 0x80000670, 0x80001bf4 } },
-  { { 0x80000688, 0x800016c6, 0x800006a0 } },
-};
+struct s_LoadNod g_1018cef0[50];
 char g_1018d148[8000];
 unsigned int g_1018f088;
 int g_1018f08c;
