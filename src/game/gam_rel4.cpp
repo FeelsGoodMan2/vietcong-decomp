@@ -344,7 +344,7 @@ struct s_GAM_debris {
 
 extern int g_10718a58;
 // GLOBAL: GAME 0x106cb1e8
-s_GAM_debris g_106cb1e8[1];
+s_GAM_debris g_106cb1e8[0x1000];
 
 // STUB: GAME 0x100d61e0 loop base pointer inside the element
 void GAM_DebrisTick(float dt)

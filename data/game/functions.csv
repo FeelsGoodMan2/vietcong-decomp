@@ -1380,7 +1380,8 @@ address,size,name,kind
 0x10098960,29,,code
 0x10098980,251,,code
 0x10098a80,3563,,code
-0x1009986c,2201,,orphan
+0x1009986c,276,,orphan
+0x10099980,1927,,code
 0x1009a110,326,?GAM_ED_StartMpEditor@@YAXXZ,export
 0x1009a260,1876,,code
 0x1009a9c0,234,,code
@@ -2142,7 +2143,8 @@ address,size,name,kind
 0x10104200,671,,code
 0x101044a0,452,,code
 0x10104670,1363,,code
-0x10104bc4,71,,orphan
+0x10104bc4,28,,orphan
+0x10104be0,43,,code
 0x10104c10,704,?MM_CheckForGameSpy@@YAHPAD@Z,export
 0x10104ed0,93,,code
 0x10104f30,30,,code
