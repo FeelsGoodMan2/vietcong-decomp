@@ -22,7 +22,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from compare import MODULE_FILES, ROOT, annotations  # noqa: E402
+from compare import MODULE_FILES, ROOT, Obj, annotations  # noqa: E402
 from pe import PE  # noqa: E402
 
 PREFIX = {"logs": "log", "game": "gam"}
@@ -145,6 +145,13 @@ def main():
             m = re.match(r"(?:\?|_)g_([0-9a-f]{8})(?:@|$)", s)
             if m:
                 users[int(m[1], 16)][s].add(os.path.basename(o)[:-4])
+    if "--alias" not in sys.argv:           # written by hand in another file, like the tables of log_dinput.cpp
+        for o in glob.glob(os.path.join(ROOT, "build", mod, "*.obj")):
+            if os.path.basename(o)[:-4] != PREFIX[mod] + "_globals":
+                for n, _, sec, _ in Obj(o).symbols:
+                    m = re.match(r"(?:\?|_)g_([0-9a-f]{8})(?:@|$)", n)
+                    if m and sec > 0 and n in users.get(int(m[1], 16), {}):
+                        users.pop(int(m[1], 16))
     dims, ctext, macro = {}, {}, {}
     for p in src:
         t = open(p, encoding="utf-8", errors="replace").read()

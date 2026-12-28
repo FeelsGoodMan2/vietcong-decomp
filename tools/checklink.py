@@ -34,7 +34,7 @@ def main():
     for a, s in m.symbol.items():
         q = linked.get((s, m.stem(m.notes[a][2])))
         if q:
-            home[q] = a
+            home.setdefault(q, []).append(a)        # the linker keeps one of several equal functions
             where[a] = q
     starts = sorted(m.size)
     text = orig.read(m.text[0] - base, m.text[1] - m.text[0])
@@ -71,11 +71,12 @@ def main():
             if not raw or t not in (6, 0x14):
                 continue
             w = struct.unpack("<I", raw)[0]
-            target = home.get(w if t == 6 else (q + off + 4 + w) & 0xffffffff)
-            if target is None or target == a:
+            targets = home.get(w if t == 6 else (q + off + 4 + w) & 0xffffffff, [])
+            if not targets or a in targets:
                 continue
+            target = targets[0]
             calls += 1
-            if target in want or final(target) in want or body(target) and body(target) in {body(x) for x in want}:
+            if any(x in want or final(x) in want for x in targets) or body(target) and body(target) in {body(x) for x in want}:
                 continue
             # where the code in front is the same, the original's own operand tells which one is right
             k = text[a - m.text[0] + off - 5:a - m.text[0] + off + 4]
