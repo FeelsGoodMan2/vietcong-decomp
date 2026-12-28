@@ -7,7 +7,8 @@ above the definition:
     // STUB: PDCS 0x10001290          placeholder / work in progress
 
 Totals come from data/<module>/functions.csv. Functions of kind "lib"
-(statically linked CRT) are excluded from the game-code totals.
+(statically linked CRT), "data" (jump tables) and "gen" (made by the compiler,
+see tools/markkinds.py) are excluded from the game-code totals.
 Match results come from data/<module>/compare.csv (tools/compare.py --write).
 
 Writes docs/progress-summary.svg (summary card) and docs/progress.svg
@@ -75,7 +76,7 @@ def collect():
         fl = []
         for a in sorted(funcs):
             r = funcs[a]
-            if r["kind"] == "lib":
+            if r["kind"] in ("lib", "data", "gen"):
                 continue
             kind = annots.get((key, a))
             name, pct = cmp_.get(a, (r["name"], None))

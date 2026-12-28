@@ -6,7 +6,7 @@ The goal is to reconstruct the C++ source code of **Vietcong 1.60** (Pterodon / 
 
 <p align="center"><img src="docs/progress-summary.svg" alt="Progress summary" width="460"></p>
 
-**Status:** code is written for 97 % of all functions (7,631 of 8,175), and about 5,750 are byte-identical to the original. What does not match yet is mostly the bigger functions, above all in `pd3d8.dll`. The launcher has not been started. There is no playable build yet.
+**Status:** code is written for 7,631 of the 7,958 functions (nearly all of them outside the launcher), and 5,873 are byte-identical to the original. What does not match yet is mostly the bigger functions, above all in `pd3d8.dll`. The launcher has not been started. There is no playable build yet.
 
 ## Progress
 
@@ -40,7 +40,7 @@ docs/           documentation
 
 ## Workflow
 
-1. Pick a function from `data/<module>/functions.csv` (`kind` = `export`/`code`/`orphan`, not `lib`).
+1. Pick a function from `data/<module>/functions.csv` (`kind` = `export`/`code`/`orphan`; not `lib`, `data` (jump tables) or `gen` (made by the compiler)).
 2. Write it in `src/<module>/…` and put an annotation above the definition:
    ```cpp
    // FUNCTION: PDCS 0x10001030

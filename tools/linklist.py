@@ -53,7 +53,7 @@ def main():
             groups["import"].append((a, syms))
         elif a in m.notes:
             groups["written, but declared differently by the caller"].append((a, syms))
-        elif kind.get(a) in ("lib", "orphan"):
+        elif kind.get(a) in ("lib", "orphan", "data", "gen"):
             groups["library function"].append((a, syms))
         else:
             groups["not written yet"].append((a, syms))

@@ -6,6 +6,7 @@ data/<module>/functions.csv with: address,size,name,kind
 
 kind = export | code (found via call / pointer) | orphan (code after padding
 that nothing obviously references) | lib (statically linked CRT, best guess).
+Afterwards run tools/markkinds.py, which adds the kinds data and gen.
 
 Usage: python tools/find_functions.py <module> [orig/<file>]
 """
