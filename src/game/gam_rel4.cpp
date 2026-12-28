@@ -306,7 +306,7 @@ unsigned int g_106c4e48;
 // GLOBAL: GAME 0x106c78d8
 s_GAM_ball g_106c78d8[1];
 
-// STUB: GAME 0x100d60f0 x87 load order of the direction
+// FUNCTION: GAME 0x100d60f0
 void GAM_RayBalls(c_Vector3 *pos, c_Vector3 *dir, s_GAM_ball **out, int *num)
 {
     if (!g_106c4e48) {
@@ -314,11 +314,8 @@ void GAM_RayBalls(c_Vector3 *pos, c_Vector3 *dir, s_GAM_ball **out, int *num)
         return;
     }
     int n = 0;
-    c_Vector3 v;
-    v.x = dir->x;
-    v.y = dir->y;
-    v.z = dir->z;
     float len = dir->Length();
+    c_Vector3 v = *dir;
     v.x /= len;
     v.y /= len;
     v.z /= len;

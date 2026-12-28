@@ -49,15 +49,10 @@ int c_RecvQueue::SendPending()
         do {
             WSABUF buf;
             DWORD sent;
-            uint end = msg->m_c;
-            uint pos = msg->m_10;
+            uint len = msg->m_c - msg->m_10;
             buf.buf = msg->m_8;
-            uint len = end - pos;
             buf.len = len;
-            if (WSASend(m_34, &buf, 1, &sent, 0, 0, 0) != SOCKET_ERROR) {
-                msg->m_10 += sent;
-                res = 0;
-            } else {
+            if (WSASend(m_34, &buf, 1, &sent, 0, 0, 0) == SOCKET_ERROR) {
                 int e;
                 switch (WSAGetLastError()) {
                 case WSAEWOULDBLOCK:
@@ -70,16 +65,24 @@ int c_RecvQueue::SendPending()
                     e = 0xff;
                     break;
                 }
-                if (e != 1)
+                switch (e) {
+                case 1:
+                    break;
+                default:
                     LOG_101260d0(1, "! iSendData: Error (%d)", e);
-                res = e;
-                if (!e) {
-                    msg->m_10 += len;
-                } else {
-                    if (e == 1)
-                        res = 0;
-                    go = 0;
+                    break;
                 }
+                res = e;
+            } else {
+                len = sent;
+                res = 0;
+            }
+            if (!res) {
+                msg->m_10 += len;
+            } else {
+                if (res == 1)
+                    res = 0;
+                go = 0;
             }
         } while (msg->m_10 < msg->m_c && go);
         if (msg->m_10 >= msg->m_c) {
@@ -93,7 +96,9 @@ int c_RecvQueue::SendPending()
             return res;
         r = LOG_10130e10(m_20, 0, &id, &msg);
     }
-    return r != 0xc ? 0xff : 0;
+    if (r == 0xc)
+        return 0;
+    return 0xff;
 }
 
 // FUNCTION: LOGS 0x10126890

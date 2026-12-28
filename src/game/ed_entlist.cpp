@@ -1212,14 +1212,17 @@ public:
     void Run(s_ED_cmd *c);                          // 0x10047660
 };
 
-// STUB: GAME 0x100747c0 ebx-as-zero register choice in the flag store
+// FUNCTION: GAME 0x100747c0
 void ED_CmdFlags(int a, int b, int d, int e, int f, int g, int h)
 {
     s_ED_cmd *c = (s_ED_cmd *)HeapAlloc(g_heap, 0, sizeof(s_ED_cmd));
     c->m_14 = 0;
     c->m_type = 0x40;
     c->m_size = 0x18;
-    c->m_14 = a ? 1 : 0;
+    if (a)
+        c->m_14 = 1;
+    else
+        c->m_14 = 0;
     if (b)
         c->m_14 += 2;
     if (d)

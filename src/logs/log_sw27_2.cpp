@@ -513,30 +513,29 @@ void *COM_MSHDEF_XLoadSet(char *name)
     s_MSH_set *s = (s_MSH_set *)BES_Alloc(n * sizeof(s_MSH_phase) + 4);
     s->m_n = n;
     s_MSH_phase *e = s->m_p;
-#define p (&e[i])
     for (unsigned int i = 0; i < n; i++) {
-        BF_FileRead(f, p, 4);
+        BF_FileRead(f, e, 4);
         BF_FileRead(f, &len, 4);
         if (len) {
-            p->m_name = (char *)BES_Alloc(len + 1);
-            BF_FileRead(f, p->m_name, len);
-            p->m_name[len] = 0;
+            e->m_name = (char *)BES_Alloc(len + 1);
+            BF_FileRead(f, e->m_name, len);
+            e->m_name[len] = 0;
         } else
-            p->m_name = 0;
-        if (p->m_flags & 1) {
-            BF_FileRead(f, &p->m_8[0], 4);
-            BF_FileRead(f, &p->m_8[1], 4);
-            BF_FileRead(f, &p->m_10[0], 4);
-            BF_FileRead(f, &p->m_10[1], 4);
+            e->m_name = 0;
+        if (e->m_flags & 1) {
+            BF_FileRead(f, &e->m_8[0], 4);
+            BF_FileRead(f, &e->m_8[1], 4);
+            BF_FileRead(f, &e->m_10[0], 4);
+            BF_FileRead(f, &e->m_10[1], 4);
         }
-        if (p->m_flags & 2) {
-            BF_FileRead(f, &p->m_18[0], 4);
-            BF_FileRead(f, &p->m_18[1], 4);
-            BF_FileRead(f, &p->m_20[0], 4);
-            BF_FileRead(f, &p->m_20[1], 4);
+        if (e->m_flags & 2) {
+            BF_FileRead(f, &e->m_18[0], 4);
+            BF_FileRead(f, &e->m_18[1], 4);
+            BF_FileRead(f, &e->m_20[0], 4);
+            BF_FileRead(f, &e->m_20[1], 4);
         }
+        e++;
     }
-#undef p
     BF_FileClose(f);
     return s;
 }

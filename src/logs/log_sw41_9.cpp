@@ -72,18 +72,19 @@ public:
     void M_1004da70(int e);
 };
 
-// STUB: LOGS 0x1004da70 copy of edge end points uses other registers
+// FUNCTION: LOGS 0x1004da70
 void c_Poly::M_1004da70(int e)
 {
     int ia = m_edge[e].a;
     int ib = m_edge[e].b;
-    c_Vector3 a = m_v[ia];
-    c_Vector3 b = m_v[ib];
+    c_Vector3 *v = m_v;
+    c_Vector3 a = v[ia];
+    c_Vector3 b = v[ib];
     float ang;
     if ((float)fabs(a.x - b.x) > 0.0001f) {
         if (a.x > b.x) {
-            a = m_v[ib];
-            b = m_v[ia];
+            a = v[ib];
+            b = v[ia];
         }
         ang = (float)atan((b.y - a.y) / (b.x - a.x));
     } else {
@@ -92,11 +93,11 @@ void c_Poly::M_1004da70(int e)
     ang = -ang;
     float si = (float)sin(ang);
     float co = (float)cos(ang);
-    for (int i = 0; i < m_n; i++) {
-        float x = m_v[i].x;
-        float y = m_v[i].y;
-        m_v[i].x = co * x - si * y;
-        m_v[i].y = si * x + co * y;
+    c_Vector3 *p = v;
+    for (int i = 0; i < m_n; p++, i++) {
+        float y = si * p->x + co * p->y;
+        p->x = co * p->x - si * p->y;
+        p->y = y;
     }
 }
 

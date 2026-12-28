@@ -729,15 +729,20 @@ void c_HeliDust::DoTick(float t)
     memset(m, 0, sizeof(m));
     float c = (float)cos(ang);
     float s = (float)sin(ang);
+    m[0] = c;
     m[1] = -s;
-    float w = 1.0f / (m[7] * v.y + 1.0f);
+    m[4] = s;
+    m[5] = c;
+    m[10] = 1.0f;
+    m[15] = 1.0f;
+    float w = 1.0f / (m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15]);
     c_Vector3 o;
-    o.x = (s * v.y + m[12]) * w;
-    o.y = (c * v.y + m[13]) * w;
-    o.z = (m[6] * v.y + m[14]) * w;
-    pos.x += o.x;
-    pos.y += o.y;
-    pos.z += o.z;
+    o.x = (m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12]) * w;
+    o.y = (m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13]) * w;
+    o.z = (m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14]) * w;
+    pos.x = o.x + pos.x;
+    pos.y = o.y + pos.y;
+    pos.z = o.z + pos.z;
     if (COM_MAI_Get(pos.x, pos.y, &z)) {
         float d = pos.z - z;
         if (d < 10.0f && d > 0.0f) {

@@ -374,16 +374,17 @@ void LOG_10099780(short *in, ulong samples, char *out, ulong *outLen)
     s_VoiceEnc *e = g_10efcebc;
     ulong frame = e->m_frame;
     void *state = e->m_state;
-    SpeexBits *bits = &e->m_bits;
     ulong pos = 0;
+    SpeexBits *bits = &e->m_bits;
     if (remain >= frame) {
+        short *src = in;
         do {
-            speex_encode(state, in, bits);
+            speex_encode(state, src, bits);
             remain -= frame;
-            in += frame;
+            src += frame;
             speex_bits_insert_terminator(bits);
             int n = speex_bits_write(bits, out + pos + 2, 2000);
-            int v = n | 0xf000;
+            ulong v = n | 0xf000;
             out[pos] = (char)(v >> 8);
             out[pos + 1] = (char)v;
             pos += n + 2;

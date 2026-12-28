@@ -509,7 +509,7 @@ void c_GAM_misEnd::Fail(s_GAM_objDef *d)
         m_374[0] = 0;
 }
 
-// STUB: GAME 0x101366e0 ebx/edi swapped
+// FUNCTION: GAME 0x101366e0
 void c_GAM_misEnd::Die(s_GAM_plE *p)
 {
     unsigned long a, b;
@@ -533,9 +533,10 @@ void c_GAM_misEnd::Die(s_GAM_plE *p)
         m_354 = a;
         m_2bc.m_24 = (m_4 == 3 && GAM_100ceb50() != -1) ? 1 : 0;
         if (p) {
-            p = (s_GAM_plE *)GAM_MpPl_1014b590(p->m_c5c);
-            if (p && ((s_GAM_mpPl8 *)p)->m_f4 && !((s_GAM_mpPl8 *)p)->m_f4->Is_2d0_08_NotPositive())
-                m_2bc.m_8 = ((s_GAM_mpPl8 *)p)->m_f4;
+            int id = p->m_c5c;
+            s_GAM_mpPl8 *mp = GAM_MpPl_1014b590(id);
+            if (mp && mp->m_f4 && !mp->m_f4->Is_2d0_08_NotPositive())
+                m_2bc.m_8 = mp->m_f4;
         }
         m_2bc.Start(0.01f);
     }

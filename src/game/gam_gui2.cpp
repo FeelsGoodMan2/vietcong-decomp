@@ -217,14 +217,34 @@ public:
     int m_1c4;
 };
 
-// STUB: GAME 0x10024a00 element count loaded into a register before the compare
+static __forceinline unsigned int GUI_TrackNum(c_GUI_track *t)
+{
+    if (t->m_1a4 != 2)
+        return 0;
+    return (unsigned int)t->m_1c4;
+}
+
+static __forceinline unsigned int GUI_TrackFind(c_GUI_track *t, int id)
+{
+    unsigned int i = 0;
+    while (1) {
+        if (i >= GUI_TrackNum(t))
+            break;
+        if (t->m_1bc[i]->m_id == id)
+            return i;
+        i++;
+    }
+    return 0x80000001;
+}
+
+// FUNCTION: GAME 0x10024a00
 int c_GUI_track::Get(int id, s_GUI_pkey *out, int rel)
 {
     if (!out)
         return -7;
     if (m_1a4 != 2)
         return -1;
-    unsigned int i = Find(id);
+    unsigned int i = GUI_TrackFind(this, id);
     if (i == 0x80000001)
         return 0x80000001;
     *out = *m_1bc[i];

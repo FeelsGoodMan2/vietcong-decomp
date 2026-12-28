@@ -10,22 +10,24 @@ extern int g_10fa3cd8;          // position
 
 void LG(ulong lvl, char *fmt, ...); // 0x10138220
 
-// STUB: LOGS 0x100dd590 register allocation
+// FUNCTION: LOGS 0x100dd590
 void LOG_100dd590(char *token)
 {
     for (;;) {
-        char c;
-        while (g_10fa3cd8 < g_10fa387c && ((c = g_10fa3874[g_10fa3cd8]) < '!' || c > 0x8a)) {
-            if (c == '\r')
+        if (g_10fa3cd8 < g_10fa387c && (g_10fa3874[g_10fa3cd8] < '!' || g_10fa3874[g_10fa3cd8] > 0x8a)) {
+            if (g_10fa3874[g_10fa3cd8] == '\r')
                 g_10fa3870++;
             g_10fa3cd8++;
+            continue;
         }
         if (g_10fa3cd8 == g_10fa387c) {
             *token = 0;
             return;
         }
         if (g_10fa3874[g_10fa3cd8] == '/' && g_10fa3874[g_10fa3cd8 + 1] == '/') {
-            while (g_10fa3cd8 < g_10fa387c) {
+            while (1) {
+                if (g_10fa3cd8 >= g_10fa387c)
+                    break;
                 g_10fa3cd8++;
                 if (g_10fa3874[g_10fa3cd8] == '\r')
                     break;
@@ -46,8 +48,11 @@ void LOG_100dd590(char *token)
         }
         break;
     }
-    if ((g_10fa3874[g_10fa3cd8] == '`') != g_10fa38d0) {
-        LG(1, g_10fa38d0 ? "keyword expected, line %d" : "keyword don't expected, line %d", g_10fa3870);
+    if ((g_10fa3874[g_10fa3cd8] == '`') ^ g_10fa38d0) {
+        if (g_10fa38d0)
+            LG(1, "keyword expected, line %d", g_10fa3870);
+        else
+            LG(1, "keyword don't expected, line %d", g_10fa3870);
         g_10fa3878++;
     }
     while (g_10fa3874[g_10fa3cd8] > ' ' && g_10fa3874[g_10fa3cd8] <= 0x8a)

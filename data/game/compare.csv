@@ -411,7 +411,7 @@ address,name,size,match
 0x1001b200,c_GAM_w8420::~c_GAM_w8420,288,100.00
 0x1001b320,c_GUI_upInner::RemoveEl,528,100.00
 0x1001b530,c_GAM_dlgItems::RemoveByMask,144,100.00
-0x1001b5c0,c_GAM_uiItems::RemoveAt,192,20.31
+0x1001b5c0,c_GAM_uiItems::RemoveAt,192,100.00
 0x1001b680,c_GUI_upInner::SetTextParams,464,100.00
 0x1001b850,c_GAM_apiInner::Func_1001b850,816,38.73
 0x1001bb80,c_GAM_apiInner::Func_1001bb80,672,100.00
@@ -610,7 +610,7 @@ address,name,size,match
 0x10024680,c_ED_tracks::GetKey,416,100.00
 0x10024820,c_ED_tracks::SetKey,400,100.00
 0x100249b0,c_GAM_vec3f::Sub,80,100.00
-0x10024a00,c_GUI_track::Get,240,1.25
+0x10024a00,c_GUI_track::Get,208,100.00
 0x10024ad0,c_GUI_track::SetKey,288,3.82
 0x10024be0,c_GUI_track::GetAt,176,30.11
 0x10024c90,c_GUI_track::SetAt,224,21.88
@@ -929,7 +929,7 @@ address,name,size,match
 0x1004fa40,GAM_FillSelList,128,52.34
 0x1004fac0,GAM_NameDlgProc,144,100.00
 0x1004fb50,ED_DrawPreview,288,100.00
-0x1004fc70,GAM_PropPageProc,128,41.41
+0x1004fc70,GAM_PropPageProc,128,100.00
 0x1004fcf0,ED_LibEdit,512,94.53
 0x1004fef0,ED_SnapDlgSet,512,100.00
 0x100500f0,ED_PlaceDlgInit,1168,100.00
@@ -1074,7 +1074,7 @@ address,name,size,match
 0x100741e0,GAM_DlgPickColor,272,100.00
 0x100742f0,ED_LodDlg,448,100.00
 0x100744b0,ED_EditLod,784,68.24
-0x100747c0,ED_CmdFlags,256,40.62
+0x100747c0,ED_CmdFlags,256,100.00
 0x100748c0,ED_CmdSelFlags,608,33.88
 0x10074b20,GAM_SoundPickDlg,1584,99.87
 0x10075150,ED_SpinFloatProc,1264,79.75
@@ -1742,7 +1742,7 @@ address,name,size,match
 0x100d5e40,GAM_Nop_100d5e40,16,100.00
 0x100d5e50,GAM_AddSpheres,384,20.57
 0x100d5fd0,GAM_FindSph,288,100.00
-0x100d60f0,GAM_RayBalls,224,34.82
+0x100d60f0,GAM_RayBalls,224,100.00
 0x100d61d0,GAM_Nop_100d61d0,16,100.00
 0x100d61e0,GAM_DebrisTick,384,16.41
 0x100d62c0,GAM_100d62c0,2816,14.31
@@ -2465,7 +2465,7 @@ address,name,size,match
 0x10136560,c_GAM_saveObj::Load,272,100.00
 0x10136670,c_GAM_d28b::Func_10136670,64,45.31
 0x101366b0,c_GAM_10777d28::Func_101366b0,48,100.00
-0x101366e0,c_GAM_misEnd::Die,288,88.89
+0x101366e0,c_GAM_misEnd::Die,288,100.00
 0x10136800,c_GAM_10777d28::Func_10136800,64,35.94
 0x10136840,GAM_CNS_Process,80,100.00
 0x10136890,GAM_DoTickDedicated,32,100.00
@@ -2852,7 +2852,7 @@ address,name,size,match
 0x101631a0,c_GNET_player::SRV_DoDamage,368,100.00
 0x10163310,c_GAM_client::Send1f,96,100.00
 0x10163370,GAM_MP_CountRefs,48,100.00
-0x101633a0,GNET_SRV_CB_ClassReq,320,36.56
+0x101633a0,GNET_SRV_CB_ClassReq,320,100.00
 0x101634e0,c_GAM_mpStats::Send,192,100.00
 0x101635a0,c_GAM_ctl4::InitSnap,272,100.00
 0x101636b0,GAM_NextSpectated,416,100.00
@@ -3055,7 +3055,7 @@ address,name,size,match
 0x1017b670,c_GAM_player::StartWobble,176,100.00
 0x1017b720,c_GAM_player::GetGroupMembers,224,46.88
 0x1017b800,c_GAM_plP::SeeTick,352,100.00
-0x1017b960,c_GAM_fades::Tick,256,23.83
+0x1017b960,c_GAM_fades::Tick,272,100.00
 0x1017ba70,c_GAM_plP::Shout,384,100.00
 0x1017bbf0,c_GAM_ply7::ShoutTick,272,100.00
 0x1017bd00,c_GAM_player::Set_830,32,100.00
@@ -3942,7 +3942,7 @@ address,name,size,match
 0x101c9eb0,c_GAM_weapM::GetCurBatchMagazineId,64,100.00
 0x101c9ef0,c_weap::NetShot,1248,32.53
 0x101ca450,c_weap::MountedGunSound,592,98.99
-0x101ca6a0,c_weap::CanReload,320,86.25
+0x101ca6a0,c_weap::CanReload,336,100.00
 0x101ca7f0,c_GAM_weapon::Func_101ca7f0,160,100.00
 0x101ca890,c_weap::Trigger,2800,100.00
 0x101cb380,GAM_BodyHitFx,320,100.00

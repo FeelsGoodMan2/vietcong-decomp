@@ -3601,25 +3601,20 @@ void GAM_FillSelList(HWND hwnd)
 char g_1022cc40[0x100];
 void GAM_1004fb50(HWND hwnd);                       // 0x1004fb50
 
-// STUB: GAME 0x1004fc70 switch block layout
+// FUNCTION: GAME 0x1004fc70
 BOOL CALLBACK GAM_PropPageProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
-    default:
-        return 0;
     case WM_NOTIFY:
         if (((NMHDR *)lp)->code == (UINT)-602) {
             SendMessageA(GetParent(hwnd), 0x464, 0x100, (LPARAM)g_1022cc40);
             GAM_1004fb50(hwnd);
-            return 1;
         }
-        break;
+        return 1;
     case WM_DRAWITEM:
-        if (((int *)lp)[1] == 0x40c) {
+        if (((int *)lp)[1] == 0x40c)
             GAM_1004fb50(hwnd);
-            return 1;
-        }
-        break;
+        return 1;
     }
     return 0;
 }

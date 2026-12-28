@@ -222,21 +222,33 @@ public:
     unsigned int m_128;
 };
 
-// STUB: GAME 0x1001b5c0 esi/edi swap: count loaded before the parameter
+struct s_GAM_uiArr {
+    s_GAM_uiItem **m_data;
+    int m_cap;
+    unsigned int m_count;
+
+    __forceinline unsigned int GetCount() { return m_count; }
+    __forceinline void Remove(unsigned int i)
+    {
+        if (i < m_count) {
+            GAM_CopyMem(&m_data[i], &m_data[i + 1], (m_count - i) * 4);
+            m_count--;
+            GAM_ZeroMem(&m_data[m_count], 4);
+        }
+    }
+};
+
+// FUNCTION: GAME 0x1001b5c0
 int c_GAM_uiItems::RemoveAt(unsigned int i)
 {
-    unsigned int n = m_128;
-    if (i >= n)
+    if (i >= ((s_GAM_uiArr *)&m_120)->GetCount())
         return 0;
     m_120[i]->m_14->Release();
     if (m_120[i]->m_00)
         HeapFree(g_heap, 0, m_120[i]->m_00);
     if (m_120[i])
         ::operator delete(m_120[i]);
-    if (i < m_128)
-        GAM_CopyMem(&m_120[i], &m_120[i + 1], (m_128 - i) * 4);
-    m_128--;
-    GAM_ZeroMem(&m_120[m_128], 4);
+    ((s_GAM_uiArr *)&m_120)->Remove(i);
     return 1;
 }
 

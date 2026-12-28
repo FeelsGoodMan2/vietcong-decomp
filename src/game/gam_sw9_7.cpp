@@ -125,7 +125,7 @@ public:
     float m_40;
 };
 
-// STUB: GAME 0x101ca6a0 return 1 blocks merged
+// FUNCTION: GAME 0x101ca6a0
 int c_weap::CanReload()
 {
     short id, need;
@@ -136,24 +136,28 @@ int c_weap::CanReload()
     if (m_4) {
         if (m_4->Get_320() > 0.0f && m_4->Get_320() < 1.0f)
             goto no;
-        if (m_4 == g_1080d458 && m_4->Get_ac0())
+        c_GAM_player *p = g_1080d458;
+        if (m_4 == p && p->Get_ac0())
             goto no;
     }
     if (m_24 < 1.0f)
         goto no;
     id = GetCurBatchMagazineId();
     need = m_0->m_114[m_30].m_12;
-    if (m_4) {
-        if (m_0->m_a8[id].m_0 > 0) {
-            if (m_3c[id] >= need)
-                return 1;
-        } else {
-            if (m_4->GetAmmo(m_0->m_a8[id].m_2) >= need)
-                return 1;
-            if (!g_1082f95a[m_0->m_a8[id].m_2].m_0)
-                return 1;
-        }
-    } else
+    if (!m_4)
+        goto yes;
+    if (m_0->m_a8[id].m_0 > 0) {
+        if (m_3c[id] < need)
+            goto no;
+        return 1;
+    }
+    {
+        short ammo = m_4->GetAmmo(m_0->m_a8[id].m_2);
+        if (ammo >= need)
+            return 1;
+    }
+    if (!g_1082f95a[m_0->m_a8[id].m_2].m_0)
+yes:
         return 1;
 no:
     return 0;

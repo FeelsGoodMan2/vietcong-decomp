@@ -84,22 +84,21 @@ public:
     int M_1004f420(int n, s_UWpatch *p, int w, int h, float a, s_UWgroup *g, int ng, int b, int c); // 0x1004f420
 };
 
-// STUB: LOGS 0x1004f420 argument slot reuse and load order (emutest OK)
+// FUNCTION: LOGS 0x1004f420
 int c_LM_packer::M_1004f420(int n, s_UWpatch *p, int w, int h, float a, s_UWgroup *g, int ng, int b, int c)
 {
+    typedef int (c_LogUnwrap::*t_UnwrapFn)(int, s_Item *, s_FaceGroup *, int, float, float, float, float, int);
     float fw = (float)w / a;
-    float fb = (float)b / a;
-    float fh = (float)h / a;
-    if (((c_LogUnwrap *)this)->M_1004eeb0(n, (s_Item *)p, (s_FaceGroup *)g, ng, *(int *)&fh, *(int *)&fw, *(int *)&fw, *(int *)&fb, c))
+    if ((((c_LogUnwrap *)this)->*(t_UnwrapFn)&c_LogUnwrap::M_1004eeb0)(
+            n, (s_Item *)p, (s_FaceGroup *)g, ng, (float)h / a, fw, fw, (float)b / a, c))
         return -1;
     for (int i = 0; i < n; i++) {
-        float *uv = p[i].m_uv;
-        uv[0] = a * uv[0];
-        uv[1] = a * uv[1];
-        uv[2] = a * uv[2];
-        uv[3] = a * uv[3];
-        uv[4] = a * uv[4];
-        uv[5] = a * uv[5];
+        p[i].m_uv[0] = a * p[i].m_uv[0];
+        p[i].m_uv[1] = a * p[i].m_uv[1];
+        p[i].m_uv[2] = a * p[i].m_uv[2];
+        p[i].m_uv[3] = a * p[i].m_uv[3];
+        p[i].m_uv[4] = a * p[i].m_uv[4];
+        p[i].m_uv[5] = a * p[i].m_uv[5];
     }
     return 0;
 }

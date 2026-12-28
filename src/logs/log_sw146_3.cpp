@@ -190,7 +190,7 @@ void LOG_100e8a60(char *fmt, ...)
 }
 
 // draws the occluder faces
-// STUB: LOGS 0x100e8a70 complete; frame 0x627c vs 0x6278
+// FUNCTION: LOGS 0x100e8a70
 void c_REN_Ocluder::Render()
 {
     s_REN_vert v[900];
@@ -201,7 +201,9 @@ void c_REN_Ocluder::Render()
     s_REN_vert *out = v;
     for (unsigned int i = 0; i < m_n; i++) {
         for (int k = 0; k < 3; k++) {
-            out->m_pos = m_poly[i].m_v[k];
+            out->m_pos.x = m_poly[i].m_v[k].x;
+            out->m_pos.y = m_poly[i].m_v[k].y;
+            out->m_pos.z = m_poly[i].m_v[k].z;
             out->m_col = 0x80ffff00;
             out->m_spec = 0;
             out++;

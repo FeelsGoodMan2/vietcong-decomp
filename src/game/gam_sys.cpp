@@ -2036,7 +2036,17 @@ int GAM_RegSetWStr(HKEY k, const char *name, const unsigned short *str)
         return 5;
     if (!str)
         str = (const unsigned short *)&empty;
-    return RegSetValueExA(k, name, 0, REG_EXPAND_SZ, (const BYTE *)str, GAM_WLen(str) * 2 + 2) ? 0xff : 0;
+    int n = 0;
+    if (str) {
+        if (*str) {
+            const unsigned short *p = str;
+            do {
+                p++;
+                n++;
+            } while (*p);
+        }
+    }
+    return RegSetValueExA(k, name, 0, REG_EXPAND_SZ, (const BYTE *)str, n * 2 + 2) ? 0xff : 0;
 }
 
 // FUNCTION: GAME 0x10023820
@@ -5362,7 +5372,7 @@ inline s_GAM_clsPl *GAM_ClsFind(int id)
     return 0;
 }
 
-// STUB: GAME 0x101633a0 original pushes ebx/ebp only after the not-found path
+// FUNCTION: GAME 0x101633a0
 int GNET_SRV_CB_ClassReq(int from, unsigned char *msg)
 {
     unsigned int cls = msg[1];
@@ -5388,15 +5398,15 @@ int GNET_SRV_CB_ClassReq(int from, unsigned char *msg)
     if (cnt < (unsigned int)g_mpClassLimits[cls]) {
         p->m_2f6c = cls;
         g_107ad7e0.m_type = 0x20;
-        g_107ad7e0.m_01 = 0;
         g_107ad7e0.m_02 = from;
         g_107ad7e0.m_06 = cls;
+        g_107ad7e0.m_01 = 0;
         GAM_1014b800(2, &g_107ad7e0, 10, 1, 0);
-        return 2;
+    } else {
+        p->m_2f6c = o6c;
+        g_107ae99c.m_type = 0x21;
+        GAM_1014b800(from, &g_107ae99c, 1, 1, 0);
     }
-    p->m_2f6c = o6c;
-    g_107ae99c.m_type = 0x21;
-    GAM_1014b800(from, &g_107ae99c, 1, 1, 0);
     return 2;
 }
 

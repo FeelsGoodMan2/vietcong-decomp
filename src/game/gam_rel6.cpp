@@ -393,19 +393,15 @@ public:
 
 #define GMIN(a, b) ((a) < (b) ? (a) : (b))
 
-// STUB: GAME 0x1017b960 local copy of the time left stays on the FPU stack in ours
+// FUNCTION: GAME 0x1017b960
 void c_GAM_fades::Tick(float dt)
 {
     for (unsigned int i = 0; i < m_num; i++) {
         s_Rec *r = &m_recs[i];
-        float left = r->m_left - dt;
-        r->m_left = left;
-        float age = r->m_age + dt;
-        r->m_age = age;
-        if (left > 0.0f) {
-            float a = left / r->m_out;
-            left = age / r->m_in;
-            r->m_alpha = GMIN(1.0f, GMIN(a, left));
+        r->m_left -= dt;
+        r->m_age += dt;
+        if (r->m_left > 0.0f) {
+            r->m_alpha = GMIN(1.0f, GMIN(r->m_left / r->m_out, r->m_age / r->m_in));
         } else {
             m_num--;
             for (unsigned int j = i; j < m_num; j++)
