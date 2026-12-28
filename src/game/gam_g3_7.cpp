@@ -307,7 +307,7 @@ static inline float ED_Norm2(float a, float b)
     return a * a + b * b;
 }
 
-// STUB: GAME 0x1007b0d0 x87 fmul/fld operand order (95.7%)
+// FUNCTION: GAME 0x1007b0d0
 void ED_LookAtSun()
 {
     c_Vector3 *s = &COM_REN_GetSceneLighting()->dir;
@@ -318,10 +318,10 @@ void ED_LookAtSun()
     c_Vector3 d = v;
     float len = (float)sqrt(v.z * v.z + v.y * v.y + v.x * v.x);
     if (len > 0.0f) {
-        float inv = 1.0f / len;
-        d.x *= inv;
-        d.y *= inv;
-        d.z *= inv;
+        float w = d.y * ((1.0f / len));
+        d.x *= (1.0f / len);
+        d.y = w;
+        d.z *= (1.0f / len);
     }
     g_107781bc = (float)atan2(-d.x, d.y);
     g_10777648 = -(float)atan2(d.z, sqrt(ED_Norm2(d.x, d.y)));

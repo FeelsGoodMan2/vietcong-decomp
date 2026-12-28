@@ -423,24 +423,23 @@ found:
 
 extern float g_10372914;
 
-// STUB: LOGS 0x1007bf80 strength reduction: original recomputes the face pointer for the second loop
+// FUNCTION: LOGS 0x1007bf80
 void LOG_1007bf80(unsigned int start, unsigned int end)
 {
     if (start >= g_10372924->m_6c->m_n)
         return;
-    s_LM_face *f = &g_10372924->m_6c->m_f[start];
-    float t = 256.0f / f->m_138->m_24;
+    float t = 256.0f / (&g_10372924->m_6c->m_f[start])->m_138->m_24;
     float n = (float)(end - start);
     float len = ((float)sqrt(t * t + t * t) + (t + t)) * n * 0.5f;
     float sum = 0;
     unsigned int i;
-    s_LM_face *e = f;
+    s_LM_face *e = (&g_10372924->m_6c->m_f[start]);
     for (i = start; i < end; i++) {
         sum += (e->m_13c + e->m_140 + e->m_144) * 0.5f;
         e++;
     }
     float r = len / sum;
-    e = f;
+    e = (&g_10372924->m_6c->m_f[start]);
     for (i = start; i < end; i++) {
         e->m_138->m_40 = r * g_10372914;
         e++;

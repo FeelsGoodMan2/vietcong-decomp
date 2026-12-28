@@ -520,17 +520,16 @@ BOOL CALLBACK ED_ScenePropsDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
     return 0;
 }
 
-// STUB: GAME 0x10084f80 89.0% post-inc register choice and rep movsd setup order
+// FUNCTION: GAME 0x10084f80
 int GAM_10084f80(char *path)
 {
     char sto[512];
-
     if (g_104f59b0.m_numClips != 0x400) {
-        for (unsigned int i = 0; i < g_104f59b0.m_numClips; i++) {
-            if (COM_TXT_strings_same(g_104f59b0.m_clips[i].m_path, path))
+        for (int i = 0; i < g_104f59b0.m_numClips; i++) {
+            if (COM_TXT_strings_same(g_104f59b0.m_clips[i].m_path, path)) {
                 return i;
+            }
         }
-
         s_ED_clip12 *c = &g_104f59b0.m_clips[g_104f59b0.m_numClips];
         memset(c, 0, sizeof(*c));
         c->m_stream = SKE_LoadAnimData(path);
@@ -540,16 +539,16 @@ int GAM_10084f80(char *path)
             COM_TXT_CutFilenameExtension(c->m_path);
             strcpy(c->m_name, c->m_path);
             strcpy(c->m_path, path);
-
-            c->m_len2 = (float)(c->m_stream->m_00->m_0c - 1) / c->m_stream->m_00->m_08;
+            float v = ((float)(c->m_stream->m_00->m_0c - 1) / c->m_stream->m_00->m_08);
+            c->m_len2 = v;
             c->m_len1 = (float)(c->m_stream->m_00->m_0c) / c->m_stream->m_00->m_08;
-
             strcpy(sto, c->m_path);
             COM_TXT_CutFilenameExtension(sto);
             strcat(sto, ".sto");
-            c->m_stg.LoadEvents(sto);
-
-            g_104f59b0.m_numClips++;
+            {
+                c->m_stg.LoadEvents(sto);
+                g_104f59b0.m_numClips++;
+            }
             return g_104f59b0.m_numClips - 1;
         }
     }

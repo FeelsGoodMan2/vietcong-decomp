@@ -297,25 +297,28 @@ void c_ISKE::BurnInitArea(unsigned long a, float b)
     }
 }
 
-// STUB: LOGS 0x1006b350 register allocation, x87 order
+// FUNCTION: LOGS 0x1006b350
 void c_ISKE::M_1006b350(float t, int b)
 {
-    for (unsigned long k = 0; k < 10; k++) {
+    s_BURN_item *it;
+    for (long k = 0; k < 10; k++) {
         s_BURN_area *a = m_burn[k];
-        if (!a)
+        if (!a) {
+            int v = b;
             continue;
+        }
         a->m_t -= t;
-        for (unsigned int i = 0; i < a->m_n; i++) {
-            s_BURN_item *it = &a->m_item[i];
+        for (int i = 0; i < a->m_n; i++) {
+            it = &a->m_item[i];
             c_Matrix m;
             m_col->m_cl[it->m_cl].m_bone->GetSphereMat(&m);
-            c_Vector3 c = MulCoord(&m_col->m_cl[it->m_cl].m_sph[it->m_sph].m_pos, (float *)&m);
-            it->m_pos->SetPos(c);
+            it->m_pos->SetPos((MulCoord(&m_col->m_cl[it->m_cl].m_sph[it->m_sph].m_pos, (float *)&m)));
             if (a->m_t > 0.0f && !b) {
                 it->m_t -= t;
-                if (it->m_t <= 0.0f) {
+                float w = it->m_t;
+                if (w <= 0.0f) {
                     float f = (float)rand() * 6.10370189e-05f - 1.0f;
-                    it->m_t = PTC_GetRepeat(1) * (f * 0.2f + 1.0f);
+                    it->m_t = PTC_GetRepeat(1) * (0.2f * f + 1.0f);
                     PTC_Create(1, it->m_pos, 0.5f, 1.0f);
                 }
             }

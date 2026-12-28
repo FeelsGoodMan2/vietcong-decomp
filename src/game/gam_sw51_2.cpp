@@ -237,24 +237,25 @@ int c_GAM_api::Func_1001a230(s_GAM_el6 *src, int b)
     return m_f8->m_12c.Add(q) - 1;
 }
 
-// STUB: GAME 0x1001a550 store order of the rect fields
+// FUNCTION: GAME 0x1001a550
 int c_GAM_api::Func_1001a550(s_GAM_el3 *src)
 {
+    s_GAM_el3 *v = src;
     s_GAM_elem *q = (s_GAM_elem *)operator new(sizeof(s_GAM_elem));
     s_GAM_el3 *e = (s_GAM_el3 *)operator new(sizeof(s_GAM_el3));
     SNDS_DoTick();
     COM_SndExt_RenderFramePlayers(0.0f);
-    *e = *src;
+    *e = *v;
     float x, y, w, h;
     g_1077748c->GetScreen(&x, &y, &w, &h);
-    float sx = w * 0.0009765625f;
+    float sx = (w * 0.0009765625f);
     float sy = h * 0.0013020834f;
-    e->m_00 = (int)(src->m_00 * sx);
-    e->m_04 = (int)(src->m_04 * sy);
-    e->m_08 = (int)(src->m_08 * sx);
-    e->m_0c = (int)(src->m_0c * sy);
-    e->m_14 = (unsigned short *)HeapAlloc(g_1077774c, 0, GAM_wcslen(src->m_14) * 2 + 2);
-    GAM_WcsCpy(e->m_14, src->m_14);
+    e->m_00 = (int)(v->m_00 * sx);
+    e->m_04 = (int)(v->m_04 * sy);
+    e->m_08 = (int)(v->m_08 * sx);
+    e->m_0c = (int)(v->m_0c * sy);
+    e->m_14 = (unsigned short *)HeapAlloc(g_1077774c, 0, GAM_wcslen(v->m_14) * 2 + 2);
+    GAM_WcsCpy(e->m_14, v->m_14);
     s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
     s.m_00 = e->m_00;
@@ -265,25 +266,27 @@ int c_GAM_api::Func_1001a550(s_GAM_el3 *src)
     s.m_18 = m_f8;
     s.m_1c = m_20;
     e->m_20 = new c_GAM_w80e8(&s);
-    e->m_20->SetTextW(src->m_14);
+    e->m_20->SetTextW(v->m_14);
     e->m_20->AddPair((int)GAM_ScrKeyHandler, e->m_1c);
     if (!(e->m_10 & 1))
         e->m_20->SetId(e->m_20->Id() & 0x7fffffff);
-    if (GAM_StrLen(src->m_18)) {
+    if (GAM_StrLen(v->m_18)) {
         e->m_20->SetSlot2(0, 0);
         e->m_20->SetSlot2(7, 0);
         e->m_20->SetSlot2(4, 0);
-        e->m_18 = (char *)HeapAlloc(g_1077774c, 0, GAM_StrLen(src->m_18) + 1);
-        GAM_StrCpy(e->m_18, src->m_18);
+        {
+            e->m_18 = (char *)HeapAlloc(g_1077774c, 0, GAM_StrLen(v->m_18) + 1);
+            GAM_StrCpy(e->m_18, v->m_18);
+        }
         c_GAM_bitmap *bmp = new c_GAM_bitmap(e->m_18);
         bmp->Resize(s.m_08, s.m_0c);
         e->m_20->SetBitmapN(bmp, 0);
         e->m_20->SetBitmapN(bmp, 4);
         e->m_20->SetBitmapN(bmp, 7);
         bmp->Release();
-    } else {
-        e->m_18 = 0;
     }
+    else
+        e->m_18 = 0;
     q->m_00 = 3;
     q->m_04 = e;
     return m_f8->m_12c.Add(q) - 1;

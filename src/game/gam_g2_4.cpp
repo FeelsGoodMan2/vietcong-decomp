@@ -123,14 +123,16 @@ float GAM_10122d00(char *s, int font)
     return 0.0f;
 }
 
-// STUB: GAME 0x10128cb0 VC6 tail-calls GetSAreaValue instead of call+ret
+// FUNCTION: GAME 0x10128cb0
 float c_GAM_c2480::Func_10128cb0()
 {
-    if (g_1077814c && g_1080d458)
-        return g_1080d458->GetSAreaValue();
+    if (g_1077814c && g_1080d458) {
+        float v = g_1080d458->GetSAreaValue();
+        return v;
+    }
     unsigned long sw = COM_WAY_FindSndSw(g_1077748c->GetCam());
     if (sw)
-        return COM_SAREA_Get(sw)->m_30 * 0.01f;
+        return 0.01f * COM_SAREA_Get(sw)->m_30;
     return 1.0f;
 }
 

@@ -815,18 +815,15 @@ struct s_GAM_txtLine { unsigned short m_txt[0x66]; int m_cc; int m_d0; float m_d
 extern s_GAM_txtLine g_107414c8[];
 extern int g_10777474;
 
-// STUB: GAME 0x10122d30 sum of two products not factored in the original
+// FUNCTION: GAME 0x10122d30
 int GAM_DrawTexts(float x, float y, float sx, float sy, float k, int font)
 {
     g_1077748c->SetFilter(0);
     for (int i = 0; i < g_10777474; i++) {
-        if (g_107414c8[i].m_cc == font) {
-            g_1077748c->Print(sx * g_107414c8[i].m_d4 + x,
-                              y + sy * g_107414c8[i].m_d8 + g_1077748c->FontH(g_107414c8[i].m_cc) * (1.0f - k) * sy / 2.0f,
-                              g_107414c8[i].m_cc, sx, sy * k, g_107414c8[i].m_d0, g_107414c8[i].m_txt);
-        } else
-            g_1077748c->Print(sx * g_107414c8[i].m_d4 + x, sy * g_107414c8[i].m_d8 + y, g_107414c8[i].m_cc, sx, sy, g_107414c8[i].m_d0,
-                              g_107414c8[i].m_txt);
+        if (g_107414c8[i].m_cc == font)
+            g_1077748c->Print(x + sx * g_107414c8[i].m_d4, y + sy * g_107414c8[i].m_d8 + (g_1077748c->FontH(g_107414c8[i].m_cc) * (1.0f - k) * sy / 2.0f), g_107414c8[i].m_cc, sx, sy * k, g_107414c8[i].m_d0, g_107414c8[i].m_txt);
+        else
+            g_1077748c->Print(sx * g_107414c8[i].m_d4 + x, sy * g_107414c8[i].m_d8 + y, g_107414c8[i].m_cc, sx, sy, g_107414c8[i].m_d0, g_107414c8[i].m_txt);
     }
     return 0;
 }

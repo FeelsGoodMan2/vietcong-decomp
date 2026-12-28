@@ -396,40 +396,43 @@ public:
     unsigned int m_11c;             // +0x11c
 };
 
-// STUB: GAME 0x10012ad0 order of the record stores
+// FUNCTION: GAME 0x10012ad0
 void c_GAM_btnRow::SetButtons(unsigned int mask)
 {
     if (!mask)
         mask = 1;
     unsigned int i;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++) {
         if (m_fc[i]) {
             m_fc[i]->Release();
             m_fc[i] = 0;
         }
+    }
     m_11c = mask;
     m_10c = 0;
-    for (i = 0; i < 4; i++)
+    s_GAM_rcInit s;
+    for (i = 0; i < 4; i++) {
         if (g_101fa484[i] & mask)
             m_10c++;
+    }
     int w, h;
     m_f0->GetSize(&w, &h);
-    s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
-    s.m_18 = m_f0;
-    s.m_0c = m_114;
     s.m_1c = m_20;
+    s.m_18 = m_f0;
     s.m_08 = m_110;
-    s.m_04 = h - ((unsigned int)m_118 >> 1) - m_114;
+    s.m_0c = m_114;
+    s.m_04 = (h - ((unsigned int)m_118 >> 1) - m_114);
     s.m_20 = GAM_Btn4Msg;
     s.m_24 = this;
     s.m_00 = (unsigned int)(w - (m_10c - 1) * m_118 - m_110 * m_10c) >> 1;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++) {
         if (g_101fa484[i] & mask) {
             m_fc[i] = new c_GAM_w80e8(&s);
             m_fc[i]->SetTextW(GAM_10012ff0(g_101fa494[i]));
             s.m_00 += m_110 + m_118;
         }
+    }
 }
 
 class c_GUI_styleP {

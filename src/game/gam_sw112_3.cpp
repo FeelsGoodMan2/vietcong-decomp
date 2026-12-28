@@ -116,7 +116,7 @@ public:
 
 #define RND01() ((float)rand() * (1.0f / 32767.0f))
 
-// STUB: GAME 0x101a8b10 register use of the flag, logic complete
+// FUNCTION: GAME 0x101a8b10
 void c_GAM_ai9::Func_101a8b10(float d, c_Vector3 *p)
 {
     int near_;
@@ -125,7 +125,8 @@ void c_GAM_ai9::Func_101a8b10(float d, c_Vector3 *p)
         c_Vector3 *q = &m_0->m_d0;
         float dx = q->x - t.x, dy = q->y - t.y, dz = q->z - t.z;
         near_ = dx * dx + dy * dy + dz * dz < 196.0f ? 1 : 0;
-    } else
+    }
+    else
         near_ = 0;
     m_2f4 = 0;
     if (m_228) {
@@ -133,21 +134,23 @@ void c_GAM_ai9::Func_101a8b10(float d, c_Vector3 *p)
             m_2e8 = 1;
         else
             m_2e8 = 0;
-        if (RND01() < m_230) {
+        if (RND01() >= m_230)
+            m_2ec = 0;
+        else {
             if (p) {
                 m_2f4 = 1;
                 m_2f8 = *p;
             }
             m_2ec = 1;
-        } else
-            m_2ec = 0;
-        if (!(RND01() < m_234)) {
+        }
+        if (!(m_234 > RND01())) {
             m_2e4 = 2;
             return;
         }
-    } else {
+    }
+    else {
         double dd = d;
-        if (((float)rand() * (2.0f / 32767.0f) - 1.0f) * 2.0f + 6.0 <= dd && !near_)
+        if (dd >= ((float)rand() * (2.0f / 32767.0f) - 1.0f) * 2.0f + 6.0 && !near_)
             m_2e8 = 0;
         else {
             if (p) {

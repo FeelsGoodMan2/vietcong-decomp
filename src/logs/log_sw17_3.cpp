@@ -1144,18 +1144,18 @@ uint LOG_1009cfd0(s_NetConn *c, int notify)
     return r;
 }
 
-// STUB: LOGS 0x1009d470 register assignment of flags/async
+// FUNCTION: LOGS 0x1009d470
 uint LOG_1009d470(s_NetConn *c, ulong *out, ulong num, ulong flags, void *data, ulong len)
 {
     s_NetJoinHeader h;
+    uint r;
     ulong id;
-    int async = flags & 1;
     h.m_type = 1;
     h.m_flags = (unsigned char)flags & 1;
     h.m_n = (unsigned char)num;
-    if (async) {
+    if (!(!(flags & 1)))
         id = LOG_100990d0();
-    } else {
+    else {
         id = LOG_10099100();
         if (!id)
             return 8;
@@ -1165,16 +1165,18 @@ uint LOG_1009d470(s_NetConn *c, ulong *out, ulong num, ulong flags, void *data, 
     char *buf;
     if (data) {
         h.m_flags |= 2;
-        n = len + 8;
+        ulong w = len + 8;
+        n = w;
         buf = (char *)HeapAlloc(g_110cb9f0, 0, n);
         LOG_1012ef80(buf, &h, 8);
-        LOG_1012ef80(buf + 8, data, len);
-    } else {
+        char *v = buf + 8;
+        LOG_1012ef80(v, data, len);
+    }
+    else {
         n = 8;
         buf = (char *)&h;
     }
-    uint r;
-    if (async) {
+    if ((flags & 1)) {
         r = LOG_1009c950(c, (void *)3, 1, buf, n, 0);
         if (buf != (char *)&h && buf)
             HeapFree(g_110cb9f0, 0, buf);
@@ -1183,8 +1185,11 @@ uint LOG_1009d470(s_NetConn *c, ulong *out, ulong num, ulong flags, void *data, 
         return r;
     }
     r = LOG_1009c950(c, (void *)3, 0x1001, buf, n, 1);
-    if (buf != (char *)&h && buf)
+    if (buf != (char *)&h && buf) {
         HeapFree(g_110cb9f0, 0, buf);
+        ulong q = num;
+        ulong qb = q;
+    }
     if (!NET_OK(r)) {
         LOG_10099360(id);
         return r;

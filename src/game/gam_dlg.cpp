@@ -629,7 +629,7 @@ static inline int ED_ReadBase(FILE *f, s_ED_scr *s)
     return 1;
 }
 
-// STUB: GAME 0x100904e0 scratch register rotation after the length check
+// FUNCTION: GAME 0x100904e0
 int ED_ReadScrA(FILE *f, s_ED_scr *s)
 {
     unsigned short ver;
@@ -641,8 +641,8 @@ int ED_ReadScrA(FILE *f, s_ED_scr *s)
     case 1:
         if (!ED_ReadBase(f, s))
             return 0;
-        int *t = &s->m_80[1];
-        return ED_fread(t, 1, 4, f) >= 4;
+        int *v = s->m_80;
+        return ED_fread(((v + 1)), 1, 4, f) >= 4;
     }
     return 0;
 }

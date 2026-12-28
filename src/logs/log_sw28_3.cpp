@@ -152,13 +152,14 @@ int CRPT_DeCryptData(unsigned char *in, unsigned long n, unsigned char *out, uns
     return DeCryptData(in, n, out, outLen, key);
 }
 
-// STUB: LOGS 0x100432f0 jump threading of the m_4 test
+// FUNCTION: LOGS 0x100432f0
 int CRPT_EnCryptData(unsigned char *in, unsigned long n, unsigned char *out, unsigned long *outLen, char *keyName)
 {
     c_CRPT_Key key;
     int r;
     if (key.Load(keyName, 1)) {
-        r = EnCryptData(in, n, out, outLen, &key);
+        unsigned int v = EnCryptData(in, n, out, outLen, &key);
+        r = v;
         key.Release();
     }
     return r;

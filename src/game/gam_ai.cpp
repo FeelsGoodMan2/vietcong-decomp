@@ -942,17 +942,16 @@ void c_GAM_weapon::Func_101ca7f0()
 
 extern void *g_10830024[0xa0];
 
-// STUB: GAME 0x10199bc0 register allocation (cur in ebx, sel in edi)
+// FUNCTION: GAME 0x10199bc0
 void s_GAM_PL_678::Func_10199bc0()
 {
     c_GAM_player *o = m_owner;
     unsigned int cur = o->m_curWeaponId;
-    if (cur > 0x3a || m_c04 >= 2)
+    if (cur > 0x3a || 2 <= m_c04)
         return;
-    int idx = m_c6c;
-    int sel = idx;
-    s_GAM_weapDef *d = (s_GAM_weapDef *)g_10830024[o->m_weaponIds[idx]];
-    if (d && m_b30 < d->m_24c && o->m_weapons[1])
+    unsigned int v = o->m_weaponIds[m_c6c];
+    int sel = m_c6c;
+    if (((s_GAM_weapDef *)g_10830024[v]) && m_b30 < ((s_GAM_weapDef *)g_10830024[v])->m_24c && o->m_weapons[1])
         sel = 1;
     if (o->m_weaponIds[sel] != cur) {
         if (m_e60 > 0.0f)

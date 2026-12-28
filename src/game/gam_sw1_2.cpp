@@ -130,19 +130,19 @@ void c_GUI_bitmap::MulAlpha(int x0, int y0, int x1, int y1, unsigned char al)
     }
 }
 
-// STUB: GAME 0x10006400 error term and step swap register and stack slot
+// FUNCTION: GAME 0x10006400
 void c_GUI_bitmap::DrawLine(int x0, int y0, int x1, int y1)
 {
-    int t;
+    int dx;
     if (!ClipLine(&x0, &y0, &x1, &y1))
         return;
-    int dx = x0 - x1;
+    dx = x0 - x1;
     if (dx < 0)
         dx = -dx;
     int dy = y0 - y1;
+    int t;
     if (dy < 0)
         dy = -dy;
-    int i;
     int e;
     if (dx > dy) {
         if (x0 > x1) {
@@ -153,14 +153,10 @@ void c_GUI_bitmap::DrawLine(int x0, int y0, int x1, int y1)
             y0 = y1;
             y1 = t;
         }
-        int step;
-        if (y0 < y1)
-            step = m_w;
-        else
-            step = -m_w;
-        unsigned int *p = m_10 + m_w * y0 + x0;
+        int step = (y0 < y1) ? m_w : -m_w;
         e = 0;
-        for (i = dx + 1; i > 0; i--) {
+        unsigned int *p = m_10 + m_w * y0 + x0;
+        for (t = dx + 1; t > 0; t--) {
             *p = m_14;
             e += dy;
             if (e >= dx) {
@@ -169,7 +165,8 @@ void c_GUI_bitmap::DrawLine(int x0, int y0, int x1, int y1)
             }
             p++;
         }
-    } else {
+    }
+    else {
         if (y0 > y1) {
             t = x0;
             x0 = x1;
@@ -179,9 +176,9 @@ void c_GUI_bitmap::DrawLine(int x0, int y0, int x1, int y1)
             y1 = t;
         }
         int step = x0 < x1 ? 1 : -1;
-        unsigned int *p = m_10 + m_w * y0 + x0;
         e = 0;
-        for (i = dy + 1; i > 0; i--) {
+        unsigned int *p = m_10 + m_w * y0 + x0;
+        for (t = dy + 1; t > 0; t--) {
             *p = m_14;
             e += dx;
             if (e >= dy) {

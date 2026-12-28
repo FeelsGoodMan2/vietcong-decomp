@@ -117,32 +117,37 @@ static inline char LOG_GetCh(HANDLE h, char *buf, uint *pos, uint *fpos, uint si
     return c;
 }
 
-// STUB: LOGS 0x1013a080 inlined char reader branch layout
+// FUNCTION: LOGS 0x1013a080
 int LOG_1013a080(HANDLE h, char *buf, uint *pos, uint *fpos, uint size, char *out, uint max)
 {
+    uint v = max;
     char c;
     do {
         c = LOG_GetCh(h, buf, pos, fpos, size);
         if (!c)
             return 0;
     } while (c == ' ' || c == '\t' || c == '\n' || c == '\r');
-    if (!c)
-        return 0;
-    if (!*pos)
-        return 0;
-    (*pos)--;
-    uint i = 0;
-    do {
-        c = LOG_GetCh(h, buf, pos, fpos, size);
-        if (!c)
-            goto done;
-        out[i++] = c;
-    } while (i < max - 1 && c != ' ' && c != '\t' && c != '\n' && c != '\r');
-    if (c && i)
-        i--;
-done:
-    out[i] = 0;
-    return 1;
+    if (c) {
+        if (!*pos)
+            return 0;
+        else {
+            (*pos)--;
+            uint i = 0;
+            do {
+                c = LOG_GetCh(h, buf, pos, fpos, size);
+                if (!c) {
+                    goto done;
+                }
+                out[i++] = c;
+            } while (i < v - 1 && c != ' ' && c != '\t' && c != '\n' && c != '\r');
+            if (c && i)
+                i--;
+        done:
+            out[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void *BF_FileOpen(char *name, ulong mode, int flag);

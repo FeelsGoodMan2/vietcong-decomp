@@ -306,7 +306,7 @@ public:
     s_GAM_188 *m_188;               // +0x188
 };
 
-// STUB: GAME 0x100fede0 eax/ecx swapped between the record pointer and the switch value
+// FUNCTION: GAME 0x100fede0
 void c_GAM_gridOwner::Commit(int a)
 {
     s_GAM_cell cell;
@@ -323,14 +323,14 @@ void c_GAM_gridOwner::Commit(int a)
     cell.m_04 = m_174->Func_1000b400(sel);
     m_174->Func_1000b3c0(sel, &cell.m_08);
     m_fc->SetCell(a, 2, &cell);
-    char buf[20];
     s_GAM_188 *p = m_188;
+    char buf[20];
     switch (p->m_04) {
-    case 1: {
-        unsigned int m = p->m_08 / 60;
-        GAM_sprintf(buf, "%02d:%02d", m, p->m_08 - m * 60);
+        unsigned int v;
+    case 1:
+        v = p->m_08 - (p->m_08 / 60) * 60;
+        GAM_sprintf(buf, "%02d:%02d", (p->m_08 / 60), v);
         break;
-    }
     case 2:
         GAM_sprintf(buf, "%d", p->m_0c);
         break;

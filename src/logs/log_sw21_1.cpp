@@ -241,32 +241,36 @@ c_ske_bone *LOG_10107f10(c_ske_bone *b, c_ske_skelet *s); // 0x10107f10
 void LOG_100ffc00(s_NOD *n, c_SPO_Walker *w); // 0x100ffc00
 void COM_EXCP_SetProc(unsigned long i, unsigned long v); // 0x1013c280
 
-// STUB: LOGS 0x1006af00 loop base is m_attPos instead of m_att
+// FUNCTION: LOGS 0x1006af00
 void c_ISKE::RenderAttObjs(unsigned long flags, int all)
 {
+    c_POS *p;
     c_Matrix m;
-    for (unsigned int i = 0; i < m_nAtt; i++) {
-        if (m_att[i]->m_flags & 0x8000)
-            continue;
-        if (all && SKE_EQP_IsOnHead(m_attEqp[i]))
-            continue;
-        if (m_attPos[i]) {
-            c_POS *q = m_attPos[i]->m_08;
-            m = q->GetMatrix();
-            BES_NOD_SetObjsAlpha(m_att[i], (unsigned char)(((float *)m_attPos[i])[0] / ((float *)m_attPos[i])[1] * 255.0f));
-        } else {
-            if (!LOG_10108450(m_skelet, m_attEqp[i], &m))
+    for (int i = 0; i < m_nAtt; i++) {
+        if (!(m_att[i]->m_flags & 0x8000)) {
+            if (all && SKE_EQP_IsOnHead(m_attEqp[i]))
                 continue;
-            if (m.m[0] <= -3.402823466e+38f || m.m[0] >= 3.402823466e+38f)
-                break;
+            if (m_attPos[i]) {
+                c_POS *q = m_attPos[i]->m_08;
+                m = q->GetMatrix();
+                float v = ((float *)m_attPos[i])[0] / ((float *)m_attPos[i])[1] * 255.0f;
+                BES_NOD_SetObjsAlpha(m_att[i], (unsigned char)(v));
+            }
+            else {
+                if (!LOG_10108450(m_skelet, m_attEqp[i], &m))
+                    continue;
+                if (m.m[0] <= -3.402823466e+38f || m.m[0] >= 3.402823466e+38f)
+                    break;
+            }
+            p = m_att[i]->m_pos;
+            p->GetMatrix();
+            p->m_mat = m;
+            p = m_att[i]->m_pos;
+            for (unsigned int j = 0; j < p->m_nLink; j++)
+                *p->m_link[j] |= 4;
+            REN_RenderNOD(m_att[i], flags);
         }
-        c_POS *p = m_att[i]->m_pos;
-        p->GetMatrix();
-        p->m_mat = m;
-        p = m_att[i]->m_pos;
-        for (unsigned int j = 0; j < p->m_nLink; j++)
-            *p->m_link[j] |= 4;
-        REN_RenderNOD(m_att[i], flags);
+        continue;
     }
 }
 

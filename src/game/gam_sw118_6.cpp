@@ -96,7 +96,7 @@ public:
     void *m_hash;
 };
 
-// STUB: GAME 0x10102ab0 register allocation
+// FUNCTION: GAME 0x10102ab0
 int c_GAM_srvHost::Kick(char *map, int kind, int num)
 {
     unsigned int n, m;
@@ -119,18 +119,18 @@ int c_GAM_srvHost::Kick(char *map, int kind, int num)
                         }
                         s_GAM_mapEnt *e;
                         if (++m_num > m_cap) {
-                            s_GAM_mapEnt *p = (s_GAM_mapEnt *)HeapAlloc(g_1077774c, 0, m_num * sizeof(s_GAM_mapEnt));
-                            GAM_CopyMem(p, m_ent, (m_num - 1) * sizeof(s_GAM_mapEnt));
+                            e = (s_GAM_mapEnt *)HeapAlloc(g_1077774c, 0, m_num * sizeof(s_GAM_mapEnt));
+                            GAM_CopyMem(e, m_ent, (m_num - 1) * sizeof(s_GAM_mapEnt));
                             if (m_ent) {
                                 HeapFree(g_1077774c, 0, m_ent);
                                 m_ent = 0;
                             }
-                            m_ent = p;
-                            e = p + m_cap;
+                            m_ent = e;
+                            e = m_cap + e;
                             m_cap++;
-                        } else {
-                            e = &m_ent[m_num - 1];
                         }
+                        else
+                            e = (&m_ent[m_num - 1]);
                         e->m_a = key;
                         e->m_b = key2;
                         e->m_c = kind;
@@ -147,8 +147,12 @@ int c_GAM_srvHost::Kick(char *map, int kind, int num)
             GAM_10023ba0(m_hash, key);
         }
     }
-    if (name)
-        HeapFree(g_1077774c, 0, name);
+    if (name) {
+        int v = kind;
+        {
+            HeapFree(g_1077774c, 0, name);
+        }
+    }
     return 0xe;
 }
 

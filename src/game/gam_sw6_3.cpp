@@ -586,38 +586,44 @@ void c_GAM_plP::RecoilTick(float dt)
 struct s_GAM_wdefP { int _00[37]; char m_94[20]; };
 extern s_GAM_wdefP *g_10830024[0xa0];
 
-// STUB: GAME 0x1018e570 placement of the found and error blocks
+// FUNCTION: GAME 0x1018e570
 void c_GAM_plP::ChangeNetWeap(unsigned int id)
 {
+    unsigned int w = id;
     unsigned int i, j;
-    if (id == m_curWeaponId)
+    if (w == m_curWeaponId)
         return;
     if (m_curWeapon) {
         m_lastWeaponType = m_curWeapon->m_def->m_00;
         m_curWeapon->Func_101ca7f0();
         m_curWeapon->Func_101c6c60();
     }
-    if (id && id < 0xa0 && g_10830024[id]) {
-        for (i = 0; i < GAM_PL_WEAPONS; i++)
-            if (m_weaponIds[i] == id) {
+    unsigned int v = w;
+    if (!(v && v < 0xa0 && g_10830024[v])) {
+        m_curWeapon = 0;
+        m_curWeaponId = 0;
+    }
+    else {
+        for (i = 0; i < GAM_PL_WEAPONS; i++) {
+            if (m_weaponIds[i] == v) {
                 m_curWeapon = m_weapons[i];
-                m_curWeaponId = id;
+                m_curWeaponId = v;
                 m_curWeapon->Func_101c6bf0();
                 return;
             }
-        for (j = 0; j < GAM_PL_WEAPONS; j++)
-            if (g_10830024[id]->m_94[j])
+        }
+        for (j = 0; j < GAM_PL_WEAPONS; j++) {
+            if (g_10830024[v]->m_94[j])
                 break;
+        }
         if (j < GAM_PL_WEAPONS) {
-            SetWeaponI(j, id, 0);
+            SetWeaponI(j, v, 0);
             m_curWeapon = m_weapons[j];
-            m_curWeaponId = id;
+            m_curWeaponId = v;
             m_curWeapon->Func_101c6bf0();
-        } else
-            COM_message("ChangeNetWeap() fatal error: %d", id);
-    } else {
-        m_curWeapon = 0;
-        m_curWeaponId = 0;
+        }
+        else
+            COM_message("ChangeNetWeap() fatal error: %d", v);
     }
 }
 

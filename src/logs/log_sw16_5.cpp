@@ -79,20 +79,21 @@ extern int g_1018cab8;
 extern unsigned __int64 g_1022d628[];
 extern char g_10190238[][64];
 
-// STUB: LOGS 0x10015250 ebx/ebp swap, character reloaded in the original
+// FUNCTION: LOGS 0x10015250
 unsigned __int64 COM_HashString(char *s)
 {
+    char *v = s;
     unsigned __int64 h = 0;
-    while (*s) {
-        unsigned __int64 c = *(signed char *)s;
+    while (*v) {
+        unsigned __int64 c = *(signed char *)v;
         if (c >= 'a' && c <= 'z')
             c -= 0x20;
         if (c < 0x20)
-            COM_message("COM_HashString wrong character: %c (%d)", *s, c);
+            COM_message("COM_HashString wrong character: %c (%d)", *v, c);
         if (c >= 0x60)
-            COM_message("COM_HashString wrong character: %c (%d)", *s, c);
+            COM_message("COM_HashString wrong character: %c (%d)", *v, c);
         h = h * 16 + (h >> 60) + (c - 0x20);
-        s++;
+        v++;
     }
     return h;
 }

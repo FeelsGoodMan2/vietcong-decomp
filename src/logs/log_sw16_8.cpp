@@ -77,68 +77,81 @@ unsigned long BF_FileRead(void *f, void *buf, unsigned long n); // 0x1001a7a0
 unsigned __int64 BF_FileSeek(void *f, unsigned __int64 pos, unsigned long mode); // 0x1001a3b0
 void BF_FileClose(void *f); // 0x1001a2c0
 
-// STUB: LOGS 0x10018ce0 chunk loop is not rotated in the original
+// FUNCTION: LOGS 0x10018ce0
 s_BES_Info *BES_ReadInfo(char *name, s_BES_Info *out)
 {
-    s_BEShead h;
     s_BESchunk c;
+    s_BES_Info *v = out;
     unsigned long n1, n2;
-    out->m_0 = 0;
-    out->m_4 = 0;
-    out->m_8 = 0;
-    out->m_w = 0;
-    out->m_h = 0;
-    out->m_preview = 0;
+    v->m_0 = 0;
+    v->m_4 = 0;
+    v->m_8 = 0;
+    v->m_w = 0;
+    s_BEShead h;
+    v->m_h = 0;
+    v->m_preview = 0;
     void *f = BF_FileOpen(name, 0);
     if (!f)
         return 0;
-    if (BF_FileRead(f, &h, sizeof(h)) == sizeof(h)) {
+    if (sizeof(h) == BF_FileRead(f, &h, sizeof(h))) {
         unsigned int i;
-        for (i = 0; i < 6; i++)
+        for (i = 0; i < 6; i++) {
             if (h.m_ver == g_101730e0[i])
                 break;
+        }
         if (i != 6) {
-            if (BF_FileRead(f, &c, sizeof(c)) != sizeof(c))
+            if (BF_FileRead(f, &c, sizeof(c)) != sizeof(c)) {
                 goto fail;
+            }
             do {
-                if (c.m_id == 0x70) {
-                    if (BF_FileRead(f, &n1, 4) != 4)
+                switch (c.m_id) {
+                case 0x70:
+                    if (BF_FileRead(f, &n1, 4) != 4) {
                         goto fail;
-                    if (BF_FileRead(f, &n2, 4) != 4)
-                        goto fail;
-                    if (BF_FileRead(f, &out->m_8, 4) != 4)
-                        goto fail;
-                    if (n1 > 0) {
-                        out->m_0 = (char *)HeapAlloc(g_110cb9f0, 0, n1);
-                        if (!out->m_0)
-                            goto fail;
-                        if (n1 != BF_FileRead(f, out->m_0, n1))
-                            goto fail;
-                        BF_FileSeek(f, 0x40 - n1, 1);
                     }
-                    if (n2 > 0) {
-                        out->m_4 = (char *)HeapAlloc(g_110cb9f0, 0, n2);
-                        if (!out->m_4)
+                    if (BF_FileRead(f, &n2, 4) == 4) {
+                        if (BF_FileRead(f, &v->m_8, 4) != 4) {
                             goto fail;
-                        if (n2 != BF_FileRead(f, out->m_4, n2))
+                        }
+                        if (n1 > 0) {
+                            v->m_0 = (char *)HeapAlloc(g_110cb9f0, 0, n1);
+                            if (!v->m_0) {
+                                goto fail;
+                            }
+                            if (n1 != BF_FileRead(f, v->m_0, n1)) {
+                                goto fail;
+                            }
+                            BF_FileSeek(f, 0x40 - n1, 1);
+                        }
+                        if (0 < n2) {
+                            v->m_4 = (char *)HeapAlloc(g_110cb9f0, 0, n2);
+                            if (!v->m_4) {
+                                goto fail;
+                            }
+                            if (n2 != BF_FileRead(f, v->m_4, n2)) {
+                                goto fail;
+                            }
+                        }
+                        v->m_w = 0x40;
+                        v->m_h = 0x40;
+                        v->m_preview = HeapAlloc(g_110cb9f0, 0, 0x3000);
+                        if (!v->m_preview) {
                             goto fail;
+                        }
+                        memcpy(v->m_preview, h.m_preview, 0x3000);
+                        BF_FileClose(f);
+                        return v;
                     }
-                    out->m_w = 0x40;
-                    out->m_h = 0x40;
-                    out->m_preview = HeapAlloc(g_110cb9f0, 0, 0x3000);
-                    if (!out->m_preview)
-                        goto fail;
-                    memcpy(out->m_preview, h.m_preview, 0x3000);
-                    BF_FileClose(f);
-                    return out;
+                    goto fail;
+                    break;
                 }
                 c.m_size -= 8;
                 BF_FileSeek(f, c.m_size, 1);
             } while (BF_FileRead(f, &c, sizeof(c)) == sizeof(c));
-fail:
-            BES_FREE(out->m_0);
-            BES_FREE(out->m_4);
-            BES_FREE(out->m_preview);
+        fail:
+            BES_FREE(v->m_0);
+            BES_FREE(v->m_4);
+            BES_FREE(v->m_preview);
         }
     }
     BF_FileClose(f);

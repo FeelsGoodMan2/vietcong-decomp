@@ -46,13 +46,13 @@ float g_10778f54;
 // GLOBAL: GAME 0x107774b8
 float g_107774b8;
 
-// STUB: GAME 0x1012af30 original keeps a second copy of the time on the FPU stack
+// FUNCTION: GAME 0x1012af30
 void GAM_DrawOsi()
 {
     if (OSI_Get()) {
         float t = OSI_GetTime();
-        float h = t > 0.25 ? 20.0f : t * 80.0f;
-        g_1077748c->Print(5.0f, g_10777484 - h, g_10778f4c, g_10778f54, g_10778f54, g_10778f50, OSI_Get());
+        t = 0.25 < t ? 20.0f : t * 80.0f;
+        g_1077748c->Print(5.0f, g_10777484 - t, g_10778f4c, g_10778f54, g_10778f54, g_10778f50, OSI_Get());
     }
 }
 

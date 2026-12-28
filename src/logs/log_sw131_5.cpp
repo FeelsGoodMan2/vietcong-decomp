@@ -310,7 +310,7 @@ bool c_COM_SDW::M_100f5a40(c_Vector3 *light, float range, float a, float b)
     return true;
 }
 
-// STUB: LOGS 0x100f5d20 complete logic; order of loads and one float kept on the stack
+// FUNCTION: LOGS 0x100f5d20
 void c_COM_SDW::M_100f5d20(c_Vector3 *light, float range, float a, float b, float c)
 {
     int i;
@@ -342,16 +342,14 @@ void c_COM_SDW::M_100f5d20(c_Vector3 *light, float range, float a, float b, floa
         else if (v1 < m_0[i].v)
             v1 = m_0[i].v;
     }
-    float du = u1 - u0;
-    float dv = v1 - v0;
     for (i = 0; i < m_4; i++) {
-        if (du < 1e-6f)
+        if ((u1 - u0) < 1e-6f)
             m_0[i].u = 0;
         else
-            m_0[i].u = (m_0[i].u - u0) / du;
-        if (dv < 1e-6f)
+            m_0[i].u = (m_0[i].u - u0) / (u1 - u0);
+        if ((v1 - v0) < 1e-6f)
             m_0[i].v = 0;
         else
-            m_0[i].v = (m_0[i].v - v0) / dv;
+            m_0[i].v = (m_0[i].v - v0) / (v1 - v0);
     }
 }

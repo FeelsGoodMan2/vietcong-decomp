@@ -621,11 +621,10 @@ int c_GUI_text::Ends(s_GUI_line *a, s_GUI_line *b)
     return (int)m_10c;
 }
 
-// STUB: GAME 0x10021ef0 zero shared between quoted and n, not has
+// FUNCTION: GAME 0x10021ef0
 int GUI_Split(char *dst, char *src, char *delim, char *quote)
 {
     int quoted = 0;
-    int n = 0;
     char c = *src;
     if (!c) {
         dst[0] = c;
@@ -633,24 +632,28 @@ int GUI_Split(char *dst, char *src, char *delim, char *quote)
         return 0;
     }
     int has = 0;
+    int n = 0;
     while (c) {
         int found = 0;
         if (quoted) {
-            if (c == quote[1]) {
+            if (c != quote[1]) {
+                has = 1;
+                *dst++ = c;
+            }
+            else {
+                quoted = 0;
                 n++;
                 *dst++ = 0;
-                quoted = 0;
                 has = 0;
-            } else {
-                *dst++ = c;
-                has = 1;
             }
-        } else {
-            for (char *d = delim; *d; d++)
+        }
+        else {
+            for (char *d = delim; *d; d++) {
                 if (c == *d) {
                     found = 1;
                     break;
                 }
+            }
             if (quote && c == quote[0])
                 quoted = 1;
             else if (found) {
@@ -659,9 +662,12 @@ int GUI_Split(char *dst, char *src, char *delim, char *quote)
                     *dst++ = 0;
                     has = 0;
                 }
-            } else {
-                *dst++ = c;
-                has = 1;
+            }
+            else {
+                {
+                    has = 1;
+                    *dst++ = c;
+                }
             }
         }
         c = *++src;

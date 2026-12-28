@@ -39,21 +39,24 @@ void qr_shutdown(qr_implementation_s *qrec); // 0x10149400
 uint LOG_10096e10(void *h, s_SpyConn **out); // 0x10096e10
 uint LOG_10096f00(void *h, int a); // 0x10096f00
 
-// STUB: LOGS 0x10099490 speex_encoder_ctl argument scheduling
+// FUNCTION: LOGS 0x10099490
 s_VoiceEnc *LOG_10099490(uint mode, int unused, int rate)
 {
     switch (mode) {
     case 1:
         return 0;
-    case 2:
     case 3:
+    case 2:
         break;
     default:
         return 0;
     }
     s_VoiceEnc *e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
     LOG_10130670(e, sizeof(s_VoiceEnc));
-    e->m_state = mode == 2 ? speex_encoder_init(&speex_nb_mode) : speex_encoder_init(&speex_wb_mode);
+    if (mode == 2)
+        e->m_state = speex_encoder_init(&speex_nb_mode);
+    else
+        e->m_state = speex_encoder_init(&speex_wb_mode);
     speex_encoder_ctl(e->m_state, 3, &e->m_frame);
     int v = 3;
     speex_encoder_ctl(e->m_state, 0x10, &v);

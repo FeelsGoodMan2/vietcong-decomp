@@ -84,36 +84,39 @@ public:
     unsigned int m_num;
 };
 
-// STUB: GAME 0x10034220 two key structs swapped on the stack, x87 order
+// FUNCTION: GAME 0x10034220
 int c_ED_anims::SampleA(unsigned int i, int t, s_ED_key5 *out)
 {
+    s_ED_key5 *v1 = out;
+    t = t;
+    int k2;
+    s_ED_key5 *w;
     s_ED_key5 a, b;
+    w = v1;
     if (i < m_num && m_items[i] && m_items[i]->m_hdr->m_num[0]) {
-        int ra = FindA(i, t, 1, &a);
-        int rb = FindA(i, t, 2, &b);
-        if (ra && rb) {
+        unsigned int v = FindA(i, t, 1, &a);
+        i = FindA(i, t, 2, &b);
+        if (((v)) && i) {
             c_Vector3 p, q, r;
-            float k;
             p.Set(a.m_8, a.m_c, a.m_10);
             q.Set(b.m_8, b.m_c, b.m_10);
-            if (b.m_t - a.m_t)
-                k = (float)(t - a.m_t) / (b.m_t - a.m_t);
-            else
-                k = 0.0f;
-            out->m_t = t;
-            out->m_0 = a.m_0;
-            r = V_Add(p, V_Scale(V_Sub(q, p), k));
-            out->m_8 = r.x;
-            out->m_c = r.y;
-            out->m_10 = r.z;
+            float k = ((b.m_t - a.m_t) ? (float)(t - a.m_t) / (b.m_t - a.m_t) : 0.0f);
+            w->m_t = t;
+            r = (V_Add(p, V_Scale(V_Sub(q, p), k)));
+            k = r.x;
+            w->m_8 = k;
+            w->m_c = r.y;
+            w->m_10 = r.z;
+            w->m_0 = a.m_0;
             return 1;
         }
-        if (ra) {
-            *out = a;
+        if (((v))) {
+            *w = a;
             return 1;
         }
-        if (rb) {
-            *out = b;
+        else if (i) {
+            k2 = t;
+            *w = b;
             return 1;
         }
     }

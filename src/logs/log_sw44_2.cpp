@@ -272,23 +272,23 @@ void fs_world::GetKinetics(c_PHS_obj *o, c_Vector3 *pos, float *mass, c_Vector3 
 }
 
 // The position is not used.
-// STUB: LOGS 0x100c2dd0 fld order in the first point * matrix sum (6 bytes)
+// FUNCTION: LOGS 0x100c2dd0
 void fs_world::SetKinetics(c_PHS_obj *o, c_Vector3 *pos, float mass, c_Vector3 *vel, int num, float *f, c_Vector3 *p)
 {
-    c_Vector3 c;
     float ms, r;
+    c_Vector3 c;
     o->m_mass = mass;
     o->GetSphere(&c, &ms, &r, -1);
     o->SetSphere(&c, ms, r, 0);
     o->m_90 = *vel;
     o->m_nForce = num;
     const c_Matrix &m = o->m_do->m_nod->GetMat();
+    c_PHS_obj *v = o;
     c_Matrix inv;
     inv = PHS_Inverse(m);
-    for (int i = 0; i < o->m_nForce; i++) {
-        int a0 = o->m_nVert, a0b = a0, a1 = o->m_nVert, a1b = a1, a2 = o->m_nVert, a2b = a2;
-        o->m_forceVal[i] = f[i];
-        o->m_force[i] = LOG_10012a70(MulVP(o->m_centerAll, m).Add(p[i]), inv);
+    for (int i = 0; i < v->m_nForce; i++) {
+        v->m_forceVal[i] = f[i];
+        v->m_force[i] = LOG_10012a70(MulVP(v->m_centerAll, m).Add(p[i]), inv);
     }
 }
 

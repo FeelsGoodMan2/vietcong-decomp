@@ -51,44 +51,47 @@ extern float g_103300b4[];
 int CALC_InterLineCface(c_Vector3 *o, c_Vector3 *d, c_cface *f, float *t, float *max); // 0x10029e10
 void LG(ulong level, char *fmt, ...); // 0x10138220
 
-// STUB: LOGS 0x1003ac90 register and stack slot choice
+// FUNCTION: LOGS 0x1003ac90
 ulong COL_GetMissileCollisions(c_Vector3 *pos, c_Vector3 *dir, s_COM_COL_info_col *info, ulong max,
                              float *tmax, ulong group)
 {
     ulong n = 10000;
     g_10269e58.GetLine(pos, dir, g_1025fd08, &n, group != 0, group, 0.0f);
+    float best;
     ulong n1 = n;
+    c_cface **face;
     n = 10000 - n1;
     g_102699d0.GetLine(pos, dir, g_1025fd08 + n1, &n, group != 0, group, 0.0f);
     n += n1;
     if (!n)
         return 0;
-    c_cface **face;
     float *dist;
+    ulong i;
     if (n <= 0x800) {
         face = g_10273350;
         dist = g_103300b4;
-    } else {
+    }
+    else {
         LG(2, "COL_GetMissileCollisions: performance : %d", n);
         face = (c_cface **)HeapAlloc(g_110cb9f0, 0, n * 4);
-        dist = (float *)HeapAlloc(g_110cb9f0, 0, n * 4);
+        dist = ((float *)HeapAlloc(g_110cb9f0, 0, n * 4));
     }
+    ulong v = group;
     float t;
-    float best = 1.0f;
+    best = 1.0f;
     ulong cnt = 0;
-    ulong i;
     for (i = 0; i < n; i++) {
         if (CALC_InterLineCface(pos, dir, g_1025fd08[i], &t, &best)) {
-            int on = g_1025fd08[i]->m_col->m_group[group].m_on;
+            int on = g_1025fd08[i]->m_col->m_group[v].m_on;
             switch (on) {
             case 1:
                 best = t;
                 break;
-            case 100:
                 break;
             default:
                 if (rand() % 99 + 1 > on)
                     best = t;
+            case 100:
                 break;
             }
             dist[cnt] = t;
@@ -96,24 +99,26 @@ ulong COL_GetMissileCollisions(c_Vector3 *pos, c_Vector3 *dir, s_COM_COL_info_co
             cnt++;
         }
     }
-    ulong k = 0;
+    n = 0;
     for (ulong j = 0; j < cnt; j++) {
         if (dist[j] <= best) {
-            info[k].m_t = dist[j];
-            info[k].m_1c = dist[j] < best ? 1 : 0;
-            info[k].m_face = face[j];
-            if (++k == max)
+            info[n].m_t = dist[j];
+            info[n].m_1c = (best > dist[j] ? 1 : 0);
+            (*(info + n)).m_face = face[j];
+            if (++n == max)
                 break;
         }
     }
     if (face != g_10273350) {
-        if (face)
+        if (face) {
             HeapFree(g_110cb9f0, 0, face);
+            ulong w = group;
+        }
         if (dist)
             HeapFree(g_110cb9f0, 0, dist);
     }
     *tmax = best;
-    return k;
+    return n;
 }
 
 // STUB: LOGS 0x1003b120 register and stack slot choice

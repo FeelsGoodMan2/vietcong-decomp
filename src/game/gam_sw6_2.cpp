@@ -507,7 +507,7 @@ void c_GAM_plP::UpdateSoundArea(c_Vector3 *prev)
 
 extern c_Vector3 g_1080bdc0[8];
 
-// STUB: GAME 0x1017c600 scratch register rotation from the first test on
+// FUNCTION: GAME 0x1017c600
 int c_GAM_plP::GetFreePosAround(c_Vector3 *pos, c_Vector3 *out)
 {
     int had = m_sphdo != 0;
@@ -515,14 +515,14 @@ int c_GAM_plP::GetFreePosAround(c_Vector3 *pos, c_Vector3 *out)
     c_Vector3 save = *q;
     SphDO_Add();
     c_Vector3 p = *pos;
-    *q = p;
     unsigned int n = 0;
+    *q = p;
     Func_101725c0();
     while (COM_COL_SphDO_CollideStatic((s_COM_COL_sphdo *)m_sphdo, 7)) {
-        p = g_1080bdc0[n & 7] * (((float)(n >> 3) + 1.0f) * 2.0f);
+        p = g_1080bdc0[n & 7] * (2.0f * ((float)(n >> 3) + 1.0f));
         p += *pos;
         n++;
-        if (n == 0x20) {
+        if (0x20 == n) {
             COM_message("c_GAM_player::GetFreePosAround() failed");
             *out = *pos;
             return 1;

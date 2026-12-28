@@ -208,9 +208,10 @@ public:
     void *m_60;                     // +0x60
 };
 
-// STUB: GAME 0x100e9320 store order of the record pointers
+// FUNCTION: GAME 0x100e9320
 void *c_GAM_helpFile::Load(char *name, int a, int b)
 {
+    void *v;
     s_GAM_helpLn h;
     unsigned short w0[260];
     unsigned short wc[260];
@@ -224,12 +225,14 @@ void *c_GAM_helpFile::Load(char *name, int a, int b)
     int id = ParseHead(name, &h);
     if (id == (int)0xffff8000)
         return 0;
-    void *v = m_60;
+    v = m_60;
     if (!v) {
+        int w = b;
         m_5c = new c_GAM_ptrVec;
         v = m_5c;
         if (!v)
             return 0;
+        return m_60 = ((c_GAM_helpVec *)v)->Add(id, this, &h, b);
     }
     return m_60 = ((c_GAM_helpVec *)v)->Add(id, this, &h, b);
 }

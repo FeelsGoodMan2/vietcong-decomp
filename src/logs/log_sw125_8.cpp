@@ -223,10 +223,11 @@ ulong UNET_Exit()
 }
 
 // next word of a text, returns the position behind it
-// STUB: LOGS 0x10126e60 loop layout
+// FUNCTION: LOGS 0x10126e60
 ulong LOG_10126e60(char *buf, ulong pos, ulong len, char *tok)
 {
     unsigned char *b = (unsigned char *)buf;
+    char *v = buf;
     for (;;) {
         while ((b[pos] < '!' || b[pos] > 0xff) && pos < len)
             pos++;
@@ -236,8 +237,13 @@ ulong LOG_10126e60(char *buf, ulong pos, ulong len, char *tok)
         }
         if (b[pos] != '/' || b[pos + 1] != '/')
             break;
-        while (pos < len && b[++pos] != '\r')
+        while (1) {
+            if (!(pos < len && b[++pos] != '\r')) {
+                break;
+                char *w = tok;
+            }
             ;
+        }
     }
     while (b[pos] > ' ' && b[pos] <= 0xff)
         *tok++ = b[pos++];
@@ -245,7 +251,7 @@ ulong LOG_10126e60(char *buf, ulong pos, ulong len, char *tok)
     return pos;
 }
 
-// STUB: LOGS 0x10126ed0 loop layout
+// FUNCTION: LOGS 0x10126ed0
 ulong LOG_10126ed0(unsigned short *buf, ulong pos, ulong len, unsigned short *tok)
 {
     for (;;) {
@@ -257,8 +263,11 @@ ulong LOG_10126ed0(unsigned short *buf, ulong pos, ulong len, unsigned short *to
         }
         if (buf[pos] != '/' || buf[pos + 1] != '/')
             break;
-        while (pos < len && buf[++pos] != '\n')
+        while (1) {
+            if (!(pos < len && buf[++pos] != '\n'))
+                break;
             ;
+        }
     }
     while (buf[pos] > ' ')
         *tok++ = buf[pos++];

@@ -254,17 +254,20 @@ public:
     unsigned int m_138;
 };
 
-// STUB: GAME 0x10100310 zero register allocation
+// STUB: GAME 0x10100310 SIB base/index order of the m_130 and m_120 stores
 void c_SW37_table::Layout()
 {
     int h;
     m_20->GetMetric(0x16, &h);
-    int w = m_14 / 2 + 1;
-    int k = (unsigned int)(w * 3) / 5;
-    int y = 0;
     int x = 0;
-    unsigned int j = 0;
-    for (unsigned int i = 0; i < m_128; i++) {
+    int i = 0;
+    int w = m_14 / 2 + 1;
+    int k = (unsigned int)(3 * w) / 5;
+    int y = 0;
+    int j = 0;
+    do {
+        if (i >= m_128)
+            break;
         if (i == m_138) {
             m_100 = w;
             m_fc = y;
@@ -285,14 +288,15 @@ void c_SW37_table::Layout()
             m_120[j].h = h;
             m_120[j].w = w - k + 1;
             m_120[j].x = k + x - 1;
-            j++;
             m_130[i].w = k;
+            j++;
         }
         y += m_130[i].h - 1;
-    }
-    m_110 = w;
+        i++;
+    } while (1);
     m_108 = x;
     m_10c = y;
+    m_110 = w;
     m_114 = m_18 - y;
 }
 

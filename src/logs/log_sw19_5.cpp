@@ -536,7 +536,7 @@ void c_COM_Car::Release()
         HeapFree(g_110cb9f0, 0, t);
 }
 
-// STUB: LOGS 0x1002b810 scheduling of the field copies
+// FUNCTION: LOGS 0x1002b810
 void c_COM_Car::WheelAdd(s_NOD *nod, s_SC_Car_AddWheel *w)
 {
     s_WheelPhys p;
@@ -547,32 +547,34 @@ void c_COM_Car::WheelAdd(s_NOD *nod, s_SC_Car_AddWheel *w)
     p.m_24[1] = w->m_18[1];
     p.m_24[2] = w->m_18[2];
     p.m_24[3] = w->m_18[3];
-    p.m_24[4] = w->m_18[4];
+    p.m_44 = 0;
+    p.m_24[4] = (*(4 + w->m_18));
     p.m_24[5] = w->m_18[5];
     p.m_24[6] = w->m_18[6];
     p.m_24[7] = w->m_18[7];
     p.m_4c = w->m_18[8];
-    p.m_50 = w->m_3c != 0;
+    p.m_48 = 0;
+    p.m_50 = 0 != w->m_3c;
     p.m_54[0] = w->m_48[0];
     p.m_54[1] = w->m_48[1];
-    memset(&p.m_dir, 0, sizeof(p.m_dir));
     p.m_54[2] = w->m_48[2];
     p.m_54[3] = w->m_48[3];
-    p.m_44 = 0;
-    p.m_48 = 0;
-    if (w->m_44)
-        p.m_dir.x = -1.0f;
-    else
-        p.m_dir.x = 1.0f;
+    memset(&p.m_dir, 0, sizeof(p.m_dir));
+    p.m_dir.x = (w->m_44) ? -1.0f : 1.0f;
     m_wheel[m_nWheel].m_id = LOG_100a3e80(m_nod->m_ent, &p);
     m_wheel[m_nWheel].m_angle = 0;
     m_wheel[m_nWheel].m_flags = 0;
-    if (w->m_40)
+    if (w->m_40) {
+        w = w;
         m_wheel[m_nWheel].m_flags |= 1;
+        w = w;
+    }
     if (w->m_44)
         m_wheel[m_nWheel].m_flags |= 2;
-    if (w->m_3c)
+    if (w->m_3c) {
         m_wheel[m_nWheel].m_flags |= 4;
+        w = w;
+    }
     m_wheel[m_nWheel].m_y = m_wheel[m_nWheel].m_nod->m_pos->GetRotZ();
     m_nWheel++;
 }

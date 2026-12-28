@@ -681,13 +681,14 @@ uint LOG_1009a150(ulong id)
     return 0;
 }
 
-// STUB: LOGS 0x1009a2b0 register allocation
+// FUNCTION: LOGS 0x1009a2b0
 uint LOG_1009a2b0(ulong id, int seq, void *data, ulong len)
 {
     s_NspSource *p = 0;
-    for (uint i = 0; i < g_10efce88.m_login.m_maxPlayers && !p; i++)
+    for (uint i = 0; i < g_10efce88.m_login.m_maxPlayers && !p; i++) {
         if (g_10efce88.m_src[i].m_id == id && (g_10efce88.m_src[i].m_flags & 1))
             p = &g_10efce88.m_src[i];
+    }
     if (!p)
         return 3;
     if (p->m_count >= 8) {
@@ -710,10 +711,11 @@ uint LOG_1009a2b0(ulong id, int seq, void *data, ulong len)
         }
         q->m_data = HeapAlloc(g_110cb9f0, 0, len);
         LOG_1012ef80(q->m_data, data, len);
-        p->m_lastTime = q->m_time;
         q->m_len = len;
-        p->m_flags &= ~4;
-    } else {
+        p->m_lastTime = q->m_time;
+        p->m_flags = p->m_flags & (~4);
+    }
+    else {
         p->m_flags |= 4;
         p->m_08++;
     }

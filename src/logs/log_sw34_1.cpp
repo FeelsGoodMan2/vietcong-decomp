@@ -266,22 +266,26 @@ int c_COM_sndsw::M_101089b0(c_Vector3 *p1, c_Vector3 *p2, float maxd, unsigned l
     return 1;
 }
 
-// STUB: LOGS 0x10108cb0 m_1c float load order
+// FUNCTION: LOGS 0x10108cb0
 float c_COM_sndsw::M_10108cb0(c_Vector3 *pos, c_Vector3 *cam, unsigned long env, unsigned long env2)
 {
     float d = LOG_DistSq(m_20, *cam);
-    float res = LOG_F(m_1c);
-    if (d < m_40) {
-        float t = (float)sqrt(d) / m_c;
-        c_Vector3 dir = LOG_SubV(*pos, m_20);
-        float k;
-        if (!COL_GetLineCollision(&m_20, &dir, 1, 0, 1))
-            k = 1.0f;
-        else
-            k = 1.0f - g_10ff7d28[env].m_28;
-        return (1.0f - t) * k + res * t;
+    unsigned long v = env;
+    float w = LOG_F(m_1c);
+    float res = w;
+    if (d >= m_40) {
+        return res;
     }
-    return res;
+    w = ((float)sqrt(d) / m_c);
+    c_Vector3 dir = LOG_SubV(*pos, m_20);
+    float k;
+    if (!COL_GetLineCollision(&m_20, &dir, 1, 0, 1))
+        k = 1.0f;
+    else {
+        pos = pos;
+        k = 1.0f - g_10ff7d28[v].m_28;
+    }
+    return k * (1.0f - w) + res * w;
 }
 
 static inline c_COM_sndsw *LOG_NewSndSw(s_NOD *n)

@@ -383,13 +383,17 @@ public:
 };
 extern c_GAM_evq g_1071d050;
 
-// STUB: GAME 0x100d3bb0 switch form
+// FUNCTION: GAME 0x100d3bb0
 void GAM_BF_Callback(unsigned long msg, void *a, void *b)
 {
-    if (msg == 1) {
-        s_GAM_evBF e;
-        e.m_0 = 9;
-        e.m_4 = a;
-        g_1071d050.Push(&e);
+    switch (msg) {
+    case 1:
+        {
+            s_GAM_evBF e;
+            e.m_0 = 9;
+            e.m_4 = a;
+            g_1071d050.Push(&e);
+        }
+        break;
     }
 }

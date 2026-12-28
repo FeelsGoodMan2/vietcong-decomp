@@ -345,16 +345,16 @@ int s_BurnLights::M_100268b0(s_sphere *s, unsigned int n)
     return 0;
 }
 
-// STUB: LOGS 0x10026bd0 order of the global load and the last fmul before the virtual call
+// FUNCTION: LOGS 0x10026bd0
 int s_BurnLights::M_10026bd0(float dt)
 {
     if (m_count > 0) {
         for (int i = 0; i < m_count; i++) {
             m_time[i] -= dt;
             if (!(m_time[i] > 0.0f)) {
-                m_time[i] = Rnd(m_timeMin, m_timeMax);
-                m_int[i] = Rnd(m_intMin, m_intMax);
-                g_1036f8a0->SetLightColor(m_obj[i], m_r * m_int[i], m_g * m_int[i], m_b * m_int[i]);
+                (*(i + m_time)) = Rnd(m_timeMin, m_timeMax);
+                m_int[i] = (Rnd(m_intMin, m_intMax));
+                g_1036f8a0->SetLightColor(m_obj[i], m_int[i] * m_r, m_g * m_int[i], m_b * m_int[i]);
             }
         }
         return 0;
