@@ -284,14 +284,17 @@ int GAM_LoadProfile(char *a, char *b, void *c, char *name)
                                 if (l <= 0x32) {
                                     if (b)
                                         strcpy(b, (char *)out + i);
-                                    for (i = i + l + 1; i < 0x64; i++)
+                                    i = i + l + 1;
+                                    while (1) {
+                                        if (i >= 0x64) {
+                                            BF_FindFileStop(&ff);
+                                            if (c)
+                                                memcpy(c, out, 0x64);
+                                            return 1;
+                                        }
                                         if (out[i] != i)
                                             break;
-                                    if (i == 0x64) {
-                                        BF_FindFileStop(&ff);
-                                        if (c)
-                                            memcpy(c, out, 0x64);
-                                        return 1;
+                                        i++;
                                     }
                                 }
                             }

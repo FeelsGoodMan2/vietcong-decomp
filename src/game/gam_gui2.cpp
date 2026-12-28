@@ -51,9 +51,9 @@ int GUI_ListFind(s_GUI_list *q, unsigned int id, int *out)
     s_GUI_ent **t = q->m_sorted;
     if (t) {
         unsigned int lo = 0;
-        hi = hi - 1;
-        while (hi - lo) {
-            unsigned int mid = (lo + hi) / 2;
+        hi--;
+        while (lo != hi) {
+            unsigned int mid = (hi + lo) / 2;
             w = t[mid];
             if (w->m_id == id)
                 goto found;

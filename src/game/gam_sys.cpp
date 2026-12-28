@@ -5397,32 +5397,36 @@ struct s_GAM_speech {
 
 #define GAM_SPEECH ((s_GAM_speech(*)[109])g_10812678)
 
-// STUB: GAME 0x101c1cd0 original pushes ebx/ebp/esi only after the empty-file check
+// FUNCTION: GAME 0x101c1cd0
 void GAM_LoadSpeech()
 {
     unsigned long n;
     memset(g_10812678, 0, sizeof(g_10812678));
     void *ini = INI_read_file("ini\\speech.txt", "SP", "iii", &n, 0);
-    unsigned int *p;
-    unsigned int i;
-    for (i = 0, p = (unsigned int *)ini; i < n; i++) {
-        unsigned int g = *p++;
-        unsigned int e = *p++;
-        if (g >= 0x20) {
-            COM_message("ini\\speech.txt: group out of range: %d (max is %d)", g, 0x1f);
-            p += 2;
-        } else if (e >= 0x6d) {
-            COM_message("ini\\speech.txt: event out of range: %d (max is %d)", e, 0x6c);
-            p += 2;
-        } else if (GAM_SPEECH[g][e].m_n == 5) {
-            COM_message("ini\\speech.txt: group %d, event %d - too many variations (max is %d)", g, e,
-                        GAM_SPEECH[g][e].m_n);
-            p += 2;
-        } else {
-            GAM_SPEECH[g][e].m_v[GAM_SPEECH[g][e].m_n] = *p++;
-            GAM_SPEECH[g][e].m_n++;
-        }
+    unsigned int i = 0;
+
+    if (i < n) {
+        unsigned int *p = (unsigned int *)ini;
+        do {
+            unsigned int g = *p++;
+            unsigned int e = *p++;
+            if (g >= 0x20) {
+                COM_message("ini\\speech.txt: group out of range: %d (max is %d)", g, 0x1f);
+                p += 2;
+            } else if (e >= 0x6d) {
+                COM_message("ini\\speech.txt: event out of range: %d (max is %d)", e, 0x6c);
+                p += 2;
+            } else if (GAM_SPEECH[g][e].m_n == 5) {
+                COM_message("ini\\speech.txt: group %d, event %d - too many variations (max is %d)", g, e,
+                            GAM_SPEECH[g][e].m_n);
+                p += 2;
+            } else {
+                GAM_SPEECH[g][e].m_v[GAM_SPEECH[g][e].m_n] = *p++;
+                GAM_SPEECH[g][e].m_n++;
+            }
+        } while (++i < n);
     }
+
     INI_release(ini);
 }
 

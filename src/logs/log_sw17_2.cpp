@@ -415,12 +415,14 @@ uint NET_JoinPlayerAsync(void *h, void **players, ulong n, ulong flags, void *da
 // STUB: LOGS 0x1009fd40 register assignment of h/player/result
 uint NET_DisconnectPlayer(void *h, void *player)
 {
+    uint r;
     s_NetConn *c;
+
     NET_Trace("NET_DisconnectPlayer");
     if (!g_10efcef8) {
         return NET_Return("end NET_DisconnectPlayer #1", 9);
     }
-    uint r = NET_GetConn(h, &c);
+    r = NET_GetConn(h, &c);
     if (!NET_OK(r)) {
         return NET_Return("end NET_DisconnectPlayer #2", r);
     }
@@ -428,15 +430,16 @@ uint NET_DisconnectPlayer(void *h, void *player)
         NET_Release(h);
         return NET_Return("end NET_DisconnectPlayer #3", 7);
     }
-    uint r2;
+
     if (c->m_isServer) {
         void *p = 0;
-        r2 = LOG_10130970(c->m_mutex, -1);
-        if (!NET_OK(r2)) {
+        r = LOG_10130970(c->m_mutex, -1);
+        if (!NET_OK(r)) {
             // the original loses the error code here
-            r2 = NET_Release(h);
-            return NET_Return("end NET_KickPlayer #3", r2);
+            r = NET_Release(h);
+            return NET_Return("end NET_KickPlayer #3", r);
         }
+
         s_NetClient *q = c->m_clients;
         while (q) {
             if (q->m_id == player) {
@@ -450,24 +453,26 @@ uint NET_DisconnectPlayer(void *h, void *player)
             NET_Release(h);
             return NET_Return("end NET_DisconnectPlayer #4", 3);
         }
-        if (c->m_isServer) {
-            ulong k = ((ulong)player << 4) + 4;
-            r2 = LOG_1009c950(c, p, 1, &k, 2, 0);
-            if (NET_OK(r2))
-                r2 = LOG_1009cd50(c, player);
+
+        if (!c->m_isServer) {
+            r = 9;
         } else {
-            r2 = 9;
+            ulong k = ((ulong)player << 4) + 4;
+            r = LOG_1009c950(c, p, 1, &k, 2, 0);
+            if (NET_OK(r))
+                r = LOG_1009cd50(c, player);
         }
     } else {
-        r2 = LOG_1009cf40(c, player);
-        if (NET_OK(r2)) {
+        r = LOG_1009cf40(c, player);
+        if (NET_OK(r)) {
             ulong k = ((ulong)player << 4) + 4;
-            r2 = LOG_1009c950(c, (void *)3, 1, &k, 2, 0);
+            r = LOG_1009c950(c, (void *)3, 1, &k, 2, 0);
         }
     }
-    if (!NET_OK(r2)) {
+
+    if (!NET_OK(r)) {
         NET_Release(h);
-        return NET_Return("end NET_DisconnectPlayer #4", r2);
+        return NET_Return("end NET_DisconnectPlayer #4", r);
     }
     NET_Trace("end NET_DisconnectPlayer #5");
     return NET_Release(h);

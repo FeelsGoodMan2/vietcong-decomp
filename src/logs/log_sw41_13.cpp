@@ -38,22 +38,30 @@ void LOG_10086db0()
 {
     s_ItemIter it;
     unsigned int n = 0;
-    c_Vector3 sum(0.0f, 0.0f, 0.0f);
+    c_Vector3 sum;
+
+    sum.x = 0.0f;
+    sum.y = 0.0f;
+    sum.z = 0.0f;
+
     for (s_Item *p = LOG_10086880(&it, 0xb); p; p = LOG_10086980(&it)) {
         c_Vector3 a = p->m_e1 + p->m_pos;
         c_Vector3 b = p->m_e2 + p->m_pos;
         c_Vector3 c = (a + p->m_pos + b) * 0.33333334f;
-        sum.x = c.x + sum.x;
-        sum.y = c.y + sum.y;
-        sum.z = c.z + sum.z;
+
+        sum.x = sum.x + c.x;
+        sum.y = sum.y + c.y;
+        sum.z = sum.z + c.z;
         n++;
     }
+
     if (n) {
         float f = (float)n;
-        sum.x /= f;
-        sum.y /= f;
-        sum.z /= f;
+        sum.x = sum.x / f;
+        sum.y = sum.y / f;
+        sum.z = sum.z / f;
     }
+
     g_10372930->m_offset.x = sum.x - g_10372930->m_center.x;
     g_10372930->m_offset.y = sum.y - g_10372930->m_center.y;
     g_10372930->m_offset.z = sum.z - g_10372930->m_center.z;

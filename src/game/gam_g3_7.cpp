@@ -240,7 +240,15 @@ void ED_EventsSelectator()
 // STUB: GAME 0x10039650 eax/ecx register swap in mask toggle (50.0%)
 void GAM_ED_OnGridPlaneChange(unsigned long mask)
 {
-    g_1022ceb8.m_1c = (g_1022ceb8.m_1c & mask) ? (g_1022ceb8.m_1c & ~mask) : (g_1022ceb8.m_1c | mask);
+    unsigned long planes = g_1022ceb8.m_1c;
+    if (planes & mask)
+        mask = ~mask & planes;
+    else {
+        planes |= mask;
+        mask = planes;
+    }
+    g_1022ceb8.m_1c = mask;
+
     g_1022ceb8.m_e4 = 1;
     COM_REG_SetDword("PTE_ED_PROP_GRID_CONST", (int)g_1022ceb8.m_00);
     COM_REG_SetDword("PTE_ED_PROP_GRID_BLOCK", g_1022ceb8.m_04);

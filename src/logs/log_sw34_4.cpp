@@ -75,12 +75,20 @@ public:
     void M_1010ae10(int a, int b, int c, int d, int e); // 0x1010ae10
 };
 
-// STUB: LOGS 0x1010abf0 register allocation in ctor prologue
+// FUNCTION: LOGS 0x1010abf0
 c_COM_sneak::c_COM_sneak(char *data, unsigned long *size, void *owner)
 {
+    s_sneakA *a = &m_4;
     LOG_SneakStaticInit();
     memset(this, 0, sizeof(c_COM_sneak));
-    SetData(data, size);
+
+    s_sneakData *d = (s_sneakData *)data;
+    *a = d->a;
+    m_34 = d->b;
+    m_50 = d->c;
+    m_80 = d->d;
+    *size = sizeof(s_sneakData);
+
     m_0 = 1;
     m_4c = (int)owner;
     m_7c = 0;

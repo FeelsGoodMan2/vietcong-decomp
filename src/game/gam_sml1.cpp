@@ -442,19 +442,23 @@ void GAM_TouchCells()
 {
     if (g_106c3120)
         g_106c4e48 = 0;
+
     c_Vector3 cam = *g_1077748c->GetCam();
-    for (unsigned int i = 0; i < g_1071ba88; i++) {
-        for (unsigned int j = 0; j < 9; j++) {
-            s_GAM_cellDef *d = g_106c91e8[i].m_0;
+    for (unsigned int i = 0; i < g_1071ba88; ++i) {
+        s_GAM_cellSet *set = &g_106c91e8[i];
+        float *p = &g_10204bb0[0].y;
+        while (p < (float *)((char *)g_10204bb0 + sizeof(g_10204bb0) + sizeof(float))) {
+            s_GAM_cellDef *d = set->m_0;
             if (d->m_c != 0.0f) {
-                int x = (int)((g_10204bb0[j].x * d->m_c + cam.x - g_106c91e8[i].m_18) / d->m_c);
-                int y = (int)((g_10204bb0[j].y * d->m_c + cam.y - g_106c91e8[i].m_20) / d->m_c);
-                if (x >= 0 && x < g_106c91e8[i].m_30 && y >= 0 && y < g_106c91e8[i].m_34) {
-                    int k = g_106c91e8[i].m_30 * y + x;
-                    if (k >= 0 && g_106c91e8[i].m_3c[k].m_0)
-                        g_106c91e8[i].m_3c[k].Touch(&cam);
+                int x = (int)((p[-1] * d->m_c + cam.x - set->m_18) / d->m_c);
+                int y = (int)((*p * d->m_c + cam.y - set->m_20) / d->m_c);
+                if (x >= 0 && x < set->m_30 && y >= 0 && y < set->m_34) {
+                    int k = set->m_30 * y + x;
+                    if (k >= 0 && set->m_3c[k].m_0)
+                        set->m_3c[k].Touch(&cam);
                 }
             }
+            p += 2;
         }
     }
 }
@@ -623,24 +627,29 @@ extern unsigned int g_1080be20[7][7];
 void GAM_InitRanges()
 {
     memset(g_1080be20, 0, sizeof(g_1080be20));
-    unsigned char *t = &g_1021108c[0][0][0];
-    for (unsigned int i = 0; i < 7; i++)
-        for (unsigned int j = 0; j < 7; j++, t += 2) {
-            unsigned int a = t[0];
+
+    unsigned char *t = &g_1021108c[0][0][1];
+    unsigned int *column = &g_1080be20[0][0];
+    do {
+        unsigned int *p = column;
+        for (unsigned int j = 0; j < 7; j++, t += 2, p += 7) {
+            unsigned int a = t[-1];
             if ((unsigned char)a != 0xff) {
-                unsigned int b = t[1];
+                unsigned int b = t[0];
                 unsigned int k;
                 if ((unsigned char)a <= (unsigned char)b) {
                     for (k = (unsigned char)a; k <= (unsigned char)b; k++)
-                        g_1080be20[j][i] += 1 << k;
+                        *p += 1 << k;
                 } else {
                     for (k = (unsigned char)a; k <= 31; k++)
-                        g_1080be20[j][i] += 1 << k;
+                        *p += 1 << k;
                     for (k = 0; k <= (unsigned char)b; k++)
-                        g_1080be20[j][i] += 1 << k;
+                        *p += 1 << k;
                 }
             }
         }
+        column++;
+    } while (t < &g_1021108c[0][0][1] + sizeof(g_1021108c));
 }
 
 // STUB: GAME 0x101a9f10 order of the position copy

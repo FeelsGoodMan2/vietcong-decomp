@@ -296,22 +296,36 @@ void LOG_10087300()
     s_LM_face *f = LMV_FirstSelected(&it);
     if (!f)
         return;
+
     s_LM_face *p = g_10372924->m_6c->m_arr;
     for (unsigned int i = 0; i < g_10372924->m_6c->m_n; i++, p++)
         p->m_ec = -2;
+
     {
         s_ItemIter it2;
         for (s_LM_face *a = FIRST(&it2, 0xb); a; a = NEXT(&it2))
             a->m_0 &= ~0x10;
     }
+
     unsigned int k = it.m_idx - 1;
     while (k && f[-1].m_8 == f->m_8 && f[-1].m_c == f->m_c) {
         k--;
         f--;
     }
+
     int count = 1;
-    for (unsigned int j = k + 1; j < g_10372924->m_6c->m_n && f[count].m_8 == f->m_8 && f[count].m_c == f->m_c; j++)
+    unsigned int j = k + 1;
+    s_LM_face *q = f + 1;
+    while (1) {
+        if (j >= g_10372924->m_6c->m_n)
+            break;
+        if (q->m_8 != f->m_8 || q->m_c != f->m_c)
+            break;
         count++;
+        j++;
+        q++;
+    }
+
     void *x;
     void *y;
     LOG_1007a150(&x, &y, (s_UWpatch *)f, count);
@@ -347,24 +361,24 @@ void LOG_100874a0()
     LOG_1008b760();
 }
 
-// STUB: LOGS 0x10088570 store scheduling of the bitmap header
+// FUNCTION: LOGS 0x10088570
 void LOG_10088570(void *p)
 {
     HDC dc = GetDC(g_10372930->m_hwnd);
     s_LMbits *b = (s_LMbits *)p;
     BITMAPINFO bmi;
     BITMAPINFOHEADER &bi = bmi.bmiHeader;
+    bi.biSizeImage = b->m_size;
+    bi.biBitCount = 24;
+    bi.biClrImportant = 0;
+    bi.biClrUsed = 0;
+    bi.biCompression = 0;
+    bi.biPlanes = 1;
     bi.biSize = 0x28;
     bi.biWidth = b->m_w;
     bi.biHeight = b->m_h;
-    bi.biPlanes = 1;
-    bi.biBitCount = 24;
-    bi.biCompression = 0;
-    bi.biSizeImage = b->m_size;
     bi.biXPelsPerMeter = 0;
     bi.biYPelsPerMeter = 0;
-    bi.biClrUsed = 0;
-    bi.biClrImportant = 0;
     SetDIBitsToDevice(dc, 0, 0, b->m_w, b->m_h, 0, 0, 0, b->m_h, b->m_bits, &bmi, 0);
     ReleaseDC(g_10372930->m_hwnd, dc);
 }

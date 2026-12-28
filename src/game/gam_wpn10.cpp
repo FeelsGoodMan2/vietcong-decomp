@@ -409,7 +409,7 @@ void GAM_MissileHitFx(c_Vector3 *pos, s_GAM_misT *w, c_Vector3 *dir, c_COM_ColMa
     if (g->m_4) {
         d = *dir;
         d.z = 0.001f;
-        float l = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        float l = (float)sqrt(d.y * d.y + d.x * d.x + d.z * d.z);
         if (l > 0.0f) {
             l = 1.0f / l;
             d.x *= l;
@@ -524,25 +524,32 @@ s_GAM_useObj *GAM_FindUse(c_GAM_plyA *p)
 {
     c_Vector3 pos;
     pos = p->GetHeadPos(0);
+
     c_Vector3 dir;
     p->GetDir(&dir, 0, 0);
-    unsigned int i;
-    for (i = 0; i < g_1083034c; i++) {
-        s_GAM_useObj *o = g_1082e494[i];
-        if (!o->m_a4 && o->m_5c) {
-            c_GAM_wnodeA *nd = o->m_5c->m_4;
-            s_GAM_matA m;
-            nd->GetWorld(&m);
-            c_Vector3 q;
-            q = GAM_MatPosA(&nd->m_c);
-            if (V_DistR(pos, q) <= o->m_6c) {
-                c_Vector3 near1;
-                CALC_NearestPointLine(&q, &pos, &dir, &near1);
-                if (V_DistR(q, near1) <= o->m_68)
-                    return g_1082e494[i];
+
+    unsigned int i = 0;
+    if (i < g_1083034c) {
+        do {
+            s_GAM_useObj *o = g_1082e494[i];
+            if (!o->m_a4 && o->m_5c) {
+                c_GAM_wnodeA *nd = o->m_5c->m_4;
+                s_GAM_matA m;
+                nd->GetWorld(&m);
+
+                c_Vector3 q;
+                q = GAM_MatPosA(&nd->m_c);
+                if (V_DistR(pos, q) <= o->m_6c) {
+                    c_Vector3 near1;
+                    CALC_NearestPointLine(&q, &pos, &dir, &near1);
+                    if (V_DistR(q, near1) <= o->m_68)
+                        return g_1082e494[i];
+                }
             }
-        }
+            ++i;
+        } while (i < g_1083034c);
     }
+
     return 0;
 }
 

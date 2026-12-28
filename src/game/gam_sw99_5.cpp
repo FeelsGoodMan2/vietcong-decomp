@@ -306,29 +306,41 @@ void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
 int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
 {
     c_weap *w = m_0->GetWeapon();
-    if (!w || !w->m_0)
+    if (w == 0)
         return 0;
-    unsigned int n = 0;
     s_GAM_wpnDef99 *def = w->m_0;
+    if (def == 0)
+        return 0;
+
     s_GAM_wpnEntry *list[8];
+    unsigned int n = 0;
     unsigned int i, j;
+
     if (m_1d8 > 0.0f) {
-        for (i = 0; i < def->m_110; i++) {
+        i = 0;
+        while (i < def->m_110) {
             s_GAM_wpnBatch *b = &def->m_114[i];
-            for (j = 0; j < b->m_bc; j++) {
+            j = 0;
+            while (j < b->m_bc) {
                 s_GAM_wpnEntry *e = &b->m_c0[j];
                 if (e->m_0 == 0.0f && e->m_4 == 0.0f)
                     list[n++] = e;
+                j++;
             }
+            i++;
         }
-    } else if (m_280) {
-        for (i = 0; i < def->m_110; i++) {
+    } else if (m_280 != 0) {
+        i = 0;
+        while (i < def->m_110) {
             s_GAM_wpnBatch *b = &def->m_114[i];
-            for (j = 0; j < b->m_bc; j++) {
+            j = 0;
+            while (j < b->m_bc) {
                 s_GAM_wpnEntry *e = &b->m_c0[j];
                 if (e->m_0 < 0.0f && e->m_4 < 0.0f)
                     list[n++] = e;
+                j++;
             }
+            i++;
         }
     } else {
         c_Vector3 to = *pos;
@@ -337,16 +349,22 @@ int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
         float dy = from.y - to.y;
         float dz = from.z - to.z;
         float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
-        for (i = 0; i < def->m_110; i++) {
+
+        i = 0;
+        while (i < def->m_110) {
             s_GAM_wpnBatch *b = &def->m_114[i];
-            for (j = 0; j < b->m_bc; j++) {
+            j = 0;
+            while (j < b->m_bc) {
                 s_GAM_wpnEntry *e = &b->m_c0[j];
                 if (e->m_0 <= d && e->m_4 >= d)
                     list[n++] = e;
+                j++;
             }
+            i++;
         }
     }
-    if (!n)
+
+    if (n == 0)
         return 0;
     i = rand() % n;
     m_1c4 = 0;
@@ -452,13 +470,15 @@ void c_GAM_aiCfg::Init(void *p)
     I(0x320) = 0;
     I(0x324) = 0;
     I(0x328) = 0;
-    I(0x324) = 0;
+    ((s_GAM_cfg5 *)((char *)this + 0x320))->m_4 = 0;
     I(0x32c) = 0;
     I(0xb30) = 0x7f7fffff;
     I(0xb34) = 0;
-    memset(&S(s_GAM_cfg5, 0x1b8), 0, sizeof(s_GAM_cfg5));
-    S(s_GAM_cfg5, 0x1b8).m_4 = 4;
-    memset(&S(s_GAM_cfg4, 0x2e4), 0, sizeof(s_GAM_cfg4));
+    s_GAM_cfg5 *cfg5 = (s_GAM_cfg5 *)((char *)this + 0x1b8);
+    memset(cfg5, 0, sizeof(*cfg5));
+    cfg5->m_4 = 4;
+    s_GAM_cfg4 *cfg4 = (s_GAM_cfg4 *)((char *)this + 0x2e4);
+    memset(cfg4, 0, sizeof(*cfg4));
     memset(&S(s_GAM_cfg9, 0x1e8), 0, sizeof(s_GAM_cfg9));
     I(0x20c) = 1;
     I(0x284) = 0;
@@ -481,10 +501,9 @@ void c_GAM_aiCfg::Init(void *p)
     I(0xcc0) = 0;
     I(0xd88) = 0;
     I(0xd8c) = 0;
-    float r2 = r * 6.10370189e-05f - 1.0f;
     I(0xdb4) = 0;
     S(short, 0xdb8) = 0;
-    F(0xc08) = r2 + r2 + 5.0f;
+    F(0xc08) = (r * 6.10370189e-05f - 1.0f) * 2.0f + 5.0f;
     memset(&S(s_GAM_cfg3, 0xdbc), 0, sizeof(s_GAM_cfg3));
     r = (float)rand();
     void *owner = S(void *, 0);

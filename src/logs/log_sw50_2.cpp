@@ -127,8 +127,16 @@ c_LogInteger LOG_100ed2c0(const c_LogInteger &a, const c_LogInteger &n)
     return g[i == 0 ? 2 : i - 1];
 }
 
+static __forceinline int LOG_IsNegative(const c_LogInteger &v)
+{
+    short precision = *(int *)&global_precision;
+    return (short)v.Reg()[precision - 1] < 0;
+}
+
 // STUB: LOGS 0x100ebaa0 complete logic; register allocation of the precision counter in the inlined negations
-void LOG_100ebaa0(c_LogInteger &remainder, c_LogInteger &quotient, const c_LogInteger &dividend, const c_LogInteger &divisor, int isSigned)
+void LOG_100ebaa0(c_LogInteger &remainder, c_LogInteger &quotient,
+                  const c_LogInteger &dividend, const c_LogInteger &divisor,
+                  int isSigned)
 {
     int err;
     if (isSigned == 1) {
@@ -137,11 +145,11 @@ void LOG_100ebaa0(c_LogInteger &remainder, c_LogInteger &quotient, const c_LogIn
         x = dividend;
         c_LogInteger y;
         y = divisor;
-        if (dividend.IsNegative()) {
+        if (LOG_IsNegative(dividend)) {
             mp_neg(x.Reg());
             neg = 1;
         }
-        if (divisor.IsNegative()) {
+        if (LOG_IsNegative(divisor)) {
             mp_neg(y.Reg());
             neg = !neg;
         }
@@ -155,7 +163,8 @@ void LOG_100ebaa0(c_LogInteger &remainder, c_LogInteger &quotient, const c_LogIn
             }
         }
     } else {
-        err = mp_udiv(remainder.Reg(), quotient.Reg(), dividend.Reg(), divisor.Reg());
+        err = mp_udiv(remainder.Reg(), quotient.Reg(),
+                      dividend.Reg(), divisor.Reg());
     }
     if (err < 0)
         throw c_DivideByZero();

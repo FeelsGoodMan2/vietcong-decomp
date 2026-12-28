@@ -423,6 +423,7 @@ c_COM_BURN_obj *COM_BURNOBJ_Duplicate(c_COM_BURN_obj *src, s_NOD *nod)
     o->m_nod = nod;
     o->m_fx = src->m_fx;
     o->m_fx->m_refs++;
+
     c_BurnSph *s = (c_BurnSph *)NEW(sizeof(c_BurnSph));
     o->m_sph = s;
     c_POS *node = nod->m_pos;
@@ -433,9 +434,8 @@ c_COM_BURN_obj *COM_BURNOBJ_Duplicate(c_COM_BURN_obj *src, s_NOD *nod)
     s->m_node = node;
     s->m_world = s->m_pos;
     s->m_flags |= 4;
-    c_BurnSph *q = src->m_sph;
-    c_BurnSph *d = o->m_sph;
-    d->Set(q->m_pos, q->m_r);
+
+    o->m_sph->Set(src->m_sph->m_pos, src->m_sph->m_r);
     ListAdd(o);
     return o;
 }

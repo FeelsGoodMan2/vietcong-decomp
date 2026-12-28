@@ -460,29 +460,34 @@ public:
     s_ED_grp m_grp[1];
 };
 
-// STUB: GAME 0x10088540 scratch register rotation
+// FUNCTION: GAME 0x10088540
 void c_ED_groups::Save(FILE *f, int old)
 {
     int mark;
+
     if (!old) {
         mark = -1;
         fwrite_safe(&mark, 1, 4, f);
     }
     fwrite_safe(&m_num, 1, 4, f);
+
     int none[2] = { 0, 0 };
     for (unsigned int i = 0; i < m_num; i++) {
-        fwrite_safe(m_grp[i].m_name, 1, 0x20, f);
-        fwrite_safe(&m_grp[i].m_num, 1, 4, f);
-        for (unsigned int j = 0; j < m_grp[i].m_num; j++) {
-            fwrite_safe(&m_grp[i].m_refs[j].m_id, 1, 4, f);
-            s_ED_clip *o = m_grp[i].m_refs[j].m_obj;
+        s_ED_grp *g = &m_grp[i];
+        fwrite_safe(g->m_name, 1, 0x20, f);
+        fwrite_safe(&g->m_num, 1, 4, f);
+
+        for (unsigned int j = 0; j < g->m_num; j++) {
+            fwrite_safe(&g->m_refs[j].m_id, 1, 4, f);
+            s_ED_clip *o = g->m_refs[j].m_obj;
             if (o)
                 fwrite_safe((char *)o + 0x50, 1, 8, f);
             else
                 fwrite_safe(none, 1, 8, f);
         }
+
         if (!old)
-            fwrite_safe(&m_grp[i].m_28, 1, 4, f);
+            fwrite_safe(&g->m_28, 1, 4, f);
     }
 }
 

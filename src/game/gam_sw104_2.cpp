@@ -256,6 +256,7 @@ int GAM_ParseVersion(char *name, s_GAM_verTxt *v)
 {
     s_GAM_verTxt res;
     DWORD size;
+    int num;
     GAM_ZeroMem(&res, sizeof(res));
     HANDLE h = GAM_OpenFile(name, 1);
     if (!h)
@@ -281,27 +282,29 @@ int GAM_ParseVersion(char *name, s_GAM_verTxt *v)
         if (buf[k] == '\n')
             buf[k] = 0;
     }
-    for (unsigned int i = 0; i < size;) {
+    unsigned int i = 0;
+    while (i < size) {
         char *line = buf + i;
         int len = GAM_StrLen(line);
         if (len && (unsigned int)GAM_Split(line, line, "=") > 1) {
             char *val = line + GAM_StrUpr(line) + 1;
             if (!GAM_StrCmpI(VER_Trim(line), "VERSION")) {
-                int num;
                 val = VER_Trim(val);
                 if (GAM_Split(val, val, ".") != 2)
                     goto bad;
                 if (GAM_AToI(&num, val))
                     goto bad;
                 res.m_4 = num * 100;
-                if (GAM_AToI(&num, val + GAM_StrLen(val) + 1))
+                char *tail = val + GAM_StrLen(val) + 1;
+                if (GAM_AToI(&num, tail))
                     goto bad;
-                res.m_4 += num;
+                res.m_4 = res.m_4 + num;
             }
         }
-        i += len + 1;
+        i = i + (unsigned int)len + 1;
     }
-    *v = res;
+    v->m_0 = res.m_0;
+    v->m_4 = res.m_4;
     return 0;
 bad:
     if (buf)

@@ -421,7 +421,7 @@ public:
     int m_1b8;
 };
 
-// STUB: GAME 0x10100fe0 store order
+// FUNCTION: GAME 0x10100fe0
 void c_GAM_w8974::Layout()
 {
     int fh;
@@ -467,6 +467,6 @@ void c_GAM_w8974::Layout()
     }
     m_1a4.x = 0;
     m_1a4.y = m_114.h - 1;
-    m_1a4.w = m_114.w;
+    m_1a4.w = w + 1;
     m_1a4.h = m_18 - m_1a4.y;
 }

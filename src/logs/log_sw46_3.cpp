@@ -79,8 +79,33 @@ static __forceinline int CountBits(const unit *base)
     return bits;
 }
 
-// STUB: LOGS 0x100efc80 original spills the bit mask, ours the precision counter
+// FUNCTION: LOGS 0x100efc80
 int c_LogInteger::BitCount() const
 {
-    return CountBits(m_reg);
+    int bits;
+    int prec;
+    unit bitmask;
+    const unit *r = m_reg;
+
+    prec = *(int *)&global_precision;
+    r += (short)prec - 1;
+    do {
+        if (*r--)
+            break;
+    } while ((short)--prec);
+
+    if (!(short)prec)
+        return 0;
+
+    prec = (short)prec;
+    bits = prec << 4;
+    r = m_reg;
+    r += prec - 1;
+    bitmask = 0x8000;
+    while (!(*r & bitmask)) {
+        bitmask >>= 1;
+        --bits;
+    }
+
+    return bits;
 }

@@ -430,13 +430,17 @@ void c_ED_groups::RemoveAt(unsigned int i)
     }
 }
 
-// STUB: GAME 0x100888a0 group pointer biased to the selection field
+// FUNCTION: GAME 0x100888a0
 void c_ED_groups::ClearMark8000()
 {
-    for (unsigned int i = 0; i < m_count; i++) {
-        s_ED_group *g = &m_groups[i];
-        for (unsigned int j = 0; j < g->m_numSel; j++) {
-            s_ED_sel *sel = &g->m_sel[j];
+    unsigned int i = 0;
+    if (i >= m_count)
+        return;
+
+    s_ED_sel **p = &m_groups[0].m_sel;
+    do {
+        for (unsigned int j = 0; j < ((unsigned int *)p)[-1]; j++) {
+            s_ED_sel *sel = &p[0][j];
             s_ED_ent *e = sel->m_ent;
             if (!e) {
                 s_ED_entSlot *slot = g_edSlots[sel->m_idx];
@@ -448,7 +452,9 @@ void c_ED_groups::ClearMark8000()
             }
             e->m_58 &= ~0x8000;
         }
-    }
+        i++;
+        p += 11;
+    } while (i < m_count);
 }
 
 // FUNCTION: GAME 0x1008ab50

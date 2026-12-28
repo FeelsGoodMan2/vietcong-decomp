@@ -127,7 +127,7 @@ char LOG_1007d000(char *p, int unused, int *left); // 0x1007d000
 int LOG_1007d070(HANDLE h, c_LM_page *p); // 0x1007d070
 int LOG_1007d4f0(s_LM_mat *mat, s_UWpatch *faces, unsigned int n); // 0x1007d4f0
 
-// STUB: LOGS 0x100796f0 register allocation
+// FUNCTION: LOGS 0x100796f0
 void LOG_100796f0(c_Vector3 *buf, int *count, c_Vector3 *v)
 {
     COM_fpu_set();
@@ -136,6 +136,7 @@ void LOG_100796f0(c_Vector3 *buf, int *count, c_Vector3 *v)
         *count = 1;
         return;
     }
+
     float key = LOG_10079510(v);
     if (*count == 1) {
         if (LOG_100794c0(buf, v))
@@ -149,21 +150,32 @@ void LOG_100796f0(c_Vector3 *buf, int *count, c_Vector3 *v)
         *count = 2;
         return;
     }
+
     if (*count == 2) {
         if (LOG_100794c0(&buf[0], v))
             return;
         if (LOG_100794c0(&buf[1], v))
             return;
     }
+
     int idx = LOG_10079530(buf, 0, *count - 1, v, key);
     if (idx == -1)
         return;
+
     if (LOG_10079510(&buf[idx]) < key)
         idx++;
+
     if ((unsigned int)*count > (unsigned int)idx) {
-        for (unsigned int j = *count; j > (unsigned int)idx; j--)
-            buf[j] = buf[j - 1];
+        c_Vector3 *p = buf + *count;
+        c_Vector3 *q = p - 1;
+        int n = *count - idx;
+        do {
+            *p = *q;
+            --p;
+            --q;
+        } while (--n);
     }
+
     buf[idx] = *v;
     (*count)++;
 }

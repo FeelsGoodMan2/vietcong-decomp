@@ -636,6 +636,7 @@ void GAM_RenderNodeRec(s_NOD *n)
     if (n->m_7c == 1) {
         c_ED_renObj13 *obj = (c_ED_renObj13 *)n->m_80;
         s_ED_sph13 *sp = obj->m_sph;
+
         if ((sp->m_flags & 4) || IsDirty4_13(sp->m_wn)) {
             sp->m_flags &= ~4;
             c_GAM_wnode13 *wn = sp->m_wn;
@@ -648,9 +649,11 @@ void GAM_RenderNodeRec(s_NOD *n)
 
         s_ED_sph13 *sp2 = obj->m_sph;
         c_GAM_wnode13 *wn = sp2->m_wn;
+
         if ((wn->m_flags & 8) || (wn->m_parent && wn->m_parent->IsFlag8())) {
             for (unsigned int i = 0; i < wn->m_numDeps; i++)
                 *wn->m_deps[i] |= 8;
+
             wn->m_flags &= ~8;
             if (wn->m_parent) {
                 wn->m_parent->GetScale(&wn->m_scale);
@@ -659,13 +662,14 @@ void GAM_RenderNodeRec(s_NOD *n)
                     wn->m_scale.y *= wn->m_trs->scale.y;
                     wn->m_scale.z *= wn->m_trs->scale.z;
                 }
+            } else if (wn->m_trs) {
+                wn->m_scale.x = wn->m_trs->scale.x;
+                wn->m_scale.y = wn->m_trs->scale.y;
+                wn->m_scale.z = wn->m_trs->scale.z;
             } else {
-                if (wn->m_trs) {
-                    wn->m_scale = wn->m_trs->scale;
-                } else {
-                    wn->m_scale.x = wn->m_scale.y = wn->m_scale.z = 1.0f;
-                }
+                wn->m_scale.x = wn->m_scale.y = wn->m_scale.z = 1.0f;
             }
+
             wn->m_maxScale = MAX2_13(wn->m_scale.x, MAX2_13(wn->m_scale.y, wn->m_scale.z));
         }
 

@@ -203,7 +203,7 @@ int GAM_GetOrder10(int *out, unsigned int *n);                          // 0x101
 struct s_GAM_invHead { unsigned int m_magic; unsigned int m_ver; unsigned int m_sec; };
 struct s_GAM_invSec { unsigned int m_magic; int m_04, m_08; unsigned int m_count; };
 
-// STUB: GAME 0x1010af50 ebx/edi swapped
+// FUNCTION: GAME 0x1010af50
 int GAM_OPT_GetInventorySettings(unsigned long *ids, unsigned long *n)
 {
     char path[260];
@@ -259,10 +259,11 @@ int GAM_OPT_GetInventorySettings(unsigned long *ids, unsigned long *n)
             return 0;
         }
     }
-    unsigned int old = *n;
-    *n = cnt;
-    if (old < cnt)
+    if (*n < cnt) {
+        *n = cnt;
         return 0;
+    }
+    *n = cnt;
     if (!ids)
         return 0;
     if (sec.m_count) {
@@ -590,27 +591,33 @@ int GUI_OPT_AUDIO_GetSNDSInitData(unsigned long dev, s_SNDS_InitData *t, int *lv
         GAM_LoadAudioCfg(0);
     if (dev > 5)
         dev = 5;
+
     t->m_08 = cap.m_00;
     float v = (float)dev * 0.2f;
     t->m_18 = 0xfa - (int)(v * 170.0f);
+
     MEMORYSTATUS ms;
     GlobalMemoryStatus(&ms);
     t->m_14 = GAM_Round((float)(ms.dwAvailPhys / 5) * v) + ms.dwAvailPhys / 5;
     if (t->m_14 < 0xf00000)
         t->m_14 = 0xf00000;
+
     if (dev == 5) {
         if (cap.m_10 > g_10208998[4] + 2) {
             t->m_04 = cap.m_10 - 1;
             if (cap.m_00)
-                t->m_04 = cap.m_10 - 2;
-        } else
+                t->m_04--;
+        } else {
             t->m_04 = g_10208998[4];
+        }
     } else if (dev == 0) {
         t->m_04 = g_10208998[0];
         if (cap.m_00)
             t->m_04--;
-    } else
+    } else {
         t->m_04 = g_10208998[dev];
+    }
+
     if (lvl) {
         *lvl = 1;
         if (g_1071cc1c)

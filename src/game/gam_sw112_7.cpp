@@ -226,7 +226,7 @@ public:
     void *m_1b0, *m_1b4;
 };
 
-// STUB: GAME 0x100f7f30 stack layout, logic complete
+// FUNCTION: GAME 0x100f7f30
 void c_GAM_f7f30::Func_100f7f30()
 {
     if (!m_190)
@@ -244,8 +244,8 @@ void c_GAM_f7f30::Func_100f7f30()
     ((c_GAM_pair *)m_104)->GetSize((int *)&p.w, (int *)&p.h);
     if (m_1a4 == 1) {
         unsigned int dw = p.w / 20;
-        p.w -= dw;
         p.x += dw >> 1;
+        p.w -= dw;
         unsigned int dh = p.h / 10;
         p.y += (dh * 3) >> 2;
         p.h -= dh;
@@ -257,8 +257,8 @@ void c_GAM_f7f30::Func_100f7f30()
     s_GAM_txtEnt *e;
     if (GAM_10023b60(m_1b0, key, &e))
         return;
-    p.m_0 = e->m_0;
     int num = e->m_c;
+    p.m_0 = e->m_0;
     GAM_10023ba0(m_1b0, key);
     p.m_4 = 0;
     int b = m_108->Get108();

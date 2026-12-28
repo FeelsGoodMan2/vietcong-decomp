@@ -218,7 +218,7 @@ int c_GUI_track::SetKey(int id, s_GUI_key *k, int rel)
     return 0;
 }
 
-// STUB: GAME 0x100302c0 ebx saved before the first strlen in the original
+// FUNCTION: GAME 0x100302c0
 int GUI_GetSelFile(char *src, char *dst, int idx)
 {
     int n = strlen(src);
@@ -230,7 +230,9 @@ int GUI_GetSelFile(char *src, char *dst, int idx)
             if (!strlen(src + pos))
                 return i;
         }
-        strcpy(dst, src + pos);
+        char *p = src + pos;
+        int len = strlen(p) + 1;
+        memcpy(dst, p, len);
         if (strlen(dst))
             return i;
         return i - 1;
@@ -238,7 +240,9 @@ int GUI_GetSelFile(char *src, char *dst, int idx)
     n = strlen(src);
     while (src[n] != '\\')
         n--;
-    strcpy(dst, src + n + 1);
+    char *p = src + n + 1;
+    int len = strlen(p) + 1;
+    memcpy(dst, p, len);
     return 0;
 }
 
@@ -348,9 +352,13 @@ public:
 int c_GUI_memo2::Clear()
 {
     s_GUI_scrollInfo s;
-    m_f8 = m_100 = 0;
-    for (unsigned int i = 0; i < m_num; i++)
+    unsigned int i;
+
+    m_f8 = 0;
+    m_100 = 0;
+    for (i = 0; i < m_num; i++)
         delete m_rows[i];
+
     m_num = 0;
     GAM_ZeroMem(m_rows, m_max * 4);
     Select(0xeeeeeeee, 1);

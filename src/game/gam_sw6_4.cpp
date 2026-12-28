@@ -266,6 +266,31 @@ public:
 
 float SC_NOD_GetWorldRotZ(s_GAM_nodP *n);                  // 0x101be9c0
 
+static __forceinline c_Vector3 GAM_MatrixPoint(c_GAM_nodeP *n, c_Vector3 v)
+{
+    s_GAM_matP world;
+    n->GetWorld(&world);
+
+    s_GAM_matP *m = &n->m_c;
+    c_Vector3 r;
+    float x = v.x;
+    float y = v.y;
+    float z = v.z;
+
+    if (!m)
+        return v;
+
+    float w = 1.0f / (y * m->m[1][3] + x * m->m[0][3]
+                    + z * m->m[2][3] + m->m[3][3]);
+    r.x = (y * m->m[1][0] + x * m->m[0][0]
+         + z * m->m[2][0] + m->m[3][0]) * w;
+    r.y = (y * m->m[1][1] + x * m->m[0][1]
+         + z * m->m[2][1] + m->m[3][1]) * w;
+    r.z = (y * m->m[1][2] + x * m->m[0][2]
+         + z * m->m[2][2] + m->m[3][2]) * w;
+    return r;
+}
+
 // STUB: GAME 0x1017d320 operand order in the matrix transform
 int c_GAM_plP::LeaveHeli(int now, c_Vector3 *pos)
 {
@@ -276,26 +301,31 @@ int c_GAM_plP::LeaveHeli(int now, c_Vector3 *pos)
         PX->m_28 = ANIM_LEN(PP(s_GAM_anim *, s, 0x78));
         return 1;
     }
+
     s_GAM_nodP **h = (s_GAM_nodP **)m_18;
     c_Vector3 p;
     if (pos)
         p = *pos;
     else {
-        p = GAM_NodPointP((*h)->m_4, s->m_1c);
+        p = GAM_MatrixPoint((*h)->m_4, s->m_1c);
         m_100 = m_104 = m_fc = SC_NOD_GetWorldRotZ(*h) + PP(float, s, 0x70);
     }
+
     Stand(p);
     s->m_0 = 0;
     if (s->m_a0)
         s->m_a0->Clear();
-    PX->m_504[0] = 0;
-    PX->m_504[1] = 0;
-    PX->m_504[2] = 0;
-    PX->m_504[3] = 0;
-    PX->m_514[0] = 1.0f;
-    PX->m_514[1] = 1.0f;
-    PX->m_514[2] = 1.0f;
-    PX->m_514[3] = 1.0f;
+
+    int zero = 0;
+    PX->m_504[0] = zero;
+    PX->m_504[1] = zero;
+    PX->m_504[2] = zero;
+    PX->m_504[3] = zero;
+    float one = 1.0f;
+    PX->m_514[0] = one;
+    PX->m_514[1] = one;
+    PX->m_514[2] = one;
+    PX->m_514[3] = one;
     PX->m_500 = 1;
     return 1;
 }

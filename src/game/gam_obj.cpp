@@ -2334,12 +2334,10 @@ public:
     int m_100;                      // +0x100
 };
 
-// STUB: GAME 0x1000f4f0 case bodies laid out in the opposite order
+// FUNCTION: GAME 0x1000f4f0
 int GAM_ValNodeMsg(int id, c_GAM_valNode *n, unsigned int msg, int v)
 {
     switch (msg) {
-    default:
-        return 0;
     case 0x402:
         n->m_100 = v;
         n->MarkDirty();
@@ -2347,9 +2345,9 @@ int GAM_ValNodeMsg(int id, c_GAM_valNode *n, unsigned int msg, int v)
     case 0x401:
         n->m_100 = v;
         n->MarkDirty();
-        return 1;
+        break;
     }
-    return 0;
+    return 1;
 }
 
 class c_GAM_rangeNode : public c_GAM_nodeEx {

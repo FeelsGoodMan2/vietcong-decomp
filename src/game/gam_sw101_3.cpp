@@ -181,21 +181,33 @@ int GAM_AniAdd1(char *o, c_Vector3 *p, float r, unsigned int n, float t, float a
         if (!l->m_5c) {
             if (!l->m_4.Open(g_102030d0))
                 return -1;
-            if (!l->m_4.Put(0, SKE_LoadAnimData(g_102030d4))) { l->m_4.Clear(); return -2; }
-            if (!l->m_4.Put(1, SKE_LoadAnimData(g_102030d8))) { l->m_4.Clear(); return -5; }
+            if (!l->m_4.Put(0, SKE_LoadAnimData(g_102030d4))) {
+                l->m_4.Clear();
+                return -2;
+            }
+            if (!l->m_4.Put(1, SKE_LoadAnimData(g_102030d8))) {
+                l->m_4.Clear();
+                return -5;
+            }
             l->m_5c = 1;
         }
+
         s_GAM_fxAg *g = (s_GAM_fxAg *)GAM_101d5acf(sizeof(s_GAM_fxAg));
         if (!g) {
             l->m_4.Clear();
             l->m_5c = 0;
             return -5;
         }
+
         g->m_0 = *p;
-        g->m_c = t < 0.001f ? 100000.0f : t;
+        if (t < 0.001f)
+            g->m_c = 100000.0f;
+        else
+            g->m_c = t;
         g->m_10 = NULL;
         g->m_14 = l->m_0;
         l->m_0 = g;
+
         do {
             s_GAM_fxAi *d = (s_GAM_fxAi *)GAM_101d5acf(sizeof(s_GAM_fxAi));
             if (!d)

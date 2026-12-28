@@ -265,7 +265,7 @@ public:
     int m_118;                      // +0x118
 };
 
-// STUB: GAME 0x10012710 slot and register order in the last record update
+// FUNCTION: GAME 0x10012710
 c_GAM_w8250::c_GAM_w8250(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     if (m_1c) {
@@ -306,8 +306,10 @@ c_GAM_w8250::c_GAM_w8250(s_GAM_rcInit *p) : c_GAM_wnd(p)
     m_f0->SetSlot2(1, m_54);
     s.m_00 += m_118;
     s.m_04 += m_118;
-    s.m_08 -= m_118 * 2;
-    s.m_0c -= m_118 * 2 + *hp;
+    int n = m_118 * 2;
+    s.m_08 -= n;
+    n += *hp;
+    s.m_0c -= n;
     m_f4 = new c_GAM_w8360(&s);
     m_f4->SetId(0);
     m_f4->SetSlot2(1, 0);

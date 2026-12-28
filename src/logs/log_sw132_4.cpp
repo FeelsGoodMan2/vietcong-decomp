@@ -394,12 +394,13 @@ uint LOG_100965a0(void *h, void *player, s_NetConnectionInfo *out)
     HRESULT hr;
     if (conn.m_isServer) {
         s_Dp8Node node;
-        r = DP8_GetNode(h, player, &node);
-        if (!NET_OK(r)) {
+        uint nodeResult = DP8_GetNode(h, player, &node);
+        if (!NET_OK(nodeResult)) {
             LOG_10092a40(h, 0);
             NET_Trace("!NET_DP8_GetConnectionInfo(0x%04d) #2", h);
-            return r;
+            return nodeResult;
         }
+        r = nodeResult;
         NET_Trace("NET_DP8_GetConnectionInfo(0x%04d) - Server->GetConnectionInfo()", h);
         hr = conn.m_server->GetConnectionInfo(node.m_dpnid, &info, 0);
     } else {
@@ -409,10 +410,10 @@ uint LOG_100965a0(void *h, void *player, s_NetConnectionInfo *out)
     if (hr < 0) {
         r = 0xff;
     } else {
-        out->m_bytesDropped = info.m_bytesDropped;
         out->m_throughput = info.m_throughput;
-        out->m_roundTrip = info.m_roundTrip;
+        out->m_bytesDropped = info.m_bytesDropped;
         out->m_peak = info.m_peak;
+        out->m_roundTrip = info.m_roundTrip;
         out->m_bytesSent = info.m_bytesSentG + info.m_bytesSentNG;
         out->m_bytesSentG = info.m_bytesSentG;
     }

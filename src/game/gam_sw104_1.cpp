@@ -341,16 +341,18 @@ public:
 // STUB: GAME 0x1016e190 register allocation
 void c_GAM_dummyConn::Func_1016e190()
 {
-    m_464 += m_18;
     unsigned int sent = 0;
     unsigned int n = 0;
     char *start = 0;
+    m_464 += m_18;
     unsigned int now = GAM_10023a30();
+
     if (m_47c == 2) {
         for (unsigned int j = 0; j < m_24; j++)
             if (m_1c[j].m_flags & 1)
                 m_1c->m_sent = 1;                   // sic: the original always marks record 0
     }
+
     for (unsigned int i = 0; i < m_24; i++) {
         if (m_1c[i].m_flags & 2) {
             if (n) {
@@ -358,41 +360,50 @@ void c_GAM_dummyConn::Func_1016e190()
                     sent += n;
                 n = 0;
             }
+
             int f = m_1c[i].m_flags;
             unsigned long rel = 1;
             if (f & 4)
                 rel = 3;
             if (f & 8)
                 rel |= 4;
+
             if (!Send(rel, m_10 + m_1c[i].m_ofs, m_1c[i].m_len))
                 sent += n;
             m_1c[i].m_sent = 1;
         }
+
         if (!m_1c[i].m_sent) {
             if (n) {
-                if (m_1c[i].m_len + n <= 0x400) {
-                    GAM_CopyMem(start + n, m_10 + m_1c[i].m_ofs, m_1c[i].m_len);
+                if (m_1c[i].m_len + n > 0x400) {
+                    if (!Send(0, start, n))
+                        sent += n;
+                    n = 0;
+                } else {
+                    GAM_CopyMem(start + n, m_10 + m_1c[i].m_ofs,
+                                m_1c[i].m_len);
                     goto add;
                 }
-                if (!Send(0, start, n))
-                    sent += n;
-                n = 0;
             }
+
             start = m_10 + m_1c[i].m_ofs;
         add:
             n += m_1c[i].m_len;
         }
     }
+
     if (n) {
         if (!Send(0, start, n))
             sent += n;
         n = 0;
     }
+
     m_468 += sent;
     m_440 += sent;
     m_474 = m_468 * 1000 / (now - m_498 + 1);
     m_18 = 0;
     m_24 = 0;
+
     if (m_4a0) {
         m_47c = 0;
         m_45c = 0;

@@ -169,12 +169,14 @@ int GUI_ListUnref(s_GUI_list *q, unsigned int id)
                 idx = mid;
                 goto found;
             }
-            if (w->m_id >= id)
+            if (w->m_id < id) {
+                if (lo == mid)
+                    lo = mid + 1;
+                else
+                    lo = mid;
+            } else {
                 hi = mid;
-            else if (lo == mid)
-                lo = mid + 1;
-            else
-                lo = mid;
+            }
         }
         w = t[lo];
         if (w->m_id == id) {
@@ -194,7 +196,7 @@ found:
         if (s) {
             unsigned int cnt = q->m_num;
             if (idx + 1 < cnt) {
-                int bytes = (cnt - idx - 1) * 4;
+                int bytes = (cnt - (idx + 1)) * 4;
                 AsmMemCopy(&s[idx], &s[idx + 1], bytes);
             }
         }

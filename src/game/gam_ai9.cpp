@@ -227,9 +227,10 @@ void c_GAM_ai9::Drive(char *file)
     BF_FileRead(f, p->m_pts, p->m_num * 8);
     BF_FileClose(f);
     c_GAM_wnode *nd = veh->m_4;
+    c_Vector3 v;
     s_GAM_matrix m;
     nd->GetWorld(&m);
-    c_Vector3 v = GAM_MatPos(&nd->m_c);
+    v = GAM_MatPos(&nd->m_c);
     m_270.Start(&v);
     m_250 = 3;
 }

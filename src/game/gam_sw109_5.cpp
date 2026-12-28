@@ -150,14 +150,15 @@ int GAM_LGS_WholeDone()
 extern int g_10779264;
 extern char g_10777974[];
 
-// STUB: GAME 0x10139310 layout of the early return
+// FUNCTION: GAME 0x10139310
 int GAM_GetSaveLevelBitmapStatus(char *out)
 {
-    if (!g_10779264)
-        return 0;
-    sprintf(out, "%s\\data\\%s", g_10778474, g_106aa2d0);
-    strcat(out, "\\level.bmp");
-    return 1;
+    if (g_10779264) {
+        sprintf(out, "%s\\data\\%s", g_10778474, g_106aa2d0);
+        strcat(out, "\\level.bmp");
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: GAME 0x101393c0

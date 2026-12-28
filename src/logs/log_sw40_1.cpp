@@ -86,23 +86,26 @@ int PHS_FreeUnlisted(c_PHS_obj *o)
     return 0;
 }
 
-// STUB: LOGS 0x100aca00 registers of i and old swapped (ebx/ebp), zero compared through n
+// FUNCTION: LOGS 0x100aca00
 c_PHS_cell *c_PHS_cell::Add(int i)
 {
+    int n = 0;
+    int k = 0;
     int mask = m_mask;
+
     if (mask & (1 << i)) {
         if (m_child) {
-            int k = 0;
-            int n = 0;
+            k = 0;
+            n = 0;
             for (; k < i; k++)
                 n += (mask & (1 << k)) >> k;
             return m_child[n];
         }
         return 0;
     }
-    int n = 0;
+
     c_PHS_cell **old = m_child;
-    if (old == 0) {
+    if (!old) {
         m_child = new c_PHS_cell *[1];
         m_child[n] = new c_PHS_cell;
         m_child[n]->m_parent = this;
@@ -110,16 +113,21 @@ c_PHS_cell *c_PHS_cell::Add(int i)
         m_mask = 1 << i;
         return m_child[n];
     }
-    int k;
-    for (k = 0; k < i; k++)
+
+    k = 0;
+    n = 0;
+    for (; k < i; k++)
         n += (mask & (1 << k)) >> k;
     m_child = new c_PHS_cell *[m_num + 1];
     for (k = 0; k < n; k++)
         m_child[k] = old[k];
+
     m_child[n] = new c_PHS_cell;
     m_child[n]->m_parent = this;
+
     for (k = n; k < m_num; k++)
         m_child[k + 1] = old[k];
+
     m_num++;
     m_mask += 1 << i;
     delete[] old;

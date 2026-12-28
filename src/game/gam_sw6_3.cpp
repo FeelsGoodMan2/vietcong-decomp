@@ -726,6 +726,7 @@ int c_GAM_plP::Knock(s_sphere *s)
         return 0;
     PX->m_b00 = 1;
     PX->m_b04 = rand() % 5 * 2 + 0x366;
+
     c_Vector3 d;
     d = V_SubV(m_d0, s->pos);
     m_104 = m_100 = m_fc = (float)atan2(-d.x, -d.y);
@@ -738,7 +739,9 @@ int c_GAM_plP::Knock(s_sphere *s)
         d.z *= len;
     }
     d.z += 0.55f;
-    m_dc = d * (s->radius * 1.5f);
+
+    float scale = s->radius * 1.5f;
+    m_dc.Set(d.x * scale, d.y * scale, d.z * scale);
     PX->m_638 = 7;
     return 1;
 }

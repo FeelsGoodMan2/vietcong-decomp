@@ -418,26 +418,37 @@ public:
     float m_4;
 };
 
-// STUB: GAME 0x101c2790 stack slot of the volume
+// FUNCTION: GAME 0x101c2790
 void c_GAM_breath::Tick(float dt)
 {
+    float f;
+    float vol;
+
     if (g_1080d458 && !g_1080d458->Is_2d0_Inside())
         m_0 *= pow(0.949999988079071, dt);
     else
         m_0 *= pow(0.6000000238418579, dt);
+
     if (m_0 > 5.0f) {
-        float f = m_0 < 40.0f ? m_0 : 40.0f;
-        float vol;
-        float old = m_4;
-        float cur = (f * 2.0f + 70.0f) * 0.01666666753590107f * dt + m_4;
+        float old;
+        float cur;
+
+        if (m_0 < 40.0f)
+            f = m_0;
+        else
+            f = 40.0f;
+
+        old = m_4;
+        cur = (float)((f * 2.0f + 70.0f) * 0.01666666753590107f) * dt + m_4;
         m_4 = cur;
+
         if (old < 0.4f && cur >= 0.4f) {
-            vol = f * 0.025f * 0.7f + 0.2f;
+            vol = (float)(f * 0.025f) * 0.7f + 0.2f;
             SNDS_PlaySound(COM_SndExt_GetPlayer(4), 3001, COM_SndCtrl_Create(&vol, 18, 0), 18, 0, 0x2002000, 0, 0);
         }
         if (m_4 > 1.0f) {
             m_4 -= 1.0f;
-            vol = f * 0.025f * 0.7f + 0.2f;
+            vol = (float)(f * 0.025f) * 0.7f + 0.2f;
             SNDS_PlaySound(COM_SndExt_GetPlayer(4), 3000, COM_SndCtrl_Create(&vol, 18, 0), 18, 0, 0x2002000, 0, 0);
         }
     }

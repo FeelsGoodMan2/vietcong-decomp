@@ -140,28 +140,45 @@ void c_GAM_player::Func_10180f30(float dt)
 {
     if (F(float, 0xc54) == 0.0f)
         return;
+
     s_GAM_PL_678b *s = F(s_GAM_PL_678b *, 0x678);
     if (s->m_27c == 1 && !s->m_328 && s->m_238 == 2) {
         if (F(float, 0xc58) == 0.0f) {
-            F(float, 0xc58) = (float)rand() * (1.0f / 32767.0f) * (F(float, 0xc54) - F(float, 0xc50)) + F(float, 0xc50);
+            F(float, 0xc58) =
+                (F(float, 0xc54) - F(float, 0xc50)) *
+                ((float)rand() * (1.0f / 32767.0f)) + F(float, 0xc50);
             return;
         }
+
         if (F(float, 0xc58) > 0.0f) {
             if (F(float, 0xab8) > 0.0f)
                 return;
             if (s->m_20 != 1)
                 return;
+
             F(float, 0xc58) -= dt;
             if (F(float, 0xc58) > 0.0f)
                 return;
+
             int n = rand() % 4 + 0x65;
             int id;
             if (((c_GAM_ply7 *)this)->GetText(n, &id)) {
                 s_GAM_animW122b *a = g_10804014[id];
                 if (a) {
                     s_GAM_animInfo122b *info = *a->m_4;
-                    F(float, 0xc58) = (float)(info->m_frames - 1) / info->m_fps;
-                    SetMax(n, F(float, 0xc58));
+                    F(float, 0xc58) =
+                        (float)(info->m_frames - 1) / info->m_fps;
+
+                    if (F(int, 0x6e4) == n) {
+                        if (F(float, 0x6e8) > F(float, 0xc58))
+                            F(float, 0x6e8) = F(float, 0x6e8);
+                        else
+                            F(float, 0x6e8) = F(float, 0xc58);
+                    } else {
+                        F(int, 0x6e4) = n;
+                        F(float, 0x6e8) = F(float, 0xc58);
+                    }
+
                     F(float, 0xc58) = -0.5f - F(float, 0xc58);
                     F(float, 0xab8) = -F(float, 0xc58);
                     return;
@@ -175,8 +192,17 @@ void c_GAM_player::Func_10180f30(float dt)
         }
         return;
     }
+
     if (F(float, 0xc58) < 0.0f) {
-        SetMax(0, 1.0f);
+        if (F(int, 0x6e4) == 0) {
+            if (F(float, 0x6e8) > 1.0f)
+                F(float, 0x6e8) = F(float, 0x6e8);
+            else
+                F(float, 0x6e8) = 1.0f;
+        } else {
+            F(int, 0x6e4) = 0;
+            F(float, 0x6e8) = 1.0f;
+        }
         F(float, 0xab8) = 0;
     }
     F(float, 0xc58) = 0;

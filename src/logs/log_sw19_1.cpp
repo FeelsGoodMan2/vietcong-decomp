@@ -66,19 +66,18 @@ inline c_Vector3 V_Cross(const c_Vector3 &a, c_Vector3 b)
 
 inline float ACos(float a) { return (float)acos(a); }
 
-// STUB: LOGS 0x10027200 tail of the acos clamp is duplicated differently
+// FUNCTION: LOGS 0x10027200
 float CALC_3D_Angle(c_Vector3 a, c_Vector3 b)
 {
     NORM(a);
     NORM(b);
     float f = a.x * b.x + a.y * b.y + a.z * b.z;
-    if (f > 1.0f) {
+    if (f > 1.0f)
         f = 1.0f;
-    }
-    else if (f < -1.0f) {
+    else if (f < -1.0f)
         f = -1.0f;
-    }
-    return ACos(f);
+    float r = ACos(f);
+    return r;
 }
 
 // FUNCTION: LOGS 0x100272e0
@@ -169,10 +168,14 @@ int CALC_InterLinePlaneFront(c_Vector3 *o, c_Vector3 *d, s_plane *p, float *t)
 // STUB: LOGS 0x10027aa0 y/z term order in the dot product
 unsigned long CALC_InterLineSphere(c_Vector3 &o, c_Vector3 &d, s_sphere *s, float *t)
 {
-    float a = LenSq(d.x, d.y, d.z);
-    float b = 2.0f * (d.x * (o.x - s->m_pos.x) + d.y * (o.y - s->m_pos.y) + d.z * (o.z - s->m_pos.z));
-    float c = Sqr(s->m_pos.x) + Sqr(s->m_pos.y) + Sqr(s->m_pos.z) + Sqr(o.x) + Sqr(o.y) + Sqr(o.z)
-        - 2.0f * (s->m_pos.x * o.x + s->m_pos.y * o.y + s->m_pos.z * o.z) - Sqr(s->m_r);
+    float a = LenSq(d.x, d.z, d.y);
+    float b = 2.0f * (d.x * (o.x - s->m_pos.x)
+                    + d.z * (o.z - s->m_pos.z)
+                    + d.y * (o.y - s->m_pos.y));
+    float c = Sqr(s->m_pos.z) + Sqr(s->m_pos.y) + Sqr(o.z) + Sqr(o.y)
+            + Sqr(s->m_pos.x) + Sqr(o.x)
+            - 2.0f * (s->m_pos.y * o.y + s->m_pos.z * o.z + s->m_pos.x * o.x)
+            - Sqr(s->m_r);
     float D = Sqr(b) - 4.0f * a * c;
     if (D < 0.0f)
         return 0;

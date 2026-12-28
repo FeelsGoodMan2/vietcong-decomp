@@ -5374,11 +5374,13 @@ public:
     int m_18;
 };
 
-// STUB: GAME 0x10110f00 push edi hoisted above early return
+// FUNCTION: GAME 0x10110f00
 int c_GAM_music::Play(int ms)
 {
     if (m_18)
         return 0;
+
+    int result = 1;
     if (ms) {
         s_GAM_sndPP pp;
         GAM_ZeroMem(&pp, sizeof(pp));
@@ -5386,11 +5388,11 @@ int c_GAM_music::Play(int ms)
         pp.m_00 = 0;
         SNDS_Player_SetParams(m_0c, (s_SNDS_PlayerParams *)&pp);
         m_14 = GAM_10023a30() + ms;
-        return 1;
+    } else {
+        SNDS_Player_Stop(m_0c);
+        m_18 = 1;
     }
-    SNDS_Player_Stop(m_0c);
-    m_18 = 1;
-    return 1;
+    return result;
 }
 
 // FUNCTION: GAME 0x101b97b0

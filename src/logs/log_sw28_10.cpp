@@ -200,7 +200,7 @@ static inline float RandRange(float r)
     return (rand() * (2.0f / 32767.0f) - 1.0f) * r;
 }
 
-// STUB: LOGS 0x10049c00 eax/edx rotation in the sound call
+// FUNCTION: LOGS 0x10049c00
 void c_COM_event::DoTick(float dt)
 {
     s_SNDS_SoundParams info;
@@ -232,18 +232,23 @@ void c_COM_event::DoTick(float dt)
         PTC_Create(m_ptc, m_nod->m_pos, 1.0f, 1.0f);
     if (m_sound) {
         SNDS_GetSoundInfo(m_sound, &info);
-        SNDS_PlaySound(COM_SndExt_GetPlayer(5), m_sound, COM_SndCtrl_Create(m_nod->m_pos, 2, 0), 2,
-                       info.m_4 ? (unsigned long)this : 0, 0x80000300, 0, 0);
+        unsigned long h = info.m_4 ? (unsigned long)this : 0;
+        SNDS_PlaySound(COM_SndExt_GetPlayer(5), m_sound,
+                       COM_SndCtrl_Create(m_nod->m_pos, 2, 0), 2,
+                       h, 0x80000300, 0, 0);
     }
 }
 
-// STUB: LOGS 0x10049d30 eax vs ecx for the name pointer
+// FUNCTION: LOGS 0x10049d30
 c_COM_event *COM_EVLIST_Find(char *name)
 {
-    unsigned int i;
-    for (i = 0; i < g_1036f7a8; i++)
-        if (COM_TXT_strings_same(name, g_1036efa4[i]->m_nod->Name()))
+    int i;
+    s_NOD *n;
+    for (i = 0; (unsigned int)i < g_1036f7a8; i++) {
+        n = g_1036efa4[i]->m_nod;
+        if (COM_TXT_strings_same(name, n->Name()))
             return g_1036efa4[i];
+    }
     return 0;
 }
 

@@ -215,7 +215,8 @@ void UTXT_GetLanguages(s_UTXT_init_languages *p)
         strcpy(name, f);
         char *s = name + len;
         int j = 0;
-        for (char c = s[0]; c && c != '\\'; c = s[++j])
+        char c = s[0];
+        for (; c && c != '\\'; c = s[j + 1], ++j)
             name[j] = c;
         name[j] = 0;
         COM_TXT_ConvertToSmallCaseString(name);

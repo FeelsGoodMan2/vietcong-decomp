@@ -49,12 +49,18 @@ struct s_GAM_newsLines {
     unsigned int m_num;
 };
 
+static __forceinline bool Bad(unsigned int i, unsigned int n, s_GAM_newsLine **arr, s_GAM_newsLine *&e)
+{
+    return i >= n || !(e = arr[i]);
+}
+
 // STUB: GAME 0x100ea6e0 stack layout
 int s_GAM_newsLines::Place(unsigned int i, int x, int y, void *font, s_GAM_newsCol *col, int f)
 {
     s_GAM_newsLine *e;
-    if (i >= m_num || !(e = m_arr[i]))
+    if (Bad(i, m_num, m_arr, e))
         return 0;
+
     char name[0x208];
     GAM_ZeroMem(name, 0x104);
     if (f & 1) {

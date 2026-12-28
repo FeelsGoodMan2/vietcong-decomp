@@ -235,9 +235,10 @@ int c_GAM_api::Func_1001adb0(char *name, int b)
     return 1;
 }
 
-// STUB: GAME 0x1001aba0 store order around the face name copy
+// FUNCTION: GAME 0x1001aba0
 int c_GAM_api::Func_1001aba0(s_GAM_fontDef *src)
 {
+    LOGFONTA lf;
     s_GAM_fontDef *p = (s_GAM_fontDef *)operator new(sizeof(s_GAM_fontDef));
     if (!GAM_StrLen(src->m_00))
         return -1;
@@ -252,7 +253,6 @@ int c_GAM_api::Func_1001aba0(s_GAM_fontDef *src)
         p->m_14 = new c_GAM_sprite;
         if (!p->m_14)
             return -1;
-        LOGFONTA lf;
         GAM_ZeroMem(&lf, sizeof lf);
         lf.lfCharSet = 1;
         lf.lfOutPrecision = 3;

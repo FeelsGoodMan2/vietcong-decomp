@@ -54,7 +54,7 @@ public:
 // STUB: GAME 0x10168190 frame 4 bytes smaller, inline test differs
 void c_GAM_srvInv::DoReload(int slot, int b)
 {
-    char buf[0x100];
+    char buf[0x104];
     if (g_10777d28 == 1 && m_0 && m_0->m_f4 && m_0->m_f4->m_4 != 3) {
         if (slot) {
             if (m_0->m_14 == 0) {

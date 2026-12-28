@@ -213,10 +213,11 @@ int LOG_10079ea0(void *a, s_UWpatch *faces, int n)
     unsigned int i;
     for (i = 0; i < (unsigned int)n; i++)
         faces[i].m_group = -1;
+
     int group = 0;
     for (;;) {
-        for (i = 0; i < (unsigned int)n; i++) {
-            s_UWpatch *f = &faces[i];
+        s_UWpatch *f = faces;
+        for (i = 0; i < (unsigned int)n; i++, f++) {
             if (LOG_Skip(f) || f->m_group != -1)
                 continue;
             g_10372924->m_sum = f->m_normal;
@@ -227,6 +228,7 @@ int LOG_10079ea0(void *a, s_UWpatch *faces, int n)
         }
         if (i >= (unsigned int)n)
             break;
+
         int any;
         do {
             any = 0;
@@ -236,9 +238,10 @@ int LOG_10079ea0(void *a, s_UWpatch *faces, int n)
                     continue;
                 if (LOG_10079c90(group, faces, n, f)) {
                     c_Vector3 v = f->m_normal;
-                    g_10372924->m_sum.x = v.x + g_10372924->m_sum.x;
-                    g_10372924->m_sum.y = v.y + g_10372924->m_sum.y;
-                    g_10372924->m_sum.z = v.z + g_10372924->m_sum.z;
+                    c_Vector3 *sum = &g_10372924->m_sum;
+                    sum->x = v.x + g_10372924->m_sum.x;
+                    sum->y = v.y + g_10372924->m_sum.y;
+                    sum->z = v.z + g_10372924->m_sum.z;
                     any = 1;
                     g_10372924->m_cnt += 1.0f;
                     float c = g_10372924->m_cnt;
@@ -250,6 +253,7 @@ int LOG_10079ea0(void *a, s_UWpatch *faces, int n)
                 }
             }
         } while (any);
+
         c_Vector3 *av = &g_10372924->m_avg;
         float l = (float)sqrt(av->x * av->x + av->y * av->y + av->z * av->z);
         if (l > 0.0f) {

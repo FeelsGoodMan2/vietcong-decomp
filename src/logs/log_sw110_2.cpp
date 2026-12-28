@@ -161,13 +161,11 @@ done:
     return out;
 }
 
-// STUB: LOGS 0x10068390 search loop follows two hand written strlen; block layout of the two length branches
+// FUNCTION: LOGS 0x10068390
 int LOG_10068390(char *buf, char *sect, int *buflen, int *sectlen)
 {
     ulong n, m;
-    if (buflen)
-        n = *buflen;
-    else {
+    if (!buflen) {
         __asm {
             mov edx, buf
             xor eax, eax
@@ -179,10 +177,10 @@ int LOG_10068390(char *buf, char *sect, int *buflen, int *sectlen)
             sub edx, buf
             mov n, edx
         }
-    }
-    if (sectlen)
-        m = *sectlen;
-    else {
+    } else
+        n = *buflen;
+
+    if (!sectlen) {
         __asm {
             mov edx, sect
             xor eax, eax
@@ -194,7 +192,9 @@ int LOG_10068390(char *buf, char *sect, int *buflen, int *sectlen)
             sub edx, sect
             mov m, edx
         }
-    }
+    } else
+        m = *sectlen;
+
     if (n >= m) {
         n -= m;
         for (ulong i = 0; i < n; i++) {

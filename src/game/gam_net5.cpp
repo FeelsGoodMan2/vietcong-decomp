@@ -124,7 +124,7 @@ void GAM_KickNameCmd(s_GAM_cmdArgs *c, int a, int b)
     }
 }
 
-// STUB: GAME 0x10143a00 message tail placed before the search loop in the original
+// FUNCTION: GAME 0x10143a00
 void GAM_IgnoreCmd(int id)
 {
     char buf[0x100];
@@ -136,23 +136,23 @@ void GAM_IgnoreCmd(int id)
         CNS_AddTxt(buf);
         return;
     }
-    if (!g_10796808.Has(id)) {
-        if (g_10796808.m_num < 64) {
-            g_10796808.m_id[g_10796808.m_num] = id;
-            g_10796808.m_num++;
-            sprintf(buf, "Messages from player id %d (%s) are ignored now", id, p->m_name);
-            CNS_AddTxt(buf);
+    if (g_10796808.Has(id)) {
+        for (unsigned int i = 0; i < g_10796808.m_num; i++) {
+            if (g_10796808.m_id[i] == id) {
+                char *name = p->m_name;
+                g_10796808.m_num--;
+                g_10796808.m_id[i] = g_10796808.m_id[g_10796808.m_num];
+                sprintf(buf, "Messages from player id %d (%s) are not ignored now", id, name);
+                CNS_AddTxt(buf);
+                return;
+            }
         }
-        return;
-    }
-    for (unsigned int i = 0; i < g_10796808.m_num; i++) {
-        if (g_10796808.m_id[i] == id) {
-            g_10796808.m_num--;
-            g_10796808.m_id[i] = g_10796808.m_id[g_10796808.m_num];
-            sprintf(buf, "Messages from player id %d (%s) are not ignored now", id, p->m_name);
-            CNS_AddTxt(buf);
-            return;
-        }
+    } else if (g_10796808.m_num < 64) {
+        char *name = p->m_name;
+        g_10796808.m_id[g_10796808.m_num] = id;
+        g_10796808.m_num++;
+        sprintf(buf, "Messages from player id %d (%s) are ignored now", id, name);
+        CNS_AddTxt(buf);
     }
 }
 

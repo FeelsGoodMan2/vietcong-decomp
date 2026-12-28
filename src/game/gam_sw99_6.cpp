@@ -320,18 +320,28 @@ void c_GAM_group8::Regroup()
             i--;
         }
     }
+
     if (!m_8a4)
         return;
+
     c_GAM_player *leader = Member(m_8b0[0]);
     m_14 = leader;
     if (newLeader) {
         m_20.Func_100c8570(leader->GetPos(), 0);
         return;
     }
-    float d = leader->m_678->m_24c ? 100.0f : 4.0f;
+
+    float d;
+    if (leader->m_678->m_24c)
+        d = 100.0f;
+    else
+        d = 4.0f;
+
     if (Way()) {
         s_GAM_way *w = Way();
-        c_Vector3 pos = leader->Get_d0();
+        c_Vector3 pos;
+        pos = leader->Get_d0();
+
         float dx = w->m_0.x - pos.x;
         float dy = w->m_0.y - pos.y;
         float dz = w->m_0.z - pos.z;

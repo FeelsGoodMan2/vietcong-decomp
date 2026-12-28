@@ -404,6 +404,8 @@ void c_IK::M_100576a0(s_IKNode *n)
     c_Vector3 v = b->m_70;
     s_Quat *q = &b->m_c;
     unsigned int i;
+    s_Quat r;
+
     if (!b->m_88) {
         q->w = 1.0f;
         q->x = 0;
@@ -411,12 +413,13 @@ void c_IK::M_100576a0(s_IKNode *n)
         q->z = 0;
     } else
         *q = b->m_88->m_c;
+
     if (b->m_8 && p) {
-        s_Quat r;
         r.w = 1.0f;
         r.x = 0;
         r.y = 0;
         r.z = 0;
+
         for (i = 0; i < b->m_8; i++) {
             switch (b->m_4->m_4[i]) {
             case 0:
@@ -441,6 +444,7 @@ void c_IK::M_100576a0(s_IKNode *n)
         *q = r;
     } else
         LOG_1008d3f0(&v, q, &b->m_7c);
+
     LOG_1008d0f0(q);
     LOG_1008cfd0(q, b->m_1c);
     b->m_7c.x += b->m_5c->x;
@@ -449,6 +453,7 @@ void c_IK::M_100576a0(s_IKNode *n)
     b->m_4c.x = b->m_7c.x;
     b->m_4c.y = b->m_7c.y;
     b->m_4c.z = b->m_7c.z;
+
     for (i = 0; i < n->m_n; i++)
         M_100576a0(n->m_child[i]);
 }

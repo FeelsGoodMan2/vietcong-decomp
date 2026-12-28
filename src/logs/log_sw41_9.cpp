@@ -40,17 +40,14 @@ void s_BurnLights::Tick(float t)
             flag = 1;
         } else {
             p->m_life -= t;
-            float age = t + p->m_age;
-            p->m_age = age;
+            float age = p->m_age += t;
             if (p->m_life <= 0.0f) {
                 p->m_life = 0;
                 p->m_int = 0;
                 flag = 1;
             } else {
-                float x = age + age + 0.1f;
-                x = LOG_MIN(1.0f, x);
-                float y = p->m_life * 0.5f;
-                y = LOG_MIN(1.0f, y);
+                float x = LOG_MIN(1.0f, age + age + 0.1f);
+                float y = LOG_MIN(1.0f, p->m_life * 0.5f);
                 p->m_int = LOG_MIN(x, y);
             }
         }

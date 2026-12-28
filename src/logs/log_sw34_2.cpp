@@ -235,15 +235,20 @@ unsigned long COM_SndExt_GetPlayer(unsigned long i)
     return g_10181514[i];
 }
 
-// STUB: LOGS 0x10109a80 ebx/edi swap
+// FUNCTION: LOGS 0x10109a80
 void COM_SndExt_RenderFramePlayers(float dt)
 {
     g_10ff7a50.Update(dt);
-    for (unsigned int i = 0; i < 8; i++) {
-        unsigned long id = g_10181514[i];
+
+    unsigned long *pId = g_10181514;
+    c_COM_SndExt_PlayerFade *pFade = g_10ff7a60;
+    do {
+        unsigned long id = *pId;
         if (id != 0xffffffff)
-            g_10ff7a60[i].Frame(dt, id);
-    }
+            pFade->Frame(dt, id);
+        ++pFade;
+        ++pId;
+    } while (pFade < g_10ff7a60 + 8);
 }
 
 // FUNCTION: LOGS 0x10109b80
