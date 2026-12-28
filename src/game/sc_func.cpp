@@ -892,14 +892,17 @@ float SC_P_Ai_GetNearestEnemyDist(s_SC_plHandle *h)
     return 3.4028235e+38f;
 }
 
-// STUB: GAME 0x101bc7f0 load scheduling
+// FUNCTION: GAME 0x101bc7f0
 void SC_P_Ai_EnableSayTo(s_SC_plHandle *h, int on)
 {
     if (h) {
+        c_GAM_player *pl = h->m_pl;
+        unsigned int f = pl->m_c8;
         if (on)
-            h->m_pl->m_c8 &= ~0x800000;
+            f &= ~0x800000;
         else
-            h->m_pl->m_c8 |= 0x800000;
+            f |= 0x800000;
+        pl->m_c8 = f;
     }
 }
 
@@ -3727,14 +3730,18 @@ struct s_SC_aiOwner {
     c_SC_aiSt *m_678;
 };
 
-// STUB: GAME 0x101abf90 loop counter spilled to arg slot, register assignment
+// FUNCTION: GAME 0x101abf90
 void SC_AI_ResetToPlayer(s_SC_aiOwner **list, unsigned int n)
 {
     if (!g_curPlayer)
         return;
-    for (unsigned int i = 0; i < n; i++) {
-        c_SC_aiSt *s = list[i]->m_678;
+    if (n <= 0)
+        return;
+
+    while (n) {
+        c_SC_aiSt *s = (*list)->m_678;
         if (s) {
+            c_GAM_player *player = g_curPlayer;
             s->m_20 = 0;
             s->m_50 = 0;
             s->m_60 = 0;
@@ -3744,8 +3751,10 @@ void SC_AI_ResetToPlayer(s_SC_aiOwner **list, unsigned int n)
                 s->m_1dc = 0;
             s->m_cc4 = 0;
             s->m_238 = 1;
-            s->m_218 = g_curPlayer;
+            s->m_218 = player;
         }
+        ++list;
+        --n;
     }
 }
 

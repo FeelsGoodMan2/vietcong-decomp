@@ -123,7 +123,10 @@ static __forceinline bool Near(c_Vector3 *a, c_Vector3 *b, const float &eps)
 // STUB: LOGS 0x100794c0 original keeps the epsilon in a stack slot, ours is folded
 int LOG_100794c0(c_Vector3 *a, c_Vector3 *b)
 {
-    return Near(a, b, 0.000125f * 0.000125f) ? 1 : 0;
+    const float eps = 0.000125f * 0.000125f;
+    if (!Near(a, b, eps))
+        return 0;
+    return 1;
 }
 #pragma optimize("", on)
 

@@ -68,7 +68,7 @@ public:
     void Func_100c8860(float dt);
 };
 
-// STUB: GAME 0x100c8860 register allocation in the loop setup
+// FUNCTION: GAME 0x100c8860
 void c_GAM_hidPts::Func_100c8860(float dt)
 {
     for (unsigned int i = 0; i < m_734; i++) {
@@ -79,12 +79,12 @@ void c_GAM_hidPts::Func_100c8860(float dt)
         if (e->m_0 && !e->m_0->Is_2d0_08_NotPositive()) {
             s_GAM_hidList *l = m_0;
             for (unsigned int j = 0; j < l->m_c; j++) {
-                s_GAM_hidAi *a = l->m_10[j]->m_678;
-                if (a)
-                    a->m_318.Add(&e->m_4, (c_GAM_ply8 *)e->m_0, -1.0f, 1.0f, 0, 1, 1);
+                c_GAM_player *pl = l->m_10[j];
+                if (pl->m_678)
+                    pl->m_678->m_318.Add(&e->m_4, (c_GAM_ply8 *)e->m_0, -1.0f, 1.0f, 0, 1, 1);
             }
         }
-        m_734--;
+        --m_734;
         *e = m_738[m_734];
     }
     if (m_20) {

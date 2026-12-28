@@ -405,7 +405,7 @@ address,name,size,match
 0x1001ab10,GAM_ScrMouseHandler,144,100.00
 0x1001aba0,c_GAM_api::Func_1001aba0,528,100.00
 0x1001adb0,c_GAM_api::Func_1001adb0,528,100.00
-0x1001afc0,c_GAM_escNode::Handle,96,30.21
+0x1001afc0,c_GAM_escNode::Handle,96,100.00
 0x1001b020,c_GAM_1b020::Func_1001b020,64,100.00
 0x1001b060,c_GAM_w8420::c_GAM_w8420,384,94.79
 0x1001b200,c_GAM_w8420::~c_GAM_w8420,288,100.00
@@ -582,7 +582,7 @@ address,name,size,match
 0x10023b80,GAM_10023b80,32,100.00
 0x10023ba0,GAM_10023ba0,32,100.00
 0x10023bc0,GAM_10023bc0,32,100.00
-0x10023be0,GAM_MutexRead,96,91.67
+0x10023be0,GAM_MutexRead,96,100.00
 0x10023c40,GAM_10023c40,32,100.00
 0x10023c60,GAM_Delete,16,100.00
 0x10023c70,GAM_10023c70,32,100.00
@@ -1567,7 +1567,7 @@ address,name,size,match
 0x100c8530,c_GAM_ptQ::Peek,64,100.00
 0x100c8570,c_GAM_ent920sub::Func_100c8570,432,48.15
 0x100c87d0,c_GAM_noises::Add,144,100.00
-0x100c8860,c_GAM_hidPts::Func_100c8860,320,91.25
+0x100c8860,c_GAM_hidPts::Func_100c8860,320,100.00
 0x100c89a0,GAM_SetSkinIds,352,100.00
 0x100c8b00,GAM_GameplayInit,848,100.00
 0x100c8e50,GAM_100c8e50,768,100.00
@@ -1909,7 +1909,7 @@ address,name,size,match
 0x100ea390,c_GAM_helpVec::Add,832,41.71
 0x100ea6e0,s_GAM_newsLines::Place,448,95.31
 0x100ea8a0,c_GAM_winArr::MoveAll,272,100.00
-0x100ea9b0,c_GAM_listBox::Select,112,45.54
+0x100ea9b0,c_GAM_listBox::Select,128,100.00
 0x100eaa30,c_GAM_ptrVec::Get,32,100.00
 0x100eaa50,GAM_StrToInt,368,100.00
 0x100eabc0,GAM_100eabc0,240,100.00
@@ -2273,7 +2273,7 @@ address,name,size,match
 0x1011df20,GAM_1011df20,48,100.00
 0x1011df50,GAM_1011df50,64,100.00
 0x1011df90,GAM_SetFadeRate,144,100.00
-0x1011e020,GAM_1011e020,64,57.81
+0x1011e020,GAM_1011e020,64,51.56
 0x1011e060,GAM_FadeTick,176,100.00
 0x1011e110,GAM_FindNorth,336,61.01
 0x1011e260,GAM_1011e260,448,100.00
@@ -2352,7 +2352,7 @@ address,name,size,match
 0x10127300,c_GAM_threatList::Check,160,100.00
 0x101273a0,c_GAM_auras::Apply,272,100.00
 0x101274b0,c_GAM_nodRefs::AddRef,256,100.00
-0x101275b0,s_GAM_nodResTab::Release,96,42.71
+0x101275b0,s_GAM_nodResTab::Release,96,100.00
 0x10127610,s_GAM_nodResTab::ReleaseAll,96,22.92
 0x10127680,c_GAM_rec24s::Set,64,100.00
 0x101276c0,c_GAM_mapDraw::DrawIcons,768,23.57
@@ -2422,7 +2422,7 @@ address,name,size,match
 0x1012be00,GAM_1012be00,2000,97.45
 0x1012c5d0,GAM_FreeCamTick,880,32.39
 0x1012c930,GAM_HangInit,1280,86.48
-0x1012ce30,GAM_MatFromDirUpT,176,13.64
+0x1012ce30,GAM_MatFromDirUpT,176,25.00
 0x1012cee0,GAM_HangTick,3248,10.71
 0x1012db90,GAM_MatFromDirUp,176,14.77
 0x1012dc40,GAM_AxisRotMat,240,100.00
@@ -3359,7 +3359,7 @@ address,name,size,match
 0x101a8200,c_GAM_aiS::Func_101a8200,2304,19.44
 0x101a8b10,c_GAM_ai9::Func_101a8b10,592,100.00
 0x101a8d60,GAM_InitRanges,160,20.62
-0x101a8e10,c_GAM_dirMask::GetMask,144,89.58
+0x101a8e10,c_GAM_dirMask::GetMask,144,100.00
 0x101a8ea0,c_GAM_ai9::TestPos,480,17.29
 0x101a9070,c_GAM_ai9::FindFree,1104,14.13
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
@@ -3389,7 +3389,7 @@ address,name,size,match
 0x101abea0,GAM_SetPlMode2,80,100.00
 0x101abef0,GAM_SetPlFollowCur,96,100.00
 0x101abf50,GAM_SetPlMode0,64,100.00
-0x101abf90,SC_AI_ResetToPlayer,128,28.91
+0x101abf90,SC_AI_ResetToPlayer,128,100.00
 0x101ac010,GAM_ResetAiList,112,100.00
 0x101ac080,c_GAM_marks::Init,384,100.00
 0x101ac200,c_GAM_ad280::Destroy,240,100.00
@@ -3693,7 +3693,7 @@ address,name,size,match
 0x101bc790,SC_P_Ai_JumpInNextFrame,32,100.00
 0x101bc7b0,SC_P_Ai_SetIgnoreFlags,32,100.00
 0x101bc7d0,SC_P_Ai_GetIgnoreFlags,32,100.00
-0x101bc7f0,SC_P_Ai_EnableSayTo,64,87.50
+0x101bc7f0,SC_P_Ai_EnableSayTo,64,100.00
 0x101bc830,SC_P_Ai_SetPointmanBreaks,64,100.00
 0x101bc870,SC_P_Ai_WalkThruAIs,64,100.00
 0x101bc8b0,SC_P_Ai_SetMedicIngMaxActiveDist,32,100.00
@@ -4030,7 +4030,7 @@ address,name,size,match
 0x101d4170,GAM_Claymore_Update,336,33.93
 0x101d42c0,GAM_MineRemove,416,100.00
 0x101d4460,GAM_101d4460,48,100.00
-0x101d4490,GAM_SendSyncEnts,128,78.12
+0x101d4490,GAM_SendSyncEnts,128,100.00
 0x101d4510,GAM_Claymores_Save,224,100.00
 0x101d45f0,GAM_Claymores_Load,224,100.00
 0x101d46d0,s_SAV_101d46d0::Get,160,100.00

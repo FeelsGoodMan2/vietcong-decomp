@@ -195,21 +195,17 @@ public:
     void M_100f4290();
 };
 
-// STUB: LOGS 0x100f12c0 register allocation: item pointer is spilled
+// FUNCTION: LOGS 0x100f12c0
 int c_LogVarTab::M_100f12c0(char *name, void *value)
 {
-    s_VarItem *t = m_item;
-    if (t) {
+    if (m_item) {
         int i = 0;
-        int last;
-        do {
-            if (strcmp(t[i].m_name, name) == 0) {
-                t[i].m_value = value;
-                return 0;
-            }
-            last = t[i].m_last;
-            i++;
-        } while (!last);
+        while (strcmp(m_item[i].m_name, name) != 0) {
+            if (m_item[i++].m_last)
+                return -1;
+        }
+        m_item[i].m_value = value;
+        return 0;
     }
     return -1;
 }

@@ -260,26 +260,28 @@ void c_ske_play::Pose(float *out, c_ske_skelet *sk)
 void c_ske_play::Blend(float *out, float w, c_ske_skelet *sk)
 {
     s_ske_adata *a = m_s->m_a;
-    ulong n = a->m_nFrames;
     unsigned char *bones = a->m_bones;
+    ulong n = a->m_nFrames;
     if (!bones)
         return;
+
     float t = a->m_fps * m_time;
     ulong f = t;
-    float fr = (float)((double)t - (double)f);
+    float fr = t - (float)f;
     float inv = 1.0f - fr;
     while (f >= n)
         f -= n;
     ulong f2 = f + 1;
     while (f2 >= n)
         f2 -= n;
+
+    unsigned char *types = a->m_types;
     float winv = 1.0f - w;
     float *p0 = (float *)(a->m_data + a->m_stride * f);
     float *p1 = (float *)(a->m_data + a->m_stride * f2);
-    unsigned char *types = a->m_types;
     ulong k = 0;
     for (ulong i = 0; i < a->m_nBones; i++) {
-        float *d = (float *)((char *)out + sk->m_bones[bones[i]]->m_ofs);
+        float *d = (float *)((unsigned char *)out + sk->m_bones[bones[i]]->m_ofs);
         for (ulong j = 0; j < sk->m_bones[bones[i]]->m_nChan; j++) {
             float q[4];
             switch (types[k]) {

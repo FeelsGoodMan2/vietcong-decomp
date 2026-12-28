@@ -54,19 +54,23 @@ int LOG_100db1a0(c_Vector3 *pos, float r, c_Vector3 *pos2, float r2, c_Vector3 *
 {
     c_Vector3 d = SubV(*pos, *pos2);
     float d2 = d.z * d.z + d.y * d.y + d.x * d.x;
+
     if (d2 < 0.000001f)
         return 1;
+
     float rr = r + r2;
-    if (rr * rr < d2)
-        return 0;
-    if (hit) {
-        float l = (float)sqrt(d2);
-        float f = (r - (rr - l) * 0.5f) / l;
-        *hit = AddV(MulV(d, f), *pos);
+    if (rr * rr >= d2) {
+        if (hit) {
+            float l = (float)sqrt(d2);
+            float f = (r - (rr - l) * 0.5f) / l;
+            *hit = AddV(MulV(d, f), *pos);
+        }
+        if (hitN)
+            *hitN = NegV(d);
+        return 1;
     }
-    if (hitN)
-        *hitN = NegV(d);
-    return 1;
+
+    return 0;
 }
 
 // segment a-b against the triangle tri with the normal n

@@ -1242,6 +1242,7 @@ int SDB_LIST::M_1012c600(int file, int line)
 {
     s_SDBhdr hdr;
     int i;
+    int base;
     if (Valid())
         goto ok;
 fail:
@@ -1258,17 +1259,16 @@ ok:
     for (int j = 0; j < hdr.m_nInc; j++)
         fread(&inc[j], sizeof(s_SDBinc), 1, f);
     fclose(f);
-    int base = 1;
-    for (i = 0; i < hdr.m_nInc; i++) {
-        if (i + 1 == hdr.m_nInc)
-            break;
+    base = 1;
+    i = 0;
+    while (i + 1 < hdr.m_nInc) {
         if (inc[i].m_file == file) {
-            int n = inc[i + 1].m_line - inc[i].m_line;
-            n += base;
+            int n = inc[i + 1].m_line - inc[i].m_line + base;
             if (n > line)
                 break;
             base = n;
         }
+        i++;
     }
     int r = inc[i].m_line - base + line + 1;
     delete inc;

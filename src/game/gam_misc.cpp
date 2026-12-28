@@ -78,14 +78,13 @@ void s_GAM_nodResTab::ReleaseAll()
     }
 }
 
-// STUB: GAME 0x101275b0 original re-tests m_nod after inc/dec; ours folds it
+// FUNCTION: GAME 0x101275b0
 int s_GAM_nodResTab::Release(unsigned int i)
 {
     if (i < 64) {
-        s_GAM_nodRes *e = &m_e[i];
-        if (e->m_nod) {
-            if (--e->m_ref == 0)
-                e->Free();
+        if (m_e[i].m_nod) {
+            if (--m_e[i].m_ref == 0)
+                m_e[i].Free();
             return 1;
         }
     }
@@ -4139,7 +4138,12 @@ unsigned int g_1082ed68;
 // GLOBAL: GAME 0x1082ed6c
 s_GAM_syncEnt *g_1082ed6c[1];
 
-// STUB: GAME 0x101d4490 push scheduling around struct copy
+static __forceinline float GAM_GetSyncEntFloat(const s_GAM_syncEnt *e)
+{
+    return e->m_1c;
+}
+
+// FUNCTION: GAME 0x101d4490
 void GAM_SendSyncEnts(int to)
 {
     for (unsigned int i = 0; i < g_1082ed68; i++) {
@@ -4150,7 +4154,7 @@ void GAM_SendSyncEnts(int to)
         m.m_a.y = e->m_a.y;
         m.m_a.z = e->m_a.z;
         m.m_b = e->m_b;
-        m.m_f = e->m_1c;
+        m.m_f = GAM_GetSyncEntFloat(e);
         GAM_1014b800(to, &m, 0x1d, 1, 0);
     }
 }
@@ -5465,17 +5469,13 @@ static inline void GAM_Cross(const c_Vector3 &a, c_Vector3 v, float &x, float &y
 // STUB: GAME 0x1012ce30 copied vector: fpu load order differs
 int GAM_MatFromDirUpT(const c_Vector3 *a, const c_Vector3 *b, float *f)
 {
-    float cx, cy, cz;
-    GAM_Cross(*a, *b, cx, cy, cz);
-    f[0] = cx;
+    GAM_Cross(*a, *b, f[0], f[4], f[8]);
     f[1] = a->x;
     f[2] = b->x;
     f[3] = 0.0f;
-    f[4] = cy;
     f[5] = a->y;
     f[6] = b->y;
     f[7] = 0.0f;
-    f[8] = cz;
     f[9] = a->z;
     f[10] = b->z;
     f[11] = 0.0f;
@@ -5867,16 +5867,17 @@ public:
     unsigned int m_10;
 };
 
-// STUB: GAME 0x100ea9b0 we hoist the item load above the branch
+// FUNCTION: GAME 0x100ea9b0
 int c_GAM_listBox::Select(unsigned int idx, int on)
 {
     if (idx >= m_10)
         return 0;
+
     if (on) {
-        m_08[idx]->m_08->SetFlag(0x20);
+        Get(idx)->m_08->SetFlag(0x20);
         Get(idx)->m_08->ClrFlag(0x400);
     } else {
-        m_08[idx]->m_08->ClrFlag(0x20);
+        Get(idx)->m_08->ClrFlag(0x20);
         Get(idx)->m_08->ClrFlag(0x400);
     }
     return 1;

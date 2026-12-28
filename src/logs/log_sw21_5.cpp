@@ -607,25 +607,31 @@ char LOG_1007d000(char *p, int unused, int *left)
         *left = 0;
         return -1;
     }
+
     char c = *p;
     char *r = p + 1;
     char run;
-    int k;
+    int k = n - 1;
+
     if (c == *r) {
         char *q = r;
         run = 1;
-        for (*left = k = n - 1; k && run < 127 && c == *q; *left = k) {
+        *left = k;
+        while (k && run < 127 && c == *q) {
             q++;
             run++;
             k--;
+            *left = k;
         }
     } else {
         char *q = r;
         run = -1;
-        for (*left = k = n - 1; k && run > -127 && q[-1] != *q; *left = k) {
+        *left = k;
+        while (k && run > -127 && q[-1] != *q) {
             q++;
             run--;
             k--;
+            *left = k;
         }
     }
     return run;

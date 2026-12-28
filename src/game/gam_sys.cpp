@@ -3252,7 +3252,19 @@ struct s_GAM_mutexVal {
     HANDLE m_08;                    // +0x08
 };
 
-// STUB: GAME 0x10023be0 output pointer loaded before the value
+static __forceinline void GAM_Store(int v, int *d)
+{
+    *d = v;
+}
+
+static __forceinline int GAM_Unlock(int h)
+{
+    if (h == -1)
+        return 0;
+    return ReleaseMutex((HANDLE)h) ? 0 : 3;
+}
+
+// FUNCTION: GAME 0x10023be0
 int GAM_MutexRead(s_GAM_mutexVal *m, int *out)
 {
     if (m->m_08 != INVALID_HANDLE_VALUE) {
@@ -3260,10 +3272,8 @@ int GAM_MutexRead(s_GAM_mutexVal *m, int *out)
         if (r)
             return (r != WAIT_TIMEOUT) + 2;
     }
-    *out = m->m_00;
-    if (m->m_08 == INVALID_HANDLE_VALUE)
-        return 0;
-    return ReleaseMutex(m->m_08) ? 0 : 3;
+    GAM_Store(m->m_00, out);
+    return GAM_Unlock((int)m->m_08);
 }
 
 // GLOBAL: GAME 0x106abb90
@@ -3381,8 +3391,8 @@ void GAM_1011e020(int a, float b)
 {
     if ((float)fabs(b) < 0.05f) {
         int v = a;
-        g_10777438 = a;
         g_10777430 = v;
+        g_10777438 = a;
     } else {
         g_10777430 = a;
         *(float *)&g_10777434 = 1.0f / b;
@@ -5564,14 +5574,19 @@ public:
     s_GAM_dirEnt m_330[1];
 };
 
-// STUB: GAME 0x101a8e10 original bases the loop pointer on +0x340 (m_10), ours on +0x330
+// FUNCTION: GAME 0x101a8e10
 unsigned int c_GAM_dirMask::GetMask(float x, float y, float z)
 {
     unsigned int mask = 0;
-    for (unsigned int i = 0; i < m_324; i++) {
-        if (m_330[i].m_10 < 0.0f)
-            mask |= 1 << (int)(COM_hlp_SetZero2Pi(3.1415927f - (float)atan2(m_330[i].m_pos.x - x, m_330[i].m_pos.y - y)) *
-                               5.092958f);
+    unsigned int i = 0;
+    if (m_324 > 0) {
+        float *p = &m_330[0].m_10;
+        do {
+            if (*p < 0.0f)
+                mask |= 1 << (int)(COM_hlp_SetZero2Pi(3.1415927f - (float)atan2(p[-4] - x, p[-3] - y)) * 5.092958f);
+            i++;
+            p += 8;
+        } while (i < m_324);
     }
     return mask;
 }

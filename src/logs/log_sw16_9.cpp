@@ -363,7 +363,17 @@ char *BF_FindFirstFileBF(char *mask, int sub, s_BF_FindFile *ff)
 // STUB: LOGS 0x1001d4b0 eax/ecx swap, store order
 char *BF_FindNextFile(s_BF_FindFile *ff)
 {
-    return BFfindNext(ff);
+    if (ff && ff->m_buf) {
+        if (ff->m_pos < ff->m_size) {
+            unsigned int p = ff->m_pos;
+            unsigned int len = ff->m_buf[p];
+            ff->m_pos = p + len + 2;
+            return (char *)ff->m_buf + p + 1;
+        }
+        VirtualFree(ff->m_buf, 0, MEM_RELEASE);
+        ff->m_buf = 0;
+    }
+    return 0;
 }
 
 // FUNCTION: LOGS 0x1001d500

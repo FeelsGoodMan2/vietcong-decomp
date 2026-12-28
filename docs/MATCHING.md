@@ -257,3 +257,10 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - `fld; fstp` of a float member that ours copies through `eax`: an inline setter with a `float` parameter. A `mov eax, reg` just before `ret`: the function returns its argument, not `void`.
 - `k = 1.0f` in one branch and one product after the branches gives `fld 1.0; fmul x` in the duplicated tail.
 - Do not put a new helper between an annotation and its function; `compare.py` then looks for the helper.
+- A member changed in both arms of an `if` where the registers differ: read it into a local, change the local, store it once after the `if` (`f = p->m; if (on) f &= ~x; else f |= x; p->m = f;`).
+- An inlined `Free()`/`Release()` that tests the member twice in the original: index the array each time (`m_e[i].m_nod`, `m_e[i].Free()`) instead of keeping a pointer to the element.
+- A one register difference in a small message handler: move the `return 1` out of the inner `if` to the end of the `case`, or let all cases `break` to one `return` at the end.
+- Loop variables that share stack slots between the format branches: `int x, y, off; switch (fmt) { case A: ... case B: ... }` with the locals declared before the `switch`; separate `if` blocks with their own locals do not share them.
+- Three equal byte stores or a three byte copy: `memcpy(dst, src, 3)` gives the word plus byte moves.
+- The same block written twice in the original, each with its own constant: one `static __forceinline` helper called twice, with the flags passed as an argument and masked inside.
+- A pointer argument stored in a typed local at the top (`const T *src = (const T *)b`) changes the registers of the whole function; cast at the place of use when the original reloads the argument.

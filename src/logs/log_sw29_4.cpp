@@ -264,7 +264,9 @@ void LOG_100570b0(s_Quat *q, float *m)
 
 // splits a matrix into scale, shear, rotation and position
 // STUB: LOGS 0x100571b0 order of the cos/sin temporaries
-void LOG_100571b0(float *m, float *shear, float *ry, float *rx, float *sx, float *sy, float *sz, float *px, float *py, float *pz)
+void LOG_100571b0(float *m, float *shear, float *ry, float *rx,
+                  float *sx, float *sy, float *sz,
+                  float *px, float *py, float *pz)
 {
     if (m[10] == 0.0f) {
         if (m[8] == 0.0f) {
@@ -273,25 +275,30 @@ void LOG_100571b0(float *m, float *shear, float *ry, float *rx, float *sx, float
         } else
             LG(0, "decomposition_matrix_szxyt");
     }
+
     float a = (float)atan2(-m[8], m[10]);
     *ry = a;
     float ca = (float)cos(a);
     float sa = (float)sin(a);
     float t = ca * m[9] / m[10];
-    float b = (float)atan(t);
-    *shear = b;
-    float cb = (float)cos(b);
-    float sb = (float)sin(b);
-    float c = (float)atan2(-((t * ca * m[5] + m[6]) * cb), -(sa * m[5]));
+
+    *shear = (float)atan(t);
+    float cb = (float)cos(*shear);
+    float sb = (float)sin(*shear);
+
+    float c = (float)atan2(-((t * ca * m[5] + m[6]) * cb),
+                           -(sa * m[5]));
     *rx = c;
-    float cc = (float)cos(c);
+    ca = (float)cos(c);
     float sc = (float)sin(c);
+
     *sx = -(m[1] / (sc * cb));
-    *sy = m[5] / (cc * cb);
+    *sy = m[5] / (ca * cb);
     *sz = m[9] / sb;
     *px = m[12];
     *py = m[13];
     *pz = m[14];
+
     if (*sx < 0.0f && *sy < 0.0f) {
         if (*rx < 0.0f)
             *rx += 3.1415927f;

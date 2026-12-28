@@ -1315,7 +1315,7 @@ public:
     int *m_f4;
 };
 
-// STUB: GAME 0x1001afc0 redundant range check folded (original keeps jb/ja/cmp)
+// FUNCTION: GAME 0x1001afc0
 int c_GAM_escNode::Handle(unsigned int code, int a, int b)
 {
     if (code >= 0x10 && code <= 0x11) {
@@ -1325,9 +1325,8 @@ int c_GAM_escNode::Handle(unsigned int code, int a, int b)
                 Sleep(0);
                 *m_f0 = 0x1e;
                 *m_f4 = 0;
-                return 1;
             }
-            break;
+            return 1;
         }
     }
     return Func_10001b70(code, a, b);

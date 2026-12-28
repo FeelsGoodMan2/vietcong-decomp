@@ -343,21 +343,33 @@ void LOG_100874a0()
     s_LM_face *f = LMV_FirstSelected(&it);
     if (!f)
         return;
+
     {
         s_ItemIter it2;
         for (s_LM_face *a = FIRST(&it2, 0xb); a; a = NEXT(&it2))
             a->m_0 &= ~0x10;
     }
+
     unsigned int k = it.m_idx - 1;
     while (k && f[-1].m_8 == f->m_8 && f[-1].m_c == f->m_c) {
         k--;
         f--;
     }
+
     unsigned int count = 1;
-    for (unsigned int j = k + 1; j < g_10372924->m_6c->m_n && f[count].m_8 == f->m_8 && f[count].m_c == f->m_c; j++)
+    unsigned int j = k + 1;
+    s_LM_face *q = f + 1;
+    while (j < g_10372924->m_6c->m_n) {
+        if (f->m_8 != q->m_8 || f->m_c != q->m_c)
+            break;
         count++;
-    for (unsigned int n = 0; n < count; n++)
-        f[n].m_0 |= 0x10;
+        q++;
+        j++;
+    }
+
+    for (; count; count--, f++)
+        f->m_0 |= 0x10;
+
     LOG_1008b760();
 }
 

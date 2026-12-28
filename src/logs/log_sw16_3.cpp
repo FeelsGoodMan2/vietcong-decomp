@@ -185,19 +185,21 @@ s_BPage *LOG_100018f0(s_BTree *t)
 void *LOG_100019c0(s_BTree *t, void *key, void *arg)
 {
     s_BPage *p = t->m_root;
-    int i;
+    int i = 0;
+
     while (p) {
-        i = 0;
-        for (;;) {
-            int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
-            if (c == 0)
-                return t->m_find(p->m_data[i], arg);
-            if (c > 0) {
+        int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
+        if (c == 0) {
+            return t->m_find(p->m_data[i], arg);
+        }
+        if (c > 0) {
+            p = p->m_child[i];
+            i = 0;
+        } else {
+            ++i;
+            if (i == p->m_n) {
                 p = p->m_child[i];
-                break;
-            } else if (++i == p->m_n) {
-                p = p->m_child[i];
-                break;
+                i = 0;
             }
         }
     }
@@ -209,6 +211,7 @@ void *LOG_10001a30(s_BTree *t, void *key, void *v)
 {
     s_BPage *p = t->m_root;
     int i;
+
     while (p) {
         i = 0;
         for (;;) {
@@ -218,15 +221,19 @@ void *LOG_10001a30(s_BTree *t, void *key, void *v)
                 p->m_data[i] = v;
                 return old;
             }
-            if (c > 0) {
-                p = p->m_child[i];
-                break;
-            } else if (++i == p->m_n) {
+            if (c < 0) {
+                ++i;
+                if (i == p->m_n) {
+                    p = p->m_child[i];
+                    break;
+                }
+            } else {
                 p = p->m_child[i];
                 break;
             }
         }
     }
+
     return 0;
 }
 
