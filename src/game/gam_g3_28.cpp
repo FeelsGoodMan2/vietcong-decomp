@@ -52,14 +52,14 @@ public:
     virtual HINSTANCE GetInst();                    // +0x64
 };
 
-void COM_CreateDirectory(char *path);
-void COM_message(char *fmt, ...);
-void SNDS_DoTick();
-int SNDS_Player_Create(s_SNDS_PlayerInit *init, int flags, unsigned long *outHandle);
-int SNDS_Player_Destroy(unsigned long handle);
-int SNDS_Player_RenderFrame(unsigned long handle);
-int SNDS_PlaySound(unsigned long player, unsigned long sndId, void *user, unsigned long flag, unsigned long a, unsigned long b, unsigned long c, unsigned long d);
-int SNDS_UnloadSoundDatabase(unsigned long dbId);
+__declspec(dllimport) void COM_CreateDirectory(char *path);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) void SNDS_DoTick();
+__declspec(dllimport) int SNDS_Player_Create(s_SNDS_PlayerInit *init, int flags, unsigned long *outHandle);
+__declspec(dllimport) int SNDS_Player_Destroy(unsigned long handle);
+__declspec(dllimport) int SNDS_Player_RenderFrame(unsigned long handle);
+__declspec(dllimport) int SNDS_PlaySound(unsigned long player, unsigned long sndId, void *user, unsigned long flag, unsigned long a, unsigned long b, unsigned long c, unsigned long d);
+__declspec(dllimport) int SNDS_UnloadSoundDatabase(unsigned long dbId);
 
 int GAM_10093610(char *fname, s_ED_snd28 **list1, s_ED_msnd28 **list2); // 0x10093610
 int GAM_LoadRes(char *name, s_ED_snd28 **la, s_ED_msnd28 **lb);         // 0x10093850

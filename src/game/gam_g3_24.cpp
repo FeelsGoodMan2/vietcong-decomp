@@ -107,13 +107,13 @@ public:
     virtual HINSTANCE GetInst();                    // +0x64
 };
 
-void COM_message(char *fmt, ...);
-int COM_question(char *fmt, ...);
-void COM_TXT_ConvertToSmallCaseString(char *s);
-int COM_TXT_strings_same(char *a, char *b);
-void INP_Clear(int a);
-unsigned long COM_REN_GetBackgroudFogColor();
-unsigned int fwrite_safe(void *buf, unsigned int sz, unsigned int cnt, FILE *f);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) int COM_question(char *fmt, ...);
+__declspec(dllimport) void COM_TXT_ConvertToSmallCaseString(char *s);
+__declspec(dllimport) int COM_TXT_strings_same(char *a, char *b);
+__declspec(dllimport) void INP_Clear(int a);
+__declspec(dllimport) unsigned long COM_REN_GetBackgroudFogColor();
+__declspec(dllimport) unsigned int fwrite_safe(void *buf, unsigned int sz, unsigned int cnt, FILE *f);
 
 void GAM_FillSelList(HWND hwnd);                    // 0x1004fa40
 BOOL CALLBACK GAM_NameDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp); // 0x1004fac0

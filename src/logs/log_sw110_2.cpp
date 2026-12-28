@@ -12,7 +12,7 @@ void COM_TXT_CutSpacesOnBegining(char *s); // 0x101385a0
 
 int LOG_10068390(char *buf, char *sect, int *buflen, int *sectlen);
 
-// STUB: LOGS 0x10068410 written from the disassembly
+// STUB: LOGS 0x10068410 hand written strlen twice; registers and stack slots
 void *INI_read(char *buf, ulong len, char *sect, char *fmt, ulong *n, int hex)
 {
     char *text = (char *)HeapAlloc(g_110cb9f0, 0, len + 1);
@@ -21,10 +21,32 @@ void *INI_read(char *buf, ulong len, char *sect, char *fmt, ulong *n, int hex)
     ulong cap = 10000;
     ulong pos = 0;
     char *out = (char *)HeapAlloc(g_110cb9f0, 0, 10000);
-    ulong nf = strlen(fmt);
+    ulong nf;
+    __asm {
+        mov edx, fmt
+        xor eax, eax
+        dec edx
+    nextnf:
+        inc edx
+        cmp [edx], al
+        jne nextnf
+        sub edx, fmt
+        mov nf, edx
+    }
     int rem = len;
     ulong i = 0;
-    int sectlen = strlen(sect);
+    int sectlen;
+    __asm {
+        mov edx, sect
+        xor eax, eax
+        dec edx
+    nextsectlen:
+        inc edx
+        cmp [edx], al
+        jne nextsectlen
+        sub edx, sect
+        mov sectlen, edx
+    }
     int sl = sectlen;
     char tmp[256];
     *n = 0;
@@ -139,19 +161,49 @@ done:
     return out;
 }
 
-// STUB: LOGS 0x10068390 written from the disassembly
+// STUB: LOGS 0x10068390 search loop follows two hand written strlen; block layout of the two length branches
 int LOG_10068390(char *buf, char *sect, int *buflen, int *sectlen)
 {
-    ulong n = buflen ? *buflen : strlen(buf);
-    ulong m = sectlen ? *sectlen : strlen(sect);
+    ulong n, m;
+    if (buflen)
+        n = *buflen;
+    else {
+        __asm {
+            mov edx, buf
+            xor eax, eax
+            dec edx
+        nextn:
+            inc edx
+            cmp [edx], al
+            jne nextn
+            sub edx, buf
+            mov n, edx
+        }
+    }
+    if (sectlen)
+        m = *sectlen;
+    else {
+        __asm {
+            mov edx, sect
+            xor eax, eax
+            dec edx
+        nextm:
+            inc edx
+            cmp [edx], al
+            jne nextm
+            sub edx, sect
+            mov m, edx
+        }
+    }
     if (n >= m) {
-        ulong last = n - m;
-        for (ulong i = 0; i < last; i++) {
-            ulong k = 0;
-            while (k < m && buf[i + k] == sect[k])
-                k++;
-            if (k >= m)
-                return i;
+        n -= m;
+        for (ulong i = 0; i < n; i++) {
+            for (ulong k = 0;; k++) {
+                if (k >= m)
+                    return i;
+                if (buf[i + k] != sect[k])
+                    break;
+            }
         }
     }
     return -1;

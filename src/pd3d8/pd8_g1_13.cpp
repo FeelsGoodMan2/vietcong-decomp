@@ -212,7 +212,7 @@ int TEX_FindFile(const char *name, char *path)
     return 0;
 }
 
-// STUB: PD3D8 0x10018260 stack frame / float scheduling in IFL parser
+// FUNCTION: PD3D8 0x10018260
 int PD8_LoadIFL(const char *name, int flags, int origSlot)
 {
     char path[0x100];
@@ -241,7 +241,8 @@ int PD8_LoadIFL(const char *name, int flags, int origSlot)
         while (pos < sz && buf[pos] < '!')
             pos++;
         while (pos < sz && buf[pos] != '\r') {
-            line[len++] = buf[pos++];
+            line[len] = buf[pos++];
+            len++;
         }
         line[len] = '\0';
 
@@ -263,14 +264,24 @@ int PD8_LoadIFL(const char *name, int flags, int origSlot)
 
     PD8_texture *tex;
     if (!origSlot) {
-        int slot = 1;
-        while (g_mtex[slot])
-            slot++;
+        PD8_texture **first = g_mtex;
+        int free;
+        __asm {
+            mov edx, first
+            xor eax, eax
+        next:
+            add edx, 4
+            cmp [edx], eax
+            jne next
+            sub edx, first
+            shr edx, 2
+            mov free, edx
+        }
+        int slot = free;
         origSlot = slot;
         if ((unsigned int)slot >= (unsigned int)g_10083388)
             g_10083388 = slot + 1;
-        tex = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
-        g_mtex[slot] = tex;
+        tex = g_mtex[slot] = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
         memset(tex, 0, sizeof(PD8_texture));
         tex->m_refs = 1;
         tex->m_name = (char *)HeapAlloc(g_heap, 0, strlen(name) + 1);
@@ -448,20 +459,22 @@ int PD8_LCP_Load(const char *path, st_img_imageinfo *img)
 
     unsigned long v;
     BF_FileRead(fp, &v, 4);
-    if (v != 1) {
+    switch (v) {
+    case 1:
+        break;
+    default:
         COM_message("PD8_LCP_Load() : wrong version");
         BF_FileClose(fp);
         return 0;
     }
 
     BF_FileRead(fp, &v, 4);
-    if (img->m_width != v) {
-        BF_FileClose(fp);
-        return 0;
-    }
+    if (img->m_width != v)
+        goto fail;
 
     BF_FileRead(fp, &v, 4);
     if (img->m_height != v) {
+    fail:
         BF_FileClose(fp);
         return 0;
     }

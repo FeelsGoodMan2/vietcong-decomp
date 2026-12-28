@@ -325,7 +325,7 @@ static inline void ED_FreeTree16(s_ED_tree *n)
     }
 }
 
-static inline HTREEITEM ED_InsertTreeItem16(HWND tree, HTREEITEM parent, HTREEITEM after, char *text, int img)
+static __forceinline HTREEITEM ED_InsertTreeItem16(HWND tree, HTREEITEM parent, HTREEITEM after, char *text, int img)
 {
     TVINSERTSTRUCTA tvis;
     tvis.hParent = parent;

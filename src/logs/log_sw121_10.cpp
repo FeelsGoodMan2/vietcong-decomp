@@ -91,7 +91,7 @@ s_SPO_item *LOG_10103aa0(s_SPO_sector *sec, s_SPO_item *it); // 0x10103aa0
 int LOG_10103ca0(s_SPO_sector *sec, s_SPO_item *it); // 0x10103ca0
 void COM_message(char *fmt, ...); // 0x101383a0
 
-static inline void POS_AddLink(c_POS *p, unsigned long *link)
+static __forceinline void POS_AddLink(c_POS *p, unsigned long *link)
 {
     if (link) {
         unsigned int n = p->m_nLink++;

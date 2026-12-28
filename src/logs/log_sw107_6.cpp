@@ -7,6 +7,7 @@ typedef unsigned long ulong;
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
 };
 
 struct s_sphere {
@@ -16,7 +17,18 @@ struct s_sphere {
 
 struct c_cface {
 public:
-    int _00[19];
+    c_Vector3 m_v[3];
+    int _24[10];
+};
+
+struct s_COLfaces {
+    c_cface m_f[10000];
+    ~s_COLfaces() {}
+};
+
+struct s_COLspheres {
+    s_sphere m_s[256];
+    ~s_COLspheres() {}
 };
 
 class c_PHS_do {
@@ -89,8 +101,6 @@ extern s_sphere *g_10269a58[];
 extern c_COM_FaceOctTree g_10269e58;
 extern c_COM_FaceOctTree g_10275350;
 extern void *g_102753d8[];
-extern s_sphere g_102757d8[];
-extern c_cface g_102767f0[10000];
 extern s_NOD *g_103384b8[];
 
 void COM_message(char *fmt, ...); // 0x101383a0
@@ -135,9 +145,11 @@ inline float V_Len(const c_Vector3 &a)
     return (float)sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
 }
 
-// STUB: LOGS 0x100386c0 register and slot order; original has static arrays with guard
+// STUB: LOGS 0x100386c0 register and slot order
 void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_COM_COL_sphdo *sphdo, char *name)
 {
+    static s_COLfaces s_faces; // 0x102767f0
+    static s_COLspheres s_dyn; // 0x102757d8
     switch (ob->m_n) {
     default: {
         s_COL_multi info;
@@ -146,7 +158,7 @@ void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_C
         ulong nFaces;
         for (;;) {
             unsigned int i;
-            if (ob->m_n > 0) {
+            {
                 c_Vector3 p = ob->m_pos;
                 for (i = 0; i < ob->m_n; i++) {
                     info.m_sph[i] = ob->m_sph[i];
@@ -181,7 +193,7 @@ void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_C
 
                 n = 500;
                 PHS_GetObjects(&s, g_103384b8, &n, 0);
-                s_sphere *ds = g_102757d8;
+                s_sphere *ds = s_dyn.m_s;
                 for (ulong j = 0; j < n; j++) {
                     if (g_103384b8[j]->m_do->m_10 & 1)
                         continue;
@@ -194,7 +206,7 @@ void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_C
                         info.m_nDyn++;
                         ds++;
                     } else {
-                        c_cface *f = &g_102767f0[nDynFace];
+                        c_cface *f = &s_faces.m_f[nDynFace];
                         ulong nf = PHS_GetObjectFacesCollidingSphere(g_103384b8[j]->m_do, &s, f,
                                                                      10000 - nDynFace);
                         if (nFaces + nf > 10000) {
@@ -253,7 +265,7 @@ void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_C
         ulong n = 500;
         PHS_GetObjects(&s, g_103384b8, &n, 0);
         ulong nDynFace = 0;
-        s_sphere *ds = g_102757d8;
+        s_sphere *ds = s_dyn.m_s;
         for (ulong j = 0; j < n; j++) {
             if (g_103384b8[j]->m_do->m_10 & 1)
                 continue;
@@ -265,7 +277,7 @@ void COL_OBJ_DoTick(s_COL_obj *ob, float dt, s_COL_past_info *past, float k, s_C
                 info.m_nDyn++;
                 ds++;
             } else {
-                c_cface *f = &g_102767f0[nDynFace];
+                c_cface *f = &s_faces.m_f[nDynFace];
                 ulong nf = PHS_GetObjectFacesCollidingSphere(g_103384b8[j]->m_do, &s, f, 10000 - nDynFace);
                 if (cnt + nf > 10000) {
                     COM_message("COL_OBJ_DoTick(%s) failed: S DO [%s][%d / %d] (%2.2f,%2.2f,%2.2f /  %2.2f)",

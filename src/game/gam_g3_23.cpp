@@ -121,7 +121,7 @@ struct s_ED_v4_23 {
     int c;
 };
 
-int COM_LinePlaneCollision(c_Vector3 *p0, c_Vector3 *p1, c_Vector3 *planePt, c_Vector3 *planeNorm, c_Vector3 *outPt, float *outT);
+__declspec(dllimport) int COM_LinePlaneCollision(c_Vector3 *p0, c_Vector3 *p1, c_Vector3 *planePt, c_Vector3 *planeNorm, c_Vector3 *outPt, float *outT);
 s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b);  // 0x10033250
 void ED_MatFromAngles(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz); // 0x1003a520
 

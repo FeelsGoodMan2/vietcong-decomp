@@ -1401,9 +1401,7 @@ void c_GAM_player::Sabotage()
     }
 }
 
-// STUB: GAME 0x101812a0
-// Same code; the original lays out the final switch with case 3 falling
-// into the shared 1/3 block.
+// FUNCTION: GAME 0x101812a0
 void c_GAM_player::SetRadioEar(int off)
 {
     int type;
@@ -1432,6 +1430,8 @@ void c_GAM_player::SetRadioEar(int off)
         Func_100d9da0(0x3f, "G\\EQUIPMENT\\US\\bes\\EOP_e_radioear01.BES");
         switch (m_b88) {
         case 3:
+            Eqp3pv_Add(3, 0x3f, "G\\EQUIPMENT\\US\\EOE_radioear_MP.eqp");
+            break;
         case 1:
             Eqp3pv_Add(3, 0x3f, "G\\EQUIPMENT\\US\\EOE_radioear_MP.eqp");
             break;

@@ -2325,13 +2325,15 @@ void SC_SND_PlaySound2DSpec(unsigned long id, int side)
     SNDS_PlaySound(p, id, NULL, 5, 0, 0xf00, 0, 0);
 }
 
-// STUB: GAME 0x101be3a0 tail-duplicated message path not reproduced
+// FUNCTION: GAME 0x101be3a0
 s_NOD *SC_NOD_Get(s_NOD *root, char *name)
 {
-    s_NOD *n = NULL;
+    s_NOD *n;
     if (!root)
         root = g_1022fc90;
-    if (root)
+    if (!root)
+        n = NULL;
+    else
         n = BES_GetNod(root, name);
     if (!n)
         COM_message("SC_NOD_Get() not found: %s", name);
@@ -3453,6 +3455,7 @@ public:
     int m_81c;                      // +0x81c
 };
 
+#pragma auto_inline(off)
 // FUNCTION: GAME 0x101927d0
 void c_GAM_pl318::Func_101927d0()
 {
@@ -3462,6 +3465,7 @@ void c_GAM_pl318::Func_101927d0()
     m_818 = 3.402823466e+38f;
     m_81c = 0;
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GAME 0x101bc3a0
 void SC_P_Ai_ForgetEnemies(s_SC_plHandle *h)

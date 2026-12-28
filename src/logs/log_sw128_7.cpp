@@ -31,14 +31,15 @@ extern unsigned int g_10373844;
 extern int g_1037383c;          // last column of the face buffer
 extern int g_10373840;          // last row
 
-#define SWAP(a, b)         \
-    {                      \
-        s_LMpoint *t = a;  \
-        a = b;             \
-        b = t;             \
+#define SWAP(a, b)          \
+    {                       \
+        __asm mov eax, a    \
+        __asm mov ebx, b    \
+        __asm mov b, eax    \
+        __asm mov a, ebx    \
     }
 
-// STUB: LOGS 0x10087590 register allocation and stack slots
+// STUB: LOGS 0x10087590 pointer swaps are hand written asm; stack slot order and registers
 int LOG_10087590(s_UWpatch *f)
 {
     s_LMpoint v0, v1, v2;

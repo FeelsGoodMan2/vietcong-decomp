@@ -135,14 +135,14 @@ struct s_lig_light {
     int m_raw[0x11];
 };
 
-float LIG_LIGHT_GetColorR(s_lig_light *l);
-float LIG_LIGHT_GetColorG(s_lig_light *l);
-float LIG_LIGHT_GetColorB(s_lig_light *l);
-float LIG_LIGHT_GetRadius(s_lig_light *l);
-float LIG_LIGHT_GetConstF(s_lig_light *l);
-float LIG_LIGHT_GetLinearF(s_lig_light *l);
-float LIG_LIGHT_GetCosTheta(s_lig_light *l);
-float LIG_LIGHT_GetCosPhi(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetColorR(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetColorG(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetColorB(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetRadius(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetConstF(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetLinearF(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetCosTheta(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetCosPhi(s_lig_light *l);
 
 unsigned int GAM_SelFlags();                        // 0x1004e610
 void GAM_10058b90(HWND h, unsigned int ctrlId);     // 0x10058b90

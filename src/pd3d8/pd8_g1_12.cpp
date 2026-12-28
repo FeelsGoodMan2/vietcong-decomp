@@ -459,18 +459,28 @@ void PD8_FillMemPF_fromRGBA(D3DLOCKED_RECT *lr, st_img_imageinfo *img, D3DFORMAT
     }
 }
 
-// STUB: PD3D8 0x100172a0 frame pointer / register scheduling in texture upload
+// STUB: PD3D8 0x100172a0 free slot search is hand written asm; registers and stack slots
 int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
 {
     int hasAlpha = img->m_flags & 1;
-    int texIdx = origSlot;
+    int texIdx;
     PD8_texture *tex;
     if (!origSlot) {
-        texIdx = 1;
-        while (g_mtex[texIdx])
-            texIdx++;
-        tex = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
-        g_mtex[texIdx] = tex;
+        PD8_texture **first = g_mtex;
+        int slot;
+        __asm {
+            mov edx, first
+            xor eax, eax
+        next:
+            add edx, 4
+            cmp [edx], eax
+            jne next
+            sub edx, first
+            shr edx, 2
+            mov slot, edx
+        }
+        texIdx = slot;
+        tex = g_mtex[texIdx] = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
         memset(tex, 0, sizeof(PD8_texture));
         tex->m_refs = 1;
         tex->m_width = img->m_width;
@@ -485,6 +495,7 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
             tex->m_flags |= 1;
     } else {
         tex = g_mtex[origSlot];
+        texIdx = origSlot;
         if (tex->m_04) {
             tex->m_04->Release();
             tex->m_04 = NULL;
@@ -576,17 +587,27 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
     return texIdx;
 }
 
-// STUB: PD3D8 0x10017670 frame pointer / register scheduling in DDS texture upload
+// STUB: PD3D8 0x10017670 free slot search is hand written asm; stack slot order
 int PD8_CreateTexFromDDS(st_img_imageinfo *img, int mipmap, int origSlot)
 {
-    int texIdx = origSlot;
+    int texIdx;
     PD8_texture *tex;
     if (!origSlot) {
-        texIdx = 1;
-        while (g_mtex[texIdx])
-            texIdx++;
-        tex = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
-        g_mtex[texIdx] = tex;
+        PD8_texture **first = g_mtex;
+        int slot;
+        __asm {
+            mov edx, first
+            xor eax, eax
+        next:
+            add edx, 4
+            cmp [edx], eax
+            jne next
+            sub edx, first
+            shr edx, 2
+            mov slot, edx
+        }
+        texIdx = slot;
+        tex = g_mtex[texIdx] = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
         memset(tex, 0, sizeof(PD8_texture));
         tex->m_refs = 1;
         tex->m_width = img->m_width;
@@ -601,6 +622,7 @@ int PD8_CreateTexFromDDS(st_img_imageinfo *img, int mipmap, int origSlot)
             tex->m_flags |= 1;
     } else {
         tex = g_mtex[origSlot];
+        texIdx = origSlot;
         if (tex->m_04) {
             tex->m_04->Release();
             tex->m_04 = NULL;

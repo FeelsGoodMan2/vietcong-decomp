@@ -329,7 +329,7 @@ void SocketShutDown()
 }
 
 // writes a string value into the registry: 0 ok, 0xff failed, 5 without a name
-// STUB: LOGS 0x10130b00 original uses hand written strlen with an ebp frame
+// FUNCTION: LOGS 0x10130b00
 int LOG_10130b00(void *key, char *name, char *s)
 {
     char empty = 0;
@@ -337,8 +337,18 @@ int LOG_10130b00(void *key, char *name, char *s)
         return 5;
     if (!s)
         s = &empty;
-    int len = 0;
-    if (s)
-        len = strlen(s);
+    int len;
+    __asm {
+        xor eax, eax
+        mov len, eax
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, 0xffffffff
+        repne scasb
+        mov len, 0xfffffffe
+        sub len, ecx
+    done:
+    }
     return RegSetValueExA((HKEY)key, name, 0, REG_SZ, (BYTE *)s, len + 1) ? 0xff : 0;
 }

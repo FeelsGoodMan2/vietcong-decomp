@@ -97,18 +97,18 @@ public:
 };
 
 struct s_lig_light;
-s_BES_Info *BES_ReadInfo(char *path, s_BES_Info *info);
-void COM_message(char *fmt, ...);
-int COM_TXT_strings_same(char *a, char *b);
-unsigned long COM_WP_GetFlags(short id);
-float LIG_LIGHT_GetColorR(s_lig_light *l);
-float LIG_LIGHT_GetColorG(s_lig_light *l);
-float LIG_LIGHT_GetColorB(s_lig_light *l);
-float LIG_LIGHT_GetRadius(s_lig_light *l);
-float LIG_LIGHT_GetConstF(s_lig_light *l);
-float LIG_LIGHT_GetLinearF(s_lig_light *l);
-float LIG_LIGHT_GetCosTheta(s_lig_light *l);
-float LIG_LIGHT_GetCosPhi(s_lig_light *l);
+__declspec(dllimport) s_BES_Info *BES_ReadInfo(char *path, s_BES_Info *info);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) int COM_TXT_strings_same(char *a, char *b);
+__declspec(dllimport) unsigned long COM_WP_GetFlags(short id);
+__declspec(dllimport) float LIG_LIGHT_GetColorR(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetColorG(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetColorB(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetRadius(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetConstF(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetLinearF(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetCosTheta(s_lig_light *l);
+__declspec(dllimport) float LIG_LIGHT_GetCosPhi(s_lig_light *l);
 
 unsigned int GAM_SelFlags();                        // 0x1004e610
 void ED_WIN_OnSelChanged(int force);                // 0x1004f110
@@ -280,7 +280,7 @@ static inline void LoadOpenState25(HWND w)
     }
 }
 
-static inline int BuildTreePath25(HWND w, HTREEITEM hItem)
+static __forceinline int BuildTreePath25(HWND w, HTREEITEM hItem)
 {
     g_10230b20.hItem = hItem;
     g_10230b20.mask = TVIF_TEXT | TVIF_CHILDREN;

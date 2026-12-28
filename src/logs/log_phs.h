@@ -583,7 +583,7 @@ __forceinline c_Matrix PHS_Inverse(const c_Matrix &src)
 }
 
 // point times matrix with the division by w (inline copy of 0x10012a70)
-inline c_Vector3 PHS_MulCoord(const c_Vector3 &v, const c_Matrix &m)
+__forceinline c_Vector3 PHS_MulCoord(const c_Vector3 &v, const c_Matrix &m)
 {
     c_Vector3 r;
     float w = 1.0f / (m.m[3] * v.x + m.m[7] * v.y + m.m[11] * v.z + m.m[15]);
@@ -594,7 +594,7 @@ inline c_Vector3 PHS_MulCoord(const c_Vector3 &v, const c_Matrix &m)
 }
 
 // same through a local alias pointer: the terms are evaluated in another order (this one matches more often)
-inline c_Vector3 PHS_MulCoordP(const c_Vector3 &vv, const c_Matrix &m)
+__forceinline c_Vector3 PHS_MulCoordP(const c_Vector3 &vv, const c_Matrix &m)
 {
     const c_Vector3 *v = &vv;
     float w = 1.0f / (m.m[3] * v->x + m.m[7] * v->y + m.m[11] * v->z + m.m[15]);

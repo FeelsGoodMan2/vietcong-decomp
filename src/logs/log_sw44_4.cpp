@@ -9,7 +9,7 @@ float COL_ColMat_GetPhsFriction(unsigned long m); // 0x10040130
 
 extern float g_1017cad0;        // friction of the last rest test
 
-inline c_Vector3 Sub(const c_Vector3 &a, c_Vector3 b)
+__forceinline c_Vector3 Sub(const c_Vector3 &a, c_Vector3 b)
 {
     c_Vector3 r;
     r.x = a.x - b.x;

@@ -523,8 +523,10 @@ int c_GAM_misc::Func_10016c90(int a) { return Func_10016880(m_118, a); }
 // FUNCTION: GAME 0x10017ed0
 int c_GAM_misc::Get118() { return m_118; }
 
+#pragma auto_inline(off)
 // FUNCTION: GAME 0x10017ee0
 int c_GAM_misc::GetF4() { return m_f4; }
+#pragma auto_inline(on)
 
 // FUNCTION: GAME 0x10018280
 int c_GAM_misc::SwapF8(int v)

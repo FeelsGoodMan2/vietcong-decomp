@@ -464,7 +464,7 @@ void fs_world::M_100be010(c_PHS_obj *o, c_Vector3 *hit, c_Vector3 *n, c_Vector3 
             s_sphere s;
             s.m_pos = LOG_10012a70(o->m_centerAll, o->m_do->m_nod->M_100087b0());
             s.m_r = o->m_radiusAll;
-            c_LogNode **list = (c_LogNode **)malloc(1000 * sizeof(c_LogNode *));
+            c_LogNode **list = new c_LogNode *[1000];
             unsigned int num = ObjectsInSphere(&s, list, 1000, 0);
             for (unsigned int k = 0; k < num; k++) {
                 if (NotRelated(o, list[k]->m_phs->m_obj, 0) == true) {
@@ -481,7 +481,7 @@ void fs_world::M_100be010(c_PHS_obj *o, c_Vector3 *hit, c_Vector3 *n, c_Vector3 
                     }
                 }
             }
-            free(list);
+            delete list;
             return;
         }
     }

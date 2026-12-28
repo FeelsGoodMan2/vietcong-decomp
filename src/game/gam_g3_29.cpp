@@ -80,25 +80,25 @@ struct s_ED_sel29 {
     s_ED_nod29 *m_node;
 };
 
-int COM_IFB_Init(_parsed_buffer_t *pb, char *fname);
-void COM_IFB_Release(_parsed_buffer_t *pb);
-void COM_message(char *fmt, ...);
-unsigned long COM_REN_GetBackgroudFogColor();
-s_lig_scene_lighting *COM_REN_GetSceneLighting();
-void COM_REN_SetBackgroudFogColor(unsigned long c);
-void COM_REN_SetSceneLightFog(s_COM_SceneLightFog *f);
-void COM_REN_SetSceneLighting(s_lig_scene_lighting *l);
-void COM_SPO_UpdatePortalDependances(s_BES_Portal *p);
-s_lig_color *LIG_LIGHT_GetColor(s_lig_light *l);
-void LIG_LIGHT_SetConstF(s_lig_light *l, float v);
-void LIG_LIGHT_SetCosPhi(s_lig_light *l, float v);
-void LIG_LIGHT_SetCosTheta(s_lig_light *l, float v);
-void LIG_LIGHT_SetLinearF(s_lig_light *l, float v);
-void LIG_LIGHT_SetRadius(s_lig_light *l, float v);
-int SNDS_GetSoundInfo(unsigned long id, s_SNDS_SoundParams *out);
-int SNDS_StopAllSounds();
-void *SPO_GetSectorUserData(void *sec);
-unsigned short *WTXT_Get(unsigned long id);
+__declspec(dllimport) int COM_IFB_Init(_parsed_buffer_t *pb, char *fname);
+__declspec(dllimport) void COM_IFB_Release(_parsed_buffer_t *pb);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) unsigned long COM_REN_GetBackgroudFogColor();
+__declspec(dllimport) s_lig_scene_lighting *COM_REN_GetSceneLighting();
+__declspec(dllimport) void COM_REN_SetBackgroudFogColor(unsigned long c);
+__declspec(dllimport) void COM_REN_SetSceneLightFog(s_COM_SceneLightFog *f);
+__declspec(dllimport) void COM_REN_SetSceneLighting(s_lig_scene_lighting *l);
+__declspec(dllimport) void COM_SPO_UpdatePortalDependances(s_BES_Portal *p);
+__declspec(dllimport) s_lig_color *LIG_LIGHT_GetColor(s_lig_light *l);
+__declspec(dllimport) void LIG_LIGHT_SetConstF(s_lig_light *l, float v);
+__declspec(dllimport) void LIG_LIGHT_SetCosPhi(s_lig_light *l, float v);
+__declspec(dllimport) void LIG_LIGHT_SetCosTheta(s_lig_light *l, float v);
+__declspec(dllimport) void LIG_LIGHT_SetLinearF(s_lig_light *l, float v);
+__declspec(dllimport) void LIG_LIGHT_SetRadius(s_lig_light *l, float v);
+__declspec(dllimport) int SNDS_GetSoundInfo(unsigned long id, s_SNDS_SoundParams *out);
+__declspec(dllimport) int SNDS_StopAllSounds();
+__declspec(dllimport) void *SPO_GetSectorUserData(void *sec);
+__declspec(dllimport) unsigned short *WTXT_Get(unsigned long id);
 
 int ED_LoadHelper(int a, int b, _parsed_buffer_t *p, int *c, int *d); // 0x100689c0
 int ED_RespawnPick(void *pid, HWND combo, HWND h);                    // 0x10068f90

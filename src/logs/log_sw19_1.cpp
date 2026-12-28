@@ -74,11 +74,9 @@ float CALC_3D_Angle(c_Vector3 a, c_Vector3 b)
     float f = a.x * b.x + a.y * b.y + a.z * b.z;
     if (f > 1.0f) {
         f = 1.0f;
-        return ACos(f);
     }
-    if (f < -1.0f) {
+    else if (f < -1.0f) {
         f = -1.0f;
-        return ACos(f);
     }
     return ACos(f);
 }

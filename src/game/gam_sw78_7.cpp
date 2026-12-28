@@ -14,7 +14,7 @@ inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
     r.z = a.z - b.z;
     return r;
 }
-inline c_Vector3 V_Add(c_Vector3 a, const c_Vector3 &b)
+__forceinline c_Vector3 V_Add(c_Vector3 a, const c_Vector3 &b)
 {
     c_Vector3 r;
     r.x = a.x + b.x;

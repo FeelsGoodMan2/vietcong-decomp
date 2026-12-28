@@ -154,9 +154,9 @@ struct s_GAM_objSlot22 {
     int m_04;
 };
 
-int COM_TXT_strings_same(char *a, char *b);
-void LG(unsigned long level, char *fmt, ...);
-int COM_REG_SetDword(char *name, unsigned long val);
+__declspec(dllimport) int COM_TXT_strings_same(char *a, char *b);
+__declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
+__declspec(dllimport) int COM_REG_SetDword(char *name, unsigned long val);
 
 int ED_KeySub(s_ED_key22 *a, s_ED_key22 *b, s_ED_key22 *out); // 0x1002a510
 int GAM_ListSelData(HWND h, int *outIdx);           // 0x1002aa20

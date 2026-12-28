@@ -119,14 +119,14 @@ int I3D_Driver::Vf141(int a, int b, int c, int d, int e)
     return 1;
 }
 
-// STUB: PD3D8 0x10007c60 stack/register layout in screenshot / movie capture
+// STUB: PD3D8 0x10007c60 line copy is hand written asm; registers in the screenshot part
 int I3D_Driver::Vf140(int a, int b, int c)
 {
     char *bmpPath = (char *)a;
     int markOrigin = b;
-    PD8_movieBuf *mov = (PD8_movieBuf *)c;
+    PD8_movieBuf *buf = (PD8_movieBuf *)c;
 
-    if (!mov)
+    if (!buf)
         COM_CreateDirForFile(bmpPath);
 
     IDirect3DSurface8 *bb;
@@ -154,19 +154,21 @@ int I3D_Driver::Vf140(int a, int b, int c)
 
     LG(3, "desc.Format: %d", desc.Format);
 
-    if (mov) {
+    if (buf) {
         int bpp;
-        if (desc.Format == D3DFMT_X8R8G8B8)
+        switch (desc.Format) {
+        case D3DFMT_X8R8G8B8:
             bpp = 3;
-        else if (desc.Format == D3DFMT_R5G6B5)
+            break;
+        case D3DFMT_R5G6B5:
             bpp = 2;
-        else
-            bpp = (int)mov;
+            break;
+        }
 
-        unsigned long need = mov->m_used + g_10062960 * g_1006295c * bpp;
-        if (need > mov->m_committed) {
-            void *p = VirtualAlloc((BYTE *)mov->m_base + mov->m_committed, 0x400000, MEM_COMMIT, PAGE_READWRITE);
-            mov->m_committed += 0x400000;
+        unsigned long need = buf->m_used + g_10062960 * g_1006295c * bpp;
+        if (need > buf->m_committed) {
+            void *p = VirtualAlloc((BYTE *)buf->m_base + buf->m_committed, 0x400000, MEM_COMMIT, PAGE_READWRITE);
+            buf->m_committed += 0x400000;
             if (!p) {
                 COM_message("I3D_Driver::SaveScr - out of memory");
                 Vf145();
@@ -176,13 +178,22 @@ int I3D_Driver::Vf140(int a, int b, int c)
 
         int rowBytes = g_10062960 * bpp;
         const BYTE *src = (const BYTE *)lr.pBits;
-        BYTE *dst = (BYTE *)mov->m_base + mov->m_used;
-        for (int y = 0; y < g_1006295c; y++) {
-            memcpy(dst, src, rowBytes & ~3);
-            dst += (rowBytes & ~3);
-            src += lr.Pitch;
+        BYTE *dst = (BYTE *)buf->m_base + buf->m_used;
+        int skip = lr.Pitch - rowBytes;
+        int row = rowBytes;
+        __asm {
+            mov esi, src
+            mov edi, dst
+            mov ebx, g_1006295c
+        line:
+            mov ecx, row
+            shr ecx, 2
+            rep movsd
+            add esi, skip
+            dec ebx
+            jnz line
         }
-        mov->m_used += g_1006295c * rowBytes;
+        buf->m_used += g_1006295c * rowBytes;
     } else {
         BYTE *rgb = (BYTE *)HeapAlloc(g_heap, 0, g_10062960 * g_1006295c * 3);
 

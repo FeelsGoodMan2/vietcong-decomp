@@ -225,7 +225,7 @@ static const PD8_capFlag g_capVtxP[7] = {
     { 0x00000080, "D3DVTXPCAPS_NO_VSDT_UBYTE4 " },
 };
 
-static void LogCapTable(FILE *fp, const char *title, DWORD bits, const PD8_capFlag *tbl, int count)
+static __forceinline void LogCapTable(FILE *fp, const char *title, DWORD bits, const PD8_capFlag *tbl, int count)
 {
     fprintf(fp, "%s\n", title);
     for (int i = 0; i < count; i++)

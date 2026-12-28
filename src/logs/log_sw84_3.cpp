@@ -6,8 +6,8 @@ public:
     c_Vector3() {}
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
 };
-static inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-static inline c_Vector3 operator-(const c_Vector3 &a) { return c_Vector3(-a.x, -a.y, -a.z); }
+static __forceinline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+static __forceinline c_Vector3 operator-(const c_Vector3 &a) { return c_Vector3(-a.x, -a.y, -a.z); }
 static inline c_Vector3 Cross(const c_Vector3 &a, const c_Vector3 &b)
 {
     return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);

@@ -154,12 +154,11 @@ struct PD8_uvAnim {
     PD8_uvLayer m_layers[3];        // +0x08
 };
 
-// STUB: PD3D8 0x1000d560 float scheduling in UV wave calculation
+// FUNCTION: PD3D8 0x1000d560
 void I3D_obj::UpdateUVAnim()
 {
     PD8_uvAnim *a = (PD8_uvAnim *)m_2c;
-    float dt = *(float *)&g_1005bac0;
-    a->m_time += dt;
+    a->m_time += *(float *)&g_1005bac0;
 
     for (unsigned int i = 0; i < 3; i++) {
         if (!a->m_enabled[i])
@@ -189,8 +188,8 @@ void I3D_obj::UpdateUVAnim()
                 }
             }
         } else {
-            l->m_u += dt * l->m_periodU;
-            l->m_v += dt * l->m_periodV;
+            l->m_u += *(float *)&g_1005bac0 * l->m_periodU;
+            l->m_v += *(float *)&g_1005bac0 * l->m_periodV;
         }
     }
 }

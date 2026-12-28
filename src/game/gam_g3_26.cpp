@@ -187,11 +187,11 @@ public:
     virtual void SetLmName(char *s);                // +0x1cc (115)
 };
 
-s_BES_Info *BES_ReadInfo(char *path, s_BES_Info *info);
-void COM_message(char *fmt, ...);
-void COM_SPO_UpdatePortalDependances(s_BES_Portal *p);
-int COM_WP_AddRemoveWay(short a, short b, int add);
-void LG(unsigned long level, char *fmt, ...);
+__declspec(dllimport) s_BES_Info *BES_ReadInfo(char *path, s_BES_Info *info);
+__declspec(dllimport) void COM_message(char *fmt, ...);
+__declspec(dllimport) void COM_SPO_UpdatePortalDependances(s_BES_Portal *p);
+__declspec(dllimport) int COM_WP_AddRemoveWay(short a, short b, int add);
+__declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 
 s_ED_nod26 *GAM_TreeFind(s_ED_nod26 *n, int a, int b); // 0x100432d0
 void GAM_TreeUnmark(s_ED_nod26 *n);                 // 0x10046990
@@ -352,7 +352,7 @@ static inline int BuildBesPath26(HWND w)
     return 1;
 }
 
-static inline void DoInsertItem26(HWND w)
+static __forceinline void DoInsertItem26(HWND w)
 {
     g_1022ce90.hItem = g_106a2bf0;
     g_1022ce90.mask = TVIF_TEXT | TVIF_CHILDREN;

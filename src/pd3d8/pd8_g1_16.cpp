@@ -352,9 +352,8 @@ int I3D_Driver::Vf018()
     COM_SH_Release();
     unsigned int i, j;
     for (i = 0; i < g_numMeshes; i++) {
-        PD8_mesh *mesh = g_meshes[i];
-        for (j = 0; j < mesh->m_numBlocks; j++)
-            mesh->m_blocks[j].ReleaseBuffers();
+        for (j = 0; j < g_meshes[i]->m_numBlocks; j++)
+            g_meshes[i]->m_blocks[j].ReleaseBuffers();
     }
 
     g_driver->Vf042();
@@ -373,9 +372,8 @@ int I3D_Driver::Vf018()
 
     COM_SH_Init(0);
     for (i = 0; i < g_numMeshes; i++) {
-        PD8_mesh *mesh = g_meshes[i];
-        for (j = 0; j < mesh->m_numBlocks; j++)
-            mesh->m_blocks[j].CreateBuffers();
+        for (j = 0; j < g_meshes[i]->m_numBlocks; j++)
+            g_meshes[i]->m_blocks[j].CreateBuffers();
     }
 
     PD8_ReleaseShaders();

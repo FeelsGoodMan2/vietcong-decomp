@@ -248,16 +248,21 @@ int GAM_LoadStatics(char *buf, s_GAM_2a8e *old)
         buf += 4;
         int size = *(int *)buf;
         buf += 4;
-        char *data = size ? buf : 0;
         s_GAM_2a8e *o = old;
+        char *data;
+        if (size)
+            data = buf;
+        else
+            data = 0;
         if (!o) {
             o = GAM_AddObject8(b, a, 0, size, data, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             o->m_00 = c;
             o->m_do->m_body->m_08 = 10.0f;
             o->m_do->m_body->m_0c = 1.0f;
             buf += size;
-            o->m_do->m_body->m_new = *(s_PHS_do_static *)buf;
-            o->m_do->m_body->m_cur = o->m_do->m_body->m_new;
+            s_PHS_do_static *st = &o->m_do->m_body->m_new;
+            *st = *(s_PHS_do_static *)buf;
+            o->m_do->m_body->m_cur = *st;
             PHS_SetObjectStatic(o->m_do, (s_PHS_do_static *)buf, (s_PHS_do_static *)buf, 1.0f);
             o->m_38 = 1;
         } else

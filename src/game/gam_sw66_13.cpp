@@ -6,7 +6,7 @@
 __declspec(dllimport) int BF_FileExist(char *name);
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void COM_WPOS_Get(unsigned long id, RECT *r, unsigned long *v);
-__declspec(dllimport) void ED_ChangeMode(unsigned long mode, int a);
+void ED_ChangeMode(unsigned long mode, int a);
 
 HBITMAP ED_LoadBmp(char *name, int a, int b, int c);    // 0x1005c1a0
 BOOL CALLBACK ED_ToolbarDlg(HWND w, UINT m, WPARAM wp, LPARAM lp); // 0x1005be10

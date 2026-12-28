@@ -106,7 +106,7 @@ int PHS_ReadComment(s_PHS_text *t, s_PHS_token *tok)
 }
 
 // false at the end of the text
-inline bool PHS_SkipBlanks(s_PHS_text *t, char *blank)
+__forceinline bool PHS_SkipBlanks(s_PHS_text *t, char *blank)
 {
     while (t->m_cur < t->m_end) {
         char *b;

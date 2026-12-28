@@ -327,7 +327,7 @@ int LOG_10052ab0(char *name)
         }
     }
     fclose(f);
-    return i != 16 ? -2 : 0;
+    return i - 16 ? -2 : 0;
 }
 
 #define GRASS_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }

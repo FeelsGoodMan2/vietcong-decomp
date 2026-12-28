@@ -343,7 +343,7 @@ void I3D_material::Release()
         HeapFree(g_heap, 0, this);
 }
 
-// STUB: PD3D8 0x1001a840 register/loop layout in texture collection copier
+// FUNCTION: PD3D8 0x1001a840
 void I3D_Driver::Vf112(int a, int b, int c, int d)
 {
     const BYTE *mask = (const BYTE *)a;
@@ -378,16 +378,11 @@ void I3D_Driver::Vf112(int a, int b, int c, int d)
 
         const char *name = g_mtex[i]->m_name;
         int hasDot = 0;
-        if (name[0]) {
-            const char *p = name;
-            do {
-                if (*p == '.') {
-                    hasDot = 1;
-                    break;
-                }
-                p++;
-            } while (*p);
-        }
+        for (int q = 0; name[q]; q++)
+            if (name[q] == '.') {
+                hasDot = 1;
+                break;
+            }
         if (hasDot)
             continue;
 

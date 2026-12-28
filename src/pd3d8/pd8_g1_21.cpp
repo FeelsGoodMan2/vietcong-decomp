@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-static void PD8_EnsureFrameScale(PD8_frame *frame)
+static __forceinline void PD8_EnsureFrameScale(PD8_frame *frame)
 {
     if ((frame->m_flags & 8) || (frame->m_parent && frame->m_parent->HasFlag8())) {
         for (unsigned int i = 0; i < frame->m_numDeps; i++)
@@ -52,7 +52,7 @@ static S_vector PD8_XformPointHomog(const S_vector &v, const D3DMATRIX *m)
     return r;
 }
 
-static DWORD PD8_PackARGB255(float r, float g, float b)
+static __forceinline DWORD PD8_PackARGB255(float r, float g, float b)
 {
     DWORD cr = (DWORD)(int)(r * 255.0f);
     DWORD cg = (DWORD)(int)(g * 255.0f);

@@ -43,7 +43,7 @@ static inline s_ED_cmd *ED_NewCmd(int size, int type)
     return c;
 }
 
-static inline void ED_PushCmd(s_ED_cmd *c)
+static __forceinline void ED_PushCmd(s_ED_cmd *c)
 {
     s_ED_cmd *p = g_1054ef00;
     while (p) {

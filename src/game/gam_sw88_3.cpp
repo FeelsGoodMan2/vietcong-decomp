@@ -8,7 +8,7 @@
 
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) int COM_TXT_strings_same_len(char *a, char *b, unsigned long len);
-__declspec(dllimport) int ED_SCN_Init(char *name, int a, int b);
+int ED_SCN_Init(char *name, int a, int b);
 
 class c_Vector3 {
 public:
