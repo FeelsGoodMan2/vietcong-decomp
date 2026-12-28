@@ -7631,19 +7631,23 @@ static inline float GAM_ScrX(float x) { return x * 0.0009765625f; }
 static inline float GAM_ScrY(float y) { return y * 0.0013020834f; }
 void GAM_UniPage_Setup(int h);                                  // 0x1001e0e0
 
-// STUB: GAME 0x1001d960 our compile folds the x*(1/1024)*1024 scaling; local slots differ
+// FUNCTION: GAME 0x1001d960
 int GAM_UniPage_Traps(int x, int y, int arg, int a4, int a5)
 {
+    int v = y;
     float d, h, c, w;
-    ((c_GAM_ifaceV *)g_1077748c)->GetScreen(&c, &w, &d, &h);
     s_GAM_pgRect r;
+    ((c_GAM_ifaceV *)g_1077748c)->GetScreen(&c, &w, &d, &h);
+    int q;
     GAM_ZeroMem(&r, sizeof(r));
     r.m_04 = 0;
     r.m_00 = 0;
-    r.m_08 = (int)(GAM_ScrX(d) * 1024.0f);
-    r.m_0c = (int)(GAM_ScrY(h) * 768.0f);
+    float v1 = GAM_ScrX(d);
+    r.m_08 = (int)(v1 * 1024.0f);
+    float k2 = GAM_ScrY(h);
+    r.m_0c = (int)(768.0f * k2);
     r.m_1c = x;
-    r.m_18 = y;
+    r.m_18 = v;
     if (g_1071bbc0) {
         delete (c_GAM_uniPage *)g_1071bbc0;
         g_1071bbc0 = 0;
@@ -7651,18 +7655,18 @@ int GAM_UniPage_Traps(int x, int y, int arg, int a4, int a5)
     c_GAM_uniPage *p = GAM_UniPage_Create(&r, 2);
     p->m_f0 = a4;
     p->m_f4 = a5;
-    int s = SCR_LoadScript("Dev\\UniPage_scripts\\traps.scr");
-    GAM_UniPage_Setup(s);
+    q = SCR_LoadScript("Dev\\UniPage_scripts\\traps.scr");
+    GAM_UniPage_Setup(q);
     s_GAM_pgMsg m;
     m.m_00 = p;
     m.m_04 = 1;
     m.m_08 = 0;
     m.m_0c = arg;
-    if (!SCR_ExecScript(s, &m)) {
+    if (!SCR_ExecScript(q, &m)) {
         COM_message("ExecScript error");
         return -1;
     }
-    g_1071bbc8 = s;
+    g_1071bbc8 = q;
     g_1071bbc0 = (int)p;
     return 0;
 }

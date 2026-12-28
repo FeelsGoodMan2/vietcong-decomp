@@ -158,30 +158,40 @@ void CNS_Init(s_CNS_init_info *info)
     g_1036ca6c = 1;
 }
 
-// STUB: LOGS 0x10041330 index operand order
+// FUNCTION: LOGS 0x10041330
 void CNS_Release()
 {
+    unsigned int v;
     int i, j, k;
     g_1036ca74 = 0;
     g_1036d040 = 0;
     for (i = 0; i < g_1036ca80; i++) {
         FREE(g_1036c8d0[i]);
         for (j = 0; g_1036a550[i][j]; j++) {
-            if (g_1036a550[i][j] == 5) {
-                for (k = 0; g_1036b608[i][j][k]; k++)
-                    FREE(g_1036b608[i][j][k]);
-                FREE(g_1036b608[i][j]);
+            v = g_1036a550[i][j];
+            switch (v) {
+            case 5:
+                {
+                    for (k = 0; g_1036b608[i][j][k]; k++) {
+                        FREE(g_1036b608[i][j][k]);
+                    }
+                    FREE(g_1036b608[i][j]);
+                }
+                break;
             }
         }
     }
     g_1036ca80 = 0;
-    for (i = g_1036ca70; i != g_1036ce98; i = (i + 1) % 100)
+    for (i = g_1036ca70; i != g_1036ce98; i = (i + 1) % 100) {
         FREE(g_1036ceac[i]);
-    g_1036ca70 = 0;
-    g_1036ce98 = 0;
-    g_1036c738 = 0;
-    g_1036ce90 = 0;
-    g_1036ca6c = 1;
+    }
+    {
+        g_1036ca70 = 0;
+        g_1036ce98 = 0;
+        g_1036c738 = 0;
+        g_1036ce90 = 0;
+        g_1036ca6c = 1;
+    }
 }
 
 // removes entry `i` from the command table

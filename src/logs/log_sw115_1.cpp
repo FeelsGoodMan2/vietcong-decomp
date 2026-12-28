@@ -514,18 +514,19 @@ extern s_COM_GROW_type g_103698e0[];
 void COM_COL_GR_GetTypes(bool *types, ulong n); // 0x10033220
 void LOG_100331f0(); // 0x100331f0
 
-// STUB: LOGS 0x1003ff50 push order
+// FUNCTION: LOGS 0x1003ff50
 void COM_GROW_Init(char *dir)
 {
     bool types[128];
-    memset(types, 0, sizeof types);
     g_103682e8 = 0;
+    memset(types, 0, sizeof types);
     COM_COL_GR_GetTypes(types, 128);
-    for (unsigned int i = 0; i < 128; i++)
+    for (unsigned int i = 0; 128 > i; i++) {
         if (types[i]) {
             g_103698e0[g_103682e8].Load(i, dir);
             g_103682e8++;
         }
+    }
     LOG_100331f0();
 }
 

@@ -316,7 +316,7 @@ public:
     s_GAM_helpVec m_88;
 };
 
-// STUB: GAME 0x100e9470 spill store in the inlined vector resize
+// FUNCTION: GAME 0x100e9470
 int c_GAM_helpFile::ParseRef(char *s)
 {
     char ws[3];
@@ -327,7 +327,8 @@ int c_GAM_helpFile::ParseRef(char *s)
     ws[1] = '\t';
     ws[2] = 0;
     i = GAM_GetToken(buf, s, '(', ',', ws) - 1;
-    r.m_0 = GAM_StrToIntE(buf);
+    int v = GAM_StrToIntE(buf);
+    r.m_0 = v;
     i += GAM_GetToken(buf, s + i, ',', ',', ws) - 1;
     r.m_4 = GAM_StrToIntE(buf);
     i += GAM_GetToken(buf, s + i, ',', ',', ws) - 1;

@@ -425,19 +425,20 @@ inline void c_GAM_player::SetWeapon(int slot, int id, int arg)
 // Direct read of a value from the save buffer.
 #define RD(T, x) (x) = *(T *)(buf + pos); pos += sizeof(T)
 
-// STUB: GAME 0x1016ff10 the 2 of the last weapon type compare sits in a register instead of the compare
+// FUNCTION: GAME 0x1016ff10
 void c_GAM_player::Load(char *buf, unsigned long &pos)
 {
+    char *q = buf;
     unsigned long n;
     unsigned long j;
-    unsigned long len;
+    long len;
     int ver;
     char name[256];
     char anim[256];
-
     m_cc &= ~2;
-    if (m_04 == 1)
+    if (m_04 == 1) {
         LG(3, "5 pos.x: %2.2f", m_d0.x);
+    }
     RD(int, ver);
     RD(int, m_00);
     RD(int, m_04);
@@ -454,10 +455,12 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
     RD(float, m_100);
     RD(float, m_104);
     RD(float, m_108);
-    for (n = 0; n < 3; n++) {
+    n = 0;
+    while (n < 3) {
         RD(s_sphere, m_1e8[n]);
+        n++;
     }
-    m_2d0->Load(buf, pos);
+    m_2d0->Load(q, pos);
     for (n = 0; n < 3; n++) {
         RD(s_sphere, m_2d4[n]);
     }
@@ -487,15 +490,15 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
     }
     for (n = 0; n < 20; n++) {
         SetWeapon(n, m_weaponIds[n], 0);
-        if (m_weapons[n])
-            m_weapons[n]->Load(buf, pos);
+        if (m_weapons[n] != 0)
+            m_weapons[n]->Load(q, pos);
     }
     RD(unsigned long, n);
     SelectWeapon(n);
     for (n = 0; n < 32; n++) {
         RD(short, m_ammo[n]);
     }
-    m_4b8.Load(buf, pos);
+    m_4b8.Load(q, pos);
     RD(int, m_648);
     RD(int, m_644);
     RD(int, m_640);
@@ -519,7 +522,7 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
         m_694 = GAM_FindByNetId(n);
     RD(int, m_6a8);
     if (m_678)
-        m_678->Load(buf, pos);
+        m_678->Load(q, pos);
     RD(unsigned long, n);
     if (n) {
         int obj;
@@ -535,7 +538,7 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
     RD(unsigned long, m_c8);
     RD(void *, m_308);
     if (m_308) {
-        m_308 = COM_SNEAK_Create(buf + pos, &n, m_304);
+        m_308 = COM_SNEAK_Create(q + pos, &n, m_304);
         pos += n;
     }
     RD(float, m_324);
@@ -553,75 +556,78 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
     RD(int, m_6e4);
     RD(int, m_6e8);
     RD(s_GAM_block<0xa4>, m_6ec);
-    GAM_SAV_Get(&m_868, buf, pos, 4);
-    GAM_SAV_Get(&m_86c, buf, pos, 4);
-    GAM_SAV_Get(&m_870, buf, pos, 4);
-    GAM_SAV_Get(&m_14, buf, pos, 4);
+    GAM_SAV_Get(&m_868, q, pos, 4);
+    GAM_SAV_Get(&m_86c, q, pos, 4);
+    GAM_SAV_Get(&m_870, q, pos, 4);
+    GAM_SAV_Get(&m_14, q, pos, 4);
     if (m_14) {
-        GAM_SAV_Get(&m_20, buf, pos, 4);
-        GAM_SAV_Get(&m_24, buf, pos, 4);
-        GAM_SAV_Get(&m_28, buf, pos, 4);
-        GAM_SAV_Get(&m_2c, buf, pos, 4);
-        GAM_SAV_Get(&m_30, buf, pos, 4);
-        GAM_SAV_Get(&m_34, buf, pos, 0xc);
-        GAM_SAV_Get(&m_40, buf, pos, 0xc);
-        GAM_SAV_Get(&m_4c, buf, pos, 0xc);
-        GAM_SAV_Get(&m_58, buf, pos, 0xc); // overlaps the next one, as in the original
-        GAM_SAV_Get(&m_5c, buf, pos, 0xc);
+        GAM_SAV_Get(&m_20, q, pos, 4);
+        GAM_SAV_Get(&m_24, q, pos, 4);
+        GAM_SAV_Get(&m_28, q, pos, 4);
+        GAM_SAV_Get(&m_2c, q, pos, 4);
+        GAM_SAV_Get(&m_30, q, pos, 4);
+        GAM_SAV_Get(&m_34, q, pos, 0xc);
+        GAM_SAV_Get(&m_40, q, pos, 0xc);
+        GAM_SAV_Get(&m_4c, q, pos, 0xc);
+        GAM_SAV_Get(&m_58, q, pos, 0xc);
+        GAM_SAV_Get(&m_5c, q, pos, 0xc);
     }
     switch (m_14) {
-    case 1: {
-        GAM_SAV_Get(&n, buf, pos, 4);
-        c_COM_Car *c = COM_CAR_Get(buf + pos);
-        if (!c) {
-            COM_message("c_GAM_player::Load(), car not found: %s", buf + pos);
-            return;
+    case 1:
+        {
+            GAM_SAV_Get(&n, q, pos, 4);
+            c_COM_Car *c = COM_CAR_Get(q + pos);
+            if (!c) {
+                COM_message("c_GAM_player::Load(), car not found: %s", q + pos);
+                return;
+            }
+            pos += n;
+            m_18 = c;
+            GAM_SAV_Get(&n, q, pos, 4);
+            m_1c = c->Seat(n);
+            c->Seat(n)->m_used = 1;
+            c->Seat(n)->m_08 = m_04 == 3;
+            break;
         }
-        pos += n;
-        m_18 = c;
-        GAM_SAV_Get(&n, buf, pos, 4);
-        m_1c = c->Seat(n);
-        c->Seat(n)->m_used = 1;
-        c->Seat(n)->m_08 = m_04 == 3;
-        break;
-    }
-    case 2: {
-        GAM_SAV_Get(&n, buf, pos, 4);
-        c_COM_Ship *c = COM_SHIP_Get(buf + pos);
-        if (!c) {
-            COM_message("c_GAM_player::Load(), ship not found: %s", buf + pos);
-            return;
+    case 2:
+        {
+            GAM_SAV_Get(&n, q, pos, 4);
+            c_COM_Ship *c = COM_SHIP_Get(q + pos);
+            if (!c) {
+                COM_message("c_GAM_player::Load(), ship not found: %s", q + pos);
+                return;
+            }
+            pos += n;
+            m_18 = c;
+            GAM_SAV_Get(&n, q, pos, 4);
+            m_1c = c->Seat(n);
+            c->Seat(n)->m_used = 1;
+            c->Seat(n)->m_08 = m_04 == 3;
+            break;
         }
-        pos += n;
-        m_18 = c;
-        GAM_SAV_Get(&n, buf, pos, 4);
-        m_1c = c->Seat(n);
-        c->Seat(n)->m_used = 1;
-        c->Seat(n)->m_08 = m_04 == 3;
-        break;
-    }
-    case 3: {
-        GAM_SAV_Get(&n, buf, pos, 4);
-        c_COM_Heli *c = COM_HELI_Get(buf + pos);
-        if (!c) {
-            COM_message("c_GAM_player::Load(), heli not found: %s", buf + pos);
-            return;
+    case 3:
+        {
+            GAM_SAV_Get(&n, q, pos, 4);
+            c_COM_Heli *c = COM_HELI_Get(q + pos);
+            if (!c) {
+                COM_message("c_GAM_player::Load(), heli not found: %s", q + pos);
+                return;
+            }
+            pos += n;
+            m_18 = c;
+            GAM_SAV_Get(&n, q, pos, 4);
+            m_1c = c->Seat(n);
+            c->Seat(n)->m_used = 1;
+            c->Seat(n)->m_08 = m_04 == 3;
+            if (c->Seat(n)->m_mwp)
+                GAM_SeatActivate(c, n, m_10c->m_00);
+            break;
         }
-        pos += n;
-        m_18 = c;
-        GAM_SAV_Get(&n, buf, pos, 4);
-        m_1c = c->Seat(n);
-        c->Seat(n)->m_used = 1;
-        c->Seat(n)->m_08 = m_04 == 3;
-        if (c->Seat(n)->m_mwp)
-            GAM_SeatActivate(c, n, m_10c->m_00);
-        break;
-    }
-    case 4: {
-        GAM_SAV_Get(&n, buf, pos, 4);
-        s_GAM_mwp *w = GAM_MWP_Find(buf + pos);
+    case 4:
+        GAM_SAV_Get(&n, q, pos, 4);
+        s_GAM_mwp *w = GAM_MWP_Find(q + pos);
         if (!w) {
-            COM_message("c_GAM_player::Load(), mwp not found: %s", buf + pos);
+            COM_message("c_GAM_player::Load(), mwp not found: %s", q + pos);
             return;
         }
         pos += n;
@@ -630,104 +636,102 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
         w->Activate(m_10c->m_00);
         break;
     }
-    }
-    GAM_SAV_Get(&n, buf, pos, 4);
+    GAM_SAV_Get(&n, q, pos, 4);
     if (n) {
-        SKE_DTH_Load(buf + pos, n, m_378);
+        SKE_DTH_Load(q + pos, n, m_378);
         pos += n;
     }
-    GAM_SAV_Get(&m_878, buf, pos, 4);
+    GAM_SAV_Get(&m_878, q, pos, 4);
     for (n = 0; n < m_878; n++)
-        GAM_SAV_Get(&m_87c[n], buf, pos, 0xc);
-    GAM_SAV_Get(&m_96c, buf, pos, 0xc);
-    GAM_SAV_Get(&m_978, buf, pos, 4);
-    GAM_SAV_Get(&m_97c, buf, pos, 4);
-    GAM_SAV_Get(&n, buf, pos, 4);
+        GAM_SAV_Get(&m_87c[n], q, pos, 0xc);
+    GAM_SAV_Get(&m_96c, q, pos, 0xc);
+    GAM_SAV_Get(&m_978, q, pos, 4);
+    GAM_SAV_Get(&m_97c, q, pos, 4);
+    GAM_SAV_Get(&n, q, pos, 4);
     if (n) {
         ShowRecoil(1);
-        GAM_SAV_Get(&m_9b0, buf, pos, 4);
-        GAM_SAV_Get(&m_9b4, buf, pos, 4);
-    } else
+        GAM_SAV_Get(&m_9b0, q, pos, 4);
+        GAM_SAV_Get(&m_9b4, q, pos, 4);
+    }
+    else
         ShowRecoil(0);
-    GAM_SAV_Get(m_980, buf, pos, 0x24);
-    GAM_SAV_Get(&m_9b8, buf, pos, 4);
-    GAM_SAV_Get(&m_9bc, buf, pos, 4);
-    GAM_SAV_Get(&m_9c0, buf, pos, 4);
-    GAM_SAV_Get(&m_9c4, buf, pos, 4);
-    GAM_SAV_Get(m_9c8, buf, pos, 0x10);
+    GAM_SAV_Get(m_980, q, pos, 0x24);
+    GAM_SAV_Get(&m_9b8, q, pos, 4);
+    GAM_SAV_Get(&m_9bc, q, pos, 4);
+    GAM_SAV_Get(&m_9c0, q, pos, 4);
+    GAM_SAV_Get(&m_9c4, q, pos, 4);
+    GAM_SAV_Get(m_9c8, q, pos, 0x10);
     for (n = 0; n < 4; n++) {
-        GAM_SAV_Get(&len, buf, pos, 4);
+        GAM_SAV_Get(&len, q, pos, 4);
         if (len) {
-            GAM_SAV_Get(name, buf, pos, len);
-            GAM_SAV_Get(&len, buf, pos, 4);
+            GAM_SAV_Get(name, q, pos, len);
+            GAM_SAV_Get(&len, q, pos, 4);
             Eqp3pv_Add(n, len, name);
         }
     }
-    {
-        for (int i = 0; i < 5; i++) {
-            if (m_a18.m_slots[i].m_obj)
-                m_a18.m_slots[i].m_release = 1;
-        }
+    for (int i = 0; i < 5; i++) {
+        if (m_a18.m_slots[i].m_obj)
+            m_a18.m_slots[i].m_release = 1;
     }
     m_a68 = -1;
-    GAM_SAV_Get(&m_a68, buf, pos, 4);
-    GAM_SAV_Get(&m_a6c, buf, pos, 4);
+    GAM_SAV_Get(&m_a68, q, pos, 4);
+    GAM_SAV_Get(&m_a6c, q, pos, 4);
     for (j = 0; j < 5; j++) {
         unsigned long l;
-        GAM_SAV_Get(&l, buf, pos, 4);
+        GAM_SAV_Get(&l, q, pos, 4);
         if (l) {
-            GAM_SAV_Get(anim, buf, pos, l);
+            GAM_SAV_Get(anim, q, pos, l);
             m_a18.SetSlot(j, anim);
         }
     }
-    GAM_SAV_Get(&m_a70, buf, pos, 4);
-    GAM_SAV_Get(&m_a74, buf, pos, 4);
-    GAM_SAV_Get(&m_a78, buf, pos, 4);
-    GAM_SAV_Get(&m_a7c, buf, pos, 4);
-    GAM_SAV_Get(&m_a80, buf, pos, 4);
-    GAM_SAV_Get(&m_a84, buf, pos, 4);
-    GAM_SAV_Get(m_a88, buf, pos, 0x30);
-    GAM_SAV_Get(&m_ab8, buf, pos, 4);
-    GAM_SAV_Get(&m_abc, buf, pos, 4);
-    GAM_SAV_Get(&m_ac0, buf, pos, 4);
-    GAM_SAV_Get(&m_ac4, buf, pos, 4);
-    GAM_SAV_Get(&m_ac8, buf, pos, 4);
-    GAM_SAV_Get(&m_acc, buf, pos, 0x28);
+    GAM_SAV_Get(&m_a70, q, pos, 4);
+    GAM_SAV_Get(&m_a74, q, pos, 4);
+    GAM_SAV_Get(&m_a78, q, pos, 4);
+    GAM_SAV_Get(&m_a7c, q, pos, 4);
+    GAM_SAV_Get(&m_a80, q, pos, 4);
+    GAM_SAV_Get(&m_a84, q, pos, 4);
+    GAM_SAV_Get(m_a88, q, pos, 0x30);
+    GAM_SAV_Get(&m_ab8, q, pos, 4);
+    GAM_SAV_Get(&m_abc, q, pos, 4);
+    GAM_SAV_Get(&m_ac0, q, pos, 4);
+    GAM_SAV_Get(&m_ac4, q, pos, 4);
+    GAM_SAV_Get(&m_ac8, q, pos, 4);
+    GAM_SAV_Get(&m_acc, q, pos, 0x28);
     m_acc = this;
-    GAM_SAV_Get(&m_af4, buf, pos, 4);
-    GAM_SAV_Get(&m_af8, buf, pos, 4);
-    GAM_SAV_Get(&m_afc, buf, pos, 4);
-    GAM_SAV_Get(&m_b00, buf, pos, 4);
-    GAM_SAV_Get(&m_b04, buf, pos, 4);
-    GAM_SAV_Get(&m_b2c, buf, pos, 4);
-    m_b08.Load(buf, pos);
-    GAM_SAV_Get(&m_b30, buf, pos, 4);
-    GAM_SAV_Get(&m_b34, buf, pos, 4);
-    GAM_SAV_Get(&m_b38, buf, pos, 4);
-    GAM_SAV_Get(m_b3c, buf, pos, 0x30);
-    GAM_SAV_Get(&m_b70, buf, pos, 4);
+    GAM_SAV_Get(&m_af4, q, pos, 4);
+    GAM_SAV_Get(&m_af8, q, pos, 4);
+    GAM_SAV_Get(&m_afc, q, pos, 4);
+    GAM_SAV_Get(&m_b00, q, pos, 4);
+    GAM_SAV_Get(&m_b04, q, pos, 4);
+    GAM_SAV_Get(&m_b2c, q, pos, 4);
+    m_b08.Load(q, pos);
+    GAM_SAV_Get(&m_b30, q, pos, 4);
+    GAM_SAV_Get(&m_b34, q, pos, 4);
+    GAM_SAV_Get(&m_b38, q, pos, 4);
+    GAM_SAV_Get(m_b3c, q, pos, 0x30);
+    GAM_SAV_Get(&m_b70, q, pos, 4);
     memset(&m_b74, 0, sizeof(m_b74));
-    GAM_SAV_Get(m_b94, buf, pos, 0xa8);
-    GAM_SAV_Get(&m_c3c, buf, pos, 4);
-    GAM_SAV_Get(&m_c40, buf, pos, 4);
-    GAM_SAV_Get(&m_c44, buf, pos, 4);
-    GAM_SAV_Get(&m_c48, buf, pos, 4);
-    GAM_SAV_Get(&m_c4c, buf, pos, 4);
-    GAM_SAV_Get(&m_c50, buf, pos, 0xc);
-    GAM_SAV_Get(&m_864, buf, pos, 4);
+    GAM_SAV_Get(m_b94, q, pos, 0xa8);
+    GAM_SAV_Get(&m_c3c, q, pos, 4);
+    GAM_SAV_Get(&m_c40, q, pos, 4);
+    GAM_SAV_Get(&m_c44, q, pos, 4);
+    GAM_SAV_Get(&m_c48, q, pos, 4);
+    GAM_SAV_Get(&m_c4c, q, pos, 4);
+    GAM_SAV_Get(&m_c50, q, pos, 0xc);
+    GAM_SAV_Get(&m_864, q, pos, 4);
     switch (ver) {
     default:
         m_ca0 = 0;
         m_ca4 = 0;
         break;
     case 3:
-        GAM_SAV_Get(&m_ca0, buf, pos, 4);
-        GAM_SAV_Get(&m_ca4, buf, pos, 4);
-        GAM_SAV_Get(&m_cc, buf, pos, 4);
+        GAM_SAV_Get(&m_ca0, q, pos, 4);
+        GAM_SAV_Get(&m_ca4, q, pos, 4);
+        GAM_SAV_Get(&m_cc, q, pos, 4);
         break;
     case 2:
-        GAM_SAV_Get(&m_ca0, buf, pos, 4);
-        GAM_SAV_Get(&m_ca4, buf, pos, 4);
+        GAM_SAV_Get(&m_ca0, q, pos, 4);
+        GAM_SAV_Get(&m_ca4, q, pos, 4);
         break;
     }
     if (m_c8 & 0x100) {
@@ -743,9 +747,11 @@ void c_GAM_player::Load(char *buf, unsigned long &pos)
         ReleaseSphDO();
         if (!(m_2d0->m_08 > -m_2d0->m_10)) {
             ReleaseWeapons();
+            char *k2 = buf;
         }
     }
-    if (m_04 == 1)
+    if (m_04 == 1) {
         LG(3, "6 pos.x: %2.2f", m_d0.x);
+    }
     Func_1018a2b0(1);
 }

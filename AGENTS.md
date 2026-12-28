@@ -34,6 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build.ps1 game 2>&1 | 
 .venv/Scripts/python.exe tools/emutest.py game 0xADDR                                 # run original and ours on the same inputs: does a STUB behave the same? (--all)
 .venv/Scripts/python.exe tools/permute.py FILE 0xADDR                                 # try hand-marked statement orders
 .venv/Scripts/python.exe tools/autopermute.py game --min 90                           # finish near-miss stubs on the CPU; then --apply
+.venv/Scripts/python.exe tools/flagtest.py game                                       # which stubs get closer with other compiler flags (6 min)
 ```
 
 Before committing: `checkrefs.py game` (constants, globals and callees that compare.py masks; must say `0 wrong`), `compare.py game --write`, `python -I tools/progress.py`, then `git add src data docs`.

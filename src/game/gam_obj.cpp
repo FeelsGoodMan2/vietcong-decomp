@@ -72,6 +72,8 @@ void c_GAM_node::Invalidate()
     }
 }
 
+// called, not inlined, by SetCellSlot below
+#pragma auto_inline(off)
 // FUNCTION: GAME 0x10002b20
 int c_GAM_node::SetSlot(unsigned int i, int v)
 {
@@ -80,6 +82,7 @@ int c_GAM_node::SetSlot(unsigned int i, int v)
     m_slots[i] = v;
     return 0;
 }
+#pragma auto_inline(on)
 
 
 int GAM_10004a60(void *p, int a, int b);            // 0x10004a60
@@ -2965,7 +2968,7 @@ public:
     unsigned int m_numCells;        // +0x134
 };
 
-// STUB: GAME 0x1001bf00 switch register choice / tail duplication
+// FUNCTION: GAME 0x1001bf00
 int c_GAM_cellGrid::SetCellSlot(unsigned int idx, int which, int v)
 {
     s_GAM_cell *c = m_cells[idx];

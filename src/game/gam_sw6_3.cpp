@@ -677,21 +677,24 @@ inline c_Vector3 PL_ViewPos0(c_GAM_player *q)
     return p;
 }
 
-// STUB: GAME 0x1018f5d0 copy order in the distance test
+// FUNCTION: GAME 0x1018f5d0
 void GAM_AiNoise(c_GAM_player *p, c_Vector3 *pos, float r)
 {
     if (!(p->m_2d0->m_health > 0.0f))
         return;
+    c_GAM_player *q;
+    c_Vector3 v;
     int side = p->m_08;
-    for (unsigned int i = 0; i < g_plList.m_count; i++) {
-        c_GAM_player *q = g_plList.m_players[i];
+    int i = 0;
+    for (; i < g_plList.m_count; i++) {
+        q = g_plList.m_players[i];
         if (SIDE_REL(side, q->m_08) < 0.0f && q->m_2d0->m_health > 0.0f && q->m_678 && (~q->m_c8 & 0x2000)) {
-            s_GAM_senseX *s = (s_GAM_senseX *)q->m_678;
-            double d = V_DistV(*pos, q->m_d0);
-            if (d < s->m_b74 && d < r * s->m_b70) {
-                c_Vector3 v;
-                v = PL_ViewPos0(p);
-                ((s_GAM_senseX *)q->m_678)->m_318.Add(&v, p, -1.0f, 2.0f, 1, 0, 1);
+            {
+                double d = V_DistV(*pos, q->m_d0);
+                if (d < ((s_GAM_senseX *)q->m_678)->m_b74 && d < r * (((s_GAM_senseX *)q->m_678)->m_b70)) {
+                    v = PL_ViewPos0(p);
+                    ((s_GAM_senseX *)q->m_678)->m_318.Add(&v, p, -1.0f, 2.0f, 1, 0, 1);
+                }
             }
         }
     }

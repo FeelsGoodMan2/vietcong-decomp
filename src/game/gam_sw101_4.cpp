@@ -245,15 +245,17 @@ extern float g_106ad4bc, g_106ad4c0;
 void GAM_FlushSounds();                             // 0x10161c60
 int GAM_MusicTick(float dt);                        // 0x100d1fb0
 
-// STUB: GAME 0x100c9150 loop counter registers
+// FUNCTION: GAME 0x100c9150
 void GAM_100c9150(float dt)
 {
     g_106ad4b8.DoTick(dt);
     s_GAM_nat82 *g = g_106ae08c;
-    for (int n = 10; n; n--, g++)
-        if (g->m_0)
+    for (int n = 10; n; n--, g++) {
+        if (g->m_0) {
             for (unsigned int i = 0; i < g->m_0; i++)
                 g->m_4[i].Tick(dt);
+        }
+    }
     g_106ae1f8.m_0 = 0;
     g_106ae1f8.m_4 = 3.402823466e+38f;
     for (unsigned int c = 0; c < g_106b4540; c++) {
@@ -279,20 +281,20 @@ void GAM_100c9150(float dt)
     g_106c1930.Tick(dt);
     if (g_10777d28 == 1) {
         g_106b4378.Tick(g_10778334);
-        for (c_GAM_bombing *p = g_106b4608; p < g_106b4608 + 64; p++)
+        for (c_GAM_bombing *p = g_106b4608; p < g_106b4608 + 64; p++) {
             if (p->m_14)
                 p->Tick(dt);
+        }
     }
     ((c_GAM_d6d8 *)&g_106ad6d8)->Tick(dt);
-    unsigned int count = g_106c2bf4;
-    for (unsigned int a = 0; a < count; a++) {
+    for (unsigned int a = 0; a < g_106c2bf4; a++) {
         g_106bf108[a].m_10 -= dt;
         if (!(g_106bf108[a].m_10 > 0.0f)) {
-            g_106bf108[a] = g_106bf108[--count];
+            g_106bf108[a] = g_106bf108[--g_106c2bf4];
             a--;
         }
     }
-    g_106c2bf4 = count;
+    g_106c2bf4 = g_106c2bf4;
     for (unsigned int k = 0; k < g_106adbf0; k++) {
         if (g_106ad6cc[k].m_0->m_0 & 2) {
             g_106ad6cc[k].m_4 -= dt;

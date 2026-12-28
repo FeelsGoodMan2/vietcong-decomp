@@ -460,22 +460,23 @@ BOOL CALLBACK ED_LodDlg(HWND h, UINT m, WPARAM wp, LPARAM lp)
     return 0;
 }
 
-// STUB: GAME 0x10079cd0 94.6% push ebx hoisted above WM_INITDIALOG branch
+// FUNCTION: GAME 0x10079cd0
 BOOL CALLBACK ED_ScenePropsDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
 {
     char buf[64];
-
+    s_ED_cmd *c;
     switch (m) {
     case WM_COMMAND:
         switch (LOWORD(wp)) {
+            return 0;
         case IDOK:
             GetDlgItemTextA(w, 0x41c, buf, 0x3f);
-            if (buf[0]) {
+            if (buf[0] != 0) {
                 if (!COM_TXT_strings_same(g_106aa2d0, buf)) {
                     strcpy(g_106aa2d0, buf);
                     g_1077748c->SetSubLevel(g_106aa2d0);
-                    unsigned int sz = strlen(buf) + 0x19;
-                    s_ED_cmd *c = (s_ED_cmd *)HeapAlloc(g_1077774c, 0, sz);
+                    int sz = 0x19 + strlen(buf);
+                    c = (s_ED_cmd *)HeapAlloc(g_1077774c, 0, sz);
                     c->m_size = sz;
                     c->m_type = 0x36;
                     strcpy((char *)c + 0x14, buf);
@@ -495,7 +496,8 @@ BOOL CALLBACK ED_ScenePropsDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
                         c->m_prev = g_1054eefc;
                         c->m_next = 0;
                         g_1054eefc = c;
-                    } else {
+                    }
+                    else {
                         g_1054eefc = c;
                         g_1054eef8 = c;
                         c->m_next = 0;
@@ -508,7 +510,6 @@ BOOL CALLBACK ED_ScenePropsDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
             break;
         case IDCANCEL:
             EndDialog(w, 0);
-            return 0;
         }
         break;
     case WM_INITDIALOG:
@@ -652,29 +653,28 @@ int ED_AskBesFile(HWND w, char *oldName, char *out)
     return res;
 }
 
-// STUB: GAME 0x10054150 44.3% backslash branch layout and register allocation
+// FUNCTION: GAME 0x10054150
 s_GAM_tree *GAM_10054150(char *prefix, char *pattern)
 {
     s_BF_FindFile ff;
     s_GAM_tree *root = 0;
-
     char *fn = BF_FindFirstFileBF(pattern, 1, &ff);
     while (fn) {
         char *p;
         if (prefix) {
-            int k = 0;
+            unsigned int k = 0;
             while (fn[k] && prefix[k]) {
                 if (toupper(fn[k]) != toupper(prefix[k]))
                     break;
                 k++;
             }
-            if (prefix[k])
+            if (prefix[k]) {
                 goto next;
+            }
             p = fn + k + 1;
-        } else {
-            p = fn;
         }
-
+        else
+            p = fn;
         if (p) {
             s_GAM_tree *chain = 0;
             int idx = 0;
@@ -683,7 +683,11 @@ s_GAM_tree *GAM_10054150(char *prefix, char *pattern)
                 g_1022f6e0[idx] = ch;
                 if (!ch)
                     break;
-                if (ch == '\\') {
+                if (ch != '\\') {
+                    idx++;
+                    p++;
+                }
+                else {
                     g_1022f6e0[idx] = 0;
                     s_GAM_tree *node = (s_GAM_tree *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_tree));
                     node->m_name = (char *)HeapAlloc(g_1077774c, 0, strlen(g_1022f6e0) + 1);
@@ -691,18 +695,15 @@ s_GAM_tree *GAM_10054150(char *prefix, char *pattern)
                     node->m_isDir = 1;
                     node->m_sib = 0;
                     node->m_child = 0;
-                    if (!chain) {
+                    if (!chain)
                         chain = node;
-                    } else {
+                    else {
                         s_GAM_tree *t = chain;
                         while (t->m_child)
                             t = t->m_child;
                         t->m_child = node;
                     }
                     idx = 0;
-                    p++;
-                } else {
-                    idx++;
                     p++;
                 }
             }
@@ -712,9 +713,9 @@ s_GAM_tree *GAM_10054150(char *prefix, char *pattern)
             node->m_isDir = 0;
             node->m_sib = 0;
             node->m_child = 0;
-            if (!chain) {
+            if (!chain)
                 chain = node;
-            } else {
+            else {
                 s_GAM_tree *t = chain;
                 while (t->m_child)
                     t = t->m_child;
@@ -725,7 +726,6 @@ s_GAM_tree *GAM_10054150(char *prefix, char *pattern)
     next:
         fn = BF_FindNextFile(&ff);
     }
-
     return root;
 }
 

@@ -156,19 +156,21 @@ static inline uint SPY_FreeServers(void *h)
     return r;
 }
 
-// STUB: LOGS 0x10096e10 edi is pushed late, early in the original
+// FUNCTION: LOGS 0x10096e10
 uint LOG_10096e10(void *h, s_SpyConn **out)
 {
     uint r;
     if (g_10efce0c) {
         r = LOG_10130970(g_10efce04, 7000);
-        if ((int)r < 0)
+        if ((int)r < 0) {
             return r;
+        }
     }
     s_SpyHandle *p;
     for (p = (s_SpyHandle *)g_10efce08; p; p = p->m_next) {
-        if (p->m_id == h)
+        if (p->m_id == h) {
             goto found;
+        }
     }
     if (g_10efce0c)
         LOG_101309a0(g_10efce04);
@@ -182,12 +184,14 @@ found:
     }
     p->m_refs++;
     r = SPY_UnlockList();
-    if ((int)r < 0)
+    if ((int)r < 0) {
         return r;
+    }
     if (out) {
         r = LOG_10130970(p->m_mutex, 7000);
         if (!r)
             *out = p->m_conn;
+        return r;
     }
     return r;
 }

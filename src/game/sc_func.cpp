@@ -3509,13 +3509,12 @@ struct s_GAM_wmenu {
 
 extern s_GAM_wmenu g_1075cda0;
 
-// STUB: GAME 0x1011eca0 g_curPlayer load scheduled before the store
+// FUNCTION: GAME 0x1011eca0
 void GAM_PickWeaponFromMenu()
 {
     g_1075cda0.m_ac = 0.2f;
-    int id = g_1075cda0.m_b8[g_1075cda0.m_b0];
     for (unsigned int i = 0; i < GAM_PL_WEAPONS; i++) {
-        if (g_curPlayer->m_weaponIds[i] == id) {
+        if (g_curPlayer->m_weaponIds[i] == g_1075cda0.m_b8[g_1075cda0.m_b0]) {
             g_curPlayer->SelectWeaponSlot(i, 0, 0);
             SNDS_PlaySound(0, 0x78b, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);
             g_1075cda0.m_a4 = 3;

@@ -222,49 +222,49 @@ inline int GAM_Rd37(const unsigned char *buf, int *pos)
     return v;
 }
 
-// STUB: GAME 0x10081e00 register use in the flag bit copy
+// FUNCTION: GAME 0x10081e00
 void GAM_10081e00(s_SW37_obj *o, const unsigned char *buf, int *pos)
 {
-    *pos += 8;
+    int *w = pos;
+    *w += 8;
     s_SW37_vals *d = (o && o->m_14 == 1) ? o->m_18 : 0;
-    unsigned int n = buf[(*pos)++];
+    int n = buf[(*w)++];
     unsigned int k;
     for (k = 0; k < n; k++) {
         if (d && d->m_4 > k)
-            d->m_8[k] = *(const int *)(buf + *pos);
-        *pos += 4;
+            d->m_8[k] = *(const int *)(buf + *w);
+        *w += 4;
     }
-    if (buf[*pos] == 0xff) {
-        (*pos)++;
+    if (buf[*w] == 0xff) {
+        (*w)++;
         if (d)
-            d->m_0 = *(const int *)(buf + *pos);
-        *pos += 4;
+            d->m_0 = *(const int *)(buf + *w);
+        *w += 4;
     }
-    unsigned int n2 = buf[(*pos)++];
-    for (unsigned int k2 = 0; k2 < n2; k2++)
-        *pos += 4;
+    n = buf[(*w)++];
+    for (unsigned int k2 = 0; k2 < n; k2++)
+        *w += 4;
     if (o) {
-        unsigned int v = *(const unsigned int *)(buf + *pos);
         s_SW37_flags old = o->m_4;
-        o->m_4.all = v;
-        *pos += 4;
-        o->m_4.bits.mid = old.bits.mid;
-        o->m_28->m_14 = *(const float *)(buf + *pos);
-        *pos += 4;
+        o->m_4.all = (*(const unsigned int *)(buf + *w));
+        *w += 4;
+        int v = old.bits.mid;
+        o->m_4.bits.mid = v;
+        o->m_28->m_14 = *(const float *)(buf + *w);
+        *w += 4;
         o->m_28->m_14 = o->m_28->m_14 > 0.0f ? o->m_28->m_14 : 0.0f;
         if (g_1054eec4 > 0xff000001) {
-            o->m_28->m_18 = *(const float *)(buf + *pos);
-            *pos += 4;
+            o->m_28->m_18 = *(const float *)(buf + *w);
+            *w += 4;
             o->m_28->m_18 = o->m_28->m_18 > 0.0f ? o->m_28->m_18 : 0.0f;
         }
-        o->m_28->m_c = *(const int *)(buf + *pos);
-        *pos += 4;
-        o->m_28->m_10 = *(const int *)(buf + *pos);
-        *pos += 4;
-    } else {
-        if (g_1054eec4 > 0xff000001)
-            *pos += 0x14;
-        else
-            *pos += 0x10;
+        o->m_28->m_c = *(const int *)(buf + *w);
+        *w += 4;
+        o->m_28->m_10 = *(const int *)(buf + *w);
+        *w += 4;
     }
+    else if (g_1054eec4 > 0xff000001)
+        *w += 0x14;
+    else
+        *w += 0x10;
 }

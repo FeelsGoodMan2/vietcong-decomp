@@ -208,13 +208,15 @@ struct s_ED_obj3 {
     s_ED_objPar *m_28;
 };
 
-// STUB: GAME 0x1007cb00 two reload instructions swapped
+// FUNCTION: GAME 0x1007cb00
 void ED_SCN2_Save3(s_ED_obj3 *p, FILE *f)
 {
+    s_ED_idList *s;
     int i;
+    int v = i;
     WBufBeginC(3);
     if (p->m_14 == 1) {
-        s_ED_idList *s = p->m_18;
+        s = p->m_18;
         WBufAppendI(&s->m_4, 1);
         for (i = 0; (unsigned int)i < s->m_4; i++)
             WBufAppendI(&s->m_8[i], 4);
@@ -223,7 +225,8 @@ void ED_SCN2_Save3(s_ED_obj3 *p, FILE *f)
         WBufAppendI(&s->m_0, 4);
         i = 0;
         WBufAppendI(&i, 1);
-    } else {
+    }
+    else {
         i = 0;
         WBufAppendI(&i, 1);
         WBufAppendI(&i, 1);

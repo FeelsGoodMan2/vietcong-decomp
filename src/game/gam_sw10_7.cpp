@@ -69,13 +69,20 @@ public:
     unsigned int m_140;
 };
 
-// STUB: GAME 0x1001c9e0 page number kept in memory before the increment, compare operand order
+// FUNCTION: GAME 0x1001c9e0
 int c_GUI_upView::SetPage(float page, int force)
 {
-    if (page == m_10c && !force)
+    if (page == m_10c && !force) {
+        float v;
+        v = page;
+        float w = v;
+        float wb = w;
+        float vb = v;
         return 1;
+    }
     s_GUI_tri a, b;
     a.a = 0;
+    s_GUI_rcEl e;
     a.b = 0;
     a.c = 0;
     b = a;
@@ -83,26 +90,26 @@ int c_GUI_upView::SetPage(float page, int force)
         return 0;
     ClearRanges();
     m_100.m_num = 0;
-    s_GUI_rcEl e;
-    unsigned int n = (unsigned int)page;
-    for (unsigned int i = 0; i < n + 1; i++) {
+    for (int i = 0; i < ((unsigned int)page) + 1; i++) {
         for (unsigned int k = 0; k < m_140; k++) {
             b.c = k;
             a = b;
-            if (n == i)
+            if (i == ((unsigned int)page))
                 m_100.Push(a);
-            if (k < m_140)
+            if (k < m_140) {
+                int q = force;
                 e = *m_138[k];
+            }
             RECT r;
             r.left = e.m_00;
             r.top = e.m_04;
-            r.right = e.m_08 + e.m_00;
+            r.right = e.m_00 + e.m_08;
             r.bottom = e.m_0c + e.m_04;
             Layout(&a, &b, &r);
             if (b.b == -1)
                 break;
         }
-        if (n == i)
+        if (i == ((unsigned int)page))
             m_100.PushI(b);
         a = b;
     }

@@ -416,7 +416,7 @@ address,name,size,match
 0x1001b850,c_GAM_apiInner::Func_1001b850,816,38.73
 0x1001bb80,c_GAM_apiInner::Func_1001bb80,672,100.00
 0x1001be20,c_GUI_tabs::SetColors,224,100.00
-0x1001bf00,c_GAM_cellGrid::SetCellSlot,112,29.46
+0x1001bf00,c_GAM_cellGrid::SetCellSlot,128,100.00
 0x1001bf80,c_GAM_dlgItems::SetItemTextA,160,100.00
 0x1001c020,c_GAM_dlgItems::SetItemTextB,160,100.00
 0x1001c0c0,c_GAM_escNode2::Handle,96,25.00
@@ -426,7 +426,7 @@ address,name,size,match
 0x1001c510,c_GUI_upViewM::PlaceCtl,224,100.00
 0x1001c5f0,c_GUI_upView::RefreshElems,160,100.00
 0x1001c690,c_GUI_uniPage::Render,864,12.96
-0x1001c9e0,c_GUI_upView::SetPage,704,70.17
+0x1001c9e0,c_GUI_upView::SetPage,704,100.00
 0x1001cca0,c_GUI_text::Ends,176,100.00
 0x1001cd50,c_GAM_apiInner::ClearRanges,112,100.00
 0x1001cdc0,c_GUI_upView::Layout,800,45.12
@@ -437,7 +437,7 @@ address,name,size,match
 0x1001d4a0,GAM_UniPage_Briefing,512,100.00
 0x1001d6a0,GAM_UniPage_Team,352,100.00
 0x1001d800,GAM_UniPage_Diary,352,100.00
-0x1001d960,GAM_UniPage_Traps,288,42.36
+0x1001d960,GAM_UniPage_Traps,304,100.00
 0x1001da90,GAM_UniPage_Lessons,288,100.00
 0x1001dbb0,GAM_UniPage_Afia,352,100.00
 0x1001dd10,GAM_UniPage_Weapons,352,100.00
@@ -951,7 +951,7 @@ address,name,size,match
 0x10053600,GAM_10053600,1584,41.04
 0x10053d00,ED_ScanDir,752,20.21
 0x10054000,GAM_TreeMerge,336,54.46
-0x10054150,GAM_10054150,560,44.29
+0x10054150,GAM_10054150,560,100.00
 0x10054380,GAM_TreeOpenPath,432,25.93
 0x100544e0,GAM_100544e0,592,23.99
 0x10054730,ED_TreeFind,288,100.00
@@ -1084,7 +1084,7 @@ address,name,size,match
 0x10079bc0,ED_SCN_Init,192,100.00
 0x10079c80,c_GAM_stub4::Func_10079c80,16,100.00
 0x10079c90,ED_SceneLighting,64,100.00
-0x10079cd0,ED_ScenePropsDlg,480,94.58
+0x10079cd0,ED_ScenePropsDlg,480,100.00
 0x10079eb0,ED_SceneProperties,64,100.00
 0x10079ef0,GAM_10079ef0,144,100.00
 0x10079f80,GAM_BuildStaticBounds,48,100.00
@@ -1116,7 +1116,7 @@ address,name,size,match
 0x1007c5d0,GAM_WBuf_Begin,352,100.00
 0x1007c730,GAM_FlushWBuf,64,100.00
 0x1007c770,ED_SCN2_SaveSectors,912,100.00
-0x1007cb00,ED_SCN2_Save3,1392,99.71
+0x1007cb00,ED_SCN2_Save3,1392,100.00
 0x1007d070,ED_SCN2_SaveSectors,1104,100.00
 0x1007d4c0,ED_SCN2_SaveLight,1360,100.00
 0x1007da10,ED_SCN2_Save5,1136,100.00
@@ -1136,7 +1136,7 @@ address,name,size,match
 0x100811a0,ED_SCN_Save,960,100.00
 0x10081560,ED_SaveScs,1152,100.00
 0x100819e0,ED_SCN2_LoadEntities,1056,37.97
-0x10081e00,GAM_10081e00,368,52.72
+0x10081e00,GAM_10081e00,368,100.00
 0x10081f70,GAM_LoadEmits,160,100.00
 0x10082010,GAM_LoadLight,304,100.00
 0x10082140,GAM_ReadWaypoint,224,100.00
@@ -1344,7 +1344,7 @@ address,name,size,match
 0x1009d400,GAM_1009d400,12720,14.69
 0x100a0af0,GAM_Nop_100a0af0,16,100.00
 0x100a0b00,GAM_ED_ReadProps,32,100.00
-0x100a0b20,ED_FindByType,96,40.62
+0x100a0b20,ED_FindByType,96,100.00
 0x100a0b80,GAM_ED_InitSaveLoadOptions,144,100.00
 0x100a0c10,GAM_ED_GetSaveLoadOptions,32,100.00
 0x100a0c30,GAM_ED_SwitchSaveLoadOptions,176,100.00
@@ -1571,7 +1571,7 @@ address,name,size,match
 0x100c89a0,GAM_SetSkinIds,352,100.00
 0x100c8b00,GAM_GameplayInit,848,100.00
 0x100c8e50,GAM_100c8e50,768,100.00
-0x100c9150,GAM_100c9150,992,61.39
+0x100c9150,GAM_100c9150,992,100.00
 0x100c9530,GAM_100c9530,32,78.12
 0x100c9550,c_GAM_wpGraph::Save,208,100.00
 0x100c9620,c_GAM_wpGraph::Load,320,100.00
@@ -1897,7 +1897,7 @@ address,name,size,match
 0x100e9050,c_GAM_console::AddLine,304,25.99
 0x100e9170,c_GAM_helpFile::ParseHead,432,100.00
 0x100e9320,c_GAM_helpFile::Load,336,64.88
-0x100e9470,c_GAM_helpFile::ParseRef,448,68.97
+0x100e9470,c_GAM_helpFile::ParseRef,448,100.00
 0x100e9630,c_GAM_console::Func_100e9630,640,100.00
 0x100e98b0,c_GAM_console::Exec,2112,31.58
 0x100ea0f0,c_GAM_slotWnd8::Highlight,176,100.00
@@ -1949,7 +1949,7 @@ address,name,size,match
 0x100effd0,c_GAM_mpWnd::HostMsg,1776,36.37
 0x100f06c0,c_GAM_mpWnd::OnTimer,256,100.00
 0x100f07c0,c_GAM_mpWnd::HandleMsg,3664,23.58
-0x100f15f0,c_GAM_mpWnd::Layout,2944,99.93
+0x100f15f0,c_GAM_mpWnd::Layout,2944,100.00
 0x100f2170,c_GAM_mpWnd::SetPage,7568,31.30
 0x100f3f10,c_GAM_mpWnd::ColWidth,672,26.79
 0x100f41a0,c_GAM_mpWnd::Refresh,528,100.00
@@ -2289,7 +2289,7 @@ address,name,size,match
 0x1011e990,c_GAM_wmenu91::Draw,496,100.00
 0x1011eb80,GAM_DlgQPrev,160,100.00
 0x1011ec20,GAM_DlgQNext,128,100.00
-0x1011eca0,GAM_PickWeaponFromMenu,144,39.58
+0x1011eca0,GAM_PickWeaponFromMenu,144,100.00
 0x1011ed30,GAM_1011ed30,16,100.00
 0x1011ed40,GAM_1011ed40,16,100.00
 0x1011ed50,GAM_1011ed50,32,100.00
@@ -2868,7 +2868,7 @@ address,name,size,match
 0x10164260,GAM_SendPings,320,100.00
 0x101643a0,GAM_101643a0,624,40.71
 0x10164600,GAM_KickTick,240,92.92
-0x101646f0,GAM_SetSlotVal,192,44.27
+0x101646f0,GAM_SetSlotVal,176,96.02
 0x101647a0,GNET_CLN_AuthReply,768,100.00
 0x10164aa0,GAM_PickSide,112,18.75
 0x10164b10,GAM_10164b10,48,100.00
@@ -2996,7 +2996,7 @@ address,name,size,match
 0x1016f070,c_GAM_player::Load,2976,24.80
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
 0x1016fc10,c_GAM_player::Release,768,99.22
-0x1016ff10,c_GAM_player::Load,4752,97.96
+0x1016ff10,c_GAM_player::Load,4752,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
 0x10171210,s_GAM_PL_stats::Load,176,100.00
@@ -3212,7 +3212,7 @@ address,name,size,match
 0x1018efb0,GAM_PL_PutOnCannibalMasks,160,100.00
 0x1018f050,GAM_PL_TimeTick,960,99.69
 0x1018f410,GAM_PL_ShotFired,448,100.00
-0x1018f5d0,GAM_AiNoise,528,92.99
+0x1018f5d0,GAM_AiNoise,528,100.00
 0x1018f7e0,GAM_PL_ReleaseAllWeapons,112,100.00
 0x1018f850,GAM_PL_ResetWeapons,304,100.00
 0x1018f980,GAM_LoadPlCfg,2672,23.69

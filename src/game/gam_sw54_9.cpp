@@ -749,7 +749,7 @@ c_GAM_mpWnd::c_GAM_mpWnd(s_GAM_rcInit *p, int mode) : c_GAM_wnd(p)
     a = b; \
     a.y += a.h - 1;
 
-// STUB: GAME 0x100f15f0 store order of two rectangles
+// FUNCTION: GAME 0x100f15f0
 void c_GAM_mpWnd::Layout()
 {
     unsigned int lh, bw;
@@ -764,9 +764,10 @@ void c_GAM_mpWnd::Layout()
     if (m_550 == 4) {
         m_f0 = new c_GAM_bitmap("G\\Textures\\GUI\\gamespy_logo.tga");
         m_f0->GetRange(&m_1a8.w, &m_1a8.h);
-    } else
+    }
+    else
         GAM_ZeroMem(&m_1a8, sizeof m_1a8);
-    unsigned int foot = m_1a8.h + lh;
+    int foot = m_1a8.h + lh;
     if (lh * 3 + 2 > foot)
         foot = lh * 2 + 2;
     bh = (m_18 - foot - lh) / (lh - 1) * (lh - 1) + 1;
@@ -804,10 +805,9 @@ void c_GAM_mpWnd::Layout()
     m_128 = m_168;
     m_128.y += -1 - g_1071bafc - g_1071bb50;
     m_148 = m_128;
-    m_148.y = g_1071bb50 + 1;
+    m_148.y = 1 + g_1071bb50;
     m_158 = m_148;
     m_158.y += m_158.h + g_1071bb50 + 1;
-
     m_20c = m_440;
     m_2b4.x = 0;
     m_2b4.y = 0;
@@ -845,21 +845,20 @@ void c_GAM_mpWnd::Layout()
     m_324.w = m_334.x - m_324.x + 1;
     m_324.h = lh;
     if (m_550 == 4) {
-        NEXT(m_344, m_324)
-        NEXT(m_354, m_334)
-        m_364.w = m_2e4.w / 2;
+        NEXT(m_344, m_324) NEXT(m_354, m_334) m_364.w = m_2e4.w / 2;
         m_364.x = m_2e4.w - m_364.w;
-        m_364.y = m_354.y + m_354.h - 1;
-    } else {
+        m_364.y = m_354.h + m_354.y - 1;
+    }
+    else {
         m_364.w = m_2e4.w / 2;
-        m_364.x = m_2e4.w - m_364.w;
+        int v = m_364.w;
+        m_364.x = m_2e4.w - v;
         m_364.y = m_334.y + m_334.h - 1;
     }
     m_364.h = lh;
     m_374 = m_364;
     m_374.y += m_364.h - 1;
-    NEXT(m_384, m_374)
-    m_394.x = 0;
+    NEXT(m_384, m_374) m_394.x = 0;
     m_394.w = m_2e4.w;
     m_394.y = m_384.y + (m_384.h - 1);
     m_394.h = m_2e4.h - m_394.y;
@@ -867,22 +866,13 @@ void c_GAM_mpWnd::Layout()
     m_3a4.w = m_394.w - 4;
     m_3a4.x = bw / 2;
     m_3a4.h = lh;
-    NEXT(m_3b4, m_3a4)
-    if (m_550 == 4) {
-        NEXT(m_3c4, m_3b4)
-        m_3d4 = m_3c4;
-    } else
-        m_3d4 = m_3b4;
+    NEXT(m_3b4, m_3a4) if (m_550 == 4) { NEXT(m_3c4, m_3b4) m_3d4 = m_3c4; } else m_3d4 = m_3b4;
     m_3d4.y += m_3d4.h - 1;
-    NEXT(m_3e4, m_3d4)
-    NEXT(m_3f4, m_3e4)
-
-    m_22c = m_440;
+    NEXT(m_3e4, m_3d4) NEXT(m_3f4, m_3e4) m_22c = m_440;
     m_23c = m_440;
     m_40c = m_440;
     m_40c.x = m_40c.y = 0;
     m_24c = m_440;
-
     if (m_530)
         m_530->Release();
     if (m_534)

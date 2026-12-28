@@ -119,6 +119,9 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Switch compare tree off: list the empty `case X: break;` and add `default: return 0;`. `mov; dec; jne` is `switch (m) { case 1: }`.
 - Duplicated epilogues: `if (!f()) return 0; return 1;` instead of `return f() != 0`.
 - Only register or scheduling differences left: `tools/permute.py` tries statement orders and marked source alternatives.
+- Compiler flags are settled: `tools/flagtest.py` compiled every stub with 13 other sets (28 Dec 2026) and none fits another library.
+  Closer with `/Ob1` means that ours inlines a callee which the original calls: `#pragma auto_inline(off)` around that callee.
+- Operand order of `a * k1 + b * k2`: name the products first (`float x = a * k1; float y = b * k2; x + y`), then try both orders.
 - `logs.dll` does not auto-inline (it behaves like /Ob1, `game.dll` like /Ob2): inlined callees need a `static inline` copy
   next to a thin exported wrapper.
 - `add esp` flushed before every call to one callee: it is variadic (`void Trace(char *fmt, ...)`), even when empty.

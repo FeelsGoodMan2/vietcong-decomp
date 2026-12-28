@@ -2,14 +2,15 @@
 
 Uses only the CPU, no hand-placed markers (for those see permute.py). Every worker process takes one
 stub, parses its body into statements and hill-climbs over random source changes: statement order,
-operand order, inverted conditions, locals added / removed / hoisted, signedness, loop forms, early
-returns. Equal bytes with equal globals and constants prove a variant right, so changes need not
+operand order, inverted conditions, locals added / removed / hoisted / merged, signedness, loop forms,
+blocks, switches, address forms, early returns. Equal bytes with equal globals and constants prove a variant right, so changes need not
 preserve meaning by themselves. The file around the function is a precompiled header.
 
 Usage: .venv/Scripts/python tools/autopermute.py <module> [--min 90] [--max 100] [--seconds 120]
            [--jobs N] [--only 0xADDR ...]      search; results go to build/autoperm/<module>/<addr>.txt
        .venv/Scripts/python tools/autopermute.py <module> --apply
            write the found matches into src/ (STUB becomes FUNCTION); then build, compare, checkrefs
+Run it alone: 12 jobs on 20 threads try about 400 variants per second, next to other work far fewer.
 Searches resume from the best variant of earlier runs as long as the source function is unchanged.
 """
 import argparse
@@ -148,6 +149,22 @@ class Parser:
         s = self.balanced(";")
         self.i += 1
         return ["s", s]
+
+
+def strip_inner(text):
+    """Remove comments that stand behind code or inside a statement; whole-line // comments between
+    statements stay."""
+    out, prev = [], ";"
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    for line in text.split("\n"):
+        code = re.sub(r"""^((?:[^"'/]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|/(?!/))*)//.*""", r"\1", line).rstrip()
+        if line.strip().startswith("//"):
+            if prev[-1:] in ";{}:":
+                out.append(line)
+            continue
+        out.append(code)
+        prev = code.strip() or prev
+    return "\n".join(out)
 
 
 def emit(nodes, ind=1):
@@ -551,13 +568,140 @@ class Mutator:
         n[k] = s[:tk[a][0]] + "(" + s[tk[a][0]:tk[z][1]] + ")" + s[tk[z][1]:]
         return True
 
+    def m_index(self, root):
+        """a[i] <-> *(a + i), *(i + a), and &a[i] <-> a + i: base and index of the address."""
+        _, _, n, k = self.r.choice(self.exprs(root))
+        s = n[k]
+        d = decl(s) if n[0] == "s" else None
+        off = len(s) - len(d[2]) if d and d[2] else 0
+        if d and d[2] is None:
+            return False
+        c = [m for m in re.finditer(r"(&?)((?:[A-Za-z_]\w*(?:->|\.))*[A-Za-z_]\w*)\[([^\[\]]+)\](?!\[)", s)
+             if m.start() >= off and s[m.start() - 1:m.start()] not in (">", ".")]
+        if not c:
+            c = list(re.finditer(r"\*\(([\w.>-]+) \+ ([\w.>-]+)\)", s))
+            if not c:
+                return False
+            m = self.r.choice(c)
+            n[k] = s[:m.start()] + "*(%s + %s)" % (m[2], m[1]) + s[m.end():]
+            return True
+        m = self.r.choice(c)
+        i = m[3] if re.fullmatch(r"[\w.>-]+", m[3]) else "(" + m[3] + ")"
+        a, b = (m[2], i) if self.r.random() < 0.5 else (i, m[2])
+        n[k] = s[:m.start()] + ("(%s + %s)" if m[1] else "(*(%s + %s))") % (a, b) + s[m.end():]
+        return True
+
+    def m_unused(self, root):
+        """An unused local: no code, but another order of registers, stack slots and float operands."""
+        names = [(d[0], d[1]) for d in self.params]
+        b = self.r.choice(self.bodies(root))
+        i = self.r.randrange(len(b) + 1)
+        names += [d[:2] for d in (decl(n[1]) for n in b[:i] if n[0] == "s") if d]
+        names = [x for x in names if "(" not in x[0]]
+        if not names or i and ends(b[:i]):
+            return False
+        ty, name = self.r.choice(names)
+        v = self.fresh(root)
+        b.insert(i, ["s", declare(ty, v, name)])
+        if self.r.random() < 0.4:
+            b.insert(i + 1, ["s", declare(ty, v + "b", v)])
+        return True
+
+    def m_block(self, root):
+        """Put statements into a block of their own, or dissolve one."""
+        blks = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "blk"]
+        if blks and self.r.random() < 0.5:
+            b, i = self.r.choice(blks)
+            b[i:i + 1] = b[i][1]
+            return True
+        b = self.r.choice([b for b in self.bodies(root) if len(b) > 1] or [root])
+        i = self.r.randrange(len(b))
+        j = min(len(b), i + self.r.randrange(1, 6))
+        if any(n[0] == "lab" for n in b[i:j]):
+            return False
+        b[i:j] = [["blk", b[i:j]]]
+        return True
+
+    def m_loop(self, root):
+        """for / while -> while (1) with the test and the step written out."""
+        ls = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] in ("for", "while") and n[1] != "1"]
+        if not ls:
+            return False
+        b, i = self.r.choice(ls)
+        n = b[i]
+        if n[0] == "while":
+            b[i] = ["while", "1", [["if", negate(n[1]), [["s", "break"]], None]] + n[2]]
+            return True
+        h = [x.strip() for x in n[1].split(";")]
+        if len(h) != 3 or "continue" in emit(n[2]):
+            return False
+        step = [["s", h[2]]] if h[2] else []
+        new = ["while", "1", [["if", negate(h[1]), [["s", "break"]], None]] + n[2] + step] if h[1] and self.r.random() < 0.6 \
+            else ["while", h[1] or "1", n[2] + step]
+        b[i:i + 1] = ([["s", h[0]]] if h[0] else []) + [new]
+        return True
+
+    def m_switch(self, root):
+        """if (x == N) <-> switch (x) { case N: }"""
+        ifs = [(b, i) for b in self.bodies(root) for i, n in enumerate(b)
+               if n[0] == "if" and re.fullmatch(r"[\w.\->\[\]]+ == (?:0x[0-9a-fA-F]+|\d+)", n[1])
+               and "break" not in emit(n[2] + (n[3] or []))]
+        if not ifs:
+            return False
+        b, i = self.r.choice(ifs)
+        x, v = b[i][1].split(" == ")
+        body = [["lab", "case %s:" % v]] + [["blk", b[i][2]], ["s", "break"]]
+        if b[i][3]:
+            body += [["lab", "default:"], ["blk", b[i][3]], ["s", "break"]]
+        b[i] = ["switch", x, body]
+        return True
+
+    def m_reuse(self, root):
+        """Use one variable for two purposes."""
+        ds = [(b, i, decl(n[1])) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "s" and decl(n[1])]
+        if len(ds) < 2:
+            return False
+        b, i, (ty, name, init) = self.r.choice(ds)
+        same = [d[1] for _, _, d in ds if d[0] == ty and d[1] != name] + [p[1] for p in self.params if p[0] == ty]
+        if not same or init and init.startswith("{"):
+            return False
+        other = self.r.choice(same)
+        if init is None:
+            del b[i]
+        else:
+            b[i] = ["s", other + " = " + init]
+        self.replace(root, name, other)
+        return True
+
+    def m_choose(self, root):
+        """if (c) x = a; else x = b;  <->  x = c ? a : b;"""
+        asg = r"([\w.\->\[\]]+) = (.*)$"
+        c = []
+        for b in self.bodies(root):
+            for i, n in enumerate(b):
+                if n[0] == "if" and n[3] and len(n[2]) == len(n[3]) == 1 and n[2][0][0] == n[3][0][0] == "s":
+                    p, q = re.match(asg, n[2][0][1], re.S), re.match(asg, n[3][0][1], re.S)
+                    if p and q and p[1] == q[1]:
+                        c.append((b, i, ["s", "%s = %s ? %s : %s" % (p[1], n[1] if tokens(n[1])[1:] == [] else "(" + n[1] + ")", p[2], q[2])]))
+                elif n[0] == "s" and not decl(n[1]):
+                    m = re.match(r"([\w.\->\[\]]+) = ([^?:\"]+) \? ([^?:\"]+) : ([^?:\"]+)$", n[1])
+                    if m:
+                        c.append((b, i, ["if", m[2], [["s", m[1] + " = " + m[3]]], [["s", m[1] + " = " + m[4]]]]))
+        if not c:
+            return False
+        b, i, n = self.r.choice(c)
+        b[i] = n
+        return True
+
     WEIGHTS = {"m_move": 8, "m_swapops": 5, "m_invert": 3, "m_decl": 6, "m_temp": 7, "m_param": 2, "m_type": 2,
-               "m_assign": 4, "m_return": 1, "m_exprorder": 1}
+               "m_assign": 4, "m_return": 1, "m_exprorder": 1, "m_index": 2, "m_unused": 2, "m_block": 2, "m_loop": 1,
+               "m_switch": 1, "m_reuse": 2, "m_choose": 1}
+    bold = False  # set when the search is stuck: more changes at once
 
     def mutate(self, root):
         root = json.loads(json.dumps(root))
         done = 0
-        want = self.r.choice([1, 1, 1, 2, 2, 3])
+        want = self.r.choice([1, 2, 3, 4, 5] if self.bold else [1, 1, 1, 2, 2, 3])
         for _ in range(30):
             f = self.r.choices(list(self.WEIGHTS), self.WEIGHTS.values())[0]
             try:
@@ -573,6 +717,7 @@ class Mutator:
 class Target:
     def __init__(self, mod, path, addr, size, tmp):
         self.mod, self.addr, self.tmp = mod, addr, tmp
+        self.patience, self.slowest, self.runs, self.stalls = 60.0, 0.0, 0, 0
         raw = open(path, encoding="utf-8").read()
         m = re.search(r"(?m)^// (?:FUNCTION|STUB): \w+ 0x%08x[^\n]*\n" % addr, raw)
         start = m.end()
@@ -584,7 +729,7 @@ class Target:
         pos = text.index(self.source)
         # the annotation line stays in the header part; what follows the function is not needed
         self.pre = text[:pos]
-        self.nodes = Parser(raw[brace + 3:end + 3]).block()
+        self.nodes = Parser(strip_inner(raw[brace + 3:end + 3])).block()
         self.pe = PE(os.path.join(C.ROOT, "orig", C.MODULE_FILES[mod]))
         self.orig = self.pe.read(addr - self.pe.image_base, size)
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -603,10 +748,30 @@ class Target:
         r = self.cl(["/Ycpre.h", "/Fppre.pch", "/Fopre.obj", "pre.cpp"])
         self.pch = r.returncode == 0
         self.error = ""
+        self.full = raw[:start]
+
+    def use_full(self):
+        """Compile behind the whole file instead of the declarations only: keeps the bodies that get inlined."""
+        with open(os.path.join(self.tmp, "pre.h"), "w", encoding="utf-8") as f:
+            f.write(self.full)
+        self.pre = self.full
+        self.pch = False
 
     def cl(self, args):
-        return subprocess.run([os.path.join(BIN, "cl.exe"), *self.flags, *args], cwd=self.tmp, env=self.env,
-                              capture_output=True, text=True, errors="replace")
+        cmd = [os.path.join(BIN, "cl.exe"), *self.flags, *args]
+        t = time.time()
+        try:
+            r = subprocess.run(cmd, cwd=self.tmp, env=self.env, capture_output=True, text=True, errors="replace",
+                               timeout=self.patience)
+        except subprocess.TimeoutExpired:  # the optimizer takes minutes for some odd variants
+            self.stalls += 1
+            return subprocess.CompletedProcess(cmd, 1, "timeout", "")
+        self.slowest = max(self.slowest, time.time() - t)
+        if self.stalls == 0 and self.runs < 5:  # learn the usual time from the first runs
+            self.runs += 1
+            if self.runs == 5:
+                self.patience = max(3.0, 5 * self.slowest)
+        return r
 
     def lines(self, code):
         out = []
@@ -699,6 +864,21 @@ def work(job):
     try:
         t = Target(mod, path, addr, size, tmp)
         start = t.score([t.nodes])[0]
+        if start != 0 and t.full != t.pre:
+            small, pch = t.pre, t.pch
+            t.use_full()
+            other = t.score([t.nodes])[0]
+            if other is not None and (start is None or other < start):
+                start = other
+                r = t.cl(["/Ycpre.h", "/Fppre.pch", "/Fopre.obj", "pre.cpp"])  # faster, if bodies in it still get inlined
+                t.pch = r.returncode == 0
+                if t.pch and t.score([t.nodes])[0] != start:
+                    t.pch = False
+            else:
+                # the precompiled header still belongs to the short text
+                t.pre, t.pch = small, pch
+                with open(os.path.join(tmp, "pre.h"), "w", encoding="utf-8") as f:
+                    f.write(small)
         if start is None:
             return addr, None, None, 0, "does not compile: " + t.error[-150:]
         sha = hashlib.sha1((t.pre + t.source).encode()).hexdigest()
@@ -709,6 +889,7 @@ def work(job):
         pool.sort(key=lambda x: x[:2])
         mut = Mutator(rnd, t.pre, t.head)
         end = time.time() + seconds
+        stuck = 0
         while time.time() < end and pool[0][0] > 0:
             batch, idle = [], 0
             while len(batch) < BATCH and idle < 500:
@@ -722,7 +903,7 @@ def work(job):
             if not batch:
                 break
             tries += len(batch)
-            limit = pool[0][0] + 12
+            limit, top = pool[0][0] + 12, pool[0][0]
             new = [(s, tries, n) for s, n in zip(t.score(batch), batch) if s is not None and s <= limit]
             if not new:
                 continue
@@ -735,6 +916,8 @@ def work(job):
                 if per[x[0]] <= 6:
                     kept.append(x)
             pool = kept[:24]
+            stuck = 0 if pool[0][0] < top else stuck + 1
+            mut.bold = stuck % 40 > 25  # in turns, about every 500 variants
         best = pool[0]
         if best[0] < start:
             os.makedirs(os.path.dirname(result_path(mod, addr)), exist_ok=True)

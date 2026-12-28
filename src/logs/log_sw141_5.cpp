@@ -6,7 +6,7 @@ public:
     float m[16];
 };
 
-// STUB: LOGS 0x10010030 x87 order of the m[9] terms
+// FUNCTION: LOGS 0x10010030
 void LOG_10010030(c_Matrix *m, float rx, float ry, float rz, float px, float py, float pz)
 {
     m->m[3] = 0;
@@ -19,6 +19,7 @@ void LOG_10010030(c_Matrix *m, float rx, float ry, float rz, float px, float py,
     float ny = (float)sin(ry);
     float nz = (float)sin(rz);
     m->m[0] = cz * cy;
+    float w = ry;
     m->m[1] = -(nz * cy);
     m->m[2] = ny;
     m->m[4] = ny * nx * cz + nz * cx;
@@ -26,7 +27,8 @@ void LOG_10010030(c_Matrix *m, float rx, float ry, float rz, float px, float py,
     m->m[5] = cz * cx - t * nx;
     m->m[6] = -(nx * cy);
     m->m[8] = nz * nx - ny * cz * cx;
-    m->m[9] = t * cx + nx * cz;
+    float v = t * cx + nx * cz;
+    m->m[9] = v;
     m->m[10] = cy * cx;
     m->m[12] = px;
     m->m[13] = py;

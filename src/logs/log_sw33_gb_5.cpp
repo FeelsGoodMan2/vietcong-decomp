@@ -367,35 +367,35 @@ void ghiPostCleanupState(GHIConnection *connection)
     }
 }
 
-// STUB: LOGS 0x1014d710 first return 0 reuses eax, original clears it
+// FUNCTION: LOGS 0x1014d710
 int ghiPostDoPosting(GHIConnection *connection)
 {
+    GHIConnection *v = connection;
     int len, result;
     GHIPostState *state;
-    len = ArrayLength(connection->postStates);
-    if (connection->sendBuffer.len) {
-        if (!ghiSendBufferedData(&connection->sendBuffer, connection))
+    len = ArrayLength(v->postStates);
+    if (v->sendBuffer.len) {
+        if (!ghiSendBufferedData(&v->sendBuffer, v))
             return 0;
-        if (connection->sendBuffer.pos < connection->sendBuffer.len)
+        if (v->sendBuffer.pos < v->sendBuffer.len)
             return 2;
-        ghiResetBuffer(&connection->sendBuffer);
-        if (connection->postIndex == len)
+        ghiResetBuffer(&v->sendBuffer);
+        if (v->postIndex == len)
             return 1;
     }
-    while (connection->postIndex < len) {
-        state = (GHIPostState *)ArrayNth(connection->postStates, connection->postIndex);
-        result = ghiPostStateDoPosting(state, connection, connection->postIndex == 0);
-        if (result == 0)
+    while (v->postIndex < len) {
+        state = (GHIPostState *)ArrayNth(v->postStates, v->postIndex);
+        result = ghiPostStateDoPosting(state, v, v->postIndex == 0);
+        if (0 == result)
             return 0;
-        if (result == 2)
+        if (2 == result)
             return 2;
-        connection->postIndex++;
+        v->postIndex++;
     }
-    if (connection->post->hasFiles) {
-        if (!ghiTrySendThenBuffer(connection, "\r\n--Qr4G823s23d---<<><><<<>--7d118e0536--\r\n", 0x2b))
-            return 0;
-    }
-    return connection->sendBuffer.len ? 2 : 1;
+    if (v->post->hasFiles && !ghiTrySendThenBuffer(v, "\r\n--Qr4G823s23d---<<><><<<>--7d118e0536--\r\n", 0x2b))
+        return 0;
+    else
+        return v->sendBuffer.len ? 2 : 1;
 }
 
 // FUNCTION: LOGS 0x1014d800

@@ -344,28 +344,33 @@ int c_COM_BURN_obj::Load(char *buf, unsigned long &pos)
     return 1;
 }
 
-// STUB: LOGS 0x10021e90 register choice for this and flags
+// FUNCTION: LOGS 0x10021e90
 int c_COM_BURN_obj::IsBurning(float k)
 {
-    unsigned long f = m_flags;
-    if (f & 2) {
-        if (!(f & 1))
+    int cnt;
+    c_BurnFx *fx;
+    if (m_flags & 2) {
+        if (!(m_flags & 1))
             return 0;
-        c_BurnFx *fx = m_fx;
-        unsigned int cnt = 0;
+        int i;
+        cnt = 0;
         unsigned int total = 0;
-        unsigned int i;
-        for (i = 0; i < fx->m_n; i++)
+        fx = m_fx;
+        i = 0;
+        for (; i < fx->m_n; i++)
             total += fx->m_part[i].m_n;
-        unsigned int need = (unsigned int)((1.0f - k) * total);
+        int need = (unsigned int)((1.0f - k) * total);
         need++;
-        for (i = 0; i < fx->m_n; i++)
-            for (unsigned int j = 0; j < fx->m_part[i].m_n; j++)
+        for (i = 0; i < fx->m_n; i++) {
+            for (int j = 0; j < fx->m_part[i].m_n; j++) {
                 if (m_state[i][j].m_time == 0.0f) {
                     cnt++;
                     if (cnt == need)
                         return 0;
                 }
+            }
+        }
+        return 1;
     }
     return 1;
 }

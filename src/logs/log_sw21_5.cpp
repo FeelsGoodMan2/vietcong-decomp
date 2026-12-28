@@ -807,12 +807,13 @@ void LOG_1007e4d0(s_LM_vox *v, int off, s_int3 *mn, s_int3 *mx)
     }
 }
 
-// STUB: LOGS 0x1007e580 the start pointer is folded into the first load (base + offset)
+// FUNCTION: LOGS 0x1007e580
 unsigned char LOG_1007e580(s_LM_vox *v, s_int3 *a, s_int3 *b, int off, unsigned char *out)
 {
-    unsigned char *p = v->m_5c + a->x * v->m_40 + a->y * v->m_50 + a->z * v->m_54;
+    unsigned char *p;
+    char f = 0;
+    p = v->m_5c + a->x * v->m_40 + a->y * v->m_50 + a->z * v->m_54;
     *out = *p;
-    unsigned char f = 0;
     for (int z = a->z; z <= b->z; z++) {
         unsigned char *q = p;
         for (int y = a->y; y <= b->y; y++) {
@@ -822,7 +823,8 @@ unsigned char LOG_1007e580(s_LM_vox *v, s_int3 *a, s_int3 *b, int off, unsigned 
                     f |= 1;
                     if (f == 3)
                         break;
-                } else {
+                }
+                else {
                     f |= 2;
                     if (f == 3)
                         break;

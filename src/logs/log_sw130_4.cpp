@@ -235,10 +235,10 @@ int LOG_1008dd90(FILE *f, s_NOD_dbg *n, int indent); // 0x1008dd90
 
 // Writes a text file about all blocks that were allocated with the given id. Only type 1 (NOD) is known; for other
 // types the original looks at an unset variable.
-// STUB: LOGS 0x1008dac0 register allocation
+// FUNCTION: LOGS 0x1008dac0
 int MEM_STAT_WriteMemeryFromID(unsigned long id, unsigned long type, char *prefix)
 {
-    int ok = 1;
+    unsigned int ok = 1;
     int max = 500;
     void **list = (void **)malloc(500 * sizeof(void *));
     if (!list)
@@ -249,15 +249,19 @@ int MEM_STAT_WriteMemeryFromID(unsigned long id, unsigned long type, char *prefi
     for (i = 0; i < (int)g_10373858; i++) {
         if (g_10387118[i].m_id != id)
             continue;
-        if (type == 1) {
+        switch (type) {
+        case 1:
             void **p = (void **)g_10387118[i].m_ptr;
             while (*p)
                 p = (void **)*p;
+            void **v = p;
             top = p;
+            break;
         }
-        for (j = 0; j < n; j++)
+        for (j = 0; j < n; j++) {
             if (list[j] == top)
                 break;
+        }
         if (j != n)
             continue;
         if (n == max) {
@@ -289,7 +293,8 @@ int MEM_STAT_WriteMemeryFromID(unsigned long id, unsigned long type, char *prefi
     }
     fprintf(f, "This is leak memory view for datatype %u:\n\n", type);
     for (i = 0; i < n; i++) {
-        if (type == 1) {
+        switch (type) {
+        case 1:
             s_NOD_dbg *nod = (s_NOD_dbg *)list[i];
             if (nod) {
                 for (j = 0; j < 4; j++)
@@ -298,6 +303,7 @@ int MEM_STAT_WriteMemeryFromID(unsigned long id, unsigned long type, char *prefi
                 for (j = 0; j < nod->m_n; j++)
                     LOG_1008dd90(f, nod->m_child[j], 8);
             }
+            break;
         }
         fprintf(f, "\n");
         if (i + 1 < n)

@@ -469,16 +469,19 @@ void ED_ReleasePhys(s_ED_ent *e)
 // GLOBAL: GAME 0x1022fc98
 unsigned int g_edNumSlots;
 
-// STUB: GAME 0x100a0b20 slot pointer walked instead of indexed
+// FUNCTION: GAME 0x100a0b20
 s_ED_ent *ED_FindByType(unsigned int start, int type)
 {
-    if (start <= 1)
+    if (start <= 1) {
         start = 1;
-    for (unsigned int i = start; i < g_edNumSlots; i++) {
-        s_ED_entSlot *slot = g_edSlots[i];
-        if (slot && slot->m_ent && slot->m_ent->m_7c == type)
-            return g_edSlots[i]->m_ent;
+        int v = type;
+        int vb = v;
     }
+    for (; start < g_edNumSlots; start++) {
+        if (g_edSlots[start] && g_edSlots[start]->m_ent && g_edSlots[start]->m_ent->m_7c == type)
+            return g_edSlots[start]->m_ent;
+    }
+    start = start;
     return NULL;
 }
 

@@ -440,12 +440,15 @@ public:
     };
 };
 
+// called, not inlined, by GAM_SetSlotVal below
+#pragma auto_inline(off)
 // FUNCTION: GAME 0x10112070
 void c_GAM_cb::Call(int a)
 {
     if (m_fn)
         m_fn(a);
 }
+#pragma auto_inline(on)
 
 // FUNCTION: GAME 0x101120e0
 void c_GAM_cb::Set08(int v) { m_08 = v; }
@@ -5024,7 +5027,7 @@ struct s_GAM_evt14 {
 
 extern int g_1071d050;
 
-// STUB: GAME 0x101646f0 slot pointer/value register choice
+// STUB: GAME 0x101646f0 order of the last store and the reload of the count
 int GAM_SetSlotVal(int val, unsigned int id)
 {
     if (id < 0xffffffff) {
