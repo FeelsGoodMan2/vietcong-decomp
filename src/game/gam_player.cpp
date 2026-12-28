@@ -797,9 +797,7 @@ int GAM_IsAnimId_10173210(unsigned int id)
     return 0;
 }
 
-// STUB: GAME 0x10191e40
-// Same code; the second loop gets different registers (the original keeps
-// m_level in bl and the index in ecx).
+// FUNCTION: GAME 0x10191e40
 int s_GAM_PL_stat::AddValue(float *add, int *out)
 {
     m_value += *add;

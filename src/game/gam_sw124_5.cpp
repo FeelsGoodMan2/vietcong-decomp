@@ -14,7 +14,7 @@ void GAM_101d00d0(float *a, int *indx, float *d);                               
 void GAM_101d4ad0(c_Vector3 *pos, int a, int b, int c, float r);                      // 0x101d4ad0
 
 // LU decomposition of a 4x4 matrix in place.
-// STUB: GAME 0x101d00d0 fcom instead of fld
+// FUNCTION: GAME 0x101d00d0
 void GAM_101d00d0(float *a, int *indx, float *d)
 {
     int i, imax, j, k;

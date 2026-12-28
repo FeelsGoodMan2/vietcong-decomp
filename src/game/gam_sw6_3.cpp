@@ -533,7 +533,7 @@ int c_GAM_poseQ::Tick(float dt, c_GAM_plP *pl)
     return 1;
 }
 
-// STUB: GAME 0x101728b0 operand order in the pitch limit sums
+// FUNCTION: GAME 0x101728b0
 void c_GAM_plP::RecoilTick(float dt)
 {
     if (m_360 == 0.0f)
@@ -561,9 +561,10 @@ void c_GAM_plP::RecoilTick(float dt)
             float t = m_320;
             float v = 1.0f - u;
             float w = 1.0f - m_320;
-            lo = (t * -0.45f + w * -0.25f) * v;
-            lo += u * -1.55f;
-            hi = (t * 0.6f + w * 0.15f) * v + u * 1.55f;
+            float a1 = t * -0.45f;
+            float b1 = w * -0.25f;
+            lo = (a1 + b1) * v - u * 1.55f;
+            hi = (w * 0.15f + t * 0.6f) * v + u * 1.55f;
         }
         if (x > hi)
             x = hi;

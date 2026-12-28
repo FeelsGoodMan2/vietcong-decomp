@@ -3010,7 +3010,7 @@ address,name,size,match
 0x10172480,c_GAM_player::SphDO_Add,224,100.00
 0x10172560,c_GAM_player::ReleaseSphDO,96,100.00
 0x101725c0,c_GAM_player::SphDo_Update,752,100.00
-0x101728b0,c_GAM_plP::RecoilTick,432,99.31
+0x101728b0,c_GAM_plP::RecoilTick,432,100.00
 0x10172a60,c_GAM_player::GetViewRy,576,85.07
 0x10172ca0,c_GAM_player::AddAnim,96,100.00
 0x10172d00,GAM_MoveDirAnim,1296,46.84

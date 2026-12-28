@@ -887,7 +887,7 @@ extern c_ISKE *g_1080365c;
 
 void GAM_1011a6a0();                                // 0x1011a6a0
 
-// STUB: GAME 0x101c6c60 register allocation in first ISKE call
+// FUNCTION: GAME 0x101c6c60
 void c_GAM_weapon::Func_101c6c60()
 {
     if (m_def->m_type == 4 && (m_owner->m_c8 & 2))

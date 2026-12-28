@@ -153,7 +153,7 @@ public:
     unsigned int m_40;
 };
 
-// STUB: GAME 0x1016c730 register allocation
+// FUNCTION: GAME 0x1016c730
 void c_GAM_download12::Func_1016c730()
 {
     g_107c104c[0] = 0x81;
@@ -253,7 +253,7 @@ public:
     int m_4a0;
 };
 
-// STUB: GAME 0x1016dbf0 register allocation
+// FUNCTION: GAME 0x1016dbf0
 c_GAM_netConn::c_GAM_netConn(s_GAM_netSet *s)
 {
     m_0 = s->m_8;

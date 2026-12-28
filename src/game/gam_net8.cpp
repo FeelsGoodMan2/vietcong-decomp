@@ -190,7 +190,7 @@ public:
     int m_18[10];
 };
 
-// STUB: GAME 0x1011e8a0 player pointer is kept in ecx across the loop
+// FUNCTION: GAME 0x1011e8a0
 void c_GAM_slotSel::Open(int a)
 {
     unsigned int ids[10];

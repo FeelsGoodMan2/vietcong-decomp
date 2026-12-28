@@ -784,7 +784,7 @@ int COM_MEMSTAT_WriteToFile_All(FILE *f)
     return WriteAll(f);
 }
 
-// STUB: LOGS 0x1008dfc0 one jl goes to another copy of the 'return -6' tail
+// FUNCTION: LOGS 0x1008dfc0
 int COM_MEMSTAT_CreateFile(char *name)
 {
     FILE *f = fopen(name, "w");
@@ -805,7 +805,9 @@ int COM_MEMSTAT_CreateFile(char *name)
     if (fprintf(f, "Total memory used: %u\n", total) < 0)
         return -6;
 close:
-    return fclose(f) == -1 ? -7 : 0;
+    if (fclose(f) == -1)
+        return -7;
+    return 0;
 }
 
 }

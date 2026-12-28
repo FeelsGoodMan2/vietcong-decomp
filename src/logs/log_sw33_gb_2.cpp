@@ -84,19 +84,21 @@ GServer *ServerNewData(char **fields, int nfields, char *buf, int querytype, Has
     return server;
 }
 
-// STUB: LOGS 0x1014b380 target of one jump out of the token loop
+// FUNCTION: LOGS 0x1014b380
 char *mytok(char *instr, char delim)
 {
     char *result;
     if (instr)
         g_110d0b74 = instr;
     result = g_110d0b74;
-    for (; *g_110d0b74; g_110d0b74++) {
-        if (*g_110d0b74 == delim)
-            break;
-    }
-    if (g_110d0b74 == result)
+    if (!*g_110d0b74)
         result = NULL;
+    else {
+        while (*g_110d0b74 && *g_110d0b74 != delim)
+            g_110d0b74++;
+        if (g_110d0b74 == result)
+            result = NULL;
+    }
     if (*g_110d0b74) {
         *g_110d0b74 = 0;
         g_110d0b74++;
