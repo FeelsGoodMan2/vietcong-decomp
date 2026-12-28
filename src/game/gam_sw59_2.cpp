@@ -153,7 +153,7 @@ extern c_GNET_script g_107bdcd4;
 
 class c_GAM_mpPl {
 public:
-    void Tick(float dt);
+    void TickHost(float dt);
     void Send(int rel, int all);                    // 0x101634e0
 
     int m_id;
@@ -200,7 +200,7 @@ public:
 inline int c_GAM_srvInv::Alive() { return m_0 && m_0->m_ply && m_0->m_ply->m_4 != 3; }
 
 // STUB: GAME 0x10157e60 the two "norecov" blocks are merged into one in the original (tail merging), all else equal
-void c_GAM_mpPl::Tick(float dt)
+void c_GAM_mpPl::TickHost(float dt)
 {
     s_GAM_spawn s;
 

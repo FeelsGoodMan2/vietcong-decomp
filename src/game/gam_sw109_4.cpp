@@ -70,7 +70,7 @@ void GAM_PL_ReleaseAllWeapons();                                        // 0x101
 void GAM_PL_ResetWeapons();                                             // 0x1018f850
 void GAM_WEAP_Init();                                                   // 0x101c4f30
 void ED_BES_ReloadAllScripts();                                         // 0x1008c380
-BOOL CALLBACK GAM_OptDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x10138ff0
+BOOL CALLBACK GAM_ReloadDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x10138ff0
 BOOL CALLBACK GAM_StepDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);  // 0x100d0e30
 int ED_SCN_Open(char *name);                                            // 0x10065850
 void GAM_ZeroMem(void *p, unsigned int n);                              // 0x10023180
@@ -169,7 +169,7 @@ void GAM_ReloadFiles()
         BF_FileRead(h, &g_10777718, 0x10);
         BF_FileClose(h);
     }
-    if (DialogBoxParamA(g_10778170, "IDD_RELOAD_WIZARD", g_1077748c->GetWnd(), GAM_OptDlgProc, 0)) {
+    if (DialogBoxParamA(g_10778170, "IDD_RELOAD_WIZARD", g_1077748c->GetWnd(), GAM_ReloadDlgProc, 0)) {
         SetFileAttributesA("cfg\\dev_reload.cfg", 0x80);
         FILE *f = GAM_FOpen("cfg\\dev_reload.cfg", "wb");
         if (!f) {

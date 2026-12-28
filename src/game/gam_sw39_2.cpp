@@ -211,7 +211,7 @@ public:
 void GAM_10003180(const char *s, ...);              // 0x10003180
 c_GAM_pickup *GAM_GlowFind(int id);                 // 0x100cd590
 void GAM_BombingMP_Init(int id, float *pos);        // 0x100d1e50
-void GAM_SrvDlgUpdate(float dt);                    // 0x10140b30
+void GAM_SrvBanDlgUpdate(float dt);                    // 0x10140b30
 int GAM_IsLocal(int id);                            // 0x10142950
 void GAM_KickCmd(int id, int a, int b);             // 0x101437d0
 c_GNET_player *GAM_MP_FindPlayer(int id);           // 0x1014b590
@@ -683,7 +683,7 @@ int GNET_DoTick_Host(float dt)
     COM_EXCP_SetProc(0, 0x11231f);
     GAM_KickTick(dt);
     COM_EXCP_SetProc(0, 0x112320);
-    GAM_SrvDlgUpdate(dt);
+    GAM_SrvBanDlgUpdate(dt);
     COM_EXCP_SetProc(0, 0x112321);
     if (g_1020da7c == 3) {
         g_107c021c += dt;

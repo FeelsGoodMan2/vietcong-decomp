@@ -411,6 +411,7 @@ class Module:
         if not o:
             return
         funcs = [s for s in o.symbols if s[2] > 0 and s[3] & 0x20]
+        taken = set()       # overloads with equal code: the file has them in the same order as the notes
         for addr in addrs:
             prefixes = mangled_prefixes(self.notes[addr][1])
             best = None
@@ -424,11 +425,13 @@ class Module:
                 mask = {off + j for off, *_ in refs for j in range(4)}
                 diff = sum(x != y for i, (x, y) in enumerate(zip(code, orig)) if i not in mask)
                 score = (diff + abs(len(code) - self.size.get(addr, len(code)))) / (len(code) or 1)
+                score += 1e-9 * (sym[0] in taken)
                 if best is None or score < best[0]:
                     best = score, sym[0], orig, refs, diff
             if not best:
                 continue
             self.symbol[addr] = best[1]
+            taken.add(best[1])
             self.local[stem][best[1]] = addr
             self.known[best[1]].add(addr)
             if best[4]:
@@ -490,6 +493,9 @@ class Module:
                     n = len(sig.params) - (sig.ret == "p") if sig else None
                     fit = {a: p for a, p in cands.items() if n == len(split_commas(p)) - (p.strip() in ("", "void"))}
                     cands = {a: p for a, p in (fit or cands).items() if a in called} or fit or cands
+                    if sym.startswith("??4"):       # copying an object is not assigning a text
+                        copy = re.search(r"@@Q\w{2}A[AB][VU]\w+@@A[AB]", sym) is not None
+                        cands = {a: p for a, p in cands.items() if ("&" in p) == copy} or cands
                 elif cands and sym.startswith("??0") and (sig := demangle(sym, Types.of(path))) \
                         and len(sig.params) != sum(q.strip() not in ("", "void") for q in split_commas(*cands.values())):
                     cands = {}          # only another constructor has an address

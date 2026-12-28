@@ -17,6 +17,7 @@ from compare import ROOT
 from emulink import Module
 from layout import areas
 from pe import PE
+from vtables import extend
 
 G = re.compile(r"^_?\??g_([0-9a-f]{8})(?:@@.*)?$")
 NAMED = re.compile(r"^_?\??(g_\w+)(?:@@[23].*)?$")     # address from its GLOBAL note
@@ -24,7 +25,11 @@ NAMED = re.compile(r"^_?\??(g_\w+)(?:@@[23].*)?$")     # address from its GLOBAL
 
 class Obj:
     def __init__(self, path):
-        d = self.d = bytearray(open(path, "rb").read())
+        self.d = bytearray(open(path, "rb").read())
+        self.load()
+
+    def load(self):
+        d = self.d
         _, self.nsec, _, self.ptr, self.n, opt, _ = struct.unpack_from("<HHIIIHH", d, 0)
         self.hdr = 20 + opt
         self.strings = self.ptr + 18 * self.n
@@ -35,6 +40,7 @@ class Obj:
             value, sec, _, cls, aux = struct.unpack_from("<IhHBB", d, o + 8)
             self.syms.append((o, self.name(o), value, sec, cls, i))
             i += 1 + aux
+        self.byindex = {i: name for _, name, _, _, _, i in self.syms}
 
     def name(self, o):
         d = self.d
@@ -119,7 +125,8 @@ def main():
     lines = []
     paths = [p.strip().strip('"') for p in open(rsp).read().split("\n") if p.strip()]
     objects = {os.path.basename(p): Obj(p) for p in paths}
-    changed = split(objects, module)
+    changed = extend(objects, module)
+    changed |= split(objects, module)
     for path in paths:
         base = os.path.basename(path)
         o = objects[base]

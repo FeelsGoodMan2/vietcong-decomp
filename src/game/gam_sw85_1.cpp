@@ -437,7 +437,7 @@ public:
     void FilterInput(s_GAM_input *in);              // 0x1017f3c0
     int LADDER_DoTick(float dt, int a);             // 0x1017fcc0
     int Func_10180a70(float *out);                  // 0x10180a70
-    void UpdateSpheres();                           // 0x10180b90
+    void UpdateSpheres_80b90();                           // 0x10180b90
     void Func_10180f30(float dt);                   // 0x10180f30
     void SayAll();                                  // 0x10181170
     void SetRadioEar(int off);                      // 0x101812a0
@@ -1043,7 +1043,7 @@ void c_GAM_player::Tick(float dt, int a, int b, int c)
     PROC(0x2508f55);
     for (i = 0; i < 0x40; i++)
         m_cbc[i] -= dt;
-    UpdateSpheres();
+    UpdateSpheres_80b90();
     ((s_GAM_1017f7e0 *)&m_acc)->Tick(dt);
     if (m_68c > 0.0f) {
         m_68c -= dt;

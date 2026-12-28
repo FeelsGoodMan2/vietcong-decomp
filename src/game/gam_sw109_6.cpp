@@ -35,7 +35,7 @@ int GAM_DoTick(int active, int *quit);                                  // 0x101
 void ED_CloseTexWin();                                                  // 0x1005d2c0
 BOOL CALLBACK GAM_DbgPlayerDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp);    // 0x100d26a0
 int CALLBACK GAM_100cd960(HWND h, UINT msg, WPARAM wp, LPARAM lp);      // 0x100cd960
-BOOL CALLBACK GAM_OptDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x1013ab60
+BOOL CALLBACK GAM_TexOptimDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x1013ab60
 BOOL CALLBACK GAM_PatchDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp); // 0x1013b670
 int CALLBACK GAM_WeaponDlgProc(HWND w, UINT msg, WPARAM wp, LPARAM lp); // 0x10138790
 
@@ -57,7 +57,7 @@ void GAM_Reinit_GAM_Status()
 // FUNCTION: GAME 0x1013ac00
 void GAM_TexOptim()
 {
-    DialogBoxParamA(g_1077748c->GetInst(), "IDD_GAM_TEXOPTIM", g_1077748c->GetWnd(), GAM_OptDlgProc, 0);
+    DialogBoxParamA(g_1077748c->GetInst(), "IDD_GAM_TEXOPTIM", g_1077748c->GetWnd(), GAM_TexOptimDlgProc, 0);
 }
 
 // FUNCTION: GAME 0x100d2cd0

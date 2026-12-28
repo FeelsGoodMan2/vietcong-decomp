@@ -2405,7 +2405,7 @@ void s_SAV_10126420::Get(char *buf, unsigned long &pos)
 void GAM_1013a340(UINT a, UINT b);                  // 0x1013a340
 
 // FUNCTION: GAME 0x1013ab60
-BOOL CALLBACK GAM_OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+BOOL CALLBACK GAM_TexOptimDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     UINT a;
     HWND v = hwnd;

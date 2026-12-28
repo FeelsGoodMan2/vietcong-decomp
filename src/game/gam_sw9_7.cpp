@@ -40,7 +40,7 @@ struct s_GAM_aiS;
 struct s_GAM_304 { int _00[14]; s_sphere *m_38; };
 class c_GAM_player {
 public:
-    void UpdateSpheres();                           // 0x10180b90
+    void UpdateSpheres_80b90();                           // 0x10180b90
     float Get_320();                                // 0x1018d5f0
     int Get_ac0();                                  // 0x1018df50
     short GetAmmo(short type);                      // 0x101883a0
@@ -66,7 +66,7 @@ extern c_GAM_player *g_1080d458;
 void GAM_101d14a0(s_sphere *a, s_sphere *b, float r); // 0x101d14a0
 
 // FUNCTION: GAME 0x10180b90
-void c_GAM_player::UpdateSpheres()
+void c_GAM_player::UpdateSpheres_80b90()
 {
     s_sphere s[3];
     unsigned int i;

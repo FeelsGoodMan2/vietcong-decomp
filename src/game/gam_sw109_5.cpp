@@ -78,7 +78,7 @@ void GAM_10031020();                                                    // 0x100
 int GAM_DoTick(int active, int *quit);                                  // 0x10136b10
 BOOL CALLBACK GAM_DbgPlayerDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp);    // 0x100d26a0
 int CALLBACK GAM_100cd960(HWND h, UINT msg, WPARAM wp, LPARAM lp);      // 0x100cd960
-BOOL CALLBACK GAM_OptDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x1013ab60
+BOOL CALLBACK GAM_TexOptimDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp);   // 0x1013ab60
 BOOL CALLBACK GAM_PatchDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp); // 0x1013b670
 int CALLBACK GAM_WeaponDlgProc(HWND w, UINT msg, WPARAM wp, LPARAM lp); // 0x10138790
 

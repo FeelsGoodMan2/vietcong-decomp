@@ -180,7 +180,7 @@ int g_10777720;
 int g_10777724;
 
 // FUNCTION: GAME 0x10138ff0
-BOOL CALLBACK GAM_OptDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
+BOOL CALLBACK GAM_ReloadDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
     case WM_COMMAND:

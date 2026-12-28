@@ -50,7 +50,7 @@ struct s_GAM_cliRec {                       // 0x50 bytes, array at 0x107bde00
 };
 class c_GAM_mpPl {
 public:
-    void Tick(float dt);                                                // 0x10157e60
+    void TickHost(float dt);                                                // 0x10157e60
     int m_id;
     int _04[3];
     unsigned int m_10;                      // +0x10
@@ -143,7 +143,7 @@ void GAM_1015fd00(float dt)
         COM_EXCP_SetProc(0, 0x1b6ad);
         for (i = 0; i < 64; i++)
             if (g_107ae9c8[i])
-                g_107ae9c8[i]->Tick(dt);
+                g_107ae9c8[i]->TickHost(dt);
         COM_EXCP_SetProc(0, 0x1b70f);
         COM_EXCP_SetProc(0, 0x2bdf);
         GNET_DoTick_Host(dt);

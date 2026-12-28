@@ -2498,7 +2498,7 @@ address,name,size,match
 0x10138af0,GAM_FillEffList,208,100.00
 0x10138bc0,GAM_10138bc0,512,58.40
 0x10138dc0,GAM_10138dc0,560,100.00
-0x10138ff0,GAM_OptDlgProc,288,100.00
+0x10138ff0,GAM_ReloadDlgProc,288,100.00
 0x10139110,GAM_SwitchToLevelBitmap,560,31.96
 0x10139310,GAM_GetSaveLevelBitmapStatus,96,32.29
 0x10139370,GAM_GetLevelSubDir,32,100.00
@@ -2523,7 +2523,7 @@ address,name,size,match
 0x10139eb0,GAM_RecompileAllScripts,688,65.99
 0x1013a170,GAM_CollisionsCalculator,464,100.00
 0x1013a340,GAM_1013a340,2096,65.17
-0x1013ab60,GAM_OptDlgProc,160,100.00
+0x1013ab60,GAM_TexOptimDlgProc,160,100.00
 0x1013ac00,GAM_TexOptim,48,100.00
 0x1013ac30,GAM_1013ac30,48,100.00
 0x1013ac60,GAM_ReportMods,1120,20.80
@@ -2603,7 +2603,7 @@ address,name,size,match
 0x1013ff50,GAM_1013ff50,304,51.97
 0x10140090,GAM_10140090,2608,68.71
 0x10140ac0,GAM_OpenDedicated,112,100.00
-0x10140b30,GAM_SrvDlgUpdate,576,100.00
+0x10140b30,GAM_SrvBanDlgUpdate,576,100.00
 0x10140d70,GAM_InitStamp,896,100.00
 0x101410f0,c_GAM_txtRec::Set,240,100.00
 0x101411e0,c_GAM_mapRec::Read,224,100.00
@@ -2793,7 +2793,7 @@ address,name,size,match
 0x10157a60,c_GAM_mpPl::Func_10157a60,640,100.00
 0x10157ce0,c_GAM_blob260::SetData,96,100.00
 0x10157d40,c_GAM_mpPl::Init,288,100.00
-0x10157e60,c_GAM_mpPl::Tick,3664,31.71
+0x10157e60,c_GAM_mpPl::TickHost,3664,31.71
 0x10158b30,c_GAM_stats::Load,368,100.00
 0x10158ca0,c_GAM_stats::Save,320,100.00
 0x10158de0,GAM_PackCreate,512,20.31
@@ -3111,7 +3111,7 @@ address,name,size,match
 0x1017fcc0,c_GAM_player::LADDER_DoTick,3488,18.95
 0x10180a70,c_GAM_player::Func_10180a70,272,100.00
 0x10180b80,c_GAM_player::CurWeapon_101c98c0,16,100.00
-0x10180b90,c_GAM_player::UpdateSpheres,304,100.00
+0x10180b90,c_GAM_player::UpdateSpheres_80b90,304,100.00
 0x10180cc0,c_GAM_player::LoadSpeech,256,100.00
 0x10180dc0,c_GAM_player::ReleaseSpeech,64,100.00
 0x10180e00,c_GAM_ply7::GetText,304,100.00

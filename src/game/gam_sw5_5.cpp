@@ -332,7 +332,7 @@ inline BOOL GAM_TrayIcon(HWND wnd, UINT id, HICON icon, unsigned short *tip)
 }
 
 // FUNCTION: GAME 0x10140b30
-void GAM_SrvDlgUpdate()
+void GAM_SrvBanDlgUpdate(float)
 {
     unsigned short lim[0x100];
     unsigned short tip[0x200];
