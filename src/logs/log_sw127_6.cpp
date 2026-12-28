@@ -225,11 +225,11 @@ int LOG_1007fe70(s_LM_scene *s)
             c_Vector3 e1 = t->m_v[2] - t->m_v[0];
             c_Vector3 e2 = t->m_v[1] - t->m_v[2];
             int shortEdges = 0;
-            if (LenSq(e0) <= 1.5625e-8f)
+            if (LenSq(e0) <= 0.000125f * 0.000125f)
                 shortEdges = 1;
-            if (LenSq(e1) <= 1.5625e-8f)
+            if (LenSq(e1) <= 0.000125f * 0.000125f)
                 shortEdges++;
-            if (LenSq(e2) <= 1.5625e-8f)
+            if (LenSq(e2) <= 0.000125f * 0.000125f)
                 shortEdges++;
             if (shortEdges == 1) {
                 sprintf(text, "Face as Line - %s", s->m_blocks[n]->m_18->m_8->m_name);

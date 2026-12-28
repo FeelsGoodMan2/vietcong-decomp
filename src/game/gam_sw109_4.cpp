@@ -427,16 +427,16 @@ void GAM_InitParticleEditor()
 extern float g_10778fa0;
 extern c_Vector3 g_10778178;
 
-// STUB: GAME 0x10138420 scheduling: push of i lands before the fstp
+// FUNCTION: GAME 0x10138420
 void GAM_SetUserCamera(unsigned long i)
 {
+    I3D_CameraProp prop;
     if (!(BES_CAM_GetNumber() > i)) {
         COM_message("GAM_SetUserCamera() failed %d / %d", i, BES_CAM_GetNumber());
         return;
     }
-    I3D_CameraProp prop;
     BES_CAM_SetI3D_cam(i, &prop);
-    g_10778fa0 = prop.m_0c * 57.295776f;
     g_10778178 = prop.m_pos;
+    g_10778fa0 = (prop.m_0c * 57.29578f);
     OSI_Set("Camera set : %s", BES_CAM_GetName(i));
 }

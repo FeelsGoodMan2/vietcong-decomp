@@ -362,7 +362,7 @@ bool fs_world::RestTest(c_PHS_obj *o, c_Vector3 p, c_Vector3 n, float dt, ulong 
         if (o->m_234 == 3)
             DIST(o)[0] = FLT_MAX;
         for (i = 0; i < o->m_234; i++) {
-            if (fabs(Len(Sub(PT(o)[i], c)) - DIST(o)[i]) > 0.005) {
+            if (fabs(Len(Sub(PT(o)[i], c)) - DIST(o)[i]) > 0.005f) {
                 for (j = i + 1; j < o->m_234; j++) {
                     PT(o)[j - 1] = PT(o)[j];
                     DIST(o)[j - 1] = DIST(o)[j];

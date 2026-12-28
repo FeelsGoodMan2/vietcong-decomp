@@ -271,7 +271,7 @@ float c_GAM_player::GetViewRy()
     float t, f;
     int from, to;
     if (m_310 > 0) {
-        t = (float)pow(m_314 / GAM_AnimLen(g_10804014[m_628][GetAnimId(m_310 - 1)]), 0.4);
+        t = (float)pow(m_314 / GAM_AnimLen(g_10804014[m_628][GetAnimId(m_310 - 1)]), 0.4f);
         f = 1.0f - t;
     }
     if (m_310 == 0) {

@@ -903,7 +903,7 @@ void c_GAM_player::Tick(float dt, int a, int b, int c)
     m_b34 -= dt;
     m_b80 -= dt;
     m_c74 -= dt;
-    if (m_dc.LenSq() < 0.0025f)
+    if (m_dc.LenSq() < 0.05f * 0.05f)
         m_ca8 += dt;
     else
         m_ca8 = 0;

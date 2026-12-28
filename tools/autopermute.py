@@ -591,6 +591,20 @@ class Mutator:
         n[k] = s[:m.start()] + ("(%s + %s)" if m[1] else "(*(%s + %s))") % (a, b) + s[m.end():]
         return True
 
+    def m_paren(self, root):
+        """x = a * b; <-> x = (a * b); : brackets round a float expression change the scheduling."""
+        c = [(n, m) for _, _, n, k in self.exprs(root) if n[0] == "s"
+             for m in [re.match(r"([^=!<>()]*[^=!<>+\-*/|&]=(?!=) )(.*)$", n[1], re.S)] if m and " " in m[2]]
+        if not c:
+            return False
+        n, m = self.r.choice(c)
+        e = m[2]
+        if e[0] == "(" and e[-1] == ")" and "(" not in e[1:-1]:
+            n[1] = m[1] + e[1:-1]
+        else:
+            n[1] = m[1] + "(" + e + ")"
+        return True
+
     def m_unused(self, root):
         """An unused local: no code, but another order of registers, stack slots and float operands."""
         names = [(d[0], d[1]) for d in self.params]
@@ -695,7 +709,8 @@ class Mutator:
 
     WEIGHTS = {"m_move": 8, "m_swapops": 5, "m_invert": 3, "m_decl": 6, "m_temp": 7, "m_param": 2, "m_type": 2,
                "m_assign": 4, "m_return": 1, "m_exprorder": 1, "m_index": 2, "m_unused": 2, "m_block": 2, "m_loop": 1,
-               "m_switch": 1, "m_reuse": 2, "m_choose": 1}
+               "m_switch": 1, "m_reuse": 2, "m_choose": 1,
+               "m_paren": 1}
     bold = False  # set when the search is stuck: more changes at once
 
     def mutate(self, root):

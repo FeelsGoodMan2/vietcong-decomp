@@ -289,7 +289,7 @@ int COM_WAY_SearchHideOut(c_Vector3 *p, c_Vector3 *enemy, unsigned long nEnemy, 
         c_Vector3 &pos = w->GetPos();
         unsigned long j;
         for (j = 0; j < nAvoid; j++)
-            if (VDistSq(pos, avoid[j]) < 1.69f)
+            if (VDistSq(pos, avoid[j]) < 1.3f * 1.3f)
                 break;
         if (j < nAvoid)
             continue;

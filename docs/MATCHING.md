@@ -121,6 +121,9 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - Only register or scheduling differences left: `tools/permute.py` tries statement orders and marked source alternatives.
 - Compiler flags are settled: `tools/flagtest.py` compiled every stub with 13 other sets (28 Dec 2026) and none fits another library.
   Closer with `/Ob1` means that ours inlines a callee which the original calls: `#pragma auto_inline(off)` around that callee.
+- `x = (a * k);` and `x = a * k;` schedule a float store differently (GAM_SetUserCamera).
+- `tools/checkconst.py` lists stubs whose float constants or strings differ from the original. `0.05f * 0.05f` is not `0.0025f`, and
+  a product of two original constants means that the compiler folded ours: split the expression. The rest are real mistakes.
 - Operand order of `a * k1 + b * k2`: name the products first (`float x = a * k1; float y = b * k2; x + y`), then try both orders.
 - `logs.dll` does not auto-inline (it behaves like /Ob1, `game.dll` like /Ob2): inlined callees need a `static inline` copy
   next to a thin exported wrapper.

@@ -154,7 +154,7 @@ found:
             continue;
         if (m_e94 != 0.0f && !(V_DistSq(m_0->m_d0, o->m_d0) < m_e94))
             continue;
-        if (o == g_1080d458 && (!quiet || V_DistSq(m_0->m_d0, o->m_d0) > 36.0f))
+        if (o == g_1080d458 && (!quiet || V_DistSq(m_0->m_d0, o->m_d0) > 64.0f))
             continue;
         float v = GAM_HealPrio(o->m_2d0, quiet);
         if (v > bestv) {

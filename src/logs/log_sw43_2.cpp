@@ -150,7 +150,7 @@ int fs_world::Step(float t)
             if (o->m_1f4 <= 0.0f) {
                 c_Vector3 p = PHS_MulCoordP(o->m_centerAll, c_Matrix(o->m_do->m_nod->RefMat()));
                 c_Vector3 q = Sub(p, o->m_1f8);
-                if (DotR(q, q) < 0.0025f) {
+                if (DotR(q, q) < 0.05f * 0.05f) {
                     SetRest(o, true);
                     continue;
                 }

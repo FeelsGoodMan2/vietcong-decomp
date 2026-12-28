@@ -62,7 +62,7 @@ int REN_sphere_visible(s_sphere *s); // 0x100e4610
 
 static inline float DEV_Light(c_Vector3 n)
 {
-    float f = (n.x + n.y + n.z) * 0.577350269f;
+    float f = (n.x + n.y + n.z) * 0.57735056f;
     f = (f + 1.0f) * 0.5f;
     if (f < 0.0f)
         f = 0.0f;

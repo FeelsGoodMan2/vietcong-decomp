@@ -135,7 +135,7 @@ void LOG_10010940(c_LogNode *nod)
             s_Vtx94 *p = &v[n];
             n += 4;
             for (int k = 0; k < 2; k++, p += 2) {
-                if (fmod(t, 1.0) > 0.1) {
+                if (fmod(t, 1.0) > 0.1f) {
                     c_Vector3 h = Mul94(side[k], 0.5f);
                     c_Vector3 d = Mul94(dir, t);
                     p[0].m_p = Add94(Add94(pos, d), h);
