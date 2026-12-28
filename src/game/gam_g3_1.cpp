@@ -70,53 +70,90 @@ void ED_BESDIR_Set(char *name)
 }
 
 // ---- 10023470 GUI_ParseFloat -----------------------------------------------
-// STUB: GAME 0x10023470 original uses inline asm
-int GUI_ParseFloat(float *out, char *s)
+// FUNCTION: GAME 0x10023470
+int GUI_ParseFloat(float *dest, char *s)
 {
-    int neg = 0;
-    unsigned int val = 0;
-    float f = 0.0f;
-    if (*s == '-') {
-        s++;
-        neg = 1;
+    int neg = 0, tmp, res;
+    float val;
+    __asm {
+        xor eax, eax
+        xor ebx, ebx
+        mov ecx, 10
+        mov edi, s
+        cmp byte ptr [edi], '-'
+        jne digits
+        inc edi
+        mov neg, 1
+    digits:
+        mov bl, [edi]
+        cmp bl, '.'
+        je point
+        cmp bl, ','
+        je point
+        or ebx, ebx
+        je whole
+        mul ecx
+        sub bl, '0'
+        jb bad
+        cmp bl, 9
+        ja bad
+        add eax, ebx
+        inc edi
+        jmp digits
+    point:
+        mov tmp, eax
+        fild tmp
+        fstp val
+        mov esi, 1
+        xor eax, eax
+        inc edi
+    fraction:
+        mov bl, [edi]
+        or ebx, ebx
+        je last
+        mul ecx
+        xchg esi, eax
+        mul ecx
+        xchg esi, eax
+        sub bl, '0'
+        jb bad
+        cmp bl, 9
+        ja bad
+        add eax, ebx
+        inc edi
+        jmp fraction
+    bad:
+        mov eax, 5
+        jmp done
+    whole:
+        mov tmp, eax
+        fild tmp
+        fstp val
+        jmp store
+    last:
+        or eax, eax
+        je store
+        mov tmp, eax
+        fild tmp
+        mov tmp, esi
+        fild tmp
+        fdivp st(1), st(0)
+        fld val
+        faddp st(1), st(0)
+        fstp val
+    store:
+        mov eax, val
+        test neg, 1
+        je positive
+        or eax, 0x80000000
+    positive:
+        mov edi, dest
+        mov [edi], eax
+        mov eax, 0
+    done:
+        mov res, eax
     }
-    for (;;) {
-        unsigned char c = (unsigned char)*s;
-        if (c == '.' || c == ',') {
-            f = (float)(int)val;
-            unsigned int div = 1;
-            unsigned int frac = 0;
-            s++;
-            for (;;) {
-                unsigned char fc = (unsigned char)*s;
-                if (fc == 0)
-                    break;
-                frac *= 10;
-                div *= 10;
-                if (fc < '0' || fc > '9')
-                    return 5;
-                frac += (unsigned int)(fc - '0');
-                s++;
-            }
-            if (frac != 0)
-                f = (float)(int)frac / (float)(int)div + f;
-            break;
-        }
-        if (c == 0) {
-            f = (float)(int)val;
-            break;
-        }
-        val *= 10;
-        if (c < '0' || c > '9')
-            return 5;
-        val += (unsigned int)(c - '0');
-        s++;
-    }
-    unsigned int bits = *(unsigned int *)&f;
-    if (neg)
-        bits |= 0x80000000;
-    *(unsigned int *)out = bits;
-    return 0;
+    return res;
 }
 
 // ---- 1004e1c0 ED_OBJ_Insert ------------------------------------------------

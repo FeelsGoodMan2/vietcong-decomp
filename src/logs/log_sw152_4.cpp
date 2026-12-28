@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include "fmtargs.h"
 
 extern "C" {
 __declspec(dllimport) DWORD __stdcall UnDecorateSymbolName(LPCSTR name, LPSTR out, DWORD len, DWORD flags);
@@ -33,14 +34,11 @@ static __forceinline void NewLine(HANDLE h)
         NewLine(g_110cbaf4); \
     }
 
-// STUB: LOGS 0x10139e30 original copies varargs with inline asm, ours uses vsprintf
+// FUNCTION: LOGS 0x10139e30
 void LOG_10139e30(void *f, char *fmt, ...)
 {
     char buf[128];
-    va_list va;
-    va_start(va, fmt);
-    vsprintf(buf, fmt, va);
-    va_end(va);
+    FMT_SPRINTF(buf, fmt)
     WRITELN(buf);
 }
 

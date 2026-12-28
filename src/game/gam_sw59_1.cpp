@@ -119,19 +119,30 @@ inline unsigned char GAM_PackTurn(float a)
 }
 
 // The original checks here that a value fits into n bits with a few lines of inline assembly; nothing uses the result.
-inline int GAM_FitsBits(int v, int n)
+static __forceinline void GAM_FitsBits(int v, int n)
 {
-    int r = 1;
-    if (v & 0x80000000) {
-        if (v >> n != -1)
-            r = 0;
-    } else if ((unsigned int)v >> (n - 1))
-        r = 0;
-    return r;
+    int r;
+    __asm {
+        mov eax, v
+        mov ecx, n
+        test eax, 0x80000000
+        je positive
+        sar eax, cl
+        cmp eax, -1
+        je done
+        mov r, 0
+        jmp done
+    positive:
+        dec ecx
+        shr eax, cl
+        or eax, eax
+        je done
+        mov r, 0
+    done:
+    }
 }
 
-#pragma optimize("y", off)
-// STUB: GAME 0x10154e30 original contains an inline assembly range check (result unused), its registers differ around it
+// STUB: GAME 0x10154e30 asm range check (result unused) written; registers differ around it
 void c_GAM_netPl4::Send(int p, float t, int full, int d)
 {
     unsigned int i;

@@ -25,100 +25,106 @@ extern int g_10ff8c84;          // last row
 extern uint g_10ff8c88;         // spans used
 extern s_ChkSpan g_10ff8ca8[];
 
-// inline assembly in the original
-static inline void Swap(s_ChkVert *&a, s_ChkVert *&b)
-{
-    s_ChkVert *t = a;
-    a = b;
-    b = t;
-}
-
-#pragma optimize("y", off)
-// STUB: LOGS 0x10121c30 vertex swaps are inline assembly in the original, so the vertex pointers have memory homes and the span count is reloaded
+// STUB: LOGS 0x10121c30 asm vertex swaps written; stack slots differ
 int LOG_10121c30(s_ChkTri *p)
 {
     s_ChkTri v;
-    s_ChkVert *a, *b, *c;
+    s_ChkVert *va, *vb, *vc;
     s_ChkSpan *s;
     g_10ff8c88 = 0;
     v = *p;
-    a = &v.m_v[0];
-    b = &v.m_v[1];
-    c = &v.m_v[2];
-    if (a->y > c->y) {
-        Swap(a, c);
+    va = &v.m_v[0];
+    vb = &v.m_v[1];
+    vc = &v.m_v[2];
+    if (va->y > vc->y) {
+        __asm {
+            mov eax, va
+            mov ebx, vc
+            mov vc, eax
+            mov va, ebx
+        }
     }
-    if (a->y > b->y) {
-        Swap(a, b);
+    if (va->y > vb->y) {
+        __asm {
+            mov eax, va
+            mov ebx, vb
+            mov vb, eax
+            mov va, ebx
+        }
     }
-    if (b->y > c->y) {
-        Swap(b, c);
+    if (vb->y > vc->y) {
+        __asm {
+            mov eax, vb
+            mov ebx, vc
+            mov vc, eax
+            mov vb, ebx
+        }
     }
-    if (a->y > g_10ff8c84 || c->y < 0)
+    if (va->y > g_10ff8c84 || vc->y < 0)
         return 0;
-    if (a->x < 0 && c->x < 0 && b->x < 0)
+    if (va->x < 0 && vc->x < 0 && vb->x < 0)
         return 0;
-    if (a->x > g_10ff8c80 && c->x > g_10ff8c80 && b->x > g_10ff8c80)
+    if (va->x > g_10ff8c80 && vc->x > g_10ff8c80 && vb->x > g_10ff8c80)
         return 0;
 
-    int dyac = a->y - c->y;
-    int dyab = a->y - b->y;
-    int dybc = b->y - c->y;
-    int dzac = a->z - c->z;
-    int dxac = a->x - c->x;
+    int dyac = va->y - vc->y;
+    int dyab = va->y - vb->y;
+    int dybc = vb->y - vc->y;
+    int dzac = va->z - vc->z;
+    int dxac = va->x - vc->x;
 
     // the three corners
     if (dyac == 0) {
-        g_10ff8ca8[g_10ff8c88].x0 = a->x;
-        g_10ff8ca8[g_10ff8c88].x1 = c->x;
-        g_10ff8ca8[g_10ff8c88].z0 = a->z;
-        g_10ff8ca8[g_10ff8c88].z1 = c->z;
+        g_10ff8ca8[g_10ff8c88].x0 = va->x;
+        g_10ff8ca8[g_10ff8c88].x1 = vc->x;
+        g_10ff8ca8[g_10ff8c88].z0 = va->z;
+        g_10ff8ca8[g_10ff8c88].z1 = vc->z;
     } else {
-        g_10ff8ca8[g_10ff8c88].x0 = a->x;
-        g_10ff8ca8[g_10ff8c88].x1 = a->x;
-        g_10ff8ca8[g_10ff8c88].z0 = a->z;
-        g_10ff8ca8[g_10ff8c88].z1 = a->z;
+        g_10ff8ca8[g_10ff8c88].x0 = va->x;
+        g_10ff8ca8[g_10ff8c88].x1 = va->x;
+        g_10ff8ca8[g_10ff8c88].z0 = va->z;
+        g_10ff8ca8[g_10ff8c88].z1 = va->z;
     }
-    g_10ff8ca8[g_10ff8c88].y = a->y;
+    g_10ff8ca8[g_10ff8c88].y = va->y;
     g_10ff8c88++;
-    if ((b->x >= 0 && b->x <= g_10ff8c80) || a->y == b->y) {
-        g_10ff8ca8[g_10ff8c88].x0 = b->x;
-        g_10ff8ca8[g_10ff8c88].z0 = b->z;
-        if (a->y == c->y) {
-            g_10ff8ca8[g_10ff8c88].x1 = c->x;
-            g_10ff8ca8[g_10ff8c88].z1 = c->z;
+    if ((vb->x >= 0 && vb->x <= g_10ff8c80) || va->y == vb->y) {
+        g_10ff8ca8[g_10ff8c88].x0 = vb->x;
+        g_10ff8ca8[g_10ff8c88].z0 = vb->z;
+        if (va->y == vc->y) {
+            g_10ff8ca8[g_10ff8c88].x1 = vc->x;
+            g_10ff8ca8[g_10ff8c88].z1 = vc->z;
         } else {
-            g_10ff8ca8[g_10ff8c88].x1 = a->x - dxac * dyab / dyac;
-            g_10ff8ca8[g_10ff8c88].z1 = (int)((float)a->z - (float)dyab * (float)dzac / (float)dyac);
+            g_10ff8ca8[g_10ff8c88].x1 = va->x - dxac * dyab / dyac;
+            g_10ff8ca8[g_10ff8c88].z1 = (int)((float)va->z - (float)dyab * (float)dzac / (float)dyac);
         }
-        g_10ff8ca8[g_10ff8c88].y = b->y;
+        g_10ff8ca8[g_10ff8c88].y = vb->y;
         g_10ff8c88++;
     }
-    if (b->y == c->y) {
-        g_10ff8ca8[g_10ff8c88].x0 = b->x;
-        g_10ff8ca8[g_10ff8c88].x1 = c->x;
-        g_10ff8ca8[g_10ff8c88].z0 = b->z;
-        g_10ff8ca8[g_10ff8c88].z1 = c->z;
+    if (vb->y == vc->y) {
+        g_10ff8ca8[g_10ff8c88].x0 = vb->x;
+        g_10ff8ca8[g_10ff8c88].x1 = vc->x;
+        g_10ff8ca8[g_10ff8c88].z0 = vb->z;
+        g_10ff8ca8[g_10ff8c88].z1 = vc->z;
     } else {
-        g_10ff8ca8[g_10ff8c88].x0 = c->x;
-        g_10ff8ca8[g_10ff8c88].x1 = c->x;
-        g_10ff8ca8[g_10ff8c88].z0 = c->z;
-        g_10ff8ca8[g_10ff8c88].z1 = c->z;
+        g_10ff8ca8[g_10ff8c88].x0 = vc->x;
+        g_10ff8ca8[g_10ff8c88].x1 = vc->x;
+        g_10ff8ca8[g_10ff8c88].z0 = vc->z;
+        g_10ff8ca8[g_10ff8c88].z1 = vc->z;
     }
-    g_10ff8ca8[g_10ff8c88].y = c->y;
+    g_10ff8ca8[g_10ff8c88].y = vc->y;
     g_10ff8c88++;
 
     // first row
-    if (a->y < 0) {
+    if (va->y < 0) {
         int x0, z0;
-        int x1 = (c->x - a->x) * a->y / dyac + a->x;
-        int z1 = (int)((float)a->z - (float)dzac * (float)a->y / (float)dyac);
-        if (b->y < 0) {
-            x0 = (c->x - b->x) * b->y / dybc + b->x;
-            z0 = (int)((float)(c->z - b->z) * (float)b->y / (float)dybc + (float)b->z);
+        int x1 = (vc->x - va->x) * va->y / dyac + va->x;
+        int z1 = (int)((float)va->z - (float)dzac * (float)va->y / (float)dyac);
+        if (vb->y < 0) {
+            x0 = (vc->x - vb->x) * vb->y / dybc + vb->x;
+            z0 = (int)((float)(vc->z - vb->z) * (float)vb->y / (float)dybc + (float)vb->z);
         } else {
-            x0 = (b->x - a->x) * a->y / dyab + a->x;
-            z0 = (int)((float)(b->z - a->z) * (float)a->y / (float)dyab + (float)a->z);
+            x0 = (vb->x - va->x) * va->y / dyab + va->x;
+            z0 = (int)((float)(vb->z - va->z) * (float)va->y / (float)dyab + (float)va->z);
         }
         g_10ff8ca8[g_10ff8c88].x0 = x0;
         g_10ff8ca8[g_10ff8c88].x1 = x1;
@@ -129,110 +135,110 @@ int LOG_10121c30(s_ChkTri *p)
     }
 
     // edges crossing the first column
-    if ((a->x < 0 && b->x >= 0) || (a->x >= 0 && b->x < 0)) {
+    if ((va->x < 0 && vb->x >= 0) || (va->x >= 0 && vb->x < 0)) {
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = 0;
-        if (b->y == a->y) {
-            s->z0 = (b->z - a->z) * a->x / (a->x - b->x) + a->z;
-            s->x1 = b->x;
-            s->z1 = b->z;
-            s->y = a->y;
+        if (vb->y == va->y) {
+            s->z0 = (vb->z - va->z) * va->x / (va->x - vb->x) + va->z;
+            s->x1 = vb->x;
+            s->z1 = vb->z;
+            s->y = va->y;
         } else {
-            int y = (b->y - a->y) * a->x / (a->x - b->x) + a->y;
-            s->z0 = (b->z - a->z) * a->x / (a->x - b->x) + a->z;
-            s->x1 = a->x - (a->y - y) * dxac / dyac;
-            s->z1 = a->z - (a->y - y) * dzac / dyac;
+            int y = (vb->y - va->y) * va->x / (va->x - vb->x) + va->y;
+            s->z0 = (vb->z - va->z) * va->x / (va->x - vb->x) + va->z;
+            s->x1 = va->x - (va->y - y) * dxac / dyac;
+            s->z1 = va->z - (va->y - y) * dzac / dyac;
             s->y = y;
         }
         g_10ff8c88++;
     }
-    if (a->y != c->y && ((a->x < 0 && c->x >= 0) || (a->x >= 0 && c->x < 0))) {
-        int y = (c->y - a->y) * a->x / dxac + a->y;
-        int z = (c->z - a->z) * a->x / dxac + a->z;
+    if (va->y != vc->y && ((va->x < 0 && vc->x >= 0) || (va->x >= 0 && vc->x < 0))) {
+        int y = (vc->y - va->y) * va->x / dxac + va->y;
+        int z = (vc->z - va->z) * va->x / dxac + va->z;
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = 0;
         s->z0 = z;
         s->y = y;
-        if (y <= b->y) {
-            if (a->y == b->y) {
-                s->x1 = b->x;
-                s->z1 = b->z;
+        if (y <= vb->y) {
+            if (va->y == vb->y) {
+                s->x1 = vb->x;
+                s->z1 = vb->z;
             } else {
-                s->x1 = a->x - (a->y - y) * (a->x - b->x) / dyab;
-                s->z1 = a->z - (a->z - b->z) * (a->y - y) / dyab;
+                s->x1 = va->x - (va->y - y) * (va->x - vb->x) / dyab;
+                s->z1 = va->z - (va->z - vb->z) * (va->y - y) / dyab;
             }
         } else {
-            s->x1 = b->x - (b->x - c->x) * (b->y - y) / dybc;
-            s->z1 = b->z - (b->z - c->z) * (b->y - y) / dybc;
+            s->x1 = vb->x - (vb->x - vc->x) * (vb->y - y) / dybc;
+            s->z1 = vb->z - (vb->z - vc->z) * (vb->y - y) / dybc;
         }
         g_10ff8c88++;
     }
-    if (b->y != c->y && ((b->x < 0 && c->x >= 0) || (b->x >= 0 && c->x < 0))) {
-        int y = (c->y - b->y) * b->x / (b->x - c->x) + b->y;
+    if (vb->y != vc->y && ((vb->x < 0 && vc->x >= 0) || (vb->x >= 0 && vc->x < 0))) {
+        int y = (vc->y - vb->y) * vb->x / (vb->x - vc->x) + vb->y;
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = 0;
-        s->z0 = (c->z - b->z) * b->x / (b->x - c->x) + b->z;
+        s->z0 = (vc->z - vb->z) * vb->x / (vb->x - vc->x) + vb->z;
         s->y = y;
-        s->x1 = a->x - (a->y - y) * dxac / dyac;
-        s->z1 = a->z - (a->y - y) * dzac / dyac;
+        s->x1 = va->x - (va->y - y) * dxac / dyac;
+        s->z1 = va->z - (va->y - y) * dzac / dyac;
         g_10ff8c88++;
     }
 
     // edges crossing the last column
-    if (a->y != b->y && ((a->x > g_10ff8c80 && b->x <= g_10ff8c80) || (a->x <= g_10ff8c80 && b->x > g_10ff8c80))) {
-        int y = (a->x - g_10ff8c80) * (b->y - a->y) / (a->x - b->x) + a->y;
+    if (va->y != vb->y && ((va->x > g_10ff8c80 && vb->x <= g_10ff8c80) || (va->x <= g_10ff8c80 && vb->x > g_10ff8c80))) {
+        int y = (va->x - g_10ff8c80) * (vb->y - va->y) / (va->x - vb->x) + va->y;
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = g_10ff8c80;
-        s->z0 = (b->z - a->z) * (a->x - g_10ff8c80) / (a->x - b->x) + a->z;
+        s->z0 = (vb->z - va->z) * (va->x - g_10ff8c80) / (va->x - vb->x) + va->z;
         s->y = y;
-        s->x1 = a->x - (a->y - y) * dxac / dyac;
-        s->z1 = a->z - (a->y - y) * dzac / dyac;
+        s->x1 = va->x - (va->y - y) * dxac / dyac;
+        s->z1 = va->z - (va->y - y) * dzac / dyac;
         g_10ff8c88++;
     }
-    if (c->y != b->y && ((b->x > g_10ff8c80 && c->x <= g_10ff8c80) || (b->x <= g_10ff8c80 && c->x > g_10ff8c80))) {
-        int y = (b->x - g_10ff8c80) * (c->y - b->y) / (b->x - c->x) + b->y;
+    if (vc->y != vb->y && ((vb->x > g_10ff8c80 && vc->x <= g_10ff8c80) || (vb->x <= g_10ff8c80 && vc->x > g_10ff8c80))) {
+        int y = (vb->x - g_10ff8c80) * (vc->y - vb->y) / (vb->x - vc->x) + vb->y;
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = g_10ff8c80;
-        s->z0 = (b->x - g_10ff8c80) * (c->z - b->z) / (b->x - c->x) + b->z;
+        s->z0 = (vb->x - g_10ff8c80) * (vc->z - vb->z) / (vb->x - vc->x) + vb->z;
         s->y = y;
-        s->x1 = a->x - (a->y - y) * dxac / dyac;
-        s->z1 = a->z - (a->y - y) * dzac / dyac;
+        s->x1 = va->x - (va->y - y) * dxac / dyac;
+        s->z1 = va->z - (va->y - y) * dzac / dyac;
         g_10ff8c88++;
     }
-    if (a->y != c->y && ((a->x > g_10ff8c80 && c->x <= g_10ff8c80) || (a->x <= g_10ff8c80 && c->x > g_10ff8c80))) {
-        int y = (a->x - g_10ff8c80) * (c->y - a->y) / dxac + a->y;
+    if (va->y != vc->y && ((va->x > g_10ff8c80 && vc->x <= g_10ff8c80) || (va->x <= g_10ff8c80 && vc->x > g_10ff8c80))) {
+        int y = (va->x - g_10ff8c80) * (vc->y - va->y) / dxac + va->y;
         s = &g_10ff8ca8[g_10ff8c88];
         s->x0 = g_10ff8c80;
-        s->z0 = (a->x - g_10ff8c80) * (c->z - a->z) / dxac + a->z;
+        s->z0 = (va->x - g_10ff8c80) * (vc->z - va->z) / dxac + va->z;
         s->y = y;
-        if (y <= b->y) {
-            if (a->y == b->y) {
-                s->x1 = b->x;
-                s->z1 = b->z;
+        if (y <= vb->y) {
+            if (va->y == vb->y) {
+                s->x1 = vb->x;
+                s->z1 = vb->z;
             } else {
-                s->x1 = a->x - (a->y - y) * (a->x - b->x) / dyab;
-                s->z1 = a->z - (a->z - b->z) * (a->y - y) / dyab;
+                s->x1 = va->x - (va->y - y) * (va->x - vb->x) / dyab;
+                s->z1 = va->z - (va->z - vb->z) * (va->y - y) / dyab;
             }
         } else {
-            s->x1 = b->x - (b->x - c->x) * (b->y - y) / dybc;
-            s->z1 = b->z - (b->z - c->z) * (b->y - y) / dybc;
+            s->x1 = vb->x - (vb->x - vc->x) * (vb->y - y) / dybc;
+            s->z1 = vb->z - (vb->z - vc->z) * (vb->y - y) / dybc;
         }
         g_10ff8c88++;
     }
 
     // last row
-    if (c->y > g_10ff8c84) {
+    if (vc->y > g_10ff8c84) {
         int x0, z0;
-        int d = a->y - g_10ff8c84;
-        int x1 = (c->x - a->x) * d / dyac + a->x;
-        int z1 = (c->z - a->z) * d / dyac + a->z;
-        if (b->y > g_10ff8c84) {
-            x0 = a->x - (a->x - b->x) * d / dyab;
-            z0 = (int)((float)a->z - (float)(a->z - b->z) * (float)d / (float)dyab);
+        int d = va->y - g_10ff8c84;
+        int x1 = (vc->x - va->x) * d / dyac + va->x;
+        int z1 = (vc->z - va->z) * d / dyac + va->z;
+        if (vb->y > g_10ff8c84) {
+            x0 = va->x - (va->x - vb->x) * d / dyab;
+            z0 = (int)((float)va->z - (float)(va->z - vb->z) * (float)d / (float)dyab);
         } else {
-            d = b->y - g_10ff8c84;
-            x0 = (c->x - b->x) * d / dybc + b->x;
-            z0 = (int)((float)(c->z - b->z) * (float)d / (float)dybc + (float)b->z);
+            d = vb->y - g_10ff8c84;
+            x0 = (vc->x - vb->x) * d / dybc + vb->x;
+            z0 = (int)((float)(vc->z - vb->z) * (float)d / (float)dybc + (float)vb->z);
         }
         g_10ff8ca8[g_10ff8c88].x0 = x0;
         g_10ff8ca8[g_10ff8c88].z0 = z0;

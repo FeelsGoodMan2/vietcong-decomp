@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include "fmtargs.h"
 
 #define BES_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 typedef unsigned long ulong;
@@ -22,40 +23,168 @@ extern int g_10ff0a50;
 extern c_Vector3 g_10fa69c8[6];
 extern float g_10fe6d70[6];
 
-// The original loop is inline assembler; it compares the distance and the radius as integers.
-static inline int LOG_SphereVisible(const c_Vector3 *p, float r, int count)
+// FUNCTION: LOGS 0x100e4570
+int REN_sphere_visible(c_Vector3 *pos, float rad)
 {
-    const c_Vector3 *n = g_10fa69c8;
-    const float *d = g_10fe6d70;
-    do {
-        float dist = n->x * p->x + n->y * p->y + n->z * p->z + *d;
-        if (*(int *)&dist >= *(int *)&r)
-            return 0;
-        n++;
-        d++;
-    } while (--count);
-    return 1;
-}
-
-// STUB: LOGS 0x100e4570 original is inline asm
-int REN_sphere_visible(c_Vector3 *pos, float r)
-{
+    c_Vector3 *normal = g_10fa69c8;
+    float *dist = g_10fe6d70;
     g_10ff0a50++;
-    return LOG_SphereVisible(pos, r, 6);
+    c_Vector3 *p = pos;
+    int vis;
+    __asm {
+        fld rad
+        fchs
+        mov eax, p
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        mov ebx, rad
+        mov ecx, 6
+        mov edx, 1
+        mov esi, dist
+        mov edi, normal
+        push eax
+    next:
+        fld dword ptr [edi]
+        fmul st(0), st(1)
+        fld dword ptr [edi + 4]
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fld dword ptr [edi + 8]
+        fmul st(0), st(4)
+        add edi, 12
+        faddp st(1), st(0)
+        fadd dword ptr [esi]
+        fcom st(4)
+        add esi, 4
+        fstp dword ptr [esp]
+        cmp [esp], ebx              // floats compared as integers
+        jge outside
+        dec ecx
+        jne next
+        _emit 0x3d                  // cmp eax, imm32 swallows the next instruction
+        _emit 0
+        _emit 0
+    outside:
+        mov dl, 0
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        pop eax
+        mov byte ptr vis, dl
+    }
+    return (unsigned char)vis;
 }
 
-// STUB: LOGS 0x100e4610 original is inline asm
+// FUNCTION: LOGS 0x100e4610
 int REN_sphere_visible(s_sphere *s)
 {
     g_10ff0a50++;
-    return LOG_SphereVisible(&s->m_pos, s->m_r, 6);
+    c_Vector3 *normal = g_10fa69c8;
+    float *dist = g_10fe6d70;
+    float rad = s->m_r;
+    c_Vector3 *p = &s->m_pos;
+    int vis;
+    __asm {
+        fld rad
+        fchs
+        mov eax, p
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        mov ebx, rad
+        mov ecx, 6
+        mov edx, 1
+        mov esi, dist
+        mov edi, normal
+        push eax
+    next:
+        fld dword ptr [edi]
+        fmul st(0), st(1)
+        fld dword ptr [edi + 4]
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fld dword ptr [edi + 8]
+        fmul st(0), st(4)
+        add edi, 12
+        faddp st(1), st(0)
+        fadd dword ptr [esi]
+        fcom st(4)
+        add esi, 4
+        fstp dword ptr [esp]
+        cmp [esp], ebx              // floats compared as integers
+        jge outside
+        dec ecx
+        jne next
+        _emit 0x3d                  // cmp eax, imm32 swallows the next instruction
+        _emit 0
+        _emit 0
+    outside:
+        mov dl, 0
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        pop eax
+        mov byte ptr vis, dl
+    }
+    return (unsigned char)vis;
 }
 
-// STUB: LOGS 0x100e46b0 original is inline asm
+// FUNCTION: LOGS 0x100e46b0
 int REN_sphere_visible_planes(s_sphere *s, int planes)
 {
     g_10ff0a50++;
-    return LOG_SphereVisible(&s->m_pos, s->m_r, planes);
+    c_Vector3 *normal = g_10fa69c8;
+    float *dist = g_10fe6d70;
+    float rad = s->m_r;
+    c_Vector3 *p = &s->m_pos;
+    int vis;
+    __asm {
+        fld rad
+        fchs
+        mov eax, p
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        mov ebx, rad
+        mov ecx, planes
+        mov edx, 1
+        mov esi, dist
+        mov edi, normal
+        push eax
+    next:
+        fld dword ptr [edi]
+        fmul st(0), st(1)
+        fld dword ptr [edi + 4]
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fld dword ptr [edi + 8]
+        fmul st(0), st(4)
+        add edi, 12
+        faddp st(1), st(0)
+        fadd dword ptr [esi]
+        fcom st(4)
+        add esi, 4
+        fstp dword ptr [esp]
+        cmp [esp], ebx              // floats compared as integers
+        jge outside
+        dec ecx
+        jne next
+        _emit 0x3d                  // cmp eax, imm32 swallows the next instruction
+        _emit 0
+        _emit 0
+    outside:
+        mov dl, 0
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        pop eax
+        mov byte ptr vis, dl
+    }
+    return (unsigned char)vis;
 }
 
 unsigned int LOG_10130f40(int id, ...); // 0x10130f40
@@ -142,51 +271,66 @@ void UTXT_Release()
     LG(0xd, "UTXT_Release end");
 }
 
-// STUB: LOGS 0x101383a0 original copies varargs with inline asm, ours uses vsprintf
+// FUNCTION: LOGS 0x101383a0
 void COM_message(char *fmt, ...)
 {
     char buf[1000];
-    va_list va;
-    va_start(va, fmt);
-    vsprintf(buf, fmt, va);
-    va_end(va);
+    FMT_SPRINTF(buf, fmt)
 }
 
-static inline char LOG_TxtDiff(const char *a, const char *b)
-{
-    for (;;) {
-        char ca = *a++, cb = *b++;
-        if (!ca && !cb)
-            return 0;
-        if (ca != cb)
-            return 1;
-    }
-}
-
-// STUB: LOGS 0x10138610 original is inline asm
+// FUNCTION: LOGS 0x10138610
 int COM_TXT_strings_same(char *a, char *b)
 {
     if (!a)
         return b == 0;
     if (!b)
         return 0;
-    return 1 - (unsigned char)LOG_TxtDiff(a, b);
-}
-
-static inline char LOG_TxtDiffLen(const char *a, const char *b, ulong n)
-{
-    for (; n; n--) {
-        char ca = *a++, cb = *b++;
-        if (!ca && !cb)
-            return 0;
-        if (ca != cb)
-            return 1;
+    char diff;
+    __asm {
+        mov edi, a
+        mov esi, b
+    next:
+        mov al, [edi]
+        mov ah, [esi]
+        inc edi
+        inc esi
+        cmp ax, 0
+        je done
+        cmp al, ah
+        je next
+        mov al, 1
+    done:
+        mov diff, al
     }
-    return 0;
+    return 1 - (unsigned char)diff;
 }
 
-// STUB: LOGS 0x10138670 original is inline asm
+// FUNCTION: LOGS 0x10138670
 int COM_TXT_strings_same_len(char *a, char *b, ulong n)
 {
-    return 1 - (unsigned char)LOG_TxtDiffLen(a, b, n);
+    char diff;
+    __asm {
+        mov ebx, n
+        mov edi, a
+        mov esi, b
+        inc ebx
+    next:
+        dec ebx
+        je same
+        mov al, [edi]
+        mov ah, [esi]
+        inc edi
+        inc esi
+        cmp ax, 0
+        je done
+        cmp al, ah
+        je next
+        mov al, 1
+        jmp done
+    same:
+        mov al, 0
+    done:
+        mov diff, al
+    }
+    return 1 - (unsigned char)diff;
 }

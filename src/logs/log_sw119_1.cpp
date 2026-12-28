@@ -147,21 +147,29 @@ void LG(ulong lvl, char *fmt, ...); // 0x10138220
 void COM_message(char *fmt, ...); // 0x101383a0
 void LOG_100debd0(s_EFF *e); // 0x100debd0
 
-static inline s_EFF *PTC_GetFree_eff()
+static __forceinline s_EFF *PTC_GetFree_eff()
 {
-    s_EFF *base = g_10f9cd70;
-    s_EFF *e = base;
-    do {
-        e++;
-    } while (e->m_type);
-    uint i = e - base;
+    uint size1 = sizeof(s_EFF);
+    char *p = (char *)g_10f9cd70;
+    __asm {
+        mov edi, p
+        xor eax, eax
+        mov ebx, size1
+    next:
+        add edi, ebx
+        cmp [edi], eax
+        jne next
+        sub edi, p
+        mov p, edi
+    }
+    uint i = (uint)p / sizeof(s_EFF);
     if (i == 511) {
         LG(2, "PTC_GetFree_eff returns NULL");
         return 0;
     }
     if (i >= 512)
         COM_message("PTC_GetFree_eff failed");
-    return &base[i];
+    return &g_10f9cd70[i];
 }
 
 static inline c_Vector3 MatPos(c_Matrix *m)
@@ -185,16 +193,21 @@ static inline float PtcRnd(float r)
     return ((float)rand() * (2.0f / 32767.0f) - 1.0f) * r;
 }
 
-// STUB: LOGS 0x100df020 free slot search is inline asm in the original (ebp frame)
+// FUNCTION: LOGS 0x100df020
 s_EFF *PTC_Create_Static(ulong k, float x, float y, float z, float a, float b)
 {
     if (!k || k >= 200)
         return 0;
     s_PtcDef *d = &g_10fa3ce0[k];
-    if (DistSq(g_10ff0a10.m_pos, c_Vector3(x, y, z)) * g_10ff0a30 > d->m_maxDist)
+    float dx = g_10ff0a10.m_pos.x - x;
+    float dy = g_10ff0a10.m_pos.y - y;
+    float dz = g_10ff0a10.m_pos.z - z;
+    if ((dx * dx + dy * dy + dz * dz) * g_10ff0a30 > d->m_maxDist)
         return 0;
     s_sphere s;
-    s.m_pos = c_Vector3(x, y, z);
+    s.m_pos.x = x;
+    s.m_pos.y = y;
+    s.m_pos.z = z;
     if (!d->m_noVis) {
         s.m_r = d->m_radius;
         if (!REN_sphere_visible(&s))
@@ -207,8 +220,10 @@ s_EFF *PTC_Create_Static(ulong k, float x, float y, float z, float a, float b)
     e->m_scale = a;
     e->m_time = 0;
     e->m_pos = 0;
-    e->m_vec = c_Vector3(x, y, z);
     e->m_18 = b * d->m_2c;
+    e->m_vec.x = x;
+    e->m_vec.y = y;
+    e->m_vec.z = z;
     e->m_sector = COM_SPO_FindSectorFromPoint(&s.m_pos);
     if (d->m_sound) {
         c_Vector3 p(x, y, z);
@@ -233,7 +248,7 @@ s_EFF *PTC_Create_Static(ulong k, float x, float y, float z, float a, float b)
     return e;
 }
 
-// STUB: LOGS 0x100df2c0 free slot search is inline asm in the original (ebp frame)
+// STUB: LOGS 0x100df2c0 asm free slot search written; registers differ
 s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
 {
     if (!k || k >= 200)
@@ -260,7 +275,9 @@ s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
     e->m_18 = b * d->m_2c;
     if (p)
         p->m_refs++;
-    e->m_vec = c_Vector3(0, 0, 0);
+    e->m_vec.x = 0;
+    e->m_vec.y = 0;
+    e->m_vec.z = 0;
     e->m_pos = p;
     e->m_sector = COM_SPO_FindSectorFromPoint(&v);
     if (d->m_sound)
@@ -284,7 +301,7 @@ s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
     return e;
 }
 
-// STUB: LOGS 0x100df800 free slot search is inline asm in the original (ebp frame)
+// STUB: LOGS 0x100df800 asm free slot search written; registers differ
 void PTC_DoTick(float dt)
 {
     for (uint i = 0; i < 512; i++) {
@@ -365,11 +382,22 @@ void PTC_DoTick(float dt)
                 do {
                     e->m_wait[j] += spr->m_interval;
                     s_PtcPart *first = e->m_part[j];
-                    s_PtcPart *q = first - 1;
-                    do {
-                        q++;
-                    } while (q->m_used);
-                    if ((uint)((char *)q - (char *)first) < lim && q) {
+                    uint step = sizeof(s_PtcPart);
+                    s_PtcPart *q;
+                    __asm {
+                        mov edi, first
+                        mov ebx, step
+                        sub edi, ebx
+                        xor eax, eax
+                    next:
+                        add edi, ebx
+                        cmp [edi], eax
+                        jne next
+                        mov q, edi
+                        sub edi, first
+                        mov first, edi
+                    }
+                    if ((uint)first < lim && q) {
                         q->m_used = 1;
                         alive = 1;
                         if (!e->m_pos) {

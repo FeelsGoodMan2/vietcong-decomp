@@ -148,7 +148,58 @@ public:
     void Add(I3D_obj *o, unsigned long flags);
 };
 
-// STUB: LOGS 0x100e4a80 original has hand-written asm for the plane test (ebp frame), written in C++
+static __forceinline bool SphereInPlanes(float r, c_Vector3 *pos, void *normals0, float *dists0, int n)
+{
+    float *dists = dists0;
+    void *normals = normals0;
+    bool inside;
+    __asm {
+        fld r
+        fchs
+        mov eax, pos
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        mov ebx, r
+        mov ecx, n
+        mov edx, 1
+        mov esi, dists
+        mov edi, normals
+        push eax
+    plane:
+        fld dword ptr [edi]
+        fmul st(0), st(1)
+        fld dword ptr [edi + 4]
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fld dword ptr [edi + 8]
+        fmul st(0), st(4)
+        add edi, 12
+        faddp st(1), st(0)
+        fadd dword ptr [esi]
+        fcom st(4)
+        add esi, 4
+        fstp dword ptr [esp]
+        cmp [esp], ebx                  // compares the bits of the two floats
+        jge outside
+        dec ecx
+        jnz plane
+        _emit 0x3d                      // cmp eax, imm32: swallows the next instruction
+        _emit 0
+        _emit 0
+    outside:
+        mov dl, 0
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        pop eax
+        mov inside, dl
+    }
+    return inside;
+}
+
+// STUB: LOGS 0x100e4a80 asm plane test written; registers differ in the C++ part
 void c_RenList::Add(I3D_obj *o, unsigned long flags)
 {
     if (g_10fa62e0 & 1)
@@ -171,17 +222,7 @@ void c_RenList::Add(I3D_obj *o, unsigned long flags)
     int planes = bottomFlag ? 5 : 6;
     g_10ff0a50++;
 
-    // the original tests the planes with hand-written asm, comparing the float bits as signed integers
-    char visible = 1;
-    for (int k = 0; k < planes; k++) {
-        float dist = g_10fa69c8[k].x * center.x + g_10fa69c8[k].y * center.y + g_10fa69c8[k].z * center.z +
-                     g_10fe6d70[k];
-        if (*(int *)&dist >= *(int *)&radius) {
-            visible = 0;
-            break;
-        }
-    }
-    if (!visible)
+    if (!SphereInPlanes(radius, &center, g_10fa69c8, g_10fe6d70, planes))
         return;
 
     s_RenMesh **list;

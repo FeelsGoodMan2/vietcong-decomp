@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include "fmtargs.h"
 
 #define BES_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 typedef unsigned long ulong;
@@ -318,14 +319,11 @@ ulong NSP_Client_DoTick()
 extern float g_10efcefc;
 extern char g_10efcf00[];
 
-// STUB: LOGS 0x100a1c10 original copies varargs with inline asm, ours uses vsprintf
+// FUNCTION: LOGS 0x100a1c10
 void OSI_Set(char *fmt, ...)
 {
     char buf[1000];
-    va_list va;
-    va_start(va, fmt);
-    vsprintf(buf, fmt, va);
-    va_end(va);
+    FMT_SPRINTF(buf, fmt)
     buf[99] = 0;
     strcpy(g_10efcf00, buf);
     g_10efcefc = 3.0f;

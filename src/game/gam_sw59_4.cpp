@@ -122,9 +122,18 @@ __forceinline float GAM_UnpackFloat(unsigned int v, int eb, int mb)
         return 0.0f;
     r = v << 31;
     v >>= 1;
-    unsigned int e = v & 0xff;
-    e = (unsigned char)(((signed char)(e << (8 - eb)) >> (8 - eb)) + 0x80);
-    r |= e << 23;
+    unsigned int e = v;
+    __asm {
+        mov eax, e
+        and eax, 0xff
+        mov ecx, 8
+        sub ecx, eb
+        shl al, cl
+        sar al, cl
+        add al, 0x80
+        shl eax, 23
+        or r, eax
+    }
     r |= (v & 0x1fffe0) << 2;
     return *(float *)&r;
 }
@@ -133,8 +142,7 @@ inline unsigned int GAM_PingLimit(unsigned int n)
     return n > 0x15e ? (n > 0x3e8 ? 0x3e8 : n) : 0;
 }
 
-#pragma optimize("y", off)
-// STUB: GAME 0x101525b0 float unpacking is inline assembly in the original
+// STUB: GAME 0x101525b0 asm float unpacking written; registers differ
 int GNET_SRV_PL_Status(int id, unsigned char *m)
 {
     c_GAM_player *ply;

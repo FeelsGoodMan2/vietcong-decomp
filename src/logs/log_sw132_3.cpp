@@ -180,13 +180,21 @@ found:
 
 static inline ulong DP8_Hash(unsigned char *s)
 {
-    ulong sum = 0;
-    int len = LOG_1012efe0((char *)s);
-    do {
-        sum = _rotl(sum, 5);
-        sum += *s++ & 0x7f;
-    } while (--len);
-    return sum;
+    ulong v = LOG_1012efe0((char *)s);
+    __asm {
+        xor ebx, ebx
+        mov esi, s
+        mov eax, ebx
+        mov ecx, v
+    next:
+        lodsb
+        rol ebx, 5
+        and al, 0x7f
+        add ebx, eax
+        loop next
+        mov v, ebx
+    }
+    return v;
 }
 
 // FUNCTION: LOGS 0x10094440
@@ -428,7 +436,7 @@ uint LOG_10094c40(void *h, s_NetInit *a)
     return r;
 }
 
-// STUB: LOGS 0x10094e20 original hashes the password with inline asm (lodsb/loop), hence its frame pointer
+// STUB: LOGS 0x10094e20 asm password hash written; stack slot of port differs
 uint LOG_10094e20(void *h, s_NetGameCreate *g)
 {
     if (!g_10efce00)
@@ -467,7 +475,7 @@ uint LOG_10094e20(void *h, s_NetGameCreate *g)
     if (conn.m_server->Host(&desc, conn.m_devAddr, conn.m_numAddr, 0, 0, h, 0) < 0)
         r = 0xff;
     else {
-        s_Dp8Conn *c = (s_Dp8Conn *)h; // the original shares h's stack slot
+        s_Dp8Conn *c;
         r = DP8_Lock(h, &c);
         if (!NET_OK(r)) {
             LOG_10092a40(h, 0);
@@ -487,7 +495,7 @@ uint LOG_10094e20(void *h, s_NetGameCreate *g)
     return r;
 }
 
-// STUB: LOGS 0x100950c0 original hashes the password with inline asm (lodsb/loop), hence its frame pointer
+// FUNCTION: LOGS 0x100950c0
 uint LOG_100950c0(void *h, s_NetGameParams *p)
 {
     if (!g_10efce00)

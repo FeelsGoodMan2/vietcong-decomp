@@ -29,28 +29,34 @@ struct s_GAM_netShot {
 };
 #pragma pack(pop)
 
-__forceinline float GAM_UnpackFloat(unsigned int v, int eb, int mb)
+__forceinline float GAM_GetFloat(unsigned char *m, unsigned int *pos, int eb0, int mb)
 {
-    unsigned int r = (v + 0x3fffdd) << (31 - eb - mb);
+    unsigned int r = 0;
+    GAM_BitGet(m, pos, &r, 1 + eb0 + mb);
+    unsigned int v = r;
+    int eb = eb0;
+    r = (v + 0x3fffdd) << (31 - eb0 - mb);
     if (!r)
         return 0.0f;
     r = v << 31;
     v >>= 1;
-    unsigned int e = v & 0xff;
-    e = (unsigned char)(((signed char)(e << (8 - eb)) >> (8 - eb)) + 0x80);
-    r |= e << 23;
+    unsigned int e = v;
+    __asm {
+        mov eax, e
+        and eax, 0xff
+        mov ecx, 8
+        sub ecx, eb
+        shl al, cl
+        sar al, cl
+        add al, 0x80
+        shl eax, 23
+        or r, eax
+    }
     r |= (v & 0x1fffe0) << 2;
     return *(float *)&r;
 }
-__forceinline float GAM_GetFloat(unsigned char *m, unsigned int *pos)
-{
-    unsigned int v = 0;
-    GAM_BitGet(m, pos, &v, 22);
-    return GAM_UnpackFloat(v, 5, 16);
-}
 
-#pragma optimize("y", off)
-// STUB: GAME 0x101560f0 float unpacking is inline assembly in the original
+// STUB: GAME 0x101560f0 asm float unpacking written; registers differ
 int GAM_DecodeMissile(unsigned char *m, s_GAM_netShot *out)
 {
     unsigned int pos = 8;
@@ -60,12 +66,12 @@ int GAM_DecodeMissile(unsigned char *m, s_GAM_netShot *out)
     v = 0;
     GAM_BitGet(m, &pos, &v, 5);
     out->m_missile = v;
-    out->m_from.x = GAM_GetFloat(m, &pos);
-    out->m_from.y = GAM_GetFloat(m, &pos);
-    out->m_from.z = GAM_GetFloat(m, &pos);
-    out->m_dir.x = GAM_GetFloat(m, &pos);
-    out->m_dir.y = GAM_GetFloat(m, &pos);
-    out->m_dir.z = GAM_GetFloat(m, &pos);
+    out->m_from.x = GAM_GetFloat(m, &pos, 5, 16);
+    out->m_from.y = GAM_GetFloat(m, &pos, 5, 16);
+    out->m_from.z = GAM_GetFloat(m, &pos, 5, 16);
+    out->m_dir.x = GAM_GetFloat(m, &pos, 5, 16);
+    out->m_dir.y = GAM_GetFloat(m, &pos, 5, 16);
+    out->m_dir.z = GAM_GetFloat(m, &pos, 5, 16);
     v = 0;
     GAM_BitGet(m, &pos, &v, 4);
     out->m_num = v;
@@ -73,10 +79,10 @@ int GAM_DecodeMissile(unsigned char *m, s_GAM_netShot *out)
         GAM_ZeroMem(out->m_hit, out->m_num * sizeof(s_GAM_netHit));
         unsigned int i;
         for (i = 0; i < out->m_num; i++) {
-            unsigned char type = 0;
-            GAM_BitGet(m, &pos, &type, 3);
-            out->m_hit[i].m_type = type;
-            out->m_hit[i].m_t = GAM_GetFloat(m, &pos);
+            v = 0;
+            GAM_BitGet(m, &pos, &v, 3);
+            out->m_hit[i].m_type = (unsigned char)v;
+            out->m_hit[i].m_t = GAM_GetFloat(m, &pos, 5, 16);
             out->m_hit[i].m_flags |= 1;
             switch (out->m_hit[i].m_type) {
             case 1:

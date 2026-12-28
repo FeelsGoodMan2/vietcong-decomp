@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <float.h>
+#include "fmtargs.h"
 
 typedef unsigned long ulong;
 
@@ -42,31 +43,36 @@ extern void (*g_1018f094)(s_NOD *, int, void *);
 extern c_RenDev *g_1036f8a0;
 extern HANDLE g_110cb9f0;
 
-// STUB: LOGS 0x10138850 original copies varargs with inline asm, ours uses vsprintf
+// FUNCTION: LOGS 0x10138850
 void COM_INFW_SetText(char *fmt, ...)
 {
     char buf[1000];
-    va_list va;
-    va_start(va, fmt);
-    vsprintf(buf, fmt, va);
-    va_end(va);
+    FMT_SPRINTF(buf, fmt)
     if (g_1018f094)
         g_1018f094(0, 0xf, buf);
 }
 
-// STUB: LOGS 0x10138c80 original copies varargs with inline asm, ours uses vsprintf
+// FUNCTION: LOGS 0x10138c80
 int COM_question(char *fmt, ...)
 {
     char buf[1000];
     char title[200];
-    va_list va;
-    va_start(va, fmt);
-    vsprintf(buf, fmt, va);
-    va_end(va);
+    FMT_SPRINTF(buf, fmt);
     if (g_1036f8a0)
         g_1036f8a0->FlipToGDI();
     sprintf(title, "%s : Question", "Ptero-Engine-II");
-    return MessageBoxA(g_1036f8a0 ? g_1036f8a0->GetHWnd() : 0, buf, title, MB_YESNO) == IDYES;
+    if (g_1036f8a0) {
+        switch (MessageBoxA(g_1036f8a0->GetHWnd(), buf, title, MB_YESNO)) {
+        case IDYES:
+            return 1;
+        }
+        return 0;
+    }
+    switch (MessageBoxA(0, buf, title, MB_YESNO)) {
+    case IDYES:
+        return 1;
+    }
+    return 0;
 }
 
 struct st_img_imageinfo {
@@ -203,35 +209,38 @@ void COM_DisplayImage(char *name)
 void COM_message(char *fmt, ...); // 0x101383a0
 
 // The original reads the control word with fstcw; _control87 reports the same two fields.
-// STUB: LOGS 0x101397f0 original reads fstcw with inline asm, ours uses _control87
+// FUNCTION: LOGS 0x101397f0
 void COM_fpu_test()
 {
     char rounding[32];
     char precision[32];
-    unsigned int cw = _control87(0, 0);
-    switch (cw & _MCW_RC) {
-    case _RC_NEAR:
-        strcpy(rounding, "near");
-        break;
-    case _RC_DOWN:
-        strcpy(rounding, "down");
-        break;
-    case _RC_UP:
-        strcpy(rounding, "up");
-        break;
-    case _RC_CHOP:
+    int cw;
+    __asm fstcw word ptr cw
+    int rc = (cw >> 10) & 3;
+    int pc = (cw >> 8) & 3;
+    switch (rc) {
+    case 3:
         strcpy(rounding, "chop");
         break;
-    }
-    switch (cw & _MCW_PC) {
-    case _PC_24:
-        strcpy(precision, "24b");
+    case 2:
+        strcpy(rounding, "up");
         break;
-    case _PC_53:
+    case 1:
+        strcpy(rounding, "down");
+        break;
+    case 0:
+        strcpy(rounding, "near");
+        break;
+    }
+    switch (pc) {
+    case 3:
+        strcpy(precision, "64b");
+        break;
+    case 2:
         strcpy(precision, "53b");
         break;
-    case _PC_64:
-        strcpy(precision, "64b");
+    case 0:
+        strcpy(precision, "24b");
         break;
     }
     COM_message("%s  %s", rounding, precision);

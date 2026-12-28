@@ -306,41 +306,104 @@ void I3D_Driver::Vf098(int a)
     COM_INFW_Release();
 }
 
-// Original used inline asm for pixel packing; written in portable C++.
-// STUB: PD3D8 0x10016f40 original uses inline asm for RGB pixel packing
+// STUB: PD3D8 0x10016f40 asm pixel loops written; stack slots of width and dst are swapped
 void PD8_FillMemPF_fromRGB(D3DLOCKED_RECT *lr, st_img_imageinfo *img, D3DFORMAT fmt)
 {
     PD8_fmtInfo fi;
+    int width = img->m_width;
+    int height = img->m_height;
     if (!PD8_Get_D3DFORMAT_info(fmt, &fi))
         return;
-
+    BYTE rLoss = fi.rLoss;
+    BYTE rShift = fi.rShift;
+    BYTE gLoss = fi.gLoss;
+    BYTE gShift = fi.gShift;
+    BYTE bLoss = fi.bLoss;
+    BYTE bShift = fi.bShift;
+    BYTE *dst;
+    const BYTE *src;
+    int pitch;
     if (fi.bpp == 32) {
-        BYTE *dstRow = (BYTE *)lr->pBits;
-        const BYTE *src = img->m_data;
-        for (unsigned int y = 0; y < img->m_height; y++) {
-            DWORD *dst = (DWORD *)dstRow;
-            for (unsigned int x = 0; x < img->m_width; x++) {
-                DWORD px = (((DWORD)src[0] >> fi.rLoss) << fi.rShift)
-                         + (((DWORD)src[1] >> fi.gLoss) << fi.gShift)
-                         + (((DWORD)src[2] >> fi.bLoss) << fi.bShift);
-                *dst++ = px;
-                src += 3;
-            }
-            dstRow += lr->Pitch;
+        dst = (BYTE *)lr->pBits;
+        src = img->m_data;
+        pitch = lr->Pitch;
+        __asm {
+            mov edi, dst
+            mov esi, src
+        row32:
+            push edi
+            mov edx, width
+        pixel32:
+            xor eax, eax
+            mov al, [esi]
+            mov cl, rLoss
+            shr eax, cl
+            mov cl, rShift
+            shl eax, cl
+            xor ebx, ebx
+            mov bl, [esi + 1]
+            mov cl, gLoss
+            shr ebx, cl
+            mov cl, gShift
+            shl ebx, cl
+            add eax, ebx
+            xor ebx, ebx
+            mov bl, [esi + 2]
+            mov cl, bLoss
+            shr ebx, cl
+            mov cl, bShift
+            shl ebx, cl
+            add eax, ebx
+            mov [edi], eax
+            add esi, 3
+            add edi, 4
+            dec edx
+            jne pixel32
+            pop edi
+            add edi, pitch
+            dec height
+            jne row32
         }
     } else if (fi.bpp == 16) {
-        BYTE *dstRow = (BYTE *)lr->pBits;
-        const BYTE *src = img->m_data;
-        for (unsigned int y = 0; y < img->m_height; y++) {
-            WORD *dst = (WORD *)dstRow;
-            for (unsigned int x = 0; x < img->m_width; x++) {
-                DWORD px = (((DWORD)src[0] >> fi.rLoss) << fi.rShift)
-                         + (((DWORD)src[1] >> fi.gLoss) << fi.gShift)
-                         + (((DWORD)src[2] >> fi.bLoss) << fi.bShift);
-                *dst++ = (WORD)px;
-                src += 3;
-            }
-            dstRow += lr->Pitch;
+        dst = (BYTE *)lr->pBits;
+        src = img->m_data;
+        pitch = lr->Pitch;
+        __asm {
+            mov edi, dst
+            mov esi, src
+        row16:
+            push edi
+            mov edx, width
+        pixel16:
+            xor eax, eax
+            mov al, [esi]
+            mov cl, rLoss
+            shr eax, cl
+            mov cl, rShift
+            shl eax, cl
+            xor ebx, ebx
+            mov bl, [esi + 1]
+            mov cl, gLoss
+            shr ebx, cl
+            mov cl, gShift
+            shl ebx, cl
+            add eax, ebx
+            xor ebx, ebx
+            mov bl, [esi + 2]
+            mov cl, bLoss
+            shr ebx, cl
+            mov cl, bShift
+            shl ebx, cl
+            add eax, ebx
+            mov [edi], ax
+            add esi, 3
+            add edi, 2
+            dec edx
+            jne pixel16
+            pop edi
+            add edi, pitch
+            dec height
+            jne row16
         }
     } else {
         LG(1, "PD8_FillMemPF_fromRGB failed");

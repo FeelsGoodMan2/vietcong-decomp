@@ -23,13 +23,15 @@ static inline void BMP_Free(void *p)
         free(p);
 }
 
-// STUB: LOGS 0x10067650 ebp frame, the original swaps the pixel bytes in inline asm
+// FUNCTION: LOGS 0x10067650
 int LOG_10067650(void *f, st_img_imageinfo *info, unsigned long mode)
 {
-    BITMAPINFOHEADER bi;
     unsigned short magic;
-    unsigned long fileSize, reserved, offBits;
+    unsigned int h, w;
+    unsigned long offBits, reserved, fileSize;
+    unsigned int pad, row;
     char skip[8];
+    BITMAPINFOHEADER bi;
 
     BF_FileRead(f, &magic, 2);
     if (magic != 0x4d42)
@@ -40,13 +42,13 @@ int LOG_10067650(void *f, st_img_imageinfo *info, unsigned long mode)
     BF_FileRead(f, &bi, 0x28);
     if (bi.biCompression)
         return 0;
-    unsigned int w = bi.biWidth;
-    unsigned int h = bi.biHeight;
-    unsigned int row = w * 3;
+    w = bi.biWidth;
+    h = bi.biHeight;
+    row = w * 3;
     unsigned int n = row;
     while (row & 3)
         row++;
-    unsigned int pad = row - n;
+    pad = row - n;
     row -= pad;
     unsigned int size = h * w * 3;
     info->m_size = size;
@@ -57,11 +59,11 @@ int LOG_10067650(void *f, st_img_imageinfo *info, unsigned long mode)
             return 1;
         return 0;
     }
-    unsigned char *data = (unsigned char *)malloc(size);
-    if (!data)
+    unsigned char *p = (unsigned char *)malloc(size);
+    if (!p)
         return 0;
-    info->m_data = data;
-    unsigned char *p = data + (size - row);
+    info->m_data = p;
+    p += size - row;
     switch (bi.biBitCount) {
     default:
         if (info->m_data) {
@@ -76,11 +78,14 @@ int LOG_10067650(void *f, st_img_imageinfo *info, unsigned long mode)
                 BF_FileRead(f, skip, pad);
             unsigned char *q = p;
             for (unsigned int x = 0; x < w; x++) {
-                unsigned char r = q[0];
-                unsigned char b = q[2];
-                q[0] = b;
-                q[2] = r;
-                q += 3;
+                __asm {
+                    mov ebx, q
+                    mov al, [ebx]
+                    mov ah, [ebx + 2]
+                    mov [ebx], ah
+                    mov [ebx + 2], al
+                    add q, 3
+                }
             }
             p -= row;
         }
@@ -89,17 +94,17 @@ int LOG_10067650(void *f, st_img_imageinfo *info, unsigned long mode)
         unsigned char *pal = (unsigned char *)malloc(0x400);
         unsigned int count = h * w;
         unsigned char *idx = (unsigned char *)malloc(count);
-        unsigned char *src = idx;
         BF_FileRead(f, pal, 0x400);
         BF_FileRead(f, idx, count);
+        unsigned char *src = idx;
         unsigned char *dst = info->m_data;
         for (unsigned int y = 0; y < h; y++) {
             for (unsigned int x = 0; x < w; x++) {
                 int k = *src * 4;
+                dst[2] = pal[k++];
+                dst[1] = pal[k];
+                dst[0] = pal[k + 1];
                 dst += 3;
-                dst[-1] = pal[k];
-                dst[-2] = pal[k + 1];
-                dst[-3] = pal[k + 2];
                 src++;
             }
         }

@@ -162,6 +162,22 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - An error return placed at the function's end: wrap the body in `if (ok) { ... } return err;`.
 - Byte loads merged into one word load: write the code in place instead of in an inline helper.
 
+### Inline assembly
+
+- Any `__asm` in a function (or in a `__forceinline` helper inlined into it) gives it the `ebp` frame and memory homes
+  for the locals that the block names. An `ebp` frame in an optimised function is the first sign of it.
+- `lodsb`, `stosb`, `loop`, `std`, `repne scasb` into a stack slot, `mul` with a C local as the operand, or a value stored
+  and read back at once are never compiler output: write that part in `__asm`.
+- The memory and string helpers of the engine are in `include/asmmem.h` (`AsmStrLen`, `AsmMemFill`, ...), the hand-made
+  varargs copy in `include/fmtargs.h` (`FMT_SPRINTF`).
+- A constant argument of an inlined asm helper is propagated into the block (`mov ecx, 8`); copy the parameter to a local
+  inside the helper when the original reads it from a slot.
+- `size`, `even`, `offset`, `ptr`, `type` and `length` are reserved inside `__asm`: rename a C local that has such a name.
+- MSVC6 writes `st(0)`, not `st`. `_emit` works, also for the half instruction that swallows the next one.
+- A C statement next to a loop can be asm as well: in unoptimised code `mov eax, step; add ptr, eax` is not `ptr += step`.
+- In a function with `#pragma optimize("", off)` the stack slot of a local depends on its name.
+- Whether VC6 merges identical exits can change with the function that stands before it in the file (`0x10008470`).
+
 ## Known unsolved patterns (stubbed)
 
 The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Recurring causes:

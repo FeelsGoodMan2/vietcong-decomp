@@ -16,236 +16,418 @@ struct s_fill {
     ulong *m_data;              // +0x14
 };
 
-// STUB: LOGS 0x10068370 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10068370
 ulong STR_Len(char *s)
 {
-    char *p = s;
-    while (*p)
-        p++;
-    return p - s;
+    ulong n;
+    __asm {
+        mov edx, s
+        xor eax, eax
+        dec edx
+    next:
+        inc edx
+        cmp [edx], al
+        jne next
+        sub edx, s
+        mov n, edx
+    }
+    return n;
 }
 
-#pragma optimize("y", off)
-// STUB: LOGS 0x10079510 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10079510
 float LOG_10079510(c_Vector3 *v)
 {
-    volatile float r = v->z + v->y + v->x;
+    float r;
+    __asm {
+        mov eax, v
+        fld dword ptr [eax + 8]
+        fadd dword ptr [eax + 4]
+        fadd dword ptr [eax]
+        fstp r
+    }
     return r;
 }
 
 #pragma optimize("", on)
-// STUB: LOGS 0x10124700 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10124700
 void LOG_10124700(void *p)
 {
     s_fill *f = (s_fill *)p;
+    ulong n = f->m_size;
+    ulong v = 0x7fffffff;
     ulong *d = f->m_data;
-    for (ulong n = f->m_size >> 2; n; n--)
-        *d++ = 0x7fffffff;
+    __asm {
+        mov ecx, n
+        shr ecx, 2
+        mov eax, v
+        mov edi, d
+        rep stosd
+    }
 }
 
-// STUB: LOGS 0x1012ef80 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x1012ef80
 void LOG_1012ef80(void *d, void *s, ulong n)
 {
-    if (d && s)
-        memcpy(d, s, n);
+    __asm {
+        mov edi, d
+        or edi, edi
+        je done
+        mov esi, s
+        or esi, esi
+        je done
+        mov ebx, n
+        mov ecx, ebx
+        shr ecx, 2
+        rep movsd
+        shr ebx, 1
+        jnc nobyte
+        movsb
+    nobyte:
+        shr ebx, 1
+        jnc done
+        movsw
+    done:
+    }
 }
 
-static inline void Fill(void *p, int size, int n, int v)
+// FUNCTION: LOGS 0x1012efb0
+void LOG_1012efb0(void *p, int width, int n, int v)
 {
-    if (size == 4) {
-        ulong *d = (ulong *)p;
-        while (n--)
-            *d++ = v;
-    } else if (size == 2) {
-        unsigned short *d = (unsigned short *)p;
-        while (n--)
-            *d++ = (unsigned short)v;
-    } else
-        memset(p, v, n);
+    if (p) {
+        __asm {
+            mov edi, p
+            mov ecx, n
+            mov eax, v
+            cmp width, 4
+            je dwords
+            cmp width, 2
+            je words
+            rep stosb
+            jmp done
+        dwords:
+            rep stosd
+            jmp done
+        words:
+            rep stosw
+        done:
+        }
+    }
 }
 
-// STUB: LOGS 0x1012efb0 original is hand written assembly (ebp frame), logic reproduced in C
-void LOG_1012efb0(void *p, int size, int n, int v)
-{
-    if (p)
-        Fill(p, size, n, v);
-}
-
-// STUB: LOGS 0x1012efe0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x1012efe0
 int LOG_1012efe0(char *s)
 {
-    int n = 0;
-    if (s)
-        n = strlen(s);
+    int n;
+    __asm {
+        xor eax, eax
+        mov n, eax
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, -1
+        repne scasb
+        mov n, -2
+        sub n, ecx
+    done:
+    }
     return n;
 }
 
 // upper case in place
-// STUB: LOGS 0x1012f0a0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x1012f0a0
 ulong LOG_1012f0a0(char *s)
 {
     ulong n = 0;
-    if (s) {
-        char *p = s;
-        unsigned char c;
-        do {
-            c = *p;
-            if (c >= 'a' && c <= 'z')
-                *p -= 0x20;
-            p++;
-        } while (c);
-        n = p - s - 1;
+    __asm {
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, -1
+    next:
+        mov al, [edi]
+        cmp al, 'a'
+        jb keep
+        cmp al, 'z'
+        ja keep
+        sub byte ptr [edi], 0x20
+    keep:
+        inc edi
+        inc ecx
+        or al, al
+        jne next
+        mov n, ecx
+    done:
     }
     return n;
 }
 
 // copies the directory part of a path, up to the last backslash
-// STUB: LOGS 0x1012f0e0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x1012f0e0
 unsigned int LOG_1012f0e0(char *d, char *s)
 {
     unsigned int n = 0;
-    if (d) {
-        if (!s) {
-            *d = 0;
-        } else {
-            char *p = d;
-            char *cut = 0;
-            char c;
-            do {
-                c = *s++;
-                *p++ = c;
-                if (c == '\\')
-                    cut = p;
-            } while (c);
-            if (cut) {
-                *cut = 0;
-                n = cut - d;
-            } else {
-                *d = 0;
-            }
-        }
+    __asm {
+        mov edi, d
+        or edi, edi
+        je done
+        xor ebx, ebx
+        mov esi, s
+        or esi, esi
+        jne next
+        mov [edi], bl
+        jmp done
+    next:
+        mov al, [esi]
+        mov [edi], al
+        inc esi
+        inc edi
+        cmp al, '\\'
+        jne same
+        mov ebx, edi                // path ends behind the last backslash
+    same:
+        or al, al
+        jne next
+        or ebx, ebx
+        je none
+        mov [ebx], al
+        sub ebx, d
+        mov n, ebx
+        jmp done
+    none:
+        xor edx, edx
+        mov edi, d
+        mov [edi], dl
+        mov n, edx
+    done:
     }
     return n;
 }
 
 // copies the file name part of a path
-// STUB: LOGS 0x1012f140 original is hand written assembly (ebp frame), logic reproduced in C
-void LOG_1012f140(char *d, char *s)
+// FUNCTION: LOGS 0x1012f140
+int LOG_1012f140(char *d, char *s)
 {
-    if (d) {
-        *d = 0;
-        if (s) {
-            char *p = s;
-            char *name = 0;
-            char c;
-            do {
-                c = *p++;
-                if (c == '\\')
-                    name = p;
-            } while (c);
-            if (!name)
-                name = s;
-            memcpy(d, name, p - name);
-        }
-    }
-}
-
-// STUB: LOGS 0x10130640 original is hand written assembly (ebp frame), logic reproduced in C
-void LOG_10130640(void *p, int size, int n, int c)
-{
-    if (p)
-        Fill(p, size, n, c);
-}
-
-// STUB: LOGS 0x10130670 original is hand written assembly (ebp frame), logic reproduced in C
-void LOG_10130670(void *p, ulong n)
-{
-    if (p)
-        memset(p, 0, n);
-}
-
-// STUB: LOGS 0x101306a0 original is hand written assembly (ebp frame), logic reproduced in C
-unsigned int LOG_101306a0(char *d, char *s)
-{
-    unsigned int n = 0;
-    if (d) {
-        if (!s) {
-            *d = 0;
-        } else {
-            char *p = d;
-            char c;
-            do {
-                c = *s++;
-                *p++ = c;
-            } while (c);
-            n = p - d - 1;
-        }
+    int n = 0;
+    __asm {
+        mov edi, d
+        or edi, edi
+        je done
+        xor ebx, ebx
+        mov [edi], bl
+        mov esi, s
+        or esi, esi
+        je done
+    next:
+        mov al, [esi]
+        inc esi
+        cmp al, '\\'
+        jne same
+        mov ebx, esi                // name starts behind the last backslash
+    same:
+        or al, al
+        jne next
+        or ebx, ebx
+        jne found
+        mov ebx, s
+    found:
+        mov ecx, esi
+        sub ecx, ebx
+        mov eax, ecx
+        dec eax
+        mov n, eax
+        mov esi, ebx
+        rep movsb
+    done:
     }
     return n;
 }
 
-#pragma optimize("y", off)
-// STUB: LOGS 0x10130f60 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10130640
+void LOG_10130640(void *p, int width, int n, int c)
+{
+    __asm {
+        mov edi, p
+        or edi, edi
+        je done
+        mov ecx, n
+        mov eax, c
+        cmp width, 4
+        je dwords
+        cmp width, 2
+        je words
+        rep stosb
+        jmp done
+    dwords:
+        rep stosd
+        jmp done
+    words:
+        rep stosw
+    done:
+    }
+}
+
+// FUNCTION: LOGS 0x10130670
+void LOG_10130670(void *p, ulong n)
+{
+    __asm {
+        xor eax, eax
+        mov edi, p
+        or edi, edi
+        je done
+        mov ebx, n
+        mov ecx, ebx
+        shr ecx, 2
+        rep stosd
+        and ebx, 3
+        je done
+        mov ecx, ebx
+        rep stosb
+    done:
+    }
+}
+
+// FUNCTION: LOGS 0x101306a0
+unsigned int LOG_101306a0(char *d, char *s)
+{
+    unsigned int n = 0;
+    __asm {
+        mov edi, d
+        or edi, edi
+        je done
+        mov ebx, edi
+        mov esi, s
+        or esi, esi
+        jne next
+        mov byte ptr [edi], 0
+        jmp done
+    next:
+        mov al, [esi]
+        mov [edi], al
+        inc esi
+        inc edi
+        or al, al
+        jne next
+        sub edi, ebx
+        dec edi
+        mov n, edi
+    done:
+    }
+    return n;
+}
+
+// FUNCTION: LOGS 0x10130f60
 float LOG_10130f60(float f)
 {
-    volatile float r = (float)sqrt(f);
+    float r;
+    __asm {
+        fld f
+        fsqrt
+        fstp r
+    }
     return r;
 }
 
-// STUB: LOGS 0x10130f80 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10130f80
 float LOG_10130f80(float a)
 {
-    volatile float r = (float)sin(a);
+    float r;
+    __asm {
+        fld a
+        fsin
+        fstp r
+    }
     return r;
 }
 
-// STUB: LOGS 0x10130fa0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10130fa0
 float LOG_10130fa0(float a)
 {
-    volatile float r = (float)cos(a);
+    float r;
+    __asm {
+        fld a
+        fcos
+        fstp r
+    }
     return r;
 }
 
 // arc cosine
-// STUB: LOGS 0x10130fc0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10130fc0
 float LOG_10130fc0(float f)
 {
-    return (float)atan2(sqrt((1.0 + f) * (1.0 - f)), f);
+    float r;
+    __asm {
+        fld f
+        fld1
+        fadd st(0), st(1)
+        fld1
+        fsub st(0), st(2)
+        fmulp st(1), st
+        fsqrt
+        fxch st(1)
+        fpatan
+        fstp r
+    }
+    return r;
 }
 
-// STUB: LOGS 0x10130ff0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10130ff0
 float LOG_10130ff0(float f)
 {
-    volatile float r = (float)fabs(f);
+    float r;
+    __asm {
+        fld f
+        fabs
+        fstp r
+    }
     return r;
 }
 
 #pragma optimize("", on)
-// round to the nearest integer, halves to even
-static inline double RoundEven(float f)
+// FUNCTION: LOGS 0x10131010
+float LOG_10131010(float f)
 {
-    double r = floor(f);
-    double d = f - r;
-    if (d > 0.5 || (d == 0.5 && fmod(r, 2.0) != 0.0))
-        r += 1.0;
+    int old, cw;
+    float r;
+    __asm {
+        fstcw word ptr cw
+        mov ebx, cw
+        mov old, ebx
+        and cw, 0xf3ff          // round to nearest
+        fldcw word ptr cw
+        fld f
+        frndint
+        fstp r
+        fldcw word ptr old
+    }
     return r;
 }
 
-// STUB: LOGS 0x10131010 original is hand written assembly (ebp frame), logic reproduced in C
-float LOG_10131010(float f)
-{
-    return (float)RoundEven(f);
-}
-
-// STUB: LOGS 0x10131040 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x10131040
 int LOG_10131040(float f)
 {
-    return (int)RoundEven(f);
+    int old, cw, r;
+    __asm {
+        fstcw word ptr cw
+        mov ebx, cw
+        mov old, ebx
+        and cw, 0xf3ff          // round to nearest
+        fldcw word ptr cw
+        fld f
+        fistp r
+        fldcw word ptr old
+    }
+    return r;
 }
 
 // single precision, round to nearest
-// STUB: LOGS 0x101397d0 original is hand written assembly (ebp frame), logic reproduced in C
+// FUNCTION: LOGS 0x101397d0
 void COM_fpu_set()
 {
-    _controlfp(_PC_24 | _RC_NEAR, _MCW_PC | _MCW_RC);
+    int cw;
+    __asm {
+        fstcw word ptr cw
+        and cw, 0xfffff0ff          // round to nearest, 24 bit precision
+        fldcw word ptr cw
+    }
 }

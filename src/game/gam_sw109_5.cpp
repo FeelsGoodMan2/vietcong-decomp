@@ -280,12 +280,19 @@ extern s_GAM_hidden g_107776f0;
 extern __int64 g_10779148;
 extern float g_10777714;
 
-// STUB: GAME 0x101384b0 original uses inline asm for the call
+// FUNCTION: GAME 0x101384b0
 void GAM_ReturnedFromPause()
 {
     INP_Clear(1);
     __int64 t;
-    ((void (__stdcall *)(__int64 *))(g_107776f0.m_8 - 0xcb3445fa))(&t);
+    void *p = &t;
+    __asm {
+        push p
+        mov eax, offset g_107776f0
+        mov eax, [eax + 8]
+        sub eax, 0xcb3445fa
+        call eax
+    }
     g_10779148 = t;
     g_10777714 = 0.0f;
 }

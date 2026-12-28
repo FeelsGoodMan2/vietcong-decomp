@@ -44,7 +44,8 @@ static __forceinline unsigned char LZW_iOutput(s_LZW *s, unsigned int key)
 {
     if (s->m_codePos >= s->m_codeMax)
         return 0;
-    *(unsigned int *)(s->m_code + s->m_codePos) |= key << s->m_bitPos;
+    key <<= s->m_bitPos;
+    *(unsigned int *)(s->m_code + s->m_codePos) |= key;
     unsigned int n = s->m_bits + s->m_bitPos;
     s->m_codePos += n >> 3;
     s->m_bitPos = n & 7;
@@ -53,54 +54,100 @@ static __forceinline unsigned char LZW_iOutput(s_LZW *s, unsigned int key)
 
 static __forceinline unsigned char LZW_iInput(s_LZW *s, unsigned int *key)
 {
-    if (s->m_codePos > s->m_codeMax)
-        return 0;
-    unsigned int v = *(unsigned int *)(s->m_code + s->m_codePos) >> s->m_bitPos;
-    *key = v & ~(0xffffffff << s->m_bits);
-    unsigned int n = s->m_bits + s->m_bitPos;
-    s->m_bitPos = n & 7;
-    s->m_codePos += n >> 3;
-    return 1;
+    unsigned char r;
+    __asm {
+        mov edi, s
+        mov eax, [edi + 0x18]
+        cmp eax, [edi + 0x14]
+        jbe ok
+        mov r, 0
+        jmp done
+    ok:
+        mov esi, [edi + 0x10]
+        mov ebx, [esi + eax]
+        mov ecx, [edi + 0x2c]
+        shr ebx, cl
+        mov ecx, [edi + 0x28]
+        mov edx, -1
+        shl edx, cl
+        not edx
+        and ebx, edx
+        mov esi, key
+        mov [esi], ebx
+        add ecx, [edi + 0x2c]
+        mov eax, ecx
+        and eax, 7
+        mov [edi + 0x2c], eax
+        shr ecx, 3
+        add [edi + 0x18], ecx
+        mov r, 1
+    done:
+    }
+    return r;
 }
 
 // Writes the string of a key to the plain data. The string may overlap the place it is written to, so it has to be
 // copied byte by byte.
 static __forceinline unsigned char LZW_iComposeKey(s_LZW *s, unsigned int key, unsigned int *len)
 {
+    unsigned int pos = s->m_dataPos;
     if (key >= s->m_nKey)
         return 0;
     if (key < 0x100) {
-        if (s->m_dataPos >= s->m_dataMax)
+        if (pos >= s->m_dataMax)
             return 0;
-        s->m_data[s->m_dataPos] = (unsigned char)key;
+        s->m_data[pos] = (unsigned char)key;
         *len = 1;
     } else {
-        s_LZW_key *k = &s->m_keys[key];
-        unsigned int n = k->m_len;
-        unsigned char *src = k->m_p;
-        if (n + s->m_dataPos > s->m_dataMax)
+        unsigned int n = s->m_keys[key].m_len;
+        unsigned char *src = s->m_keys[key].m_p;
+        if (n + pos > s->m_dataMax)
             return 0;
-        unsigned char *dst = s->m_data + s->m_dataPos;
-        for (unsigned int i = n; i; i--)
-            *dst++ = *src++;
+        unsigned char *dst = s->m_data + pos;
+        __asm {
+            mov ecx, n
+            mov edi, dst
+            mov esi, src
+            rep movsb
+        }
         *len = n;
     }
     return 1;
 }
 
+static __forceinline void LZW_Clear(unsigned int n, void *p)
+{
+    __asm {
+        mov edi, p
+        mov ecx, n
+        mov ebx, ecx
+        xor eax, eax
+        shr ecx, 2
+        rep stosd
+        shr ebx, 1
+        jnc nobyte
+        stosb
+    nobyte:
+        shr ebx, 1
+        jnc done
+        stosw
+    done:
+    }
+}
+
 // Packs until the end of the data or until the ratio gets worse four times; then the best state is taken back.
-// STUB: LOGS 0x1008c810 the original clears the buffer and moves the bits in inline assembler
+// STUB: LOGS 0x1008c810 asm buffer clear written; registers differ
 unsigned char LOG_1008c810(s_LZW *s)
 {
     unsigned int dataStart = s->m_dataPos;
-    unsigned int codeStart = s->m_codePos;
     float last = 0.0f;
     float best = 0.0f;
     int tries = 4;
+    unsigned int codeStart = s->m_codePos;
     s->m_decode = 0;
     if (s->m_codePos > s->m_codeMax)
         return 0;
-    memset(s->m_code + s->m_codePos, 0, s->m_codeMax - s->m_codePos);
+    LZW_Clear(s->m_codeMax - codeStart, &s->m_code[codeStart]);
     unsigned int dataPos = s->m_dataPos;
     unsigned int codePos = s->m_codePos;
     unsigned char ok = LOG_1008c6d0(s);
@@ -121,11 +168,13 @@ unsigned char LOG_1008c810(s_LZW *s)
                 if (!node)
                     break;
                 unsigned char c = *p;
-                while (node && node->m_c != c)
+                while (node->m_c != c) {
                     node = node->m_next;
-                if (!node)
-                    break;
+                    if (!node)
+                        goto out;
+                }
             }
+out:
             ok &= LZW_iOutput(s, key);
             if (!ok)
                 printf("\n Selhala funkce LZW_iOutput\n");
@@ -138,7 +187,7 @@ unsigned char LOG_1008c810(s_LZW *s)
             if (s->m_bits > 16)
                 break;
             if ((s->m_nKey & 0x1ff) == 0x1ff) {
-                float ratio = (float)(s->m_dataPos - dataStart) / (float)(int)(s->m_codePos - codeStart);
+                float ratio = (float)(s->m_dataPos - dataStart) / (s->m_codePos - codeStart);
                 if (ratio < last) {
                     if (--tries == 0) {
                         if (saved.m_nKey)
@@ -156,8 +205,10 @@ unsigned char LOG_1008c810(s_LZW *s)
             }
         }
     }
-    if (s->m_codePos < s->m_codeMax)
-        *(unsigned int *)(s->m_code + s->m_codePos) &= ~(0xffffffff << s->m_bitPos);
+    if (s->m_codePos < s->m_codeMax) {
+        unsigned int *w = (unsigned int *)(s->m_code + s->m_codePos);
+        *w &= ~(0xffffffff << s->m_bitPos);
+    }
     ok &= LZW_iOutput(s, 0x100);
     if (s->m_bitPos)
         s->m_codePos++;
@@ -166,7 +217,7 @@ unsigned char LOG_1008c810(s_LZW *s)
     return ok;
 }
 
-// STUB: LOGS 0x1008cab0 the original moves the bits and copies the strings in inline assembler
+// FUNCTION: LOGS 0x1008cab0
 unsigned char LOG_1008cab0(s_LZW *s)
 {
     unsigned int dataPos = s->m_dataPos;
@@ -200,9 +251,9 @@ unsigned char LOG_1008cab0(s_LZW *s)
                 printf("\n Selhala funkce LZW_AddKey\n");
         }
         prevPos = s->m_dataPos;
-        s->m_dataPos += len;
         prevLen = len;
         prevKey = key;
+        s->m_dataPos += len;
     }
     if (s->m_bitPos)
         s->m_codePos++;

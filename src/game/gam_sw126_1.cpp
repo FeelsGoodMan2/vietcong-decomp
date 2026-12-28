@@ -1,6 +1,7 @@
 // Swarm 126: GUI locked lists and string helpers.
 #include <windows.h>
 #include <string.h>
+#include "asmmem.h"
 
 struct s_GUI_ent {
     s_GUI_ent *m_next;
@@ -29,37 +30,60 @@ struct s_DL_list;
 struct s_DL_node;
 int DL_Insert(s_DL_list *l, s_DL_node *n, int where, unsigned int data); // 0x10022110
 
-// STUB: GAME 0x100222b0 inline asm memset in the original
+static __forceinline int ListLock(s_GUI_list *q)
+{
+    if (q->m_lock != INVALID_HANDLE_VALUE) {
+        DWORD r = WaitForSingleObject(q->m_lock, INFINITE);
+        if (r) {
+            if (r == WAIT_TIMEOUT)
+                return 2;
+            return 3;
+        }
+    }
+    return 0;
+}
+
+static __forceinline void ListUnlock(s_GUI_list *q)
+{
+    HANDLE h = q->m_lock;
+    if (h != INVALID_HANDLE_VALUE)
+        ReleaseMutex(h);
+}
+
+static __forceinline HANDLE CreateMutexChecked()
+{
+    HANDLE h = CreateMutexA(0, 0, 0);
+    if (h != (HANDLE)0x198 && !h)
+        return 0;
+    return h;
+}
+
+// FUNCTION: GAME 0x100222b0
 int GAM_100222b0(int list, int id, int val, int where)
 {
     s_GUI_list *q = (s_GUI_list *)list;
     s_GUI_ent *n = (s_GUI_ent *)operator new(sizeof(s_GUI_ent));
     if (n) {
-        memset(n, 0, sizeof(s_GUI_ent));
-        if (q->m_lock != INVALID_HANDLE_VALUE) {
-            int e = WaitForSingleObject(q->m_lock, INFINITE);
-            if (e) {
-                int r = e != WAIT_TIMEOUT ? 3 : 2;
-                operator delete(n);
-                return r;
-            }
+        AsmMemFill(n, 1, sizeof(s_GUI_ent), 0);
+        int e = ListLock(q);
+        if (e) {
+            operator delete(n);
+            return e;
         }
         if (q->m_closing) {
-            if (q->m_lock != INVALID_HANDLE_VALUE)
-                ReleaseMutex(q->m_lock);
+            ListUnlock(q);
             operator delete(n);
             return 0xf;
         }
-        n->m_val = val;
         n->m_ref = 1;
         n->m_id = id;
+        n->m_val = val;
         n->m_event = 0;
         if (where != -2) {
             if (where != -1) {
                 int r = DL_Insert((s_DL_list *)q, (s_DL_node *)n, -5, where);
                 if (r) {
-                    if (q->m_lock != INVALID_HANDLE_VALUE)
-                        ReleaseMutex(q->m_lock);
+                    ListUnlock(q);
                     return r;
                 }
             } else {
@@ -83,30 +107,25 @@ int GAM_100222b0(int list, int id, int val, int where)
             q->m_tail = n;
         }
         q->m_num++;
-        if (q->m_lock != INVALID_HANDLE_VALUE)
-            ReleaseMutex(q->m_lock);
+        ListUnlock(q);
     }
     return 0;
 }
 
-// STUB: GAME 0x10022420 inline asm memset in the original
+// FUNCTION: GAME 0x10022420
 int GAM_10022420(int list, int id, int val, int where, int data)
 {
     s_GUI_list *q = (s_GUI_list *)list;
     s_GUI_ent *n = (s_GUI_ent *)operator new(sizeof(s_GUI_ent));
     if (n) {
-        memset(n, 0, sizeof(s_GUI_ent));
-        if (q->m_lock != INVALID_HANDLE_VALUE) {
-            int e = WaitForSingleObject(q->m_lock, INFINITE);
-            if (e) {
-                int r = e != WAIT_TIMEOUT ? 3 : 2;
-                operator delete(n);
-                return r;
-            }
+        AsmMemFill(n, 1, sizeof(s_GUI_ent), 0);
+        int e = ListLock(q);
+        if (e) {
+            operator delete(n);
+            return e;
         }
         if (q->m_closing) {
-            if (q->m_lock != INVALID_HANDLE_VALUE)
-                ReleaseMutex(q->m_lock);
+            ListUnlock(q);
             operator delete(n);
             return 0xf;
         }
@@ -116,32 +135,27 @@ int GAM_10022420(int list, int id, int val, int where, int data)
         n->m_val = val;
         int r = DL_Insert((s_DL_list *)q, (s_DL_node *)n, where, data);
         if (r) {
-            if (q->m_lock != INVALID_HANDLE_VALUE)
-                ReleaseMutex(q->m_lock);
+            ListUnlock(q);
             operator delete(n);
             return r;
         }
         q->m_num++;
-        if (q->m_lock != INVALID_HANDLE_VALUE)
-            ReleaseMutex(q->m_lock);
+        ListUnlock(q);
     }
     return 0;
 }
 
-// STUB: GAME 0x100227f0 inline asm memcpy and frame pointer in the original
+// STUB: GAME 0x100227f0 asm array remove written; registers differ around it
 int GUI_ListUnref(s_GUI_list *q, unsigned int id)
 {
     unsigned int idx;
     s_GUI_ent *w;
-    if (q->m_lock != INVALID_HANDLE_VALUE) {
-        int e = WaitForSingleObject(q->m_lock, INFINITE);
-        if (e)
-            return e != WAIT_TIMEOUT ? 3 : 2;
-    }
+    int e = ListLock(q);
+    if (e)
+        return e;
     unsigned int n = q->m_num;
     if (!n) {
-        if (q->m_lock != INVALID_HANDLE_VALUE)
-            ReleaseMutex(q->m_lock);
+        ListUnlock(q);
         return 0xc;
     }
     s_GUI_ent **t = q->m_sorted;
@@ -172,16 +186,17 @@ int GUI_ListUnref(s_GUI_list *q, unsigned int id)
             if (w->m_id == id)
                 goto found;
     }
-    if (q->m_lock != INVALID_HANDLE_VALUE)
-        ReleaseMutex(q->m_lock);
+    ListUnlock(q);
     return 3;
 found:
     if (--w->m_ref == 0) {
         s_GUI_ent **s = q->m_sorted;
         if (s) {
             unsigned int cnt = q->m_num;
-            if (idx + 1 < cnt)
-                memcpy(&s[idx], &s[idx + 1], (cnt - idx - 1) * 4);
+            if (idx + 1 < cnt) {
+                int bytes = (cnt - idx - 1) * 4;
+                AsmMemCopy(&s[idx], &s[idx + 1], bytes);
+            }
         }
         if (w->m_prev)
             w->m_prev->m_next = w->m_next;
@@ -192,8 +207,7 @@ found:
         else
             q->m_tail = w->m_prev;
         q->m_num--;
-        if (q->m_lock != INVALID_HANDLE_VALUE)
-            ReleaseMutex(q->m_lock);
+        ListUnlock(q);
         if (q->m_free)
             q->m_free(w->m_id, w->m_val);
         HANDLE ev = w->m_event;
@@ -204,62 +218,71 @@ found:
             SetEvent(ev);
         return 0;
     }
-    if (q->m_lock != INVALID_HANDLE_VALUE)
-        ReleaseMutex(q->m_lock);
+    ListUnlock(q);
     return 0;
 }
 
-// STUB: GAME 0x10022ba0 inline asm strlen/strcpy in the original
+// STUB: GAME 0x10022ba0 inline asm string copy written; one xor is placed 4 lines earlier
 int GAM_10022ba0(int list, int id, int str)
 {
     s_GUI_list *q = (s_GUI_list *)list;
-    char *s = (char *)str;
     if (q->m_lock != INVALID_HANDLE_VALUE) {
         int e = WaitForSingleObject(q->m_lock, INFINITE);
         if (e)
             return e != WAIT_TIMEOUT ? 3 : 2;
     }
-    s_GUI_ent *w;
-    for (w = q->m_head; w; w = w->m_next)
-        if (w->m_id == id)
-            break;
-    if (!w) {
-        if (q->m_lock != INVALID_HANDLE_VALUE)
-            ReleaseMutex(q->m_lock);
-        return 3;
+    for (s_GUI_ent *w = q->m_head; w; w = w->m_next) {
+        if (w->m_id == id) {
+            if (w->m_data)
+                operator delete(w->m_data);
+            if (str) {
+                w->m_size = AsmStrLen((char *)str) + 1;
+                w->m_data = (char *)operator new(w->m_size);
+                AsmStrCopy(w->m_data, (char *)str);
+            } else {
+                w->m_data = 0;
+                w->m_size = 0;
+            }
+            if (q->m_lock == INVALID_HANDLE_VALUE)
+                return 0;
+            return ReleaseMutex(q->m_lock) ? 0 : 3;
+        }
     }
-    if (w->m_data)
-        operator delete(w->m_data);
-    if (s) {
-        int len = strlen(s);
-        w->m_size = len + 1;
-        char *d = (char *)operator new(len + 1);
-        w->m_data = d;
-        if (d)
-            strcpy(d, s);
-    } else {
-        w->m_data = 0;
-        w->m_size = 0;
-    }
-    if (q->m_lock == INVALID_HANDLE_VALUE)
-        return 0;
-    return ReleaseMutex(q->m_lock) ? 0 : 3;
+    if (q->m_lock != INVALID_HANDLE_VALUE)
+        ReleaseMutex(q->m_lock);
+    return 3;
 }
 
-// STUB: GAME 0x10022cb0 inline asm memset in the original
+// FUNCTION: GAME 0x10022cb0
 int GAM_10022cb0(int fn, int threaded)
 {
     s_GUI_list *q = (s_GUI_list *)operator new(sizeof(s_GUI_list));
+    void *p = q;
     if (!q)
         return 0;
-    memset(q, 0, sizeof(s_GUI_list));
+    unsigned int n = sizeof(s_GUI_list);
+    __asm {
+        xor eax, eax
+        mov edi, p
+        or edi, edi
+        je cleared
+        mov ebx, n
+        mov ecx, ebx
+        shr ecx, 2
+        rep stosd
+        and ebx, 3
+        je cleared
+        mov ecx, ebx
+        rep stosb
+    cleared:
+    }
     if (threaded) {
-        q->m_lock = CreateMutexA(0, FALSE, 0);
+        q->m_lock = CreateMutexChecked();
         if (!q->m_lock) {
             operator delete(q);
             return 0;
         }
-        q->m_event = CreateMutexA(0, FALSE, 0);
+        q->m_event = CreateMutexChecked();
         if (!q->m_event) {
             if (q->m_lock != INVALID_HANDLE_VALUE)
                 CloseHandle(q->m_lock);
@@ -276,35 +299,68 @@ int GAM_10022cb0(int fn, int threaded)
     return (int)q;
 }
 
-// STUB: GAME 0x10023250 inline asm strlen and repe cmpsb in the original
+// FUNCTION: GAME 0x10023250
 int GAM_StrCmpI(const char *a, const char *b)
 {
-    unsigned int la = a ? strlen(a) : 0;
-    unsigned int lb = b ? strlen(b) : 0;
-    if (lb == la && !lb)
-        return 0;
-    unsigned int n = lb;
-    if (lb >= la)
-        n = la;
-    if (!lb)
-        return 1;
-    if (!la)
-        return 2;
-    unsigned int i;
-    for (i = 0; i + 1 < n && a[i] == b[i]; i++)
-        ;
-    if ((unsigned char)a[i] > (unsigned char)b[i])
-        return 1;
-    if ((unsigned char)a[i] < (unsigned char)b[i])
-        return 2;
-    if (la > lb)
-        return 1;
-    if (la == lb)
-        return 0;
-    return 2;
+    int r;
+    __asm {
+        mov edi, a
+        xor ebx, ebx
+        or edi, edi
+        je len2
+        mov ecx, -1
+        xor eax, eax
+        repne scasb
+        mov ebx, -2
+        sub ebx, ecx
+    len2:
+        mov edi, b
+        xor edx, edx
+        or edi, edi
+        je compare
+        mov ecx, -1
+        xor eax, eax
+        repne scasb
+        mov edx, -2
+        sub edx, ecx
+    compare:
+        mov ecx, edx
+        cmp ecx, ebx
+        jne differ
+        or ecx, ecx
+        je equal
+    differ:
+        jb shorter
+        mov ecx, ebx
+    shorter:
+        or edx, edx
+        je greater
+        or ebx, ebx
+        je less
+        mov edi, a
+        mov esi, b
+        repe cmpsb
+        mov al, [edi - 1]
+        cmp al, [esi - 1]
+        ja greater
+        jb less
+        cmp ebx, edx
+        ja greater
+        je equal
+    less:
+        mov r, 2
+        jmp done
+    greater:
+        mov r, 1
+        jmp done
+    equal:
+        mov r, 0
+    done:
+    }
+    return r;
 }
 
-// STUB: GAME 0x10023750 inline asm strlen in the original
+// FUNCTION: GAME 0x10023750
 int GAM_RegSetStr(HKEY k, const char *n, const char *s)
 {
     char empty = 0;
@@ -312,5 +368,18 @@ int GAM_RegSetStr(HKEY k, const char *n, const char *s)
         return 5;
     if (!s)
         s = &empty;
-    return RegSetValueExA(k, n, 0, 1, (const BYTE *)s, strlen(s) + 1) ? 0xff : 0;
+    int l;
+    __asm {
+        xor eax, eax
+        mov l, eax
+        mov edi, s
+        or edi, edi
+        je done
+        mov ecx, -1
+        repne scasb
+        mov l, -2
+        sub l, ecx
+    done:
+    }
+    return RegSetValueExA(k, n, 0, 1, (const BYTE *)s, l + 1) ? 0xff : 0;
 }

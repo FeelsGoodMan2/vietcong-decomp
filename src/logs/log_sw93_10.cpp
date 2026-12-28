@@ -118,17 +118,35 @@ static inline uint DP8_GetHost(void *h, void *id, s_Dp8Host *out)
     s_Dp8Host *p;
     for (p = c->m_hosts; p; p = p->m_next)
         if (p->m_id == id)
-            break;
-    if (!p) {
-        if (g_10efce00)
-            LOG_10092a40(h, 1);
-        return 3;
-    }
+            goto found;
+    if (g_10efce00)
+        LOG_10092a40(h, 1);
+    return 3;
+found:
     *out = *p;
     return DP8_Unlock(h);
 }
 
-// STUB: LOGS 0x10095260 original hashes the password with inline asm (lodsb/loop), hence its frame pointer; emutest OK
+static __forceinline ulong DP8_Hash(char *s)
+{
+    ulong v = LOG_1012efe0(s);
+    __asm {
+        xor ebx, ebx
+        mov esi, s
+        mov eax, ebx
+        mov ecx, v
+    next:
+        lodsb
+        rol ebx, 5
+        and al, 0x7f
+        add ebx, eax
+        loop next
+        mov v, ebx
+    }
+    return v;
+}
+
+// STUB: LOGS 0x10095260 asm password hash written; registers differ
 uint LOG_10095260(s_NetProvider *h, void *id, t_NetGameInit *g)
 {
     s_Dp8Conn *c = 0;
@@ -147,7 +165,7 @@ uint LOG_10095260(s_NetProvider *h, void *id, t_NetGameInit *g)
     s_Dp8Conn conn;
     s_Dp8AppDesc desc;
     ulong hash;
-    int res[2];
+    int res[1];
     int size;
     void *handle;
     if (c->m_isServer) {
@@ -180,17 +198,8 @@ uint LOG_10095260(s_NetProvider *h, void *id, t_NetGameInit *g)
     desc.m_instance = host.m_instance;
     LOG_10130670(&hash, 4);
     {
-        char *s = g->m_password;
-        if (s && *s) {
-            int len = LOG_1012efe0(s);
-            ulong sum = 0;
-            int i = 0;
-            do {
-                sum = _rotl(sum, 5);
-                sum += s[i++] & 0x7f;
-            } while (--len);
-            hash = sum;
-        }
+        if (g->m_password && *g->m_password)
+            hash = DP8_Hash(g->m_password);
     }
     ev = LOG_10130a80(0);
     if (!ev) {
@@ -212,7 +221,7 @@ uint LOG_10095260(s_NetProvider *h, void *id, t_NetGameInit *g)
     {
         HRESULT hr = conn.m_client->Connect(&desc, host.m_address, conn.m_devAddr[0], 0, 0, &hash, 4, (void *)async, &handle, 0);
         if (hr != 0x15800e && hr != 0x80158150) {
-            r = hr >= 0 ? 0 : 0xff;
+            r = hr < 0 ? 0xff : 0;
             NET_Trace("!NET_DP8_JoinGame(0x%04d) #9", h);
             goto release;
         }

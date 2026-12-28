@@ -137,27 +137,68 @@ I3D_obj *LOG_100e6be0(s_NOD *n, uint *out); // 0x100e6be0
 void LOG_100e6c70(s_NOD *n, int show); // 0x100e6c70
 int COM_TXT_strings_same(char *a, char *b); // 0x10138610
 
-// compares the float bits as integers, as the original does
-static __forceinline int SphereInFrustum(const s_sphere &s)
-{
-    for (int i = 0; i < 6; i++) {
-        float d = g_10fa69c8[i].x * s.m_pos.x + g_10fa69c8[i].y * s.m_pos.y + g_10fa69c8[i].z * s.m_pos.z + g_10fe6d70[i];
-        if (*(int *)&d >= *(const int *)&s.m_r)
-            return 0;
-    }
-    return 1;
-}
-
 static __forceinline int IsHeadName(s_NOD *n)
 {
     return COM_TXT_strings_same(n->m_name, "0A_head") || COM_TXT_strings_same(n->m_name, "0B_head") ||
            COM_TXT_strings_same(n->m_name, "0C_head");
 }
 
-// STUB: LOGS 0x100e6cf0 frustum test is inline asm in the original
+static __forceinline bool SphereInPlanes(float r, c_Vector3 *pos, void *normals0, float *dists0)
+{
+    void *normals = normals0;
+    float *dists = dists0;
+    bool inside;
+    __asm {
+        fld r
+        fchs
+        mov eax, pos
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        mov ebx, r
+        mov ecx, 6
+        mov edx, 1
+        mov esi, dists
+        mov edi, normals
+        push eax
+    plane:
+        fld dword ptr [edi]
+        fmul st(0), st(1)
+        fld dword ptr [edi + 4]
+        fmul st(0), st(3)
+        faddp st(1), st(0)
+        fld dword ptr [edi + 8]
+        fmul st(0), st(4)
+        add edi, 12
+        faddp st(1), st(0)
+        fadd dword ptr [esi]
+        fcom st(4)
+        add esi, 4
+        fstp dword ptr [esp]
+        cmp [esp], ebx                  // compares the bits of the two floats
+        jge outside
+        dec ecx
+        jnz plane
+        _emit 0x3d                      // cmp eax, imm32: swallows the next instruction
+        _emit 0
+        _emit 0
+    outside:
+        mov dl, 0
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        fstp dword ptr [esp]
+        pop eax
+        mov inside, dl
+    }
+    return inside;
+}
+
+// STUB: LOGS 0x100e6cf0 asm frustum test written; registers differ in the C++ part
 void REN_Render_Nod_Iske(s_RenderBuffer_nod_iske *buf, ulong mode)
 {
     s_sphere s;
+    uint out;
     if (buf->m_iske->m_nodOnly) {
         REN_RenderNOD(buf->m_iske->m_nodOnly, 0);
         buf->m_iske->SetTransformAttObjs(1);
@@ -172,7 +213,7 @@ void REN_Render_Nod_Iske(s_RenderBuffer_nod_iske *buf, ulong mode)
         int visible = 0;
         if (iske->m_lod->m_cur < iske->m_lod->m_n && iske->m_col->GetBound(&s)) {
             g_10ff0a50++;
-            visible = SphereInFrustum(s) && LOG_100e86b0(&s);
+            visible = SphereInPlanes(s.m_r, &s.m_pos, &g_10fa69c8, (float *)&g_10fe6d70) && LOG_100e86b0(&s);
         }
         if (!visible) {
             buf->m_iske->SetTransformAttObjs(1);
@@ -219,7 +260,6 @@ void REN_Render_Nod_Iske(s_RenderBuffer_nod_iske *buf, ulong mode)
         if (w > 0.01f && (!iske->m_lod || !iske->m_lod->m_cur))
             LOG_10091f70(iske->m_skel, w);
         if (buf->m_iske->m_a8) {
-            uint out;
             I3D_obj *o = LOG_100e6be0(buf->m_nod, &out);
             if (o)
                 o->Send(out, &buf->m_iske->m_ac);

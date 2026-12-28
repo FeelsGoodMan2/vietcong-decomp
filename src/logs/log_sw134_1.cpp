@@ -393,8 +393,7 @@ void LOG_10099780(short *in, ulong samples, char *out, ulong *outLen)
     *outLen = pos;
 }
 
-#pragma optimize("y", off)
-// STUB: LOGS 0x10099840 original uses inline asm (loop instruction) for the sample sums
+// FUNCTION: LOGS 0x10099840
 ulong LOG_10099840(void *data, ulong n, ulong rate, ulong bits, ulong window, ulong thresh, s_NSP_InputLevel *l)
 {
     if (bits != 16 && bits != 8)
@@ -403,48 +402,88 @@ ulong LOG_10099840(void *data, ulong n, ulong rate, ulong bits, ulong window, ul
     if (l && l->m_thresh < thresh && l->m_thresh)
         t = l->m_thresh;
     ulong limit = ((t >> 1) + 5) * window;
-    ulong sum = 0;
-    ulong v = 0;
+    ulong sum;
     if (bits == 16) {
-        char *p = (char *)data + 1;
-        ulong i = window;
-        do {
-            signed char c = *p;
-            p += 2;
-            if (c < 0)
-                c = -c;
-            v = (unsigned char)c;
-            sum += v;
-        } while (--i);
-        int back = -(int)(window * 2);
-        for (i = n - window; i && sum < limit; i--) {
-            signed char c = p[back];
-            if (c < 0)
-                c = -c;
-            sum -= (unsigned char)c;
-            c = *p;
-            if (c < 0)
-                c = -c;
-            sum += (unsigned char)c;
-            p += 2;
+        __asm {
+            mov esi, data
+            mov ecx, window
+            inc esi                 // high bytes of the 16 bit samples
+            xor eax, eax
+            xor ebx, ebx
+        first16:
+            mov al, [esi]
+            add esi, 2
+            test al, 0x80
+            je positive1
+            neg al
+        positive1:
+            add ebx, eax
+            loop first16
+            mov edx, window
+            shl edx, 1
+            neg edx
+            mov ecx, n
+            sub ecx, window
+            je done16
+        slide16:
+            cmp ebx, limit
+            jae done16
+            mov al, [esi + edx]
+            test al, 0x80
+            je positive2
+            neg al
+        positive2:
+            sub ebx, eax
+            mov al, [esi]
+            test al, 0x80
+            je positive3
+            neg al
+        positive3:
+            add ebx, eax
+            add esi, 2
+            loop slide16
+        done16:
+            mov sum, ebx
         }
     } else if (bits == 8) {
-        unsigned char *p = (unsigned char *)data;
-        ulong i = window;
-        do {
-            unsigned char c = *p++;
-            c = c >= 0x80 ? c - 0x80 : -(c - 0x80);
-            sum += c;
-        } while (--i);
-        int back = -(int)window;
-        for (i = n - window; i && sum < limit; i--) {
-            unsigned char c = p[back];
-            c = c >= 0x80 ? c - 0x80 : -(c - 0x80);
-            sum -= c;
-            c = *p;
-            c = c >= 0x80 ? c - 0x80 : -(c - 0x80);
-            sum += c;
-            p++;
+        __asm {
+            mov esi, data
+            mov ecx, window
+            xor eax, eax
+            xor ebx, ebx
+        first8:
+            mov al, [esi]
+            inc esi
+            sub al, 0x80
+            jae positive4
+            neg al
+        positive4:
+            add ebx, eax
+            loop first8
+            mov edx, window
+            neg edx
+            mov ecx, n
+            sub ecx, window
+            je done8
+        slide8:
+            cmp ebx, limit
+            jae done8
+            mov al, [esi + edx]
+            sub al, 0x80
+            jae positive5
+            neg al
+        positive5:
+            sub ebx, eax
+            mov al, [esi]
+            sub al, 0x80
+            jae positive6
+            neg al
+        positive6:
+            add ebx, eax
+            inc esi
+            loop slide8
+        done8:
+            mov sum, ebx
         }
     }
     if (l) {

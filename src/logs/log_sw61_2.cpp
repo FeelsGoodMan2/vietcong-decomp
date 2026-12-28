@@ -32,7 +32,7 @@ unsigned long LOG_1012f0a0(char *s); // 0x1012f0a0
 unsigned int LOG_101306a0(char *d, char *s); // 0x101306a0
 
 // makes room for one pointer at pos
-static inline void OpenSlot(unsigned int pos)
+static __forceinline void OpenSlot(unsigned int pos)
 {
     unsigned int n = g_10241040;
     s_BFdirItem **old = g_10241044;
@@ -46,11 +46,24 @@ static inline void OpenSlot(unsigned int pos)
             LOG_1012ef80(t, old, pos * 4);
     } else {
         t = 0;
-        d = old;
+        d = g_10241044;
     }
-    // the original copies backwards with std / rep movsd
-    for (unsigned int i = n; i > pos; i--)
-        d[i] = old[i - 1];
+    __asm {
+        mov ecx, n
+        sub ecx, pos
+        jbe done
+        mov esi, old
+        mov edi, n
+        sub esi, 4
+        shl edi, 2
+        add esi, edi
+        add edi, d
+        pushf
+        std
+        rep movsd
+        popf
+    done:
+    }
     if (t) {
         if (g_10241044)
             HeapFree(g_110cb9f0, 0, g_10241044);
@@ -58,7 +71,7 @@ static inline void OpenSlot(unsigned int pos)
     }
 }
 
-// STUB: LOGS 0x100195a0 the original has inline asm (std; rep movsd) in the array insert
+// FUNCTION: LOGS 0x100195a0
 int LOG_100195a0(s_BFdir *dir, char *name, s_BFdirItem **out)
 {
     unsigned int len = LOG_1012f0a0(name);
@@ -68,8 +81,8 @@ int LOG_100195a0(s_BFdir *dir, char *name, s_BFdirItem **out)
     if (used > dir->m_commit) {
         if (used > 0x4000000)
             return 0;
-        char *p = dir->m_buf + dir->m_commit;
-        if (VirtualAlloc(p, 0x8000, MEM_COMMIT, PAGE_READWRITE) != dir->m_buf + dir->m_commit)
+        void *p = VirtualAlloc(dir->m_buf + dir->m_commit, 0x8000, MEM_COMMIT, PAGE_READWRITE);
+        if (p != dir->m_buf + dir->m_commit)
             return 0;
         dir->m_commit += 0x8000;
     }
@@ -81,17 +94,18 @@ int LOG_100195a0(s_BFdir *dir, char *name, s_BFdirItem **out)
     unsigned int pos = 1;
     LOG_100194d0(it->m_name, &pos);
     if (dir->m_item[pos]) {
-        switch (LOG_1012f010(name, dir->m_item[pos]->m_name)) {
-        case 0:
+        int r = LOG_1012f010(name, dir->m_item[pos]->m_name);
+        if (r) {
+            if (r != 1) {
+                if (r == -1)
+                    OpenSlot(pos);
+            } else {
+                pos++;
+                OpenSlot(pos);
+            }
+        } else {
             *out = 0;
             return 1;
-        case 1:
-            pos++;
-            OpenSlot(pos);
-            break;
-        case -1:
-            OpenSlot(pos);
-            break;
         }
     }
     dir->m_item[pos] = it;

@@ -127,100 +127,6 @@ int I3D_Driver::Vf005()
     return 1;
 }
 
-struct PD8_importBgra {
-    BYTE *data;                     // +0x00
-    UINT width;                     // +0x04
-    UINT height;                    // +0x08
-    UINT x;                         // +0x0c
-    UINT y;                         // +0x10
-};
-
-// Original used inline asm for RGB565 conversion; written in portable C++.
-// STUB: PD3D8 0x10008170 original uses inline asm for RGB565 loop
-void I3D_Driver::Vf055(int a)
-{
-    IDirect3DSurface8 *bb;
-    g_sceneResult = g_d3dDevice->GetBackBuffer(0, 0, &bb);
-    if (FAILED(g_sceneResult)) {
-        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 001");
-        return;
-    }
-
-    D3DSURFACE_DESC desc;
-    g_sceneResult = bb->GetDesc(&desc);
-    if (FAILED(g_sceneResult)) {
-        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 002");
-        bb->Release();
-        return;
-    }
-
-    if (desc.Format != D3DFMT_X8R8G8B8 && desc.Format != D3DFMT_R5G6B5) {
-        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() - unknown data format");
-        bb->Release();
-        return;
-    }
-
-    const PD8_importBgra *r = (const PD8_importBgra *)a;
-    if (desc.Width < r->x || desc.Height < r->y) {
-        bb->Release();
-        return;
-    }
-
-    RECT rc;
-    rc.left = r->x;
-    rc.top = r->y;
-    rc.right = (r->x + r->width > desc.Width) ? desc.Width : (r->x + r->width);
-    rc.bottom = (r->y + r->height > desc.Height) ? desc.Height : (r->y + r->height);
-
-    D3DLOCKED_RECT lr;
-    g_sceneResult = bb->LockRect(&lr, &rc, 0);
-    if (FAILED(g_sceneResult)) {
-        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 003");
-        bb->Release();
-        return;
-    }
-
-    UINT copyW = rc.right - rc.left;
-    UINT copyH = rc.bottom - rc.top;
-    const BYTE *src = r->data + ((rc.top - r->y) * r->width + (rc.left - r->x)) * 4;
-    BYTE *dst = (BYTE *)lr.pBits;
-
-    switch (desc.Format) {
-    case D3DFMT_X8R8G8B8: {
-        UINT rowBytes = copyW * 4;
-        for (UINT y = 0; y < copyH; y++) {
-            memcpy(dst, src, rowBytes);
-            src += r->width * 4;
-            dst += lr.Pitch;
-        }
-        break;
-    }
-    case D3DFMT_R5G6B5: {
-        UINT srcStep = (r->width - copyW) * 4;
-        int dstStep = lr.Pitch - copyW * 2;
-        for (UINT y = 0; y < copyH; y++) {
-            for (UINT x = 0; x < copyW; x++) {
-                WORD px = (WORD)(((src[2] & 0xf8) << 8) | ((src[1] & 0xfc) << 3) | (src[0] >> 3));
-                *(WORD *)dst = px;
-                src += 4;
-                dst += 2;
-            }
-            src += srcStep;
-            dst += dstStep;
-        }
-        break;
-    }
-    default:
-        COM_message("I3D_Driver::ImportBGRAtoBackBuf: unknown format: %d", desc.Format);
-        break;
-    }
-
-    g_sceneResult = bb->UnlockRect();
-    if (FAILED(g_sceneResult))
-        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 004");
-    bb->Release();
-}
-
 struct PD8_getBgra {
     UINT x;                         // +0x00
     UINT y;                         // +0x04
@@ -229,8 +135,8 @@ struct PD8_getBgra {
     BYTE *data;                     // +0x10
 };
 
-// Original used inline asm for RGB565 conversion; written in portable C++.
-// STUB: PD3D8 0x10008470 original uses inline asm for RGB565 loop
+// Stands before 0x10008170, which is where VC6 merges its exits the way the original does.
+// FUNCTION: PD3D8 0x10008470
 void I3D_Driver::Vf056(int a)
 {
     const PD8_getBgra *r = (const PD8_getBgra *)a;
@@ -277,32 +183,57 @@ void I3D_Driver::Vf056(int a)
         return;
     }
 
-    const BYTE *src = (const BYTE *)lr.pBits;
-    BYTE *dst = r->data;
 
     switch (desc.Format) {
     case D3DFMT_X8R8G8B8: {
-        UINT rowBytes = r->width * 4;
+    const BYTE *src = (const BYTE *)lr.pBits;
+    BYTE *dst = r->data;
         for (UINT y = 0; y < r->height; y++) {
-            memcpy(dst, src, rowBytes);
+            memcpy(dst, src, r->width * 4);
+            dst += r->width * 4;
             src += lr.Pitch;
-            dst += rowBytes;
         }
         break;
     }
     case D3DFMT_R5G6B5: {
-        int srcStep = lr.Pitch - r->width * 2;
-        for (UINT y = 0; y < r->height; y++) {
-            for (UINT x = 0; x < r->width; x++) {
-                WORD px = *(const WORD *)src;
-                dst[0] = (BYTE)(px << 3);
-                dst[1] = (BYTE)((px >> 3) & 0xfc);
-                dst[2] = (BYTE)((px >> 8) & 0xf8);
-                dst[3] = 0xff;
-                src += 2;
-                dst += 4;
-            }
-            src += srcStep;
+        const BYTE *s565 = (const BYTE *)lr.pBits;
+        BYTE *d565 = r->data;
+        UINT rows = r->height;
+        UINT cols = r->width;
+        int dstPitch = cols * 4;
+        int srcStep;
+        __asm {
+            mov esi, s565
+            mov edi, d565
+            mov ebx, lr.Pitch
+            mov ecx, cols
+            shl ecx, 1
+            sub ebx, ecx
+            mov srcStep, ebx
+            mov ebx, dstPitch
+            mov ecx, cols
+            shl ecx, 2
+            sub ebx, ecx
+            mov edx, rows
+        row:
+            mov ecx, cols
+        pixel:
+            lodsw
+            shl eax, 3
+            stosb
+            shr eax, 6
+            and al, 0xfc
+            stosb
+            shr eax, 5
+            and al, 0xf8
+            stosb
+            mov al, 0xff
+            stosb
+            loop pixel
+            add esi, srcStep
+            add edi, ebx
+            dec edx
+            jnz row
         }
         break;
     }
@@ -317,31 +248,209 @@ void I3D_Driver::Vf056(int a)
     bb->Release();
 }
 
-// Original used inline asm for vertical flip & RGB565->BGR24; written in portable C++.
-// STUB: PD3D8 0x100089f0 original uses inline asm for row flip and RGB565 conversion
+struct PD8_importBgra {
+    BYTE *data;                     // +0x00
+    UINT width;                     // +0x04
+    UINT height;                    // +0x08
+    UINT x;                         // +0x0c
+    UINT y;                         // +0x10
+};
+
+// STUB: PD3D8 0x10008170 asm RGB565 loop written; esi and edi are swapped in the C++ part
+void I3D_Driver::Vf055(int a)
+{
+    const PD8_importBgra *r;
+    UINT copyW, copyH, srcW;
+    BYTE *dst;
+    const BYTE *src;
+    IDirect3DSurface8 *bb;
+    g_sceneResult = g_d3dDevice->GetBackBuffer(0, 0, &bb);
+    if (FAILED(g_sceneResult)) {
+        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 001");
+        return;
+    }
+
+    D3DSURFACE_DESC desc;
+    g_sceneResult = bb->GetDesc(&desc);
+    if (FAILED(g_sceneResult)) {
+        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 002");
+        goto end;
+    }
+
+    if (desc.Format != D3DFMT_X8R8G8B8 && desc.Format != D3DFMT_R5G6B5) {
+        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() - unknown data format");
+        goto end;
+    }
+
+    r = (const PD8_importBgra *)a;
+    if (desc.Width < r->x || desc.Height < r->y)
+        goto end;
+
+    RECT rc;
+    rc.left = r->x;
+    rc.top = r->y;
+    rc.right = (r->x + r->width > desc.Width) ? desc.Width : (r->x + r->width);
+    rc.bottom = (r->y + r->height > desc.Height) ? desc.Height : (r->y + r->height);
+
+    D3DLOCKED_RECT lr;
+    g_sceneResult = bb->LockRect(&lr, &rc, 0);
+    if (FAILED(g_sceneResult)) {
+        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 003");
+        bb->Release();
+        return;
+    }
+
+    copyW = rc.right - rc.left;
+    copyH = rc.bottom - rc.top;
+    dst = (BYTE *)lr.pBits;
+    srcW = r->width;
+    src = r->data + ((rc.top - r->y) * srcW + (rc.left - r->x)) * 4;
+
+    switch (desc.Format) {
+    case D3DFMT_X8R8G8B8: {
+        UINT rowBytes = copyW << 2;
+        for (UINT y = 0; y < copyH; y++) {
+            memcpy(dst, src, rowBytes);
+            dst += lr.Pitch;
+            src += r->width * 4;
+        }
+        break;
+    }
+    case D3DFMT_R5G6B5: {
+        int srcPitch = srcW * 4;
+        int srcStep, dstStep;
+        __asm {
+            mov esi, src
+            mov edi, dst
+            mov eax, lr.Pitch
+            mov ebx, copyW
+            shl ebx, 1
+            sub eax, ebx
+            mov dstStep, eax
+            mov eax, srcPitch
+            mov ebx, copyW
+            shl ebx, 2
+            sub eax, ebx
+            mov srcStep, eax
+            mov edx, copyH
+            mov ebx, 0xfc
+        row:
+            mov ecx, copyW
+        pixel:
+            mov eax, [esi]
+            mov ebx, 0xfc
+            shl ax, 5
+            and bl, [esi + 1]
+            shr eax, 8
+            add esi, 4
+            and eax, 0xf81f
+            shl ebx, 3
+            or eax, ebx
+            stosw
+            loop pixel
+            add esi, srcStep
+            add edi, dstStep
+            dec edx
+            jnz row
+        }
+        break;
+    }
+    default:
+        COM_message("I3D_Driver::ImportBGRAtoBackBuf: unknown format: %d", desc.Format);
+        break;
+    }
+
+    g_sceneResult = bb->UnlockRect();
+    if (FAILED(g_sceneResult))
+        LG(1, "I3D_Driver::ImportBGRAtoBackBuf() 004");
+end:
+    bb->Release();
+}
+
+static __forceinline BOOL MovieDirExists(char *path)
+{
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(path, &fd);
+    if (h == INVALID_HANDLE_VALUE)
+        return FALSE;
+    FindClose(h);
+    return TRUE;
+}
+
+static __forceinline void FlipRows(BYTE *dst, const BYTE *src, UINT row)
+{
+    UINT n = row / 4;
+    __asm {
+        mov edi, dst
+        mov esi, src
+        mov eax, row
+        mul g_1006295c
+        add esi, eax
+        mov edx, g_1006295c
+    next:
+        sub esi, row
+        mov ecx, n
+        rep movsd
+        sub esi, row
+        dec edx
+        jnz next
+    }
+}
+
+static __forceinline void Conv565(BYTE *dst, const BYTE *src, UINT dstPitch, UINT srcPitch)
+{
+    int skip;
+    __asm {
+        mov esi, src
+        mov edi, dst
+        mov ebx, srcPitch
+        mov ecx, g_10062960
+        shl ecx, 1
+        sub ebx, ecx
+        mov skip, ebx
+        mov ebx, dstPitch
+        mov eax, g_10062960
+        mov ecx, 3
+        mul ecx
+        sub ebx, eax
+        mov edx, g_1006295c
+    row:
+        mov ecx, g_10062960
+    pixel:
+        lodsw
+        shl eax, 3
+        stosb
+        shr eax, 6
+        and al, 0xfc
+        stosb
+        shr eax, 5
+        and al, 0xf8
+        stosb
+        loop pixel
+        add esi, skip
+        add edi, ebx
+        dec edx
+        jnz row
+    }
+}
+
+// STUB: PD3D8 0x100089f0 asm row flip and RGB565 loop written; order of the failure blocks differs
 void I3D_Driver::Vf145()
 {
     g_movieActive = !g_movieActive;
-    char path[320];
+    char path[256];
     if (g_movieActive) {
-        WIN32_FIND_DATAA fd;
         g_movieFrame = 0;
         g_movieNum = 0;
-        for (;;) {
+        do {
             g_movieNum++;
             sprintf(path, "%s\\%04d\\*.*", "capture", g_movieNum);
-            HANDLE h = FindFirstFileA(path, &fd);
-            if (h == INVALID_HANDLE_VALUE)
-                break;
-            FindClose(h);
-        }
+        } while (MovieDirExists(path));
         sprintf(path, "%s\\%04d", "capture", g_movieNum);
         COM_CreateDirectory(path);
 
-        g_movieBuf.m_base = NULL;
+        memset(&g_movieBuf, 0, sizeof(g_movieBuf));
         g_movieBuf.m_reserved = 0x18000000;
-        g_movieBuf.m_committed = 0;
-        g_movieBuf.m_used = 0;
         g_movieBuf.m_base = VirtualAlloc(NULL, 0x18000000, MEM_RESERVE, PAGE_READWRITE);
         if (!g_movieBuf.m_base)
             COM_message("I3D_Driver::MOVIE_StartStop - cannot reserve memory");
@@ -349,21 +458,26 @@ void I3D_Driver::Vf145()
     }
 
     IDirect3DSurface8 *bb;
-    if (FAILED(g_d3dDevice->GetBackBuffer(0, 0, &bb))) {
-        COM_message("I3D_Driver::MOVIE_StartStop - cannot obtain BackBuffer parameters");
-        return;
-    }
-
     D3DSURFACE_DESC desc;
+    UINT bppBytes;
+    BYTE *tmp16;
+    if (SUCCEEDED(g_d3dDevice->GetBackBuffer(0, 0, &bb))) {
     g_sceneResult = bb->GetDesc(&desc);
 
-    UINT bppBytes = 0;
-    BYTE *tmp16 = NULL;
-    if (desc.Format == D3DFMT_X8R8G8B8) {
-        bppBytes = 3;
-    } else if (desc.Format == D3DFMT_R5G6B5) {
+    switch (desc.Format) {
+    case D3DFMT_R5G6B5:
         bppBytes = 2;
         tmp16 = (BYTE *)HeapAlloc(g_heap, 0, g_1006295c * g_10062960 * 3);
+        break;
+    case D3DFMT_X8R8G8B8:
+        bppBytes = 3;
+        tmp16 = NULL;
+        break;
+    }
+
+    } else {
+        COM_message("I3D_Driver::MOVIE_StartStop - cannot obtain BackBuffer parameters");
+        return;
     }
 
     UINT frameBytes = g_1006295c * g_10062960 * bppBytes;
@@ -373,34 +487,10 @@ void I3D_Driver::Vf145()
     for (unsigned int f = 0; f < g_movieFrame; f++) {
         sprintf(path, "%s\\%04d\\%04d.bmp", "capture", g_movieNum, f);
         if (tmp16) {
-            UINT row16 = g_10062960 * 2;
-            const BYTE *s = src + row16 * g_1006295c;
-            BYTE *d = tmp16;
-            for (int y = 0; y < g_1006295c; y++) {
-                s -= row16;
-                memcpy(d, s, row16);
-                d += row16;
-            }
-            const WORD *p16 = (const WORD *)tmp16;
-            BYTE *p24 = rgbBuf;
-            for (int y2 = 0; y2 < g_1006295c; y2++) {
-                for (int x = 0; x < g_10062960; x++) {
-                    WORD px = *p16++;
-                    p24[0] = (BYTE)(px << 3);
-                    p24[1] = (BYTE)((px >> 3) & 0xfc);
-                    p24[2] = (BYTE)((px >> 8) & 0xf8);
-                    p24 += 3;
-                }
-            }
+            FlipRows(tmp16, src, g_10062960 * 2);
+            Conv565(rgbBuf, tmp16, g_10062960 * 3, g_10062960 * 2);
         } else {
-            UINT row24 = g_10062960 * 3;
-            const BYTE *s = src + row24 * g_1006295c;
-            BYTE *d = rgbBuf;
-            for (int y = 0; y < g_1006295c; y++) {
-                s -= row24;
-                memcpy(d, s, row24);
-                d += row24;
-            }
+            FlipRows(rgbBuf, src, g_10062960 * 3);
         }
         COM_BMP_Save(path, rgbBuf, g_10062960, g_1006295c, 24);
         src += frameBytes;

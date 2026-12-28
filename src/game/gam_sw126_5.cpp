@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <string.h>
 #include <stdlib.h>
+#include "asmmem.h"
 
 extern char g_102217f8[];
 
@@ -67,49 +68,47 @@ int GAM_FileLoad(unsigned char *name, unsigned char **data, int *size)
     return 0;
 }
 
-// STUB: GAME 0x10021d10 inline asm strlen in the original
+// FUNCTION: GAME 0x10021d10
 int GAM_10021d10(int *out, char *s)
 {
-    int count = 0;
-    int res = 5;
+    unsigned int count = 0;
     int total = 0;
-    unsigned int len = s ? strlen(s) : 0;
-    unsigned int pos[3];
-    if (len > 0) {
-        for (unsigned int i = 0; i < len; i++) {
-            if (s[i] == ':') {
-                if (count == 2)
-                    goto done;
-                pos[count++] = i;
-                s[i] = 0;
-            }
-        }
-        if (count) {
-            int v;
-            if (count == 1) {
-                if ((res = GUI_ParseInt(&v, s)) != 0 || v < 0)
-                    goto done;
-                total = v * 60;
-                if ((res = GUI_ParseInt(&v, s + pos[0] + 1)) != 0 || v < 0)
-                    goto done;
-                total += v;
-            } else if (count == 2) {
-                if ((res = GUI_ParseInt(&v, s)) != 0 || v < 0)
-                    goto done;
-                int h = v * 3600;
-                if ((res = GUI_ParseInt(&v, s + pos[0] + 1)) != 0 || v < 0)
-                    goto done;
-                total = h + v * 60;
-                if ((res = GUI_ParseInt(&v, s + pos[0] + 2)) != 0 || v < 0)
-                    goto done;
-                total += v;
-            }
-            *out = total;
-done:
-            for (int k = 0; k < count; k++)
-                s[pos[k]] = ':';
-            return res;
+    int res = 5;
+    unsigned int pos[2];
+    int v;
+    unsigned int len = AsmStrLen(s);
+    for (unsigned int i = 0; i < len; i++) {
+        if (s[i] == ':') {
+            if (count == 2)
+                goto done;
+            pos[count] = i;
+            count++;
+            s[i] = 0;
         }
     }
-    return 5;
+    if (!count)
+        return 5;
+    if (count == 1) {
+        if ((res = GUI_ParseInt(&v, s)) != 0 || v < 0)
+            goto done;
+        total = v * 60;
+        if ((res = GUI_ParseInt(&v, s + pos[0] + 1)) != 0 || v < 0)
+            goto done;
+        total += v;
+    } else if (count == 2) {
+        if ((res = GUI_ParseInt(&v, s)) != 0 || v < 0)
+            goto done;
+        total = v * 3600;
+        if ((res = GUI_ParseInt(&v, s + pos[0] + 1)) != 0 || v < 0)
+            goto done;
+        total += v * 60;
+        if ((res = GUI_ParseInt(&v, s + pos[0] + 2)) != 0 || v < 0)
+            goto done;
+        total += v;
+    }
+    *out = total;
+done:
+    for (unsigned int k = 0; k < count; k++)
+        s[pos[k]] = ':';
+    return res;
 }

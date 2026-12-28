@@ -8,12 +8,10 @@ int GAM_Delete(void *p);                            // 0x10023c60
 int GAM_10023b60(int a, int b, int c);              // 0x10023b60
 int GAM_10023ba0(int a, int b);                     // 0x10023ba0
 
-// STUB: GAME 0x10004c70 inline asm blend loop in the original
+// FUNCTION: GAME 0x10004c70
 void GAM_10004c70(unsigned int *db, int dw, int dh, int dx, int dy, unsigned int *sb, int sw,
                   int sh, int sx, int sy, int w, int h)
 {
-    unsigned char *d = (unsigned char *)db;
-    unsigned char *s = (unsigned char *)sb;
     if (dw < 1 || dh < 1 || sw < 1 || sh < 1)
         return;
     RECT a, b;
@@ -27,48 +25,96 @@ void GAM_10004c70(unsigned int *db, int dw, int dh, int dx, int dy, unsigned int
     b.bottom = sy + h;
     if (!GAM_ClipRect(&a, &b))
         return;
-    RECT c, e;
+    RECT c;
     c.left = 0;
     c.top = 0;
     c.right = dw;
     c.bottom = dh;
-    e.left = dx;
-    e.top = dy;
-    e.right = dx + w;
-    e.bottom = dy + h;
-    if (!GAM_ClipRect(&c, &e))
+    b.left = dx;
+    b.top = dy;
+    b.right = dx + w;
+    b.bottom = dy + h;
+    if (!GAM_ClipRect(&c, &b))
         return;
-    int cw = a.right - a.left;
-    if (c.right - c.left < cw)
-        cw = c.right - c.left;
-    int ch = a.bottom - a.top;
-    if (c.bottom - c.top < ch)
-        ch = c.bottom - c.top;
-    unsigned char *dp = d + (c.top * dw + c.left) * 4;
-    unsigned char *sp = s + (a.top * sw + a.left) * 4;
-    int dskip = (dw - cw) * 4;
-    int sskip = (sw - cw) * 4;
-    do {
-        int i = cw;
-        do {
-            unsigned int al = sp[3];
-            if (al) {
-                if (!dp[3] || al == 0xff) {
-                    *(unsigned int *)dp = *(unsigned int *)sp;
-                } else {
-                    unsigned int inv = 256 - al;
-                    unsigned int a1 = al + 1;
-                    dp[0] = (unsigned char)((sp[0] * a1 + dp[0] * inv) >> 8);
-                    dp[1] = (unsigned char)((sp[1] * a1 + dp[1] * inv) >> 8);
-                    dp[2] = (unsigned char)((sp[2] * a1 + dp[2] * inv) >> 8);
-                }
-            }
-            sp += 4;
-            dp += 4;
-        } while (--i);
-        sp += sskip;
-        dp += dskip;
-    } while (--ch);
+    w = a.right - a.left;
+    if (c.right - c.left < w)
+        w = c.right - c.left;
+    h = a.bottom - a.top;
+    int ch = c.bottom - c.top;
+    if (ch < h)
+        h = ch;
+    db = db + (c.top * dw + c.left);
+    sb = sb + (a.top * sw + a.left);
+    dw = (dw - w) * 4;
+    sw = (sw - w) * 4;
+    int rows, cols;
+    __asm {
+        mov esi, sb
+        mov edi, db
+        xor eax, eax
+        mov ecx, h
+        mov rows, ecx
+    line:
+        mov ecx, w
+        mov cols, ecx
+    pixel:
+        xor ebx, ebx
+        xor ecx, ecx
+        mov bl, [esi + 3]
+        mov cl, [edi + 3]
+        or bl, bl
+        je next
+        or cl, cl
+        je copy
+        cmp bl, 0xff
+        jne blend
+    copy:
+        mov eax, [esi]
+        mov [edi], eax
+        jmp next
+    blend:
+        xor eax, eax
+        mov ecx, ebx
+        not cl
+        inc ecx
+        inc ebx
+        mov al, [esi]
+        mul ebx
+        mov sx, eax
+        xor eax, eax
+        mov al, [edi]
+        mul ecx
+        add eax, sx
+        shr eax, 8
+        mov [edi], al
+        mov al, [esi + 1]
+        mul ebx
+        mov sx, eax
+        xor eax, eax
+        mov al, [edi + 1]
+        mul ecx
+        add eax, sx
+        shr eax, 8
+        mov [edi + 1], al
+        mov al, [esi + 2]
+        mul ebx
+        mov sx, eax
+        xor eax, eax
+        mov al, [edi + 2]
+        mul ecx
+        add eax, sx
+        shr eax, 8
+        mov [edi + 2], al
+    next:
+        add esi, 4
+        add edi, 4
+        dec cols
+        jnz pixel
+        add esi, sw
+        add edi, dw
+        dec rows
+        jnz line
+    }
 }
 
 // STUB: GAME 0x10004e60 register use in the area-average loop
@@ -169,22 +215,47 @@ public:
     int m_h;                        // +0x1c
 };
 
-// STUB: GAME 0x100059c0 inline asm loop in the original
+// FUNCTION: GAME 0x100059c0
 void c_GAM_bitmap::Func_100059c0(int color)
 {
     unsigned int c2 = ((unsigned char *)&color)[2];
     unsigned int c1 = ((unsigned char *)&color)[1];
     unsigned int c0 = ((unsigned char *)&color)[0];
-    unsigned int n = m_h * m_w;
     unsigned char *p = m_bits;
+    unsigned int n = m_h * m_w;
+    unsigned int div3 = 0x2fe;
     if (n) {
-        do {
-            unsigned int sum = p[0] + p[1] + p[2];
-            p[0] = (unsigned char)(c0 * sum / 0x2fe);
-            p[1] = (unsigned char)(c1 * sum / 0x2fe);
-            p[2] = (unsigned char)(c2 * sum / 0x2fe);
-            p += 4;
-        } while (--n);
+        __asm {
+            mov esi, p
+            xor ebx, ebx
+            mov edi, esi
+            mov eax, ebx
+            mov ecx, n
+        next:
+            mov al, [esi]
+            mov ebx, eax
+            mov al, [esi + 1]
+            add ebx, eax
+            mov al, [esi + 2]
+            add ebx, eax
+            mov eax, c0
+            mul ebx
+            div div3
+            mov [edi], al
+            mov eax, c1
+            mul ebx
+            div div3
+            mov [edi + 1], al
+            mov eax, c2
+            mul ebx
+            div div3
+            mov [edi + 2], al
+            mov al, [esi + 3]
+            mov [edi + 3], al
+            add esi, 4
+            add edi, 4
+            loop next
+        }
     }
 }
 

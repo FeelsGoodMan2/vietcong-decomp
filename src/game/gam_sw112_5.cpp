@@ -27,6 +27,7 @@ public:
 };
 extern s_GAM_Init112 g_107776f0;
 extern void *g_10778468;                            // second counter hook
+extern int g_10777d28;
 extern int g_1020da7c;
 extern __int64 g_10777730, g_10779148;
 extern double g_10778460;                           // counter frequency
@@ -42,7 +43,44 @@ extern c_GAM_drv7 *g_1077748c;
 typedef int (__stdcall *t_GAM_counter)(__int64 *now);
 typedef int (__stdcall *t_GAM_hook)(__int64 *now, void **self);
 
-// STUB: GAME 0x1012aca0 the original calls the hook from inline asm, logic complete
+static __forceinline int TMR_ReadCounter(void *p)
+{
+    int ok;
+    __asm {
+        mov eax, offset g_10777d28
+        mov eax, [eax + 0x2b8]
+        and eax, 0x800
+        je plain
+        mov ecx, 0xc1f24313
+        mov edx, 0x73023341
+        mov esi, 0x40a76093
+    plain:
+        push p
+        mov eax, offset g_107776f0
+        mov eax, [eax + 8]
+        sub eax, 0xcb3445fa
+        call eax
+        mov ok, eax
+    }
+    return ok;
+}
+
+static __forceinline void TMR_CallHook(void *hook, void *p)
+{
+    __asm {
+        push ecx
+        push ecx
+        lea eax, hook
+        push eax
+        push p
+        call hook
+        test eax, eax
+        pop ecx
+        pop ecx
+    }
+}
+
+// STUB: GAME 0x1012aca0 asm timer calls written; stack slots of their two pointer arguments are swapped
 void GAM_1012aca0()
 {
     __int64 now;
@@ -50,21 +88,19 @@ void GAM_1012aca0()
     __int64 d;
     for (;;) {
         // the counter function is stored with an offset (copy protection of the original)
-        ok = ((t_GAM_counter)(g_107776f0.m_8 - 0xcb3445fa))(&now);
-        if (g_10778468 && g_1020da7c != 2) {
-            void *hook = g_10778468;
-            ((t_GAM_hook)hook)(&now, &hook);
-        }
+        ok = TMR_ReadCounter(&now);
+        if (g_10778468 && g_1020da7c != 2)
+            TMR_CallHook(g_10778468, &now);
         g_10778334 = (float)((now - g_10777730) / g_10778460);
-        d = now - g_10779148;
         g_10777730 = now;
-        if (!(g_10778f8c > 0.0f && 1.0f / g_10778f8c > d / g_10778460))
+        d = now - g_10779148;
+        if (!(g_10778f8c > 0.0f && d / g_10778460 < 1.0f / g_10778f8c))
             break;
     }
     g_10779148 = now;
     g_10777714 = (float)(d / g_10778460);
     g_1077927c -= g_10777714;
-    g_10777714 *= g_107aecc0 == 2 ? g_107ae320.Cur() : g_10778f94;
+    g_10777714 *= g_107aecc0 != 2 ? g_10778f94 : g_107ae320.Cur();
     g_10778160 = g_10777714;
     if (g_10778144 || g_10777fd8 || !g_10779150 || (g_107aecc0 == 2 && g_107ae98c))
         g_10777714 = 0.0f;

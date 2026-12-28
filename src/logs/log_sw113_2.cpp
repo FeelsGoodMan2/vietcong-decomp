@@ -1,159 +1,213 @@
 // logs.dll: string helpers that are inline assembly in the original (number parser, compare, wildcard match).
 #include <string.h>
+#include "asmmem.h"
 
 // 0x10130830: decimal string with '.' or ',' and optional '-' to float; 0 on success, 5 on a bad character.
-// STUB: LOGS 0x10130830 original is inline asm, logic only
-int LOG_10130830(float *v, char *s)
+// FUNCTION: LOGS 0x10130830
+int LOG_10130830(float *dest, char *s)
 {
-    int neg = 0;
+    int neg = 0, tmp, res;
     float val;
-    unsigned char *p = (unsigned char *)s;
-    unsigned int n = 0;
-    if (*p == '-') {
-        p++;
-        neg = 1;
+    __asm {
+        xor eax, eax
+        xor ebx, ebx
+        mov ecx, 10
+        mov edi, s
+        cmp byte ptr [edi], '-'
+        jne digits
+        inc edi
+        mov neg, 1
+    digits:
+        mov bl, [edi]
+        cmp bl, '.'
+        je point
+        cmp bl, ','
+        je point
+        or ebx, ebx
+        je whole
+        mul ecx
+        sub bl, '0'
+        jb bad
+        cmp bl, 9
+        ja bad
+        add eax, ebx
+        inc edi
+        jmp digits
+    point:
+        mov tmp, eax
+        fild tmp
+        fstp val
+        mov esi, 1
+        xor eax, eax
+        inc edi
+    fraction:
+        mov bl, [edi]
+        or ebx, ebx
+        je last
+        mul ecx
+        xchg esi, eax
+        mul ecx
+        xchg esi, eax
+        sub bl, '0'
+        jb bad
+        cmp bl, 9
+        ja bad
+        add eax, ebx
+        inc edi
+        jmp fraction
+    bad:
+        mov eax, 5
+        jmp done
+    whole:
+        mov tmp, eax
+        fild tmp
+        fstp val
+        jmp store
+    last:
+        or eax, eax
+        je store
+        mov tmp, eax
+        fild tmp
+        mov tmp, esi
+        fild tmp
+        fdivp st(1), st(0)
+        fld val
+        faddp st(1), st(0)
+        fstp val
+    store:
+        mov eax, val
+        test neg, 1
+        je positive
+        or eax, 0x80000000
+    positive:
+        mov edi, dest
+        mov [edi], eax
+        mov eax, 0
+    done:
+        mov res, eax
     }
-    for (;;) {
-        unsigned int c = *p;
-        if (c == '.' || c == ',')
-            break;
-        if (!c) {
-            val = (float)(int)n;
-            goto done;
-        }
-        n *= 10;
-        c -= '0';
-        if (c > 9)
-            return 5;
-        n += c;
-        p++;
-    }
-    {
-        val = (float)(int)n;
-        unsigned int scale = 1;
-        n = 0;
-        p++;
-        for (;;) {
-            unsigned int c = *p;
-            if (!c)
-                break;
-            n *= 10;
-            scale *= 10;
-            c -= '0';
-            if (c > 9)
-                return 5;
-            n += c;
-            p++;
-        }
-        if (n)
-            val = (float)((double)(int)n / (double)(int)scale + val);
-    }
-done:
-    unsigned int bits = *(unsigned int *)&val;
-    if (neg & 1)
-        bits |= 0x80000000;
-    *(unsigned int *)v = bits;
-    return 0;
+    return res;
 }
 
-static __forceinline int Str_Cmp(char *a, char *b)
-{
-    unsigned int la = 0;
-    if (a)
-        la = strlen(a);
-    unsigned int lb = 0;
-    if (b)
-        lb = strlen(b);
-    if (lb == la && !lb)
-        return 0;
-    if (!lb)
-        return 1;
-    if (!la)
-        return -1;
-    unsigned int n = lb < la ? lb : la;
-    int c = memcmp(a, b, n);
-    if (c > 0)
-        return 1;
-    if (c < 0)
-        return -1;
-    if (la > lb)
-        return 1;
-    if (la == lb)
-        return 0;
-    return -1;
-}
-
-// STUB: LOGS 0x1012f010 original is inline asm, logic only
+// FUNCTION: LOGS 0x1012f010
 int LOG_1012f010(char *a, char *b)
 {
-    return Str_Cmp(a, b);
+    int r;
+    __asm {
+        mov edi, a
+        xor ebx, ebx
+        or edi, edi
+        je len2
+        mov ecx, -1
+        xor eax, eax
+        repne scasb
+        mov ebx, -2
+        sub ebx, ecx
+    len2:
+        mov edi, b
+        xor edx, edx
+        or edi, edi
+        je compare
+        mov ecx, -1
+        xor eax, eax
+        repne scasb
+        mov edx, -2
+        sub edx, ecx
+    compare:
+        mov ecx, edx
+        cmp ecx, ebx
+        jne differ
+        or ecx, ecx
+        je equal
+    differ:
+        jb shorter
+        mov ecx, ebx
+    shorter:
+        or edx, edx
+        je greater
+        or ebx, ebx
+        je less
+        mov edi, a
+        mov esi, b
+        repe cmpsb
+        mov al, [edi - 1]
+        cmp al, [esi - 1]
+        ja greater
+        jb less
+        cmp ebx, edx
+        ja greater
+        je equal
+    less:
+        mov r, -1
+        jmp done
+    greater:
+        mov r, 1
+        jmp done
+    equal:
+        mov r, 0
+    done:
+    }
+    return r;
 }
 
-static __forceinline unsigned int Str_Copy(char *d, char *s)
+static __forceinline unsigned int StrCopyLen(char *d, const char *s)
 {
     unsigned int n = 0;
-    if (d) {
-        if (s) {
-            strcpy(d, s);
-            n = strlen(d);
-        } else {
-            d[0] = 0;
-        }
+    __asm {
+        mov edi, d
+        or edi, edi
+        je done
+        mov ebx, edi
+        mov esi, s
+        or esi, esi
+        jne next
+        mov byte ptr [edi], 0
+        jmp done
+    next:
+        mov al, [esi]
+        mov [edi], al
+        inc esi
+        inc edi
+        or al, al
+        jne next
+        sub edi, ebx
+        dec edi
+        mov n, edi
+    done:
     }
     return n;
 }
 
-static __forceinline void Str_Upper(char *s)
-{
-    for (; *s; s++)
-        if (*(unsigned char *)s >= 'a' && *(unsigned char *)s <= 'z')
-            *s -= 0x20;
-}
-
-// copy of s cut after the last backslash (empty when there is none)
-static __forceinline void Str_Dir(char *d, char *s)
-{
-    char *cut = 0;
-    char c;
-    char *o = d;
-    do {
-        c = *s++;
-        *o++ = c;
-        if (c == '\\')
-            cut = o;
-    } while (c);
-    if (cut)
-        *cut = 0;
-    else
-        d[0] = 0;
-}
-
 // 0x1012f5e0: does the file name match the mask ('*', '?'), both including the directory part.
-// STUB: LOGS 0x1012f5e0 original is inline asm, logic only
+// FUNCTION: LOGS 0x1012f5e0
 int LOG_1012f5e0(char *name, char *mask)
 {
+    int star = 0;
     char m[260];
     char n[260];
     char ndir[260];
     char mdir[260];
-    unsigned int ml = Str_Copy(m, mask);
-    unsigned int nl = Str_Copy(n, name);
+    unsigned int ml = StrCopyLen(m, mask);
+    unsigned int nl = StrCopyLen(n, name);
     if (ml > nl + 2)
         return 0;
-    Str_Upper(m);
-    Str_Upper(n);
-    Str_Dir(mdir, m);
-    Str_Dir(ndir, n);
-    if (Str_Cmp(mdir, ndir))
+    AsmStrUpper(m);
+    AsmStrUpper(n);
+    AsmStrDir(mdir, m);
+    AsmStrDir(ndir, n);
+    if (AsmStrCmp(mdir, ndir))
         return 0;
-    int star = 0;
     unsigned int i = 0;
     unsigned int j = 0;
     for (; i < ml; i++) {
         if (j >= nl)
             break;
         char c = m[i];
-        if (c == '*') {
+        if (c != '*') {
+            if (c != '?' && c != n[j])
+                return 0;
+            j++;
+        } else {
             if (!star) {
                 j = nl;
                 while (j > 0) {
@@ -167,17 +221,11 @@ int LOG_1012f5e0(char *name, char *mask)
             } else {
                 j = nl;
             }
-        } else if (c == '?' || c == n[j]) {
-            j++;
-        } else {
-            return 0;
         }
     }
     if (j < nl)
         return 0;
-    if (i >= ml)
-        return 1;
-    if (m[i] != '.' || m[i + 1] != '*')
+    if (i < ml && (m[i] != '.' || m[i + 1] != '*'))
         return 0;
     return 1;
 }

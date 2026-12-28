@@ -47,52 +47,86 @@ extern char g_10ff37e4[];
 int LOG_1012b2d0(SCRIPT *s, unsigned int a, unsigned int b, unsigned int c); // 0x1012b2d0
 void COM_EXCP_SetTxtProc(unsigned long i, char *txt); // 0x1013c2c0
 
-// Calls external function F with a copy of the script's arguments and stores the result.
-// The original does this with inline assembly (sub esp, SIZE; rep movsd; call F; add esp, SIZE). Here the
-// block of _alloca is the top of the stack, so the callee finds it as its arguments. A structure result
-// takes its address as one more argument, pushed below the block.
-#define CALL_EXTERN(F, ARGS, SIZE, RET, ISFLOAT, RETSIZE) \
-    void *p = _alloca(SIZE); \
-    if (SIZE > 0) \
-        memcpy(p, ARGS, SIZE); \
-    if (ISFLOAT > 0) { \
-        if (ISFLOAT == 1) \
-            *(float *)RET = ((float (*)())F)(); \
-        else \
-            *(double *)RET = ((double (*)())F)(); \
-    } else { \
-        switch (RETSIZE) { \
-        case 0: \
-            ((void (*)())F)(); \
-            break; \
-        case 1: \
-            *(char *)RET = ((char (*)())F)(); \
-            break; \
-        case 2: \
-            *(short *)RET = ((short (*)())F)(); \
-            break; \
-        case 4: \
-            *RET = ((int (*)())F)(); \
-            break; \
-        case 8: \
-            *(__int64 *)RET = ((__int64 (*)())F)(); \
-            break; \
-        default: \
-            ((void (*)(int *))F)(RET); \
-            break; \
-        } \
-    }
-
-// The interpreter loop calls through a function of its own, which releases the block after every call.
-static void SCR_CallExtern(void *fn, int *args, int size, int *ret, int isFloat, int retSize)
-{
-    CALL_EXTERN(fn, args, size, ret, isFloat, retSize)
-}
-
 #define S(T, i) (*(T *)&m_stack[m_sp - (i)])
 #define BP(T) (*(T *)&m_stack[m_bp + in->m_a])
 
-// STUB: LOGS 0x100f1380 complete logic; original calls externals with inline asm in the loop (ebp frame), ours through a helper with _alloca
+static __forceinline void SCR_PushArgs(int *args, int num, int first)
+{
+    int from = first;
+    __asm {
+        mov ecx, num
+        mov esi, args
+        mov eax, esp
+        add eax, from
+        mov edi, eax
+        rep movsd
+    }
+}
+
+static __forceinline void SCR_Call(void *fn, int *res, int isFloat, unsigned int retSize)
+{
+    if (isFloat > 0) {
+        if (isFloat == 1) {
+            __asm {
+                call fn
+                mov eax, res
+                fstp dword ptr [eax]
+            }
+        } else {
+            __asm {
+                call fn
+                mov eax, res
+                fstp qword ptr [eax]
+            }
+        }
+    } else {
+        switch (retSize) {
+        case 0:
+            __asm call fn
+            break;
+        case 1:
+            __asm {
+                call fn
+                mov edi, res
+                mov [edi], al
+            }
+            break;
+        case 2:
+            __asm {
+                call fn
+                mov edi, res
+                mov [edi], ax
+            }
+            break;
+        case 4:
+            __asm {
+                call fn
+                mov edi, res
+                mov [edi], eax
+            }
+            break;
+        case 8:
+            __asm {
+                call fn
+                mov edi, res
+                mov [edi], eax
+                mov eax, edi
+                add eax, 4
+                mov [eax], edx
+            }
+            break;
+        default:                        // a structure: its address is one more argument
+            __asm {
+                push res
+                call fn
+                pop ebx
+            }
+            break;
+        }
+    }
+}
+
+// STUB: LOGS 0x100f1380 asm external calls written; registers differ in the interpreter
 int SCRIPT::M_100f1380(int *params, int n)
 {
     m_stack = params;
@@ -757,11 +791,14 @@ int SCRIPT::M_100f1380(int *params, int n)
                     m_sp--;
                     n = m_stack[m_sp];
                 }
-                int size = n * 4;
-                int *args = &m_stack[m_sp - f->m_nRet - n];
+                int argSize = n * 4;
+                __asm sub esp, argSize
+                if (argSize > 0)
+                    SCR_PushArgs(&m_stack[m_sp - f->m_nRet - n], n, 0);
                 sprintf(g_10ff37e4, "%s - BEGIN", f->m_name);
                 COM_EXCP_SetTxtProc(4, g_10ff37e4);
-                SCR_CallExtern(f->m_value, args, size, &m_stack[m_sp - f->m_nRet], f->m_retFloat, f->m_retSize);
+                SCR_Call(f->m_value, &m_stack[m_sp - f->m_nRet], f->m_retFloat, f->m_retSize);
+                __asm add esp, argSize
                 sprintf(g_10ff37e4, "%s - END", f->m_name);
                 COM_EXCP_SetTxtProc(4, g_10ff37e4);
                 if (m_state == 0 || m_state == -1)
@@ -832,7 +869,7 @@ int SCRIPT::M_100f1380(int *params, int n)
     return m_state;
 }
 
-// STUB: LOGS 0x100f29a0 complete logic; original calls externals with inline asm, ours with _alloca; registers
+// STUB: LOGS 0x100f29a0 asm external calls written; registers differ in the interpreter
 int SCRIPT::M_100f29a0()
 {
     if (m_state == 0)
@@ -1477,11 +1514,12 @@ int SCRIPT::M_100f29a0()
                 m_sp--;
                 n = m_stack[m_sp];
             }
-            int size = n * 4;
-            int *args = &m_stack[m_sp - f->m_nRet - n];
-            void *fn = f->m_value;
-            int *ret = &m_stack[m_sp - f->m_nRet];
-            CALL_EXTERN(fn, args, size, ret, f->m_retFloat, f->m_retSize)
+            int argSize = n * 4;
+            __asm sub esp, argSize
+            if (argSize > 0)
+                SCR_PushArgs(&m_stack[m_sp - f->m_nRet - n], n, 0);
+            SCR_Call(f->m_value, &m_stack[m_sp - f->m_nRet], f->m_retFloat, f->m_retSize);
+            __asm add esp, argSize
             if (m_state == -999 || m_state == -2)
                 return m_state;
             m_state = -3;

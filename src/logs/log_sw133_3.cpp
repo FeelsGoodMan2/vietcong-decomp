@@ -1,5 +1,5 @@
 // logs.dll: depth buffer test of triangles and spheres. The original has its optimiser off here (inline assembly
-// in the pixel loops, written as the Scan helpers).
+// in the pixel loops).
 #include <math.h>
 
 typedef unsigned int uint;
@@ -36,65 +36,13 @@ extern s_ChkSpan g_10ff8ca8[];
 
 int LOG_10121c30(s_ChkTri *p); // 0x10121c30
 
-static int SpanLeft(s_ChkSpan *s, int xl)
-{
-    return s->cl ? s->x0 : xl;
-}
-
-static int SpanWidth(s_ChkSpan *s, int xl, int xr)
-{
-    return (s->cr ? s->x1 : xr) - (s->cl ? s->x0 : xl) + 1;
-}
-
-// one row of constant depth
-static int ScanRow(char *q, int z, int pix, int n)
-{
-    do {
-        if (z <= *(int *)q)
-            return 1;
-        q += pix;
-    } while (--n);
-    return 0;
-}
-
-static int ScanRect(char *q, int z, int pix, int stride, int w, int h)
-{
-    do {
-        if (ScanRow(q, z, pix, w))
-            return 1;
-        q += stride;
-    } while (--h);
-    return 0;
-}
-
-// one row, depth stepped from z by dz over dx pixels
-static int ScanLine(int *q, int z, int step, int dz, int dx)
-{
-    int n = dx + 1;
-    int e = dz * 2 - dx;
-    int dx2 = dx * 2;
-    do {
-        if (z <= *q)
-            return 1;
-        q++;
-        if (dx2) {
-            while (e > 0) {
-                z += step;
-                e -= dx2;
-            }
-            e += dz * 2;
-        }
-    } while (--n);
-    return 0;
-}
-
 #pragma optimize("", off)
 // is any pixel of a triangle in front of the depth buffer
-// STUB: LOGS 0x10122910 not optimised, the pixel loop is inline assembly in the original
+// FUNCTION: LOGS 0x10122910
 int LOG_10122910(void *v)
 {
     int unused, dx0l, cnt, dx15, pitchn, step0;
-    char *ptr;
+    char *pz;
     int ez1o, ez0, pix0, sx1, x1p, yyk, z1a5, sx09, x04;
     char *q;
     int z0az, dz0, stride6, dz1o, z1bp, e1h, dyt, e0l, z0be, sz14, z1, sz08, z0s, iv, nr;
@@ -156,24 +104,67 @@ int LOG_10122910(void *v)
             dyt <<= 1;
             stride6 = g_10ff8c8c->m_c;
             pix0 = g_10ff8c8c->m_8;
-            ptr = g_10ff8c8c->m_14 + x04 * pitchn + yyk * stride6;
+            pz = g_10ff8c8c->m_14 + x04 * pitchn + yyk * stride6;
             if (sx09 < 0)
-                pix0 = -pix0;
+                __asm neg pix0
             cnt++;
             while (cnt) {
                 unused = 0;
-                q = ptr;
+                q = pz;
                 if (x1p == x04) {
-                    if (z0s <= *(int *)q)
-                        goto visible;
+                    __asm {
+                        mov eax, z0s
+                        mov edi, q
+                        cmp eax, [edi]
+                        jle visible
+                    }
                 } else {
-                    step0 = (uint)z1 < (uint)z0s ? -1 : 1;
-                    if (ScanLine((int *)q, z0s, step0, (z1 - z0s) * step0, x1p - x04))
-                        goto visible;
+                    __asm {
+                        mov eax, z0s
+                        mov esi, z1
+                        mov ecx, 1
+                        sub esi, eax
+                        jae up
+                        neg ecx
+                        neg esi
+                    up:
+                        mov step0, ecx
+                        shl esi, 1
+                        mov edi, x1p
+                        sub edi, x04
+                        mov edx, esi
+                        sub edx, edi
+                        mov ecx, edi
+                        inc ecx
+                        shl edi, 1
+                        mov ebx, q
+                        push ebp                    // the step of the depth in ebp
+                        mov ebp, step0
+                    pixel:
+                        cmp eax, [ebx]
+                        jle hit
+                        add ebx, 4
+                        or edi, edi
+                        je next
+                    climb:
+                        cmp edx, 0
+                        jle flat
+                        add eax, ebp
+                        sub edx, edi
+                        jmp climb
+                    flat:
+                        add edx, esi
+                    next:
+                        loop pixel
+                        pop ebp
+                    }
                 }
                 if (dyt) {
                     while (e0l > 0) {
-                        ptr += pix0;
+                        __asm {
+                            mov eax, pix0
+                            add pz, eax
+                        }
                         x04 += sx09;
                         e0l -= dyt;
                     }
@@ -195,18 +186,23 @@ int LOG_10122910(void *v)
                     ez1o += dz1o;
                 }
                 yyk++;
-                ptr += stride6;
+                __asm {
+                    mov eax, stride6
+                    add pz, eax
+                }
                 cnt--;
             }
         }
     }
     return 0;
+hit:
+    __asm pop ebp
 visible:
     return 1;
 }
 
 // is any pixel of a sphere (a filled circle of one depth) in front of the depth buffer
-// STUB: LOGS 0x10122ce0 not optimised, four pixel loops are inline assembly in the original
+// FUNCTION: LOGS 0x10122ce0
 int LOG_10122ce0(void *v)
 {
     int y, erh, x, zh, topm, w, d;
@@ -380,8 +376,25 @@ int LOG_10122ce0(void *v)
                         int wr;
                         q = g_10ff8c8c->m_14 + g_10ff8a80[i]->x0 * pixo + g_10ff8a80[i]->y * g_10ff8c8c->m_c;
                         wr = g_10ff8a80[i]->x1 - g_10ff8a80[i]->x0;
-                        if (ScanRect(q, zh, pixo, stridev, wr + 1, hj + 1))
-                            goto visible;
+                        __asm {
+                            mov edx, hj
+                            inc edx
+                            mov esi, q
+                            mov eax, zh
+                            mov ebx, pixo
+                        row1:
+                            mov ecx, wr
+                            inc ecx
+                            mov edi, esi
+                        pixel1:
+                            cmp eax, [edi]
+                            jle visible
+                            add edi, ebx
+                            loop pixel1
+                            add esi, stridev
+                            dec edx
+                            jnz row1
+                        }
                     } else {
                         int dyym, dx, dd, wr, dyu, cye, rr, xr7, cxx, r1, xlo;
                         cxx = g_10ff8a80[i]->x0;
@@ -391,7 +404,7 @@ int LOG_10122ce0(void *v)
                         dyu = y - cye;
                         dd = 1 - dyu;
                         dx = r1 * r1 - rr * rr;
-                        dyym = dyu + dyu - 2;
+                        dyym = dyu * 2 - 2;
                         xr7 = x + rr;
                         xlo = x - rr;
                         if (g_10ff8a80[i]->cl)
@@ -408,8 +421,18 @@ int LOG_10122ce0(void *v)
                                 wr -= g_10ff8a80[i]->x0;
                             else
                                 wr -= xlo;
-                            if (ScanRow(q, zh, pixo, wr + 1))
-                                goto visible;
+                            __asm {
+                                mov edi, q
+                                mov eax, zh
+                                mov ebx, pixo
+                                mov ecx, wr
+                                inc ecx
+                            pixel3:
+                                cmp eax, [edi]
+                                jle visible
+                                add edi, ebx
+                                loop pixel3
+                            }
                             while (dd < 0) {
                                 dd += dx;
                                 dx += 2;
@@ -417,14 +440,20 @@ int LOG_10122ce0(void *v)
                                     xr7++;
                                 if (xlo > 0) {
                                     if (!g_10ff8a80[i]->cl)
-                                        q -= pixo;
+                                        __asm {
+                                            mov eax, pixo
+                                            sub q, eax
+                                        }
                                     xlo--;
                                 }
                             }
                             dd -= dyym;
                             dyym -= 2;
                             cye++;
-                            q += stridev;
+                            __asm {
+                                mov eax, stridev
+                                add q, eax
+                            }
                             hj--;
                         }
                     }
@@ -590,23 +619,88 @@ int LOG_10122ce0(void *v)
                         int wr;
                         q = g_10ff8c8c->m_14 + g_10ff8a80[i]->x0 * pixo + g_10ff8a80[i]->y * g_10ff8c8c->m_c;
                         wr = g_10ff8a80[i]->x1 - g_10ff8a80[i]->x0;
-                        if (ScanRect(q, zh, pixo, -stridev, wr + 1, hj + 1))
-                            goto visible;
+                        __asm {
+                            mov edx, hj
+                            inc edx
+                            mov esi, q
+                            mov eax, zh
+                            mov ebx, pixo
+                        row2:
+                            mov ecx, wr
+                            inc ecx
+                            mov edi, esi
+                        pixel2:
+                            cmp eax, [edi]
+                            jle visible
+                            add edi, ebx
+                            loop pixel2
+                            sub esi, stridev
+                            dec edx
+                            jnz row2
+                        }
                     } else {
                         int dyym, dx, dd, dyu, rr, xr7, r1, xlo;
                         rr = g_10ff8a80[i]->r;
                         xr7 = x + rr;
                         xlo = x - rr;
-                        q = g_10ff8c8c->m_14 + SpanLeft(g_10ff8a80[i], xlo) * pixo + g_10ff8a80[i]->y * g_10ff8c8c->m_c;
+                        __asm {
+                            mov ebx, offset g_10ff8a80
+                            mov eax, i
+                            mov ebx, [ebx + eax * 4]
+                            mov ecx, g_10ff8c8c
+                            cmp dword ptr [ebx + 0x18], 0   // cl
+                            je openstart
+                            mov eax, [ebx]
+                            jmp start
+                        openstart:
+                            mov eax, xlo
+                        start:
+                            mov edx, pixo
+                            mul edx
+                            mov esi, eax
+                            mov eax, [ebx + 8]
+                            mov edx, [ecx + 0xc]
+                            mul edx
+                            add esi, eax
+                            add esi, [ecx + 0x14]
+                            mov q, esi
+                        }
                         r1 = rr + 1;
                         dyu = g_10ff8a80[i]->y - y;
                         dd = 1 - dyu;
                         dx = r1 * r1 - rr * rr;
-                        dyym = dyu + dyu - 2;
+                        dyym = dyu * 2 - 2;
                         hj++;
                         while (hj) {
-                            if (ScanRow(q, zh, pixo, SpanWidth(g_10ff8a80[i], xlo, xr7)))
-                                goto visible;
+                            __asm {
+                                mov ebx, offset g_10ff8a80
+                                mov eax, i
+                                mov ebx, [ebx + eax * 4]
+                                cmp dword ptr [ebx + 0x1c], 0   // cr
+                                je openright
+                                mov ecx, [ebx + 4]
+                                jmp left
+                            openright:
+                                mov ecx, xr7
+                            left:
+                                cmp dword ptr [ebx + 0x18], 0   // cl
+                                je openleft
+                                mov eax, [ebx]
+                                jmp width
+                            openleft:
+                                mov eax, xlo
+                            width:
+                                sub ecx, eax
+                                mov edi, q
+                                mov eax, zh
+                                mov ebx, pixo
+                                inc ecx
+                            pixel4:
+                                cmp eax, [edi]
+                                jle visible
+                                add edi, ebx
+                                loop pixel4
+                            }
                             while (dd < 0) {
                                 dd += dx;
                                 dx += 2;
@@ -614,13 +708,19 @@ int LOG_10122ce0(void *v)
                                     xr7++;
                                 if (xlo > 0) {
                                     if (!g_10ff8a80[i]->cl)
-                                        q -= pixo;
+                                        __asm {
+                                            mov eax, pixo
+                                            sub q, eax
+                                        }
                                     xlo--;
                                 }
                             }
                             dd -= dyym;
                             dyym -= 2;
-                            q -= stridev;
+                            __asm {
+                                mov eax, stridev
+                                sub q, eax
+                            }
                             hj--;
                         }
                     }

@@ -5,16 +5,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "driver.h"
+#include "fmtargs.h"
 
 // Original used inline asm to forward varargs to sprintf; written with vsprintf.
-// STUB: PD3D8 0x1000a770 original uses inline asm to forward varargs to sprintf
+// FUNCTION: PD3D8 0x1000a770
 void __cdecl I3D_Driver::Vf063(float x, float y, int fnt, float sx, float sy, DWORD color, const char *fmt, ...)
 {
     char buf[1000];
-    va_list ap;
-    va_start(ap, fmt);
-    vsprintf(buf, fmt, ap);
-    va_end(ap);
+    FMT_SPRINTF(buf, fmt)
     Vf062(x, y, fnt, sx, sy, color, buf);
 }
 
