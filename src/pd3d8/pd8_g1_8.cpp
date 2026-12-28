@@ -23,7 +23,7 @@ struct PD8_uniGlyph {
     unsigned short w;               // +0x06
 };
 
-// STUB: PD3D8 0x1000aa60 stack slot and float conversion order
+// FUNCTION: PD3D8 0x1000aa60
 int I3D_Driver::Vf068(const PD8_fontDesc *desc)
 {
     g_fontTex[9] = Vf101(desc->m_name, 0x11, 0);
@@ -39,24 +39,24 @@ int I3D_Driver::Vf068(const PD8_fontDesc *desc)
     g_1003ab38 = desc->m_04;
     g_fonts[9] = (PD8_font *)HeapAlloc(g_heap, 0, desc->m_count * sizeof(PD8_fontChar));
 
-    const PD8_uniGlyph *glyphs = (const PD8_uniGlyph *)desc->m_data;
     for (unsigned int i = 0; i < (unsigned int)desc->m_count; i++) {
-        PD8_fontChar *ch = &g_fonts[9]->m_chars[i];
-        ch->m_u0 = (float)glyphs[i].x;
-        ch->m_v0 = (float)glyphs[i].y;
-        ch->m_u1 = (float)(glyphs[i].x + glyphs[i].w);
-        ch->m_v1 = (float)(glyphs[i].y + (unsigned int)desc->m_04);
-        ch->m_width = (float)glyphs[i].w;
-        ch->m_height = (float)(unsigned int)desc->m_04;
-        ch->m_u0 *= invW;
-        ch->m_v0 *= invH;
-        ch->m_u1 *= invW;
-        ch->m_v1 *= invH;
+        g_fonts[9]->m_chars[i].m_u0 = (float)((const PD8_uniGlyph *)desc->m_data)[i].x;
+        g_fonts[9]->m_chars[i].m_v0 = (float)((const PD8_uniGlyph *)desc->m_data)[i].y;
+        g_fonts[9]->m_chars[i].m_u1 = (float)(((const PD8_uniGlyph *)desc->m_data)[i].x +
+                                                  ((const PD8_uniGlyph *)desc->m_data)[i].w);
+        g_fonts[9]->m_chars[i].m_v1 =
+            (float)(((const PD8_uniGlyph *)desc->m_data)[i].y + (unsigned int)desc->m_04);
+        g_fonts[9]->m_chars[i].m_width = (float)((const PD8_uniGlyph *)desc->m_data)[i].w;
+        g_fonts[9]->m_chars[i].m_height = (float)(unsigned int)desc->m_04;
+        g_fonts[9]->m_chars[i].m_u0 *= invW;
+        g_fonts[9]->m_chars[i].m_v0 *= invH;
+        g_fonts[9]->m_chars[i].m_u1 *= invW;
+        g_fonts[9]->m_chars[i].m_v1 *= invH;
     }
 
     memset(g_charMap, 0, sizeof(g_charMap) - sizeof(unsigned short));
     for (unsigned int j = 0; j < (unsigned int)desc->m_count; j++)
-        g_charMap[glyphs[j].code] = (unsigned short)j;
+        g_charMap[((const PD8_uniGlyph *)desc->m_data)[j].code] = (unsigned short)j;
 
     g_10062968 = 1;
     return 1;
@@ -77,82 +77,85 @@ void I3D_Driver::Vf066(float x, float y, int fnt, float sx, float sy, DWORD colo
         return;
     }
 
+    float cx = x;
+    float cy = y;
     if (g_10062968)
-        y = y - (float)fmod(y, 1.0);
+        cy = y - (float)fmod(y, 1.0);
 
     short vcount = 0;
-    int idx = 0;
-    while (text[(short)idx]) {
-        unsigned short gi = g_charMap[text[(short)idx]];
+    short idx = 0;
+    while (text[idx]) {
+        unsigned short gi = g_charMap[text[idx]];
         PD8_fontChar *g = &font->m_chars[gi];
         float gw = sx * g->m_width;
         if (g_10062968)
-            x = x - (float)fmod(x, 1.0);
+            cx = cx - (float)fmod(cx, 1.0);
         float gh = sy * g->m_height;
+        float u0 = g->m_u0;
+        float v0 = g->m_v0;
+        float u1 = g->m_u1;
+        float v1 = g->m_v1;
 
         if (vcount + 6 > 1000) {
             g_driver->Vf050(g_fontVerts, vcount / 3, D3DFVF_TLVERTEX1, D3DPT_TRIANGLELIST, g_fontTex[fnt], 3, 0, 1);
             vcount = 0;
         }
 
-        float x2 = x + gw;
-        float y2 = y + gh;
-
-        g_fontVerts[vcount].x = x;
-        g_fontVerts[vcount].y = y;
+        g_fontVerts[vcount].x = cx;
+        g_fontVerts[vcount].y = cy;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
-        g_fontVerts[vcount].x = x2;
-        g_fontVerts[vcount].y = y2;
+        g_fontVerts[vcount].x = cx + gw;
+        g_fontVerts[vcount].y = cy + gh;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
-        g_fontVerts[vcount].x = x;
-        g_fontVerts[vcount].y = y2;
+        g_fontVerts[vcount].x = cx;
+        g_fontVerts[vcount].y = cy + gh;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
-        g_fontVerts[vcount].x = x;
-        g_fontVerts[vcount].y = y;
+        g_fontVerts[vcount].x = cx;
+        g_fontVerts[vcount].y = cy;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
-        g_fontVerts[vcount].x = x2;
-        g_fontVerts[vcount].y = y;
+        g_fontVerts[vcount].x = cx + gw;
+        g_fontVerts[vcount].y = cy;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
-        g_fontVerts[vcount].x = x2;
-        g_fontVerts[vcount].y = y2;
+        g_fontVerts[vcount].x = cx + gw;
+        g_fontVerts[vcount].y = cy + gh;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = color;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
-        x = x2;
+        cx += gw;
         idx++;
     }
 
@@ -287,24 +290,30 @@ int I3D_obj::Vf008(void *infoPtr)
             if (frame->m_parent) {
                 if (frame->m_prs) {
                     PD8_prs *p = frame->m_prs;
+                    float sz = p->sz;
+                    float sy = p->sy;
+                    float sx = p->sx;
+                    float rz = p->rz;
+                    float ry = p->ry;
+                    float rx = p->rx;
+                    float cx = (float)cos(rx);
+                    float cy = (float)cos(ry);
+                    float cz = (float)cos(rz);
+                    float snx = (float)sin(rx);
+                    float sny = (float)sin(ry);
+                    float snz = (float)sin(rz);
                     D3DMATRIX loc;
-                    float cx = (float)cos(p->rx);
-                    float cy = (float)cos(p->ry);
-                    float cz = (float)cos(p->rz);
-                    float sx = (float)sin(p->rx);
-                    float sy = (float)sin(p->ry);
-                    float sz = (float)sin(p->rz);
-                    loc.m[0][0] = cz * cy * p->sx;
-                    loc.m[0][1] = -(sz * cy * p->sx);
-                    loc.m[0][2] = sy * p->sx;
+                    loc.m[0][0] = cz * cy * sx;
+                    loc.m[0][1] = -snz * cy * sx;
+                    loc.m[0][2] = sny * sx;
                     loc.m[0][3] = 0.0f;
-                    loc.m[1][0] = (sy * sx * cz + sz * cx) * p->sy;
-                    loc.m[1][1] = (cz * cx * p->sy) - (sz * sy * sx * p->sy);
-                    loc.m[1][2] = -(sx * cy * p->sy);
+                    loc.m[1][0] = (sny * snx * cz + snz * cx) * sy;
+                    loc.m[1][1] = (cz * cx - snz * sny * snx) * sy;
+                    loc.m[1][2] = -snx * cy * sy;
                     loc.m[1][3] = 0.0f;
-                    loc.m[2][0] = (sz * sx * p->sz) - (sy * cz * cx * p->sz);
-                    loc.m[2][1] = (sz * sy * cx + sx * cz) * p->sz;
-                    loc.m[2][2] = cy * cx * p->sz;
+                    loc.m[2][0] = (snz * snx - sny * cz * cx) * sz;
+                    loc.m[2][1] = (snz * sny * cx + snx * cz) * sz;
+                    loc.m[2][2] = cy * cx * sz;
                     loc.m[2][3] = 0.0f;
                     loc.m[3][0] = p->px;
                     loc.m[3][1] = p->py;

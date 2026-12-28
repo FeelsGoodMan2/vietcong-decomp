@@ -192,7 +192,7 @@ void PD8_texdb::AddFile(const char *path, int level, int sublevel)
     dir->AddEntry(path, level, sublevel);
 }
 
-// STUB: PD3D8 0x1001c070 loop register layout in path segment splitter
+// FUNCTION: PD3D8 0x1001c070
 void PD8_texdb::AddPath(const char *path)
 {
     LG(3, (char *)path);
@@ -201,29 +201,34 @@ void PD8_texdb::AddPath(const char *path)
     for (int p = 0; p < 5; p++)
         parts[p][0] = '\0';
 
-    unsigned int seg = 0;
     unsigned int col = 0;
+    unsigned int seg = 0;
     const char *s = path;
+
     while (*s && seg < 5) {
-        if (*s == '\\') {
+        if (*s != '\\') {
+            parts[seg][col] = *s;
+            col++;
+        } else {
             parts[seg][col] = '\0';
             COM_TXT_ConvertToSmallCaseString(parts[seg]);
             col = 0;
             seg++;
-        } else {
-            parts[seg][col++] = *s;
         }
         s++;
     }
+
     if (seg < 5)
         parts[seg][col] = '\0';
 
     if (COM_TXT_strings_same(parts[0], "levels")) {
-        if (COM_TXT_strings_same(parts[2], "data") && COM_TXT_strings_same(parts[4], "tex")) {
+        if (COM_TXT_strings_same(parts[2], "data") &&
+            COM_TXT_strings_same(parts[4], "tex")) {
             int lvl = AddName(parts[1], 1);
             int sub = AddName(parts[3], 1);
             AddFile(path, lvl, sub);
-        } else if (COM_TXT_strings_same(parts[2], "objects") || COM_TXT_strings_same(parts[2], "tex")) {
+        } else if (COM_TXT_strings_same(parts[2], "objects") ||
+                   COM_TXT_strings_same(parts[2], "tex")) {
             int lvl = AddName(parts[1], 1);
             AddFile(path, lvl, -1);
         } else {
@@ -421,30 +426,31 @@ HRESULT PD8_GetVidMem(DWORD *total, DWORD *avail)
 {
     IDirectDraw7_min *dd;
     HRESULT hr = DirectDrawCreateEx(NULL, (void **)&dd, IID_IDirectDraw7_local, NULL);
-    if (FAILED(hr))
-        return hr;
 
-    DWORD capFlags[6] = { 0x10004000, 0x10005000, 0x1000, 0x5000, 0x4000, 0 };
-    DWORD minAvail = 0xffffffff;
-    DWORD minTotal = 0xffffffff;
-
-    for (int i = 0; capFlags[i] != 0; i++) {
+    if (SUCCEEDED(hr)) {
+        DWORD capFlags[6] = { 0x10004000, 0x10005000, 0x1000, 0x5000, 0x4000, 0 };
+        DWORD minAvail = 0xffffffff;
+        DWORD minTotal = 0xffffffff;
         DDSCAPS2_min caps;
-        caps.dwCaps = capFlags[i];
         caps.dwCaps2 = 0;
         caps.dwCaps3 = 0;
         caps.dwCaps4 = 0;
-        DWORD curTotal, curAvail;
-        if (SUCCEEDED(dd->GetAvailableVidMem(&caps, &curTotal, &curAvail))) {
-            if (curAvail && curAvail < minAvail)
-                minAvail = curAvail;
-            if (curTotal && curTotal < minTotal)
-                minTotal = curTotal;
-        }
-    }
 
-    *avail = minAvail;
-    *total = minTotal;
-    dd->Release();
-    return (minAvail != 0x0fffffff);
+        for (DWORD *p = capFlags; *p; ++p) {
+            caps.dwCaps = *p;
+            DWORD curTotal, curAvail;
+            if (SUCCEEDED(dd->GetAvailableVidMem(&caps, &curTotal, &curAvail))) {
+                if (curAvail && curAvail < minAvail)
+                    minAvail = curAvail;
+                if (curTotal && curTotal < minTotal)
+                    minTotal = curTotal;
+            }
+        }
+
+        *avail = minAvail;
+        *total = minTotal;
+        dd->Release();
+        return minAvail != 0x0fffffff;
+    }
+    return hr;
 }

@@ -314,11 +314,69 @@ int PD8_LoadIFL(const char *name, int flags, int origSlot)
     return origSlot;
 }
 
+static __forceinline int TEX_HasAlphaFormat(int fmt)
+{
+    switch (fmt) {
+    case 20:
+    case 22:
+    case 23:
+    case 24:
+    case 30:
+        return 0;
+    }
+    return 1;
+}
+
+static __forceinline void TEX_ExtractAlpha_A1R5G5B5(const void *bits, int pitch, unsigned int w, unsigned int h, BYTE *dst)
+{
+    for (unsigned int y = 0; y < h; y++) {
+        const WORD *src = (const WORD *)((const BYTE *)bits + y * pitch);
+        for (unsigned int x = 0; x < w; x++) {
+            unsigned int al = src[x] >> 15;
+            al = (al == 1) ? 0xff : (al << 7);
+            *dst++ = (BYTE)al;
+        }
+    }
+}
+
+static __forceinline void TEX_ExtractAlpha_A4R4G4B4(const void *bits, int pitch, unsigned int w, unsigned int h, BYTE *dst)
+{
+    for (unsigned int y = 0; y < h; y++) {
+        const WORD *src = (const WORD *)((const BYTE *)bits + y * pitch);
+        for (unsigned int x = 0; x < w; x++) {
+            unsigned int al = src[x] >> 12;
+            al = (al == 0xf) ? 0xff : (al << 4);
+            *dst++ = (BYTE)al;
+        }
+    }
+}
+
+static __forceinline void TEX_ExtractAlpha_A8R3G3B2(const void *bits, int pitch, unsigned int w, unsigned int h, BYTE *dst)
+{
+    for (unsigned int y = 0; y < h; y++) {
+        const WORD *src = (const WORD *)((const BYTE *)bits + y * pitch);
+        for (unsigned int x = 0; x < w; x++) {
+            unsigned int al = src[x] >> 8;
+            al = (al == 0xff) ? 0xff : (al << 7);
+            *dst++ = (BYTE)al;
+        }
+    }
+}
+
+static __forceinline void TEX_ExtractAlpha_A8R8G8B8(const void *bits, int pitch, unsigned int w, unsigned int h, BYTE *dst)
+{
+    for (unsigned int y = 0; y < h; y++) {
+        const DWORD *src = (const DWORD *)((const BYTE *)bits + y * pitch);
+        for (unsigned int x = 0; x < w; x++) {
+            *dst++ = (BYTE)(src[x] >> 24);
+        }
+    }
+}
+
 // STUB: PD3D8 0x10018fd0 switch jump table / pixel loop register layout
 int I3D_Driver::Vf106(int a, int b)
 {
     I3D_material *mat = (I3D_material *)a;
-    BYTE *outAlpha = (BYTE *)b;
 
     if (!mat || !mat->m_04)
         return 0;
@@ -328,126 +386,73 @@ int I3D_Driver::Vf106(int a, int b)
         return 0;
     if (tex->m_anim)
         tex = g_mtex[tex->m_anim->m_frames[0]];
-    if (!tex) {
-        LG(1, "I3D_Driver::TEX_GetAlpha 001");
-        return 0;
-    }
 
-    IDirect3DTexture8 *d3dTex = (IDirect3DTexture8 *)tex->m_04;
-    if (!d3dTex) {
-        d3dTex = tex->m_08;
-        if (!d3dTex) {
-            LG(1, "I3D_Driver::TEX_GetAlpha 001");
+    IDirect3DTexture8 *d3dTex;
+    if (tex && ((d3dTex = (IDirect3DTexture8 *)tex->m_04) != NULL || (d3dTex = tex->m_08) != NULL)) {
+        D3DSURFACE_DESC desc;
+        D3DSURFACE_DESC *pdesc = &desc;
+        memset(pdesc, 0, sizeof(desc));
+        g_texResult = d3dTex->GetLevelDesc(0, pdesc);
+        if (FAILED(g_texResult))
             return 0;
-        }
-    }
 
-    D3DSURFACE_DESC desc;
-    memset(&desc, 0, sizeof(desc));
-    g_texResult = d3dTex->GetLevelDesc(0, &desc);
-    if (FAILED(g_texResult))
-        return 0;
+        if (!TEX_HasAlphaFormat((int)desc.Format))
+            return 0;
 
-    switch (desc.Format) {
-    case 20:
-    case 22:
-    case 23:
-    case 24:
-    case 30:
-        return 0;
-    }
+        BYTE *outAlpha = (BYTE *)b;
+        if (!outAlpha)
+            return 1;
 
-    if (!outAlpha)
-        return 1;
+        D3DLOCKED_RECT lr;
+        g_texResult = d3dTex->LockRect(0, &lr, NULL, D3DLOCK_READONLY);
+        if (FAILED(g_texResult))
+            return 0;
 
-    D3DLOCKED_RECT lr;
-    g_texResult = d3dTex->LockRect(0, &lr, NULL, D3DLOCK_READONLY);
-    if (FAILED(g_texResult))
-        return 0;
-
-    int ok = 1;
-    switch (desc.Format) {
-    case 25: { // A1R5G5B5
-        BYTE *row = (BYTE *)lr.pBits;
-        for (unsigned int y = 0; y < (unsigned int)tex->m_height; y++) {
-            const WORD *src = (const WORD *)row;
-            for (unsigned int x = 0; x < (unsigned int)tex->m_width; x++) {
-                unsigned int al = (*src++) >> 15;
-                al = (al == 1) ? 0xff : (al << 7);
-                *outAlpha++ = (BYTE)al;
-            }
-            row += lr.Pitch;
-        }
-        break;
-    }
-    case 26: { // A4R4G4B4
-        BYTE *row = (BYTE *)lr.pBits;
-        for (unsigned int y = 0; y < (unsigned int)tex->m_height; y++) {
-            const WORD *src = (const WORD *)row;
-            for (unsigned int x = 0; x < (unsigned int)tex->m_width; x++) {
-                unsigned int al = (*src++) >> 12;
-                al = (al == 0xf) ? 0xff : (al << 4);
-                *outAlpha++ = (BYTE)al;
-            }
-            row += lr.Pitch;
-        }
-        break;
-    }
-    case 29: { // A8R3G3B2
-        BYTE *row = (BYTE *)lr.pBits;
-        for (unsigned int y = 0; y < (unsigned int)tex->m_height; y++) {
-            const WORD *src = (const WORD *)row;
-            for (unsigned int x = 0; x < (unsigned int)tex->m_width; x++) {
-                unsigned int al = (*src++) >> 8;
-                if (al != 0xff)
-                    al <<= 7;
-                *outAlpha++ = (BYTE)al;
-            }
-            row += lr.Pitch;
-        }
-        break;
-    }
-    case 21: { // A8R8G8B8
-        BYTE *row = (BYTE *)lr.pBits;
-        for (unsigned int y = 0; y < (unsigned int)tex->m_height; y++) {
-            const DWORD *src = (const DWORD *)row;
-            for (unsigned int x = 0; x < (unsigned int)tex->m_width; x++) {
-                *outAlpha++ = (BYTE)((*src++) >> 24);
-            }
-            row += lr.Pitch;
-        }
-        break;
-    }
-    case 0x31545844:
-    case 0x32545844:
-    case 0x33545844:
-    case 0x34545844:
-    case 0x35545844: {
-        DWORD *tmp = (DWORD *)HeapAlloc(g_heap, 0, tex->m_width * tex->m_height * 4);
-        if (COM_DXTN_DeCompressData(lr.pBits, tex->m_width, tex->m_height, tmp, desc.Format)) {
-            DWORD *row = tmp;
-            for (unsigned int y = 0; y < (unsigned int)tex->m_height; y++) {
-                const DWORD *src = row;
-                for (unsigned int x = 0; x < (unsigned int)tex->m_width; x++) {
-                    *outAlpha++ = (BYTE)((*src++) >> 24);
-                }
-                row += tex->m_width;
-            }
+        int ok;
+        switch ((int)desc.Format) {
+        case 25:
+            TEX_ExtractAlpha_A1R5G5B5(lr.pBits, lr.Pitch, tex->m_width, tex->m_height, outAlpha);
             ok = 1;
-        } else {
-            ok = 0;
+            break;
+        case 26:
+            TEX_ExtractAlpha_A4R4G4B4(lr.pBits, lr.Pitch, tex->m_width, tex->m_height, outAlpha);
+            ok = 1;
+            break;
+        case 29:
+            TEX_ExtractAlpha_A8R3G3B2(lr.pBits, lr.Pitch, tex->m_width, tex->m_height, outAlpha);
+            ok = 1;
+            break;
+        case 21:
+            TEX_ExtractAlpha_A8R8G8B8(lr.pBits, lr.Pitch, tex->m_width, tex->m_height, outAlpha);
+            ok = 1;
+            break;
+        case 0x31545844:
+        case 0x32545844:
+        case 0x33545844:
+        case 0x34545844:
+        case 0x35545844: {
+            DWORD *tmp = (DWORD *)HeapAlloc(g_heap, 0, tex->m_width * tex->m_height * 4);
+            if (COM_DXTN_DeCompressData(lr.pBits, tex->m_width, tex->m_height, tmp, desc.Format)) {
+                TEX_ExtractAlpha_A8R8G8B8(tmp, tex->m_width * 4, tex->m_width, tex->m_height, outAlpha);
+                ok = 1;
+            } else {
+                ok = 0;
+            }
+            if (tmp)
+                HeapFree(g_heap, 0, tmp);
+            break;
         }
-        if (tmp)
-            HeapFree(g_heap, 0, tmp);
-        break;
-    }
-    default:
-        ok = 0;
-        break;
+        default:
+            ok = 0;
+            break;
+        }
+
+        g_texResult = d3dTex->UnlockRect(0);
+        return ok;
     }
 
-    g_texResult = d3dTex->UnlockRect(0);
-    return ok;
+    LG(1, "I3D_Driver::TEX_GetAlpha 001");
+    return 0;
 }
 
 // STUB: PD3D8 0x10019490 local slot reuse / register scheduling in LCP loader

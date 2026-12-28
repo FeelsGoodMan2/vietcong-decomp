@@ -214,16 +214,18 @@ HBITMAP PD8_CreateDIBFromBuf(int w, int h, int bpp, int srcPitch, const void *sr
         GetObjectA(hbmp, sizeof(bmp), &bmp);
         int copyLen = (bmp.bmWidthBytes < srcPitch) ? bmp.bmWidthBytes : srcPitch;
         const BYTE *src = (const BYTE *)srcBits;
-        for (int y = 0; y < h; y++) {
-            memcpy(dibBits, src, copyLen);
-            dibBits += bmp.bmWidthBytes;
-            src += srcPitch;
+        if (h > 0) {
+            do {
+                memcpy(dibBits, src, copyLen);
+                dibBits += bmp.bmWidthBytes;
+                src += srcPitch;
+            } while (--h);
         }
     }
     return hbmp;
 }
 
-// STUB: PD3D8 0x10009e00 register choice in row copy loop
+// FUNCTION: PD3D8 0x10009e00
 void PD8_GetDIBInfo(HBITMAP hbmp, int *outW, int *outH, int *outBpp, int *outPitch, BYTE *outBits)
 {
     BITMAP bmp;
@@ -237,10 +239,12 @@ void PD8_GetDIBInfo(HBITMAP hbmp, int *outW, int *outH, int *outBpp, int *outPit
     if (outPitch)
         *outPitch = bmp.bmWidthBytes;
     if (outBits) {
+        BYTE *dst = outBits;
         const BYTE *src = (const BYTE *)bmp.bmBits;
-        for (int y = 0; y < bmp.bmHeight; y++) {
-            memcpy(outBits, src, bmp.bmWidthBytes);
-            outBits += bmp.bmWidthBytes;
+        int y = 0;
+        for (; y < bmp.bmHeight; y++) {
+            memcpy(dst, src, bmp.bmWidthBytes);
+            dst += bmp.bmWidthBytes;
             src += bmp.bmWidthBytes;
         }
     }
@@ -331,8 +335,9 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
     DWORD curColor = color;
     short vcount = 0;
     short idx = 0;
+
     while (text[idx]) {
-        unsigned short ch = (unsigned char)text[idx];
+        short ch = (unsigned char)text[idx];
         if (ch == '~') {
             short k = 1;
             while (text[idx + k] && text[idx + k] != ' ')
@@ -352,21 +357,25 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         PD8_fontChar *g = &font->m_chars[ch];
         float gw = sx * g->m_width;
         float gh = sy * g->m_height;
+        float u0 = g->m_u0;
+        float v0 = g->m_v0;
+        float u1 = g->m_u1;
+        float v1 = g->m_v1;
+        float x2 = x + gw;
+        float y2 = y + gh;
+
         if (vcount + 6 > 1000) {
             g_driver->Vf050(g_fontVerts, vcount / 3, D3DFVF_TLVERTEX1, D3DPT_TRIANGLELIST, g_fontTex[fnt], 3, 0, 1);
             vcount = 0;
         }
 
-        float x2 = x + gw;
-        float y2 = y + gh;
-
         g_fontVerts[vcount].x = x;
         g_fontVerts[vcount].y = y;
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
         g_fontVerts[vcount].x = x2;
@@ -374,8 +383,8 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
         g_fontVerts[vcount].x = x;
@@ -383,8 +392,8 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
         g_fontVerts[vcount].x = x;
@@ -392,8 +401,8 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u0;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u0;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
         g_fontVerts[vcount].x = x2;
@@ -401,8 +410,8 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v0;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v0;
         vcount++;
 
         g_fontVerts[vcount].x = x2;
@@ -410,8 +419,8 @@ void I3D_Driver::Vf062(float x, float y, int fnt, float sx, float sy, DWORD colo
         g_fontVerts[vcount].z = 0.0f;
         g_fontVerts[vcount].rhw = 1.0f;
         g_fontVerts[vcount].color = curColor;
-        g_fontVerts[vcount].u = g->m_u1;
-        g_fontVerts[vcount].v = g->m_v1;
+        g_fontVerts[vcount].u = u1;
+        g_fontVerts[vcount].v = v1;
         vcount++;
 
         x = x2;

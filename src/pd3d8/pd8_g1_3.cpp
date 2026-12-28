@@ -77,7 +77,8 @@ int PD8_item::CalcInfluence(const PD8_sphere *sph)
     float dy = m_spherePos.y - p.y;
     float dz = m_spherePos.z - p.z;
     float d2 = dx * dx + dy * dy + dz * dz;
-    float rsum = m_sphereRad + sph->m_rad;
+    float rsum = sph->m_rad;
+    rsum += m_sphereRad;
     if (d2 >= rsum * rsum)
         return 0;
 
@@ -94,11 +95,15 @@ int PD8_item::CalcInfluence(const PD8_sphere *sph)
     }
 
     float d = (float)sqrt(d2);
-    float x = (d2 + sph->m_rad * sph->m_rad - m_sphereRad * m_sphereRad) / (d + d);
+    float numerator = d2 + sph->m_rad * sph->m_rad;
+    numerator -= m_sphereRad * m_sphereRad;
+    float x = numerator / (d + d);
     float h1 = sph->m_rad - x;
     float h2 = x + m_sphereRad - d;
+    float a = h1 * h1 * (sph->m_rad * 3.0f - h1);
+    float b = h2 * h2 * (m_sphereRad * 3.0f - h2);
     m_84 = 0.0f;
-    m_80 = h1 * h1 * (sph->m_rad * 3.0f - h1) + h2 * h2 * (m_sphereRad * 3.0f - h2);
+    m_80 = a + b;
     return 1;
 }
 

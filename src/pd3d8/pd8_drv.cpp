@@ -659,7 +659,7 @@ int I3D_Driver::Vf040()
     g_10062958 = 0;
     g_10062944 = 0;
     g_d3dDevice->GetDeviceCaps(&caps);
-    return (unsigned char)caps.CursorCaps & 1;
+    return (caps.CursorCaps & 0xff) & 1;
 }
 
 // FUNCTION: PD3D8 0x100127d0
@@ -1255,16 +1255,26 @@ int I3D_Driver::Vf010(LONG x1, LONG y1, LONG x2, LONG y2, DWORD flags, DWORD col
 // STUB: PD3D8 0x10008980
 void I3D_Driver::Vf039(WORD gamma)
 {
-    for (int i = 0; i < 256; i++) {
+    unsigned int i = 1;
+    unsigned int n = (unsigned short)gamma;
+    WORD *p = g_gammaRamp.red;
+
+    while (p < g_gammaRamp.red + 256) {
         WORD v;
-        if ((unsigned int)((i + 1) * gamma) > 0xffff)
+        if (n > 0xffff)
             v = 0xffff;
         else
-            v = (WORD)((i + 1) * gamma);
-        g_gammaRamp.red[i] = v;
-        g_gammaRamp.green[i] = v;
-        g_gammaRamp.blue[i] = g_gammaRamp.red[i];
+            v = (WORD)((i * (unsigned short)gamma) & 0xffff);
+
+        p[0] = v;
+        p[256] = v;
+        p[512] = p[0];
+
+        p++;
+        i++;
+        n += (unsigned short)gamma;
     }
+
     g_d3dDevice->SetGammaRamp(0, &g_gammaRamp);
 }
 
@@ -1392,10 +1402,10 @@ int I3D_Driver::Vf127(const char *name)
 // STUB: PD3D8 0x10015b10
 void I3D_Driver::Vf130(DWORD stage, BYTE flags)
 {
-    BYTE n = ~flags;
-    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, (n & 1) << 1 | 1);
+    unsigned int n = (unsigned char)~flags;
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, ((n & 1) << 1) | 1);
     g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, (n & 2) | 1);
-    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, n >> 3 & 2);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, (n >> 3) & 2);
 }
 
 // FUNCTION: PD3D8 0x10009c90
@@ -2523,9 +2533,14 @@ void PD8_list::Clear()
 // STUB: PD3D8 0x10015a90
 void PD8_SetStageOps(int stage, int flags)
 {
-    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, (flags & 1) ? 1 : 3);
-    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, (flags & 2) ? 1 : 3);
-    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, (flags & 0x10) ? 0 : 2);
+    int f = (unsigned char)flags;
+    int addressU = (((unsigned char)~f & 1) << 1) | 1;
+    int addressV = ((unsigned char)~f & 2) | 1;
+    int mipFilter = ((unsigned char)~f >> 3) & 2;
+
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSU, addressU);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_ADDRESSV, addressV);
+    g_d3dDevice->SetTextureStageState(stage, D3DTSS_MIPFILTER, mipFilter);
 }
 
 // The window and client RECTs swap stack slots; declaration order and scope

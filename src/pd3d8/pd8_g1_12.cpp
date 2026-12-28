@@ -3,7 +3,7 @@
 #include <string.h>
 #include "driver.h"
 
-// STUB: PD3D8 0x10016310 stack/register scheduling in COM_EXCP debug calls
+// FUNCTION: PD3D8 0x10016310
 void I3D_Driver::Vf075(int stage, int tex)
 {
     if (g_1008ba60) {
@@ -24,10 +24,10 @@ void I3D_Driver::Vf075(int stage, int tex)
         COM_EXCP_SetProc(0, 0x4165b33);
         g_boundTex[stage] = tex;
         COM_EXCP_SetProc(0, 0x4165b34);
-        if (tex)
-            g_d3dDevice->SetTexture(stage, g_mtex[tex]->m_08);
-        else
+        if (!tex)
             g_d3dDevice->SetTexture(stage, NULL);
+        else
+            g_d3dDevice->SetTexture(stage, g_mtex[tex]->m_08);
 
         COM_EXCP_SetProc(0, 0x5d09826);
         COM_EXCP_SetProc(0, 0x4165b35);
@@ -38,9 +38,15 @@ void I3D_Driver::Vf075(int stage, int tex)
         COM_EXCP_SetProc(0, 0x4165b95);
         COM_EXCP_SetProc(3, (unsigned long)g_mtex[tex]);
         COM_EXCP_SetProc(0, 0x4165b96);
-        COM_EXCP_SetProc(4, g_mtex[tex] ? (unsigned long)g_mtex[tex]->m_anim : 0x1e240);
+        if (g_mtex[tex])
+            COM_EXCP_SetProc(4, (unsigned long)g_mtex[tex]->m_anim);
+        else
+            COM_EXCP_SetProc(4, 0x1e240);
         COM_EXCP_SetProc(0, 0x4165b97);
-        COM_EXCP_SetProc(6, (g_mtex[tex] && g_mtex[tex]->m_anim) ? g_mtex[tex]->m_anim->m_cur : 0x1c211b);
+        if (g_mtex[tex] && g_mtex[tex]->m_anim)
+            COM_EXCP_SetProc(6, g_mtex[tex]->m_anim->m_cur);
+        else
+            COM_EXCP_SetProc(6, 0x1c211b);
         COM_EXCP_SetProc(0, 0x4165b98);
 
         if (!g_mtex[tex])
@@ -61,15 +67,15 @@ void I3D_Driver::Vf075(int stage, int tex)
         COM_EXCP_SetProc(0, 0x28df93d3);
         g_boundTex[stage] = tex;
         COM_EXCP_SetProc(0, 0x4165b96);
-        if (tex)
-            g_d3dDevice->SetTexture(stage, g_mtex[tex]->m_04);
-        else
+        if (!tex)
             g_d3dDevice->SetTexture(stage, NULL);
+        else
+            g_d3dDevice->SetTexture(stage, g_mtex[tex]->m_04);
         COM_EXCP_SetProc(0, 0x5d09828);
     }
 }
 
-// STUB: PD3D8 0x10016570 loop register allocation in box-filter downsample
+// FUNCTION: PD3D8 0x10016570
 void PD8_DownsampleImage(st_img_imageinfo *img, unsigned int newW, unsigned int newH)
 {
     if (newW >= img->m_width)
@@ -88,8 +94,7 @@ void PD8_DownsampleImage(st_img_imageinfo *img, unsigned int newW, unsigned int 
         newH = 1;
 
     unsigned int bpp = img->m_bpp;
-    unsigned int dstStride = bpp * newW;
-    unsigned int dstSize = dstStride * newH;
+    unsigned int dstSize = bpp * newW * newH;
     BYTE *dst = (BYTE *)HeapAlloc(g_heap, 0, dstSize);
     const BYTE *src = img->m_data;
 
@@ -100,29 +105,20 @@ void PD8_DownsampleImage(st_img_imageinfo *img, unsigned int newW, unsigned int 
     if (!stepY)
         stepY = 1;
 
-    unsigned int srcX = 0;
-    BYTE *colPtr = dst;
     for (unsigned int x = 0; x < newW; x++) {
-        unsigned int srcY = 0;
-        BYTE *pxPtr = colPtr;
+        unsigned int srcX = x * stepX;
         for (unsigned int y = 0; y < newH; y++) {
+            unsigned int srcY = y * stepY;
             for (unsigned int c = 0; c < bpp; c++) {
                 unsigned int sum = 0;
                 for (unsigned int sx = 0; sx < stepX; sx++) {
-                    const BYTE *p = src + ((srcY * img->m_width + srcX + sx) * bpp) + c;
-                    unsigned int srcRowBytes = img->m_width * bpp;
                     for (unsigned int sy = 0; sy < stepY; sy++) {
-                        sum += *p;
-                        p += srcRowBytes;
+                        sum += src[((srcY + sy) * img->m_width + srcX + sx) * bpp + c];
                     }
                 }
-                pxPtr[c] = (BYTE)(sum / (stepX * stepY));
+                dst[(y * newW + x) * bpp + c] = (BYTE)(sum / (stepX * stepY));
             }
-            pxPtr += dstStride;
-            srcY += stepY;
         }
-        srcX += stepX;
-        colPtr += bpp;
     }
 
     memcpy(img->m_data, dst, dstSize);
@@ -154,13 +150,32 @@ static inline D3DFORMAT ChooseBestFormat(int fmtGroup, int is32bit, unsigned int
 bool PD8_InitNullTexture()
 {
     PD8_texture *tex = (PD8_texture *)HeapAlloc(g_heap, 0, sizeof(PD8_texture));
+    IDirect3DTexture8 *tmp;
+    int is32;
+    D3DLOCKED_RECT lr;
+
     memset(tex, 0, sizeof(PD8_texture));
     tex->m_refs = 1;
     tex->m_width = 1;
     tex->m_height = 1;
 
-    int is32 = (~g_texInitFlags >> 1) & 1;
-    ChooseBestFormat(0, is32, &tex->m_bpp);
+    is32 = ((unsigned char)~g_texInitFlags >> 1) & 1;
+    unsigned int i = 0;
+    while (1) {
+        g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0,
+            g_texFmtTable[is32][0][i], D3DPOOL_MANAGED, &tmp);
+        if (SUCCEEDED(g_texResult)) {
+            if (tmp)
+                tmp->Release();
+            if (&tex->m_bpp)
+                tex->m_bpp = g_texBppTable[is32][0][i];
+            break;
+        }
+        if (++i >= 8) {
+            LG(1, "PD8_TEX_ChooseBestFormat: failed");
+            break;
+        }
+    }
 
     g_texResult = g_d3dDevice->CreateTexture(1, 1, 1, 0, D3DFMT_R5G6B5, D3DPOOL_MANAGED, (IDirect3DTexture8 **)&tex->m_04);
     if (FAILED(g_texResult)) {
@@ -169,7 +184,6 @@ bool PD8_InitNullTexture()
         return false;
     }
 
-    D3DLOCKED_RECT lr;
     g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(0, &lr, NULL, 0);
     if (FAILED(g_texResult)) {
         tex->m_04->Release();
@@ -191,6 +205,36 @@ bool PD8_InitNullTexture()
     return true;
 }
 
+static __forceinline bool Vf095_TestTexFormat(D3DFORMAT fmt)
+{
+    IDirect3DTexture8 *tmp;
+    g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, fmt, D3DPOOL_MANAGED, &tmp);
+    if (SUCCEEDED(g_texResult)) {
+        if (tmp) {
+            tmp->Release();
+            tmp = NULL;
+        }
+        return true;
+    }
+    return false;
+}
+
+static __forceinline D3DFORMAT Vf095_ChooseBestFormat(int fmtGroup, int is32bit, unsigned int *outBpp)
+{
+    unsigned int i = 0;
+    while (1) {
+        if (Vf095_TestTexFormat(g_texFmtTable[is32bit][fmtGroup][i])) {
+            if (outBpp)
+                *outBpp = g_texBppTable[is32bit][fmtGroup][i];
+            return g_texFmtTable[is32bit][fmtGroup][i];
+        }
+        if (++i >= 8) {
+            LG(1, "PD8_TEX_ChooseBestFormat: failed");
+            return 0;
+        }
+    }
+}
+
 // STUB: PD3D8 0x10016940 inlined ChooseBestFormat and DXT probe register layout differs
 int I3D_Driver::Vf095(int flags)
 {
@@ -205,40 +249,44 @@ int I3D_Driver::Vf095(int flags)
     if (g_texInitFlags & 4)
         LG(3, "DXTn Lightmaps Disabled");
 
-    int is32 = (~g_texInitFlags >> 1) & 1;
-    g_texFmt[0] = ChooseBestFormat(0, is32, &g_texBpp[0]);
-    is32 = (~g_texInitFlags >> 1) & 1;
-    g_texFmt[1] = ChooseBestFormat(1, is32, &g_texBpp[1]);
+    g_texFmt[0] = Vf095_ChooseBestFormat(0, (((unsigned char)~g_texInitFlags) >> 1) & 1, &g_texBpp[0]);
+    g_texFmt[1] = Vf095_ChooseBestFormat(1, (((unsigned char)~g_texInitFlags) >> 1) & 1, &g_texBpp[1]);
 
     D3DCAPS8 caps;
     memset(&caps, 0, sizeof(caps));
     g_d3dDevice->GetDeviceCaps(&caps);
-    g_10083178 = caps.MaxSimultaneousTextures;
-    g_maxTextureHeight = caps.MaxTextureHeight;
     g_maxTextureWidth = caps.MaxTextureWidth;
+    g_maxTextureHeight = caps.MaxTextureHeight;
+    g_10083178 = caps.MaxSimultaneousTextures;
 
     unsigned long dxtMask = 0;
-    IDirect3DTexture8 *tmp;
-    g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x31545844, D3DPOOL_MANAGED, &tmp);
-    if (SUCCEEDED(g_texResult)) {
-        if (tmp) { tmp->Release(); tmp = NULL; }
-        dxtMask = 1;
-        g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x32545844, D3DPOOL_MANAGED, &tmp);
+    {
+        IDirect3DTexture8 *tmp1;
+        g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x31545844, D3DPOOL_MANAGED, &tmp1);
         if (SUCCEEDED(g_texResult)) {
-            if (tmp) { tmp->Release(); tmp = NULL; }
-            dxtMask = 3;
-            g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x33545844, D3DPOOL_MANAGED, &tmp);
+            if (tmp1) { tmp1->Release(); tmp1 = NULL; }
+            dxtMask = 1;
+            IDirect3DTexture8 *tmp2;
+            g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x32545844, D3DPOOL_MANAGED, &tmp2);
             if (SUCCEEDED(g_texResult)) {
-                if (tmp) { tmp->Release(); tmp = NULL; }
-                dxtMask = 7;
-                g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x34545844, D3DPOOL_MANAGED, &tmp);
+                if (tmp2) { tmp2->Release(); tmp2 = NULL; }
+                dxtMask = 3;
+                IDirect3DTexture8 *tmp3;
+                g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x33545844, D3DPOOL_MANAGED, &tmp3);
                 if (SUCCEEDED(g_texResult)) {
-                    if (tmp) { tmp->Release(); tmp = NULL; }
-                    dxtMask = 15;
-                    g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x35545844, D3DPOOL_MANAGED, &tmp);
+                    if (tmp3) { tmp3->Release(); tmp3 = NULL; }
+                    dxtMask = 7;
+                    IDirect3DTexture8 *tmp4;
+                    g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x34545844, D3DPOOL_MANAGED, &tmp4);
                     if (SUCCEEDED(g_texResult)) {
-                        if (tmp) tmp->Release();
-                        dxtMask = 31;
+                        if (tmp4) { tmp4->Release(); tmp4 = NULL; }
+                        dxtMask = 15;
+                        IDirect3DTexture8 *tmp5;
+                        g_texResult = g_d3dDevice->CreateTexture(16, 16, 0, 0, 0x35545844, D3DPOOL_MANAGED, &tmp5);
+                        if (SUCCEEDED(g_texResult)) {
+                            if (tmp5) { tmp5->Release(); tmp5 = NULL; }
+                            dxtMask = 31;
+                        }
                     }
                 }
             }
@@ -517,9 +565,9 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
 
         if (!origSlot) {
             if (!levels) {
-                int maxDim = ((unsigned int)tex->m_width > (unsigned int)tex->m_height) ? tex->m_width : tex->m_height;
                 int s = 1;
                 levels = 1;
+                int maxDim = ((unsigned int)tex->m_width > (unsigned int)tex->m_height) ? tex->m_width : tex->m_height;
                 while (s < maxDim) {
                     s += s;
                     levels++;
@@ -544,6 +592,7 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
         return 0;
 
     unsigned int numLevels = tex->m_04->GetLevelCount();
+    D3DLOCKED_RECT lr;
     if (g_1008ba60) {
         tex->m_2c = numLevels;
         tex->m_format = g_texFmt[hasAlpha];
@@ -557,7 +606,6 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
             PD8_DownsampleImage(img, img->m_width >> 1, img->m_height >> 1);
 
         for (unsigned int lvl = tex->m_firstLevel; lvl < (unsigned int)tex->m_2c; lvl++) {
-            D3DLOCKED_RECT lr;
             g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(lvl, &lr, NULL, 0);
             if (FAILED(g_texResult))
                 return 0;
@@ -571,7 +619,6 @@ int PD8_CreateTexFromImg(st_img_imageinfo *img, int mipmap, int origSlot)
         }
     } else {
         for (unsigned int lvl = 0; lvl < numLevels; lvl++) {
-            D3DLOCKED_RECT lr;
             g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(lvl, &lr, NULL, 0);
             if (FAILED(g_texResult))
                 return 0;
@@ -663,35 +710,37 @@ int PD8_CreateTexFromDDS(st_img_imageinfo *img, int mipmap, int origSlot)
             tex->m_format = img->m_format;
         }
         const BYTE *src = img->m_data;
-        for (unsigned int lvl = tex->m_firstLevel; lvl < (unsigned int)tex->m_2c; lvl++) {
+        origSlot = tex->m_firstLevel;
+        for (; (unsigned int)origSlot < (unsigned int)tex->m_2c; origSlot++) {
             D3DLOCKED_RECT lr;
-            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(lvl - tex->m_firstLevel, &lr, NULL, 0);
+            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(origSlot - tex->m_firstLevel, &lr, NULL, 0);
             if (FAILED(g_texResult))
                 return 0;
-            unsigned int lw = (unsigned int)tex->m_width >> lvl;
+            unsigned int lw = (unsigned int)tex->m_width >> origSlot;
             if (!lw) lw = 1;
-            unsigned int lh = (unsigned int)tex->m_height >> lvl;
+            unsigned int lh = (unsigned int)tex->m_height >> origSlot;
             if (!lh) lh = 1;
             unsigned int sz = (tex->m_bpp * lh * lw) >> 3;
             if (sz < img->m_bpp)
                 sz = img->m_bpp;
             memcpy(lr.pBits, src, sz);
-            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->UnlockRect(lvl - tex->m_firstLevel);
+            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->UnlockRect(origSlot - tex->m_firstLevel);
             src += sz;
         }
     } else {
         unsigned int sz = (img->m_height * img->m_width * img->m_bpp) >> 3;
         const BYTE *src = img->m_data;
-        for (unsigned int lvl = 0; lvl < numLevels; lvl++) {
+        origSlot = 0;
+        for (; (unsigned int)origSlot < numLevels; origSlot++) {
             D3DLOCKED_RECT lr;
-            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(lvl, &lr, NULL, 0);
+            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->LockRect(origSlot, &lr, NULL, 0);
             if (FAILED(g_texResult))
                 return 0;
             if (sz < img->m_bpp)
                 sz = img->m_bpp;
             memcpy(lr.pBits, src, sz);
-            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->UnlockRect(lvl);
             src += sz;
+            g_texResult = ((IDirect3DTexture8 *)tex->m_04)->UnlockRect(origSlot);
             sz >>= 2;
         }
     }

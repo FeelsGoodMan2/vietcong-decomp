@@ -111,11 +111,8 @@ void PD8_ReleaseShaders()
 // STUB: PD3D8 0x10013cc0 register allocation and stack slot layout
 void I3D_Driver::Vf138(int a, int b, int c, int d, int e)
 {
+    BYTE *p;
     unsigned int count = (unsigned int)a;
-    const S_vector *srcPts = (const S_vector *)b;
-    S_vector *dstPts = (S_vector *)c;
-    float *dstRhw = (float *)d;
-    const D3DMATRIX *worldMat = (const D3DMATRIX *)e;
 
     g_d3dDevice->SetRenderState(0x99, 1);
     g_d3dDevice->SetRenderState(0x88, 0);
@@ -124,31 +121,34 @@ void I3D_Driver::Vf138(int a, int b, int c, int d, int e)
     g_d3dDevice->SetTextureStageState(0, 11, 0);
     g_d3dDevice->SetTextureStageState(1, 11, 1);
 
-    IDirect3DVertexBuffer8 *srcVb = (IDirect3DVertexBuffer8 *)g_100729c0;
-    IDirect3DVertexBuffer8 *dstVb = (IDirect3DVertexBuffer8 *)g_10062f20;
-
-    BYTE *p;
-    g_transformResult = srcVb->Lock(0, count * 12, &p, 0x2000);
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_100729c0)->Lock(
+        0, count * 12, &p, 0x2000);
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "Lock Source", "TransformPoints", 0);
         PostQuitMessage(0);
         return;
     }
-    unsigned int i;
-    for (i = 0; i < count; i++) {
-        *(S_vector *)p = srcPts[i];
-        p += 12;
+
+    unsigned int i = count;
+    if (i > 0) {
+        const S_vector *src = (const S_vector *)b;
+        do {
+            *(S_vector *)p = *src++;
+            p += 12;
+        } while (--i);
     }
-    g_transformResult = srcVb->Unlock();
+
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_100729c0)->Unlock();
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "Unlock Source", "TransformPoints", 0);
         PostQuitMessage(0);
         return;
     }
 
-    Vf076(worldMat);
+    Vf076((const D3DMATRIX *)e);
 
-    g_transformResult = g_d3dDevice->SetStreamSource(0, srcVb, 12);
+    g_transformResult = g_d3dDevice->SetStreamSource(
+        0, (IDirect3DVertexBuffer8 *)g_100729c0, 12);
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "SetStreamSource", "TransformPoints", 0);
         PostQuitMessage(0);
@@ -162,26 +162,35 @@ void I3D_Driver::Vf138(int a, int b, int c, int d, int e)
         return;
     }
 
-    g_transformResult = g_d3dDevice->ProcessVertices(0, 0, count, dstVb, 0);
+    g_transformResult = g_d3dDevice->ProcessVertices(
+        0, 0, count, (IDirect3DVertexBuffer8 *)g_10062f20, 0);
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "ProcessVertices", "TransformPoints", 0);
         PostQuitMessage(0);
         return;
     }
 
-    g_transformResult = dstVb->Lock(0, count * 16, &p, D3DLOCK_READONLY);
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_10062f20)->Lock(
+        0, count * 16, &p, D3DLOCK_READONLY);
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "Lock dest", "TransformPoints", 0);
         PostQuitMessage(0);
         return;
     }
-    for (i = 0; i < count; i++) {
-        dstPts[i] = *(S_vector *)p;
-        if (dstRhw)
-            *dstRhw++ = *(float *)(p + 12);
-        p += 16;
+
+    i = count;
+    if (i > 0) {
+        S_vector *dst = (S_vector *)c;
+        float *rhw = (float *)d;
+        do {
+            *dst++ = *(S_vector *)p;
+            if (rhw)
+                *rhw++ = *(float *)(p + 12);
+            p += 16;
+        } while (--i);
     }
-    g_transformResult = dstVb->Unlock();
+
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_10062f20)->Unlock();
     if (FAILED(g_transformResult)) {
         MessageBoxA(g_driver->GetHwnd(), "Unlock dest", "TransformPoints", 0);
         PostQuitMessage(0);
@@ -196,42 +205,50 @@ void I3D_Driver::Vf138(int a, int b, int c, int d, int e)
 void I3D_Driver::Vf139(int a, int b, int c, int d, int e, int f)
 {
     unsigned int count = (unsigned int)a;
-    const S_vector *srcPts = (const S_vector *)b;
-    S_vector *dstPts = (S_vector *)c;
-    float *dstRhw = (float *)d;
-    const D3DMATRIX *worldMat = (const D3DMATRIX *)e;
 
     g_d3dDevice->SetRenderState(0x99, 1);
     g_d3dDevice->SetRenderState(0x88, 0);
     g_d3dDevice->SetRenderState(0x97, 0);
     g_d3dDevice->SetRenderState(0xa7, 0);
 
-    IDirect3DVertexBuffer8 *srcVb = (IDirect3DVertexBuffer8 *)g_100729c0;
-    IDirect3DVertexBuffer8 *dstVb = (IDirect3DVertexBuffer8 *)g_10062f20;
-
     BYTE *p;
-    g_transformResult = srcVb->Lock(0, count * 12, &p, 0x2000);
-    unsigned int i;
-    for (i = 0; i < count; i++) {
-        *(S_vector *)p = srcPts[i];
-        p += 12;
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_100729c0)->Lock(
+        0, count * 12, &p, 0x2000);
+
+    if (count > 0) {
+        const S_vector *src = (const S_vector *)b;
+        unsigned int i = count;
+        do {
+            *(S_vector *)p = *src++;
+            p += 12;
+        } while (--i);
     }
-    g_transformResult = srcVb->Unlock();
 
-    Vf076(worldMat);
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_100729c0)->Unlock();
 
-    g_transformResult = g_d3dDevice->SetStreamSource(0, srcVb, 12);
+    Vf076((const D3DMATRIX *)e);
+
+    g_transformResult = g_d3dDevice->SetStreamSource(
+        0, (IDirect3DVertexBuffer8 *)g_100729c0, 12);
     g_transformResult = g_d3dDevice->SetVertexShader(2);
-    g_transformResult = g_d3dDevice->ProcessVertices(0, 0, count, dstVb, 0);
+    g_transformResult = g_d3dDevice->ProcessVertices(
+        0, 0, count, (IDirect3DVertexBuffer8 *)g_10062f20, 0);
 
-    g_transformResult = dstVb->Lock(0, count * 16, &p, D3DLOCK_READONLY);
-    for (i = 0; i < count; i++) {
-        dstPts[i] = *(S_vector *)p;
-        if (dstRhw)
-            *dstRhw++ = *(float *)(p + 12);
-        p += 16;
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_10062f20)->Lock(
+        0, count * 16, &p, D3DLOCK_READONLY);
+
+    if (count > 0) {
+        float *rhw = (float *)d;
+        S_vector *dst = (S_vector *)c;
+        do {
+            *dst++ = *(S_vector *)p;
+            if (rhw)
+                *rhw++ = *(float *)(p + 12);
+            p += 16;
+        } while (--count);
     }
-    g_transformResult = dstVb->Unlock();
+
+    g_transformResult = ((IDirect3DVertexBuffer8 *)g_10062f20)->Unlock();
 
     g_d3dDevice->SetRenderState(0x99, 0);
     g_d3dDevice->SetRenderState(0x88, 1);
@@ -322,14 +339,16 @@ void I3D_Driver::Vf169(int a)
             PD8_SetCullMode(3);
     }
 
-    for (unsigned int p = 0; p < item->m_shader->m_numPasses; p++) {
+    unsigned int p = 0;
+    unsigned int passStateOffset = 0;
+    while (p < item->m_shader->m_numPasses) {
         PD8_shPass *pass = &item->m_shader->m_passes[p];
-        g_driver->Vf164(pass->m_stateBlocks[g_100729e8]);
+        g_driver->Vf164(item->m_shader->m_passes[0].m_stateBlocks[
+            g_100729e8 + passStateOffset]);
 
         if ((unsigned long)pass->m_material & 0x78) {
-            PD8_camera *cam = (PD8_camera *)Vf028();
-            S_vector up = cam->m_up;
-            S_vector dir = cam->m_dir;
+            S_vector up = ((PD8_camera *)Vf028())->m_up;
+            S_vector dir = ((PD8_camera *)Vf028())->m_dir;
             D3DMATRIX m;
             m.m[0][0] = up.z * dir.y - up.y * dir.z;
             m.m[0][1] = up.x * dir.z - up.z * dir.x;
@@ -343,12 +362,15 @@ void I3D_Driver::Vf169(int a)
             m.m[2][1] = up.y;
             m.m[2][2] = up.z;
             m.m[2][3] = 0.0f;
-            m.m[3][0] = (float)fmod(cam->m_pos.z + cam->m_pos.x, 5.0) * 0.2f;
-            m.m[3][1] = (float)fmod(cam->m_pos.z + cam->m_pos.y, 5.0) * 0.2f;
+            m.m[3][0] = (float)fmod(((PD8_camera *)Vf028())->m_pos.z +
+                ((PD8_camera *)Vf028())->m_pos.x, 5.0) * 0.2f;
+            m.m[3][1] = (float)fmod(((PD8_camera *)Vf028())->m_pos.z +
+                ((PD8_camera *)Vf028())->m_pos.y, 5.0) * 0.2f;
             m.m[3][2] = 0.0f;
             m.m[3][3] = 1.0f;
 
-            unsigned long passFlags = (unsigned long)item->m_shader->m_passes[0].m_material;
+            unsigned long passFlags =
+                (unsigned long)item->m_shader->m_passes[0].m_material;
             if (passFlags & 0x08)
                 g_d3dDevice->SetTransform(0x10, &m);
             if (passFlags & 0x10)
@@ -372,9 +394,13 @@ void I3D_Driver::Vf169(int a)
             }
         }
 
-        g_lastResult = g_d3dDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, item->m_numVerts, 0, item->m_primCount);
+        g_lastResult = g_d3dDevice->DrawIndexedPrimitive(
+            D3DPT_TRIANGLELIST, 0, item->m_numVerts, 0, item->m_primCount);
         g_1003b184 += item->m_primCount;
         g_1003b1a0++;
+
+        p++;
+        passStateOffset += 9;
     }
 }
 
@@ -539,9 +565,11 @@ int PD8_texRefList::Find(const char *name)
     if (!name)
         return 0;
 
+    int hi = m_count;
     int len = strlen(name);
     int lo = 0;
-    int hi = m_count - 1;
+    hi--;
+
     while (lo <= hi) {
         int mid = (lo + hi) / 2;
         PD8_texture *tex = g_mtex[m_refs[mid].m_tex];
@@ -550,39 +578,40 @@ int PD8_texRefList::Find(const char *name)
             LG(1, "ERROR[%d]: s_TEX_NamesTable::GetTextureID(\"%s\"): PD8_mtex[%d]==0x00000000", 0xd3, name, m_refs[mid].m_tex);
             return 0;
         }
-        const char *mname = (const char *)tex->m_0c;
+
         int mlen = m_refs[mid].m_04;
+        const char *mname = (const char *)tex->m_0c;
         if (len < mlen) {
             hi = mid - 1;
-            continue;
-        }
-        if (len > mlen) {
+        } else if (len > mlen) {
             lo = mid + 1;
-            continue;
-        }
-        int i = len - 1;
-        int j = mlen - 1;
-        int cmp = 0;
-        while (i >= 0 && j >= 0) {
-            int c1 = toupper(name[i]);
-            int c2 = toupper(mname[j]);
-            if (c1 < c2) {
-                cmp = -1;
-                break;
+        } else {
+            int i = len;
+            int j = mlen;
+            --i;
+            --j;
+            if (i < 0 || j < 0)
+                return m_refs[mid].m_tex;
+
+            while (i >= 0) {
+                int c1 = toupper(name[i]);
+                int c2 = toupper(mname[j]);
+                if (c1 < c2) {
+                    hi = mid - 1;
+                    break;
+                }
+                c1 = toupper(name[i]);
+                c2 = toupper(mname[j]);
+                if (c1 > c2) {
+                    lo = mid + 1;
+                    break;
+                }
+                --i;
+                --j;
             }
-            if (c1 > c2) {
-                cmp = 1;
-                break;
-            }
-            i--;
-            j--;
+            if (i < 0)
+                return m_refs[mid].m_tex;
         }
-        if (cmp < 0)
-            hi = mid - 1;
-        else if (cmp > 0)
-            lo = mid + 1;
-        else
-            return m_refs[mid].m_tex;
     }
     return 0;
 }
@@ -605,6 +634,7 @@ int PD8_texRefList::Insert(int texId)
             LG(1, "ERROR[%d]: s_TEX_NamesTable::InsertTextureName(\"%s\"): PD8_mtex[%d]==0x00000000", 0x104, name, m_refs[mid].m_tex);
             return 0;
         }
+
         const char *mname = (const char *)tex->m_0c;
         int mlen = m_refs[mid].m_04;
         if (len < mlen) {
@@ -615,28 +645,22 @@ int PD8_texRefList::Insert(int texId)
             lo = mid + 1;
             continue;
         }
+
         int i = len - 1;
         int j = mlen - 1;
-        int cmp = 0;
         while (i >= 0 && j >= 0) {
-            int c1 = toupper(name[i]);
-            int c2 = toupper(mname[j]);
-            if (c1 < c2) {
-                cmp = -1;
+            if (toupper(name[i]) < toupper(mname[j])) {
+                hi = mid - 1;
                 break;
             }
-            if (c1 > c2) {
-                cmp = 1;
+            if (toupper(name[i]) > toupper(mname[j])) {
+                lo = mid + 1;
                 break;
             }
             i--;
             j--;
         }
-        if (cmp < 0)
-            hi = mid - 1;
-        else if (cmp > 0)
-            lo = mid + 1;
-        else
+        if (i < 0 || j < 0)
             return m_refs[mid].m_tex;
     }
 

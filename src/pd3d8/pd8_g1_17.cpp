@@ -40,30 +40,37 @@ int I3D_Driver::Vf141(int a, int b, int c, int d, int e)
     LG(3, "desc.Format: %d", desc.Format);
     BYTE *fullRgb = (BYTE *)HeapAlloc(g_heap, 0, g_10062960 * g_1006295c * 3);
 
-    if (desc.Format == D3DFMT_X8R8G8B8) {
-        int dstOff = 0;
-        for (int y = g_1006295c - 1; y >= 0; y--) {
-            const BYTE *src = (const BYTE *)lr.pBits + y * lr.Pitch;
-            for (int x = 0; x < g_10062960; x++) {
-                *(WORD *)(fullRgb + dstOff) = *(const WORD *)src;
-                fullRgb[dstOff + 2] = src[2];
-                dstOff += 3;
-                src += 4;
-            }
-        }
-    } else if (desc.Format == D3DFMT_R5G6B5) {
-        int dstOff = 0;
-        for (int y = g_1006295c - 1; y >= 0; y--) {
+    int x, y, dstOff;
+    switch (desc.Format) {
+    case D3DFMT_R5G6B5:
+        dstOff = 0;
+        for (y = g_1006295c - 1; y >= 0; y--) {
             const WORD *src = (const WORD *)lr.pBits + (y * lr.Pitch) / 2;
-            for (int x = 0; x < g_10062960; x++) {
+            for (x = 0; x < g_10062960; x++) {
                 WORD px = *src++;
                 fullRgb[dstOff++] = (BYTE)((px & 0x1f) << 3);
                 fullRgb[dstOff++] = (BYTE)(((px >> 5) & 0x3f) << 2);
                 fullRgb[dstOff++] = (BYTE)((px >> 8) & 0xf8);
             }
         }
-    } else {
+        break;
+
+    case D3DFMT_X8R8G8B8:
+        dstOff = 0;
+        for (y = g_1006295c - 1; y >= 0; y--) {
+            const BYTE *src = (const BYTE *)lr.pBits + y * lr.Pitch;
+            for (x = 0; x < g_10062960; x++) {
+                *(WORD *)(fullRgb + dstOff) = *(const WORD *)src;
+                fullRgb[dstOff + 2] = src[2];
+                dstOff += 3;
+                src += 4;
+            }
+        }
+        break;
+
+    default:
         COM_message("I3D_Driver::SaveScr: failed - unsupported format");
+        break;
     }
 
     int cropW = srcRect->right - srcRect->left;
@@ -74,8 +81,8 @@ int I3D_Driver::Vf141(int a, int b, int c, int d, int e)
     BYTE *dstPtr = cropRgb;
     int y0 = g_1006295c - srcRect->bottom;
     int y1 = g_1006295c - srcRect->top;
-    for (int y = y0; y < y1; y++) {
-        for (int x = srcRect->left; x < srcRect->right; x++) {
+    for (y = y0; y < y1; y++) {
+        for (x = srcRect->left; x < srcRect->right; x++) {
             const BYTE *src = fullRgb + (y * g_10062960 + x) * 3;
             *(WORD *)dstPtr = *(const WORD *)src;
             dstPtr[2] = src[2];
@@ -119,7 +126,7 @@ int I3D_Driver::Vf141(int a, int b, int c, int d, int e)
     return 1;
 }
 
-// STUB: PD3D8 0x10007c60 line copy is hand written asm; registers in the screenshot part
+// FUNCTION: PD3D8 0x10007c60
 int I3D_Driver::Vf140(int a, int b, int c)
 {
     char *bmpPath = (char *)a;
@@ -180,13 +187,12 @@ int I3D_Driver::Vf140(int a, int b, int c)
         const BYTE *src = (const BYTE *)lr.pBits;
         BYTE *dst = (BYTE *)buf->m_base + buf->m_used;
         int skip = lr.Pitch - rowBytes;
-        int row = rowBytes;
         __asm {
             mov esi, src
             mov edi, dst
             mov ebx, g_1006295c
         line:
-            mov ecx, row
+            mov ecx, rowBytes
             shr ecx, 2
             rep movsd
             add esi, skip
@@ -196,31 +202,36 @@ int I3D_Driver::Vf140(int a, int b, int c)
         buf->m_used += g_1006295c * rowBytes;
     } else {
         BYTE *rgb = (BYTE *)HeapAlloc(g_heap, 0, g_10062960 * g_1006295c * 3);
+        int x, y, dstOff;
 
-        if (desc.Format == D3DFMT_X8R8G8B8) {
-            int dstOff = 0;
-            for (int y = g_1006295c - 1; y >= 0; y--) {
+        switch (desc.Format) {
+        case D3DFMT_X8R8G8B8:
+            dstOff = 0;
+            for (y = g_1006295c - 1; y >= 0; y--) {
                 const BYTE *src = (const BYTE *)lr.pBits + y * lr.Pitch;
-                for (int x = 0; x < g_10062960; x++) {
-                    *(WORD *)(rgb + dstOff) = *(const WORD *)src;
-                    rgb[dstOff + 2] = src[2];
+                for (x = 0; x < g_10062960; x++) {
+                    memcpy(rgb + dstOff, src, 3);
                     dstOff += 3;
                     src += 4;
                 }
             }
-        } else if (desc.Format == D3DFMT_R5G6B5) {
-            int dstOff = 0;
-            for (int y = g_1006295c - 1; y >= 0; y--) {
+            break;
+        case D3DFMT_R5G6B5:
+            dstOff = 0;
+            for (y = g_1006295c - 1; y >= 0; y--) {
                 const WORD *src = (const WORD *)lr.pBits + (y * lr.Pitch) / 2;
-                for (int x = 0; x < g_10062960; x++) {
-                    WORD px = *src++;
+                for (x = 0; x < g_10062960; x++) {
+                    WORD px = *src;
                     rgb[dstOff++] = (BYTE)((px & 0x1f) << 3);
                     rgb[dstOff++] = (BYTE)(((px >> 5) & 0x3f) << 2);
                     rgb[dstOff++] = (BYTE)((px >> 8) & 0xf8);
+                    src++;
                 }
             }
-        } else {
+            break;
+        default:
             COM_message("I3D_Driver::SaveScr: failed - unsupported format");
+            break;
         }
 
         if (markOrigin) {
@@ -228,9 +239,7 @@ int I3D_Driver::Vf140(int a, int b, int c)
                 rgb[i] >>= 1;
 
             S_vector zero;
-            zero.x = 0.0f;
-            zero.y = 0.0f;
-            zero.z = 0.0f;
+            memset(&zero, 0, sizeof(zero));
             float pt[3];
             Vf138(1, (int)&zero, (int)pt, 0, 0);
             pt[0] += 0.5f;
@@ -245,12 +254,10 @@ int I3D_Driver::Vf140(int a, int b, int c)
                 return 0;
             }
 
+            DWORD color = 0xffffffff;
             int px = (int)pt[0];
             int py = g_1006295c - (int)pt[1] - 1;
-            BYTE *p = rgb + (py * g_10062960 + px) * 3;
-            p[0] = 0xff;
-            p[1] = 0xff;
-            p[2] = 0xff;
+            memcpy(rgb + (py * g_10062960 + px) * 3, &color, 3);
         }
 
         COM_BMP_Save(bmpPath, rgb, g_10062960, g_1006295c, 24);
@@ -260,8 +267,11 @@ int I3D_Driver::Vf140(int a, int b, int c)
 
 unlock:
     g_sceneResult = bb->UnlockRect();
-    if (FAILED(g_sceneResult))
+    if (FAILED(g_sceneResult)) {
         LG(1, "I3D_Driver::SaveScr() 003");
+        bb->Release();
+        return 1;
+    }
     bb->Release();
     return 1;
 }
@@ -391,20 +401,12 @@ void PD8_ExtractMatrixScale(const D3DMATRIX *m, float *outSx, float *outSy, floa
     if (*outSz < 0.0f) *outSz = -*outSz;
 }
 
-// STUB: PD3D8 0x1000f160 switch jump table / register layout in I3D_obj dispatcher
+// FUNCTION: PD3D8 0x1000f160
 void I3D_obj::Vf011(int msg, int b)
 {
-    void *param = (void *)b;
+    int param = b;
+
     switch (msg) {
-    case 1:
-        Destroy();
-        break;
-    case 3:
-        m_28->m_04 = (int)param;
-        break;
-    case 4:
-        GetDebugMatString((char *)param);
-        break;
     case 5:
         if (m_2c) {
             if (m_objFlags & 0x10)
@@ -412,6 +414,24 @@ void I3D_obj::Vf011(int msg, int b)
             if (m_objFlags & 0x40)
                 UpdateUVAnim();
         }
+        break;
+    case 3:
+        m_28->m_04 = param;
+        break;
+    case 27:
+        if (m_objFlags & 0x10)
+            UpdateWindAnim(0);
+        if (m_objFlags & 0x40)
+            UpdateUVAnim();
+        break;
+    case 1:
+        Destroy();
+        break;
+    case 10:
+        Sub_1000d8b0((void *)param);
+        break;
+    case 4:
+        GetDebugMatString((char *)param);
         break;
     case 6:
         Sub_1000d7c0((int *)param);
@@ -425,32 +445,24 @@ void I3D_obj::Vf011(int msg, int b)
     case 9:
         Sub_1000d830(2, (const int *)param);
         break;
-    case 10:
-        Sub_1000d8b0(param);
-        break;
     case 11:
         *(int *)param = m_28->m_10;
         break;
     case 12:
         m_28->m_10 = *(int *)param;
         break;
-    case 14:
-        if (m_meshes[1]) {
-            g_driver->Vf093((PD8_refObj *)m_meshes[1], (int)this);
-            m_meshes[1] = NULL;
-        }
-        break;
     case 15:
         if (m_lodType == 1) {
             PD8_lodGroup *lg = (PD8_lodGroup *)m_18;
             for (unsigned int i = 0; i < lg->m_count; i++) {
+                I3D_obj *o = lg->m_objs[i];
                 if (param)
-                    lg->m_objs[i]->m_objFlags |= 0x100;
+                    o->m_objFlags |= 0x100;
                 else
-                    lg->m_objs[i]->m_objFlags &= ~0x100;
+                    o->m_objFlags &= ~0x100;
             }
         }
-        Sub_1000e2d0((int)param);
+        Sub_1000e2d0(param);
         break;
     case 16:
         *(float *)param = m_28->m_14 * 100.0f;
@@ -459,11 +471,23 @@ void I3D_obj::Vf011(int msg, int b)
         if (m_lodType == 1) {
             PD8_lodGroup *lg = (PD8_lodGroup *)m_18;
             for (unsigned int i = 0; i < lg->m_count; i++) {
-                lg->m_objs[i]->m_28->m_14 = *(const float *)param * 0.01f;
-                lg->m_objs[i]->m_28->m_flags |= 5;
+                I3D_obj *o = lg->m_objs[i];
+                o->m_28->m_14 = *(const float *)param * 0.01f;
+                o->m_28->m_flags |= 5;
             }
         }
         Sub_1000e300((const float *)param);
+        break;
+    case 30:
+        *(float *)param = m_28->m_18 * 100.0f;
+        break;
+    case 31:
+        if (m_lodType == 1) {
+            PD8_lodGroup *lg = (PD8_lodGroup *)m_18;
+            for (unsigned int i = 0; i < lg->m_count; i++)
+                lg->m_objs[i]->Sub_1000e320((const float *)param);
+        }
+        Sub_1000e320((const float *)param);
         break;
     case 18:
         *(unsigned long *)param = (m_objFlags >> 24) & 0xf;
@@ -526,32 +550,11 @@ void I3D_obj::Vf011(int msg, int b)
     case 26:
         CopyPropsFrom((const I3D_obj *)param);
         break;
-    case 27:
-        if (m_objFlags & 0x10)
-            UpdateWindAnim(0);
-        if (m_objFlags & 0x40)
-            UpdateUVAnim();
-        break;
-    case 30:
-        *(float *)param = m_28->m_18 * 100.0f;
-        break;
-    case 31:
-        if (m_lodType == 1) {
-            PD8_lodGroup *lg = (PD8_lodGroup *)m_18;
-            for (unsigned int i = 0; i < lg->m_count; i++)
-                lg->m_objs[i]->Sub_1000e320((const float *)param);
+    case 14:
+        if (m_meshes[1]) {
+            g_driver->Vf093((PD8_refObj *)m_meshes[1], (int)this);
+            m_meshes[1] = NULL;
         }
-        Sub_1000e320((const float *)param);
-        break;
-    case 32:
-        Sub_1000e8c0();
-        COM_SPO_UpdateOccludingDesign(this);
-        break;
-    case 33:
-        UpdateLightmapUVs();
-        break;
-    case 34:
-        Sub_1000e750((const PD8_setTexMsg *)param);
         break;
     case 50: {
         PD8_mesh *mesh = m_meshes[0];
@@ -569,6 +572,16 @@ void I3D_obj::Vf011(int msg, int b)
     }
     case 51:
         ExtractVertsUV((PD8_vertUvOut *)param);
+        break;
+    case 32:
+        Sub_1000e8c0();
+        COM_SPO_UpdateOccludingDesign(this);
+        break;
+    case 33:
+        UpdateLightmapUVs();
+        break;
+    case 34:
+        Sub_1000e750((const PD8_setTexMsg *)param);
         break;
     case 52:
         PruneSectors();

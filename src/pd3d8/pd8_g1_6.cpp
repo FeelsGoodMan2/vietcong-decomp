@@ -63,7 +63,7 @@ int I3D_Driver::Vf017(int w, int h)
 int I3D_Driver::Vf005()
 {
     if (g_movieActive) {
-        char title[256];
+        char title[260];
         sprintf(title, "Movie: %d  Frame: %04d  Memory: %d", g_movieNum, g_movieFrame, g_movieBuf.m_used);
         SetTitle(title);
         Vf140(0, 0, (int)&g_movieBuf);
@@ -111,19 +111,21 @@ int I3D_Driver::Vf005()
         return 1;
     }
 
-    if (hr != 0)
-        return 1;
-
-    if (g_1003ab04) {
-        g_sceneResult = g_d3dDevice->Present(NULL, NULL, NULL, NULL);
+    if (hr == 0) {
+        if (g_1003ab04) {
+            g_sceneResult = g_d3dDevice->Present(NULL, NULL, NULL, NULL);
+        } else {
+            RECT rc;
+            rc.left = 0;
+            rc.top = g_1003ab08;
+            rc.right = g_10062960;
+            rc.bottom = g_1006295c + g_1003ab08;
+            g_sceneResult = g_d3dDevice->Present(NULL, &rc, NULL, NULL);
+        }
     } else {
-        RECT rc;
-        rc.left = 0;
-        rc.top = g_1003ab08;
-        rc.right = g_10062960;
-        rc.bottom = g_1006295c + g_1003ab08;
-        g_sceneResult = g_d3dDevice->Present(NULL, &rc, NULL, NULL);
+        return 1;
     }
+
     return 1;
 }
 

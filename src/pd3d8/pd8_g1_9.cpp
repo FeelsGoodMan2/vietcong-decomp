@@ -15,7 +15,7 @@ static inline char *DupMapStr(const char *s)
     return p;
 }
 
-// STUB: PD3D8 0x1000d020 string copy register allocation
+// FUNCTION: PD3D8 0x1000d020
 void PD8_CopyMaterial(I3D_material *dst, const I3D_material *src)
 {
     memset(dst, 0, sizeof(I3D_material));
@@ -26,11 +26,40 @@ void PD8_CopyMaterial(I3D_material *dst, const I3D_material *src)
     dst->m_04 = src->m_04;
     strcpy(dst->m_name, src->m_name);
 
-    dst->m_maps[0] = DupMapStr(src->m_maps[0]);
-    dst->m_maps[3] = DupMapStr(src->m_maps[3]);
-    dst->m_maps[1] = DupMapStr(src->m_maps[1]);
-    dst->m_maps[2] = DupMapStr(src->m_maps[2]);
-    dst->m_maps[4] = DupMapStr(src->m_maps[4]);
+    if (src->m_maps[0]) {
+        dst->m_maps[0] = (char *)HeapAlloc(g_heap, 0, strlen(src->m_maps[0]) + 1);
+        strcpy(dst->m_maps[0], src->m_maps[0]);
+    } else {
+        dst->m_maps[0] = NULL;
+    }
+
+    if (src->m_maps[3]) {
+        dst->m_maps[3] = (char *)HeapAlloc(g_heap, 0, strlen(src->m_maps[3]) + 1);
+        strcpy(dst->m_maps[3], src->m_maps[3]);
+    } else {
+        dst->m_maps[3] = NULL;
+    }
+
+    if (src->m_maps[1]) {
+        dst->m_maps[1] = (char *)HeapAlloc(g_heap, 0, strlen(src->m_maps[1]) + 1);
+        strcpy(dst->m_maps[1], src->m_maps[1]);
+    } else {
+        dst->m_maps[1] = NULL;
+    }
+
+    if (src->m_maps[2]) {
+        dst->m_maps[2] = (char *)HeapAlloc(g_heap, 0, strlen(src->m_maps[2]) + 1);
+        strcpy(dst->m_maps[2], src->m_maps[2]);
+    } else {
+        dst->m_maps[2] = NULL;
+    }
+
+    if (src->m_maps[4]) {
+        dst->m_maps[4] = (char *)HeapAlloc(g_heap, 0, strlen(src->m_maps[4]) + 1);
+        strcpy(dst->m_maps[4], src->m_maps[4]);
+    } else {
+        dst->m_maps[4] = NULL;
+    }
 
     dst->m_3c = src->m_3c;
     dst->m_tex = src->m_tex;
@@ -79,17 +108,17 @@ void I3D_obj::UpdateWindAnim(int checkZones)
         w->m_flags &= ~1;
     }
 
-    float dt = *(float *)&g_1005bac0;
-    if (dt <= 0.0f)
+    if (*(float *)&g_1005bac0 <= 0.0f)
         return;
 
-    w->m_phase.x += dt * w->m_freq.x;
-    w->m_phase.y += dt * w->m_freq.y;
-    w->m_phase.z += dt * w->m_freq.z;
+    w->m_phase.x += *(float *)&g_1005bac0 * w->m_freq.x;
+    w->m_phase.y += *(float *)&g_1005bac0 * w->m_freq.y;
+    w->m_phase.z += *(float *)&g_1005bac0 * w->m_freq.z;
 
     if (checkZones && w->m_burst <= 0.0f && g_10062f1c != 0) {
         PD8_objBounds *b = m_0c;
-        if ((b->m_flags & 4) || (b->m_frame->m_flags & 4) || (b->m_frame->m_parent && b->m_frame->m_parent->HasFlag4())) {
+        if ((b->m_flags & 4) || (b->m_frame->m_flags & 4) ||
+            (b->m_frame->m_parent && b->m_frame->m_parent->HasFlag4())) {
             b->m_flags &= ~4;
             b->m_frame->UpdateMatrix();
             b->m_worldPos = PD8_TransformPoint(&b->m_localPos, &b->m_frame->m_worldMat);
@@ -99,22 +128,26 @@ void I3D_obj::UpdateWindAnim(int checkZones)
         b->m_frame->UpdateScale(NULL);
         float rad = b->m_frame->m_maxScale * b->m_rad;
 
-        const PD8_sphere *zones = (const PD8_sphere *)g_10062dd0;
-        for (unsigned int i = 0; i < g_10062f1c; i++) {
-            float rsum = rad + zones[i].m_rad;
-            float dx = wp.x - zones[i].m_pos.x;
-            float dy = wp.y - zones[i].m_pos.y;
-            float dz = wp.z - zones[i].m_pos.z;
+        const PD8_sphere *zone = (const PD8_sphere *)g_10062dd0;
+        unsigned int i = 0;
+        while (i < g_10062f1c) {
+            float rsum = rad + zone->m_rad;
+            float dx = wp.x - zone->m_pos.x;
+            float dy = wp.y - zone->m_pos.y;
+            float dz = wp.z - zone->m_pos.z;
             if (dx * dx + dy * dy + dz * dz < rsum * rsum) {
                 w->m_burst = 1.0f;
-                w->m_burstAmp = (((float)rand() * 6.10370189e-05f - 1.0f) * 0.2f + 1.0f) * *(float *)&g_10062980[i] + 4.0f;
+                w->m_burstAmp = (((float)rand() * 6.10370189e-05f - 1.0f) * 0.2f + 1.0f) *
+                    *(float *)&g_10062980[i] + 4.0f;
                 w->m_burstDecay = ((float)rand() * 6.10370189e-05f - 1.0f) * 0.3f + 1.0f;
                 break;
             }
+            ++i;
+            ++zone;
         }
     }
 
-    w->m_burst -= dt * w->m_burstDecay;
+    w->m_burst -= *(float *)&g_1005bac0 * w->m_burstDecay;
     float env;
     if (w->m_burst >= 0.8f)
         env = (1.0f - w->m_burst) * 5.0f;
@@ -199,43 +232,46 @@ void I3D_obj::GetDebugMatString(char *buf)
 {
     PD8_mesh *mesh = m_meshes[0];
     int pos = strlen(buf);
-    char c;
-    for (unsigned int i = 0; i < mesh->m_numBlocks; i++) {
-        I3D_material *mat = mesh->m_blocks[i].m_mat;
+    PD8_meshBlock *blk = mesh->m_blocks;
+
+    for (unsigned int i = 0; i < mesh->m_numBlocks; i++, blk++) {
+        I3D_material *mat = blk->m_mat;
+        char c;
+
         if (!mat) {
             c = 'X';
         } else {
             switch (mat->m_04) {
             case 0: c = 'N'; break;
-            case 1: c = '1'; break;
             case 2: c = '3'; break;
             case 3: c = '0'; break;
             case 4: c = '2'; break;
+            case 1: c = '1'; break;
             case 5: c = '4'; break;
             }
         }
+
         buf[pos++] = c;
         char tmp[16];
-        sprintf(tmp, "%d", mesh->m_blocks[i].m_40);
-        int len = strlen(tmp);
-        memcpy(&buf[pos], tmp, len);
-        pos += len;
+        sprintf(tmp, "%d", blk->m_40);
+        memcpy(&buf[pos], tmp, strlen(tmp));
+        pos += strlen(tmp);
     }
+
     buf[pos] = 0;
 }
 
 // STUB: PD3D8 0x1000e200 float operand order in homogeneous multiply
 S_vector PD8_TransformPoint(const S_vector *v, const D3DMATRIX *m)
 {
+    if (!m)
+        return *v;
+
     S_vector r;
-    if (!m) {
-        r = *v;
-        return r;
-    }
-    float invW = 1.0f / (m->m[2][3] * v->z + m->m[0][3] * v->x + m->m[1][3] * v->y + m->m[3][3]);
-    r.x = (m->m[2][0] * v->z + m->m[1][0] * v->y + v->x * m->m[0][0] + m->m[3][0]) * invW;
-    r.y = (m->m[2][1] * v->z + m->m[0][1] * v->x + m->m[1][1] * v->y + m->m[3][1]) * invW;
-    r.z = (m->m[2][2] * v->z + m->m[0][2] * v->x + m->m[1][2] * v->y + m->m[3][2]) * invW;
+    float invW = 1.0f / ((m->m[2][3] * v->z + m->m[0][3] * v->x) + m->m[1][3] * v->y + m->m[3][3]);
+    r.x = ((m->m[2][0] * v->z + m->m[1][0] * v->y) + v->x * m->m[0][0] + m->m[3][0]) * invW;
+    r.y = ((m->m[2][1] * v->z + m->m[0][1] * v->x) + m->m[1][1] * v->y + m->m[3][1]) * invW;
+    r.z = ((m->m[2][2] * v->z + m->m[0][2] * v->x) + m->m[1][2] * v->y + m->m[3][2]) * invW;
     return r;
 }
 

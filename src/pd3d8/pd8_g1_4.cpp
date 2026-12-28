@@ -206,20 +206,33 @@ int PD8_list::Vf10002640(int a)
 // STUB: PD3D8 0x10002770 register/loop layout
 int PD8_list::FindBestLight(PD8_item **items, int count)
 {
+    int i = 1;
     int best = 0;
-    for (int i = 1; i < count; i++) {
-        PD8_item *b = items[best];
-        PD8_item *c = items[i];
+    if (count <= i)
+        return i;
+
+    PD8_item **p = items + 1;
+    PD8_item **bestp = items;
+    for (; i < count; ++i, ++p) {
+        PD8_item *b = *bestp;
+        PD8_item *c = *p;
+
         if (b->m_flags & 2) {
             if (!(c->m_flags & 2))
                 continue;
-            if (b->m_80 < c->m_80 || (b->m_80 == c->m_80 && b->m_84 < c->m_84))
+            if (b->m_80 < c->m_80 ||
+                (b->m_80 == c->m_80 && b->m_84 < c->m_84)) {
                 best = i;
+                bestp = p;
+            }
         } else {
             if (c->m_flags & 2)
                 return i;
-            if (b->m_80 < c->m_80 || (b->m_80 == c->m_80 && b->m_84 < c->m_84))
+            if (b->m_80 < c->m_80 ||
+                (b->m_80 == c->m_80 && b->m_84 < c->m_84)) {
                 best = i;
+                bestp = p;
+            }
         }
     }
     return best;

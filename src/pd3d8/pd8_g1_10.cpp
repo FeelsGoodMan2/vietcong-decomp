@@ -288,17 +288,17 @@ void PD8_meshBlock::UploadPosNormColor()
     m_vb->Unlock();
 }
 
-// STUB: PD3D8 0x10012170 register allocation in UV copy loop
+// FUNCTION: PD3D8 0x10012170
 void PD8_meshBlock::UploadUVs()
 {
     BYTE *data;
     m_vb->Lock(0, 0, &data, 0);
     for (unsigned int i = 0; i < m_0c; i++) {
         for (unsigned int t = 0; t < m_28; t++) {
-            const unsigned long *src = &((const unsigned long *)m_50)[(i * m_28 + t) * 2];
-            unsigned long *dst = (unsigned long *)(data + m_3c + i * m_vbStride + t * 8);
-            dst[0] = src[0];
-            dst[1] = src[1];
+            ((unsigned long *)(data + m_3c + i * m_vbStride))[t * 2] =
+                ((const unsigned long *)m_50)[(i * m_28 + t) * 2];
+            ((unsigned long *)(data + m_3c + i * m_vbStride))[t * 2 + 1] =
+                ((const unsigned long *)m_50)[(i * m_28 + t) * 2 + 1];
         }
     }
     m_vb->Unlock();
@@ -342,29 +342,38 @@ void I3D_obj::UpdateLightmapUVs()
     if (!mesh)
         return;
 
-    for (unsigned int i = 0; i < mesh->m_numBlocks; i++) {
-        PD8_meshBlock *blk = &mesh->m_blocks[i];
-        if (!blk->m_54)
-            continue;
-        unsigned long lmTex = blk->m_mat->m_4c;
-        if (!lmTex || !g_mtex[lmTex])
-            continue;
+    if (mesh->m_numBlocks > 0) {
+        unsigned int i, offset;
+        for (i = 0, offset = 0; i < mesh->m_numBlocks;
+             i++, offset += sizeof(PD8_meshBlock)) {
+            PD8_meshBlock *blk =
+                (PD8_meshBlock *)((char *)mesh->m_blocks + offset);
+            if (!blk->m_54)
+                continue;
 
-        unsigned int bytes = blk->m_0c * 8;
-        unsigned long *tmp = (unsigned long *)HeapAlloc(g_heap, 0, bytes);
-        memcpy(tmp, blk->m_54, bytes);
+            unsigned long lmTex = blk->m_mat->m_4c;
+            if (!lmTex || !g_mtex[lmTex])
+                continue;
 
-        if (blk->m_54) {
-            for (unsigned int k = 0; k < blk->m_0c; k++) {
-                unsigned int dstIdx = (k + 1) * blk->m_28 - 1;
-                unsigned long *dst = &((unsigned long *)blk->m_50)[dstIdx * 2];
-                dst[0] = tmp[k * 2];
-                dst[1] = tmp[k * 2 + 1];
+            unsigned int bytes = blk->m_0c * 8;
+            unsigned long *tmp =
+                (unsigned long *)HeapAlloc(g_heap, 0, bytes);
+            memcpy(tmp, blk->m_54, bytes);
+
+            blk = (PD8_meshBlock *)((char *)mesh->m_blocks + offset);
+            if (blk->m_54 && blk->m_0c > 0) {
+                unsigned int k;
+                for (k = 0; k < blk->m_0c; k++) {
+                    ((unsigned long *)blk->m_50)
+                        [((k + 1) * blk->m_28 - 1) * 2] = tmp[k * 2];
+                    ((unsigned long *)blk->m_50)
+                        [((k + 1) * blk->m_28 - 1) * 2 + 1] = tmp[k * 2 + 1];
+                }
             }
-        }
 
-        if (tmp)
-            HeapFree(g_heap, 0, tmp);
-        blk->UploadUVs();
+            if (tmp)
+                HeapFree(g_heap, 0, tmp);
+            blk->UploadUVs();
+        }
     }
 }

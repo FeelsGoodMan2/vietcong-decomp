@@ -5,17 +5,16 @@
 #include <string.h>
 #include "driver.h"
 
-// STUB: PD3D8 0x10001d30 stack/register scheduling in light activation
+// FUNCTION: PD3D8 0x10001d30
 int PD8_list::SetupLights(const PD8_sphere *sph, int useGlobal, int useShadowMap, PD8_link *sectors, int useAmbient)
 {
     int i;
-    PD8_item **active = (PD8_item **)m_14;
 
     if (useGlobal) {
         for (i = 0; i < m_0c; i++) {
-            if (!(active[i]->m_flags & 1)) {
-                g_d3dDevice->LightEnable(active[i]->m_id, TRUE);
-                active[i]->m_flags |= 1;
+            if (!(((PD8_item **)m_14)[i]->m_flags & 1)) {
+                g_d3dDevice->LightEnable(((PD8_item **)m_14)[i]->m_id, TRUE);
+                ((PD8_item **)m_14)[i]->m_flags |= 1;
             }
         }
         g_d3dDevice->LightEnable(0, TRUE);
@@ -23,126 +22,128 @@ int PD8_list::SetupLights(const PD8_sphere *sph, int useGlobal, int useShadowMap
             g_d3dDevice->SetRenderState(D3DRS_AMBIENT, m_ambient);
     } else {
         for (i = 0; i < m_0c; i++) {
-            if (active[i]->m_flags & 1) {
-                g_d3dDevice->LightEnable(active[i]->m_id, FALSE);
-                active[i]->m_flags &= ~1;
+            if (((PD8_item **)m_14)[i]->m_flags & 1) {
+                g_d3dDevice->LightEnable(((PD8_item **)m_14)[i]->m_id, FALSE);
+                ((PD8_item **)m_14)[i]->m_flags &= ~1;
             }
         }
         g_d3dDevice->LightEnable(0, FALSE);
         g_d3dDevice->SetRenderState(D3DRS_AMBIENT, 0xff000000);
     }
 
-    if (m_capacity <= m_0c)
-        return 1;
+    if (m_capacity > m_0c) {
+        st3box box;
+        box.min[0] = sph->m_pos.x - sph->m_rad;
+        box.min[1] = sph->m_pos.y - sph->m_rad;
+        box.min[2] = sph->m_pos.z - sph->m_rad;
+        box.max[0] = sph->m_pos.x + sph->m_rad;
+        box.max[1] = sph->m_pos.y + sph->m_rad;
+        box.max[2] = sph->m_pos.z + sph->m_rad;
 
-    st3box box;
-    box.min[0] = sph->m_pos.x - sph->m_rad;
-    box.min[1] = sph->m_pos.y - sph->m_rad;
-    box.min[2] = sph->m_pos.z - sph->m_rad;
-    box.max[0] = sph->m_pos.x + sph->m_rad;
-    box.max[1] = sph->m_pos.y + sph->m_rad;
-    box.max[2] = sph->m_pos.z + sph->m_rad;
+        int count = 0;
+        if (useGlobal)
+            count = gt3search(m_lodTable0, &box, (void **)g_lightSearchBuf, 500);
+        count += gt3search(m_lodTable1, &box, (void **)(g_lightSearchBuf + count), 500 - count);
 
-    int count = 0;
-    if (useGlobal)
-        count = gt3search(m_lodTable0, &box, (void **)g_lightSearchBuf, 500);
-    count += gt3search(m_lodTable1, &box, (void **)(g_lightSearchBuf + count), 500 - count);
-
-    for (i = 0; i < count; ) {
-        if ((g_lightSearchBuf[i]->m_flags & 0x80000000) || !g_lightSearchBuf[i]->CalcInfluence(sph)) {
-            g_lightSearchBuf[i] = g_lightSearchBuf[--count];
-        } else {
-            i++;
-        }
-    }
-
-    for (i = 0; i < count; ) {
-        if (g_lightSearchBuf[i]->m_flags & 8) {
-            int matched = 0;
-            for (PD8_link *s = sectors; s; s = s->m_next) {
-                PD8_link *ls = g_lightSearchBuf[i]->m_keys;
-                while (ls) {
-                    if (ls->m_item == s->m_item)
-                        break;
-                    ls = ls->m_next;
-                }
-                if (ls) {
-                    matched = 1;
-                    break;
-                }
-            }
-            if (!matched) {
+        for (i = 0; i < count; ) {
+            if ((g_lightSearchBuf[i]->m_flags & 0x80000000) || !g_lightSearchBuf[i]->CalcInfluence(sph)) {
                 g_lightSearchBuf[i] = g_lightSearchBuf[--count];
-                continue;
+            } else {
+                i++;
             }
         }
-        i++;
-    }
 
-    int avail = m_capacity - m_0c;
-    if (count > avail) {
-        for (i = 0; i < avail; i++) {
-            int best = FindBestLight(&g_lightSearchBuf[i], count - i) + i;
-            if (best != i) {
-                PD8_item *tmp = g_lightSearchBuf[i];
-                g_lightSearchBuf[i] = g_lightSearchBuf[best];
-                g_lightSearchBuf[best] = tmp;
+        for (i = 0; i < count; ) {
+            if (g_lightSearchBuf[i]->m_flags & 8) {
+                int matched = 0;
+                for (PD8_link *s = sectors; s; s = s->m_next) {
+                    PD8_link *ls = g_lightSearchBuf[i]->m_keys;
+                    while (ls) {
+                        if (ls->m_item == s->m_item)
+                            break;
+                        ls = ls->m_next;
+                    }
+                    if (ls) {
+                        matched = 1;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    g_lightSearchBuf[i] = g_lightSearchBuf[--count];
+                } else {
+                    i++;
+                }
+            } else {
+                i++;
             }
         }
-        count = avail;
-    }
 
-    while (m_10 > m_0c) {
-        m_10--;
-        int j;
-        for (j = 0; j < count; j++) {
-            if (g_lightSearchBuf[j] == active[m_10])
-                break;
+        if (count > m_capacity - m_0c) {
+            for (i = 0; i < m_capacity - m_0c; i++) {
+                int best = FindBestLight(&g_lightSearchBuf[i], count - i) + i;
+                if (i != best) {
+                    PD8_item *tmp = g_lightSearchBuf[i];
+                    g_lightSearchBuf[i] = g_lightSearchBuf[best];
+                    g_lightSearchBuf[best] = tmp;
+                }
+            }
+            count = i;
         }
-        if (j == count) {
-            g_d3dDevice->LightEnable(active[m_10]->m_id, FALSE);
-            active[m_10]->m_flags &= ~1;
-        }
-    }
 
-    for (i = count - 1; i >= 0; i--) {
-        PD8_item *it = g_lightSearchBuf[i];
-        if (!(it->m_flags & 1)) {
-            g_d3dDevice->LightEnable(it->m_id, TRUE);
-            it->m_flags |= 1;
+        while (m_10 > m_0c) {
+            m_10--;
+            int j;
+            for (j = 0; j < count; j++) {
+                if (g_lightSearchBuf[j] == ((PD8_item **)m_14)[m_10])
+                    break;
+            }
+            if (j == count) {
+                g_d3dDevice->LightEnable(((PD8_item **)m_14)[m_10]->m_id, FALSE);
+                ((PD8_item **)m_14)[m_10]->m_flags &= ~1;
+            }
         }
-        active[m_10++] = it;
-    }
 
-    if (useShadowMap == 1) {
-        COM_SHM_InitPos((c_Vector3 *)sph);
-        D3DLIGHT8 dl = m_light;
-        float f = COM_SHM_IsLightActive(0xff);
-        dl.Diffuse.r *= f;
-        dl.Diffuse.g *= f;
-        dl.Diffuse.b *= f;
-        g_d3dDevice->SetLight(0, &dl);
-        m_8c |= 4;
+        while (count > 0) {
+            count--;
+            PD8_item *it = g_lightSearchBuf[count];
+            if (!(it->m_flags & 1)) {
+                g_d3dDevice->LightEnable(it->m_id, TRUE);
+                it->m_flags |= 1;
+            }
+            ((PD8_item **)m_14)[m_10++] = it;
+        }
 
-        for (i = 0; i < m_10; i++) {
-            PD8_item *it = active[i];
-            D3DLIGHT8 dl2 = it->m_light;
-            float f2 = COM_SHM_IsLightActive((unsigned char)it->m_id);
-            dl2.Diffuse.r *= f2;
-            dl2.Diffuse.g *= f2;
-            dl2.Diffuse.b *= f2;
-            g_d3dDevice->SetLight(it->m_id, &dl2);
-            it->m_flags |= 4;
-        }
-    } else {
-        if (m_8c & 4) {
-            g_d3dDevice->SetLight(0, &m_light);
-            m_8c &= ~4;
-        }
-        for (i = 0; i < m_10; i++) {
-            if (active[i]->m_flags & 4) {
-                g_d3dDevice->SetLight(active[i]->m_id, &active[i]->m_light);
-                active[i]->m_flags &= ~4;
+        if (useShadowMap == 1) {
+            COM_SHM_InitPos((c_Vector3 *)sph);
+            D3DLIGHT8 dl;
+            dl = m_light;
+            float f = COM_SHM_IsLightActive(0xff);
+            dl.Diffuse.r *= f;
+            dl.Diffuse.g *= f;
+            dl.Diffuse.b *= f;
+            g_d3dDevice->SetLight(0, &dl);
+            m_8c |= 4;
+
+            for (i = 0; i < m_10; i++) {
+                PD8_item *it = ((PD8_item **)m_14)[i];
+                dl = it->m_light;
+                f = COM_SHM_IsLightActive((unsigned char)it->m_id);
+                dl.Diffuse.r *= f;
+                dl.Diffuse.g *= f;
+                dl.Diffuse.b *= f;
+                g_d3dDevice->SetLight(it->m_id, &dl);
+                it->m_flags |= 4;
+            }
+        } else {
+            if (m_8c & 4) {
+                g_d3dDevice->SetLight(0, &m_light);
+                m_8c &= ~4;
+            }
+            for (i = 0; i < m_10; i++) {
+                if (((PD8_item **)m_14)[i]->m_flags & 4) {
+                    g_d3dDevice->SetLight(((PD8_item **)m_14)[i]->m_id, &((PD8_item **)m_14)[i]->m_light);
+                    ((PD8_item **)m_14)[i]->m_flags &= ~4;
+                }
             }
         }
     }
@@ -317,10 +318,11 @@ int I3D_Driver::Vf018()
             g_savedWinRect.left = 0;
             g_savedWinRect.top = 50;
             g_savedWinRect.right = g_savedWinRect.left + GetSystemMetrics(SM_CXFRAME) * 2 + g_savedClientRect.right;
-            int menuH = GetMenu(GetHwnd()) ? GetSystemMetrics(SM_CYMENU) : 0;
-            int cyFrame = GetSystemMetrics(SM_CYFRAME);
-            int cyCaption = GetSystemMetrics(SM_CYCAPTION);
-            g_savedWinRect.bottom = g_savedWinRect.top + g_savedClientRect.bottom + menuH + cyCaption + cyFrame * 2;
+            g_savedWinRect.bottom = ((GetMenu(GetHwnd()) == NULL) ? 0 : GetSystemMetrics(SM_CYMENU))
+                                  + GetSystemMetrics(SM_CYFRAME) * 2
+                                  + GetSystemMetrics(SM_CYCAPTION)
+                                  + g_savedWinRect.top
+                                  + g_savedClientRect.bottom;
             g_present.BackBufferHeight = g_savedClientRect.bottom;
             g_present.BackBufferWidth = g_savedClientRect.right;
             g_present.BackBufferFormat = g_displayMode.Format;

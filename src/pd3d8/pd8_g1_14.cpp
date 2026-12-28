@@ -4,7 +4,30 @@
 #include <string.h>
 #include "driver.h"
 
-// STUB: PD3D8 0x100198e0 register allocation in material duplication and sorted insert
+static __forceinline int MATLIST_FindPos(char *name)
+{
+    if (g_numMaterials == 0)
+        return 0;
+
+    int lo = 0;
+    int hi = g_numMaterials - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        switch (COM_TXT_strings_compare(name, g_matList[mid]->m_name)) {
+        case -1:
+            hi = mid - 1;
+            break;
+        case 0:
+            return mid;
+        case 1:
+            lo = mid + 1;
+            break;
+        }
+    }
+    return lo;
+}
+
+// FUNCTION: PD3D8 0x100198e0
 I3D_material *I3D_Driver::Vf043(I3D_material *src)
 {
     I3D_material *found = Vf044(src);
@@ -80,37 +103,14 @@ I3D_material *I3D_Driver::Vf043(I3D_material *src)
 
     if (g_numMaterials == 0x4000) {
         COM_message("I3D_Driver::MATLIST_AddMat failed");
-        return m;
-    }
-
-    int pos;
-    if (g_numMaterials == 0) {
-        pos = 0;
     } else {
-        int lo = 0;
-        int hi = g_numMaterials - 1;
-        while (lo <= hi) {
-            int mid = (lo + hi) / 2;
-            int cmp = COM_TXT_strings_compare(m->m_name, g_matList[mid]->m_name);
-            if (cmp == -1) {
-                hi = mid - 1;
-            } else if (cmp == 0) {
-                pos = mid;
-                goto insert;
-            } else if (cmp == 1) {
-                lo = mid + 1;
-            }
-        }
-        pos = lo;
+        int pos = MATLIST_FindPos(m->m_name);
+        for (int i = g_numMaterials++; i > pos; i--)
+            g_matList[i] = g_matList[i - 1];
+        g_matList[pos] = m;
+        _008 = 1;
     }
 
-insert:
-    int n = g_numMaterials;
-    g_numMaterials = n + 1;
-    for (int i = n; i > pos; i--)
-        g_matList[i] = g_matList[i - 1];
-    g_matList[pos] = m;
-    _008 = 1;
     return m;
 }
 
@@ -451,9 +451,10 @@ void I3D_Driver::Vf112(int a, int b, int c, int d)
 // STUB: PD3D8 0x1001b440 register allocation in texture streaming queue
 void I3D_Driver::Vf119()
 {
+    unsigned int i = 1;
     unsigned int pendingCount = 0;
-    unsigned int i;
-    for (i = 1; i < (unsigned int)g_10083388; i++) {
+
+    for (; i < (unsigned int)g_10083388; i++) {
         if (g_mtex[i] && g_mtex[i]->m_38 == 1) {
             g_texPending[pendingCount++] = i;
             if (pendingCount >= 100) {
@@ -463,22 +464,27 @@ void I3D_Driver::Vf119()
         }
     }
 
-    unsigned int k;
-    for (k = 0; k < pendingCount; k++) {
-        PD8_texture *t = g_mtex[g_texPending[k]];
-        t->m_firstLevel = 0;
+    int *p = g_texPending;
+    int count = pendingCount;
+    while (count--) {
+        g_mtex[*p]->m_firstLevel = 0;
+
         for (i = 1; i < (unsigned int)g_10083388; i++) {
             PD8_texture *o = g_mtex[i];
-            if (o && o->m_38 == 0 && o->m_3c == t->m_3c) {
-                if (o->m_firstLevel > t->m_firstLevel) {
-                    if (o->m_firstLevel >= (unsigned int)t->m_2c) {
-                        t->m_firstLevel = ((unsigned int)t->m_2c > 1) ? (t->m_2c - 1) : 0;
+            if (o && !o->m_38 && o->m_3c == g_mtex[*p]->m_3c) {
+                if (o->m_firstLevel > g_mtex[*p]->m_firstLevel) {
+                    if (o->m_firstLevel >= (unsigned int)g_mtex[*p]->m_2c) {
+                        if ((unsigned int)g_mtex[*p]->m_2c > 1)
+                            g_mtex[*p]->m_firstLevel = (unsigned int)g_mtex[*p]->m_2c - 1;
+                        else
+                            g_mtex[*p]->m_firstLevel = 0;
                     } else {
-                        t->m_firstLevel = o->m_firstLevel;
+                        g_mtex[*p]->m_firstLevel = o->m_firstLevel;
                     }
                 }
             }
         }
+        p++;
     }
 
     unsigned int totalBytes = 0;
@@ -486,12 +492,15 @@ void I3D_Driver::Vf119()
         PD8_texture *t = g_mtex[i];
         if (!t)
             continue;
+
         unsigned int sz = 0;
         for (unsigned int lvl = t->m_firstLevel; lvl < (unsigned int)t->m_2c; lvl++) {
             unsigned int w = (unsigned int)t->m_width >> lvl;
-            if (!w) w = 1;
+            if (!w)
+                w = 1;
             unsigned int h = (unsigned int)t->m_height >> lvl;
-            if (!h) h = 1;
+            if (!h)
+                h = 1;
             sz += (t->m_bpp * h * w) >> 3;
         }
         totalBytes += sz;
@@ -499,15 +508,21 @@ void I3D_Driver::Vf119()
 
     unsigned int budget = (unsigned int)((double)g_vidmemTotal * *(float *)&g_10036190);
     if (totalBytes <= budget) {
-        for (k = 0; k < pendingCount; k++) {
-            int id = g_texPending[k];
-            Vf118(id);
-            if (!g_mtex[id]->m_08)
-                Vf117(id);
+        p = g_texPending;
+        count = pendingCount;
+        while (count--) {
+            Vf118(*p);
+            if (!g_mtex[*p]->m_08)
+                Vf117(*p);
+            p++;
         }
     } else {
-        for (k = 0; k < pendingCount; k++)
-            g_mtex[g_texPending[k]]->m_firstLevel = 0;
+        p = g_texPending;
+        count = pendingCount;
+        while (count--) {
+            g_mtex[*p]->m_firstLevel = 0;
+            p++;
+        }
         Vf120();
     }
 }

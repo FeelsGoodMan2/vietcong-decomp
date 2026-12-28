@@ -21,7 +21,7 @@ int PD8_item::Vf10001850(int a)
             return 0;
 
         if (cur->m_item == (void *)a) {
-            PD8_link *del = m_keys;
+            PD8_link *del = cur;
             m_keys = cur->m_next;
             if (del)
                 HeapFree(g_heap, 0, del);
@@ -29,7 +29,8 @@ int PD8_item::Vf10001850(int a)
         }
 
         PD8_link *prev = cur;
-        while ((cur = prev->m_next) != NULL) {
+        cur = prev->m_next;
+        while (cur) {
             if (cur->m_item == (void *)a) {
                 PD8_link *del = prev->m_next;
                 prev->m_next = del->m_next;
@@ -38,6 +39,7 @@ int PD8_item::Vf10001850(int a)
                 return 0;
             }
             prev = cur;
+            cur = prev->m_next;
         }
         return 0;
     }
