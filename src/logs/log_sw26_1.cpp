@@ -234,14 +234,16 @@ found:
 
 static inline void CFG_SkipLine()
 {
-    while (g_1024d3dc < g_1024b364) {
+    while (1) {
+        if (g_1024d3dc >= g_1024b364)
+            break;
         g_1024d3dc++;
         if (g_1024b254[g_1024d3dc] == '\r')
-            return;
+            break;
     }
 }
 
-// STUB: LOGS 0x10032410 comment-skipping loop is rotated
+// FUNCTION: LOGS 0x10032410
 void LOG_10032410(char *out)
 {
     char c;

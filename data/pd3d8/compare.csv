@@ -99,7 +99,7 @@ address,name,size,match
 0x10006920,I3D_DeleteDriver,80,100.00
 0x10006970,I3D_Driver::SetTitle,32,100.00
 0x10006990,I3D_Driver::Vf146,224,100.00
-0x10006a70,PD8_LogCaps,3328,98.71
+0x10006a70,PD8_LogCaps,3328,99.73
 0x10007770,I3D_Driver::Vf002,16,100.00
 0x10007780,I3D_Driver::Vf036,16,100.00
 0x10007790,I3D_Driver::Vf037,64,100.00
@@ -188,7 +188,7 @@ address,name,size,match
 0x1000f730,I3D_obj::Vf000,80,100.00
 0x1000f780,I3D_obj::Vf002,112,100.00
 0x1000f7f0,I3D_obj::Vf001,480,22.29
-0x1000fc10,I3D_obj::Destroy,448,52.23
+0x1000fc10,I3D_obj::Destroy,448,100.00
 0x1000fdd0,PD8_refObj::Release,352,76.70
 0x1000ff30,PD8_meshBlock::Render,6256,18.22
 0x10011df0,PD8_volume::Release,176,100.00

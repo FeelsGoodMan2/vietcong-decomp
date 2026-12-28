@@ -840,8 +840,8 @@ float g_1077816c;
 
 static inline double GAM_FRand() { return rand() * (1.0f / 32767.0f); }
 
-// STUB: GAME 0x10128a10 the two constant multiplies get folded into one
-void GAM_10128a10() { g_1077816c = (float)(GAM_FRand() * 20.0f); }
+// FUNCTION: GAME 0x10128a10
+void GAM_10128a10() { g_1077816c = (float)(rand() * (1.0f / 32767.0f)) * 20.0f; }
 
 class c_GAM_cam {
 public:
@@ -4502,7 +4502,7 @@ unsigned int g_10762afc;
 // GLOBAL: GAME 0x1071d880
 int g_1071d880[16];
 
-// STUB: GAME 0x1011bdc0 clamp block placed out of line
+// FUNCTION: GAME 0x1011bdc0
 void SC_ShowHelp(int *ids, unsigned int n, float t)
 {
     if (!g_106b454c) {
@@ -4510,9 +4510,10 @@ void SC_ShowHelp(int *ids, unsigned int n, float t)
         g_10209624 = -1.0f;
         return;
     }
-    if (n > 16)
-        n = 16;
-    g_10762afc = n;
+    if (n <= 16)
+        g_10762afc = n;
+    else
+        g_10762afc = n = 16;
     if (n) {
         memcpy(g_1071d880, ids, n * 4);
         SNDS_PlaySound(0, 0x2ad2, COM_SndCtrl_Create(0, 5, 0), 5, 0, 0x2000, 0, 0);

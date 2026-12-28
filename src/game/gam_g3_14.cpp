@@ -801,7 +801,7 @@ static inline HMENU ED_FindMenuOwner14(HMENU m, UINT id)
     return 0;
 }
 
-// STUB: GAME 0x1005b220 66.4% WM_NOTIFY switch layout and menu loop registers
+// FUNCTION: GAME 0x1005b220
 BOOL CALLBACK GAM_1005b220(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
     RECT rc;
@@ -850,11 +850,12 @@ BOOL CALLBACK GAM_1005b220(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         SetFocus(hwnd);
         break;
     case WM_COMMAND:
-        if (LOWORD(wp) == IDCANCEL) {
+        switch (LOWORD(wp)) {
+        case IDCANCEL: {
             GetWindowRect(hwnd, &rc);
             unsigned long mask = 0;
-            for (int id = 1; id < 12; id++) {
-                for (int k = 0; k < 12; k++) {
+            for (unsigned int id = 1; id < 12; id++) {
+                for (unsigned int k = 0; k < 12; k++) {
                     if (g_106a1e78.m_tabs[k] == id) {
                         mask |= (1 << (id - 1));
                         break;
@@ -872,6 +873,7 @@ BOOL CALLBACK GAM_1005b220(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             SetMenuItemInfoA(owner, 0x9d86, FALSE, &mii);
             memset(&g_106a1e78, 0, sizeof(g_106a1e78));
             INP_Clear(1);
+        }
         }
         break;
     }

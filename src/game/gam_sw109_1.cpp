@@ -638,7 +638,7 @@ extern int g_10779288;
 extern int g_10209fb8;
 extern HCURSOR g_1077928c;
 
-// STUB: GAME 0x10129ec0 layout of the mode switch
+// FUNCTION: GAME 0x10129ec0
 void GAM_SetCursor()
 {
     int m;
@@ -650,17 +650,15 @@ void GAM_SetCursor()
         m = 1;
         break;
     case 2:
-        if (g_107965d8.GetInfo(0)) {
+        if (g_107965d8.GetInfo(0))
             m = 2;
-            break;
-        }
-        if (!g_10797180) {
-            if (g_10778124)
-                m = 0;
-            else
-                m = g_10778154 != 0;
-            break;
-        }
+        else if (g_10797180)
+            m = 2;
+        else if (g_10778124)
+            m = 0;
+        else
+            m = g_10778154 != 0;
+        break;
     case 8:
     case 16:
     case 17:

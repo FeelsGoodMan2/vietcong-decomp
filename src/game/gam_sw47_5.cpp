@@ -81,7 +81,7 @@ c_GAM_bitmap::c_GAM_bitmap(int w, int h)
     Create(w, h);
 }
 
-// STUB: GAME 0x10005630 order of mov ebp,eax and imul operands
+// FUNCTION: GAME 0x10005630
 c_GAM_bitmap::c_GAM_bitmap(c_GAM_bitmap *src)
 {
     m_18 = 0;
@@ -90,7 +90,10 @@ c_GAM_bitmap::c_GAM_bitmap(c_GAM_bitmap *src)
     m_10 = 0;
     m_18 = src->m_18;
     m_1c = src->m_1c;
-    Create(m_18, m_1c);
+    int w = m_18, h = m_1c;
+    m_10 = (unsigned int *)GAM_Alloc(w * h * 4, "Bitmap data", 0x12341234);
+    m_18 = w;
+    m_1c = h;
     GUI_BlitCopy(m_10, m_18, m_1c, 0, 0, src->m_10, src->m_18, src->m_1c, 0, 0, m_18, m_1c);
 }
 

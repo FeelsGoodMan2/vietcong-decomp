@@ -249,3 +249,11 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - A call missing in ours: often a function static with constructor or destructor (`_atexit`, vector constructor iterator); wrap the array in a struct with an empty destructor.
 - An extra call to a small helper in ours: the original inlined it, make it `__forceinline`; the opposite (a call only in the original): `#pragma auto_inline(off)` around its definition.
 - Do not keep a variant only because it scores higher: run `tools/emutest.py` on it, an invented `case` can score better and behave wrongly.
+- `(float)(x * A) * B` keeps two `fmul` with dword constants; `x * A * B` is folded into one.
+- `cmp; jge out; ...; jmp top` (a loop that is not rotated) is `while (1) { if (a >= b) break; ... if (c) break; }`, also inside an inline helper.
+- `xor eax, eax; push eax` in one arm and a duplicated call is `F(p ? p->m : 0)`, not two calls.
+- A clamp placed after the end of the function: `if (n <= 16) g = n; else g = n = 16;`.
+- `mov eax, [msg]; and eax, 0xffff; sub eax, 2` is `switch (LOWORD(wp))` with one case; `jb` instead of `jl` at the loop end is an unsigned counter or pointer.
+- `fld; fstp` of a float member that ours copies through `eax`: an inline setter with a `float` parameter. A `mov eax, reg` just before `ret`: the function returns its argument, not `void`.
+- `k = 1.0f` in one branch and one product after the branches gives `fld 1.0; fmul x` in the duplicated tail.
+- Do not put a new helper between an annotation and its function; `compare.py` then looks for the helper.

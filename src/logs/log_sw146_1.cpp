@@ -157,8 +157,8 @@ float LOG_100dca20(c_Vector3 *pos, float r, c_Vector3 *dir, s_sphere *s, c_Vecto
 }
 
 // rotation matrix for a rotation vector (axis * angle)
-// STUB: LOGS 0x100dcb50 complete; original also returns m in eax, callers declare void
-void LOG_100dcb50(c_Vector3 *ang, c_Matrix *m)
+// FUNCTION: LOGS 0x100dcb50
+c_Matrix *LOG_100dcb50(c_Vector3 *ang, c_Matrix *m)
 {
     memset(m, 0, sizeof(c_Matrix));
     m->m[0] = m->m[5] = m->m[10] = m->m[15] = 1.0f;
@@ -189,4 +189,5 @@ void LOG_100dcb50(c_Vector3 *ang, c_Matrix *m)
         m->m[9] = yz - xs;
         m->m[10] = z * z * t + c;
     }
+    return m;
 }

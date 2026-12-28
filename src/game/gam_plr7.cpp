@@ -367,7 +367,9 @@ void GAM_SayBegin();                                // 0x1011a8b0
 void GAM_SayEnd();                                  // 0x1011a8f0
 void GAM_Say(int a, int b, c_GAM_ply7 *p, int c, int id, float *t, float len, int d, int e); // 0x10118ee0
 
-// STUB: GAME 0x10181170 last time is stored through the FPU in the original
+static inline void PutF(float *p, float v) { *p = v; }
+
+// FUNCTION: GAME 0x10181170
 void c_GAM_ply7::SayAll()
 {
     int tab[2][6] = {
@@ -393,7 +395,7 @@ void c_GAM_ply7::SayAll()
         GAM_SayEnd();
         SetAnim(3, 1, 0);
         m_c8 |= 0x400000;
-        m_b84 = t;
+        PutF(&m_b84, t);
         m_c8 |= 0x40000000;
     }
 }

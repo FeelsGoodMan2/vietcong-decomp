@@ -232,7 +232,8 @@ uint LOG_1009c0f0(s_NetConn *c, t_NetGameInit *i)
     void *x;
     switch (c->m_type) {
     default:
-        return 0x101;
+        r = 0x101;
+        break;
     case 4:
         ((f_CreateGame)LOG_10094e20)(c->m_provider, i, &x);
         r = LOG_10098330(c->m_provider);

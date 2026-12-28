@@ -228,11 +228,11 @@ static const PD8_capFlag g_capVtxP[7] = {
 static __forceinline void LogCapTable(FILE *fp, const char *title, DWORD bits, const PD8_capFlag *tbl, int count)
 {
     fprintf(fp, "%s\n", title);
-    for (int i = 0; i < count; i++)
+    for (unsigned int i = 0; i < count; i++)
         fprintf(fp, "%s%s: %d\n", "  ", tbl[i].name, (bits & tbl[i].flag) ? 1 : 0);
 }
 
-// STUB: PD3D8 0x10006a70 codegen/table layout diff (36.3%, emutest 0 DIFF)
+// STUB: PD3D8 0x10006a70 one lea scheduled after the al test instead of before
 void PD8_LogCaps()
 {
     LG(13, "LogCaps");
@@ -251,7 +251,7 @@ void PD8_LogCaps()
 
     LG(3, "sprintf");
     char path[0x100];
-    sprintf(path, "dev\\logs\\%s %08x%08x.txt", id.Description, id.DriverVersion.LowPart, id.DriverVersion.HighPart);
+    sprintf(path, "dev\\logs\\%s %08x%08x.txt", id.Description, id.DriverVersion.HighPart, id.DriverVersion.LowPart);
     for (char *p = path; *p; p++) {
         if (*p < '!' || *p == '=' || *p == '/')
             *p = '_';
@@ -271,8 +271,8 @@ void PD8_LogCaps()
 
     fprintf(fp, "Ptero-Engine-II : D3D8 Device Caps\n\n");
 
-    char compName[256];
-    char userName[256];
+    char compName[250];
+    char userName[250];
     DWORD sz = 249;
     GetComputerNameA(compName, &sz);
     sz = 249;
@@ -280,14 +280,14 @@ void PD8_LogCaps()
 
     SYSTEMTIME st;
     GetLocalTime(&st);
-    fprintf(fp, "Date: %02d-%02d-%d\n", st.wDay, st.wMonth, st.wYear);
+    fprintf(fp, "Date: %02d-%02d-%d\n", st.wMonth, st.wDay, st.wYear);
     fprintf(fp, "Time: %02d:%02d:%02d\n", st.wHour, st.wMinute, st.wSecond);
     fprintf(fp, "Computer/User: %s / %s\n", compName, userName);
     fprintf(fp, "\n\n");
     fprintf(fp, "Device info\n");
     fprintf(fp, "Description: %s\n", id.Description);
     fprintf(fp, "Driver: %s\n", id.Driver);
-    fprintf(fp, "DriverVersion.wProduct: %d\n", id.DriverVersion.HighPart >> 16);
+    fprintf(fp, "DriverVersion.wProduct: %d\n", HIWORD(id.DriverVersion.HighPart));
     fprintf(fp, "DriverVersion.wVersion: %d\n", id.DriverVersion.HighPart & 0xffff);
     fprintf(fp, "DriverVersion.wSubVersion: %d\n", id.DriverVersion.LowPart >> 16);
     fprintf(fp, "DriverVersion.wBuild: %d\n", id.DriverVersion.LowPart & 0xffff);

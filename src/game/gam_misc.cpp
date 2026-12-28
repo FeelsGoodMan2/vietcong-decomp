@@ -2219,7 +2219,7 @@ public:
     float m_08;
 };
 
-// STUB: GAME 0x1016a120 g_heap register choice in HeapFree
+// FUNCTION: GAME 0x1016a120
 int c_GAM_queue::Pop(void *out, unsigned int *len, int *a, int *b)
 {
     if (m_00 && m_00->m_04 <= m_08) {
@@ -2234,8 +2234,8 @@ int c_GAM_queue::Pop(void *out, unsigned int *len, int *a, int *b)
             m_00 = NULL;
         }
         m_00 = n;
-        if (!n)
-            m_04 = n;
+        if (!m_00)
+            m_04 = 0;
         return 1;
         }
         return 2;

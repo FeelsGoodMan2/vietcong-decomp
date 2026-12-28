@@ -120,7 +120,7 @@ static inline int NetResolve(char *host, char *ip)
     return 3;
 }
 
-// STUB: LOGS 0x10126300 success return is laid out before the failure tail
+// STUB: LOGS 0x10126300 xor eax,eax and the pops in another order
 int c_UNET_Connection::Connect()
 {
     char ip[20];
@@ -165,9 +165,12 @@ int c_UNET_Connection::Connect()
             m_30 = 0;
             m_44 = 1;
             m_48 = CreateThread(0, 0, LOG_10126130, this, 0, (DWORD *)&err);
-            if (m_48)
-                return 0;
-            m_44 = 0;
+            if (!m_48) {
+                m_44 = 0;
+                err = 0xff;
+                goto fail;
+            }
+            return 0;
         }
     }
     err = 0xff;

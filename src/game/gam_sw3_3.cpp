@@ -110,13 +110,13 @@ inline void ED_MoveObjData(s_ED_nod *a, s_ED_nod *b)
     }
 }
 
-// STUB: GAME 0x1008be50 stack slots of the unset link pair
+// STUB: GAME 0x1008be50 one instruction: second zero copied from the first
 void ED_ReplaceNodObj(s_ED_nod *n, s_ED_nod *o, int keep)
 {
     c_PHS_dynamo dyn;
     c_PHS_do *ch[10];
     unsigned long cnt;
-    c_PHS_do *rl[2]; c_PHS_do *a, *b;
+    c_PHS_do *rl[2]; c_PHS_do *l[2];
     if (o == n->m_70)
         return;
     if (!n->m_70 || !o || !o->m_88)
@@ -139,18 +139,18 @@ void ED_ReplaceNodObj(s_ED_nod *n, s_ED_nod *o, int keep)
         ED_MoveObjData(n->m_70, o);
     if (n->m_70) {
         if (n->m_70->m_8c) {
-            a = n->m_70->m_8c->m_14;
-            b = n->m_70->m_8c->m_18;
+            l[0] = n->m_70->m_8c->m_14;
+            l[1] = n->m_70->m_8c->m_18;
         }
         ED_ReleaseNodObj(n->m_70);
     } else
-        a = b = 0;
+        l[0] = l[1] = 0;
     n->m_70 = o;
     if (o && keep) {
         c_PHS_do *h = o->m_8c;
         if (h) {
-            h->m_14 = a;
-            h->m_18 = b;
+            h->m_14 = l[0];
+            h->m_18 = l[1];
         }
         PHS_SetObjectKinetics(n->m_70->m_8c, &dyn);
     }

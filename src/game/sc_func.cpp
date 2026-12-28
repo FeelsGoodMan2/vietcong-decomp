@@ -2955,12 +2955,10 @@ void SC_Set_GoToPC_snd(unsigned int i, int a, int b, int c)
     g_10210e30[i].c = c;
 }
 
-// STUB: GAME 0x101c0300 zero argument is materialised in a register
+// FUNCTION: GAME 0x101c0300
 int SC_MissionFailedDeathPlayer(s_SC_plHandle *h)
 {
-    if (h)
-        return g_10777d28.Func_101366e0((int)h->m_pl);
-    return g_10777d28.Func_101366e0((int)h);
+    return g_10777d28.Func_101366e0(h ? (int)h->m_pl : 0);
 }
 
 // GLOBAL: GAME 0x1082df44

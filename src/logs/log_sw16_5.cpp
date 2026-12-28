@@ -205,8 +205,8 @@ inline void POS_AddRef(c_POS *p, unsigned long *link)
 inline s_lig_light *CreateLightIn(c_POS *pos, unsigned long flags, unsigned long group)
 {
     s_lig_light *l = (s_lig_light *)BES_Alloc(sizeof(s_lig_light));
-    l->m_flags = flags | 0x10;
     l->m_pos = pos;
+    l->m_flags = flags | 0x10;
     l->Init();
     g_1036f8a0->AddLight(group, l);
     if (pos)
@@ -214,7 +214,7 @@ inline s_lig_light *CreateLightIn(c_POS *pos, unsigned long flags, unsigned long
     return l;
 }
 
-// STUB: LOGS 0x10015460 spill goes to another argument slot
+// FUNCTION: LOGS 0x10015460
 s_lig_light *BES_CreateLight(c_POS *pos, unsigned long flags, unsigned long group)
 {
     return CreateLightIn(pos, flags, group);

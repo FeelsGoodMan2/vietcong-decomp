@@ -154,14 +154,14 @@ int c_LogUvMesh::Area()
     return 0;
 }
 
-// STUB: LOGS 0x1004b070 mov ecx,esi before fcos
+// STUB: LOGS 0x1004b070 one byte: base and index of a lea swapped
 void c_LogUvMesh::FitScale(float max, float unused)
 {
     float best = -1.0f;
     float a;
     int i;
     for (a = -1.57079637f; a < 1.57079637f; a += 0.157079637f) {
-        RotBounds((float)cos(-a), (float)sin(-a));
+        RotBounds(cosf(-a), sinf(-a));
         float d = m_max.x - m_min.x;
         if (best < 0.0f || d < best)
             best = d;

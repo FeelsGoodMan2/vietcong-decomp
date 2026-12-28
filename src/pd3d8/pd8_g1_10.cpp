@@ -41,7 +41,7 @@ void I3D_obj::PruneSectors()
     }
 }
 
-// STUB: PD3D8 0x1000fc10 register allocation in inline volume release
+// FUNCTION: PD3D8 0x1000fc10
 void I3D_obj::Destroy()
 {
     if (m_meshes[0])
@@ -66,9 +66,9 @@ void I3D_obj::Destroy()
     }
 
     if (m_item) {
+        if (((PD8_collision *)m_item)->m_tmpl)
+            COM_SPO_FreeCollisionDesignTemplate(((PD8_collision *)m_item)->m_tmpl);
         PD8_collision *col = (PD8_collision *)m_item;
-        if (col->m_tmpl)
-            COM_SPO_FreeCollisionDesignTemplate(col->m_tmpl);
         if (col->m_volume) {
             PD8_volume *vol = col->m_volume;
             void *key = &col->m_childKey;

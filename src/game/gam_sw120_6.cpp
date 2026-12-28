@@ -192,7 +192,7 @@ inline float GAM_ClampFov(float f)
     return 1.0f;
 }
 
-// STUB: GAME 0x10147e00 block layout
+// FUNCTION: GAME 0x10147e00
 int c_GAM_ae320::FillSaveCamera(s_GAM_item14 *e)
 {
     switch (m_0) {
@@ -203,7 +203,7 @@ int c_GAM_ae320::FillSaveCamera(s_GAM_item14 *e)
         e->m_10 = m_14[m_10].m_10;
         e->m_6 = (short)((m_14[m_10].m_c + 1.6f) * 20479.6875f);
         e->m_8 = m_14[m_10].m_14;
-        e->m_a = (short)(GAM_ClampFov(m_14[m_10].m_1c) * 0.05f * 65535.0f);
+        e->m_a = (short)((float)(GAM_ClampFov(m_14[m_10].m_1c) * 0.05f) * 65535.0f);
         return 1;
     case 1:
         if (!m_18)
@@ -212,7 +212,7 @@ int c_GAM_ae320::FillSaveCamera(s_GAM_item14 *e)
         e->m_10 = m_20[m_1c].m_1c;
         e->m_6 = (short)((m_20[m_1c].m_18 + 1.6f) * 20479.6875f);
         e->m_8 = m_20[m_1c].m_20;
-        e->m_a = (short)(GAM_ClampFov(m_20[m_1c].m_24) * 0.05f * 65535.0f);
+        e->m_a = (short)((float)(GAM_ClampFov(m_20[m_1c].m_24) * 0.05f) * 65535.0f);
         e->m_c = m_20[m_1c].m_14 - m_20[m_1c].m_4;
         return 1;
     case 2:
@@ -224,7 +224,7 @@ int c_GAM_ae320::FillSaveCamera(s_GAM_item14 *e)
         e->m_10 = m_2c[m_28].m_c;
         e->m_6 = (short)((m_2c[m_28].m_8 + 1.6f) * 20479.6875f);
         e->m_8 = m_2c[m_28].m_0;
-        e->m_a = (short)(GAM_ClampFov(m_2c[m_28].m_10) * 0.05f * 65535.0f);
+        e->m_a = (short)((float)(GAM_ClampFov(m_2c[m_28].m_10) * 0.05f) * 65535.0f);
         return 1;
     default:
         COM_message("c_GNET_SpectatorCtrl::FillSaveCamera() failed");

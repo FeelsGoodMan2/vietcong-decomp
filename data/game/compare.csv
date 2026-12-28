@@ -101,7 +101,7 @@ address,name,size,match
 0x100054f0,c_GAM_ref8::Release,16,100.00
 0x10005500,c_GAM_bitmap::c_GAM_bitmap,160,100.00
 0x100055c0,c_GAM_bitmap::c_GAM_bitmap,112,100.00
-0x10005630,c_GAM_bitmap::c_GAM_bitmap,192,94.79
+0x10005630,c_GAM_bitmap::c_GAM_bitmap,192,100.00
 0x100056f0,c_GAM_bitmap::~c_GAM_bitmap,128,100.00
 0x10005770,c_GAM_bitmap::Blit,80,100.00
 0x100057c0,c_GAM_bitmap::BlitMasked,96,100.00
@@ -985,7 +985,7 @@ address,name,size,match
 0x1005a8f0,GAM_1005a8f0,576,100.00
 0x1005ab30,ED_Dlg7,1808,36.67
 0x1005b200,GAM_1005b200,32,100.00
-0x1005b220,GAM_1005b220,688,66.42
+0x1005b220,GAM_1005b220,704,100.00
 0x1005b4e0,ED_TB_IconPressed,1552,98.78
 0x1005baf0,GAM_1005baf0,48,100.00
 0x1005bb20,GAM_1005bb20,752,100.00
@@ -1242,7 +1242,7 @@ address,name,size,match
 0x1008bc20,GAM_CollectI3D,96,100.00
 0x1008bc80,ED_InstanceObj,288,100.00
 0x1008bda0,ED_ReleaseNodObj,176,100.00
-0x1008be50,ED_ReplaceNodObj,656,99.09
+0x1008be50,ED_ReplaceNodObj,656,99.70
 0x1008c0e0,ED_UnlinkNod,304,100.00
 0x1008c210,ED_RenderBurn,80,100.00
 0x1008c260,ED_RenderBurnAll,80,100.00
@@ -2258,7 +2258,7 @@ address,name,size,match
 0x1011bbc0,GAM_HudBlood,304,100.00
 0x1011bcf0,SC_SetObjectives,128,100.00
 0x1011bd70,SC_SetObjectivesNoSound,80,100.00
-0x1011bdc0,SC_ShowHelp,128,46.09
+0x1011bdc0,SC_ShowHelp,144,100.00
 0x1011be50,GAM_CON_ExpandKeys,384,100.00
 0x1011bfd0,GAM_DashPts,208,4.81
 0x1011c090,GAM_TipFrame,592,33.28
@@ -2387,7 +2387,7 @@ address,name,size,match
 0x101289e0,GAM_Nop_101289e0,16,100.00
 0x101289f0,GAM_Nop_101289f0,16,100.00
 0x10128a00,GAM_Nop_10128a00,16,100.00
-0x10128a10,GAM_10128a10,48,97.92
+0x10128a10,GAM_10128a10,48,100.00
 0x10128a40,GAM_InitExValues,32,100.00
 0x10128a60,GAM_Nop_10128a60,16,100.00
 0x10128a70,GAM_InitTracerOffs,224,100.00
@@ -2402,7 +2402,7 @@ address,name,size,match
 0x101297e0,GAM_101297e0,384,22.14
 0x10129980,GAM_Init,1296,43.67
 0x10129e70,GAM_ShowCursor,80,100.00
-0x10129ec0,GAM_SetCursor,368,49.73
+0x10129ec0,GAM_SetCursor,368,100.00
 0x1012a030,GAM_SetLevelDir,48,100.00
 0x1012a060,GAM_GetLevelDir,48,100.00
 0x1012a090,GAM_SetSubLevel,48,100.00
@@ -2655,7 +2655,7 @@ address,name,size,match
 0x10147170,c_GAM_147170::Release,192,100.00
 0x10147230,c_GAM_spectator::Draw,1040,41.73
 0x10147650,c_GNET_SpectatorCtrl::FillCamera,1936,44.06
-0x10147e00,c_GAM_ae320::FillSaveCamera,592,68.75
+0x10147e00,c_GAM_ae320::FillSaveCamera,608,100.00
 0x10148060,c_GNET_SpectatorCtrl::IsModeValid,160,100.00
 0x10148100,c_GAM_ctrlRot::UpdateRenderData,384,100.00
 0x10148280,c_GAM_ctrlRot::CtrlRotateX,416,100.00
@@ -2760,7 +2760,7 @@ address,name,size,match
 0x101506e0,GAM_SanitizePlayerName,176,22.73
 0x10150780,GAM_CheckWeap,272,100.00
 0x10150890,GAM_10150890,2192,40.69
-0x10151130,GAM_10151130,480,35.83
+0x10151130,GAM_10151130,496,35.89
 0x10151310,GAM_10151310,1376,100.00
 0x10151870,GAM_RemoveClient,192,100.00
 0x10151930,c_GAM_2d8c::FreePairs,160,100.00
@@ -2923,7 +2923,7 @@ address,name,size,match
 0x10169e00,GAM_10169e00,112,100.00
 0x10169e70,GAM_10169e70,288,51.39
 0x10169f90,GAM_ReplayBegin,400,100.00
-0x1016a120,c_GAM_queue::Pop,160,70.62
+0x1016a120,c_GAM_queue::Pop,160,100.00
 0x1016a1c0,c_GAM_pktBuf::Put,256,100.00
 0x1016a2c0,c_GNET_replay::Free,320,100.00
 0x1016a400,c_GNET_replay::IsMsgForMain,240,100.00
@@ -3060,8 +3060,8 @@ address,name,size,match
 0x1017bbf0,c_GAM_ply7::ShoutTick,272,100.00
 0x1017bd00,c_GAM_player::Set_830,32,100.00
 0x1017bd20,c_GAM_plP::LookAtSpeaker,496,100.00
-0x1017bf10,c_GAM_player::GetWeapon_a0,96,26.04
-0x1017bf80,c_GAM_player::GetWeapon_a4,96,26.04
+0x1017bf10,c_GAM_player::GetWeapon_a0,112,33.93
+0x1017bf80,c_GAM_player::GetWeapon_a4,112,33.93
 0x1017bff0,c_GAM_player::UpdateMove,992,28.02
 0x1017c3e0,c_GAM_plP::GetCamera,288,100.00
 0x1017c500,GAM_InitEdges,256,100.00
@@ -3116,7 +3116,7 @@ address,name,size,match
 0x10180dc0,c_GAM_player::ReleaseSpeech,64,100.00
 0x10180e00,c_GAM_ply7::GetText,304,100.00
 0x10180f30,c_GAM_player::Func_10180f30,576,33.68
-0x10181170,c_GAM_ply7::SayAll,304,94.74
+0x10181170,c_GAM_ply7::SayAll,304,100.00
 0x101812a0,c_GAM_player::SetRadioEar,160,100.00
 0x10181340,c_GAM_player::Sabotage,176,100.00
 0x101813f0,c_GAM_player::UpdateWalker,256,100.00
@@ -3878,7 +3878,7 @@ address,name,size,match
 0x101c0200,SC_Set_GoToPC_snd,64,100.00
 0x101c0240,SC_Set_RadioMan_RunDist,16,100.00
 0x101c0250,SC_GetScriptHelper,176,100.00
-0x101c0300,SC_MissionFailedDeathPlayer,48,87.50
+0x101c0300,SC_MissionFailedDeathPlayer,48,100.00
 0x101c0330,SC_HUD_TextWriterInit,384,100.00
 0x101c04b0,SC_HUD_TextWriterRelease,80,100.00
 0x101c0500,GAM_101c0500,6096,100.00
@@ -3898,7 +3898,7 @@ address,name,size,match
 0x101c2930,s_GAM_sav8::Get,48,100.00
 0x101c2960,GAM_Nop_101c2960,16,100.00
 0x101c2970,GAM_101c2970,32,100.00
-0x101c2990,GAM_Parse_GetWord,256,58.20
+0x101c2990,GAM_Parse_GetWord,256,100.00
 0x101c2a90,GAM_FindScriptName,112,37.50
 0x101c2b20,WEAP_CompileFile,9232,100.00
 0x101c4f30,GAM_WEAP_Init,304,100.00

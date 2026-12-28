@@ -767,7 +767,7 @@ int g_1082caa8;
 int g_1082f16c;
 extern int g_1082cab0;
 
-// STUB: GAME 0x101c2990 comment-skip loop is not rotated in the original
+// FUNCTION: GAME 0x101c2990
 void GAM_Parse_GetWord(char *out)
 {
     char c;
@@ -787,12 +787,13 @@ restart:
         return;
     }
     if (c == '/' && g_1082caac[g_1082f9d8 + 1] == '/') {
-    skip:
-        if (g_1082f9d8 >= g_1082cab4)
-            goto restart;
-        g_1082f9d8++;
-        if (g_1082caac[g_1082f9d8] != 0xd)
-            goto skip;
+        while (1) {
+            if (g_1082f9d8 >= g_1082cab4)
+                break;
+            g_1082f9d8++;
+            if (g_1082caac[g_1082f9d8] == 0xd)
+                break;
+        }
         goto restart;
     }
     if ((g_1082caac[g_1082f9d8] == '`') ^ g_1082f16c) {

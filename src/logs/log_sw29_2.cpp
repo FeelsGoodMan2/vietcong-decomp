@@ -290,7 +290,7 @@ int LOG_100528a0(s_GrassMap *m, s_GrassQuery *q)
 }
 
 // reads 16 numbers, one per line
-// STUB: LOGS 0x10052ab0 one loop is rotated, the original jumps to its test
+// FUNCTION: LOGS 0x10052ab0
 int LOG_10052ab0(char *name)
 {
     char buf[50];
@@ -315,19 +315,21 @@ int LOG_10052ab0(char *name)
             break;
         buf[k] = 0;
         g_1036f828[i] = (float)atof(buf);
-    again:
-        if (c != EOF) {
+        while (1) {
+            if (c == EOF)
+                break;
             if (c != '\n' && c != '\r') {
                 c = fgetc(f);
-                goto again;
+                continue;
             }
             do
                 c = fgetc(f);
             while (c == '\n' || c == '\r');
+            break;
         }
     }
     fclose(f);
-    return i - 16 ? -2 : 0;
+    return i == 16 ? 0 : -2;
 }
 
 #define GRASS_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }

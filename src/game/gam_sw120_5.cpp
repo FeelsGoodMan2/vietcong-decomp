@@ -258,7 +258,7 @@ __forceinline c_GAM_netPl **GNET_GetFreePlayer()
     return 0;
 }
 
-// STUB: GAME 0x10151130 register details
+// STUB: GAME 0x10151130 operand order of one fmul and one branch
 int GAM_10151130(unsigned char *m, int skip)
 {
     if (skip)
@@ -279,7 +279,7 @@ int GAM_10151130(unsigned char *m, int skip)
     p = (c_GAM_netPl *)HeapAlloc(g_1077774c, 0, 0x32e4);
     *slot = p;
     memset(p, 0, 0x32e4);
-    p->m_268 = (float)rand() * 3.05185094e-05f * 2.5f + 0.4f;
+    p->m_268 = (float)((float)rand() * 3.05185094e-05f) * 2.5f + 0.4f;
     float a = (float)rand() * 3.05185094e-05f;
     p->m_264 = (float)rand() + a;   // the original does not scale the second one
     for (int i = 0; i < 20; i++)

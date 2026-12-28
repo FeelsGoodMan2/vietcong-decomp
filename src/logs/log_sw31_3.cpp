@@ -1838,7 +1838,7 @@ int SDB_LIST::M_1012e7f0()
     return 0;
 }
 
-// STUB: LOGS 0x1012e850 register allocation (eax/edx)
+// STUB: LOGS 0x1012e850 the store of m_addr is merged at the end of the branches
 void SDB_LIST::M_1012e850(s_SDBvar *v)
 {
     s_SDBtype t;
@@ -1861,10 +1861,7 @@ void SDB_LIST::M_1012e850(s_SDBvar *v)
             v->m_addr = &m_cur->m_s->m_stack[m_cur->m_s->m_bp + v->m_ofs];
     }
     for (s_SDBvar *c = v->m_child; c; c = c->m_next) {
-        if (t.m_kind == 12)
-            c->m_addr = *(int **)v->m_addr;
-        else
-            c->m_addr = (int *)(c->m_14 + (char *)v->m_addr);
+        c->m_addr = t.m_kind == 12 ? *(int **)v->m_addr : (int *)(c->m_14 + (char *)v->m_addr);
         M_1012e850(c);
     }
 }
