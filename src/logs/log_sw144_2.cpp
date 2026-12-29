@@ -322,37 +322,37 @@ int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
     return more;
 }
 
-// STUB: LOGS 0x1001b650 frame 4 B short, registers
+// FUNCTION: LOGS 0x1001b650
 unsigned long LOG_1001b650(char *path, char *mask, unsigned int n, unsigned long a, unsigned long b)
 {
     char buf[260];
     WIN32_FIND_DATAA fd;
+    s_BFdirItem *it;
     HANDLE h;
     unsigned int len = LOG_101306a0(buf, path);
     if (b & 1) {
-        LOG_101306a0(buf + len, "*.*");
+        LOG_101306a0(&buf[len], "*.*");
         h = FindFirstFileA(buf, &fd);
         if (h == INVALID_HANDLE_VALUE)
             return 0x10000009;
         do {
             if ((fd.dwFileAttributes & 0x10) == 0x10 && fd.cFileName[0] != '.') {
-                unsigned int l = len + LOG_101306a0(buf + len, fd.cFileName);
-                buf[l] = '\\';
-                buf[l + 1] = 0;
+                unsigned int l = LOG_101306a0(&buf[len], fd.cFileName);
+                buf[len + l] = '\\';
+                buf[len + l + 1] = 0;
                 LOG_1001b650(buf, mask, n, a, b);
             }
         } while (FindNextFileA(h, &fd));
         FindClose(h);
     }
-    LOG_101306a0(buf + len, mask);
+    LOG_101306a0(&buf[len], mask);
     h = FindFirstFileA(buf, &fd);
     if (h != INVALID_HANDLE_VALUE) {
         do {
-            if ((fd.dwFileAttributes & 0x10) != 0x10) {
-                LOG_101306a0(buf + len, fd.cFileName);
-                s_BFdirItem *it;
-                if (!LOG_100195a0(&g_10241040, buf, &it))
-                    return 0x10000003;
+            if ((fd.dwFileAttributes & 0x10) == 0x10)
+                continue;
+            LOG_101306a0(&buf[len], fd.cFileName);
+            if (LOG_100195a0(&g_10241040, buf, &it)) {
                 if (it) {
                     it->m_attr = fd.dwFileAttributes;
                     it->m_size = (u64)fd.nFileSizeHigh * ((u64)1 << 32) + fd.nFileSizeLow;
@@ -362,6 +362,8 @@ unsigned long LOG_1001b650(char *path, char *mask, unsigned int n, unsigned long
                     it->m_30 = n;
                     g_10241068 += it->m_size;
                 }
+            } else {
+                return 0x10000003;
             }
         } while (FindNextFileA(h, &fd));
         FindClose(h);

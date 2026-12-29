@@ -151,14 +151,35 @@ uint NET_SetGameServerInfo(void *h, char *s1, char *s2, char *s3, char *s4, ulon
     return NET_Return("end NET_SetGameServerInfo() #2", r);
 }
 
-// STUB: LOGS 0x1009eb30 register allocation
+static __forceinline uint NET_GetConnB(void *h, s_NetConn **out)
+{
+    uint r = LOG_10130970(g_10efcef4, -1);
+    if (NET_OK(r)) {
+        for (s_NetHandle *p = g_10efcef0; p; p = p->m_next) {
+            if (p->m_id == h) {
+                p->m_refs++;
+                r = LOG_101309a0(g_10efcef4);
+                if (NET_OK(r))
+                    *out = p->m_conn;
+                else
+                    p->m_refs--;
+                return r;
+            }
+        }
+        LOG_101309a0(g_10efcef4);
+        return 3;
+    }
+    return r;
+}
+
+// FUNCTION: LOGS 0x1009eb30
 uint NET_SendUsageStatistics(void *h, s_NetStatistics *s)
 {
     if (!g_10efcef8)
         return 9;
     s_NetConn *c;
     NET_Trace("NET_SendUsageStatistics()");
-    uint r = NET_GetConn(h, &c);
+    uint r = NET_GetConnB(h, &c);
     if (!NET_OK(r))
         return NET_Return("end NET_SendUsageStatistics() #1", r);
     r = LOG_10130970(c->m_mutex, -1);
@@ -178,7 +199,8 @@ uint NET_SendUsageStatistics(void *h, s_NetStatistics *s)
     }
     *c->m_stats = *s;
     if (s->m_8) {
-        c->m_stats->m_8 = (char *)HeapAlloc(g_110cb9f0, 0, LOG_1012efe0(s->m_8) + 1);
+        int n = LOG_1012efe0(s->m_8) + 1;
+        c->m_stats->m_8 = (char *)HeapAlloc(g_110cb9f0, 0, n);
         if (!c->m_stats->m_8) {
             LOG_101309a0(c->m_mutex);
             NET_Release(h);

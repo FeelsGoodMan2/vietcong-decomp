@@ -224,14 +224,12 @@ void GAM_InitSrvOpts()
         g_102065d0[i] = s_srvOpts[i];
 }
 
-// STUB: GAME 0x10111220 atexit argument pushed one store later
+extern "C" void *__cdecl memset(void *dst, int c, unsigned int n);
+
+// FUNCTION: GAME 0x10111220
 void GAM_10111220()
 {
-    g_1071d050 = 0;
-    g_1071d054 = 0;
-    g_1071d058 = 0;
-    g_1071d05c = 0;
-    g_1071d060 = 0;
+    memset(&g_1071d050, 0, 5 * sizeof(int));
     atexit(GAM_UnloadPlugin);
 }
 

@@ -82,7 +82,48 @@ public:
 
 #define FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 
-// STUB: LOGS 0x1006aa20 written from the disassembly
+static __forceinline void ISKE_FreeKey(s_ISKEkey *key)
+{
+    FREE(key->m_04)
+    FREE(key->m_08)
+    FREE(key->m_10)
+}
+
+static __forceinline void ISKE_FreeGroup(s_ISKEgroup *g)
+{
+    for (ulong i = 0; i < g->m_n; i++) {
+        if (g->m_entry[i].m_pos) {
+            g->m_entry[i].m_pos->Release(0);
+            g->m_entry[i].m_pos = 0;
+        }
+    }
+    FREE(g->m_entry)
+    if (g)
+        HeapFree(g_110cb9f0, 0, g);
+}
+
+static __forceinline void ISKE_FreeShared(s_ISKEshared *s)
+{
+    if (!--s->m_refs) {
+        FREE(s->m_04)
+        if (s)
+            HeapFree(g_110cb9f0, 0, s);
+    }
+}
+
+static __forceinline void ISKE_FreeAnim(s_ISKEanim *a)
+{
+    if (!--a->m_refs) {
+        for (ulong i = 0; i < a->m_n; i++)
+            ISKE_FreeKey(&a->m_key[i]);
+        FREE(a->m_0c)
+        FREE(a->m_key)
+        if (a)
+            HeapFree(g_110cb9f0, 0, a);
+    }
+}
+
+// FUNCTION: LOGS 0x1006aa20
 void c_LOG_1006aa20::M_1006aa20()
 {
     if (m_dth) {
@@ -92,29 +133,16 @@ void c_LOG_1006aa20::M_1006aa20()
     ((c_ISKE *)this)->ReleaseAttObjs(1);
     if (m_dyn) {
         FREE(m_dyn->m_0c)
+        FREE(m_dyn)
     }
-    FREE(m_dyn)
     for (int k = 0; k < 10; k++) {
-        s_ISKEgroup *g = m_group[k];
-        if (!g)
-            continue;
-        for (ulong i = 0; i < g->m_n; i++) {
-            if (g->m_entry[i].m_pos) {
-                g->m_entry[i].m_pos->Release(0);
-                g->m_entry[i].m_pos = 0;
-            }
+        if (m_group[k]) {
+            ISKE_FreeGroup(m_group[k]);
+            m_group[k] = 0;
         }
-        FREE(g->m_entry)
-        if (g)
-            HeapFree(g_110cb9f0, 0, g);
-        m_group[k] = 0;
     }
     if (m_shared) {
-        if (!--m_shared->m_refs) {
-            FREE(m_shared->m_04)
-            if (m_shared)
-                HeapFree(g_110cb9f0, 0, m_shared);
-        }
+        ISKE_FreeShared(m_shared);
         m_shared = 0;
     }
     if (m_skel) {
@@ -124,18 +152,7 @@ void c_LOG_1006aa20::M_1006aa20()
     FREE(m_3c)
     FREE(m_0c)
     if (m_anim) {
-        s_ISKEanim *a = m_anim;
-        if (!--a->m_refs) {
-            for (ulong i = 0; i < a->m_n; i++) {
-                FREE(a->m_key[i].m_04)
-                FREE(a->m_key[i].m_08)
-                FREE(a->m_key[i].m_10)
-            }
-            FREE(a->m_0c)
-            FREE(a->m_key)
-            if (a)
-                HeapFree(g_110cb9f0, 0, a);
-        }
+        ISKE_FreeAnim(m_anim);
         m_anim = 0;
     }
     if (this)
@@ -180,37 +197,53 @@ static __forceinline void MatOne(c_Matrix &a)
 }
 
 // rotate m (by ang) about the point center
-// STUB: LOGS 0x100dccb0 written from the disassembly
-void LOG_100dccb0(c_Vector3 *center, c_Vector3 *ang, c_Matrix *m)
+static __forceinline void MatSetMove(c_LogMat4 &b, float x, float y, float z)
+{
+    b.Identity();
+    b.m[3][0] = x;
+    b.m[3][1] = y;
+    b.m[3][2] = z;
+}
+
+static __forceinline void MatMoveCall(c_LogMat4 &a, c_LogMat4 &b, float x, float y, float z)
+{
+    b.Identity();
+    MatSetMove(b, x, y, z);
+    a.Mul(&b.m[0][0]);
+}
+
+static __forceinline void MatMoveOne(c_LogMat4 &a, c_LogMat4 &b, float x, float y, float z)
+{
+    MatOne(b);
+    MatSetMove(b, x, y, z);
+    a.Mul(&b.m[0][0]);
+}
+
+static __forceinline void MatMulTo(c_Matrix &out, const c_Matrix &a, const c_Matrix &b)
+{
+    memset(&out, 0, sizeof(out));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++) {
+                float f = b.m[k][j];
+                out.m[i][j] += f * a.m[i][k];
+            }
+}
+
+// FUNCTION: LOGS 0x100dccb0
+c_Matrix *LOG_100dccb0(c_Vector3 *center, c_Vector3 *ang, c_Matrix *m)
 {
     c_LogMat4 a, b;
     MatOne(a);
-    c_Vector3 n;
-    n.z = -center->z;
-    n.y = -center->y;
-    n.x = -center->x;
-    b.Identity();
-    b.Identity();
-    b.m[3][0] = n.x;
-    b.m[3][1] = n.y;
-    b.m[3][2] = n.z;
-    a.Mul(&b.m[0][0]);
+    MatMoveCall(a, b, -center->x, -center->y, -center->z);
     LOG_100dcb50(ang, m);
-    memset(&b, 0, sizeof(b));
-    MatMul(b, a, *m);
+    MatMulTo(b, a, *m);
     *m = b;
-    memset(&a, 0, sizeof(a));
-    n = *center;
     MatOne(a);
-    MatOne(b);
-    b.Identity();
-    b.m[3][0] = n.x;
-    b.m[3][1] = n.y;
-    b.m[3][2] = n.z;
-    a.Mul(&b.m[0][0]);
-    memset(&b, 0, sizeof(b));
-    MatMul(b, *m, a);
+    MatMoveOne(a, b, center->x, center->y, center->z);
+    MatMulTo(b, *m, a);
     *m = b;
+    return m;
 }
 
 // matrix with rows cross(dir, up), dir, up

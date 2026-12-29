@@ -48,9 +48,10 @@ struct s_GAM_ray {
 #define PACK(src, bits) GAM_PackBits((unsigned char *)&g_107c104c, &pos, (unsigned char *)(src), bits)
 #define PACKF(f) GAM_PackFloat(f, 5, 0x10, &u); PACK(&u, 0x16)
 
-// STUB: GAME 0x10155c90 one more stack slot than the original
+// FUNCTION: GAME 0x10155c90
 void GAM_10155c90(s_GAM_misNew *n, s_GAM_ray *r)
 {
+    int water;
     s_WEAP_missile *mis = g_1082cec4[n->m_id];
     if (mis->m_speed != 0.0f) {
         COM_message("GNET_CLN_SendMissile() failed 001");
@@ -73,15 +74,14 @@ void GAM_10155c90(s_GAM_misNew *n, s_GAM_ray *r)
     unsigned int cnt = 0;
     unsigned int i;
     for (i = 0; i < r->m_num; i++) {
-        s_GAM_hit65 *h = &r->m_hits[i];
-        switch (h->m_type) {
+        switch (r->m_hits[i].m_type) {
         case 1:
-            if (!((c_GAM_player *)h->m_obj)->Is_2d0_Inside())
+            if (!((c_GAM_player *)r->m_hits[i].m_obj)->Is_2d0_Inside())
                 rel = 1;
             cnt++;
             break;
         case 3: {
-            c_PHS_do *o = (c_PHS_do *)h->m_obj;
+            c_PHS_do *o = (c_PHS_do *)r->m_hits[i].m_obj;
             if (o->m_c && PHS_IsObjectWithZeroWeight(o))
                 cnt++;
             break;
@@ -90,26 +90,25 @@ void GAM_10155c90(s_GAM_misNew *n, s_GAM_ray *r)
     }
     unsigned int len = PACK(&cnt, 4);
     if (cnt) {
-        int water;
         for (i = 0; i < r->m_num; i++) {
-            s_GAM_hit65 *h = &r->m_hits[i];
-            switch (h->m_type) {
+            s_GAM_hit65 *&hits = r->m_hits;
+            switch (hits[i].m_type) {
             case 1:
-                PACK(&h->m_type, 3);
-                PACKF(h->m_t);
-                u = *((c_GAM_player *)h->m_obj)->m_10c;
+                PACK(&hits[i].m_type, 3);
+                PACKF(hits[i].m_t);
+                u = *((c_GAM_player *)hits[i].m_obj)->m_10c;
                 PACK(&u, 13);
-                PACK(&h->m_item, 4);
+                PACK(&hits[i].m_item, 4);
                 water = r[i].m_scene;
                 break;
             case 3: {
-                c_PHS_do *o = (c_PHS_do *)h->m_obj;
+                c_PHS_do *o = (c_PHS_do *)hits[i].m_obj;
                 if (o->m_c && PHS_IsObjectWithZeroWeight(o)) {
-                    PACK(&h->m_type, 3);
-                    PACKF(h->m_t);
+                    PACK(&hits[i].m_type, 3);
+                    PACKF(hits[i].m_t);
                     PACK(o->m_c, 0x12);
-                    unsigned int type = h->m_item >> 24;
-                    u = h->m_item & 0xffffff;
+                    unsigned int type = hits[i].m_item >> 24;
+                    u = hits[i].m_item & 0xffffff;
                     PACK(&type, 2);
                     switch (type) {
                     case 0:

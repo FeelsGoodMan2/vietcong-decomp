@@ -73,14 +73,45 @@ static inline c_COM_Heli *FindHeli(char *name)
     return 0;
 }
 
-// STUB: LOGS 0x1002fbd0 register choice around the name compare calls
+static __forceinline int NameSame(char *a, char *b) { return COM_TXT_strings_same(a, b); }
+
+static __forceinline c_COM_Car *FindCar2(char *name)
+{
+    for (unsigned int i = 0; i < g_1024b134; i++) {
+        c_COM_Car *c = g_1024b0a8[i];
+        if (NameSame(c->m_name, name))
+            return g_1024b0a8[i];
+    }
+    return 0;
+}
+
+static __forceinline c_COM_Ship *FindShip2(char *name)
+{
+    for (unsigned int i = 0; i < g_1024b12c; i++) {
+        c_COM_Ship *s = g_1024b13c[i];
+        if (NameSame(s->m_name, name))
+            return g_1024b13c[i];
+    }
+    return 0;
+}
+
+static __forceinline c_COM_Heli *FindHeli2(char *name)
+{
+    for (unsigned int i = 0; i < g_1024b128; i++) {
+        c_COM_Heli *h = g_1024b1bc[i];
+        if (NameSame(h->m_name, name))
+            return g_1024b1bc[i];
+    }
+    return 0;
+}
+
+// FUNCTION: LOGS 0x1002fbd0
 void COM_CARS_Load(char *buf, ulong &pos)
 {
     ulong n, i;
     GAM_SAV_Get(&n, buf, pos, 4);
     for (i = 0; i < n; i++) {
-        char *name = buf + pos + 4;
-        c_COM_Car *c = FindCar(name);
+        c_COM_Car *c = FindCar2(buf + pos + 4);
         if (!c) {
             COM_message("COM_CARS_Load() failed: car '%s' not found", buf + pos + 4);
             return;
@@ -89,8 +120,7 @@ void COM_CARS_Load(char *buf, ulong &pos)
     }
     GAM_SAV_Get(&n, buf, pos, 4);
     for (i = 0; i < n; i++) {
-        char *name = buf + pos + 4;
-        c_COM_Ship *s = FindShip(name);
+        c_COM_Ship *s = FindShip2(buf + pos + 4);
         if (!s) {
             COM_message("COM_CARS_Load() failed: ship '%s' not found", buf + pos + 4);
             return;
@@ -106,8 +136,7 @@ void COM_CARS_Load(char *buf, ulong &pos)
     }
     GAM_SAV_Get(&n, buf, pos, 4);
     for (i = 0; i < n; i++) {
-        char *name = buf + pos + 4;
-        c_COM_Heli *h = FindHeli(name);
+        c_COM_Heli *h = FindHeli2(buf + pos + 4);
         if (!h) {
             COM_message("COM_CARS_Load() failed: heli '%s' not found", buf + pos + 4);
             break;

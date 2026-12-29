@@ -678,14 +678,19 @@ inline int FindSub(s_MSH *m, unsigned long id)
     return 0;
 }
 
-// STUB: LOGS 0x1008f820 load order in the second bone lookup
+// FUNCTION: LOGS 0x1008f820
 void LOG_1008f820(c_ske_skelet *s)
 {
+    int bone;
+    s_MSH *m;
     s_MSH_seam *p = (s_MSH_seam *)s->m_20->m_d;
     for (unsigned int i = 0; i < s->m_20->m_n; i++) {
-        p->m_sub = FindSub(s->m_bone[p->m_bone]->m_info, p->m_sub);
+        m = s->m_bone[p->m_bone]->m_info;
+        p->m_sub = FindSub(m, p->m_sub);
+        bone = p[1].m_bone;
         p++;
-        p->m_sub = FindSub(s->m_bone[p->m_bone]->m_info, p->m_sub);
+        m = s->m_bone[bone]->m_info;
+        p->m_sub = FindSub(m, p->m_sub);
         p++;
     }
 }

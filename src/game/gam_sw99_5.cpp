@@ -322,13 +322,35 @@ void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
     }
 }
 
-// STUB: GAME 0x101a5840 register allocation
-int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
+static __forceinline s_GAM_wpnDef99 *WpnDef(c_GAM_player *p)
 {
-    c_weap *w = m_0->GetWeapon();
+    c_weap *w = p->GetWeapon();
     if (w == 0)
         return 0;
-    s_GAM_wpnDef99 *def = w->m_0;
+    return w->m_0;
+}
+
+static __forceinline float VecDist(c_Vector3 a, c_Vector3 b)
+{
+    float d = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    d = (float)sqrt(d * d + dy * dy + dz * dz);
+    return d;
+}
+
+static __forceinline void SetShootMode(c_GAM_ai7 *ai, s_GAM_wpnEntry *e)
+{
+    ai->m_1b8 = (int)e;
+    ai->m_1bc = 1;
+    ai->m_1c4 = 0;
+    ai->m_1c0 = 0;
+}
+
+// FUNCTION: GAME 0x101a5840
+int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
+{
+    s_GAM_wpnDef99 *def = WpnDef(m_0);
     if (def == 0)
         return 0;
 
@@ -363,12 +385,7 @@ int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
             i++;
         }
     } else {
-        c_Vector3 to = *pos;
-        c_Vector3 from = m_0->m_d0;
-        float dx = from.x - to.x;
-        float dy = from.y - to.y;
-        float dz = from.z - to.z;
-        float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
+        float d = VecDist(m_0->m_d0, *pos);
 
         i = 0;
         while (i < def->m_110) {
@@ -386,11 +403,7 @@ int c_GAM_ai7::Func_101a5840(c_Vector3 *pos)
 
     if (n == 0)
         return 0;
-    i = rand() % n;
-    m_1c4 = 0;
-    m_1c0 = 0;
-    m_1bc = 1;
-    m_1b8 = (int)list[i];
+    SetShootMode(this, list[rand() % n]);
     return 1;
 }
 

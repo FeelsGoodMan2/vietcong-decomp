@@ -345,7 +345,7 @@ void GAM_100c9150(float dt)
     GAM_MusicTick(dt);
 }
 
-// STUB: GAME 0x100ca100 register allocation
+// FUNCTION: GAME 0x100ca100
 void GAM_100ca100()
 {
     if (g_106c2be8)
@@ -378,27 +378,39 @@ void GAM_100ca100()
             data = INI_read(buf, size, "ITEM", "iisifiiif", &cnt, 0);
         else
             data = INI_read_file(name, "ITEM", "iisifiiif", &cnt, 0);
-        int *p = (int *)data;
-        for (unsigned int i = 0; i < cnt; i++) {
-            unsigned int idx = *p++;
-            if (idx > 0 && idx < 230) {
-                g_106bf1a8[idx].m_4 = *p++;
-                g_106bf1a8[idx].m_8 = (char *)HeapAlloc(g_1077774c, 0, strlen((char *)p) + 1);
-                strcpy(g_106bf1a8[idx].m_8, (char *)p);
-                p += 16;
-                g_106bf1a8[idx].m_0 = *p;
-                COM_TXT_CutSpacesAtEnd(g_106bf1a8[idx].m_8);
+        unsigned int i = 0;
+        if (i < cnt) {
+            int *p = (int *)data;
+            do {
+                unsigned int idx = *p;
                 p++;
-                g_106bf1a8[idx].m_14 = *(float *)p++;
-                g_106bf1a8[idx].m_1c = *p++;
-                g_106bf1a8[idx].m_20 = *p++;
-                g_106bf1a8[idx].m_24 = *p++;
-                g_106bf1a8[idx].m_18 = *(float *)p++;
-            } else {
-                if (!(idx < 230))
-                    COM_message("GAM_ITEMTYPE_Init() item index out of range");
-                p += 23;
-            }
+                if (idx > 0 && idx < 230) {
+                    g_106bf1a8[idx].m_4 = *p;
+                    p++;
+                    char *s = (char *)HeapAlloc(g_1077774c, 0, strlen((char *)p) + 1);
+                    g_106bf1a8[idx].m_8 = s;
+                    strcpy(s, (char *)p);
+                    p += 16;
+                    g_106bf1a8[idx].m_0 = *p;
+                    p++;
+                    COM_TXT_CutSpacesAtEnd(g_106bf1a8[idx].m_8);
+                    g_106bf1a8[idx].m_14 = *(float *)p;
+                    p++;
+                    g_106bf1a8[idx].m_1c = *p;
+                    p++;
+                    g_106bf1a8[idx].m_20 = *p;
+                    p++;
+                    g_106bf1a8[idx].m_24 = *p;
+                    p++;
+                    g_106bf1a8[idx].m_18 = *(float *)p;
+                    p++;
+                } else {
+                    if (!(idx < 230))
+                        COM_message("GAM_ITEMTYPE_Init() item index out of range");
+                    p += 23;
+                }
+                i++;
+            } while (i < cnt);
         }
         INI_release(data);
         if (buf)

@@ -173,9 +173,34 @@ int LOG_10078390(s_UWpatch *f, float k)
     return (int)r;
 }
 
-// STUB: LOGS 0x10077930 x87 scheduling and stack slots
+struct s_LMpoint {
+    c_Vector3 m_pos;            // +0x00
+    c_Vector3 m_sum;            // +0x0c
+    c_Vector3 m_n;              // +0x18
+};
+
+static __forceinline c_Vector3 VecAdd(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 VecMul(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+// FUNCTION: LOGS 0x10077930
 void LOG_10077930(s_LMscan *s)
 {
+    s_LMpoint p;
     while (s->m_left) {
         float u, v;
         float x = (float)s->m_x;
@@ -202,15 +227,13 @@ void LOG_10077930(s_LMscan *s)
         g_10372924->m_1140 = v;
         g_10372924->m_1144 = u;
         s_UWpatch *f = s->m_face;
-        c_Vector3 pos, n;
-        pos.x = u * f->m_dv.x + v * f->m_du.x + f->m_org.x;
-        pos.y = u * f->m_dv.y + v * f->m_du.y + f->m_org.y;
-        pos.z = u * f->m_dv.z + v * f->m_du.z + f->m_org.z;
-        n.x = v * f->m_ndu.x + f->m_n.x + u * f->m_ndv.x;
-        n.y = v * f->m_ndu.y + f->m_n.y + u * f->m_ndv.y;
-        n.z = v * f->m_ndu.z + f->m_n.z + u * f->m_ndv.z;
-        LOG_100760b0(f, &pos, &n, s->m_weights);
-        for (unsigned int i = 0; i < s->m_nLights; i++) {
+        p.m_pos.x = u * f->m_dv.x + v * f->m_du.x + f->m_org.x;
+        p.m_pos.y = u * f->m_dv.y + v * f->m_du.y + f->m_org.y;
+        p.m_pos.z = u * f->m_dv.z + v * f->m_du.z + f->m_org.z;
+        p.m_n = VecAdd(VecAdd(VecMul(f->m_ndu, v), f->m_n), VecMul(f->m_ndv, u));
+        LOG_100760b0(f, &p.m_pos, &p.m_n, s->m_weights);
+        unsigned int i;
+        for (i = 0; i < s->m_nLights; i++) {
             float w = s->m_weights[i];
             unsigned char c;
             if (w > 1.0f)
@@ -222,6 +245,9 @@ void LOG_10077930(s_LMscan *s)
             *s->m_out = c;
             s->m_out++;
         }
+        p.m_sum.x = 0.0f;
+        for (i = 0; i < s->m_nLights; i++)
+            p.m_sum.x += s->m_weights[i];
         s->m_x++;
         s->m_left--;
     }

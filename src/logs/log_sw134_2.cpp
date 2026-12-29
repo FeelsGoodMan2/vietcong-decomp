@@ -279,7 +279,31 @@ ok:
     return r;
 }
 
-// STUB: LOGS 0x1009caf0 register allocation
+static __forceinline int NET_HasClient2(s_NetConn *c, ulong id)
+{
+    for (s_NetClient *q = c->m_clients; q; q = q->m_next)
+        if ((ulong)q->m_id == id)
+            return 1;
+    return 0;
+}
+
+static __forceinline ulong NET_NewClientId2(s_NetConn *c)
+{
+    if (!c->m_isServer)
+        return 0;
+    uint r = LOG_10130970(c->m_mutex, -1);
+    if (!NET_OK(r))
+        return 0;
+    do {
+        c->m_60++;
+        if (c->m_60 > 0x7ff)
+            c->m_60 = 5;
+    } while (NET_HasClient2(c, c->m_60));
+    LOG_101309a0(c->m_mutex);
+    return c->m_60;
+}
+
+// FUNCTION: LOGS 0x1009caf0
 uint LOG_1009caf0(s_NetConn *c, void *player, unsigned char *msg, ulong len, ulong *id)
 {
     if ((uint)(c->m_numClients + 1) > c->m_maxClients)
@@ -303,7 +327,7 @@ uint LOG_1009caf0(s_NetConn *c, void *player, unsigned char *msg, ulong len, ulo
     }
     p->m_size = sizeof(s_NetClient);
     p->m_player = player;
-    ulong n = NET_NewClientId(c);
+    ulong n = NET_NewClientId2(c);
     p->m_id = (void *)n;
     p->m_group = msg[7];
     p->m_14 = msg[6] & ~2;
@@ -314,8 +338,11 @@ uint LOG_1009caf0(s_NetConn *c, void *player, unsigned char *msg, ulong len, ulo
     r = LOG_101309a0(c->m_mutex);
     if (!NET_OK(r))
         return r;
-    ulong extra = (msg[6] & 2) ? len - 8 : 0;
-    ulong size = extra + 0x14;
+    if (msg[6] & 2)
+        len -= 8;
+    else
+        len = 0;
+    ulong size = len + 0x14;
     int *buf = (int *)HeapAlloc(g_110cb9f0, 0, size);
     LOG_10130670(buf, 0x14);
     buf[2] = n;
@@ -323,8 +350,8 @@ uint LOG_1009caf0(s_NetConn *c, void *player, unsigned char *msg, ulong len, ulo
     buf[1] = 3;
     buf[0] = 0x14;
     buf[4] = msg[6];
-    if (extra)
-        LOG_1012ef80(buf + 5, msg + 8, extra);
+    if (len)
+        LOG_1012ef80(buf + 5, msg + 8, len);
     s_NetMsg m;
     m.m_data = buf;
     m.m_len = size;

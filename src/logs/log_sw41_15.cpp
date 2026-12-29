@@ -21,18 +21,57 @@ struct s_LMV_app {
 
 extern s_LMV_app *g_10372930;
 
-// STUB: LOGS 0x10086bf0 vector temporaries differ
+static __forceinline c_Vector3 LMV_Add(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 LMV_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 LMV_Mul(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+static __forceinline float LMV_Len(float x, float y, float z)
+{
+    float l = (float)sqrt(x * x + y * y + z * z);
+    return l;
+}
+
+static __forceinline void LMV_SetXY(c_Vector3 *v, float x, float y)
+{
+    v->x = x;
+    v->y = y;
+}
+
+// FUNCTION: LOGS 0x10086bf0
 void LOG_10086bf0(const c_Vector3 *pa, const c_Vector3 *pb)
 {
     c_Vector3 a = *pa;
     c_Vector3 b = *pb;
-    g_10372930->m_pos = c_Vector3((b.x + a.x) * 0.5f, a.y, b.z);
-    g_10372930->m_dir = (b + a) * 0.5f - g_10372930->m_pos;
-    g_10372930->m_pos = g_10372930->m_pos - g_10372930->m_dir * 0.5f;
-    g_10372930->m_dir = g_10372930->m_dir * 1.5f;
-    g_10372930->m_dist = (float)sqrt(g_10372930->m_dir.x * g_10372930->m_dir.x
-                                     + g_10372930->m_dir.y * g_10372930->m_dir.y
-                                     + g_10372930->m_dir.z * g_10372930->m_dir.z);
+    c_Vector3 *pos = &g_10372930->m_pos;
+    LMV_SetXY(pos, (a.x + b.x) * 0.5f, a.y);
+    pos->z = b.z;
+    g_10372930->m_dir = LMV_Sub(LMV_Mul(LMV_Add(b, a), 0.5f), g_10372930->m_pos);
+    g_10372930->m_pos = LMV_Sub(g_10372930->m_pos, LMV_Mul(g_10372930->m_dir, 0.5f));
+    g_10372930->m_dir = LMV_Mul(g_10372930->m_dir, 1.5f);
+    g_10372930->m_dist = LMV_Len(g_10372930->m_dir.x, g_10372930->m_dir.y, g_10372930->m_dir.z);
 }
 
 struct s_PFace {

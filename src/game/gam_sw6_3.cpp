@@ -279,7 +279,19 @@ struct s_GAM_msg7a { unsigned char m_0; unsigned short m_1; };
 int GAM_1014b640(int to, void *buf, int len, int b, int c); // 0x1014b640
 class c_GAM_modeP { public: void SetMode(int m); /* 0x10128c80 */ };
 
-// STUB: GAME 0x1017cb00 register of the position copy
+static __forceinline void StandAt(c_GAM_plP *pl, c_Vector3 p)
+{
+    pl->m_14 = 0;
+    pl->m_d0 = p;
+    memset(&pl->m_dc, 0, sizeof(pl->m_dc));
+    pl->m_dc.z = -1.0f;
+    PP(c_Vector3, pl->m_colObj, 0xc) = p;
+    pl->m_phase = 0;
+    pl->m_phaseTime = 0;
+    pl->SphDO_Add();
+}
+
+// FUNCTION: GAME 0x1017cb00
 void c_GAM_plP::LeaveAny()
 {
     m_c8 &= ~0x400;
@@ -287,7 +299,7 @@ void c_GAM_plP::LeaveAny()
     case 1: {
         if (m_04 == 1)
             ((c_GAM_modeP *)&g_10778120)->SetMode(3);
-        Stand(GAM_NodPointC((*(s_GAM_nodP **)m_18)->m_4, ((s_GAM_seatP *)m_1c)->m_1c));
+        StandAt(this, GAM_NodPointC((*(s_GAM_nodP **)m_18)->m_4, ((s_GAM_seatP *)m_1c)->m_1c));
         ((s_GAM_seatP *)m_1c)->m_0 = 0;
         break;
     }

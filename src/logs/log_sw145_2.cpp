@@ -242,34 +242,37 @@ void LOG_100870c0()
     delete buf;
 }
 
-// STUB: LOGS 0x100871d0 register allocation and shrink wrapping
-void LOG_100871d0()
+static __forceinline void LOG_ShowAlpha(s_LM_tex *t)
 {
-    s_ItemList *l = g_10372924->m_70;
-    s_LM_face *f = l->m_arr;
-    unsigned int i;
-    for (i = 0; i < l->m_n; i++, f++)
-        if (f->m_0 & 0x10)
-            break;
-    if (i >= l->m_n)
-        return;
-    s_LM_tex *tex = ((t_LOG_10086f30)LOG_10086f30)(f->m_138->m_2c, f->m_138->m_18);
-    if (!tex) {
+    if (!t) {
         MessageBoxA(g_10372924->m_hwnd, "No alpha channel.", "Info", 0);
-        tex->Delete();
         return;
     }
     HDC dc = GetDC(0);
-    int left = GetSystemMetrics(SM_CXSCREEN) - (int)tex->m_w - 1;
-    unsigned char *d = tex->m_data;
-    for (int y = 0; (float)y < tex->m_h; y++) {
-        for (int x = 0; (float)x < tex->m_w; x++) {
-            unsigned int c = *d++;
+    int left = GetSystemMetrics(SM_CXSCREEN) - (int)t->m_w - 1;
+    unsigned char *d = t->m_data;
+    for (int y = 0; (float)y < t->m_h; y++) {
+        for (int x = 0; (float)x < t->m_w; d++, x++) {
+            unsigned int c = *d;
             SetPixel(dc, x + left, y, ((c << 8 | c) << 8) | c);
         }
     }
     ReleaseDC(0, dc);
-    tex->Delete();
+}
+
+// FUNCTION: LOGS 0x100871d0
+void LOG_100871d0()
+{
+    s_ItemList *l = g_10372924->m_70;
+    s_LM_face *f = l->m_arr;
+    for (unsigned int i = 0; i < l->m_n; f++, i++) {
+        if (f->m_0 & 0x10) {
+            s_LM_tex *tex = ((t_LOG_10086f30)LOG_10086f30)(f->m_138->m_2c, f->m_138->m_18);
+            LOG_ShowAlpha(tex);
+            tex->Delete();
+            return;
+        }
+    }
 }
 
 static inline s_LM_face *LMV_FirstSelected(s_ItemIter *it)

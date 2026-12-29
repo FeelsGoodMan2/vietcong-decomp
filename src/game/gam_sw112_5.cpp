@@ -254,26 +254,80 @@ inline int ED_SpecColor(_parsed_buffer_t *pb, char *group, int k, char *val)
     return atoi(val);
 }
 
-// STUB: GAME 0x10069170 register use, logic complete
-void ED_LoadSpecColors()
-{
-    _parsed_buffer_t pb;
-    if (!COM_IFB_Init(&pb, "dev\\editor\\spec_camera.ini"))
-        return;
-    int n = COM_IFB_GetNumGroups(&pb);
-    if (ED_ResizeSpec(n)) {
+class c_ED_specList {
+public:
+    int m_n;
+    int *m_char;
+    unsigned long *m_col;
+
+    __forceinline void Free()
+    {
+        if (m_char) {
+            HeapFree(g_1077774c, 0, m_char);
+            m_char = 0;
+        }
+        if (m_col) {
+            HeapFree(g_1077774c, 0, m_col);
+            m_col = 0;
+        }
+    }
+
+    __forceinline int Resize(int n)
+    {
+        if (m_n == n)
+            return 1;
+        if (n < 0)
+            return 0;
+        if (n == 0) {
+            if (m_n > 0)
+                Free();
+            return 1;
+        }
+        int *a = (int *)HeapAlloc(g_1077774c, 0, n * 4);
+        if (!a)
+            return 0;
+        unsigned long *b = (unsigned long *)HeapAlloc(g_1077774c, 0, n * 4);
+        if (!b) {
+            HeapFree(g_1077774c, 0, a);
+            return 0;
+        }
+        if (m_n > 0)
+            Free();
+        m_n = n;
+        m_char = a;
+        m_col = b;
+        return 1;
+    }
+
+    __forceinline int Load(char *file)
+    {
+        _parsed_buffer_t pb;
+        if (!COM_IFB_Init(&pb, file))
+            return 0;
+        int n = COM_IFB_GetNumGroups(&pb);
+        if (!Resize(n)) {
+            COM_IFB_Release(&pb);
+            return 0;
+        }
         for (int i = 0; i < n; i++) {
             char name[0x80];
             char val[0x34];
             COM_IFB_GetNthGroup(&pb, i, name, 0x7f);
             if (COM_IFB_GetGroupKeyNthParam(&pb, name, "char", 0, val, 0x31)) {
-                g_1022eaec[i] = val[0];
+                m_char[i] = val[0];
                 int r = ED_SpecColor(&pb, name, 0, val);
                 int g = ED_SpecColor(&pb, name, 1, val);
                 int b = ED_SpecColor(&pb, name, 2, val);
-                g_1022eaf0[i] = ((((r | 0x4400) << 8) | g) << 8) | b;
+                m_col[i] = ((((r | 0x4400) << 8) | g) << 8) | b;
             }
         }
+        COM_IFB_Release(&pb);
+        return 1;
     }
-    COM_IFB_Release(&pb);
+};
+
+// FUNCTION: GAME 0x10069170
+void ED_LoadSpecColors()
+{
+    ((c_ED_specList *)&g_1022eae8)->Load("dev\\editor\\spec_camera.ini");
 }

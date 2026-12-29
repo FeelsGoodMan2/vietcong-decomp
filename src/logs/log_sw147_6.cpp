@@ -62,11 +62,10 @@ struct s_CgsBox {
     float x, y, z;
 };
 
-// STUB: LOGS 0x10039340 one extra stack slot (max apart from n), shifts the frame
+// FUNCTION: LOGS 0x10039340
 ulong COM_CGSCfft(s_sphere *s, float steep, float flat)
 {
     ulong n = 10000;
-    ulong max;
     float r = s->m_r;
     g_10269e58.GetSphere((c_Vector3 *)s, r, g_1025fd08, &n);
     ulong k = n;
@@ -74,35 +73,35 @@ ulong COM_CGSCfft(s_sphere *s, float steep, float flat)
     g_10275350.GetSphere((c_Vector3 *)s, r, &g_1025fd08[k], &n);
     n += k;
 
-    static s_CgsFaces faces;
+    {
+        static s_CgsFaces faces;
 
-    s_NOD *nod[0x80];
-    max = 0x80;
-    PHS_GetObjects(s, nod, &max, 0);
-    if (max > 0) {
-        s_CgsBox mn, mx;
-        mn.x = s->x - s->m_r;
-        mn.y = s->y - s->m_r;
-        mn.z = s->z - s->m_r;
-        mx.x = s->x + s->m_r;
-        mx.y = s->y + s->m_r;
-        mx.z = s->z + s->m_r;
-        ulong left = 10000 - n;
-        if (left > 500)
-            left = 500;
-        ulong got = 0;
-        for (ulong i = 0; i < max; i++) {
-            if (got >= left)
-                break;
-            c_PHS_do *p = nod[i]->m_do;
-            if (0 == (p->m_10 & 1))
-                got += LOG_100a4980(p, (c_Vector3 *)&mn, (c_Vector3 *)&mx, &faces.m_f[got], left - got);
-        }
-        if (got > 0) {
+        s_NOD *nod[0x80];
+        ulong max = 0x80;
+        PHS_GetObjects(s, nod, &max, 0);
+        if (max > 0) {
+            s_CgsBox mn, mx;
+            mn.x = s->x - s->m_r;
+            mn.y = s->y - s->m_r;
+            mn.z = s->z - s->m_r;
+            mx.x = s->x + s->m_r;
+            mx.y = s->y + s->m_r;
+            mx.z = s->z + s->m_r;
+            ulong got = 0;
+            ulong left = 10000 - n;
+            if (left > 500)
+                left = 500;
+            for (ulong i = 0; i < max; i++) {
+                if (got >= left)
+                    break;
+                c_PHS_do *p = nod[i]->m_do;
+                if (0 == (p->m_10 & 1))
+                    got += LOG_100a4980(p, (c_Vector3 *)&mn, (c_Vector3 *)&mx, &faces.m_f[got], left - got);
+            }
             for (ulong j = 0; j < got; j++)
                 g_1025fd08[n + j] = &faces.m_f[j];
+            n += got;
         }
-        n += got;
     }
 
     char grid[4][4];
@@ -113,8 +112,10 @@ ulong COM_CGSCfft(s_sphere *s, float steep, float flat)
         if (f->m_nz > 0.0f) {
             if (!(f->m_col->m_210 & 2) && f->m_nz > steep)
                 return 1;
-            int x = (int)(f->m_nx * 2.0f + 2.0f);
-            int y = (int)(f->m_ny * 2.0f + 2.0f);
+            float fx = f->m_nx * 2.0f;
+            int x = (int)(fx + 2.0f);
+            float fy = f->m_ny * 2.0f;
+            int y = (int)(fy + 2.0f);
             if (x < 0)
                 x = 0;
             else if (x > 3)

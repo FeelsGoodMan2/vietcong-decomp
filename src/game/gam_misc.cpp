@@ -988,13 +988,20 @@ public:
     s_GAM_c4 *m_114;
 };
 
-// STUB: GAME 0x101c5710 register allocation / prologue order
+struct s_GAM_a4list {
+    unsigned int m_n;           // +0x00
+    s_GAM_a4 *m_e;              // +0x04
+};
+
+// FUNCTION: GAME 0x101c5710
 int c_GAM_c5710::Has(int id)
 {
-    for (unsigned int i = 0; i < m_110; i++) {
-        s_GAM_c4 *e = &m_114[i];
-        for (unsigned int j = 0; j < e->m_b4; j++)
-            if (e->m_b8[j].m_04 == id)
+    unsigned int num = m_110;
+    for (unsigned int i = 0; i < num; i++) {
+        s_GAM_a4list *l = (s_GAM_a4list *)&m_114[i].m_b4;
+        unsigned int cnt = l->m_n;
+        for (unsigned int j = 0; j < cnt; j++)
+            if (l->m_e[j].m_04 == id)
                 return 1;
     }
     return 0;
@@ -3591,13 +3598,21 @@ char *g_10250f74[1000];
 // GLOBAL: GAME 0x10251f14
 char *g_10251f14[1000];
 
-// STUB: GAME 0x1004fa40 register allocation (pointer-walk of name array)
+struct s_GAM_selNames {
+    char *m_def[1000];          // +0x000
+    char *m_name[1000];         // +0xfa0
+};
+
+// FUNCTION: GAME 0x1004fa40
 void GAM_FillSelList(HWND hwnd)
 {
     HWND lb = GetDlgItem(hwnd, 0x42a);
     SendMessageA(lb, LB_RESETCONTENT, 0, 0);
     for (unsigned int i = 0; i < g_10250b48; i++) {
-        SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)(g_10251f14[i] ? g_10251f14[i] : g_10250f74[i]));
+        if (((s_GAM_selNames *)g_10250f74)->m_name[i])
+            SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)((s_GAM_selNames *)g_10250f74)->m_name[i]);
+        else
+            SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)((s_GAM_selNames *)g_10250f74)->m_def[i]);
         if (g_10250b8c[i])
             SendMessageA(lb, LB_SETSEL, 1, i);
     }
@@ -5552,20 +5567,18 @@ void GAM_FindFilesRec(const char *dir, const char *mask, t_GAM_findCb cb)
     _findclose(h);
 }
 
-// STUB: GAME 0x101506e0 strlen+1 not folded, length kept in ebp
+// FUNCTION: GAME 0x101506e0
 void GAM_SanitizePlayerName(char *s)
 {
     COM_TXT_CutSpacesOnBegining(s);
     COM_TXT_CutSpacesAtEnd(s);
-    int len = strlen(s) + 1;
+    unsigned int len = strlen(s) + 1;
     int i = 0;
-    for (char *p = s; *p;) {
-        if (*p < 0x20 || *p > 0x7d || *p == '\\' || *p == '`') {
-            memcpy(p, s + i + 1, len);
+    while (s[i]) {
+        if (s[i] < 0x20 || s[i] > 0x7d || s[i] == '\\' || s[i] == '`') {
+            memcpy(&s[i], &s[i + 1], len - i);
         } else {
             i++;
-            len--;
-            p++;
         }
     }
     if (!*s)

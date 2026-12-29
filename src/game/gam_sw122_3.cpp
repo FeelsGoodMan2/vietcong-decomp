@@ -151,7 +151,13 @@ void c_GAM_player::SetWeaponType(int slot, int type)
     }
 }
 
-// STUB: GAME 0x10176fb0 SEH function, split in functions.csv
+static __forceinline unsigned int SAreaFlag(unsigned long area)
+{
+    return COM_SAREA_Get(area)->m_0 & 1;
+}
+
+// The names of the locals decide their stack slots here (function with __try).
+// FUNCTION: GAME 0x10176fb0
 float c_GAM_player::GetBreathHeal()
 {
     __try {
@@ -163,19 +169,19 @@ float c_GAM_player::GetBreathHeal()
         return 0.0f;
     }
     __try {
-        unsigned int flag = COM_SAREA_Get(m_66c)->m_0 & 1;
+        unsigned int flag = SAreaFlag(m_66c);
         float best = 0.0f;
+        s_GAM_cov122 *h;
         COM_EXCP_SetProc(1, m_49c->m_num);
         for (unsigned int i = 0; i < m_49c->m_num; i++) {
             COM_EXCP_SetProc(2, i);
             s_GAM_covItem122 *e = m_49c->m_items[i];
-            s_GAM_cov122 *c;
             if (flag && e->m_38->m_ec0)
-                c = e->m_38->m_ec0;
+                h = e->m_38->m_ec0;
             else
-                c = e->m_38;
-            if (c && best < c->m_e78)
-                best = c->m_e78;
+                h = e->m_38;
+            if (h && best < h->m_e78)
+                best = h->m_e78;
         }
         return best;
     } __except (1) {
