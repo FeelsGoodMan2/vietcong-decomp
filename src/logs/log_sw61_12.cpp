@@ -137,7 +137,7 @@ public:
     int GetBurning(s_sphere *s);
 };
 
-// STUB: LOGS 0x10021f60 fld order of the squared length
+// FUNCTION: LOGS 0x10021f60
 int c_COM_BURN_obj::GetBurning(s_sphere *s)
 {
     if (m_flags & 1) {
@@ -149,7 +149,10 @@ int c_COM_BURN_obj::GetBurning(s_sphere *s)
             float r2 = r * r;
             for (unsigned int j = 0; j < part->m_n; j++) {
                 if (m_state[i][j].m_time > 0.0f) {
-                    if ((part->m_p[j].m_pos - local).LengthSq() < r2)
+                    c_Vector3 d = part->m_p[j].m_pos - local;
+                    float l = d.x * d.x + d.z * d.z;
+                    l += d.y * d.y;
+                    if (l < r2)
                         return 1;
                 }
             }

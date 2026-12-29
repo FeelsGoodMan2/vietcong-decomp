@@ -393,19 +393,25 @@ struct s_ED_clipRow {
 
 #define ED_ROWS ((s_ED_clipRow *)g_104f5adc)
 
-// STUB: GAME 0x10084d40 sel kept in its argument slot
+struct s_ED_clipList {
+    unsigned int num;
+    s_ED_clipRow rows[0x400];
+};
+
+// FUNCTION: GAME 0x10084d40
 unsigned int ED_SortClips(unsigned int sel)
 {
-    for (unsigned int i = 0; i < g_104f5ad8; i++)
-        for (unsigned int j = 0; j < g_104f5ad8 - 1; j++)
-            if (strcmp(ED_ROWS[j].m_name, ED_ROWS[j + 1].m_name) > 0) {
+    s_ED_clipList &list = *(s_ED_clipList *)&g_104f5ad8;
+    for (unsigned int i = 0; i < list.num; i++)
+        for (unsigned int j = 0; j < list.num - 1; j++)
+            if (strcmp(list.rows[j].m_name, list.rows[j + 1].m_name) > 0) {
                 if (sel == j)
                     sel = j + 1;
                 else if (sel == j + 1)
                     sel = j;
-                s_ED_clipRow t = ED_ROWS[j];
-                ED_ROWS[j] = ED_ROWS[j + 1];
-                ED_ROWS[j + 1] = t;
+                s_ED_clipRow t = list.rows[j];
+                list.rows[j] = list.rows[j + 1];
+                list.rows[j + 1] = t;
             }
     return sel;
 }

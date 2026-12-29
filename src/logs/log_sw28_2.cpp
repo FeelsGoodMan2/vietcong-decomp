@@ -560,10 +560,20 @@ static inline void LookNext()
     }
 }
 
-// STUB: LOGS 0x100421b0 add esi,-2 vs sub esi,2
+// FUNCTION: LOGS 0x100421b0
 void CNS_HistoryLookNext()
 {
-    LookNext();
+    int i, n;
+    if (!g_1036ce90)
+        return;
+    n = g_1036d03c;
+    if (g_1036ca6c == 1)
+        n = g_1036d03c - 2;
+    for (i = 1; i < n; i++) {
+        if (g_1036d044 == g_1036ce98)
+            break;
+        g_1036d044 = (g_1036d044 + 1) % 100;
+    }
 }
 
 // FUNCTION: LOGS 0x10042210

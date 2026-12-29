@@ -81,7 +81,7 @@ char *SCRIPT::M_100f0c30()
     return g_10ff39d8;
 }
 
-// STUB: LOGS 0x100f0e20 complete logic; original loads mode twice, ours keeps it in a register
+// FUNCTION: LOGS 0x100f0e20
 int c_LogVarTab::M_100f0e20(char *buf, int *table, unsigned int mode)
 {
     int i;
@@ -109,15 +109,12 @@ int c_LogVarTab::M_100f0e20(char *buf, int *table, unsigned int mode)
     }
     m_nCode = *p++;
     if (m_nCode > 0) {
-        s_SCRinstr *ext = (s_SCRinstr *)mode;
-        if (!ext) {
+        if (!mode) {
             m_code = new s_SCRinstr[m_nCode];
             memcpy(m_code, p, m_nCode * sizeof(s_SCRinstr));
-            p += m_nCode * 3;
-        } else {
-            m_code = ext;
-            p += m_nCode * 3;
-        }
+        } else
+            m_code = (s_SCRinstr *)mode;
+        p += m_nCode * 3;
     } else
         m_code = 0;
     if (!mode) {
@@ -134,12 +131,12 @@ int c_LogVarTab::M_100f0e20(char *buf, int *table, unsigned int mode)
     if (m_nItem > 0) {
         m_item = new s_VarItem[m_nItem];
         memcpy(m_item, p, m_nItem * sizeof(s_VarItem));
-        char *q = (char *)(p + m_nItem * 7);
+        buf = (char *)(p + m_nItem * 7);
         for (i = 0; i < m_nItem; i++) {
-            int l = strlen(q) + 1;
+            int l = strlen(buf) + 1;
             m_item[i].m_name = new char[l];
-            strcpy(m_item[i].m_name, q);
-            q += l;
+            strcpy(m_item[i].m_name, buf);
+            buf += l;
         }
     } else
         m_item = 0;

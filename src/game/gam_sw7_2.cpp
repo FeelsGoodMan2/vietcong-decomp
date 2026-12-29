@@ -219,7 +219,16 @@ extern unsigned int g_1054d334;
 unsigned int ED_SelProps();                         // 0x1004e610
 void ED_InitCtl(HWND h, int id);                    // 0x10069770
 
-// STUB: GAME 0x10070bd0 ebx/ebp swap between GetDlgItem pointer and window handle
+static __forceinline s_ED_ent7 *ED_FirstSel()
+{
+    if (!g_1022fca0)
+        return 0;
+    if (g_1022fc9c->m_4)
+        return (s_ED_ent7 *)g_1022fc9c->m_4;
+    return g_1022fc94[g_1022fc9c->m_0]->m_8;
+}
+
+// FUNCTION: GAME 0x10070bd0
 void ED_LayoutProps(HWND h, int init)
 {
     POINT pt;
@@ -242,12 +251,7 @@ void ED_LayoutProps(HWND h, int init)
         }
     }
     g_1054d338 = g_1022fca0;
-    if (!g_1022fca0)
-        g_1054d33c = 0;
-    else if (g_1022fc9c->m_4)
-        g_1054d33c = (s_ED_ent7 *)g_1022fc9c->m_4;
-    else
-        g_1054d33c = g_1022fc94[g_1022fc9c->m_0]->m_8;
+    g_1054d33c = ED_FirstSel();
     unsigned int f = ED_SelProps();
     g_1054d334 = f;
     int y = 0;

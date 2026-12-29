@@ -178,7 +178,7 @@ public:
     void Init(c_GAM_item *it);
 };
 
-// STUB: GAME 0x100ca4d0 stack slots and saved registers
+// FUNCTION: GAME 0x100ca4d0
 void c_GAM_itemFx::Init(c_GAM_item *it)
 {
     m_0 = it;
@@ -192,8 +192,8 @@ void c_GAM_itemFx::Init(c_GAM_item *it)
         switch (m_0->m_8) {
         case 0x8c:
             l.m_0[0] = 1.0f;
-            l.m_0[1] = 0;
-            l.m_0[2] = 0;
+            l.m_0[1] = 0.0f;
+            l.m_0[2] = 0.0f;
             m_4 = COM_FLR_Create(3, 0, &p, 0);
             break;
         case 0x95:
@@ -206,10 +206,10 @@ void c_GAM_itemFx::Init(c_GAM_item *it)
             COM_message("c_GAM_Item_Flare::Init() failed");
         }
         l.m_c = 80.0f;
-        l.m_18 = 0;
+        *(float *)&l.m_18 = 0.0f;
         l.m_1c = 1.0f;
         l.m_20 = 0x80;
-        l.m_40 = 0;
+        *(float *)&l.m_40 = 0.0f;
         m_8 = g_1077748c->CreateLight(&l);
         if (!m_8)
             COM_message("c_GAM_Item_Flare::Init() failed to create light");

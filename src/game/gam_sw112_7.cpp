@@ -289,7 +289,7 @@ void c_GAM_f7f30::Func_100f7f30()
 }
 
 // ---- animation list -------------------------------------------------------
-struct s_BF_FindFile { int _00[0xe]; };
+struct s_BF_FindFile { int _00[4]; };
 __declspec(dllimport) char *BF_FindFirstFile(char *mask, int attr, s_BF_FindFile *ff);
 __declspec(dllimport) char *BF_FindNextFile(s_BF_FindFile *ff);
 void GAM_GetLevelSubDir(char *out);                // 0x10139370
@@ -298,7 +298,7 @@ __declspec(dllimport) void COM_TXT_CutFilenameExtension(char *s);
 struct s_GAM_range;
 class c_GAM_par2;
 int GAM_LoadAnimFile(char *name);                   // 0x10031f40
-struct s_GAM_sample { float p[5]; float d[3]; float _20; };
+struct s_GAM_sample { float p[3]; float d[3]; float up[3]; float fov; };
 int GAM_RangeSample(s_GAM_range *r, float t, s_GAM_sample *out, int f); // 0x10032460
 float GAM_ParRange(c_GAM_par2 *p, float *a, float *b); // 0x10032be0
 
@@ -319,7 +319,18 @@ public:
     s_GAM_anim *m_20;
 };
 
-// STUB: GAME 0x10149060 register use, logic complete
+
+static __forceinline int GAM_AnimInPlace(const s_GAM_sample &a, const s_GAM_sample &b)
+{
+    float dx = b.p[0] - a.p[0];
+    float dy = b.p[1] - a.p[1];
+    float dz = b.p[2] - a.p[2];
+    if ((float)sqrt(dx * dx + dy * dy + dz * dz) < 1.0f)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x10149060
 void c_GAM_anims::Load()
 {
     char mask[256];
@@ -350,18 +361,11 @@ void c_GAM_anims::Load()
         s_GAM_sample s0, s1;
         e = &m_20[m_18];
         if (GAM_RangeSample((s_GAM_range *)e->m_0, e->m_4, &s0, 0)) {
-            m_20[m_18].m_18 = -(float)atan2(s0.d[0], sqrt(s0.d[1] * s0.d[1] + s0.d[2] * s0.d[2]));
-            m_20[m_18].m_1c = (float)atan2(-s0.d[2], s0.d[1]);
+            m_20[m_18].m_18 = -(float)atan2(s0.d[2], sqrt(s0.d[0] * s0.d[0] + s0.d[1] * s0.d[1]));
+            m_20[m_18].m_1c = (float)atan2(-s0.d[0], s0.d[1]);
             e = &m_20[m_18];
-            if (GAM_RangeSample((s_GAM_range *)e->m_0, e->m_8, &s1, 0)) {
-                float dx = s1.p[0] - s0.p[0];
-                float dy = s1.p[1] - s0.p[1];
-                float dz = s1.p[2] - s0.p[2];
-                if ((float)sqrt(dx * dx + dy * dy + dz * dz) < 1.0f)
-                    m_20[m_18].m_10 = 1;
-                else
-                    m_20[m_18].m_10 = 0;
-            }
+            if (GAM_RangeSample((s_GAM_range *)e->m_0, e->m_8, &s1, 0))
+                m_20[m_18].m_10 = GAM_AnimInPlace(s0, s1);
         } else {
             m_20[m_18].m_18 = 0.0f;
             m_20[m_18].m_1c = 0.0f;

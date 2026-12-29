@@ -341,7 +341,7 @@ void LOG_10087300()
     LOG_1008b760();
 }
 
-// STUB: LOGS 0x100874a0 register allocation in the face walk
+// FUNCTION: LOGS 0x100874a0
 void LOG_100874a0()
 {
     s_ItemIter it;
@@ -372,11 +372,8 @@ void LOG_100874a0()
         j++;
     }
 
-    while (count > 0) {
+    for (unsigned int i = 0; i < count; i++, f++)
         f->m_0 |= 0x10;
-        f++;
-        count--;
-    }
 
     LOG_1008b760();
 }

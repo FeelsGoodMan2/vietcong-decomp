@@ -66,14 +66,19 @@ struct s_GAM_nodResTab {
     void ReleaseAll();                              // 0x10127610
 };
 
-// STUB: GAME 0x10127610 we keep 0 in edi; original stores immediates
+static __forceinline void NodResDec(s_GAM_nodRes &r)
+{
+    if (--r.m_ref == 0)
+        r.Free();
+}
+
+// FUNCTION: GAME 0x10127610
 void s_GAM_nodResTab::ReleaseAll()
 {
     for (int i = 0; i < 64; i++) {
         if (m_e[i].m_ref > 0) {
             m_e[i].m_ref = 1;
-            if (--m_e[i].m_ref == 0)
-                m_e[i].Free();
+            NodResDec(m_e[i]);
         }
     }
 }
@@ -1432,13 +1437,12 @@ struct s_GAM_mpPl {
 // GLOBAL: GAME 0x107ae9c8
 s_GAM_mpPl *g_107ae9c8[64];
 
-// STUB: GAME 0x10164aa0 original caches cnt[1] in edx
+// FUNCTION: GAME 0x10164aa0
 int GAM_PickSide(s_GAM_mpPl *self)
 {
     unsigned int cnt[2];
-    cnt[1] = 0;
-    cnt[0] = 0;
-    for (int i = 0; i < 64; i++) {
+    memset(cnt, 0, sizeof(cnt));
+    for (unsigned int i = 0; i < 64; i++) {
         s_GAM_mpPl *p = g_107ae9c8[i];
         if (p && p != self)
             cnt[p->m_14]++;
@@ -3821,14 +3825,13 @@ s_GAM_mat4 GAM_RotZ(float a)
     return m;
 }
 
-// STUB: GAME 0x100ea1a0 register allocation
-void GAM_SquashLine(char *out, char *in)
+// FUNCTION: GAME 0x100ea1a0
+int GAM_SquashLine(char *out, char *in)
 {
     unsigned int n = GAM_StrLen(in);
     int o = 0;
-    unsigned int i;
     int sp = 1;
-    for (i = 0; i < n; i++) {
+    for (unsigned int i = 0; i < n; i++) {
         char c = in[i];
         if (c == ' ' || c == '\t') {
             if (sp) {
@@ -3836,15 +3839,14 @@ void GAM_SquashLine(char *out, char *in)
                 sp = 0;
             }
         } else {
-            if (c == ';') {
-                out[o] = 0;
-                return;
-            }
+            if (c == ';')
+                break;
             out[o++] = c;
             sp = 1;
         }
     }
     out[o] = 0;
+    return o;
 }
 
 struct s_GAM_free3 {
@@ -3920,19 +3922,30 @@ static inline unsigned int GAM_ClampU(unsigned int v, unsigned int lo, unsigned 
     return v;
 }
 
-// STUB: GAME 0x10102e10 switch case block order
+// FUNCTION: GAME 0x10102e10
 unsigned int __stdcall GAM_LimClamp(s_GAM_lim *l, int type, unsigned int v)
 {
     switch (type) {
     case 1:
-        return GAM_ClampU(v, l->m_34, l->m_38);
+        if (v < l->m_34)
+            v = l->m_34;
+        if (v > l->m_38)
+            v = l->m_38;
+        break;
     case 2:
-        return GAM_ClampU(v, l->m_40, l->m_44);
+        if (v < l->m_40)
+            v = l->m_40;
+        if (v > l->m_44)
+            v = l->m_44;
+        break;
     case 4:
-        return GAM_ClampU(v, l->m_4c, l->m_50);
-    default:
-        return v;
+        if (v < l->m_4c)
+            v = l->m_4c;
+        if (v > l->m_50)
+            v = l->m_50;
+        break;
     }
+    return v;
 }
 
 class c_GAM_wpnAnim {
@@ -7537,23 +7550,23 @@ struct s_GAM_savLink {
     int m_98;                       // +0x98
 };
 
-// STUB: GAME 0x101b75d0 tail-merged extend call, loop index spilled to arg slot
+// FUNCTION: GAME 0x101b75d0
 void GAM_SAV_NOD_LinksSave(s_GAM_savLink *n)
 {
+    unsigned int i;
     if (n->m_70 != n) {
-        int id = ((s_GAM_savLink *)BES_GetParentEntity((s_NOD *)n))->m_98;
-        GAM_SAV_Extend(&id, 4);
+        i = ((s_GAM_savLink *)BES_GetParentEntity((s_NOD *)n))->m_98;
+        GAM_SAV_Extend(&i, 4);
         GAM_SAV_Extend(n->m_50, 8);
         if (n->m_70)
             GAM_SAV_Extend(n->m_70->m_50, 8);
         else {
             int z[2];
-            z[0] = 0;
-            z[1] = 0;
+            memset(z, 0, sizeof(z));
             GAM_SAV_Extend(z, 8);
         }
     }
-    for (unsigned int i = 0; i < n->m_68; i++)
+    for (i = 0; i < n->m_68; i++)
         GAM_SAV_NOD_LinksSave(n->m_6c[i]);
 }
 

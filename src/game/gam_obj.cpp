@@ -2395,30 +2395,31 @@ public:
 // GLOBAL: GAME 0x101fa484
 extern c_GAM_node *g_101fa484[4];
 
-// STUB: GAME 0x100126b0 message loaded into ecx before the prologue
+// FUNCTION: GAME 0x100126b0
 int GAM_Btn4Msg(int id, c_GAM_btn4 *n, int msg)
 {
     int r = 0;
-    if (msg == 0x101) {
+    switch (msg) {
+    case 0x101:
         for (unsigned int i = 0; i < 4; i++) {
             if (id == n->m_ids[i]) {
                 n->Func_100027c0(0x500000, g_101fa484[i], 0);
                 n->V6();
-                return 1;
+                r = 1;
+                break;
             }
         }
+        break;
     }
     return r;
 }
 
-// STUB: GAME 0x100c6f80 register allocation differs
+// FUNCTION: GAME 0x100c6f80
 void c_GAM_PLAY_occ::RemOccHD(unsigned short v)
 {
-    unsigned int n = m_num;
-    for (unsigned int i = 0; i < n; i++) {
-        if (m_data[i] == v) {
-            m_num = --n;
-            m_data[i] = m_data[n];
+    for (unsigned int i = 0; i < m_num; i++) {
+        if (m_data[i] == (short)v) {
+            m_data[i] = m_data[--m_num];
             return;
         }
     }

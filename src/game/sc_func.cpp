@@ -4462,11 +4462,11 @@ struct s_SC_teamTabEx {
     void Func_100c5d70(c_GAM_player *p);            // 0x100c5d70
 };
 
-// STUB: GAME 0x101bca50 original keeps group in ebp and spills v; ours the reverse
+// FUNCTION: GAME 0x101bca50
 void SC_Ai_SetPeaceMode(int side, int group, int mode)
 {
-    unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
     int v;
+    unsigned int num = g_106adef0.m_sides[side].m_groups[group].m_numMembers;
     switch (mode) {
     case 0:
         v = 0;
@@ -4492,7 +4492,8 @@ void SC_Ai_SetPeaceMode(int side, int group, int mode)
     }
     if (mode == 2) {
         ((s_SC_c5e00Ex *)g_106adef0.Find(side, group))->Func_100c7710();
-        ((s_SC_teamTabEx *)&g_106adef0)->Func_100c5d70(((s_SC_c5e00Ex *)g_106adef0.Find(side, group))->m_14);
+        c_GAM_player *lead = ((s_SC_c5e00Ex *)g_106adef0.Find(side, group))->m_14;
+        ((s_SC_teamTabEx *)&g_106adef0)->Func_100c5d70(lead);
     }
 }
 

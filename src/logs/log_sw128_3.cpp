@@ -267,9 +267,32 @@ static __forceinline void LOG_DefaultExt(char *file, const char *ext)
     }
 }
 
-// STUB: LOGS 0x1007dff0 register allocation
+static __forceinline void LOG_ObsExt(char *file)
+{
+    int i;
+    for (i = strlen(file); i > 0; i--)
+        if (file[i] == '\\' || file[i] == '.')
+            break;
+    if (file[i] != '.') {
+        i = strlen(file);
+        if (i < 260)
+            file[i] = '.';
+        if (++i < 260)
+            file[i] = 'o';
+        if (++i < 260)
+            file[i] = 'b';
+        if (++i < 260)
+            file[i] = 's';
+        if (++i < 260)
+            file[i] = 0;
+    }
+}
+
+// FUNCTION: LOGS 0x1007dff0
 void LOG_1007dff0(s_BES_LM_calc *c)
 {
+    ulong val;
+    ulong wr;
     if (!c->m_n2)
         MessageBoxA(g_1036f8a0->GetWnd(), "No objects selected or no obstacles in selection.", "Error", 0);
     char dir[260];
@@ -279,28 +302,28 @@ void LOG_1007dff0(s_BES_LM_calc *c)
                       "Receivers Files (*.obs)|*.obs|All Files (*.*)|*.*|"))
         return;
     LOG_1007ded0(file);
-    LOG_DefaultExt(file, "obs");
+    LOG_ObsExt(file);
     HANDLE h = CreateFileA(file, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, CREATE_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, 0);
-    if (h == INVALID_HANDLE_VALUE) {
+    if (h != INVALID_HANDLE_VALUE) {
+        val = 0x56435253;
+        wr = 0;
+        WriteFile(h, &val, 4, &wr, 0);
+        val = 1;
+        wr = 0;
+        WriteFile(h, &val, 4, &wr, 0);
+        wr = 0;
+        WriteFile(h, &c->m_n2, 4, &wr, 0);
+        for (unsigned int i = 0; i < c->m_n2; i++) {
+            wr = 0;
+            WriteFile(h, &c->m_2[i]->m_0, 4, &wr, 0);
+            wr = 0;
+            WriteFile(h, c->m_2[i]->m_8, 8, &wr, 0);
+        }
+        CloseHandle(h);
+    } else {
         MessageBoxA(g_1036f8a0->GetWnd(), "Can't create file", "Error", 0);
-        return;
     }
-    ulong val = 0x56435253;
-    ulong wr = 0;
-    WriteFile(h, &val, 4, &wr, 0);
-    val = 1;
-    wr = 0;
-    WriteFile(h, &val, 4, &wr, 0);
-    wr = 0;
-    WriteFile(h, &c->m_n2, 4, &wr, 0);
-    for (unsigned int i = 0; i < c->m_n2; i++) {
-        wr = 0;
-        WriteFile(h, &c->m_2[i]->m_0, 4, &wr, 0);
-        wr = 0;
-        WriteFile(h, c->m_2[i]->m_8, 8, &wr, 0);
-    }
-    CloseHandle(h);
 }
 
 // STUB: LOGS 0x1007e280 register allocation

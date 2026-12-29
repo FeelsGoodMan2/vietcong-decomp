@@ -95,12 +95,23 @@ static inline void CreateDirs(char *dir)
     }
 }
 
-// STUB: LOGS 0x1013dce0 register allocation and block layout
+static __forceinline void CutFileName(char *dir)
+{
+    for (int j = strlen(dir); j; j--) {
+        if (dir[j] == '\\') {
+            dir[j] = 0;
+            return;
+        }
+    }
+    dir[0] = 0;
+}
+
+// FUNCTION: LOGS 0x1013dce0
 void COM_DoBetasCRD()
 {
     unsigned long n;
-    void *list = INI_read_file("erik\\betalist.txt", "beta", "ss", &n, 0);
-    char *rec = (char *)list;
+    char *rec = (char *)INI_read_file("erik\\betalist.txt", "beta", "ss", &n, 0);
+    void *list = rec;
     for (unsigned long i = 0; i < n; i++) {
         unsigned char data[100];
         char dir[0x100];
@@ -135,14 +146,7 @@ void COM_DoBetasCRD()
                 } while (*++c);
             }
             strcpy(dir, path);
-            int j;
-            for (j = strlen(dir); j; j--)
-                if (dir[j] == '\\')
-                    break;
-            if (j)
-                dir[j] = 0;
-            else
-                dir[0] = 0;
+            CutFileName(dir);
             CreateDirs(dir);
             SetFileAttributesA(path, FILE_ATTRIBUTE_NORMAL);
             FILE *fp = fopen(path, "wb");

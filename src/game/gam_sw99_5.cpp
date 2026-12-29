@@ -218,12 +218,22 @@ static __forceinline float GetPlayerDist(c_GAM_player *pl, const c_Vector3 *a)
     return (float)sqrt(((s_GAM_pos *)&pl->m_d0)->Dist2(*a));
 }
 
-// STUB: GAME 0x10193a20 register allocation
+static __forceinline float HearDist(s_GAM_pos *pos, const c_Vector3 *a)
+{
+    return (float)sqrt(pos->Dist2(*a));
+}
+
+static __forceinline s_GAM_e920 *HearEntry(int side, unsigned int i)
+{
+    return ((c_GAM_e920Tab *)g_106adef0)->Get(side, i);
+}
+
+// FUNCTION: GAME 0x10193a20
 float c_GAM_senseP::HearShot(c_Vector3 *a, c_Vector3 *b, c_GAM_player *who, float x)
 {
     COM_EXCP_SetProc(0, 0x2da78960);
     COM_EXCP_SetProc(1, (((m_0->m_8 << 8) + m_0->m_c) << 8) + m_0->m_10);
-    float d = GetPlayerDist(m_0, a);
+    float d = HearDist((s_GAM_pos *)&m_0->m_d0, a);
     float f = GetAiHear(m_0->m_678);
     COM_EXCP_SetProc(0, 0x2da78961);
     c_Vector3 v;
@@ -253,7 +263,7 @@ float c_GAM_senseP::HearShot(c_Vector3 *a, c_Vector3 *b, c_GAM_player *who, floa
         s = 50.0f;
     m_820 += s;
     if (m_820 > 0.5f)
-        ((c_GAM_e920Tab *)g_106adef0)->Get(m_0->m_8, m_0->m_c)->m_74c = 0;
+        HearEntry(m_0->m_8, m_0->m_c)->m_74c = 0;
     COM_EXCP_SetProc(0, 0x2da78965);
     return (float)sqrt(d2);
 }

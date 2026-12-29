@@ -208,12 +208,15 @@ public:
     c_GAM_escInner *m_f0;           // +0xf0
 };
 
-// STUB: GAME 0x1001c0c0 redundant range compare folded by our compiler
+// FUNCTION: GAME 0x1001c0c0
 int c_GAM_escNode2::Handle(unsigned int a, int b, int c)
 {
-    if (a >= 0x10 && a <= 0x11 && a == 0x10 && (short)b == 0x1b) {
-        *m_f0->m_f0 = 0x1e;
-        *m_f0->m_f4 = 0;
+    if (a >= 0x10 && a <= 0x11 && a == 0x10) {
+        if ((short)b == 0x1b) {
+            c_GAM_escInner *p = m_f0;
+            *p->m_f0 = 0x1e;
+            *p->m_f4 = 0;
+        }
         return 1;
     }
     return Func_10001b70(a, b, c);
@@ -1489,24 +1492,26 @@ public:
     c_GAM_outer **m_118;
 };
 
-// STUB: GAME 0x1010efe0 zero result kept in eax across switch, extra ebp
+// FUNCTION: GAME 0x1010efe0
 int GAM_OptDlgCb(c_GAM_outer *ctl, c_GAM_optDlg *d, int code, int v)
 {
     int r = 0;
-    unsigned int i;
     switch (code) {
     case 0x701:
-        for (i = 0; i < d->m_f0; i++) {
-            if (d->m_118[i] == ctl) {
-                d->m_f4[i] = d->m_118[i]->Func_1000b400(v);
-                return 1;
+        {
+            for (unsigned int i = 0; i < d->m_f0; i++) {
+                if (d->m_118[i] == ctl) {
+                    d->m_f4[i] = d->m_118[i]->Func_1000b400(v);
+                    r = 1;
+                    break;
+                }
             }
         }
         break;
     case 0x101:
         if (ctl == d->m_110) {
             d->Func_1010f7d0(1);
-            return 1;
+            r = 1;
         }
         break;
     }

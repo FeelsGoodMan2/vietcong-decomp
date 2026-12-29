@@ -327,6 +327,35 @@ symptom that the diff shows.
 - Remove an element: `if (i < count) { copy down; count--; clear the last }` as one inline member (0x1001b5c0).
 - An accessor that checks the index (`Get(i)`) is used at every place, also where ours reads `m_08[i]` (0x100ea9b0).
 
+### Found in the latest 139 matches
+
+- **A register is pushed only inside one branch** (the original saves ebx/ebp/edi late): the body of that
+  branch was an inlined helper. Move it to a `static __forceinline` function (`ED_MatchEnt`, `EdCmd`).
+- **The same compare appears twice, or a value is tested again right away:** several places used one shared
+  compare helper returning -1/0/1 (`TreeCmp` in `GAM_TreeMerge`).
+- **Our function is a loop but the source was not:** a call to itself as the last statement becomes a jump to
+  the top. Write the plain recursive call (`c_LogUnwrap::M_1004e7f0`).
+- **A helper we call is too tidy:** if the original reloads members or orders the stores differently, write the
+  helper's body out in place (the three `EntryAdd` functions, `Save`, list fills).
+- **Vector loads in another order:** try passing or copying the vector by value (`c_Vector3 d = *dir;`), or the
+  reverse, a `const &` parameter. For a dot product write the sum in the order of the original's fmuls.
+- **fmul operands swapped in a matrix product:** write the three loops out and load one factor into a local first.
+- **Fields zeroed as a block:** `memset(&first, 0, 12)`, also over globals that lie in a row (they were one
+  struct). The reverse, single stores, is just as common.
+- **A store moves past a load:** take the member's address first (`int *p = &m_f8; *p = 0;`); one such pointer is
+  usually enough. Two equal stores can also be swapped in the source.
+- **Pointer local or full expression:** `g_arr[i].m_x` written out every time against `T *e = &g_arr[i]`.
+- **Every switch case stores the result and returns:** the original set a local, broke out, and stored once
+  after the switch (`NSP_Server_PutMessage`).
+- **A default assigned at the declaration:** assign it in the else branches instead (`float v;` ... `else v = 1.0f;`).
+  Likewise one shared statement after the branches may have been written in each branch, and the reverse.
+- **Success and failure blocks in the wrong order:** negate the test and return early (`if (!ok) { ...; return 0; }`).
+- **Loop end compares a register the original reloads:** `n = t->m_n;` before the loop and again at its end.
+- **Arguments are read one stack slot off:** a parameter is missing (`GUI_ListFree(q, del, wait)`).
+- **Float constants kept as 4 bytes:** cast before multiplying, `(float)t * 100.0f`, not `(float)(t * 100.0f)`.
+- **One fstp/fld pair too few or too many:** move the float's declaration above or below the store next to it.
+- `int` against `unsigned int` for loop counters is worth one try whenever only the jump kind differs.
+
 ## Checking a proposed rewrite
 
 - A higher score is not proof. `tools/emutest.py` must not report DIFF, and the diff has to be read as well: rewrites

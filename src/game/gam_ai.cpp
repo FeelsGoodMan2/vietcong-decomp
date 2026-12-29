@@ -1030,15 +1030,17 @@ public:
     s_GAM_teamSlot m_slots[1];
 };
 
-// STUB: GAME 0x100c5d70 this kept in esi vs edx (register allocation)
+// FUNCTION: GAME 0x100c5d70
 void c_GAM_teamTab::Func_100c5d70(c_GAM_player *p)
 {
-    if (!p)
-        return;
-    if (p->m_0c >= m_slots[p->m_08].m_count)
-        return;
-    s_GAM_ent920 *e = &m_slots[p->m_08].m_ents[p->m_0c];
-    e->m_20.Func_100c8570(p->GetPos(), 0);
+    if (p) {
+        unsigned int t = p->m_08;
+        unsigned int i = p->m_0c;
+        if (m_slots[t].m_count > i) {
+            s_GAM_ent920 *e = &m_slots[t].m_ents[i];
+            e->m_20.Func_100c8570(p->GetPos(), 0);
+        }
+    }
 }
 
 // FUNCTION: GAME 0x100c5e00
@@ -1621,7 +1623,14 @@ public:
     s_GAM_memSrc *m_81c;
 };
 
-// STUB: GAME 0x10193240 original keeps zero in ebx
+static __forceinline float GAM_DistSq2D(const c_Vector3 &a, c_Vector3 b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    return y * y + x * x;
+}
+
+// FUNCTION: GAME 0x10193240
 void c_GAM_aiMemory::Remove(s_GAM_memSrc *e)
 {
     unsigned int i;
@@ -1634,13 +1643,9 @@ void c_GAM_aiMemory::Remove(s_GAM_memSrc *e)
     }
     c_Vector3 p = e->m_d0;
     for (i = 0; i < m_0c; i++) {
-        s_GAM_memEnt *s = &m_e[i];
-        if (!s->m_ent) {
-            c_Vector3 q = s->m_pos;
-            float dx = p.x - q.x;
-            float dy = p.y - q.y;
-            if (dy * dy + dx * dx < 2.25f)
-                s->m_18 = 0;
+        if (!m_e[i].m_ent) {
+            if (GAM_DistSq2D(p, m_e[i].m_pos) < 2.25f)
+                m_e[i].m_18 = 0;
         }
     }
     if (m_81c == e)

@@ -477,7 +477,12 @@ public:
     float m_48;
 };
 
-// STUB: GAME 0x1017dd20 switch case placement
+static __forceinline float Q_Len(s_GAM_anim *a)
+{
+    return (float)(a->m_data->m_frames - 1) / a->m_data->m_fps;
+}
+
+// FUNCTION: GAME 0x1017dd20
 int c_GAM_poseQ::Tick(float dt, c_GAM_plP *pl)
 {
     switch (m_c) {
@@ -489,11 +494,11 @@ int c_GAM_poseQ::Tick(float dt, c_GAM_plP *pl)
         }
         break;
     case 1: {
-        s_GAM_anim **a = &m_8->m_74[m_0 == 3 ? 2 : 0];
+        s_GAM_anim **a = &m_8->m_74[m_0 != 3 ? 0 : 2];
         if (*a) {
             m_10 += dt;
-            if (m_10 > (float)((*a)->m_data->m_frames - 1) / (*a)->m_data->m_fps)
-                m_10 -= (float)((*a)->m_data->m_frames - 1) / (*a)->m_data->m_fps;
+            if (m_10 > Q_Len(*a))
+                m_10 -= Q_Len(*a);
         }
         break;
     }
@@ -520,7 +525,7 @@ int c_GAM_poseQ::Tick(float dt, c_GAM_plP *pl)
         if (a - c < b)
             b = -(6.2831853f - b);
         dt *= 6.0f;
-        if (fabs(b) < dt) {
+        if ((float)fabs(b) < dt) {
             m_44 = m_48;
             return 1;
         }

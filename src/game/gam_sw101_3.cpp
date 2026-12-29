@@ -185,7 +185,7 @@ struct s_GAM_fxAg { c_Vector3 m_0; float m_c; s_GAM_fxAi *m_10; s_GAM_fxAg *m_14
 struct s_GAM_fxAl { s_GAM_fxAg *m_0; c_GAM_skeScene m_4; int m_5c; };
 int GAM_100b12e0(s_GAM_fxAi *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b); // 0x100b12e0
 
-// STUB: GAME 0x100b3530 register and store order around the spawn loop
+// FUNCTION: GAME 0x100b3530
 int GAM_AniAdd1(char *o, c_Vector3 *p, float r, unsigned int n, float t, float a, float c)
 {
     s_GAM_fxAl *l = (s_GAM_fxAl *)o;
@@ -212,15 +212,13 @@ int GAM_AniAdd1(char *o, c_Vector3 *p, float r, unsigned int n, float t, float a
         }
 
         g->m_0 = *p;
-        if (t < 0.001f)
-            g->m_c = 100000.0f;
-        else
-            g->m_c = t;
+        float life = t < 0.001f ? 100000.0f : t;
         g->m_10 = NULL;
+        g->m_c = life;
         g->m_14 = l->m_0;
         l->m_0 = g;
 
-        do {
+        for (; n > 0; n--) {
             s_GAM_fxAi *d = (s_GAM_fxAi *)GAM_101d5acf(sizeof(s_GAM_fxAi));
             if (!d)
                 return -3;
@@ -230,7 +228,7 @@ int GAM_AniAdd1(char *o, c_Vector3 *p, float r, unsigned int n, float t, float a
             }
             d->m_14c = g->m_10;
             g->m_10 = d;
-        } while (--n);
+        }
     }
     return 0;
 }

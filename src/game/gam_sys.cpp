@@ -5048,30 +5048,35 @@ struct s_GAM_evt14 {
 
 extern int g_1071d050;
 
-// STUB: GAME 0x101646f0 order of the last store and the reload of the count
+struct s_GAM_slotTab {
+    unsigned int m_num;             // +0x00
+    int _04;
+    s_GAM_ent40b m_ent[1];          // +0x08
+};
+
+// FUNCTION: GAME 0x101646f0
 int GAM_SetSlotVal(int val, unsigned int id)
 {
+    s_GAM_slotTab *tab = (s_GAM_slotTab *)&g_107bf210;
     if (id < 0xffffffff) {
-    unsigned int i;
-    for (i = 0; i < (unsigned int)g_107bf210; i++) {
-        if (g_107bf218[i]._00 == id) {
-            int old = g_107bf218[i].m_id;
-            int *pv = &g_107bf218[i].m_id;
-            s_GAM_evt14 e;
-            e.m_old = old;
-            e.m_type = 0x67;
-            e.m_new = val;
-            ((c_GAM_cb *)&g_1071d050)->Call((int)&e);
-            g_107c0c10.m_type = (char)0x8a;
-            g_107c0c10.m_01 = *pv;
-            g_107c0c10.m_05 = val;
-            GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
-            *pv = val;
-            break;
+        unsigned int i;
+        for (i = 0; i < tab->m_num; i++) {
+            if (tab->m_ent[i]._00 == id) {
+                s_GAM_evt14 e;
+                e.m_type = 0x67;
+                e.m_old = tab->m_ent[i].m_id;
+                e.m_new = val;
+                ((c_GAM_cb *)&g_1071d050)->Call((int)&e);
+                g_107c0c10.m_type = (char)0x8a;
+                g_107c0c10.m_01 = tab->m_ent[i].m_id;
+                g_107c0c10.m_05 = val;
+                GAM_1014b800(2, &g_107c0c10, 9, 1, 0);
+                tab->m_ent[i].m_id = val;
+                break;
+            }
         }
-    }
-    if (i == (unsigned int)g_107bf210)
-        return 0;
+        if (i == tab->m_num)
+            return 0;
     }
     return 1;
 }

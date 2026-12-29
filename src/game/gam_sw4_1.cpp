@@ -411,7 +411,13 @@ extern s_GAM_optDef g_102065d0[38];
 struct s_GAM_opts { int _00[12]; char m_30[0x15]; char m_45[0x15]; char m_5a[0x40]; };
 extern char g_1071c788[];
 
-// STUB: GAME 0x100f9d50 register choice, string length stays in eax
+static __forceinline void GAM_Crypt(char *dst, const char *src, unsigned int n)
+{
+    for (unsigned int i = 0; i < n; i++)
+        dst[i] = src[i] ^ 0x1f;
+}
+
+// FUNCTION: GAME 0x100f9d50
 int GAM_SaveServerOpts(s_GAM_opts *o)
 {
     GAM_RegPath(g_1071c788, "Multiplayer");
@@ -421,23 +427,18 @@ int GAM_SaveServerOpts(s_GAM_opts *o)
     for (s_GAM_optDef *d = g_102065d0; d < &g_102065d0[38]; d++)
         GAM_RegSetDword(k, d->m_0, *(DWORD *)((char *)o + d->m_14));
     char buf[200];
-    unsigned int i;
-    char *s = o->m_30;
-    unsigned int n = GAM_StrLen(s);
+    unsigned int n = GAM_StrLen(o->m_30);
     if (!n)
-        GAM_RegSetBin(k, "Password", (BYTE *)s, 0);
+        GAM_RegSetBin(k, "Password", (BYTE *)o->m_30, 0);
     else {
-        for (i = 0; i < n; i++)
-            buf[i] = s[i] ^ 0x1f;
+        GAM_Crypt(buf, o->m_30, n);
         GAM_RegSetBin(k, "Password", (BYTE *)buf, n);
     }
-    s = o->m_45;
-    n = GAM_StrLen(s);
+    n = GAM_StrLen(o->m_45);
     if (!n)
-        GAM_RegSetBin(k, "Admin password", (BYTE *)s, 0);
+        GAM_RegSetBin(k, "Admin password", (BYTE *)o->m_45, 0);
     else {
-        for (i = 0; i < n; i++)
-            buf[i] = s[i] ^ 0x1f;
+        GAM_Crypt(buf, o->m_45, n);
         GAM_RegSetBin(k, "Admin password", (BYTE *)buf, n);
     }
     GAM_RegSetStr(k, "Server join message", o->m_5a);

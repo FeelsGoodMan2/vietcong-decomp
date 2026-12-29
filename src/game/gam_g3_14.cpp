@@ -311,26 +311,40 @@ void GAM_10039d70(c_Vector3 *origin, c_Vector3 *axis)
     g_1077748c->DrawPrim(out, 3, 0x42, 2, 0, 0, 1, 1);
 }
 
-// STUB: GAME 0x10047370 90.0% ebx/ebp register swap for LIG_LIGHT_GetColor and param
+static __forceinline s_lig_light *SelLight(c_ED_ent_list *l, unsigned int i)
+{
+    return (s_lig_light *)l->m_slots[l->m_sel[i].m_0]->m_8->m_80;
+}
+
+static __forceinline void SetRed(c_ED_ent_list *l, float v)
+{
+    for (unsigned int i = 0; i < l->m_numSel; i++)
+        LIG_LIGHT_GetColor(SelLight(l, i))->r = v;
+}
+
+static __forceinline void SetGreen(c_ED_ent_list *l, float v)
+{
+    for (unsigned int i = 0; i < l->m_numSel; i++)
+        LIG_LIGHT_GetColor(SelLight(l, i))->g = v;
+}
+
+static __forceinline void SetBlue(c_ED_ent_list *l, float v)
+{
+    for (unsigned int i = 0; i < l->m_numSel; i++)
+        LIG_LIGHT_GetColor(SelLight(l, i))->b = v;
+}
+
+// FUNCTION: GAME 0x10047370
 void c_ED_ent_list::Func_10047370(s_ED_lightApply14 *p)
 {
     unsigned int i;
 
-    if (p->r >= 0.0f) {
-        float v = p->r;
-        for (i = 0; i < m_numSel; i++)
-            LIG_LIGHT_GetColor((s_lig_light *)m_slots[m_sel[i].m_0]->m_8->m_80)->r = v;
-    }
-    if (p->g >= 0.0f) {
-        float v = p->g;
-        for (i = 0; i < m_numSel; i++)
-            LIG_LIGHT_GetColor((s_lig_light *)m_slots[m_sel[i].m_0]->m_8->m_80)->g = v;
-    }
-    if (p->b >= 0.0f) {
-        float v = p->b;
-        for (i = 0; i < m_numSel; i++)
-            LIG_LIGHT_GetColor((s_lig_light *)m_slots[m_sel[i].m_0]->m_8->m_80)->b = v;
-    }
+    if (p->r >= 0.0f)
+        SetRed(this, p->r);
+    if (p->g >= 0.0f)
+        SetGreen(this, p->g);
+    if (p->b >= 0.0f)
+        SetBlue(this, p->b);
     if (p->rad >= 0.0f) {
         float v = p->rad;
         for (i = 0; i < m_numSel; i++)

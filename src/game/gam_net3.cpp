@@ -98,7 +98,21 @@ struct s_GAM_msgKick {
 
 void SC_Item_Create2(int id, s_GAM_msgPos *m);          // 0x10151ee0
 
-// STUB: GAME 0x10165230 position vector kept in registers across the null branch
+static __forceinline s_GAM_v3f GAM_MatPos(s_GAM_mat *m)
+{
+    s_GAM_v3f r;
+    if (!m) {
+        memset(&r, 0, sizeof(r));
+        return r;
+    }
+    float w = 1.0f / m->m[3][3];
+    r.x = m->m[3][0] * w;
+    r.y = m->m[3][1] * w;
+    r.z = m->m[3][2] * w;
+    return r;
+}
+
+// FUNCTION: GAME 0x10165230
 void SC_MP_RecoverAllAiPlayers()
 {
     s_GAM_msgPos m;
@@ -108,7 +122,7 @@ void SC_MP_RecoverAllAiPlayers()
             m.m_type = 11;
             c_GAM_netCam *c = g_107ae9c8[i]->m_cam;
             c->GetMatrix(&t);
-            m.m_pos = c->m_mat.Pos();
+            m.m_pos = GAM_MatPos(&c->m_mat);
             m.SetYaw(g_107ae9c8[i]->m_cam->m_5c->Yaw());
             m.m_who = g_107ae9c8[i]->m_body->m_2d0->m_10;
             m.m_x = 0;

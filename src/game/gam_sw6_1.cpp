@@ -41,21 +41,25 @@ extern char g_102198e8[90][30];
 extern unsigned long g_1082caa8;
 extern int g_1082cab0;
 
-// STUB: GAME 0x101c2a90 inner compare loop keeps its registers differently
+// FUNCTION: GAME 0x101c2a90
 int GAM_FindScriptName(char *s)
 {
     if (*s == '`') {
-        for (int i = 0; i < 90; i++) {
-            char *a = g_102198e8[i];
-            char *b = s + 1;
-            while (*a == *b) {
-                if (!*b)
+        int i = 0;
+        while (1) {
+            int n = 0;
+            while (1) {
+                if (g_102198e8[i][n] != s[n + 1])
+                    break;
+                if (!s[n + 1])
                     return i;
-                a++;
-                b++;
-                if (b - s - 1 >= 0x13)
+                n++;
+                if (n >= 0x13)
                     return i;
             }
+            i++;
+            if (i >= 90)
+                break;
         }
         LG(1, "'%s', line %d", s, g_1082caa8);
         g_1082cab0++;

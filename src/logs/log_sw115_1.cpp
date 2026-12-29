@@ -381,7 +381,32 @@ static inline void LOG_BurnListRemove(c_COM_BURN_obj *o)
     COM_message("COM_BURN_List_Remove() failed");
 }
 
-// STUB: LOGS 0x10025270 register allocation
+static __forceinline void LOG_BurnPosUnlink(c_POS *p, ulong *link)
+{
+    if (link != 0) {
+        unsigned int i;
+        for (i = 0; i < p->m_nLink; i++)
+            if (p->m_link[i] == link)
+                break;
+        p->m_link[i] = p->m_link[--p->m_nLink];
+    }
+    if (--p->m_refs == 0) {
+        if (p->m_parent != 0)
+            p->m_parent->Release(&p->m_flags);
+        BES_FREE(p->m_link);
+        BES_FREE(p->m_68);
+        BES_FREE(p->m_move);
+        BES_FREE(p);
+    }
+}
+
+static __forceinline void LOG_BurnModelFree(s_BurnModel *m)
+{
+    LOG_BurnPosUnlink(m->m_1c, &m->m_20);
+    BES_FREE(m);
+}
+
+// FUNCTION: LOGS 0x10025270
 void COM_BURNOBJ_Release(c_COM_BURN_obj *o)
 {
     if (!(o->m_flags & 4))
@@ -392,19 +417,15 @@ void COM_BURNOBJ_Release(c_COM_BURN_obj *o)
     o->StopAll();
     o->m_20 = 0;
     BES_FREE(o->m_24);
-    s_BurnModel *m = o->m_1c;
-    if (m) {
-        LOG_PosRelease(m->m_1c, &m->m_20);
-        if (m)
-            HeapFree(g_110cb9f0, 0, m);
+    if (o->m_1c) {
+        LOG_BurnModelFree(o->m_1c);
         o->m_1c = 0;
     }
     if (o->m_08) {
         o->m_08->Release();
         o->m_08 = 0;
     }
-    if (o)
-        HeapFree(g_110cb9f0, 0, o);
+    BES_FREE(o);
 }
 
 struct s_BurnSpheres {

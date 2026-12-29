@@ -88,15 +88,16 @@ static inline float NodSize(s_NOD *n)
     return size;
 }
 
-// STUB: LOGS 0x1000df50 register choice
+// FUNCTION: LOGS 0x1000df50
 void BES_RenderNOD_HIE(s_NOD *nod, s_NOD *root)
 {
     if (nod->m_parent && nod->m_parent != root)
         LOG_1000d650(nod->m_pos, nod->m_parent->m_pos, NodSize(nod));
     for (unsigned int i = 0; i < nod->m_nChild; i++) {
-        if (nod->m_child[i]->m_model)
-            LOG_1000d650(nod->m_child[i]->m_pos, nod->m_pos, NodSize(nod->m_child[i]));
+        s_NOD *c = nod->m_child[i];
+        if (c->m_model)
+            LOG_1000d650(nod->m_child[i]->m_pos, nod->m_pos, NodSize(c));
         else
-            LOG_1000d650(nod->m_child[i]->m_pos, nod->m_pos, 0.1f);
+            LOG_1000d650(c->m_pos, nod->m_pos, 0.1f);
     }
 }

@@ -135,25 +135,23 @@ struct s_GAM_textRes {
 // GLOBAL: GAME 0x106adcf8
 char g_106adcf8[0x200];
 
-// STUB: GAME 0x100d2600 register choice: window handle, id and index rotated
+// FUNCTION: GAME 0x100d2600
 void GAM_DlgFillText(HWND h, int id, s_GAM_textRes *t)
 {
     SendDlgItemMessageA(h, 0x4f1, LB_RESETCONTENT, 0, 0);
     if (t) {
         int i = 0;
         int k = 0;
-        while (1) {
-            if (t->m_text[i] == '\r') {
+        for (;; i++) {
+            char c = t->m_text[i];
+            if (c == '\r') {
                 g_106adcf8[k++] = ' ';
-                i++;
-            } else if (t->m_text[i] == '\n') {
+            } else if (c == '\n') {
                 g_106adcf8[k] = 0;
                 SendDlgItemMessageA(h, id, LB_ADDSTRING, 0, (LPARAM)g_106adcf8);
                 k = 0;
-                i++;
-            } else if (i < 0x1f3 && t->m_text[i]) {
-                g_106adcf8[k++] = t->m_text[i];
-                i++;
+            } else if (i < 0x1f3 && c) {
+                g_106adcf8[k++] = c;
             } else
                 break;
         }

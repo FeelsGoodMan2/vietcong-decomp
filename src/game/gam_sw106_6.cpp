@@ -50,7 +50,12 @@ public:
     int m_b8;                               // background texture
 };
 
-// STUB: GAME 0x10117520 argument push order of the last Text call; emutest OK 10/10
+static __forceinline void DrawRight(float x, float y, unsigned long col, unsigned short *s)
+{
+    g_1077748c->Text(x - g_1077748c->TextWidth(1, 1.0f, s), y, 1, 1.0f, 1.0f, col, s);
+}
+
+// FUNCTION: GAME 0x10117520
 void c_GAM_txtMenu::DrawRow(float x, float y, int mode, s_GAM_txtRow *r)
 {
     s_GAM_vtxT q[6];
@@ -96,9 +101,7 @@ void c_GAM_txtMenu::DrawRow(float x, float y, int mode, s_GAM_txtRow *r)
         unsigned short wname[0x20];
         INP_GetKeyName(r->m_key, name, 0x20);
         UNI_AnsiToUni(name, wname);
-        x += 240.0f;
-        g_1077748c->Text(x - g_1077748c->TextWidth(1, 1.0f, wname), ty, 1, 1.0f, 1.0f,
-                         0x88ffeeee, wname);
+        DrawRight(x + 240.0f, ty, 0x88ffeeee, wname);
     }
 }
 

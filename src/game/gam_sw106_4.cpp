@@ -94,7 +94,7 @@ inline void GAM_UnloadMapBF()
     }
 }
 
-// STUB: GAME 0x10036f80 second unload copy laid out differently; emutest OK 29/30
+// FUNCTION: GAME 0x10036f80
 int GAM_10036f80(char *map, char *build)
 {
     GAM_UnloadMapBF();
@@ -105,6 +105,7 @@ int GAM_10036f80(char *map, char *build)
         g_10225518[0] = 0;
         return 0;
     }
+    int ok = 0;
     if (build) {
         void *f = BF_FileOpen("dev\\build.dat", 0, 0);
         if (f) {
@@ -114,14 +115,14 @@ int GAM_10036f80(char *map, char *build)
             if (size <= 0xff) {
                 BF_FileRead(f, buf, size);
                 BF_FileClose(f);
-                if (COM_TXT_strings_same(build, buf))
-                    goto ok;
+                ok = COM_TXT_strings_same(build, buf);
             }
         }
     }
-    GAM_UnloadMapBF();
-    return 0;
-ok:
+    if (!ok) {
+        GAM_UnloadMapBF();
+        return 0;
+    }
     GAM_LoadTexAll();
     return 1;
 }
@@ -181,7 +182,7 @@ extern s_GAM_loader g_10803b68;
 extern void *g_108029e0;
 extern int g_1080bdb8, g_1080bdbc;
 
-// STUB: GAME 0x1018e870 player list copy loop and flag reuse; emutest OK 33/44 with counts set by --set
+// FUNCTION: GAME 0x1018e870
 void GAM_1018e870(int all)
 {
     unsigned int i;
@@ -190,12 +191,10 @@ void GAM_1018e870(int all)
     {
         c_GAM_player *tmp[64];
         unsigned int n = g_1080c770;
-        if (n) {
-            for (i = 0; i < n; i++)
-                tmp[i] = g_1080c774[i];
-            for (i = 0; i < n; i++)
-                tmp[i]->Release();
-        }
+        for (i = 0; i < n; i++)
+            tmp[i] = g_1080c774[i];
+        for (i = 0; i < n; i++)
+            tmp[i]->Release();
     }
     if (g_1080c770) {
         char buf[0x100];
@@ -209,9 +208,8 @@ void GAM_1018e870(int all)
         }
     }
     for (i = 0; i < g_1080d454; i++) {
-        s_GAM_plScr *s = g_10802e18[i];
-        if (s) {
-            s->Free();
+        if (g_10802e18[i]) {
+            g_10802e18[i]->Free();
             g_10802e18[i] = 0;
         }
     }
@@ -238,7 +236,6 @@ void GAM_1018e870(int all)
             g_1077748c->FreeTex(g_1080bdb8);
         if (g_1080bdbc)
             g_1077748c->FreeTex(g_1080bdbc);
-        g_1080bdb8 = 0;
-        g_1080bdbc = 0;
+        memset(&g_1080bdb8, 0, 8);
     }
 }

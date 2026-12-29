@@ -54,7 +54,7 @@ int LOG_100195a0(s_BFdir *dir, char *name, s_BFdirItem **out); // 0x100195a0
 ulong FIO_Read(HANDLE f, void *buf, ulong n); // 0x1012f290
 u64 FIO_SeekSet(HANDLE f, u64 pos); // 0x1012f2f0
 
-// STUB: LOGS 0x1001b960 one lea operand order
+// FUNCTION: LOGS 0x1001b960
 int LOG_1001b960(s_BFdir *dir, HANDLE f, s_BFhead *h, void *p)
 {
     if (FIO_SeekSet(f, h->m_dirPos) != h->m_dirPos)
@@ -69,7 +69,7 @@ int LOG_1001b960(s_BFdir *dir, HANDLE f, s_BFhead *h, void *p)
     unsigned int off = 0;
     for (unsigned int i = 0; i < h->m_count; i++) {
         s_BFrec *r = (s_BFrec *)(buf + off);
-        char *name = buf + off + sizeof(s_BFrec);
+        char *name = (char *)(r + 1);
         s_BFdirItem *item;
         if (!LOG_100195a0(dir, name, &item)) {
             HeapFree(g_110cb9f0, 0, buf);

@@ -88,7 +88,7 @@ void LOG_10088600()
     LOG_100863a0(g_10372930->m_9c, a, b, 0xffffff);
 }
 
-// STUB: LOGS 0x100887d0 register allocation and unrolled vertex loop
+// FUNCTION: LOGS 0x100887d0
 int LOG_100887d0(s_UWpatch *f)
 {
     POINT p1 = g_10372930->m_b0;
@@ -100,7 +100,7 @@ int LOG_100887d0(s_UWpatch *f)
     p1.y = (int)app->m_4c - p1.y;
     p2.x -= (int)app->m_48;
     p2.y = (int)app->m_4c - p2.y;
-    int all = (~(unsigned short)GetKeyState('Z') >> 15) & 1;
+    unsigned int all = ((unsigned int)~(unsigned short)GetKeyState('Z') >> 15) & 1;
     int x0, x1, y0, y1;
     if (p2.x > p1.x) {
         x0 = p1.x;
@@ -118,17 +118,28 @@ int LOG_100887d0(s_UWpatch *f)
         y0 = p2.y;
         y1 = p1.y;
     }
-    float minx = (float)x0;
-    for (int i = 0; i < 3; i++) {
-        if (!(f->m_v[i].x < minx) && !((float)x1 < f->m_v[i].x) && !((float)y0 > f->m_v[i].y) &&
-            !((float)y1 < f->m_v[i].y)) {
-            if (!all)
-                return 1;
-        }
-        else if (all == 1)
-            return 0;
+    if (!(f->m_v[0].x < (float)x0) && !((float)x1 < f->m_v[0].x) && !((float)y0 > f->m_v[0].y) &&
+        !((float)y1 < f->m_v[0].y)) {
+        if (!all)
+            return 1;
     }
-    return all;
+    else if (all == 1)
+        return 0;
+    if (!(f->m_v[1].x < (float)x0) && !((float)x1 < f->m_v[1].x) && !((float)y0 > f->m_v[1].y) &&
+        !((float)y1 < f->m_v[1].y)) {
+        if (!all)
+            return 1;
+    }
+    else if (all == 1)
+        return 0;
+    if (!(f->m_v[2].x < (float)x0) && !((float)x1 < f->m_v[2].x) && !((float)y0 > f->m_v[2].y) &&
+        !((float)y1 < f->m_v[2].y)) {
+        if (!all)
+            return 1;
+        if (all == 1)
+            return all;
+    }
+    return 0;
 }
 
 #define DIFF1(d, ad, s, a, b) \

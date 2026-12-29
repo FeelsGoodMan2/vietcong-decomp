@@ -236,7 +236,7 @@ void c_GAM_joinMenu::Open(int force)
     }
 }
 
-// STUB: GAME 0x1013cf00 class limit pointer not strength-reduced onto the stack, frame 4 bytes smaller
+// FUNCTION: GAME 0x1013cf00
 void c_GAM_joinMenu::Join(int force)
 {
     s_VER_Settings ver;
@@ -247,7 +247,8 @@ void c_GAM_joinMenu::Join(int force)
             return;
     }
     unsigned int n = 0;
-    for (unsigned int i = m_side * 20 + 1; i < (unsigned int)(m_side * 20 + 20); i++) {
+    unsigned int end = m_side * 20 + 20;
+    for (unsigned int i = m_side * 20 + 1; i < end; i++) {
         if (g_10797df0[GAM_ActiveSide()][i].m_0 && g_107792a8[i] > 0)
             m_1e4[n++] = i;
     }

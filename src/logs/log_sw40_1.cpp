@@ -312,7 +312,7 @@ int fs_world::Init(s_PHS_Init *p)
     return 0;
 }
 
-// STUB: LOGS 0x100ae9b0 one byte: cell->Remove(i) takes this from the parent register
+// FUNCTION: LOGS 0x100ae9b0
 int fs_world::Remove(c_PHS_obj *o)
 {
     if (!m_root || !o || (o->m_flags & 2))
@@ -331,11 +331,10 @@ int fs_world::Remove(c_PHS_obj *o)
         for (i = 0; i < 8; i++)
             if (cell->Child(i))
                 break;
-        c_PHS_cell *parent = cell->m_parent;
-        while (parent && !cell->m_first && i == 8) {
+        while (cell->m_parent && !cell->m_first && i == 8) {
             for (i = 0; i < 8; i++) {
-                if (parent->Child(i) == cell) {
-                    cell = parent;
+                if (cell->m_parent->Child(i) == cell) {
+                    cell = cell->m_parent;
                     cell->Remove(i);
                     break;
                 }
@@ -343,7 +342,6 @@ int fs_world::Remove(c_PHS_obj *o)
             for (i = 0; i < 8; i++)
                 if (cell->Child(i))
                     break;
-            parent = cell->m_parent;
         }
     }
     if (m_all == o)

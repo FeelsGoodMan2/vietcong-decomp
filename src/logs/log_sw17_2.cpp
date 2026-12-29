@@ -842,7 +842,7 @@ fail:
     return 0;
 }
 
-// STUB: LOGS 0x100a1460 order of two loads
+// FUNCTION: LOGS 0x100a1460
 uint NET_GetGlobalSettings(s_NetSettings *s)
 {
     NET_Trace("NET_GetGlobalSettings()");
@@ -852,8 +852,7 @@ uint NET_GetGlobalSettings(s_NetSettings *s)
     uint r;
     uint r2 = NET_Lock();
     if (r2 == 0) {
-        s->m_0 = g_10efcee8;
-        s->m_4 = g_10efceec;
+        *s = *(s_NetSettings *)&g_10efcee8;
         r = LOG_101309a0(g_10efcef4);
     } else {
         r = r2;

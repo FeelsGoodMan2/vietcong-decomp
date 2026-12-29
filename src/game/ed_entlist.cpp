@@ -412,7 +412,7 @@ public:
 
 extern HANDLE g_heap;
 
-// STUB: GAME 0x100884a0 register allocation differs
+// FUNCTION: GAME 0x100884a0
 void c_ED_groups::RemoveAt(unsigned int i)
 {
     s_ED_group *g = &m_groups[i];
@@ -420,14 +420,9 @@ void c_ED_groups::RemoveAt(unsigned int i)
         HeapFree(g_heap, 0, g->m_sel);
         g->m_sel = NULL;
     }
-    if (i < --m_count) {
-        unsigned int j = i;
-        do {
-            g[0] = g[1];
-            j++;
-            g++;
-        } while (j < m_count);
-    }
+    m_count--;
+    for (unsigned int j = i; j < m_count; j++)
+        m_groups[j] = m_groups[j + 1];
 }
 
 // FUNCTION: GAME 0x100888a0

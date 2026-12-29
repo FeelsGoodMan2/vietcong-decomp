@@ -179,7 +179,12 @@ public:
     char m_180[0x80];               // +0x180
 };
 
-// STUB: GAME 0x10103490 the original does not merge the two result-1 exits
+static __forceinline void GAM_AddrFlag(s_GAM_rcInit *s, unsigned int f)
+{
+    s->m_14 |= f;
+}
+
+// FUNCTION: GAME 0x10103490
 int c_GAM_addr::OnMsg(void *ctl, unsigned int msg, int a, int b)
 {
     int r = 0;
@@ -192,7 +197,7 @@ int c_GAM_addr::OnMsg(void *ctl, unsigned int msg, int a, int b)
             r = 1;
         }
         if (ctl == m_16c)
-            return 1;
+            r = 1;
         break;
     case 0x101:
         if (ctl == m_178) {
@@ -216,13 +221,13 @@ int c_GAM_addr::OnMsg(void *ctl, unsigned int msg, int a, int b)
             m_16c->GetText(g_1071c57c, 0x104);
             s_GAM_rcInit s;
             GAM_ZeroMem(&s, sizeof(s));
-            s.m_14 |= 0x200;
             s.m_1c = m_20;
+            GAM_AddrFlag(&s, 0x200);
             s.m_10 = 0;
             s.m_00 = g_1071bb58 / 10;
             s.m_04 = g_1071bae8 / 3;
-            s.m_08 = g_1071bb58 - (g_1071bb58 / 10) * 2;
-            s.m_0c = g_1071bae8 - (g_1071bae8 / 3) * 2;
+            s.m_08 = g_1071bb58 - s.m_00 * 2;
+            s.m_0c = g_1071bae8 - s.m_04 * 2;
             s.m_18 = g_1071bb28;
             new c_GAM_w170(&s, 0);
             r = 1;

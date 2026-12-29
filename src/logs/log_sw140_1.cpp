@@ -67,11 +67,11 @@ ulong c_PHS_engine::M_100d4820(c_PHS_cell *c, c_Vector3 *a, c_Vector3 *b, s_NOD 
     return num;
 }
 
-// STUB: LOGS 0x100d4be0 x87 sum order in point*matrix, order of the corner stores
+// FUNCTION: LOGS 0x100d4be0
 void LOG_100d4be0(c_Vector3 *a, c_Vector3 *b, c_Matrix *m, c_Vector3 *mn, c_Vector3 *mx)
 {
     c_Vector3 v[8], t[8];
-    v[0] = *a;
+    v[0].x = a->x; v[0].y = a->y; v[0].z = a->z;
     v[1].x = b->x; v[1].y = a->y; v[1].z = a->z;
     v[2].x = b->x; v[2].y = b->y; v[2].z = a->z;
     v[3].x = a->x; v[3].y = b->y; v[3].z = a->z;
@@ -82,10 +82,7 @@ void LOG_100d4be0(c_Vector3 *a, c_Vector3 *b, c_Matrix *m, c_Vector3 *mn, c_Vect
     int i;
     // the last corner is not transformed
     for (i = 0; i < 7; i++)
-    {
-        c_Vector3 q = PHS_MulCoordP(v[i], *m);
-        t[i] = q;
-    }
+        t[i] = PHS_MulCoord(v[i], *m);
     *mn = t[0];
     *mx = t[0];
     for (i = 1; i < 7; i++) {

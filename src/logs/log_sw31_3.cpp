@@ -1899,7 +1899,7 @@ int SDB_LIST::M_1012e970(char *name)
     return 0;
 }
 
-// STUB: LOGS 0x1012eaf0 one load scheduled earlier; needs static g_110a15cc
+// FUNCTION: LOGS 0x1012eaf0
 int SDB_LIST::M_1012eaf0()
 {
     char buf[500];
@@ -1934,8 +1934,10 @@ int SDB_LIST::M_1012eaf0()
         }
         if (!pos) {
             fseek(f, 0, SEEK_END);
-            s.m_name = (pos = ftell(f)) + sizeof(s);
-            s.m_len = strlen(n->m_name) + 1;
+            pos = ftell(f);
+            char *name = n->m_name;
+            s.m_name = pos + sizeof(s);
+            s.m_len = strlen(name) + 1;
             s.m_break = 0;
             s.m_next = hdr.m_first;
             fwrite(&s, sizeof(s), 1, f);

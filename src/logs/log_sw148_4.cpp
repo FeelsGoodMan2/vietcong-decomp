@@ -314,7 +314,7 @@ void *LOG_1010f6d0(char *name, s_SNDCfmt *fmt, char **ogg)
     return 0;
 }
 
-// STUB: LOGS 0x1010fa30 written from the disassembly
+// FUNCTION: LOGS 0x1010fa30
 void *LOG_1010fa30(char *name, s_SNDCfmt *fmt)
 {
     s_SNDCfmt h;
@@ -366,15 +366,19 @@ void *LOG_1010fa30(char *name, s_SNDCfmt *fmt)
             break;
         }
     }
-    if (h.m_total == 0xffffffff && h.m_tag == 1) {
-        if (h.m_chans == 1)
-            h.m_total = h._1c[0] >> 1;
-        else if (h.m_chans == 2)
-            h.m_total = h._1c[0] >> 2;
+    if (h.m_total == 0xffffffff) {
+        switch (h.m_tag) {
+        case 1:
+            if (h.m_chans == 1)
+                h.m_total = h._1c[0] >> 1;
+            else if (h.m_chans == 2)
+                h.m_total = h._1c[0] >> 2;
+            break;
+        }
     }
     if (h.m_tag == 0x11 && h.m_bits != 4)
         goto fail;
-    h.m_len = (ulong)((float)h.m_total / (float)(int)h.m_rate * 1000.0f);
+    h.m_len = (ulong)((float)h.m_total / (float)h.m_rate * 1000.0f);
     *fmt = h;
     return f;
 fail:

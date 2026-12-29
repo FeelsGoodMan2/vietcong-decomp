@@ -56,7 +56,7 @@ uint NET_CloseConnection(void *h); // 0x100a1040
 int LOG_1009e270(int type, void *to, void *data, int len, int a); // 0x1009e270
 ulong __stdcall LOG_1009e6c0(void *h); // 0x1009e6c0
 
-// STUB: LOGS 0x100a0d50 order of the stores into the connection init record
+// FUNCTION: LOGS 0x100a0d50
 uint NET_InitConnection(ulong type, ulong flags, void *init, t_NetCallback callback, void **out, void *user)
 {
     ulong h;
@@ -97,13 +97,13 @@ uint NET_InitConnection(ulong type, ulong flags, void *init, t_NetCallback callb
         goto fail;
     }
     LOG_10130640(&nc, 1, sizeof(nc), 0);
-    nc.m_user = user;
+    nc.m_closing = 0;
+    nc.m_type = type;
     nc.m_callback = callback;
     nc.m_provider = (void *)h;
-    nc.m_type = type;
+    nc.m_user = user;
     nc.m_1c = flags & 1;
     nc.m_20 = flags & 2;
-    nc.m_closing = 0;
     r = LOG_1009bb90(&nc);
     if (!NET_OK(r)) {
         NET_Log(1, "!NET_InitConnection: (%s)", NET_ErrorName(r));

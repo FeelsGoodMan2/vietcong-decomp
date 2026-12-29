@@ -146,7 +146,7 @@ public:
     c_GAM_bodyPage *m_178;
 };
 
-// STUB: GAME 0x100f73d0 register order around the result variable; emutest OK 34/34
+// FUNCTION: GAME 0x100f73d0
 int c_GAM_w88c4::Msg(void *who, int msg, int a, int b)
 {
     int res = 0;
@@ -200,7 +200,7 @@ int c_GAM_w88c4::Msg(void *who, int msg, int a, int b)
                 GAM_RegSetWStr(k, "Name", g_1071c240);
             GAM_RegClose(k);
             Close();
-            return 1;
+            res = 1;
         }
         break;
     }

@@ -218,7 +218,13 @@ int LOG_10124bb0(HWND h)
     return 0;
 }
 
-// STUB: LOGS 0x101252e0 store of m_moved scheduled after the loop setup
+static __forceinline void TB_SaveOld(c_TBkeys *k)
+{
+    for (ulong i = 0; i < k->m_n; i++)
+        k->m_p[i]->m_old = k->m_p[i]->m_pos;
+}
+
+// FUNCTION: LOGS 0x101252e0
 int LOG_101252e0(HWND h, WPARAM w, LPARAM l)
 {
     char buf[256];
@@ -276,10 +282,10 @@ int LOG_101252e0(HWND h, WPARAM w, LPARAM l)
             ulong i;
             if (!t->m_moved) {
                 t->m_moved = 1;
-                for (i = 0; i < t->m_keys.m_n; i++)
-                    t->m_keys.m_p[i]->m_old = t->m_keys.m_p[i]->m_pos;
+                TB_SaveOld(&t->m_keys);
             }
-            int *out = new int[t->m_keys.m_n + 2];
+            int size = t->m_keys.m_n * sizeof(int) + 2 * sizeof(int);
+            int *out = (int *)operator new(size);
             int n = 0;
             for (i = 0; i < t->m_keys.m_n; i++) {
                 if (t->m_keys.m_p[i]->m_sel)

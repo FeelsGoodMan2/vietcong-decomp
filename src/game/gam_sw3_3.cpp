@@ -110,7 +110,13 @@ inline void ED_MoveObjData(s_ED_nod *a, s_ED_nod *b)
     }
 }
 
-// STUB: GAME 0x1008be50 one instruction: second zero copied from the first
+static __forceinline void ED_ClearLinks(c_PHS_do **l)
+{
+    for (int i = 0; i < 2; i++)
+        l[i] = 0;
+}
+
+// FUNCTION: GAME 0x1008be50
 void ED_ReplaceNodObj(s_ED_nod *n, s_ED_nod *o, int keep)
 {
     c_PHS_dynamo dyn;
@@ -144,7 +150,7 @@ void ED_ReplaceNodObj(s_ED_nod *n, s_ED_nod *o, int keep)
         }
         ED_ReleaseNodObj(n->m_70);
     } else
-        l[0] = l[1] = 0;
+        ED_ClearLinks(l);
     n->m_70 = o;
     if (o && keep) {
         c_PHS_do *h = o->m_8c;

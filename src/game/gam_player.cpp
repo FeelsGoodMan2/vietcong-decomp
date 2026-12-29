@@ -1902,21 +1902,38 @@ static inline void GAM_FreeAnim(s_GAM_animEntry *&ref)
     }
 }
 
-// STUB: GAME 0x101912e0
-// Same logic; register allocation differs (ebx/edi swapped) and the original
-// re-reads the table slot after clearing the fields in the second loop.
+static __forceinline void GAM_FreeAnimSlot(s_GAM_animEntry *&ref)
+{
+    if (ref) {
+        s_GAM_animEntry *e = ref;
+        if (e->m_anim) {
+            ISKE_Release_c_AnimData(e->m_anim);
+            e->m_anim = NULL;
+        }
+        if (e->m_obj) {
+            e->m_obj->Destroy(1);
+            e->m_obj = NULL;
+        }
+        if (e)
+            HeapFree(g_heap, 0, e);
+        ref = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x101912e0
 void GAM_PL_ReleaseAnims()
 {
     unsigned int i, j;
     for (i = 0; i < GAM_ANIM_SETS; i++) {
         for (j = 0; j < 1000; j++)
-            GAM_FreeAnim(g_plAnims[i][j]);
+            GAM_FreeAnimSlot(g_plAnims[i][j]);
     }
     for (j = 1000; j < GAM_ANIM_IDS; j++) {
-        if (g_plAnims[0][j]) {
-            g_plAnims[0][j]->m_anim = NULL;
-            g_plAnims[0][j]->m_obj = NULL;
-            GAM_FreeAnim(g_plAnims[0][j]);
+        s_GAM_animEntry *e = g_plAnims[0][j];
+        if (e) {
+            e->m_anim = NULL;
+            e->m_obj = NULL;
+            GAM_FreeAnimSlot(g_plAnims[0][j]);
         }
     }
 }

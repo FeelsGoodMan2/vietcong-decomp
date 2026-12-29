@@ -320,7 +320,17 @@ static __forceinline s_DTHPart *DTH_NewPart(int n)
     return p;
 }
 
-// STUB: LOGS 0x1005b6f0 stack slots of the two midpoint operands swapped
+static __forceinline void DTH_SetMidPart(c_SKE_DTH *d, int i, c_Vector3 a, c_Vector3 b)
+{
+    d->m_p[i]->m_sph[0].m_40 = 0.1f;
+    float x = (b.x + a.x) * 0.5f;
+    c_Vector3 *o = &d->m_p[i]->m_sph[0].m_4;
+    o->x = x;
+    o->y = (b.y + a.y) * 0.5f;
+    o->z = (b.z + a.z) * 0.5f;
+}
+
+// FUNCTION: LOGS 0x1005b6f0
 void c_SKE_DTH::M_1005b6f0()
 {
     s_DTHPart *p;
@@ -354,7 +364,7 @@ void c_SKE_DTH::M_1005b6f0()
 
     m_p[2] = DTH_NewPart(1);
     m_p[2]->m_20.Set(0, 0, 0);
-    SetMid(2, m_ske->m_0->m_1c[7]->m_70, m_ske->m_0->m_1c[2]->m_70);
+    DTH_SetMidPart(this, 2, m_ske->m_0->m_1c[7]->m_70, m_ske->m_0->m_1c[2]->m_70);
     M_10059420(1);
 }
 

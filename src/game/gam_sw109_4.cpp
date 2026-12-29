@@ -83,7 +83,7 @@ void GAM_GetRegistryPath(char *dst, char *sub);                         // 0x101
 void GAM_OptDefaults(char *o);                                          // 0x1010ee80
 HMODULE GAM_LoadDriver(char *name);                                     // 0x10128370
 
-// STUB: GAME 0x10139eb0 frame 8 bytes short
+// FUNCTION: GAME 0x10139eb0
 void GAM_RecompileAllScripts()
 {
     char name[256];
@@ -129,7 +129,7 @@ void GAM_RecompileAllScripts()
                         }
                     }
                     float el = (float)((timeGetTime() - start) / 1000);
-                    float est = (float)total * el / (int)cur;
+                    float est = (float)total * el / cur;
                     sprintf(text, "compiling: %d / %d  [ %02d:%02d  -  %02d:%02d ]", cur, total,
                             (int)(el * (1.0f / 60.0f)), (int)fmod(el, 60.0),
                             (int)(est * (1.0f / 60.0f)), (int)fmod(est, 60.0));

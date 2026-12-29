@@ -505,13 +505,21 @@ ulong LOG_10099840(void *data, ulong n, ulong rate, ulong bits, ulong window, ul
 }
 #pragma optimize("", on)
 
-// STUB: LOGS 0x10099990 store scheduling of the login answer
-uint LOG_10099990(ulong id)
+static __forceinline void NspSend(ulong to, int len)
 {
     s_NspDesc d;
-    s_NspDesc d2;
-    s_NspPlayer *p = 0;
-    for (uint i = 0; i < g_10efce68 && !p; i++)
+    d.m_data = (void *)g_10efce20;
+    d.m_len = g_10efce80 + len;
+    d.m_c = 1;
+    g_10efce64(0x100, to, &d);
+}
+
+// FUNCTION: LOGS 0x10099990
+uint LOG_10099990(ulong id)
+{
+    uint i;
+    s_NspPlayer *p;
+    for (i = 0, p = 0; i < g_10efce68 && !p; i++)
         if (!(g_10efce44[i].m_flags & 1))
             p = &g_10efce44[i];
     if (!p) {
@@ -521,8 +529,8 @@ uint LOG_10099990(ulong id)
     p->m_flags = 0xd;
     p->m_id = id;
     LOG_10130670(g_10efcedc, 0x13);
-    g_10efcedc[0] = 5;
     s_NspLoginAnswer *a = (s_NspLoginAnswer *)g_10efcedc;
+    a->m_type = 5;
     a->m_maxPlayers = (unsigned short)g_10efce58.m_maxPlayers;
     a->m_07 = (unsigned short)g_10efce58.m_14;
     a->m_samples = (unsigned short)g_10efce58.m_ms;
@@ -531,24 +539,15 @@ uint LOG_10099990(ulong id)
     a->m_rate = (unsigned short)g_10efce58.m_rate;
     a->m_codec = (unsigned char)g_10efce58.m_codec;
     a->m_quality = (unsigned char)g_10efce58.m_quality;
-    d.m_data = (void *)g_10efce20;
-    d.m_len = g_10efce80 + 0x13;
-    d.m_c = 1;
-    g_10efce64(0x100, id, &d);
-    for (uint j = 0; j < g_10efce68; j++) {
-        if ((g_10efce44[j].m_flags & 1) && g_10efce44[j].m_id != id) {
+    NspSend(id, 0x13);
+    for (i = 0; i < g_10efce68; i++) {
+        if ((g_10efce44[i].m_flags & 1) && g_10efce44[i].m_id != id) {
             g_10efcedc[0] = 4;
             *(unsigned short *)(g_10efcedc + 1) = (unsigned short)id;
-            d.m_data = (void *)g_10efce20;
-            d.m_len = g_10efce80 + 3;
-            d.m_c = 1;
-            g_10efce64(0x100, g_10efce44[j].m_id, &d);
+            NspSend(g_10efce44[i].m_id, 3);
             g_10efcedc[0] = 4;
-            *(unsigned short *)(g_10efcedc + 1) = (unsigned short)g_10efce44[j].m_id;
-            d2.m_data = (void *)g_10efce20;
-            d2.m_len = g_10efce80 + 3;
-            d2.m_c = 1;
-            g_10efce64(0x100, id, &d2);
+            *(unsigned short *)(g_10efcedc + 1) = (unsigned short)g_10efce44[i].m_id;
+            NspSend(id, 3);
         }
     }
     return 0;

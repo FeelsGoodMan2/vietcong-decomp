@@ -51,7 +51,7 @@ public:
     s_GAM_sndSlot m_8[2];
 };
 
-// STUB: GAME 0x101b0520 register allocation
+// FUNCTION: GAME 0x101b0520
 float c_SC_anim4b8::Func_101b0520(char *name, c_ske_stream *s, int b, int c)
 {
     unsigned int i;
@@ -93,35 +93,32 @@ float c_SC_anim4b8::Func_101b0520(char *name, c_ske_stream *s, int b, int c)
                 m_8[k].m_10 = -2.0f;
         }
     }
-    s_GAM_sndSlot *t;
     if (name) {
-        t = &m_8[i];
-        t->m_0 = SKE_LoadAnimData(name);
-        t->m_4 = (char *)HeapAlloc(g_1077774c, 0, strlen(name) + 1);
-        strcpy(t->m_4, name);
+        m_8[i].m_0 = SKE_LoadAnimData(name);
+        m_8[i].m_4 = (char *)HeapAlloc(g_1077774c, 0, strlen(name) + 1);
+        strcpy(m_8[i].m_4, name);
         char buf[0x100];
         strcpy(buf, name);
         COM_TXT_CutFilenameExtension(buf);
         strcat(buf, ".sto");
         if (BF_FileExist(buf)) {
-            t->m_1c = (s_GAM_evPair *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_evPair));
-            t->m_1c->m_0 = 0;
-            t->m_1c->m_4 = 0;
-            ((c_ED_ANM_stg *)t->m_1c)->LoadEvents(buf);
-            ((c_GAM_1017f040_obj *)t->m_1c)->Func_10085fc0();
+            m_8[i].m_1c = (s_GAM_evPair *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_evPair));
+            memset(m_8[i].m_1c, 0, sizeof(s_GAM_evPair));
+            ((c_ED_ANM_stg *)m_8[i].m_1c)->LoadEvents(buf);
+            ((c_GAM_1017f040_obj *)m_8[i].m_1c)->Func_10085fc0();
         }
     } else {
         if (!s)
             return 0.0f;
-        t = &m_8[i];
-        t->m_0 = s;
-        t->m_4 = 0;
+        m_8[i].m_0 = s;
+        m_8[i].m_4 = 0;
     }
-    t->m_10 = 0.01f;
-    t->m_8 = 0;
-    t->m_c = b;
-    t->m_18 = c;
-    return (float)(t->m_0->m_0->m_c - 1) / t->m_0->m_0->m_8;
+    m_8[i].m_10 = 0.01f;
+    m_8[i].m_8 = 0;
+    m_8[i].m_c = b;
+    m_8[i].m_18 = c;
+    s = m_8[i].m_0;
+    return (float)(s->m_0->m_c - 1) / s->m_0->m_8;
 }
 
 struct s_ED_mat { float m[4][4]; };

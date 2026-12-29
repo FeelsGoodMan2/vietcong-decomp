@@ -154,7 +154,40 @@ public:
     unsigned int m_num;
 };
 
-// STUB: GAME 0x100335e0 array growth; full logic
+static __forceinline int GrowAnm(c_MANM_Animation *self, unsigned int newCap)
+{
+    if (newCap != self->m_cap) {
+        s_GAM_anm **buf;
+        if (newCap) {
+            buf = (s_GAM_anm **)operator new(newCap * 4 + 4);
+            if (!buf)
+                return 0;
+            int n = self->m_cap;
+            if (newCap < (unsigned int)n)
+                n = newCap;
+            for (int i = 0; i < n; i++)
+                buf[i] = self->m_data[i];
+            if (self->m_num > newCap)
+                self->m_num = newCap;
+        } else
+            buf = 0;
+        operator delete(self->m_data);
+        self->m_cap = newCap;
+        self->m_data = buf;
+    }
+    return 1;
+}
+
+static __forceinline int AddAnm(c_MANM_Animation *self, s_GAM_anm *a)
+{
+    if (self->m_num >= self->m_cap && !GrowAnm(self, self->m_cap + 0x40))
+        return 0;
+    self->m_data[self->m_num] = a;
+    self->m_num++;
+    return self->m_num;
+}
+
+// FUNCTION: GAME 0x100335e0
 int c_MANM_Animation::Parse(void *p)
 {
     unsigned char *src = (unsigned char *)p;
@@ -163,14 +196,14 @@ int c_MANM_Animation::Parse(void *p)
     s_GAM_anmHdr *h = (s_GAM_anmHdr *)src;
     s_GAM_anm *a = (s_GAM_anm *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_anm));
     COM_EXCP_SetProc(0, 0x8306f8);
-    int len = GAM_StrLen((char *)src + 0x20) + 0x21;
-    COM_EXCP_SetProc(6, len);
-    a->m_name = (char *)HeapAlloc(g_1077774c, 0, len);
-    GAM_CopyMem(a->m_name, src, len);
-    int pos = len;
+    int s = GAM_StrLen((char *)src + 0x20) + 0x21;
+    COM_EXCP_SetProc(6, s);
+    a->m_name = (char *)HeapAlloc(g_1077774c, 0, s);
+    GAM_CopyMem(a->m_name, src, s);
+    int pos = s;
     COM_EXCP_SetProc(0, 0x8306f9);
-    COM_EXCP_SetProc(1, len);
-    int s = h->m_n1 * 20;
+    COM_EXCP_SetProc(1, s);
+    s = h->m_n1 * 20;
     COM_EXCP_SetProc(6, s);
     if (s) {
         a->m_keys1 = HeapAlloc(g_1077774c, 0, s);
@@ -199,31 +232,7 @@ int c_MANM_Animation::Parse(void *p)
         a->m_keys3 = 0;
     COM_EXCP_SetProc(0, 0x8306fc);
     COM_EXCP_SetProc(4, pos);
-    if (m_num >= m_cap) {
-        unsigned int newCap = m_cap + 0x40;
-        if (newCap != m_cap) {
-            s_GAM_anm **buf;
-            if (newCap) {
-                buf = (s_GAM_anm **)operator new(newCap * 4 + 4);
-                if (!buf)
-                    return 0;
-                int n = m_cap;
-                if (newCap < (unsigned int)n)
-                    n = newCap;
-                for (int i = 0; i < n; i++)
-                    buf[i] = m_data[i];
-                if (m_num > newCap)
-                    m_num = newCap;
-            } else
-                buf = 0;
-            operator delete(m_data);
-            m_cap = newCap;
-            m_data = buf;
-        }
-    }
-    m_data[m_num] = a;
-    m_num++;
-    return m_num;
+    return AddAnm(this, a);
 }
 
 struct s_GAM_quat { float w, x, y, z; };

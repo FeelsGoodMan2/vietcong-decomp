@@ -227,7 +227,7 @@ int CALC_InterLineGlobeOptAroundDist(c_Vector3 &o, c_Vector3 &d, float len, s_sp
     return 0;
 }
 
-// STUB: LOGS 0x10027eb0 layout of the by-value copies
+// FUNCTION: LOGS 0x10027eb0
 int CALC_InterLineSegmentSphereFirst(c_Vector3 &o, c_Vector3 &d, s_sphere *s, float *t)
 {
     if (s->m_r == 0.0f)
@@ -235,11 +235,12 @@ int CALC_InterLineSegmentSphereFirst(c_Vector3 &o, c_Vector3 &d, s_sphere *s, fl
     c_Vector3 p, v;
     p = o;
     v = d;
+    c_Vector3 m;
+    m = s->m_pos;
     c_Vector3 q = p - s->m_pos;
     float r = s->m_r;
     float a = v.x * v.x + v.y * v.y + v.z * v.z;
-    c_Vector3 w = p - s->m_pos;
-    float b = w.x * v.x + w.y * v.y + w.z * v.z;
+    float b = (p.x - m.x) * v.x + (p.y - m.y) * v.y + (p.z - m.z) * v.z;
     float D = b * b - (LenSq(q.x, q.y, q.z) - r * r) * a;
     if (D < 0.0f)
         return 0;

@@ -151,7 +151,7 @@ public:
 extern c_GAM_1080c910 g_10740f28;
 void GAM_ChatRect(float *pos, float *size);         // 0x1011edb0
 
-// STUB: GAME 0x101264c0 frame and register details
+// FUNCTION: GAME 0x101264c0
 void GAM_101264c0(float dt, c_GAM_loadOut *p)
 {
     float pos[2], size[2];
@@ -164,8 +164,10 @@ void GAM_101264c0(float dt, c_GAM_loadOut *p)
         p->m_68 = (int)(pos[1] >= 0.0f ? pos[1] : 0.0f);
         size[0] -= pos[0];
         size[1] -= pos[1];
-        p->m_6c = (int)((float)g_1077748c->GetW() < (float)(unsigned int)p->m_64 + size[0] ? (float)(g_1077748c->GetW() - p->m_64) : size[0]);
-        p->m_70 = (int)((float)g_1077748c->GetH() < (float)(unsigned int)p->m_68 + size[1] ? (float)(g_1077748c->GetH() - p->m_68) : size[1]);
+        float r = (float)(unsigned int)p->m_64 + size[0];
+        p->m_6c = (int)((float)g_1077748c->GetW() >= r ? size[0] : (float)(g_1077748c->GetW() - p->m_64));
+        float b = (float)(unsigned int)p->m_68 + size[1];
+        p->m_70 = (int)((float)g_1077748c->GetH() >= b ? size[1] : (float)(g_1077748c->GetH() - p->m_68));
         p->m_78 = 1;
         COM_EXCP_SetProc(0, 0x82a64d);
         g_10740f28.Func_101b4300(p);

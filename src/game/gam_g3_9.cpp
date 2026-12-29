@@ -454,7 +454,21 @@ void GAM_ED_SCN2_Export_Pip()
     }
 }
 
-// STUB: GAME 0x1008c700 loop counter register vs stack slot and MatPos return copy (26.1%)
+static __forceinline c_Vector3 ED_MatPosZ(const s_GAM_mat44 *m)
+{
+    c_Vector3 v;
+    if (!m) {
+        memset(&v, 0, sizeof v);
+        return v;
+    }
+    float inv = 1.0f / m->m[15];
+    v.x = inv * m->m[12];
+    v.y = inv * m->m[13];
+    v.z = inv * m->m[14];
+    return v;
+}
+
+// FUNCTION: GAME 0x1008c700
 void ED_FillDirMultFromSHM()
 {
     for (unsigned int i = 0; i < g_1022fca0; i++) {
@@ -464,7 +478,7 @@ void ED_FillDirMultFromSHM()
                 c_GAM_wnode *w = n->m_4;
                 w->GetWorld();
                 c_Vector3 pos;
-                pos = ED_MatPos(&w->m_0c);
+                pos = ED_MatPosZ(&w->m_0c);
                 COM_SHM_InitPos(&pos);
                 n->m_80p->m_28->m_14 = COM_SHM_IsLightActive(0xff);
                 n->m_80p->m_04 &= ~0x400;
@@ -475,14 +489,14 @@ void ED_FillDirMultFromSHM()
                 c_GAM_wnode *w = n->m_4;
                 w->GetWorld();
                 c_Vector3 pos;
-                pos = ED_MatPos(&w->m_0c);
+                pos = ED_MatPosZ(&w->m_0c);
                 COM_SHM_InitPos(&pos);
                 n->m_80p->m_28->m_14 = COM_SHM_IsLightActive(0xff);
                 n->m_80p->m_04 &= ~0x400;
             }
             for (unsigned int j = 0; j < n->m_68; j++) {
                 s_NOD *c = n->m_6c[j];
-                if (0 == (c->m_58 & 8))
+                if (!(c->m_58 & 8))
                     ED_UpdateLights(c, 1);
             }
         }

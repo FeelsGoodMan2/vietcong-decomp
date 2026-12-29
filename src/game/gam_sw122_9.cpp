@@ -53,20 +53,22 @@ public:
     int m_58;
 };
 
-// STUB: GAME 0x1016bea0 register allocation
+struct s_GAM_q122 {
+    int v[4];
+};
+
+// FUNCTION: GAME 0x1016bea0
 int c_GAM_bbox84::Init(s_GAM_fileSrc122 *src, int ctx)
 {
     m_40 = 0;
-    if (src->m_1c[0]) {
-        do {
-            void *f = BF_FileOpen(src->m_1c[m_40], 0);
-            if (!f)
-                return 0;
-            if (!BF_FileSize(f))
-                return 0;
-            BF_FileClose(f);
-            m_40++;
-        } while (src->m_1c[m_40]);
+    while (src->m_1c[m_40]) {
+        void *f = BF_FileOpen(src->m_1c[m_40], 0);
+        if (!f)
+            return 0;
+        if (!BF_FileSize(f))
+            return 0;
+        BF_FileClose(f);
+        m_40++;
     }
     m_8 = ctx;
     m_0 = 1;
@@ -74,10 +76,7 @@ int c_GAM_bbox84::Init(s_GAM_fileSrc122 *src, int ctx)
     m_58 = src->m_24;
     m_18 = src->m_4;
     m_1c = src->m_8;
-    m_20[0] = src->m_c[0];
-    m_20[1] = src->m_c[1];
-    m_20[2] = src->m_c[2];
-    m_20[3] = src->m_c[3];
+    *(s_GAM_q122 *)m_20 = *(s_GAM_q122 *)src->m_c;
     m_14 = 0;
     m_30 = (char **)HeapAlloc(g_1077774c, 0, m_40 * 4);
     m_34 = (char **)HeapAlloc(g_1077774c, 0, m_40 * 4);

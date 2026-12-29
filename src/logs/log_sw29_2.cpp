@@ -263,23 +263,30 @@ int LOG_100523d0(s_GrassMap *m, s_GrassMapDesc *d)
     return 0;
 }
 
-// STUB: LOGS 0x100528a0 scheduling of the shifts and base/index order
+static __forceinline float Curve2_Eval(s_Curve2 *c, float x, float y)
+{
+    float a = LOG_10051fa0(&c->m_x, x);
+    float b = LOG_10051fa0(&c->m_y, y);
+    return (float)((b + a) * 0.5f);
+}
+
+// FUNCTION: LOGS 0x100528a0
 int LOG_100528a0(s_GrassMap *m, s_GrassQuery *q)
 {
     q->m_type = 0;
-    float best = Curve2_GetF(&m->m_8, (float)q->m_x, (float)q->m_y);
+    float best = Curve2_Eval(&m->m_8, (float)q->m_x, (float)q->m_y);
     for (int i = 0; i < m->m_n; i++) {
-        float v = LOG_10052110(m->m_t + i, q->m_x, q->m_y, q->m_id);
+        float v = LOG_10052110(&m->m_t[i], q->m_x, q->m_y, q->m_id);
         if (v >= best) {
             best = v;
             q->m_type = m->m_t[i].m_type;
         }
     }
     if (q->m_type) {
-        q->m_14 = Curve2_GetF(&m->m_30, (float)q->m_x, (float)q->m_y) * 6.283f;
-        q->m_18 = Curve2_GetF(&m->m_58, (float)q->m_x, (float)q->m_y) * 2.0f - 1.0f;
-        q->m_1c = Curve2_GetF(&m->m_80, (float)q->m_x, (float)q->m_y) * 2.0f - 1.0f;
-        float k = Curve2_GetF(&m->m_a8, (float)q->m_x, (float)q->m_y);
+        q->m_14 = Curve2_Eval(&m->m_30, (float)q->m_x, (float)q->m_y) * 6.283f;
+        q->m_18 = Curve2_Eval(&m->m_58, (float)q->m_x, (float)q->m_y) * 2.0f - 1.0f;
+        q->m_1c = Curve2_Eval(&m->m_80, (float)q->m_x, (float)q->m_y) * 2.0f - 1.0f;
+        float k = Curve2_Eval(&m->m_a8, (float)q->m_x, (float)q->m_y);
         q->m_20 = k;
         float r = q->m_r * 3.0f;
         q->m_18 = (float)fmod(q->m_18 * 10.0f, r);

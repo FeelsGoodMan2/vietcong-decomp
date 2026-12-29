@@ -523,7 +523,7 @@ void ED_SelectBESesReplace(int all, char *file)
     }
 }
 
-// STUB: GAME 0x10087470 register allocation (edi vs ecx for n, ecx vs edx in Pass 1) (35.8%)
+// FUNCTION: GAME 0x10087470
 void ED_SelectBESTypesReload(int noLm)
 {
     unsigned int n = 0;
@@ -545,20 +545,21 @@ void ED_SelectBESTypesReload(int noLm)
             n++;
         }
     }
-    char tmp[0x100];
     for (unsigned int k = 0; k < n; k++) {
+        char tmp[0x100];
         strcpy(tmp, names[k]);
         COM_TXT_ConvertToSmallCaseString(tmp);
         for (unsigned int m = 0; m < g_1022fc7c; m++) {
             if (COM_TXT_strings_same(tmp, g_1022fc74[m].name)) {
-                if (g_1022fc74[m].name) {
-                    HeapFree(g_1077774c, 0, g_1022fc74[m].name);
-                    g_1022fc74[m].name = 0;
+                s_ED_besCache *c = &g_1022fc74[m];
+                if (c->name) {
+                    HeapFree(g_1077774c, 0, c->name);
+                    c->name = 0;
                 }
-                XBES_Remove_Scene(g_1022fc74[m].nod);
-                BES_ReleaseNOD(g_1022fc74[m].nod);
-                g_1022fc74[m].name = 0;
-                g_1022fc74[m].nod = 0;
+                XBES_Remove_Scene(c->nod);
+                BES_ReleaseNOD(c->nod);
+                c->name = 0;
+                c->nod = 0;
                 g_1022fc7c--;
                 g_1022fc74[m] = g_1022fc74[g_1022fc7c];
                 break;
@@ -566,10 +567,13 @@ void ED_SelectBESTypesReload(int noLm)
         }
     }
     for (unsigned int s = 1; s < g_1022fc98; s++) {
-        if (!g_1022fc94[s] || !g_1022fc94[s]->m_0)
+        if (!g_1022fc94[s])
+            continue;
+        char *name = g_1022fc94[s]->m_0;
+        if (!name)
             continue;
         for (unsigned int j = 0; j < n; j++) {
-            if (COM_TXT_strings_same(g_1022fc94[s]->m_0, names[j])) {
+            if (COM_TXT_strings_same(name, names[j])) {
                 g_1022fc70.ChangeBES_File(s, names[j], noLm, 1);
                 break;
             }

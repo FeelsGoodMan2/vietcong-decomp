@@ -248,7 +248,21 @@ s_EFF *PTC_Create_Static(ulong k, float x, float y, float z, float a, float b)
     return e;
 }
 
-// STUB: LOGS 0x100df2c0 asm free slot search written; registers differ
+static __forceinline c_Vector3 PtcMatPos(c_Matrix *m)
+{
+    c_Vector3 r;
+    if (!m) {
+        memset(&r, 0, sizeof(r));
+        return r;
+    }
+    float k = 1.0f / m->m[15];
+    r.x = m->m[12] * k;
+    r.y = m->m[13] * k;
+    r.z = m->m[14] * k;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100df2c0
 s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
 {
     if (!k || k >= 200)
@@ -258,9 +272,9 @@ s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
         return 0;
     s_PtcDef *d = &g_10fa3ce0[k];
     p->GetMatrix();
-    c_Vector3 pos = MatPos(&p->m_mat);
+    c_Vector3 pos = PtcMatPos(&p->m_mat);
     c_Vector3 v = pos;
-    if (a * a * d->m_maxDist < DistSq(g_10ff0a10.m_pos, pos) * g_10ff0a30)
+    if (DistSq(g_10ff0a10.m_pos, pos) * g_10ff0a30 > (float)(a * a) * d->m_maxDist)
         return 0;
     if (!d->m_noVis) {
         s_sphere s;
@@ -275,10 +289,10 @@ s_EFF *PTC_Create(ulong k, c_POS *p, float a, float b)
     e->m_18 = b * d->m_2c;
     if (p)
         p->m_refs++;
+    e->m_pos = p;
     e->m_vec.x = 0;
     e->m_vec.y = 0;
     e->m_vec.z = 0;
-    e->m_pos = p;
     e->m_sector = COM_SPO_FindSectorFromPoint(&v);
     if (d->m_sound)
         SNDS_PlaySound(0, d->m_sound, COM_SndCtrl_Create(&v, 1, 0), 1, (ulong)e, 0x80000900, 0, 0);

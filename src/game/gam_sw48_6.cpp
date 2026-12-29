@@ -95,7 +95,17 @@ struct s_ED_pairArr {
 };
 extern s_ED_pairArr g_1022456c;
 
-// STUB: GAME 0x1002a790 stack slots and register choice in the inlined array growth
+static __forceinline void ED_AddPair(s_ED_pairArr &arr, const s_ED_pair &e)
+{
+    if (arr.m_08 >= arr.m_04)
+        if (!arr.Resize(arr.m_04 + 0x40, 1))
+            return;
+    arr.m_00[arr.m_08].m_00 = e.m_00;
+    arr.m_00[arr.m_08].m_04 = e.m_04;
+    arr.m_08++;
+}
+
+// FUNCTION: GAME 0x1002a790
 int GAM_1002a790(HWND hDlg)
 {
     int type = 1;
@@ -126,9 +136,8 @@ int GAM_1002a790(HWND hDlg)
     SendDlgItemMessageA(hDlg, 0x493, LB_SETCARETINDEX, i, 0);
     SendDlgItemMessageA(hDlg, 0x493, 0x19f, 0, 0);
     s_ED_pair e;
-    e.m_00 = 0;
-    e.m_04 = 0;
-    g_1022456c.Add(e);
+    memset(&e, 0, sizeof e);
+    ED_AddPair(g_1022456c, e);
     ED_FillTimeline(hDlg, 1);
     return 0;
 }

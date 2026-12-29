@@ -157,7 +157,23 @@ void c_COM_sndsw::M_101085d0()
         HeapFree(g_110cb9f0, 0, this);
 }
 
-// STUB: LOGS 0x101085f0 register allocation of vector copies
+static __forceinline c_Vector3 XformV(c_Vector3 v, float *m)
+{
+    if (!m)
+        return v;
+    float w = 1.0f / (m[11] * v.z + m[3] * v.x + m[7] * v.y + m[15]);
+    c_Vector3 r;
+    r.x = (m[8] * v.z + m[4] * v.y + m[0] * v.x + m[12]) * w;
+    r.y = (m[9] * v.z + m[1] * v.x + m[5] * v.y + m[13]) * w;
+    r.z = (m[10] * v.z + m[2] * v.x + m[6] * v.y + m[14]) * w;
+    return r;
+}
+static __forceinline c_Vector3 XformN(c_Vector3 v, s_NOD *n)
+{
+    return XformV(v, n->m_pos->Mtx());
+}
+
+// FUNCTION: LOGS 0x101085f0
 void c_COM_sndsw::M_101085f0()
 {
     s_sphere s;
@@ -167,11 +183,10 @@ void c_COM_sndsw::M_101085f0()
     s.c = LOG_MatPos(m_nod->m_pos->Mtx());
     s.r = m_8;
     COM_RenderSphere(&s, 10, 0, 0xaa, 0);
-    c_Vector3 v;
-    v.x = 0.0f;
-    v.y = m_8;
-    v.z = 0.0f;
-    s.c = LOG_XformP(v, m_nod->m_pos);
+    s.c.x = 0.0f;
+    s.c.y = m_8;
+    s.c.z = 0.0f;
+    s.c = XformN(s.c, m_nod);
     s.r = m_8 * 0.15f;
     COM_RenderSphere(&s, 4, 0, 0xff, 0);
 }
@@ -665,13 +680,11 @@ extern class c_RenDev *g_1036f8a0;
 #define g_1036f8a0 (*(c_RenDevCam **)&g_1036f8a0)
 unsigned long COM_WAY_FindSndSw(c_Vector3 *p); // 0x101329a0
 
-// STUB: LOGS 0x10109670 esi/edi swap between env and vecext
+// FUNCTION: LOGS 0x10109670
 float COM_SndCtrl_GetObstructionRatio(s_COM_sndctrl_vecext *v)
 {
     c_Vector3 cam = *g_1036f8a0->GetCamPos();
-    unsigned long env = g_10ff7a48;
-    if (!env)
-        env = COM_WAY_FindSndSw(&cam);
+    unsigned long env = g_10ff7a48 ? g_10ff7a48 : COM_WAY_FindSndSw(&cam);
     c_Vector3 dir = LOG_Sub(v->pos, cam);
     if (!COL_GetLineCollision(&cam, &dir, 1, 0, 1))
         return 0.0f;
