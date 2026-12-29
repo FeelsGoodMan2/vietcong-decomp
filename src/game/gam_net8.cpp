@@ -114,7 +114,7 @@ public:
     s_GAM_txtRow m_head;
 };
 
-// STUB: GAME 0x101177b0 argument evaluation order of the row and the mode
+// FUNCTION: GAME 0x101177b0
 void c_GAM_txtMenu::Draw()
 {
     if (m_num) {
@@ -122,7 +122,12 @@ void c_GAM_txtMenu::Draw()
             DrawRow(g_10762b00 + m_x, g_107632d8 + m_y, 0, &m_head);
         float y = m_y + 23.0f;
         for (unsigned int i = 0; i < m_num; i++) {
-            DrawRow(g_10762b00 + m_x, g_107632d8 + y, (i == m_sel) + 1, &m_rows[i]);
+            int mode;
+            if (m_sel == i)
+                mode = 2;
+            else
+                mode = 1;
+            DrawRow(g_10762b00 + m_x, g_107632d8 + y, mode, &m_rows[i]);
             y += 20.0f;
         }
     }

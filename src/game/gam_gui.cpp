@@ -94,7 +94,7 @@ int c_GUI_curve::SetPos(unsigned int i, s_GUI_v3 *v, int mode)
     return 1;
 }
 
-// STUB: GAME 0x10020e00 ebx pushed for the whole function in the original
+// FUNCTION: GAME 0x10020e00
 int c_GUI_curve::SetTan(unsigned int i, s_GUI_v3 *v, int mode)
 {
     if (i >= m_num)
@@ -102,15 +102,15 @@ int c_GUI_curve::SetTan(unsigned int i, s_GUI_v3 *v, int mode)
     if (i == 0) {
         m_keys[0]->m_0c = *v;
         m_keys[0]->m_30 = 0;
-        return 1;
-    }
-    if (mode == 2 || mode == 4) {
-        m_keys[i - 1]->m_24 = *v;
-        m_keys[i - 1]->m_30 = 0;
-    }
-    if (i != m_num - 1 && (mode == 3 || mode == 4)) {
-        m_keys[i]->m_0c = *v;
-        m_keys[i]->m_30 = 0;
+    } else {
+        if (mode == 2 || mode == 4) {
+            m_keys[i - 1]->m_24 = *v;
+            m_keys[i - 1]->m_30 = 0;
+        }
+        if (i != m_num - 1 && (mode == 3 || mode == 4)) {
+            m_keys[i]->m_0c = *v;
+            m_keys[i]->m_30 = 0;
+        }
     }
     return 1;
 }

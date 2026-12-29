@@ -63,7 +63,8 @@ public:
         if (!m_on)
             return;
         c_Vector3 d = *p - m_org;
-        m_p = m_c;
+        s_GAM_v2 *q = &m_p;
+        *q = m_c;
         m_p.x += d.x * m_74 + d.y * m_7c;
         m_p.y += d.x * m_78 + d.y * m_80;
     }
@@ -82,15 +83,16 @@ public:
     float m_80;
 };
 
-// STUB: GAME 0x1011aec0 order of the vector copy and the fld
+// FUNCTION: GAME 0x1011aec0
 void c_GAM_mapView::Toggle(int on)
 {
     if (on) {
         int was = m_on;
         m_closing = 0;
         m_on = 1;
-        if (!was)
+        if (!was) {
             Center(g_1080d458->GetPos());
+        }
     } else if (m_closing)
         m_on = 0;
     else
