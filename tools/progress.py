@@ -133,13 +133,15 @@ def summary_svg(mods):
     allf = [f for m in mods for f in m["funcs"]]
     s = stats(allf)
     complete = sum(1 for m in mods if all(f["match"] for f in m["funcs"]))
-    w, h = 460, 212
+    w, h = 460, 260
     b = [text(22, 38, "Vietcong 1.60", 19, weight="600"),
          text(w - 22, 38, f"{pct(s['match_bytes'], s['bytes']):.2f}%", 19, anchor="end", weight="600"),
          bar(22, 54, w - 44, 8, s["match_bytes"] / s["bytes"],
              (s["done_bytes"] - s["match_bytes"]) / s["bytes"])]
     rows = [
         ("Decompiled", f"{pct(s['done_bytes'], s['bytes']):.2f}% ({s['done']:,} / {s['n']:,} fn)"),
+        ("Matching functions", f"{s['match']:,} / {s['n']:,}"),
+        ("Functions left to match", f"{s['n'] - s['match']:,}"),
         ("Accuracy, exact (by bytes)", f"{pct(s['match_bytes'], s['done_bytes']):.2f}%"),
         ("Accuracy, average (per function)", "–" if s["avg"] is None else f"{s['avg']:.2f}%"),
         ("Modules complete", f"{complete} / {len(mods)}"),
@@ -213,7 +215,7 @@ def detail_svg(mods):
         y += 24
         s = stats(m["funcs"])
         b += [text(22, y, m["file"], 13), text(150, y, m["desc"], 11, MUTED),
-              text(bar_x - 14, y, f"{s['n']:,} fn · {s['match']} / {s['done']} fn", 11, MUTED, "end"),
+              text(bar_x - 14, y, f"{s['match']:,} of {s['n']:,} fn · {s['n'] - s['match']:,} left", 11, MUTED, "end"),
               bar(bar_x, y - 8, bar_w, 8, s["match_bytes"] / s["bytes"],
                   (s["done_bytes"] - s["match_bytes"]) / s["bytes"]),
               text(w - 22, y, f"{pct(s['match_bytes'], s['bytes']):.1f}%", 12, anchor="end", font=MONO)]
