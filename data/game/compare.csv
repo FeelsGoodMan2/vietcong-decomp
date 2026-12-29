@@ -1994,7 +1994,7 @@ address,name,size,match
 0x100fc640,c_GAM_w88f0::Layout,2432,10.81
 0x100fcfb0,c_GAM_keyDlg::OnCheck,240,100.00
 0x100fd0a0,c_GAM_optPage::SetNames,352,100.00
-0x100fd200,c_GAM_optPage::SetOpt,336,82.14
+0x100fd200,c_GAM_optPage::SetOpt,336,95.54
 0x100fd350,GAM_100fd350,32,100.00
 0x100fd370,c_GAM_w891c::c_GAM_w891c,1632,66.79
 0x100fda00,c_GAM_w891c::~c_GAM_w891c,288,100.00
@@ -3436,7 +3436,7 @@ address,name,size,match
 0x101b52c0,GAM_1080c910_Tick,48,100.00
 0x101b52f0,c_GAM_waterChk::Tick,352,100.00
 0x101b5450,c_SC_aiSt2::Forget,240,100.00
-0x101b5540,c_GAM_plyA::Teleport,400,34.50
+0x101b5540,c_GAM_plyA::Teleport,400,100.00
 0x101b56d0,c_GAM_player::Teleport,768,100.00
 0x101b59d0,c_GAM_plyS::AmmoRatio,176,96.02
 0x101b5a80,c_GAM_player::UseText,928,52.91

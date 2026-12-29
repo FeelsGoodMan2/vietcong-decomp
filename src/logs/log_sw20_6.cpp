@@ -549,36 +549,35 @@ int LOG_10115e80(s_SNDvoice *v, int which)
     if (v->m_38 & 0x800) {
         LOG_100e8a60("SNDS_iFillStreamingBuffer() : GameBuffer");
         r = LOG_10114e60(&v->m_buf, v->m_player->m_cb, v->m_app, ofs, v->m_f0);
-        return r;
-    }
-    if (v->m_f8 >= v->m_hdr[1]) {
-        LOG_100e8a60("SNDS_iFillStreamingBuffer() : After EOF");
-        p = (char *)HeapAlloc(g_110cb9f0, 0, v->m_f0);
-        if (!p)
-            return 0;
-        LOG_10130670(p, v->m_f0);
-        r = LOG_10114c70(&v->m_buf, p, ofs, v->m_f0);
-        HeapFree(g_110cb9f0, 0, p);
-        return r;
-    }
-    ulong n = v->m_hdr[1] - v->m_f8;
-    if (n < v->m_ec) {
-        p = (char *)HeapAlloc(g_110cb9f0, 0, v->m_f0);
-        if (!p)
-            return 0;
-        LOG_10130670(p + LOG_10110910(v->m_buf.m_file, n), LOG_10110910(v->m_buf.m_file, v->m_ec - n));
-        v->m_f8 += n;
-        if (!LOG_10110810(v->m_buf.m_file, p, n)) {
-            LOG_101108b0(v->m_buf.m_file, v->m_f8);
-            LOG_10130670(p, LOG_10110910(v->m_buf.m_file, n));
-            LG(2, "SNDS_iFillStreamingBuffer: can't read sample data");
+    } else {
+        if (v->m_f8 >= v->m_hdr[1]) {
+            LOG_100e8a60("SNDS_iFillStreamingBuffer() : After EOF");
+            p = (char *)HeapAlloc(g_110cb9f0, 0, v->m_f0);
+            if (!p)
+                return 0;
+            LOG_10130670(p, v->m_f0);
+        } else {
+            ulong n = v->m_hdr[1] - v->m_f8;
+            if (n < v->m_ec) {
+                p = (char *)HeapAlloc(g_110cb9f0, 0, v->m_f0);
+                if (!p)
+                    return 0;
+                LOG_10130670(p + LOG_10110910(v->m_buf.m_file, n), LOG_10110910(v->m_buf.m_file, v->m_ec - n));
+                v->m_f8 += n;
+                if (!LOG_10110810(v->m_buf.m_file, p, n)) {
+                    LOG_101108b0(v->m_buf.m_file, v->m_f8);
+                    LOG_10130670(p, LOG_10110910(v->m_buf.m_file, n));
+                    LG(2, "SNDS_iFillStreamingBuffer: can't read sample data");
+                }
+            } else {
+                v->m_f8 += v->m_ec;
+                r = LOG_10114d60(&v->m_buf, v->m_buf.m_file, ofs, v->m_f0, v->m_ec);
+                return r;
+            }
         }
         r = LOG_10114c70(&v->m_buf, p, ofs, v->m_f0);
         HeapFree(g_110cb9f0, 0, p);
-        return r;
     }
-    v->m_f8 += v->m_ec;
-    r = LOG_10114d60(&v->m_buf, v->m_buf.m_file, ofs, v->m_f0, v->m_ec);
     return r;
 }
 

@@ -771,11 +771,10 @@ void GAM_MineRemove(int id, char boom, int own, int req, int send)
 
 extern c_Vector3 g_10211120[10];
 
-// STUB: GAME 0x101b5540 saved position pointer spilled
+// FUNCTION: GAME 0x101b5540
 int c_GAM_plyA::Teleport(c_Vector3 *pos)
 {
     LG(3, "Want teleport around: %d/%d/%d   %2.2f %2.2f %2.2f", m_8, m_c, m_10, pos->x, pos->y, pos->z);
-    c_Vector3 *home = &m_d0;
     for (unsigned int i = 0; i < 10; i++) {
         c_Vector3 p = *pos;
         p.x += g_10211120[i].x * 0.2f;
@@ -784,9 +783,8 @@ int c_GAM_plyA::Teleport(c_Vector3 *pos)
         COL_OBJ_SetPos(m_498, &p);
         COL_OBJ_SetSphPtr(m_498, GetSphere(1));
         int ok = COL_OBJ_NoCollideStatic(m_498, 1);
-        COL_OBJ_SetPos(m_498, home);
+        COL_OBJ_SetPos(m_498, &m_d0);
         if (ok) {
-            *home = p;
             m_30c = 0;
             m_310 = 0;
             m_314 = 0;
@@ -795,6 +793,7 @@ int c_GAM_plyA::Teleport(c_Vector3 *pos)
             m_320 = 0;
             m_324 = 0;
             m_328 = 1.0f;
+            m_d0 = p;
             return 1;
         }
     }

@@ -673,13 +673,11 @@ void c_GAM_optPage::SetOpt(unsigned int i, s_GAM_idVal *v, unsigned int n, unsig
     case 2: {
         s_GAM_slider s;
         GAM_ZeroMem(&s, sizeof(s));
-        int hi = v->m_4;
-        int lo = v->m_0;
+        s_GAM_idVal r = *v;
         s.m_14 = 1;
         s.m_0 = 1;
         s.m_18 = 1;
-        s.m_c = hi;
-        s.m_8 = lo;
+        s.Set(r.m_0, r.m_4);
         s.m_4 = 2;
         s.m_10 = cur;
         ((c_GAM_widW *)m_18c[i])->SetSlider(&s);
@@ -687,10 +685,11 @@ void c_GAM_optPage::SetOpt(unsigned int i, s_GAM_idVal *v, unsigned int n, unsig
     }
     case 1: {
         c_GAM_list1 *l = (c_GAM_list1 *)m_18c[i];
+        int k;
         unsigned int j;
         for (j = 0; j < n; j++) {
             GAM_SPrintf(buf, "%d", v[j].m_4);
-            int k = l->AddItemA((int)buf);
+            k = l->AddItemA((int)buf);
             l->SetData(k, v[j].m_4);
             if (v[j].m_4 == cur)
                 l->SetSel(k, 1);
