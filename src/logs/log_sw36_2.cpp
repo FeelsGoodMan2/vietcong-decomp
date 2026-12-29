@@ -191,10 +191,33 @@ public:
 };
 
 
-// STUB: LOGS 0x10006b60 x87 order of one sum
+// FUNCTION: LOGS 0x10006b60
 void LOG_10006b60(c_Matrix *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
 {
-    m->Euler(rx, ry, rz, sx, sy, sz, px, py, pz);
+    float cx = (float)cos(rx);
+    m->m[3] = 0;
+    m->m[7] = 0;
+    m->m[11] = 0;
+    m->m[12] = px;
+    m->m[13] = py;
+    m->m[14] = pz;
+    m->m[15] = 1.0f;
+    float cy = (float)cos(ry);
+    float cz = (float)cos(rz);
+    float nx = (float)sin(rx);
+    float ny = (float)sin(ry);
+    float nz = (float)sin(rz);
+    m->m[0] = cz * cy * sx;
+    m->m[1] = -nz * cy * sx;
+    m->m[2] = ny * sx;
+    m->m[4] = (ny * nx * cz + nz * cx) * sy;
+    float t = nz * ny;
+    m->m[5] = cz * cx * sy - nx * sy * t;
+    m->m[6] = -nx * cy * sy;
+    m->m[8] = nz * nx * sz - ny * cz * cx * sz;
+    t = cx * t;
+    m->m[9] = (t + nx * cz) * sz;
+    m->m[10] = cy * cx * sz;
 }
 
 // STUB: LOGS 0x100087b0 x87 order and scheduling in the inlined Euler matrix

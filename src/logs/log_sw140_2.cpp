@@ -100,10 +100,30 @@ static __forceinline void LuDecomp(c_Matrix *m, int *idx, float *d)
     }
 }
 
-// STUB: LOGS 0x100250a0 pointer arithmetic of the inner loops
+// FUNCTION: LOGS 0x100250a0
 void LOG_100250a0(c_Matrix *m, int *idx, float *b)
 {
-    LuSolve(m, idx, b);
+    int i, ii = -1, ip, j;
+    float sum;
+
+    for (i = 0; i < 4; i++) {
+        ip = idx[i];
+        sum = b[ip];
+        b[ip] = b[i];
+        if (ii >= 0) {
+            for (j = ii; j <= i - 1; j++)
+                sum -= m->m[i * 4 + j] * b[j];
+        } else if (sum != 0.0) {
+            ii = i;
+        }
+        b[i] = sum;
+    }
+    for (i = 3; i >= 0; i--) {
+        sum = b[i];
+        for (j = i + 1; j < 4; j++)
+            sum -= m->m[i * 4 + j] * b[j];
+        b[i] = sum / m->m[i * 4 + i];
+    }
 }
 
 // STUB: LOGS 0x10025690 stack slots and registers of the inlined decomposition

@@ -166,14 +166,16 @@ extern unsigned int g_1079e0e8;
 extern unsigned int g_107bddf0;
 void GAM_SrvUpdate(int a, int b, int c, int d, int e); // 0x101602b0
 
-// STUB: GAME 0x10164600 two spilled loop pointers swap stack slots
+// FUNCTION: GAME 0x10164600
 void GAM_KickTick(float dt)
 {
     for (unsigned int i = 0; i < g_107bf210.m_num; i++)
         if (!g_107bf210.m_recs[i].m_done) {
             g_107bf210.m_recs[i].m_time -= dt;
             if (g_107bf210.m_recs[i].m_time < 0.0f) {
-                g_107bf210.Remove(i);
+                g_107bf210.m_num--;
+                for (unsigned int j = i; j < g_107bf210.m_num; j++)
+                    g_107bf210.m_recs[j] = g_107bf210.m_recs[j + 1];
                 unsigned int max = g_1079e0e8 < g_107bddf0 ? g_1079e0e8 : g_107bddf0;
                 unsigned int n = max < g_107bf210.m_num ? max : g_107bf210.m_num;
                 GAM_SrvUpdate(0, 0, 0, 1, n && n != max - 1);
@@ -350,7 +352,7 @@ public:
     unsigned int m_avg;             // +0x494
 };
 
-// STUB: GAME 0x1016e430 order of the last stores and the pops
+// FUNCTION: GAME 0x1016e430
 int c_GAM_netStat::Estimate(unsigned int now, int down)
 {
     unsigned int sum = 0;
@@ -377,8 +379,10 @@ int c_GAM_netStat::Estimate(unsigned int now, int down)
         m_hist[k] = m_hist[k + 1];
     }
     s >>= 2;
-    m_hist[3] = rate;
-    m_46c = m_avg = s;
+    unsigned int *h = &m_hist[3];
+    *h = rate;
+    m_avg = s;
+    m_46c = s;
     return 1;
 }
 
@@ -414,7 +418,7 @@ void GAM_GetGroup(s_GAM_orderPl **out, unsigned int *count); // 0x100ce4c0
 float GAM_SpeechTime(s_GAM_orderPl *b);             // 0x10118e30
 extern s_GAM_orderPl *g_1080d458;
 
-// STUB: GAME 0x101a2930 store and compare swapped by the scheduler
+// FUNCTION: GAME 0x101a2930
 void GAM_OrderFollow()
 {
     unsigned int n = 6;
@@ -428,7 +432,11 @@ void GAM_OrderFollow()
     for (unsigned int i = 0; i < n; i++) {
         s_GAM_order *b = pl[i]->m_678;
         if (b->m_27c == 1) {
-            b->Follow();
+            int *cc = &b->m_cc4;
+            *cc = 0;
+            if (b->m_328)
+                b->Wake();
+            *cc = 0;
             b->m_238 = 0;
         }
     }

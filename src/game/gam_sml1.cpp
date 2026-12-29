@@ -623,14 +623,18 @@ void c_GAM_aiS::BurstTick()
 extern unsigned char g_1021108c[7][7][2];
 extern unsigned int g_1080be20[7][7];
 
-// STUB: GAME 0x101a8d60 byte handling of the range ends
+// FUNCTION: GAME 0x101a8d60
 void GAM_InitRanges()
 {
+    unsigned int *column;
+    unsigned char *src;
+
     memset(g_1080be20, 0, sizeof(g_1080be20));
 
-    unsigned char *t = &g_1021108c[0][0][1];
-    unsigned int *column = &g_1080be20[0][0];
+    column = &g_1080be20[0][0];
+    src = &g_1021108c[0][0][1];
     do {
+        unsigned char *t = src;
         unsigned int *p = column;
         for (unsigned int j = 0; j < 7; j++, t += 2, p += 7) {
             unsigned int a = t[-1];
@@ -649,7 +653,8 @@ void GAM_InitRanges()
             }
         }
         column++;
-    } while (t < &g_1021108c[0][0][1] + sizeof(g_1021108c));
+        src = t;
+    } while (src < &g_1021108c[0][0][1] + sizeof(g_1021108c));
 }
 
 // STUB: GAME 0x101a9f10 order of the position copy

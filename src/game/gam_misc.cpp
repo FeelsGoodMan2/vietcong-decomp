@@ -912,15 +912,17 @@ int SC_NOD_GetCollision2(s_GAM_col70 *p, int clr)
 extern s_NOD *g_1022fc90;
 void GAM_101c0070(s_NOD *n, int a, int b, int *out, int c, int d); // 0x101c0070
 
-// STUB: GAME 0x101c0170 original keeps 0 in ecx
+// FUNCTION: GAME 0x101c0170
 void SC_MP_GetRecovers(int a, int b, int *c)
 {
-    int x = 0;
-    if (g_1022fc90) {
-        GAM_101c0070(g_1022fc90, a, b, &x, *c, 0);
+    s_NOD *n = g_1022fc90;
+    int x;
+    memset(&x, 0, 4);
+    if (n) {
+        GAM_101c0070(n, a, b, &x, *c, x);
         *c = x;
     } else {
-        *c = 0;
+        *c = x;
     }
 }
 
@@ -1019,14 +1021,14 @@ public:
     int m_f8, m_fc;
 };
 
-// STUB: GAME 0x101c5eb0 original keeps &m_34 in esi
+// FUNCTION: GAME 0x101c5eb0
 void c_GAM_c5eb0::Init()
 {
     m_24 = 1.0f;
     m_28 = 0;
     m_2c = 0;
     m_30 = 0;
-    m_34.Clear();
+    memset(&m_34, 0, 8);
     m_40 = 0;
     m_4c = 0;
     m_bc = 0;
@@ -4050,7 +4052,7 @@ public:
     s_GAM_visItem m_items[1];       // +0x18
 };
 
-// STUB: GAME 0x101939a0 register allocation (n pointer reload)
+// FUNCTION: GAME 0x101939a0
 void c_GAM_visList::Collect(s_GAM_visOut *out, unsigned int *n)
 {
     unsigned int cnt = 0;
@@ -4061,7 +4063,7 @@ void c_GAM_visList::Collect(s_GAM_visOut *out, unsigned int *n)
             out[cnt].m_val = m_items[i].m_val;
             cnt++;
             if (cnt == *n)
-                break;
+                return;
         }
     }
     *n = cnt;
@@ -4888,11 +4890,11 @@ public:
     unsigned int m_0c;
 };
 
-// STUB: GAME 0x10102cf0 16-byte copy register schedule
+// FUNCTION: GAME 0x10102cf0
 void c_GAM_q16::Rewind()
 {
-    s_GAM_q16 *base = m_00;
-    *base = base[m_0c];
+    s_GAM_q16 t = m_00[m_0c];
+    *m_00 = t;
     m_04 = 1;
     m_0c = 0;
 }
@@ -5461,16 +5463,22 @@ static inline void GAM_Cross(const c_Vector3 &a, c_Vector3 v, float &x, float &y
     z = v.y * a.x - v.x * a.y;
 }
 
-// STUB: GAME 0x1012ce30 copied vector: fpu load order differs
+// FUNCTION: GAME 0x1012ce30
 int GAM_MatFromDirUpT(const c_Vector3 *a, const c_Vector3 *b, float *f)
 {
-    GAM_Cross(*a, *b, f[0], f[4], f[8]);
+    c_Vector3 v = *b;
+    float x = v.z * a->y - v.y * a->z;
+    float y = v.x * a->z - v.z * a->x;
+    v.z = v.y * a->x - v.x * a->y;
+    f[0] = x;
     f[1] = a->x;
     f[2] = b->x;
     f[3] = 0.0f;
+    f[4] = y;
     f[5] = a->y;
     f[6] = b->y;
     f[7] = 0.0f;
+    f[8] = v.z;
     f[9] = a->z;
     f[10] = b->z;
     f[11] = 0.0f;
@@ -5721,7 +5729,7 @@ public:
     void (*m_0c)(s_GAM_cbMsg *msg);
 };
 
-// STUB: GAME 0x10111a20 we cache v in ebp, original reloads it
+// STUB: GAME 0x10111a20 v is reloaded from the stack for each message; it matched only with an uninitialised local
 void c_GAM_cbHook::Fire(int v)
 {
     s_GAM_cbMsg msg;
@@ -8029,11 +8037,20 @@ inline void GNET_CLN_DelConn()
     }
 }
 
-// STUB: GAME 0x1014ccc0 ours caches zero in edi; the original uses immediates
+// FUNCTION: GAME 0x1014ccc0
 void GNET_CLN_delete_dummy_player()
 {
+    c_GAM_dummyConn *p;
     GAM_10003180("gnet1.1");
-    GNET_CLN_DelConn();
+    if (g_107c0f54) {
+        g_107c0f54->Func_1016e190();
+        p = g_107c0f54;
+        if (p) {
+            p->~c_GAM_dummyConn();
+            operator delete(p);
+            g_107c0f54 = 0;
+        }
+    }
     GAM_10003180("gnet1.2");
     if (g_107c0f4c) {
         GAM_10003180("gnet1.3");
@@ -8045,7 +8062,9 @@ void GNET_CLN_delete_dummy_player()
         }
     }
     GAM_10003180("gnet1.6");
-    GNET_CLN_ClearIds();
+    g_107c0f50 = 0;
+    g_107c0f4c = 0;
+    *(float *)&g_107c0f48 = 0.0f;
     GAM_10003180("gnet1.6");
 }
 

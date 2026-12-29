@@ -215,7 +215,7 @@ inline c_ED_matC ED_MatMul(const c_ED_matC &a, const c_ED_matC &b)
     return r;
 }
 
-// STUB: GAME 0x10041dc0 fmul operand order in the inner loop
+// FUNCTION: GAME 0x10041dc0
 void c_ED_matC::Translate(float x, float y, float z)
 {
     c_ED_matC t;
@@ -225,7 +225,15 @@ void c_ED_matC::Translate(float x, float y, float z)
     t.m[3][0] = x;
     t.m[3][1] = y;
     t.m[3][2] = z;
-    *this = ED_MatMul(*this, t);
+    c_ED_matC r;
+    r.Zero();
+    const c_ED_matC *a = this;
+    const c_ED_matC *b = &t;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++)
+                r.m[i][j] += b->m[k][j] * a->m[i][k];
+    *this = r;
 }
 
 extern int g_1022cb18, g_1022cb1c, g_1022cb20, g_1022cb24, g_1022cb28, g_1022cb2c, g_1022cb30, g_1022cb34, g_1022cb3c, g_1022cb40;

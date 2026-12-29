@@ -142,7 +142,16 @@ extern unsigned char *g_10efcedc;
 extern int g_10efcee0;
 extern int g_10efcee4;
 
-// STUB: LOGS 0x1009abe0 desc store order
+static __forceinline void NspSendBye(ulong id, void *data, int len)
+{
+    s_NspDesc d;
+    d.m_data = data;
+    d.m_len = len;
+    d.m_c = 1;
+    g_10efce64(0x100, id, &d);
+}
+
+// FUNCTION: LOGS 0x1009abe0
 ulong NSP_Server_Close()
 {
     LG(3, "NSP_Server_Close()");
@@ -154,11 +163,7 @@ ulong NSP_Server_Close()
             LOG_10099b60(g_10efce44[i].m_id, 0);
             g_10efcedc[0] = 6;
             *(unsigned short *)(g_10efcedc + 1) = (unsigned short)g_10efce44[i].m_id;
-            s_NspDesc d;
-            d.m_data = (void *)g_10efce20;
-            d.m_len = g_10efce80 + 3;
-            d.m_c = 1;
-            g_10efce64(0x100, g_10efce44[i].m_id, &d);
+            NspSendBye(g_10efce44[i].m_id, (void *)g_10efce20, g_10efce80 + 3);
         }
     BES_FREE(*(void **)&g_10efce20);
     BES_FREE(g_10efce44);

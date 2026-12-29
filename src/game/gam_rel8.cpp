@@ -233,7 +233,7 @@ void GAM_SaveStatics(char *buf, unsigned int *num, unsigned int *size)
     *num = n;
 }
 
-// STUB: GAME 0x100cf820 data pointer computed before the test of the second argument in the original
+// FUNCTION: GAME 0x100cf820
 int GAM_LoadStatics(char *buf, s_GAM_2a8e *old)
 {
     char *start = buf;
@@ -261,8 +261,8 @@ int GAM_LoadStatics(char *buf, s_GAM_2a8e *old)
             o->m_do->m_body->m_0c = 1.0f;
             buf += size;
             s_PHS_do_static *st = &o->m_do->m_body->m_new;
-            *st = *(s_PHS_do_static *)buf;
-            o->m_do->m_body->m_cur = *st;
+            memcpy(st, buf, sizeof(s_PHS_do_static));
+            memcpy(&o->m_do->m_body->m_cur, st, sizeof(s_PHS_do_static));
             PHS_SetObjectStatic(o->m_do, (s_PHS_do_static *)buf, (s_PHS_do_static *)buf, 1.0f);
             o->m_38 = 1;
         } else

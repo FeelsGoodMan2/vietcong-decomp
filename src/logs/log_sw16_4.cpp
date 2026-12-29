@@ -575,10 +575,11 @@ inline unsigned long XBES_get_XNOD_index(s_NOD *n)
     return 0;
 }
 
-// STUB: LOGS 0x10011970 load order of two globals after the call
+// FUNCTION: LOGS 0x10011970
 void XBES_Remove_Scene(s_NOD *n)
 {
     unsigned long i = XBES_get_XNOD_index(n);
+    s_XNOD *a = g_1018c9b4;
     if (!--g_1018c9b0) {
         BES_FREE(g_1018c9b4);
     } else

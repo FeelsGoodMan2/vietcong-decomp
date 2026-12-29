@@ -349,7 +349,7 @@ uint LOG_100962b0()
     return 0;
 }
 
-// STUB: LOGS 0x10096460 position of the redundant null test after the node search
+// FUNCTION: LOGS 0x10096460
 uint LOG_10096460(void *h, void *player, s_NetParams *p)
 {
     if (!g_10efce00)
@@ -363,13 +363,20 @@ uint LOG_10096460(void *h, void *player, s_NetParams *p)
     }
     c->m_timeout = p->m_timeout;
     if (c->m_isServer) {
-        s_Dp8Node *n = DP8_FindNode(c, player);
-        if (!n) {
-            if (g_10efce00)
-                LOG_10092a40(h, 1);
-            NET_Trace("!NET_DP8_SetTrafficParams(0x%04d) #2", h);
-            return 3;
+        s_Dp8Node *n = c->m_nodes;
+        while (n) {
+            if (n->m_id == player)
+                goto success;
+            n = n->m_next;
         }
+    fail:
+        if (g_10efce00)
+            LOG_10092a40(h, 1);
+        NET_Trace("!NET_DP8_SetTrafficParams(0x%04d) #2", h);
+        return 3;
+    success:
+        if (!n)
+            goto fail;
         n->m_timeout = p->m_timeout;
     }
     r = DP8_Unlock(h);

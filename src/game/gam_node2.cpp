@@ -276,7 +276,7 @@ public:
     unsigned int m_num;             // +0x1b8
 };
 
-// STUB: GAME 0x10024ef0 count loaded before the index
+// STUB: GAME 0x10024ef0 count loaded before the index; matched only with a doubled test
 int c_GAM_blkList::SetBlock(unsigned int i, const s_GAM_blk30 *src, int unused)
 {
     if (!src)
@@ -441,11 +441,14 @@ struct s_GAM_hvec {
 
 static const c_GAM_vec3f g_vecZero(0.0f, 0.0f, 0.0f);
 
-// STUB: GAME 0x100499d0 zero result written through a temporary
+// FUNCTION: GAME 0x100499d0
 c_GAM_vec3f GAM_Dehomogenize(const s_GAM_hvec *h)
 {
-    if (!h)
-        return g_vecZero;
+    if (!h) {
+        c_GAM_vec3f z;
+        memset(&z, 0, sizeof(z));
+        return z;
+    }
     c_GAM_vec3f r;
     float inv = 1.0f / h->m_3c;
     r.x = inv * h->m_30;
@@ -1264,12 +1267,19 @@ public:
     int Handle(unsigned int code, int a, int b);    // 0x10018590
 };
 
-// STUB: GAME 0x10018590 return-1 block placed last in original
+// FUNCTION: GAME 0x10018590
 int c_GAM_hnode2::Handle(unsigned int code, int a, int b)
 {
-    if (code >= 0x10 && code <= 0x11 && Func_100185e0(code, a, b))
+    if (code < 0x10)
+        goto base;
+    if (code > 0x11)
+        goto base;
+    if (0 == Func_100185e0(code, a, b)) {
+base:
+        return Func_10001b70(code, a, b);
+    } else {
         return 1;
-    return Func_10001b70(code, a, b);
+    }
 }
 
 struct s_GAM_stamp {

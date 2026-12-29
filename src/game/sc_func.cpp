@@ -1537,24 +1537,34 @@ int SC_PC_GetPos(c_Vector3 *out)
     return 0;
 }
 
-// STUB: GAME 0x101b91b0 register choice (player kept in ecx)
+static __forceinline void DisableC8(c_GAM_player *p, int on, unsigned long bit)
+{
+    unsigned long f = p->m_c8;
+    if (on)
+        f &= ~bit;
+    else
+        f |= bit;
+    p->m_c8 = f;
+}
+
+// FUNCTION: GAME 0x101b91b0
 void SC_PC_EnableExit(int on)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_EnableExit() failed");
         return;
     }
-    g_curPlayer->SetC8Flag(on, 0x10);
+    DisableC8(g_curPlayer, on, 0x10);
 }
 
-// STUB: GAME 0x101b91f0 register choice (player kept in ecx)
+// FUNCTION: GAME 0x101b91f0
 void SC_PC_EnableEnter(int on)
 {
     if (!g_curPlayer) {
         COM_message("SC_PC_EnableEnter() failed");
         return;
     }
-    g_curPlayer->SetC8Flag(on, 0x20);
+    DisableC8(g_curPlayer, on, 0x20);
 }
 
 // FUNCTION: GAME 0x101ba090
@@ -3415,16 +3425,34 @@ void SC_P_Ai_SetBattleMode(s_SC_plHandle *h, int mode)
     h->m_pl->m_678->SetMode(v, 0);
 }
 
-// STUB: GAME 0x101b9230 eax/ecx swap
-void SC_PC_EnableRadioBreak(int on)
+static __forceinline void SetC8Bit(c_GAM_player *p, int on, unsigned long bit)
 {
-    g_curPlayer->EnableC8Bit(on, 0x800, "SC_PC_EnableRadioBreak() failed");
+    unsigned long f = p->m_c8;
+    if (on)
+        f |= bit;
+    else
+        f &= ~bit;
+    p->m_c8 = f;
 }
 
-// STUB: GAME 0x101b92c0 eax/ecx swap
+// FUNCTION: GAME 0x101b9230
+void SC_PC_EnableRadioBreak(int on)
+{
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableRadioBreak() failed");
+        return;
+    }
+    SetC8Bit(g_curPlayer, on, 0x800);
+}
+
+// FUNCTION: GAME 0x101b92c0
 void SC_PC_EnableFlashLight(int on)
 {
-    g_curPlayer->EnableC8Bit(on, 0x10000, "SC_PC_EnableFlashLight() failed");
+    if (!g_curPlayer) {
+        COM_message("SC_PC_EnableFlashLight() failed");
+        return;
+    }
+    SetC8Bit(g_curPlayer, on, 0x10000);
 }
 
 // FUNCTION: GAME 0x1013ac30
@@ -4275,7 +4303,7 @@ struct s_SC_viewAnim {
 // GLOBAL: GAME 0x10777650
 s_SC_viewAnim g_10777650;
 
-// STUB: GAME 0x101b9400 first r->m_04 load goes to edx instead of eax (99%)
+// FUNCTION: GAME 0x101b9400
 void SC_SetViewAnimEx(char *file, int a, int b, int c, s_SC_vaEnt *e)
 {
     g_10777650.Reset();
@@ -4297,7 +4325,8 @@ void SC_SetViewAnimEx(char *file, int a, int b, int c, s_SC_vaEnt *e)
             COM_message("SC_SetViewAnimEx() - link_nod [%s] is not an entity", e->m_name);
             g_10777650.m_90 = 0;
         }
-        g_10777650.m_94 = GAM_10032b80(r->m_04, a);
+        void *m4 = r->m_04;
+        g_10777650.m_94 = GAM_10032b80(m4, a);
         r = (s_GAM_cfc60 *)r->m_04;
         g_10777650.m_98 = GAM_10032b80(r, b);
     } else

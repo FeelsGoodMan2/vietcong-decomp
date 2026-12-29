@@ -218,11 +218,12 @@ c_GAM_ply8b *c_GAM_ai8::FindMine(float best, float r, c_Vector3 *pos)
     return res;
 }
 
-// STUB: GAME 0x101a9fb0 one register differs in the eye position call
+// FUNCTION: GAME 0x101a9fb0
 void c_GAM_ai8::ForceLook(c_Vector3 *at, int mode, int pitch, int id)
 {
     c_Vector3 eye;
-    if (!m_0->GetEyePos(&eye))
+    c_ske_skelet **sk = m_0->m_378;
+    if (!COM_MSHDEF_GetEyeWorldPos(*sk, &eye))
         eye = m_0->GetNeckPos();
     float x = at->x - eye.x;
     float y = at->y - eye.y;

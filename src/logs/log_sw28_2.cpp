@@ -523,10 +523,26 @@ static inline void LookBack()
         g_1036d044 = (g_1036d044 + 2) % 100;
 }
 
-// STUB: LOGS 0x10042120 ebx/edi swapped
+// FUNCTION: LOGS 0x10042120
 void CNS_HistoryLookBack()
 {
-    LookBack();
+    int i, old;
+    if (!g_1036ce90)
+        return;
+    old = g_1036d044;
+    for (i = 1; i < g_1036d03c; i++) {
+        if (g_1036d044 == g_1036ca70) {
+            g_1036d044 = old;
+            return;
+        }
+        g_1036d044 = (g_1036d044 + 99) % 100;
+    }
+    if (g_1036d044 == g_1036ca70) {
+        g_1036d044 = old;
+        return;
+    }
+    if (g_1036ca6c == 1 && g_1036d04c >= g_1036d03c)
+        g_1036d044 = (g_1036d044 + 2) % 100;
 }
 
 static inline void LookNext()
@@ -564,7 +580,7 @@ int CNS_HistoryLookIndex()
     return i;
 }
 
-// STUB: LOGS 0x10042260 mov eax,esi before cmp
+// FUNCTION: LOGS 0x10042260
 void CNS_KeyPressed(int c)
 {
     int i;
@@ -573,8 +589,13 @@ void CNS_KeyPressed(int c)
     if (c != 13 && c != 10 && (c < 32 || c > 126))
         return;
     if (c != 13 && c != 10 && c != 0) {
-        for (i = g_1036ca74; i > g_1036d040; i--)
-            g_1036d5e4[i] = g_1036d5e4[i - 1];
+        i = g_1036ca74;
+        if (g_1036ca74 > g_1036d040) {
+            do {
+                g_1036d5e4[i] = g_1036d5e4[i - 1];
+                i--;
+            } while (i > g_1036d040);
+        }
         g_1036d5e4[g_1036d040] = c;
         g_1036d040++;
         g_1036ca74++;

@@ -37,7 +37,7 @@ int LOG_100f7810(c_Vector3 *p, int max, s_SDWlights *o); // 0x100f7810
 int LOG_100f85c0(c_cface *f, int n, s_sphere *s, c_Vector3 *p, float r, float k, float a, float b, float c, s_Vert_xyzdif *out, int max); // 0x100f85c0
 void LOG_10077760(s_point *a, s_point *b, int base, int *buf, int maxSide); // 0x10077760
 
-// STUB: LOGS 0x100f95f0 k argument branches and loop counter store order
+// FUNCTION: LOGS 0x100f95f0
 int LOG_100f95f0(c_cface *f, int n, s_sphere *s, float a, float b, float c, int k, s_Vert_xyzdif *out, int max)
 {
     static s_SDWlights lights;
@@ -46,10 +46,12 @@ int LOG_100f95f0(c_cface *f, int n, s_sphere *s, float a, float b, float c, int 
         LOG_100f7810((c_Vector3 *)s, k, &lights);
     else
         LOG_100f7810((c_Vector3 *)s, 20, &lights);
-    for (int i = 0; i < lights.m_n; i++) {
-        total += LOG_100f85c0(f, n, s, &lights.m_pos[i], lights.m_r[i], lights.m_k[i], a, b, c, &out[total], max - total);
-        if (total >= max)
-            break;
+    if (lights.m_n > 0) {
+        for (int i = 0; i < lights.m_n; i++) {
+            total += LOG_100f85c0(f, n, s, &lights.m_pos[i], lights.m_r[i], lights.m_k[i], a, b, c, &out[total], max - total);
+            if (total >= max)
+                break;
+        }
     }
     lights.m_n = 0;
     return total;

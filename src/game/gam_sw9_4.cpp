@@ -98,7 +98,12 @@ inline c_GAM_mpPl *GAM_MpPl(int id)
     return 0;
 }
 
-// STUB: GAME 0x10154800 order of the last short store and the id load
+static __forceinline int MpPlId(const c_GAM_mpPl *s)
+{
+    return s->m_id;
+}
+
+// FUNCTION: GAME 0x10154800
 void c_GAM_mpPl::Capture()
 {
     c_GAM_player *p = m_ply;
@@ -124,7 +129,7 @@ void c_GAM_mpPl::Capture()
     else
         m_164 = 0;
     m_162 = p->Get_328State();
-    s_GAM_mwp *w = GetMwp();
+    s_GAM_mwp *w = GAM_MWP_FindA4(MpPlId(this));
     if (w) {
         m_128 = w->m_c8;
         m_12c = w->Get_9c();

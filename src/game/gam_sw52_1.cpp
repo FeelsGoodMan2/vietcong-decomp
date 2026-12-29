@@ -105,26 +105,46 @@ extern char g_10224468[260];
 __declspec(dllimport) int InitTrackBarControl(HINSTANCE hInst);
 BOOL CALLBACK GAM_CamDlgProc(HWND h, UINT m, WPARAM w, LPARAM l); // 0x1002f090
 
-// STUB: GAME 0x10030f50 rep stosd scheduled before scalar zero stores
+// FUNCTION: GAME 0x10030f50
 void GAM_CAM_Init() {
-    g_10224334 = g_10779290;
-    g_10224338 = 1;
-    g_1022433c = 1;
-    g_10224340 = 1;
-    g_10224348 = 1;
-    g_10224320 = 0;
-    g_10224344 = 0;
-    g_1022435c = 100.0f;
-    g_10224360 = 0.0f;
-    g_10224358 = 0;
-    g_1022434c = 0;
-    g_10224350 = 0;
-    g_10224330 = 0;
-    memset(g_10224364, 0, sizeof(g_10224364));
-    memset(g_10224468, 0, sizeof(g_10224468));
-    g_10224324 = 0;
-    g_10224328 = 0;
-    g_1022432c = 0;
+    struct Cam {
+        HWND h20;
+        int i24;
+        int i28;
+        HWND h2c;
+        int i30;
+        int i34;
+        int i38;
+        int i3c;
+        int i40;
+        int i44;
+        int i48;
+        int i4c;
+        int i50;
+        int i54;
+        int i58;
+        float f5c;
+        float f60;
+        char a64[260];
+        char b68[260];
+    };
+    Cam *c = (Cam *)&g_10224320;
+    c->i34 = g_10779290;
+    c->i38 = 1;
+    c->i3c = 1;
+    c->i40 = 1;
+    c->i48 = 1;
+    c->h20 = 0;
+    c->i44 = 0;
+    c->f5c = 100.0f;
+    c->f60 = 0.0f;
+    c->i58 = 0;
+    c->i4c = 0;
+    c->i50 = 0;
+    c->i30 = 0;
+    memset(c->a64, 0, 260);
+    memset(c->b68, 0, 260);
+    memset(&g_10224324, 0, 12);
     InitTrackBarControl(g_1077748c->GetHInst());
     g_10224320 = CreateDialogParamA(
         g_1077748c->GetHInst(),

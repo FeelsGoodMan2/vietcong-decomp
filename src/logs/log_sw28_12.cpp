@@ -170,7 +170,7 @@ s_LogPoly *LOG_1004f6f0(s_LogPolyVert *v)
     return p;
 }
 
-// STUB: LOGS 0x1004f740 ebx/ebp swapped
+// FUNCTION: LOGS 0x1004f740
 int LOG_1004f740(s_LogPoly *p)
 {
     s_LogPoly *t;
@@ -180,7 +180,7 @@ int LOG_1004f740(s_LogPoly *p)
         t = p;
         p = *next;
         VertsFree(t->m_verts);
-        *next = g_1036f7cc;
+        t->m_next = g_1036f7cc;
         g_1036f7cc = t;
         g_1036f7c4++;
     }

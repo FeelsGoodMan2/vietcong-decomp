@@ -715,7 +715,7 @@ inline c_Vector3 V_SubV(const c_Vector3 &a, c_Vector3 b)
     return r;
 }
 
-// STUB: GAME 0x10188880 animation id stored before the direction
+// FUNCTION: GAME 0x10188880
 int c_GAM_plP::Knock(s_sphere *s)
 {
     if (!s)
@@ -741,7 +741,8 @@ int c_GAM_plP::Knock(s_sphere *s)
     d.z += 0.55f;
 
     float scale = s->radius * 1.5f;
-    m_dc.Set(d.x * scale, d.y * scale, d.z * scale);
+    c_Vector3 *dc = &m_dc;
+    *dc = d * scale;
     PX->m_638 = 7;
     return 1;
 }

@@ -1032,12 +1032,12 @@ void COM_LADDER_Tree_Release()
     g_110a5088 = 0;
 }
 
-// STUB: LOGS 0x10135ca0 eax/edx swapped
+// FUNCTION: LOGS 0x10135ca0
 c_BES_Ladder *COM_FindLadder(char *name)
 {
     for (unsigned int i = 0; i < g_110a5088; i++) {
-        s_NOD *n = *g_110c9c34[i].m_lad->m_data;
-        if (COM_TXT_strings_same(n->m_name, name))
+        s_NOD **p = g_110c9c34[i].m_lad->m_data;
+        if (COM_TXT_strings_same((*p)->m_name, name))
             return g_110c9c34[i].m_lad;
     }
     return 0;

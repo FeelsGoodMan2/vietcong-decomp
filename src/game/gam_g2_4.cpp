@@ -146,19 +146,18 @@ void c_GAM_10777d28::Func_101366b0()
     m_10 = 0.0f;
 }
 
-// STUB: GAME 0x10136800 VC6 caches zero in edx for m_10 store
+// FUNCTION: GAME 0x10136800
 void c_GAM_10777d28::Func_10136800()
 {
-    if (m_00 == 1 || m_08)
-        return;
-    m_08 = 3;
-    if (m_04 == 3) {
-        m_0c = 1.0f;
+    if (m_00 != 1 && !m_08) {
+        m_08 = 3;
+        if (m_04 == 3)
+            m_0c = 1.0f;
+        else
+            m_0c = 6.0f;
         m_10 = 0.0f;
         return;
     }
-    m_0c = 6.0f;
-    m_10 = 0.0f;
 }
 
 // FUNCTION: GAME 0x1013e320

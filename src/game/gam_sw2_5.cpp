@@ -588,9 +588,10 @@ public:
     s_ED_animEv *m_4;
 };
 
-// STUB: GAME 0x10085ff0 late saves of ebx and ebp after the exist test
+// FUNCTION: GAME 0x10085ff0
 void c_ED_ANM_stg::LoadEvents(char *name)
 {
+    unsigned int i;
     if (BF_FileExist(name)) {
     int ver;
     void *f = BF_FileOpen(name, 0);
@@ -600,8 +601,7 @@ void c_ED_ANM_stg::LoadEvents(char *name)
         break;
     default:
         COM_message("c_ED_ANM_stg::LoadEvents: unsopported version: %s", name);
-        BF_FileClose(f);
-        return;
+        goto bad;
     }
     BF_FileRead(f, &m_0, 4);
     if (m_4) {
@@ -609,7 +609,7 @@ void c_ED_ANM_stg::LoadEvents(char *name)
         m_4 = 0;
     }
     m_4 = (s_ED_animEv *)HeapAlloc(g_1077774c, 0, m_0 * sizeof(s_ED_animEv));
-    for (unsigned int i = 0; i < m_0; i++) {
+    for (i = 0; i < m_0; i++) {
         BF_FileRead(f, m_4[i].m_0, 0x10);
         BF_FileRead(f, &m_4[i].m_14, 4);
         BF_FileRead(f, &m_4[i].m_10, 4);
@@ -618,6 +618,7 @@ void c_ED_ANM_stg::LoadEvents(char *name)
         BF_FileRead(f, &m_4[i].m_24, 4);
         BF_FileRead(f, &m_4[i].m_1c, 4);
     }
+bad:
     BF_FileClose(f);
     }
 }

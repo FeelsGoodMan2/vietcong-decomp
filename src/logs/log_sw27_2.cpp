@@ -919,7 +919,20 @@ inline c_Matrix MatMul(c_Matrix &a, c_Matrix &b)
     return r;
 }
 
-// STUB: LOGS 0x10092320 operand order in the matrix product loop
+static __forceinline c_Matrix MatMulSwap(c_Matrix &a, c_Matrix &b)
+{
+    c_Matrix r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++) {
+                float bk = b(k, j);
+                r(i, j) += bk * a(i, k);
+            }
+    return r;
+}
+
+// FUNCTION: LOGS 0x10092320
 void COM_MSHDEF_SetMatricesPointers(c_ske_skelet *s, c_Matrix **m, unsigned long *n)
 {
     unsigned int cnt = *n > s->m_n ? s->m_n : *n;
@@ -932,7 +945,7 @@ void COM_MSHDEF_SetMatricesPointers(c_ske_skelet *s, c_Matrix **m, unsigned long
             s_BON *c = b->m_88;
             if (!c)
                 c = b;
-            g_10ef8c70[i] = MatMul(b->m_info->m_18, c->m_1c);
+            g_10ef8c70[i] = MatMulSwap(b->m_info->m_18, c->m_1c);
             m[i] = &g_10ef8c70[i];
         }
     }

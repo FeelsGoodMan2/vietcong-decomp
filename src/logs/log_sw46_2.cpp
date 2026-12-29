@@ -73,7 +73,7 @@ public:
 
 extern c_RenDev *g_1036f8a0;
 
-// STUB: LOGS 0x10076040 order of the last copies
+// FUNCTION: LOGS 0x10076040
 void LOG_10076040(int id, s_RenInfo *d)
 {
     s_RenInfo t;
@@ -84,9 +84,7 @@ void LOG_10076040(int id, s_RenInfo *d)
     d->m_c.x = t.m_c.x;
     d->m_c.y = t.m_c.y;
     d->m_c.z = t.m_c.z;
-    d->m_a.x = t.m_b.x;
-    d->m_a.y = t.m_b.y;
-    d->m_a.z = t.m_b.z;
+    d->m_a = t.m_b;
 }
 
 struct s_ListNode {

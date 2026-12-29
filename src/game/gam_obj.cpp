@@ -2356,10 +2356,15 @@ public:
     int Handle(unsigned int a, int b, int c);       // 0x1000f530
 };
 
-// STUB: GAME 0x1000f530 range check branches laid out differently
+static __forceinline bool RangeMiss(c_GAM_rangeNode *self, unsigned int a, int b, int c)
+{
+    return a < 0x10 || a > 0x11 || !self->Func_1000fa70(a, b, c);
+}
+
+// FUNCTION: GAME 0x1000f530
 int c_GAM_rangeNode::Handle(unsigned int a, int b, int c)
 {
-    if (a < 0x10 || a > 0x11 || !Func_1000fa70(a, b, c))
+    if (RangeMiss(this, a, b, c))
         return Func_10001b70(a, b, c);
     return 1;
 }
@@ -3210,7 +3215,7 @@ void c_GAM_selBox::Apply(s_GAM_selSt *s)
 int g_1071bb00;
 int GAM_10023cb0(int a, int b, int c);              // 0x10023cb0
 
-// STUB: GAME 0x100e40e0 second track kept in edi, first track pointer not reloaded
+// FUNCTION: GAME 0x100e40e0
 void GAM_Music_Release()
 {
     if (!g_1071bbd0)
@@ -3219,12 +3224,22 @@ void GAM_Music_Release()
     g_1071bbd4 |= 0x20;
     if (g_1071bbd4 & 1)
         SNDS_Music_Stop(g_1071bbac);
-    delete g_1071baac;
+    c_GAM_music *p = g_1071baac;
+    if (p) {
+        delete p;
+        p = g_1071baac;
+    }
     if (g_1071bbd4 & 2) {
-        delete g_1071bb6c;
-        g_1071bb6c = NULL;
-        delete g_1071baac;
-        g_1071baac = NULL;
+        c_GAM_music *q = g_1071bb6c;
+        if (q) {
+            delete q;
+            p = g_1071baac;
+        }
+        g_1071bb6c = 0;
+        if (p) {
+            delete p;
+            g_1071baac = 0;
+        }
     }
     g_1071bbd0 = 0;
 }

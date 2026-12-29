@@ -86,7 +86,7 @@ struct st_img_imageinfo {
 int IMG_LoadImage(char *name, st_img_imageinfo *info); // 0x10068350
 void IMG_Free(void *p); // 0x10067640
 
-// STUB: LOGS 0x10139030 store order
+// FUNCTION: LOGS 0x10139030
 void COM_DrawImageHDC(HDC dc, char *name, int x, int y)
 {
     st_img_imageinfo info;
@@ -110,12 +110,16 @@ void COM_DrawImageHDC(HDC dc, char *name, int x, int y)
     bmi.bmiHeader.biHeight = info.m_h;
     bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biBitCount = 24;
+    bmi.bmiHeader.biClrImportant = 0;
+    bmi.bmiHeader.biClrUsed = 0;
     bmi.bmiHeader.biCompression = 0;
-    bmi.bmiHeader.biSizeImage = info.m_w * info.m_h * 3;
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biHeight = info.m_h;
     bmi.bmiHeader.biXPelsPerMeter = 0;
     bmi.bmiHeader.biYPelsPerMeter = 0;
-    bmi.bmiHeader.biClrUsed = 0;
-    bmi.bmiHeader.biClrImportant = 0;
+    bmi.bmiHeader.biWidth = info.m_w;
+    bmi.bmiHeader.biSizeImage = info.m_w * info.m_h * 3;
     StretchDIBits(dc, x, y, info.m_w, info.m_h, 0, 0, info.m_w, info.m_h, bits, &bmi, DIB_RGB_COLORS, SRCCOPY);
     if (bits)
         HeapFree(g_110cb9f0, 0, bits);
@@ -166,7 +170,7 @@ int COM_BMP_Save(char *name, void *data, ulong w, ulong h, ulong bpp)
     return 1;
 }
 
-// STUB: LOGS 0x10139660 register allocation
+// FUNCTION: LOGS 0x10139660
 void COM_DisplayImage(char *name)
 {
     st_img_imageinfo info;
@@ -185,17 +189,17 @@ void COM_DisplayImage(char *name)
         }
     }
     BITMAPINFO bmi;
+    bmi.bmiHeader.biBitCount = 24;
+    bmi.bmiHeader.biClrImportant = 0;
+    bmi.bmiHeader.biClrUsed = 0;
+    bmi.bmiHeader.biCompression = 0;
+    bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biSizeImage = info.m_w * info.m_h * 3;
     bmi.bmiHeader.biWidth = info.m_w;
     bmi.bmiHeader.biHeight = info.m_h;
-    bmi.bmiHeader.biPlanes = 1;
-    bmi.bmiHeader.biBitCount = 24;
-    bmi.bmiHeader.biCompression = 0;
-    bmi.bmiHeader.biSizeImage = info.m_w * info.m_h * 3;
     bmi.bmiHeader.biXPelsPerMeter = 0;
     bmi.bmiHeader.biYPelsPerMeter = 0;
-    bmi.bmiHeader.biClrUsed = 0;
-    bmi.bmiHeader.biClrImportant = 0;
     HDC dc = GetDC(g_1036f8a0->GetHWnd());
     RECT rc;
     GetWindowRect(g_1036f8a0->GetHWnd(), &rc);

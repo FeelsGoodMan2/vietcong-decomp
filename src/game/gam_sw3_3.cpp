@@ -252,31 +252,36 @@ extern HWND g_1022c8e4;
 void GAM_SndList_Add(char *dir, struct _finddata_t *fd); // 0x10093de0
 void GAM_10037570(char *dir, char *mask, void (*cb)(char *, struct _finddata_t *)); // 0x10037570
 
-// STUB: GAME 0x10093eb0 ebx is saved only inside the command case
+static __forceinline void EdCmd(HWND h, WPARAM wp)
+{
+    switch (LOWORD(wp)) {
+    case 2:
+        EndDialog(h, 0);
+        return;
+    case 1: {
+        int i = SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0);
+        if (i == -1) {
+            COM_message("ERROR: No sound file selected.");
+            return;
+        }
+        s_ED_sndIt *s;
+        for (s = g_1054ee5c; s; s = s->m_8)
+            if (s->m_0 == i)
+                break;
+        SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, i, (LPARAM)g_10393990->m_0);
+        g_10393990->m_4 = s->m_4;
+        EndDialog(h, 1);
+        break;
+    }
+    }
+}
+
+// FUNCTION: GAME 0x10093eb0
 BOOL CALLBACK ED_SndSelProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
     case WM_COMMAND:
-        switch (LOWORD(wp)) {
-        case 2:
-            EndDialog(h, 0);
-            return 0;
-        case 1: {
-            int i = SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0);
-            if (i == -1) {
-                COM_message("ERROR: No sound file selected.");
-                return 0;
-            }
-            s_ED_sndIt *s;
-            for (s = g_1054ee5c; s; s = s->m_8)
-                if (s->m_0 == i)
-                    break;
-            SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, i, (LPARAM)g_10393990->m_0);
-            g_10393990->m_4 = s->m_4;
-            EndDialog(h, 1);
-            break;
-        }
-        }
+        EdCmd(h, wp);
         break;
     case WM_INITDIALOG:
         g_10393990 = (s_ED_sndSel *)lp;

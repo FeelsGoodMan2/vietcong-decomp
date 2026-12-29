@@ -92,20 +92,23 @@ extern s_LMG_app *g_10372924;
 void LOG_1006f590(); // 0x1006f590
 void LOG_1007bf80(unsigned int start, unsigned int end); // 0x1007bf80
 
-// STUB: LOGS 0x1007c050 register allocation (emutest OK)
+// FUNCTION: LOGS 0x1007c050
 void LOG_1007c050()
 {
-    char unnamed[12] = "* unnamed *";
-    s_LM_face *f = g_10372924->m_6c->m_arr;
     s_NameList *last = 0;
+    s_LM_face *f = g_10372924->m_6c->m_arr;
     unsigned int start;
     unsigned int i;
-    for (i = 0; i < g_10372924->m_6c->m_n; i++, f++) {
+    char unnamed[12] = "* unnamed *";
+    for (i = 0; i < g_10372924->m_6c->m_n; f++, i++) {
         if (last == f->m_138->m_18)
             continue;
         if (f->m_138->m_density > 64.0f) {
-            const char *name = f->m_138->m_18->m_first->Name();
-            if (!name)
+            s_Name *nm = f->m_138->m_18->m_first;
+            const char *name;
+            if (nm->m_name)
+                name = nm->m_name;
+            else
                 name = unnamed;
             sprintf(g_10372924->m_msg, "%s density %3.2f -> 64.00", name, f->m_138->m_density);
             f->m_138->m_density = 64.0f;

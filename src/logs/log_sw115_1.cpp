@@ -435,15 +435,23 @@ static inline unsigned int LOG_BurnCollect(s_sphere *s, unsigned int max)
     return n;
 }
 
-// STUB: LOGS 0x10026ed0 register allocation
+// FUNCTION: LOGS 0x10026ed0
 void COM_BURNLIGHT_DoTick(float dt)
 {
     static s_BurnSpheres spheres;
     g_10249fdc -= dt;
     if (g_10249fdc < 0.0f) {
         g_10249fdc = 2.0f;
-        unsigned int n = LOG_BurnCollect((s_sphere *)spheres.m_s, 100);
-        g_10249fe0.M_100268b0((s_sphere *)spheres.m_s, n);
+        unsigned int k = 100;
+        unsigned int n = 0;
+        unsigned int i;
+        for (i = 0; i < g_1024a018; i++) {
+            if (!g_10245fd8[i]->GetSpheres((s_sphere *)spheres.m_s, &n, 100))
+                goto got;
+        }
+        k = n;
+    got:
+        g_10249fe0.M_100268b0((s_sphere *)spheres.m_s, k);
     }
     g_10249fe0.M_10026bd0(dt);
     if ((GetKeyState('Q') & 0x4000) && (GetKeyState('P') & 0x4000)) {

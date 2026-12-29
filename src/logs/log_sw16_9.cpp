@@ -331,7 +331,7 @@ inline char *BFfindNext(s_BF_FindFile *ff)
     return 0;
 }
 
-// STUB: LOGS 0x1001d3e0 eax/ecx swap in the inlined FindNextFile
+// FUNCTION: LOGS 0x1001d3e0
 char *BF_FindFirstFileBF(char *mask, int sub, s_BF_FindFile *ff)
 {
     char buf[260];
@@ -348,11 +348,11 @@ char *BF_FindFirstFileBF(char *mask, int sub, s_BF_FindFile *ff)
         return 0;
     if (ff->m_buf) {
         if (ff->m_pos < ff->m_size) {
+            unsigned int b = (unsigned int)ff->m_buf;
             unsigned int p = ff->m_pos;
-            unsigned int len = ff->m_buf[p];
-            char *s = (char *)ff->m_buf + p + 1;
+            unsigned int len = *(unsigned char *)(p + b);
             ff->m_pos = p + len + 2;
-            return s;
+            return (char *)(p + b + 1);
         }
         VirtualFree(ff->m_buf, 0, MEM_RELEASE);
         ff->m_buf = 0;

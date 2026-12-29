@@ -93,7 +93,7 @@ struct s_GAM_lgsVert {
     float u, v;
 };
 
-// STUB: GAME 0x10128450 reuse of the alpha differences
+// FUNCTION: GAME 0x10128450
 int GAM_LGS_Init(GAM_LGS_init_info *info)
 {
     if (!info)
@@ -112,8 +112,10 @@ int GAM_LGS_Init(GAM_LGS_init_info *info)
     }
     for (i = 0; i < 8; i++) {
         s_GAM_lgs *e = &g_10209ca0[i];
-        e->m_k1 = (e->m_a2 - e->m_a0) * 0.5f - (e->m_a1 - e->m_a0);
-        e->m_k2 = (e->m_a1 - e->m_a0) * 2.0f - (e->m_a2 - e->m_a0) * 0.5f;
+        float *k1 = &e->m_k1;
+        *k1 = (e->m_a2 - e->m_a0) * 0.5f - (e->m_a1 - e->m_a0);
+        float *k2 = &e->m_k2;
+        *k2 = (e->m_a1 - e->m_a0) * 2.0f - (e->m_a2 - e->m_a0) * 0.5f;
         e->m_k3 = e->m_a0;
     }
     g_107774a8 = info->m_0;

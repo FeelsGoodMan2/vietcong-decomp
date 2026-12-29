@@ -883,15 +883,17 @@ ulong COM_SPO_GetNumberOfSectors()
     return n;
 }
 
-// STUB: LOGS 0x100ffe20 logic complete; ecx/edx swapped between index and output pointer
+// FUNCTION: LOGS 0x100ffe20
 void COM_SPO_GetAllSectorPointers(void **out, ulong max)
 {
     s_SPO_sector *s = g_10ff76e8.m_list;
     if (s) {
         ulong i = 0;
         while (i < max) {
-            out[i++] = s;
+            *out = s;
             s = s->m_next;
+            i++;
+            out++;
             if (s == g_10ff76e8.m_list)
                 break;
         }

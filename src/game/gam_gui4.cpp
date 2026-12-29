@@ -87,15 +87,15 @@ found:
     return r;
 }
 
-// STUB: GAME 0x10022d90 wait argument loaded into ebx only inside the loop in the original
-int GUI_ListFree(s_GUI_list *q, int wait)
+// FUNCTION: GAME 0x10022d90
+int GUI_ListFree(s_GUI_list *q, int del, int wait)
 {
     unsigned int *ids;
     unsigned int n;
     GUI_LOCK(q)
     q->m_closing = 1;
     GUI_UNLOCK(q)
-    if (wait) {
+    if (del) {
         if (!GUI_ListGet(q, &ids, &n) && n) {
             for (unsigned int i = 0; i < n; i++)
                 GUI_ListDel(q, ids[i], wait);
@@ -116,19 +116,21 @@ int GUI_ListFree(s_GUI_list *q, int wait)
     return 0;
 }
 
-// STUB: GAME 0x10022e90 store of the cleared table is not moved past the count load in the original
+// FUNCTION: GAME 0x10022e90
 int GUI_ListSort(s_GUI_list *q)
 {
     s_GUI_ent *w;
     s_GUI_ent *best;
     GUI_LOCK(q)
-    if (q->m_sorted)
+    if (q->m_sorted) {
         operator delete(q->m_sorted);
-    q->m_sorted = 0;
+        q->m_sorted = 0;
+    }
     unsigned int n = q->m_num;
-    if (n) {
-        n *= 4;
-        s_GUI_ent **t = (s_GUI_ent **)operator new(n);
+    unsigned int &r = n;
+    if (r) {
+        r <<= 2;
+        s_GUI_ent **t = (s_GUI_ent **)operator new(r);
         q->m_sorted = t;
         if (!t) {
             GUI_UNLOCK(q)
@@ -348,14 +350,15 @@ public:
     c_GUI_bar *m_bar;
 };
 
-// STUB: GAME 0x1000e020 zero stores scheduled before the count load in the original
+// FUNCTION: GAME 0x1000e020
 int c_GUI_memo2::Clear()
 {
     s_GUI_scrollInfo s;
     unsigned int i;
+    int *q = &m_f8;
 
-    m_f8 = 0;
     m_100 = 0;
+    *q = 0;
     for (i = 0; i < m_num; i++)
         delete m_rows[i];
 

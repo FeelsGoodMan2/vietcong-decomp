@@ -141,13 +141,16 @@ c_GAM_w838c::~c_GAM_w838c()
     GAM_10023cb0(m_100, 1, 0);
 }
 
-// STUB: GAME 0x100159c0 original keeps the first store of 4 to m_f0
+// FUNCTION: GAME 0x100159c0
 c_GAM_w838c::c_GAM_w838c(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     m_100 = GAM_10023c90(GAM_10015980, 0);
     m_f0 = 4;
     m_fc = -1;
-    m_f0 = (m_14 <= m_18 * 3) + 5;
+    if (m_14 <= m_18 * 3)
+        m_f0 = 6;
+    else
+        m_f0 = 5;
     m_20->GetMetric(0x20, &m_40);
     MarkDirty();
 }

@@ -533,7 +533,7 @@ public:
     }
 };
 
-// STUB: GAME 0x1000b030 load order in the kill-focus case
+// FUNCTION: GAME 0x1000b030
 int GAM_ComboMsg(int id, c_GAM_combo *n, int msg, int a, int b)
 {
     c_GAM_flag01 s;
@@ -558,7 +558,11 @@ int GAM_ComboMsg(int id, c_GAM_combo *n, int msg, int a, int b)
         return 1;
     }
     case 0xb:
-        n->Close();
+        n->m_f0 = 0;
+        {
+            c_GAM_inner *p = n->m_f8;
+            p->ClrFlagBits(0x20);
+        }
         return 1;
     }
     return 0;

@@ -458,7 +458,16 @@ inline s_GAM_tree *GAM_TreeTake(s_GAM_tree *t)
     return k;
 }
 
-// STUB: GAME 0x10054000 prev zeroed after the loop guard, register choice
+static __forceinline int TreeCmp(s_GAM_tree *t, s_GAM_tree *b)
+{
+    if (t->m_4 == b->m_4)
+        return stricmp(t->m_0, b->m_0);
+    if (t->m_4 == 1)
+        return -1;
+    return 1;
+}
+
+// FUNCTION: GAME 0x10054000
 s_GAM_tree *GAM_TreeMerge(s_GAM_tree *a, s_GAM_tree *b)
 {
     if (!a)
@@ -467,19 +476,23 @@ s_GAM_tree *GAM_TreeMerge(s_GAM_tree *a, s_GAM_tree *b)
         return a;
     if (b->m_8)
         a = GAM_TreeMerge(a, b->m_8);
-    s_GAM_tree *t = a;
-    s_GAM_tree *prev = 0;
-    while (t) {
-        if (t->m_4 != b->m_4) {
-            if (t->m_4 != 1)
+    s_GAM_tree *prev;
+    if (a) {
+        s_GAM_tree *t = a;
+        prev = 0;
+        do {
+            if (t->m_4 != b->m_4) {
+                if (t->m_4 != 1)
+                    break;
+            } else if (stricmp(t->m_0, b->m_0) > 0)
                 break;
-        } else if (stricmp(t->m_0, b->m_0) > 0)
-            break;
-        prev = t;
-        t = t->m_8;
-    }
+            prev = t;
+            t = t->m_8;
+        } while (t);
+    } else
+        prev = 0;
     if (!prev) {
-        if (a->m_4 == b->m_4 && !stricmp(a->m_0, b->m_0)) {
+        if (TreeCmp(a, b) == 0) {
             s_GAM_tree *k = GAM_TreeTake(b);
             a->m_c = GAM_TreeMerge(a->m_c, k);
             return a;
@@ -488,10 +501,12 @@ s_GAM_tree *GAM_TreeMerge(s_GAM_tree *a, s_GAM_tree *b)
             b->m_8 = a;
         return b;
     }
-    if (prev->m_4 == b->m_4 && !stricmp(prev->m_0, b->m_0)) {
-        s_GAM_tree *k = GAM_TreeTake(b);
-        prev->m_c = GAM_TreeMerge(prev->m_c, k);
-        return a;
+    {
+        if (TreeCmp(prev, b) == 0) {
+            s_GAM_tree *k = GAM_TreeTake(b);
+            prev->m_c = GAM_TreeMerge(prev->m_c, k);
+            return a;
+        }
     }
     b->m_8 = prev->m_8;
     prev->m_8 = b;

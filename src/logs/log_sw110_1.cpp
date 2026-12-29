@@ -409,17 +409,24 @@ void BF_Exit()
     }
 }
 
-// STUB: LOGS 0x1001c8f0 written from the disassembly
+// FUNCTION: LOGS 0x1001c8f0
 int LOG_1001c8f0(s_BFdir *tab, char *mask, int sub, s_BF_FindFile *ff)
 {
     char dir[260];
     int len = LOG_1012f0e0(dir, mask);
     if (!LOG_1012f010(mask, "*.*") && sub) {
-        for (unsigned int i = 0; i < tab->m_n; i++)
+        unsigned int i = 0;
+        unsigned int n = tab->m_n;
+        while (i < n) {
             LOG_1001c820((s_StrObj *)tab, tab->m_item[i]->m_name, (s_StrTab *)ff);
-        return tab->m_n;
+            i++;
+            n = tab->m_n;
+        }
+        return n;
     }
-    for (unsigned int i = 0; i < tab->m_n; i++) {
+    unsigned int i = 0;
+    unsigned int n = tab->m_n;
+    while (i < n) {
         char name[260];
         char *src = tab->m_item[i]->m_name;
         LOG_1012f0e0(name, src);
@@ -435,8 +442,10 @@ int LOG_1001c8f0(s_BFdir *tab, char *mask, int sub, s_BF_FindFile *ff)
                 LOG_1001c820((s_StrObj *)tab, src, (s_StrTab *)ff);
             }
         }
+        i++;
+        n = tab->m_n;
     }
-    return tab->m_n;
+    return n;
 }
 
 // FUNCTION: LOGS 0x1001ca40

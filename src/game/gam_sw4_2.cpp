@@ -237,13 +237,16 @@ public:
     int AddLine(char *s);                           // 0x100e9050
 };
 
-// STUB: GAME 0x100e9050 loop rotation, table pointer reloaded at the loop end
+// FUNCTION: GAME 0x100e9050
 int c_GAM_console::AddLine(char *s)
 {
     int i, len, star, off;
-    for (i = 0; g_10205fa0[i].m_0 != g_101e8838.m_0; i++) {
+    i = 0;
+    if (g_10205fa0[i].m_0 == g_101e8838.m_0)
+        goto end;
+    while (1) {
         if (g_10205fa0[i].m_4 == g_101e8838.m_4)
-            break;
+            goto end;
         len = strlen(g_10205fa0[i].m_0);
         star = *s == '*';
         off = star;
@@ -254,6 +257,9 @@ int c_GAM_console::AddLine(char *s)
             if (c == '=' || c == ' ' || c == '[' || c == '(' || c == '\t' || !c)
                 goto found;
         }
+        i++;
+        if (g_10205fa0[i].m_0 == g_101e8838.m_0)
+            goto end;
     }
     goto end;
 found:

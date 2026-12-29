@@ -124,7 +124,7 @@ public:
     unsigned char m_2c60[64];
 };
 
-// STUB: GAME 0x10154700 zero branch of the full update flag placed after the return in the original
+// FUNCTION: GAME 0x10154700
 void c_GAM_netPl4::Tick(float dt, int p)
 {
     m_270 += dt;
@@ -134,9 +134,16 @@ void c_GAM_netPl4::Tick(float dt, int p)
         return;
     if (m_27c > 0.6f) {
         m_27c = (rand() * (2.0f / 32767.0f) - 1.0f) * 0.1f;
-        memset(m_2c60, 1, sizeof(m_2c60));
+        unsigned int *d = (unsigned int *)m_2c60;
+        unsigned int n = 16;
+        do {
+            *d++ = 0x01010101u;
+        } while (--n);
     }
-    Send(p, m_270, NeedFull(), 0);
+    int full = m_274 > 8.0f;
+    if (full)
+        m_274 = 0.0f;
+    Send(p, m_270, full, 0);
     m_270 = (rand() * (2.0f / 32767.0f) - 1.0f) * 0.005f;
 }
 
@@ -254,14 +261,22 @@ public:
     s_GAM_kickList m_done;
 };
 
-// STUB: GAME 0x1016bca0 done count loaded, incremented and stored through eax in the original
+static inline void Drop(s_GAM_kickList *list)
+{
+    if (list->m_num == 64)
+        list->RemoveAt(0);
+}
+
+// FUNCTION: GAME 0x1016bca0
 void c_GAM_kickQueue::Tick(float dt)
 {
     for (unsigned int i = 0; i < m_wait.m_num; i++) {
         m_wait.m_ent[i].m_t -= dt;
         if (m_wait.m_ent[i].m_t <= 0.0f) {
             NET_DisconnectPlayer(g_1020da80, m_wait.m_ent[i].m_id);
-            m_done.Add(&m_wait.m_ent[i]);
+            Drop(&m_done);
+            m_done.m_ent[m_done.m_num] = m_wait.m_ent[i];
+            m_done.m_num = m_done.m_num + 1;
             m_wait.m_num--;
             m_wait.m_ent[i] = m_wait.m_ent[m_wait.m_num];
             i--;

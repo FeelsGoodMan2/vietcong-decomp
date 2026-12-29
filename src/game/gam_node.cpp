@@ -627,14 +627,16 @@ public:
     s_GAM_cur28 *m_28;              // +0x28
 };
 
-// STUB: GAME 0x10009800 m_0c loaded into edx before m_14
+// FUNCTION: GAME 0x10009800
 int c_GAM_curList::Prev()
 {
     s_GAM_cur28 *p = m_28;
     if (!p)
         return 9;
-    if (m_20 & 0x10000000)
-        p->m_10 = m_14 - p->m_0c - p->m_10;
+    if (m_20 & 0x10000000) {
+        int *w = &p->m_0c;
+        p->m_10 = m_14 - p->m_10 - *w;
+    }
     int r = GAM_10023b80(m_1c, -2, &m_28, 0);
     if (r)
         return r;

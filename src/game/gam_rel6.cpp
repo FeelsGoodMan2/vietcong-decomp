@@ -136,7 +136,7 @@ int c_GAM_brainB::Wake()
     return 1;
 }
 
-// STUB: GAME 0x1019b1e0 common factor recomputed in the original, reused in ours
+// FUNCTION: GAME 0x1019b1e0
 void c_GAM_brainB::Recoil(float a, float b)
 {
     float t = m_bb8;
@@ -152,7 +152,8 @@ void c_GAM_brainB::Recoil(float a, float b)
         m_e6c = 0;
         return;
     }
-    float lim = ((*(float *)((char *)this + 0xbbc) - 1.0f) * t + 1.0f) * m_bac;
+    float c = m_bbc;
+    float lim = ((c - 1.0f) * t + 1.0f) * m_bac;
     if (b > lim)
         m_e6c = lim;
 }

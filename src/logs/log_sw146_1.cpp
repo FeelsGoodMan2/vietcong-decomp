@@ -103,44 +103,47 @@ float LOG_100dc320(c_Vector3 *a, c_Vector3 *b, c_Vector3 *tri, c_Vector3 *n, int
     return t;
 }
 
-// STUB: LOGS 0x100dc6f0 complete; x87 load order of the dot product
+// FUNCTION: LOGS 0x100dc6f0
 float LOG_100dc6f0(c_Vector3 *pos, c_Vector3 *dir, s_PHS_face *f, c_Vector3 *n, c_Vector3 *hit, c_Vector3 *hitN)
 {
-    if (!(DotBy(*dir, *n) < 0.0f))
+    c_Vector3 d = *dir;
+    if (!(d.y * n->y + d.z * n->z + d.x * n->x < 0.0f))
         return 1.0f;
     c_Vector3 end = AddV(*dir, *pos);
     return LOG_100dc320(pos, &end, (c_Vector3 *)f, n, (int)hit, (int)hitN);
 }
 
-// STUB: LOGS 0x100dc7c0 complete; x87 load order of the dot product
+// FUNCTION: LOGS 0x100dc7c0
 float LOG_100dc7c0(s_PHS_face *f, c_Vector3 *n, c_Vector3 *dir, s_sphere *s, c_Vector3 *hit, c_Vector3 *hitN)
 {
-    if (!(DotBy(*dir, *n) < 0.0f))
+    c_Vector3 d = *dir;
+    if (!(d.y * n->y + d.z * n->z + d.x * n->x < 0.0f))
         return 1.0f;
     c_Vector3 end = SubV(s->m_pos, *dir);
     return LOG_100dc320(&s->m_pos, &end, (c_Vector3 *)f, n, (int)hit, (int)hitN);
 }
 
 // moving point against a sphere
-// STUB: LOGS 0x100dc890 complete; compare of t0 and t1 scheduled differently
+// FUNCTION: LOGS 0x100dc890
 float LOG_100dc890(c_Vector3 *pos, c_Vector3 *dir, c_Vector3 *pos2, float r2, c_Vector3 *hit, c_Vector3 *hitN)
 {
     c_Vector3 d = SubV(*pos, *pos2);
     if (d.x * dir->x + d.z * dir->z + d.y * dir->y < 0.0f) {
         float t0, t1;
         if (LOG_100d8040(pos, dir, pos2, r2, &t0, &t1)) {
-            float t = t0 < 0.0f ? 1.0f : t0;
+            if (t0 < 0.0f)
+                t0 = 1.0f;
             if (t1 < 0.0f)
                 t1 = 1.0f;
-            if (t1 < t)
-                t = t1;
-            if (t < 1.0f) {
-                c_Vector3 h = AddV(MulV(*dir, t), *pos);
+            if (t1 < t0)
+                t0 = t1;
+            if (t0 < 1.0f) {
+                c_Vector3 h = AddV(MulV(*dir, t0), *pos);
                 if (hit)
                     *hit = h;
                 if (hitN)
                     *hitN = SubV(h, *pos2);
-                return t;
+                return t0;
             }
         }
     }

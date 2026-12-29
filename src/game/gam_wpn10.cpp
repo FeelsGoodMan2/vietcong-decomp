@@ -353,32 +353,34 @@ struct s_GAM_dmgInfo {
 };
 void GAM_DmgReport(int src, float dmg, int a);       // 0x101611c0
 
-// STUB: GAME 0x101cbea0 x87 value kept over the branch
+// FUNCTION: GAME 0x101cbea0
 void GAM_WEAP_DamageDO(s_GAM_dmg *d, int *who, int c, float t, int e)
 {
     int src = -1;
-    float f = 0.0f;
+    float f;
     if (who) {
-        f = t - d->m_18;
-        if (f <= 0.0f)
+        float x = t - d->m_18;
+        if (x <= 0.0f)
             return;
-        f += d->m_14;
-        d->m_14 = f;
-        if (d->m_c)
+        x += d->m_14;
+        d->m_14 = x;
+        if (d->m_c) {
             src = *d->m_c;
+            f = x;
+        }
     } else
         d->m_14 = t;
     s_GAM_dmgObj *o = d->m_4;
     s_GAM_dmgObj *n = o;
     if (n->m_58 & 0x2000)
         n = n->m_0;
-    s_GAM_dmgObj *sc = (s_GAM_dmgObj *)BES_NOD_FindParentScript((s_NOD *)o);
+    s_GAM_dmgObj *sc = (s_GAM_dmgObj *)BES_NOD_FindParentScript((s_NOD *)d->m_4);
     if (!sc)
         return;
     s_GAM_dmgInfo inf;
+    inf.m_4 = sc;
+    inf.m_8 = n;
     inf.m_0 = 1;
-    inf.m_4 = n;
-    inf.m_8 = sc;
     inf.m_c = d->m_14;
     inf.m_10 = e;
     inf.m_14 = who;
@@ -519,7 +521,7 @@ struct s_GAM_useObj {
 extern unsigned int g_1083034c;
 extern s_GAM_useObj *g_1082e494[];
 
-// STUB: GAME 0x101d0ba0 copy order of the node position
+// FUNCTION: GAME 0x101d0ba0
 s_GAM_useObj *GAM_FindUse(c_GAM_plyA *p)
 {
     c_Vector3 pos;
@@ -537,9 +539,24 @@ s_GAM_useObj *GAM_FindUse(c_GAM_plyA *p)
                 s_GAM_matA m;
                 nd->GetWorld(&m);
 
+                c_Vector3 v;
+                int zhold;
+                s_GAM_matA *mp = &nd->m_c;
+                if (!mp) {
+                    v.y = v.x = v.z = 0.0f;
+                    zhold = 0;
+                } else {
+                    float w = 1.0f / mp->m[3][3];
+                    v.x = mp->m[3][0] * w;
+                    v.y = mp->m[3][1] * w;
+                    v.z = mp->m[3][2] * w;
+                    zhold = *(int *)&v.z;
+                }
                 c_Vector3 q;
-                q = GAM_MatPosA(&nd->m_c);
-                if (V_DistR(pos, q) <= o->m_6c) {
+                *(int *)&q.x = *(int *)&v.x;
+                *(int *)&q.y = *(int *)&v.y;
+                *(int *)&q.z = zhold;
+                if (V_DistR(pos, v) <= o->m_6c) {
                     c_Vector3 near1;
                     CALC_NearestPointLine(&q, &pos, &dir, &near1);
                     if (V_DistR(q, near1) <= o->m_68)

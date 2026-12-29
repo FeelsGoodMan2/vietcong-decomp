@@ -999,7 +999,7 @@ void c_GAM_player::StartWobble(int a)
     }
 }
 
-// STUB: GAME 0x1017b720
+// FUNCTION: GAME 0x1017b720
 // Same logic; the original assigns the counters and output pointer to
 // different registers.
 void c_GAM_player::GetGroupMembers(c_GAM_player **out, unsigned int *count, int excludeSelf)
@@ -1014,8 +1014,8 @@ void c_GAM_player::GetGroupMembers(c_GAM_player **out, unsigned int *count, int 
     unsigned int n = 0;
     c_GAM_player **p = out;
     for (unsigned int i = 0; i < num; i++) {
-        *p = g_106adef0.m_sides[side].m_groups[group].m_members[i];
-        if (!excludeSelf || *p != this) {
+        out[n] = g_106adef0.m_sides[side].m_groups[group].m_members[i];
+        if (!excludeSelf || out[n] != this) {
             n++;
             p++;
             if (n == *count)

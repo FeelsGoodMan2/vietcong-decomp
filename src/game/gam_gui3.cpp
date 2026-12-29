@@ -365,24 +365,28 @@ int c_GUI_table::AddIcon(unsigned int row, unsigned int col, c_GUI_font *f)
     return 0;
 }
 
-// STUB: GAME 0x10017df0 ebp is saved only after the range checks in the original
-int c_GUI_table::SetIcon(unsigned int row, unsigned int col, int i, c_GUI_font *f)
+static __forceinline int GUI_SetIconCell(c_GUI_table *self, unsigned int row, unsigned int col, int i, c_GUI_font *f)
 {
-    if (row < m_numRows && col < m_numCols) {
     if (!f) {
-        if (m_rows[row]->m_cells[col]->m_icons.m_data[i])
-            m_rows[row]->m_cells[col]->m_icons.m_data[i]->Release();
-        m_rows[row]->m_cells[col]->m_icons.m_data[i] = 0;
-        Redraw();
+        if (self->m_rows[row]->m_cells[col]->m_icons.m_data[i])
+            self->m_rows[row]->m_cells[col]->m_icons.m_data[i]->Release();
+        self->m_rows[row]->m_cells[col]->m_icons.m_data[i] = 0;
+        self->Redraw();
         return 1;
     }
     f->Acquire();
-    if (m_rows[row]->m_cells[col]->m_icons.m_data[i])
-        m_rows[row]->m_cells[col]->m_icons.m_data[i]->Release();
-    m_rows[row]->m_cells[col]->m_icons.m_data[i] = f;
-    Redraw();
+    if (self->m_rows[row]->m_cells[col]->m_icons.m_data[i])
+        self->m_rows[row]->m_cells[col]->m_icons.m_data[i]->Release();
+    self->m_rows[row]->m_cells[col]->m_icons.m_data[i] = f;
+    self->Redraw();
     return 1;
-    }
+}
+
+// FUNCTION: GAME 0x10017df0
+int c_GUI_table::SetIcon(unsigned int row, unsigned int col, int i, c_GUI_font *f)
+{
+    if (row < m_numRows && col < m_numCols)
+        return GUI_SetIconCell(this, row, col, i, f);
     return 0;
 }
 

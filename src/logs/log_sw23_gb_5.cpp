@@ -484,7 +484,7 @@ void send_echo(qr_implementation_s *qrec, sockaddr *sender, char *outbuf, char *
     buffer_send(qrec, sender, outbuf, keyvals);
 }
 
-// STUB: LOGS 0x10149f80 scheduling of the pending stack cleanup
+// FUNCTION: LOGS 0x10149f80
 void send_final(qr_implementation_s *qrec, sockaddr *sender, char *outbuf, char *validation)
 {
     char keyvals[256];
@@ -498,7 +498,8 @@ void send_final(qr_implementation_s *qrec, sockaddr *sender, char *outbuf, char 
         strcpy(encrypted_val, validation);
         gs_encrypt((unsigned char *)qrec->secret_key, strlen(qrec->secret_key), (unsigned char *)encrypted_val, keylen);
         gs_encode((unsigned char *)encrypted_val, keylen, (unsigned char *)encoded_val);
-        sprintf(keyvals, "\\validate\\%s\\weight\\%d", encoded_val, qrec->m_104);
+        // matches only as a call without variadic arguments (the original is C, probably without a prototype)
+        ((int (__cdecl *)(char *, const char *, char *, unsigned long))sprintf)(keyvals, "\\validate\\%s\\weight\\%d", encoded_val, qrec->m_104);
         buffer_send(qrec, sender, outbuf, keyvals);
     }
     sprintf(keyvals, "\\final\\");

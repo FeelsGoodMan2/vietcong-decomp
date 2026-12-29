@@ -29,7 +29,7 @@ extern c_GAM_1071bbe8 *g_1071bbe8;
 
 inline c_GAM_node *GAM_PickParent(c_GAM_node **p) { return p ? g_1071bbe8->m_c : *p; }
 
-// STUB: GAME 0x100ead10 ebx/edi swap, parent pointer reload
+// STUB: GAME 0x100ead10 only an address trick gives the match: the original takes the address of a copy of text
 void GAM_100ead10(int a, unsigned short *text, unsigned short *cap)
 {
     if (g_1071bbe8) {

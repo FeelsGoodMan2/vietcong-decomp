@@ -595,7 +595,7 @@ extern int g_1071cc1c;
 extern int g_1071cbf8;
 extern unsigned int g_10208998[];
 
-// STUB: GAME 0x1010b670 fst/fstp and call scheduling
+// FUNCTION: GAME 0x1010b670
 int GUI_OPT_AUDIO_GetSNDSInitData(unsigned long dev, s_SNDS_InitData *t, int *lvl)
 {
     s_SNDS_SoundCapability cap;
@@ -605,9 +605,8 @@ int GUI_OPT_AUDIO_GetSNDSInitData(unsigned long dev, s_SNDS_InitData *t, int *lv
         GAM_LoadAudioCfg(0);
     if (dev > 5)
         dev = 5;
-
-    t->m_08 = cap.m_00;
     float v = (float)dev * 0.2f;
+    t->m_08 = cap.m_00;
     t->m_18 = 0xfa - (int)(v * 170.0f);
 
     MEMORYSTATUS ms;

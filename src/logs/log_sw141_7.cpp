@@ -54,9 +54,11 @@ void LG(unsigned long level, char *fmt, ...);
 void COM_message(char *fmt, ...);
 void BES_ReleaseNOD(s_NOD *n);
 
-// STUB: LOGS 0x100121b0 order of the argument setup before GetPart
+// FUNCTION: LOGS 0x100121b0
 void LOG_100121b0(s_NOD *n)
 {
+    s_robjPart part;
+    s_robjPart *pp;
     for (unsigned int i = 0; i < n->m_nChild; i++) {
         s_NOD *c = n->m_child[i];
         if (c->m_type == 1) {
@@ -64,9 +66,8 @@ void LOG_100121b0(s_NOD *n)
             if (o->m_1c) {
                 if (o->GetCount(0, 0) <= 0)
                     goto recurse;
-                s_robjPart part;
-                s_robjPart *pp = &part;
-                pp->m_id = 0;
+                pp = &part;
+                part.m_id = 0;
                 o->GetPart(pp);
                 if (!(*part.m_flags & 2))
                     goto recurse;

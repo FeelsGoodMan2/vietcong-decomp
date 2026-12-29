@@ -178,7 +178,7 @@ struct s_capsS {
     float r;
 };
 
-// STUB: LOGS 0x1010aa30 x87 load order in matrix transform
+// FUNCTION: LOGS 0x1010aa30
 float LOG_1010aa30(s_capsS *s, int a, int b, float len, int steps, int n1, char **l1, int n3, s_capsB **l3, int n2,
                    s_capsA *a2, int n4, s_capsE *a4)
 {
@@ -192,7 +192,12 @@ float LOG_1010aa30(s_capsS *s, int a, int b, float len, int steps, int n1, char 
             s->c = v;
             break;
         }
-        v = LOG_Xform4(v, m);
+        float w = 1.0f / (v.x * m.m[3] + v.y * m.m[7] + v.z * m.m[11] + m.m[15]);
+        c_Vector3 r;
+        r.x = (v.x * m.m[0] + v.y * m.m[4] + v.z * m.m[8] + m.m[12]) * w;
+        r.y = (v.x * m.m[1] + v.y * m.m[5] + v.z * m.m[9] + m.m[13]) * w;
+        r.z = (v.x * m.m[2] + v.y * m.m[6] + v.z * m.m[10] + m.m[14]) * w;
+        v = r;
     }
     return i * len;
 }

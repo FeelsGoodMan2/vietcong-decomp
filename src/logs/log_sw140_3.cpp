@@ -86,10 +86,18 @@ static __forceinline c_Vector3 XForm(const c_Vector3 *v, const float *m)
     return r;
 }
 
-// STUB: LOGS 0x10027060 x87 sum order in point*matrix
+static __forceinline int ParentIsFlag4(c_POS *node)
+{
+    c_POS *parent = node->m_parent;
+    if (parent)
+        return parent->IsFlag4();
+    return 0;
+}
+
+// FUNCTION: LOGS 0x10027060
 c_Vector3 c_BurnSph::GetWorld()
 {
-    if ((m_flags & 4) || (m_node->m_flags & 4) || (m_node->m_parent && m_node->m_parent->IsFlag4())) {
+    if ((m_flags & 4) || (m_node->m_flags & 4) || ParentIsFlag4(m_node)) {
         m_flags &= ~4;
         c_POS *node = m_node;
         node->GetMatrix();

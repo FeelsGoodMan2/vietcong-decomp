@@ -198,7 +198,7 @@ void c_GAM_ai9::GoHide(c_Vector3 *from, float r)
     }
 }
 
-// STUB: GAME 0x101a4610 copy of the start position goes through memory
+// FUNCTION: GAME 0x101a4610
 void c_GAM_ai9::Drive(char *file)
 {
     s_GAM_vehObj *veh;
@@ -230,7 +230,17 @@ void c_GAM_ai9::Drive(char *file)
     c_Vector3 v;
     s_GAM_matrix m;
     nd->GetWorld(&m);
-    v = GAM_MatPos(&nd->m_c);
+    s_GAM_matrix *mat = &nd->m_c;
+    c_Vector3 t;
+    if (!mat) {
+        memset(&t, 0, sizeof(t));
+    } else {
+        float w = 1.0f / mat->m[3][3];
+        t.x = mat->m[3][0] * w;
+        t.y = mat->m[3][1] * w;
+        t.z = mat->m[3][2] * w;
+    }
+    v = t;
     m_270.Start(&v);
     m_250 = 3;
 }

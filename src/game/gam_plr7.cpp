@@ -169,12 +169,13 @@ inline void c_GAM_plrHP::Kill()
 }
 void GAM_AiNoise(c_GAM_ply7 *p, c_Vector3 *pos, float r); // 0x1018f5d0
 
-// STUB: GAME 0x10177110 register rotation in the material lookup
+// FUNCTION: GAME 0x10177110
 void c_GAM_ply7::StepSound(int idx)
 {
     if (!m_49c->m_num)
         return;
-    int night = COM_SAREA_Get(m_66c)->m_flags & 1;
+    unsigned long area = m_66c;
+    int night = COM_SAREA_Get(area)->m_flags & 1;
     unsigned int i = 0;
     unsigned int n = m_49c->m_num;
     for (; i < n; i++) {

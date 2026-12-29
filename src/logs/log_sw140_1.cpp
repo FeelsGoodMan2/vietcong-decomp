@@ -130,23 +130,27 @@ int c_PHS_engine::M_100d5990(c_PHS_cell *c, s_sphere *s, float r)
     return 0;
 }
 
-// STUB: LOGS 0x100d62b0 x87 sum order in point*matrix, registers
+// FUNCTION: LOGS 0x100d62b0
 int fs_world::M_100d62b0(c_PHS_cell *c, s_sphere *s)
 {
+    s_sphere *q;
+    c_Matrix m;
+    q = s;
+    s_sphere *w = q;
     if (c) {
-        for (int i = 0; i < 8; i++)
-            if (M_100d62b0(c->Child(i), s) == 1)
+        for (int i = 0; i < 8; i++) {
+            if (M_100d62b0(c->Child(i), w) == 1)
                 return 1;
+        }
         for (c_PHS_obj *o = c->m_first; o; o = o->m_next) {
-            if (o->m_flags & 1)
+            if (0 != (o->m_flags & 1))
                 continue;
             if (o->m_5 && o->m_mass > 0.0001f)
                 continue;
-            c_Matrix m = o->m_do->m_nod->GetMat();
-            c_Vector3 p = PHS_MulCoord(o->m_center, m);
-            s_sphere sp = *s;
-            c_Vector3 d = SubV(p, sp.m_pos);
-            if (!(sp.m_r * sp.m_r + (s->m_r + s->m_r + o->m_radius) * o->m_radius < d.Dot(d)))
+            c_Vector3 d;
+            m = o->m_do->m_nod->GetMat();
+            d = SubV(PHS_MulCoord(o->m_center, m), w->m_pos);
+            if (!(d.Dot(d) > w->m_r * w->m_r + (w->m_r + w->m_r + o->m_radius) * o->m_radius))
                 return 1;
         }
     }

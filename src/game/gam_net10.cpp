@@ -411,7 +411,7 @@ unsigned long g_107c0fb4;
 struct s_GAM_msg2b { unsigned char m_type; unsigned char m_sub; };
 extern s_GAM_msg2b g_107ad07e;
 
-// STUB: GAME 0x1016b360 load order of the two counters
+// FUNCTION: GAME 0x1016b360
 void GAM_PrintConn()
 {
     unsigned int info[7];
@@ -422,10 +422,9 @@ void GAM_PrintConn()
     g_107c0fa0->m_2f8c->GetInfo((int *)info);
     float q = g_107c0fa0->m_2f98;
     int drop = g_107c0fa0->m_2fc4;
-    unsigned int sent = info[1];
-    unsigned int lost = info[0];
     int flow = g_107c0fa0->m_2fbc;
-    lost -= sent;
+    unsigned int lost = info[0] - info[1];
+    unsigned int sent = info[1];
     sprintf(buf, " connection quality: %d%%", (int)((1.0f - q) * 100.0f));
     CNS_AddTxt(buf);
     sprintf(buf, " sent: %d bytes", sent);

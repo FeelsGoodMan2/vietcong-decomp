@@ -181,24 +181,28 @@ s_BPage *LOG_100018f0(s_BTree *t)
     return p;
 }
 
-// STUB: LOGS 0x100019c0 duplicated loop tests (block layout)
+// FUNCTION: LOGS 0x100019c0
 void *LOG_100019c0(s_BTree *t, void *key, void *arg)
 {
     s_BPage *p = t->m_root;
-    int i = 0;
-
-    while (p) {
-        int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
-        if (c == 0) {
-            return t->m_find(p->m_data[i], arg);
-        }
-        if (c > 0) {
-            p = p->m_child[i];
-            i = 0;
-        } else {
-            ++i;
-            if (i == p->m_n) {
+    if (p) {
+        int i = 0;
+        while (1) {
+            int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
+            if (c == 0)
+                return t->m_find(p->m_data[i], arg);
+            if (c > 0) {
                 p = p->m_child[i];
+                if (!p)
+                    break;
+                i = 0;
+            } else {
+                ++i;
+                if (i != p->m_n)
+                    continue;
+                p = p->m_child[i];
+                if (!p)
+                    break;
                 i = 0;
             }
         }
@@ -206,32 +210,36 @@ void *LOG_100019c0(s_BTree *t, void *key, void *arg)
     return 0;
 }
 
-// STUB: LOGS 0x10001a30 duplicated loop tests (block layout)
+// FUNCTION: LOGS 0x10001a30
 void *LOG_10001a30(s_BTree *t, void *key, void *v)
 {
     s_BPage *p = t->m_root;
     int i;
 
-    while (p) {
-        i = 0;
-        for (;;) {
-            int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
-            if (c == 0) {
-                void *old = p->m_data[i];
-                p->m_data[i] = v;
-                return old;
-            }
-            if (c < 0) {
-                ++i;
-                if (i == p->m_n) {
-                    p = p->m_child[i];
-                    break;
-                }
-            } else {
-                p = p->m_child[i];
-                break;
-            }
+    if (!p)
+        return 0;
+    i = 0;
+    while (1) {
+        int c = t->m_cmp(key, p->m_keys + t->m_keySize * i);
+        if (c == 0) {
+            void *old = p->m_data[i];
+            p->m_data[i] = v;
+            return old;
         }
+        if (c > 0) {
+            p = p->m_child[i];
+            if (!p)
+                return 0;
+            i = 0;
+            continue;
+        }
+        ++i;
+        if (i != p->m_n)
+            continue;
+        p = p->m_child[i];
+        if (!p)
+            return 0;
+        i = 0;
     }
 
     return 0;

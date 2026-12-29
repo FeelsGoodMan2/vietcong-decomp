@@ -150,7 +150,7 @@ void COM_PROF2_End(unsigned long i)
     g_10f9b200[i].m_time += g_10f4ca80.QuadPart - g_10f9b200[i].m_start;
 }
 
-// STUB: LOGS 0x100dd3c0 original keeps the float constants 100 and 1000 as dwords
+// FUNCTION: LOGS 0x100dd3c0
 void COM_PROF2_DoTick(float dt)
 {
     g_10f9b688 += dt;
@@ -163,9 +163,9 @@ void COM_PROF2_DoTick(float dt)
     }
     for (unsigned int i = 0; i < 32; i++) {
         double t = g_10f9b200[i].m_time / g_10f4cf90;
-        float perc = (float)(t * 100.0f / g_10f9b688);
+        float perc = (float)t * 100.0f / g_10f9b688;
         g_10f4cf98[i] = perc;
-        float ms = (float)(t / g_10f9b68c * 1000.0f);
+        float ms = (float)(t / g_10f9b68c) * 1000.0f;
         g_10f9b608[i] = ms;
         for (int j = 0; j < 9; j++) {
             g_10f4c580[i][j] = g_10f4c580[i][j + 1];

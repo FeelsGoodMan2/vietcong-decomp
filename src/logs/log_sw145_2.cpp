@@ -172,7 +172,7 @@ s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags)
     return (s_Item *)r;
 }
 
-// STUB: LOGS 0x10086a90 register and block order
+// FUNCTION: LOGS 0x10086a90
 void LOG_10086a90()
 {
     c_Matrix m = g_10372930->m_5c;
@@ -191,14 +191,19 @@ void LOG_10086a90()
                 HDC dc = GetDC(0);
                 for (s_Name *n = f->m_138->m_18->m_first; n; n = n->m_next, y += 0x20) {
                     const char *s = n->Name();
-                    TextOutA(dc, 0, y, s ? s : "unnamed node", s ? strlen(s) : 12);
+                    if (s)
+                        TextOutA(dc, 0, y, s, strlen(s));
+                    else
+                        TextOutA(dc, 0, y, "unnamed node", 12);
                 }
                 ReleaseDC(0, dc);
                 break;
             }
             if (GetKeyState(VK_CONTROL) & 0x8000)
                 f->m_0 &= ~0x10;
-            else if (!(GetKeyState(VK_SHIFT) & 0x8000) && (f->m_0 & 0x10))
+            else if (GetKeyState(VK_SHIFT) & 0x8000)
+                f->m_0 |= 0x10;
+            else if (f->m_0 & 0x10)
                 f->m_0 &= ~0x10;
             else
                 f->m_0 |= 0x10;

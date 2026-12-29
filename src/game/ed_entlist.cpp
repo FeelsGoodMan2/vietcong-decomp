@@ -776,24 +776,29 @@ float c_ED_ent_list::ComSel_GetObjF_1e()
 
 s_ED_ent *ED_FindEnt(s_ED_ent *e, int a, int b);     // 0x100432d0
 
-// STUB: GAME 0x1004a1f0 callee-save pushes placed after null checks in original
+static __forceinline s_ED_ent *ED_MatchEnt(s_ED_ent *e, int a, int b)
+{
+    if (a == e->m_50 && b == e->m_54)
+        return e;
+    for (unsigned int i = 0; i < e->m_numKids; i++) {
+        s_ED_ent *k = e->m_kids[i];
+        if (k) {
+            s_ED_ent *r = ED_FindEnt(k, a, b);
+            if (r)
+                return r;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1004a1f0
 s_ED_ent *c_ED_ent_list::FindInSlot(unsigned int idx, int a, int b)
 {
     s_ED_entSlot *slot = m_slots[idx];
     if (slot) {
         s_ED_ent *e = slot->m_ent;
-        if (e) {
-            if (a == e->m_50 && b == e->m_54)
-                return e;
-            for (unsigned int i = 0; i < e->m_numKids; i++) {
-                if (e->m_kids[i]) {
-                    s_ED_ent *r = ED_FindEnt(e->m_kids[i], a, b);
-                    if (r)
-                        return r;
-                }
-            }
-            return NULL;
-        }
+        if (e)
+            return ED_MatchEnt(e, a, b);
     }
     return NULL;
 }

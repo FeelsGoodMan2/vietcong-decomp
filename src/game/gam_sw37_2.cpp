@@ -254,7 +254,7 @@ public:
     unsigned int m_138;
 };
 
-// STUB: GAME 0x10100310 SIB base/index order of the m_130 and m_120 stores
+// FUNCTION: GAME 0x10100310
 void c_SW37_table::Layout()
 {
     int h;
@@ -265,6 +265,8 @@ void c_SW37_table::Layout()
     int k = (unsigned int)(3 * w) / 5;
     int y = 0;
     int j = 0;
+    s_SW37_rect *&r130 = m_130;
+    s_SW37_rect *&r120 = m_120;
     do {
         if (i >= m_128)
             break;
@@ -278,17 +280,17 @@ void c_SW37_table::Layout()
             k = (unsigned int)(w * 3) / 5;
             y = 0;
         }
-        m_130[i].y = y;
-        m_130[i].h = h;
-        m_130[i].x = x;
+        r130[i].y = y;
+        r130[i].h = h;
+        r130[i].x = x;
         if (m_134[i])
             m_130[i].w = w;
         else {
-            m_120[j].y = y;
-            m_120[j].h = h;
-            m_120[j].w = w - k + 1;
-            m_120[j].x = k + x - 1;
-            m_130[i].w = k;
+            r120[j].y = y;
+            r120[j].h = h;
+            r120[j].w = w - k + 1;
+            r120[j].x = k + x - 1;
+            r130[i].w = k;
             j++;
         }
         y += m_130[i].h - 1;

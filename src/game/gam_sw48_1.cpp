@@ -196,7 +196,7 @@ public:
     s_GAM_areaArr m_138;            // +0x138
 };
 
-// STUB: GAME 0x1001b060 order of the last member stores
+// FUNCTION: GAME 0x1001b060
 c_GAM_w8420::c_GAM_w8420(s_GAM_rcInit *p, c_GAM_w83ec *owner) : c_GAM_wnd(p)
 {
     m_50 = 0;
@@ -206,8 +206,9 @@ c_GAM_w8420::c_GAM_w8420(s_GAM_rcInit *p, c_GAM_w83ec *owner) : c_GAM_wnd(p)
     m_f8 = 0;
     m_fc = 0;
     m_100.m_08 = 0;
+    c_GAM_w83ec **dp = &m_f0;
+    *dp = owner;
     m_10c = 0;
-    m_f0 = owner;
     MarkDirty();
 }
 

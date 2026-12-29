@@ -2980,20 +2980,20 @@ struct s_GAM_slot220 {
 // GLOBAL: GAME 0x107ad084
 s_GAM_slot220 g_107ad084[3];
 
-// STUB: GAME 0x1014b070 the float constant is kept in a register
+// FUNCTION: GAME 0x1014b070
 void GAM_1014b070()
 {
-    s_GAM_slot220 *s = g_107ad084;
+    int i = 0;
     int n = 3;
     do {
-        s->m_04 = 0;
-        s->m_00 = 0;
-        s->m_08 = 0;
-        s->m_0c = 0;
-        s->m_210 = 0x400;
-        s->m_218 = 0;
-        s->m_214 = 10240.0f;
-        s++;
+        g_107ad084[i].m_00 = 0;
+        g_107ad084[i].m_04 = 0;
+        g_107ad084[i].m_08 = 0;
+        g_107ad084[i].m_0c = 0;
+        g_107ad084[i].m_210 = 0x400;
+        g_107ad084[i].m_218 = 0;
+        g_107ad084[i].m_214 = 10240.0f;
+        i++;
     } while (--n);
 }
 
@@ -5942,23 +5942,29 @@ public:
     s_GAM_fakeEn2 *m_8d0[16];
 };
 
-// STUB: GAME 0x100c7280 HeapFree loaded into ebx before the loop, m_8cc compared in memory
+// FUNCTION: GAME 0x100c7280
 void c_GAM_PLAY_group::Release()
 {
     unsigned int i;
+    unsigned int *np;
     m_20 = 0;
     m_40 = 0;
-    for (i = 0; i < m_8cc; i++) {
-        if (m_8d0[i]) {
-            s_GAM_fakeEn2 *p = m_8d0[i];
-            if (p->m_10) {
-                HeapFree(g_heap, 0, p->m_10);
-                p->m_10 = NULL;
+    np = &m_8cc;
+    i = 0;
+    if (*np > 0) {
+        do {
+            if (m_8d0[i]) {
+                s_GAM_fakeEn2 *p = m_8d0[i];
+                if (p->m_10) {
+                    HeapFree(g_heap, 0, p->m_10);
+                    p->m_10 = NULL;
+                }
+                if (p)
+                    HeapFree(g_heap, 0, p);
+                m_8d0[i] = NULL;
             }
-            if (p)
-                HeapFree(g_heap, 0, p);
-            m_8d0[i] = NULL;
-        }
+            i++;
+        } while (i < *np);
     }
     for (i = 0; i < 2; i++) {
         if (m_8a4[i].m_08) {

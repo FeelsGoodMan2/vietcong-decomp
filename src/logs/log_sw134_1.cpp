@@ -236,7 +236,7 @@ void LOG_1009a670(void *data, ulong len, void *user); // 0x1009a670
 
 #define BES_FREE(x) if (x) { HeapFree(g_110cb9f0, 0, x); x = 0; }
 
-// STUB: LOGS 0x100991b0 one register (edx/eax) in the not-found unlock
+// FUNCTION: LOGS 0x100991b0
 uint LOG_100991b0(ulong id, void *data, int size)
 {
     uint r = LOG_10130970(g_10efce1c, -1);
@@ -250,9 +250,10 @@ uint LOG_100991b0(ulong id, void *data, int size)
     return 3;
 found:
     BES_FREE(p->m_data);
-    p->m_data = HeapAlloc(g_110cb9f0, 0, size);
-    if (!p->m_data) {
-        p->m_size = (ulong)p->m_data;
+    void *mem = HeapAlloc(g_110cb9f0, 0, size);
+    p->m_data = mem;
+    if (!mem) {
+        p->m_size = (ulong)mem;
         LOG_101309a0(g_10efce1c);
         return 6;
     }
@@ -366,16 +367,16 @@ void LOG_10099670(s_VoiceEnc *dec, char *in, ulong inLen, short *out, ulong *out
     *outLen = total;
 }
 
-// STUB: LOGS 0x10099780 stack slots and register allocation
+// FUNCTION: LOGS 0x10099780
 void LOG_10099780(short *in, ulong samples, char *out, ulong *outLen)
 {
-    ulong remain = samples;
     *outLen = 0;
+    ulong remain = samples;
     s_VoiceEnc *e = g_10efcebc;
-    ulong frame = e->m_frame;
-    void *state = e->m_state;
     ulong pos = 0;
+    void *state = e->m_state;
     SpeexBits *bits = &e->m_bits;
+    ulong frame = e->m_frame;
     if (remain >= frame) {
         short *src = in;
         do {

@@ -271,13 +271,14 @@ void COM_SndExt_StopPlayers()
     LOG_Stop();
 }
 
-// STUB: LOGS 0x10109c10 inlined fade reset loop strength reduced differently
+// FUNCTION: LOGS 0x10109c10
 void COM_SndExt_ResetPlayers()
 {
     LOG_Stop();
     LOG_Play();
     for (unsigned int i = 0; i < 8; i++)
-        g_10ff7a60[i].Reset();
+        for (unsigned long k = 0; k < 4; k++)
+            g_10ff7a60[i].Set(k, 1.0f, 0.0f);
 }
 
 // FUNCTION: LOGS 0x10109d00
@@ -369,12 +370,13 @@ void c_COM_SndExt_EarWheeze::Update(float dt)
     g_10ff7a60[3].Set(2, (float)sqrt(b) * 0.8f, 0.0f);
 }
 
-// STUB: LOGS 0x1010a280 extend block reloads globals instead of keeping t on FPU
+// FUNCTION: LOGS 0x1010a280
 void COM_SndExt_MakeEarWheeze(float a, float b, int snd)
 {
     if (g_10ff7a50.m_0 > 0.0f) {
         if (g_10ff7a50.m_8 > b) {
-            g_10ff7a50.Extend(b * 3.0f);
+            g_10ff7a50.m_0 = b * 3.0f + g_10ff7a50.m_0;
+            g_10ff7a50.m_4 = b * 3.0f + g_10ff7a50.m_4;
             return;
         }
         g_10ff7a50.m_0 = a - 1.5f;

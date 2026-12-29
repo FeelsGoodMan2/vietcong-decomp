@@ -923,7 +923,7 @@ found:
     return &c->m_entry[i];
 }
 
-// STUB: LOGS 0x1002ea90 base offset of the dust pointer
+// FUNCTION: LOGS 0x1002ea90
 void c_COM_Heli::Init(s_NOD *nod, s_SC_Heli_Init *init)
 {
     m_refs = 1;
@@ -938,9 +938,20 @@ void c_COM_Heli::Init(s_NOD *nod, s_SC_Heli_Init *init)
     m_nEntry = 0;
     m_entry = 0;
     LOG_100a4100(m_nod->m_ent, LOG_100a40e0(nod->m_ent) | 0x80);
-    if (!(m_flags & 1))
-        for (unsigned int i = 0; i < 8; i++)
-            m_dust[i].Init(this, i);
+    if (!(m_flags & 1)) {
+        unsigned int i = 0;
+        float *e = &m_dust[0].m_08;
+        do {
+            *((c_COM_Heli **)e - 2) = this;
+            e[1] = 3.0f;
+            e[2] = 5.0f;
+            e[-1] = (float)(i * 3.14159274f) * 0.25f;
+            *e = (float)((i + 1) * 3.14159274f) * 0.25f;
+            e[3] = rand() * (1.0f / 32767.0f);
+            e += 6;
+            i++;
+        } while (i < 8);
+    }
     g_1024b1bc[g_1024b128++] = this;
 }
 

@@ -687,7 +687,7 @@ public:
     s_GAM_saveRec *m_198;
 };
 
-// STUB: GAME 0x100dd920 register choice, extra copy of the record pointer
+// FUNCTION: GAME 0x100dd920
 int c_GAM_saveSel::Select(unsigned int i)
 {
     unsigned short buf[0x1000];
@@ -695,9 +695,12 @@ int c_GAM_saveSel::Select(unsigned int i)
         m_170->Select(i, 1);
         int k = m_170->GetData(i);
         GAM_ZeroMem(buf, sizeof(buf));
-        s_GAM_saveRec *t = &m_198[k];
-        swprintf(buf, L"[%02d:%02d:%02d - %02d.%02d.%d]\n%s %s\n%s", t->m_c.wHour, t->m_c.wMinute, t->m_c.wSecond, t->m_c.wDay, t->m_c.wMonth, t->m_c.wYear, WTXT_Get(0x20dc),
-                 WTXT_Get(m_198[k].m_20 + 0x20dd), WTXT_Get(m_198[k].m_8));
+        swprintf(buf, L"[%02d:%02d:%02d - %02d.%02d.%d]\n%s %s\n%s",
+            m_198[k].m_c.wHour, m_198[k].m_c.wMinute, m_198[k].m_c.wSecond,
+            m_198[k].m_c.wDay, m_198[k].m_c.wMonth, m_198[k].m_c.wYear,
+            WTXT_Get(0x20dc),
+            WTXT_Get(m_198[k].m_20 + 0x20dd),
+            WTXT_Get(m_198[k].m_8));
         m_180->SetTextW(buf);
         SetShot(m_198[k].m_0);
         m_18c->ClrFlag(0x40);

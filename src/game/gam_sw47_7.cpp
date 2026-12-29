@@ -76,10 +76,21 @@ int c_GAM_listInner::InsertW(int pos, const unsigned short *a)
     return Insert(pos, c_GAM_flag01(a));
 }
 
-// STUB: GAME 0x1000ece0 load order of start and count
+static __forceinline int FindLoop(c_GAM_listInner *self, unsigned int start, const c_GAM_flag01 &s)
+{
+    unsigned int n = self->Num();
+    for (unsigned int i = start; i < n; i++) {
+        if (self->m_120[i]->m_08 == s)
+            return i;
+        n = self->Num();
+    }
+    return -1;
+}
+
+// FUNCTION: GAME 0x1000ece0
 int c_GAM_listInner::Find(unsigned int start, const char *a)
 {
-    return FindStr(start, c_GAM_flag01(a));
+    return FindLoop(this, start, c_GAM_flag01(a));
 }
 
 class c_GAM_inner {

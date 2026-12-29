@@ -30,16 +30,24 @@ static inline c_LogMat4 Mul4(const c_Matrix &a, const c_Matrix &b)
     return r;
 }
 
-// STUB: LOGS 0x100a3090 operand order of the fmul in the product
+// FUNCTION: LOGS 0x100a3090
 void c_LogMat4::M_100a3090(float x, float y, float z)
 {
     c_LogMat4 t;
+    c_LogMat4 r;
     memset(&t, 0, sizeof(t));
     Unit4(&t);
     t.m[12] = x;
     t.m[13] = y;
     t.m[14] = z;
-    *this = Mul4(*this, t);
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++) {
+                float p = t.m[k * 4 + j];
+                r.m[i * 4 + j] += p * m[i * 4 + k];
+            }
+    *this = r;
 }
 
 // STUB: LOGS 0x100a3180 frame 4 bytes larger

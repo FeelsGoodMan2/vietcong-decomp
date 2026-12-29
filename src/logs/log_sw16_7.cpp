@@ -415,7 +415,7 @@ inline void BFremove(void *f)
     }
 }
 
-// STUB: LOGS 0x1001a2c0 load order of two globals after the call
+// FUNCTION: LOGS 0x1001a2c0
 void BF_FileClose(void *f)
 {
     s_BF_BF *p = BFfind(f);
@@ -423,7 +423,19 @@ void BF_FileClose(void *f)
         return;
     if (f == p->m_f)
         COM_fclose(f);
-    BFremove(f);
+    s_BFopen *t = g_10241058;
+    unsigned int n = g_10241060;
+    for (int i = 0; i < n; i++) {
+        if (t[i].m_f == f) {
+            t[i].m_f = 0;
+            if (i + 1 == g_10241060) {
+                while (i >= 0 && !g_10241058[i].m_f)
+                    i--;
+                g_10241060 = i + 1;
+            }
+            break;
+        }
+    }
     if (p->m_buf) {
         BES_FREE(p->m_buf->m_10);
         BES_FREE(p->m_buf);

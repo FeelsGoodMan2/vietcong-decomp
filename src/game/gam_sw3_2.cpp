@@ -355,7 +355,7 @@ static inline int ED_ReadBase(FILE *f, s_ED_nod *n)
 }
 
 
-// STUB: GAME 0x1008feb0 flag test goes through a masked register copy
+// FUNCTION: GAME 0x1008feb0
 int ED_ReadCol(FILE *f, s_ED_nod *n)
 {
     unsigned short ver;
@@ -379,7 +379,7 @@ int ED_ReadCol(FILE *f, s_ED_nod *n)
     int fl = d->m_20;
     d->m_40 = k;
     d->m_24 = p;
-    if (!(fl & 0x80)) {
+    if (0 == (fl & 0x80)) {
         void *t = p->m_5c;
         if (ED_fread(t, 1, 0x24, f) < 0x24)
             return 0;

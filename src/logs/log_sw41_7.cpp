@@ -116,24 +116,33 @@ found:
     return r;
 }
 
-// STUB: LOGS 0x10098230 error trace block duplicated instead of shared
+// FUNCTION: LOGS 0x10098230
 uint LOG_10098230(void *h, void *a, char *name, int def, int *out)
 {
     s_SpyConn *c;
     NET_Trace("SPY_GetGSI_Int( 0x%04x, 0x%04x, %s )", h, a, name);
     uint r;
-    if (!&c)
+    if (!&c) {
         r = 5;
-    else
-        r = LOG_10096e10(h, &c);
+        goto fail1;
+    }
+    r = LOG_10096e10(h, &c);
     if (!NET_OK(r)) {
+    fail1:
         NET_Trace("!SPY_GetGSI_Int( 0x%04x ) #1", h);
         return r;
     }
     s_SpyServer *p;
     for (p = c->m_servers; p; p = p->m_next) {
-        if (p->m_id == a)
-            break;
+        if (p->m_id == a) {
+            *out = ServerGetIntValue(p->m_server, name, def);
+            if (!g_10efce0c)
+                r = 9;
+            else
+                r = LOG_10096f00(h, 1);
+            NET_Trace("SPY_GetGSI_Int( 0x%04x ) #2", h);
+            return r;
+        }
     }
     if (!p) {
         if (g_10efce0c)

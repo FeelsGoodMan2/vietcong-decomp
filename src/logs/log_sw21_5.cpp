@@ -362,7 +362,18 @@ int LOG_10079480(float a, float b)
 int LOG_100794c0(c_Vector3 *a, c_Vector3 *b); // 0x100794c0
 float LOG_10079510(c_Vector3 *v); // 0x10079510
 
-// STUB: LOGS 0x1007a580 the 0 argument is pushed before the fmul instead of after __ftol
+struct s_ScaledPos {
+    int v;
+};
+
+static __forceinline s_ScaledPos ScalePos(unsigned int pos, float prog)
+{
+    s_ScaledPos s;
+    s.v = (int)(pos * prog);
+    return s;
+}
+
+// FUNCTION: LOGS 0x1007a580
 void LOG_1007a580()
 {
     MSG m;
@@ -370,13 +381,15 @@ void LOG_1007a580()
         HWND h = GetDlgItem(g_10372924->m_dlg, 0x477);
         g_10372924->m_pos1++;
         g_10372924->m_11c = g_10372924->m_pos1;
-        SendMessageA(h, 0x402, (int)(g_10372924->m_pos1 * g_10372924->m_prog1), 0);
+        s_ScaledPos s = ScalePos(g_10372924->m_pos1, g_10372924->m_prog1);
+        SendMessageA(h, 0x402, s.v, 0);
     }
     if (g_10372924->m_dlg) {
         HWND h = GetDlgItem(g_10372924->m_dlg, 0x478);
         g_10372924->m_pos2++;
         g_10372924->m_124 = g_10372924->m_pos2;
-        SendMessageA(h, 0x402, (int)(g_10372924->m_pos2 * g_10372924->m_prog2), 0);
+        s_ScaledPos s = ScalePos(g_10372924->m_pos2, g_10372924->m_prog2);
+        SendMessageA(h, 0x402, s.v, 0);
     }
     void LOG_1006f270(); // 0x1006f270
     if (PeekMessageA(&m, 0, 0, 0, 1)) {

@@ -143,15 +143,16 @@ struct s_Mat4_ls52 {
     }
 };
 
-// STUB: LOGS 0x100151a0 zero register hoisted into ebp instead of xor ecx + imm 0
+// FUNCTION: LOGS 0x100151a0
 void BES_NOD_ClearTransform(s_NOD_ls52 *nod) {
     s_POS_ls52 *p = nod->m_pos;
     if (p) {
-        if (p->m_prs) {
-            p->m_prs->p0 = 0.0f;
-            p->m_prs->p1 = 0.0f;
-            p->m_prs->p2 = 0.0f;
-            p->m_prs->r0 = p->m_prs->r1 = p->m_prs->r2 = 0.0f;
+        s_PRS_ls52 *prs = p->m_prs;
+        if (prs) {
+            memset(prs, 0, 12);
+            p->m_prs->r2 = 0.0f;
+            p->m_prs->r1 = 0.0f;
+            p->m_prs->r0 = 0.0f;
             p->m_prs->s0 = p->m_prs->s1 = p->m_prs->s2 = 1.0f;
         } else {
             s_Mat4_ls52 m;

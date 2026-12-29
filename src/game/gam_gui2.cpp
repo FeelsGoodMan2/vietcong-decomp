@@ -85,7 +85,20 @@ found:
     return ReleaseMutex(q->m_lock) ? 0 : 3;
 }
 
-// STUB: GAME 0x10022700 empty-list exit of case -1/-2 placed differently
+static __forceinline int GUI_ListYield(s_GUI_list *q, s_GUI_ent *w, int *id, int *val)
+{
+    if (val) {
+        w->m_ref++;
+        *val = w->m_val;
+    }
+    if (id)
+        *id = w->m_id;
+    if (q->m_lock == INVALID_HANDLE_VALUE)
+        return 0;
+    return ReleaseMutex(q->m_lock) ? 0 : 3;
+}
+
+// FUNCTION: GAME 0x10022700
 int GUI_ListAt(s_GUI_list *q, unsigned int i, int *id, int *val)
 {
     s_GUI_ent *w;
@@ -107,25 +120,16 @@ int GUI_ListAt(s_GUI_list *q, unsigned int i, int *id, int *val)
             GUI_UNLOCK(q)
             return 0xc;
         }
-        break;
+        goto found;
     case -2:
         w = q->m_tail;
-        if (!w)
-            goto none;
-        break;
+        if (w) {
+found:
+            return GUI_ListYield(q, w, id, val);
+        }
+        GUI_UNLOCK(q)
+        return 0xc;
     }
-    if (val) {
-        w->m_ref++;
-        *val = w->m_val;
-    }
-    if (id)
-        *id = w->m_id;
-    if (q->m_lock == INVALID_HANDLE_VALUE)
-        return 0;
-    return ReleaseMutex(q->m_lock) ? 0 : 3;
-none:
-    GUI_UNLOCK(q)
-    return 0xc;
 }
 
 // FUNCTION: GAME 0x10022af0
@@ -258,14 +262,14 @@ int c_GUI_track::Get(int id, s_GUI_pkey *out, int rel)
     return 0;
 }
 
-// STUB: GAME 0x10024be0 element count loaded into a register before the compare
+// FUNCTION: GAME 0x10024be0
 int c_GUI_track::GetAt(unsigned int i, s_GUI_pkey *out, int rel)
 {
     if (!out)
         return -7;
     if (m_1a4 != 2)
         return -1;
-    if (i >= Num())
+    if (i >= GUI_TrackNum(this))
         return -6;
     *out = *m_1bc[i];
     if (rel) {
@@ -278,14 +282,14 @@ int c_GUI_track::GetAt(unsigned int i, s_GUI_pkey *out, int rel)
     return 0;
 }
 
-// STUB: GAME 0x10024c90 element count loaded into a register before the compare
+// FUNCTION: GAME 0x10024c90
 int c_GUI_track::SetAt(unsigned int i, s_GUI_pkey *in, int rel)
 {
     if (!in)
         return -7;
     if (m_1a4 != 2)
         return -1;
-    if (i >= Num())
+    if (i >= GUI_TrackNum(this))
         return -6;
     if (rel) {
         s_GUI_pkey b;

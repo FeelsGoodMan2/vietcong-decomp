@@ -468,16 +468,26 @@ struct s_GAM_dynEnt {
 };
 extern s_GAM_dynEnt g_10718570[32];
 
-// STUB: GAME 0x100dcee0 two stores scheduled earlier
+// FUNCTION: GAME 0x100dcee0
 void GAM_FreeDyn(int full)
 {
     for (unsigned int i = 0; i < 32; i++) {
         s_GAM_dynEnt *e = &g_10718570[i];
         s_GAM_dynLst *l = &e->m_10;
         if (full) {
-            l->Detach();
-            if (e->m_4) {
-                BES_ReleaseNOD(e->m_4);
+            for (unsigned int j = 0; j < l->m_0; j++) {
+                s_GAM_dynRef *r = &l->m_8[j];
+                if (r->m_4) {
+                    r->m_4->Detach(0);
+                    r->m_4 = 0;
+                }
+            }
+            GFREE(l->m_8);
+            s_NOD *n = e->m_4;
+            l->m_4 = 0;
+            l->m_0 = 0;
+            if (n) {
+                BES_ReleaseNOD(n);
                 e->m_4 = 0;
             }
             if (e->m_0) {
