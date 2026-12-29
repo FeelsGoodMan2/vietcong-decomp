@@ -360,7 +360,7 @@ void GAM_FindSph(s_sphere *a, unsigned int n, void **out, unsigned long *num); /
 extern c_OctTree *g_106ab3b4;
 extern void *g_106aa3a4[0x400];
 
-// STUB: GAME 0x10087d70 three separate copies of the return block in the original
+// FUNCTION: GAME 0x10087d70
 void **ED_QuerySpheres(s_sphere *a, unsigned int n, unsigned int *out)
 {
     void *buf[0x400];
@@ -389,12 +389,9 @@ void **ED_QuerySpheres(s_sphere *a, unsigned int n, unsigned int *out)
     for (j = 0; j < num; j++) {
         g_106aa3a4[total++] = buf[j];
         if (total == 0x400)
-            goto full;
+            break;
     }
 done:
-    *out = total;
-    return g_106aa3a4;
-full:
     *out = total;
     return g_106aa3a4;
 }

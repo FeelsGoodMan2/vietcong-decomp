@@ -155,7 +155,7 @@ void ED_AnimRender(int pass)
     }
 }
 
-// STUB: GAME 0x100856f0 scratch registers in the event compares, one lea order
+// FUNCTION: GAME 0x100856f0
 void ED_AnimEvents(float t, float dt)
 {
     if (dt > 0.0f) {
@@ -172,9 +172,9 @@ void ED_AnimEvents(float t, float dt)
             t1 = end - dur;
         } else
             wrap = 0;
-        for (unsigned int i = 0; i < g_104f59b0.m_12c[n].m_14c; i++) {
-            s_ED_animEv *e = &(*a).m_150[i];
-            float tm = (*a).m_150[i].m_10;
+        for (unsigned int i = 0; i < a->m_14c; i++) {
+            s_ED_animEv *e = &a->m_150[i];
+            float tm = e->m_10;
             if (tm > t && tm <= end || wrap && tm > t0 && tm <= t1) {
                 c_Vector3 p;
                 SKE_GetBoneEndLoc(g_104f59b0.m_10c, g_101fc010[e->m_14].m_0, &p);
@@ -193,9 +193,9 @@ void ED_AnimEvents(float t, float dt)
                                 PTC_Create_Static(f->m_4, &p, 1.0f, 1.0f);
                         }
                     } else {
-                        k -= 100;
-                        if (k < 12) {
-                            s_WPN_hitFx *h = g_104f59b0.GetHit(k);
+                        unsigned int j = k - 100;
+                        if (j < 12) {
+                            s_WPN_hitFx *h = g_104f59b0.GetHit(j);
                             if (h) {
                                 if (h->m_4)
                                     PTC_Create_Static(h->m_4, &p, 1.0f, 1.0f);
@@ -217,7 +217,9 @@ extern char *g_1022fc68;
 extern unsigned int g_102536e8;
 extern unsigned int g_1039398c;
 void GAM_WBuf_Append(const void *data, unsigned int len); // 0x1007c510
-inline void ED_WBufAppendI(const void *data, unsigned int len)
+struct s_ED_idSet { int m_0; unsigned int m_4; int *m_8; int _c; int m_10; };
+
+static __forceinline void ED_WBufAppendI(const void *data, unsigned int len)
 {
     while (g_102536e8 + len > g_1039398c) {
         char *p = (char *)HeapAlloc(g_1077774c, 0, g_1039398c + 50000);
@@ -227,10 +229,11 @@ inline void ED_WBufAppendI(const void *data, unsigned int len)
             HeapFree(g_1077774c, 0, g_1022fc68);
         g_1022fc68 = p;
     }
-    memcpy(g_1022fc68 + g_102536e8, data, len);
+    memcpy(&g_1022fc68[g_102536e8], data, len);
     g_102536e8 += len;
 }
-inline void ED_SCN2_BeginI(int t)
+
+static __forceinline void ED_SCN2_BeginI(int t)
 {
     int tag = t;
     if (g_102536e8) {
@@ -240,17 +243,21 @@ inline void ED_SCN2_BeginI(int t)
     ED_WBufAppendI(&tag, 4);
     GAM_WBuf_Append(&tag, 4);
 }
-struct s_ED_idSet { int m_0; unsigned int m_4; int *m_8; int _c; int m_10; };
 
-// STUB: GAME 0x1007f860 destination add order in the inlined append
-void ED_SCN2_SaveIds(s_ED_idSet *s, FILE *f)
+static __forceinline void ED_SCN2_EndI(FILE *f)
 {
-    ED_SCN2_BeginI(0x16);
-    ED_WBufAppendI((int *)&s->m_4, 4);
-    for (unsigned int i = 0; i < s->m_4; i++)
-        ED_WBufAppendI(&s->m_8[i], 4);
-    ED_WBufAppendI(&s->m_10, 4);
     *(unsigned int *)(g_1022fc68 + 4) = g_102536e8;
     fwrite_safe(g_1022fc68, 1, g_102536e8, f);
     g_102536e8 = 0;
+}
+
+// FUNCTION: GAME 0x1007f860
+void ED_SCN2_SaveIds(s_ED_idSet *s, FILE *f)
+{
+    ED_SCN2_BeginI(0x16);
+    ED_WBufAppendI(&s->m_4, 4);
+    for (unsigned int i = 0; i < s->m_4; i++)
+        ED_WBufAppendI(&s->m_8[i], 4);
+    ED_WBufAppendI(&s->m_10, 4);
+    ED_SCN2_EndI(f);
 }

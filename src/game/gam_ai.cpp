@@ -2068,32 +2068,31 @@ void s_GAM_wpNode::Save()
     m_20.Save();
 }
 
-// STUB: GAME 0x100c9df0 slot pointer biased to +0x10 instead of +0
+// FUNCTION: GAME 0x100c9df0
 void s_GAM_wpSub::Save()
 {
     int v;
+    unsigned int i;
     GAM_SAV_Extend(&m_20, 4);
-    for (unsigned int a = 0; a < m_20; a++)
-        GAM_SAV_Extend(&m_24[a], 0xc);
+    for (i = 0; i < m_20; i++)
+        GAM_SAV_Extend(&m_24[i], 0xc);
     GAM_SAV_Extend(&m_724, 4);
     GAM_SAV_Extend(&m_728, 4);
-    for (unsigned int b = 0; b < m_724; b++)
-        GAM_SAV_Extend(&m_324[b], 0x10);
+    for (i = 0; i < m_724; i++)
+        GAM_SAV_Extend(&m_324[i], 0x10);
     GAM_SAV_Extend(&m_04, 4);
     GAM_SAV_Extend(&m_08, 0xc);
     GAM_SAV_Extend(&m_14, 0xc);
     GAM_SAV_Extend(&m_72c, 4);
     GAM_SAV_Extend(&m_734, 4);
-    for (unsigned int c = 0; c < m_734; c++) {
-        s_GAM_wpSlot *e = &m_738[c];
-        s_GAM_wpTgt *t = e->m_00;
-        if (t)
-            v = (((t->m_08 << 8) + t->m_0c) << 16) + t->m_10;
+    for (i = 0; i < m_734; i++) {
+        if (m_738[i].m_00)
+            v = (((m_738[i].m_00->m_08 << 8) + m_738[i].m_00->m_0c) << 16) + m_738[i].m_00->m_10;
         else
             v = -1;
         GAM_SAV_Extend(&v, 4);
-        GAM_SAV_Extend(&e->m_04, 0xc);
-        GAM_SAV_Extend(&e->m_10, 4);
+        GAM_SAV_Extend(&m_738[i].m_04, 0xc);
+        GAM_SAV_Extend(&m_738[i].m_10, 4);
     }
     GAM_SAV_Extend(&m_730, 4);
 }

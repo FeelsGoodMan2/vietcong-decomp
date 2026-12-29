@@ -804,13 +804,13 @@ int SC_P_Ai_GetSpecTask(s_SC_plHandle *h)
     return ai->m_1dc;
 }
 
-// STUB: GAME 0x101bc3f0 load scheduling (arg loaded after m_pl)
+// FUNCTION: GAME 0x101bc3f0
 int SC_P_Ai_LookingAt(s_SC_plHandle *h, int a)
 {
     if (!h)
         return 0;
-    c_GAM_player *pl = h->m_pl;
-    return pl->m_678->Func_101a9f10(a);
+    s_GAM_PL_678 *ai = h->m_pl->m_678;
+    return ai->Func_101a9f10(a);
 }
 
 // FUNCTION: GAME 0x101bc770
@@ -842,12 +842,13 @@ void SC_P_Ai_SetMedicIngMaxActiveDist(s_SC_plHandle *h, float v)
         ai->SetE94Sq(v);
 }
 
-// STUB: GAME 0x101bc240 load scheduling
+// FUNCTION: GAME 0x101bc240
 int SC_P_Ai_KnowsAboutPl(s_SC_plHandle *h, s_SC_plHandle *other)
 {
     if (!h)
         return 0;
-    return h->m_pl->m_678->FindPt((int)other->m_pl, NULL);
+    s_GAM_PL_678 *ai = h->m_pl->m_678;
+    return ai->FindPt((int)other->m_pl, NULL);
 }
 
 // FUNCTION: GAME 0x101bc300

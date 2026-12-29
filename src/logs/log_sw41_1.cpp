@@ -122,10 +122,18 @@ uint LOG_10099360(s_NetMutex *id)
     return 3;
 }
 
-// STUB: LOGS 0x10099b60 desc stores scheduled differently
-uint LOG_10099b60(ulong id, int notify)
+static __forceinline void NSP_SendPlayerMsg(ulong playerId, int size)
 {
     s_NspDesc desc;
+    desc.m_0 = g_10efce20;
+    desc.m_4 = g_10efce80 + size;
+    desc.m_c = 1;
+    g_10efce64(0x100, playerId, &desc);
+}
+
+// FUNCTION: LOGS 0x10099b60
+uint LOG_10099b60(ulong id, int notify)
+{
     uint i = 0;
     s_NspPlayer *p = 0;
     for (; i < g_10efce68; i++) {
@@ -142,10 +150,7 @@ uint LOG_10099b60(ulong id, int notify)
             if (g_10efce44[j].m_flags & 1) {
                 g_10efcedc[0] = 6;
                 *(unsigned short *)(g_10efcedc + 1) = (unsigned short)id;
-                desc.m_0 = g_10efce20;
-                desc.m_4 = g_10efce80 + 3;
-                desc.m_c = 1;
-                g_10efce64(0x100, g_10efce44[j].m_id, &desc);
+                NSP_SendPlayerMsg(g_10efce44[j].m_id, 3);
             }
         }
     }

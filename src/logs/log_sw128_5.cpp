@@ -92,38 +92,6 @@ void LOG_1007c6c0(); // 0x1007c6c0
 int LOG_100809c0(s_BES_LM_calc *c, int a, int b, int d); // 0x100809c0
 void LOG_1008c490(); // 0x1008c490
 
-static __forceinline void LOG_SetRange1()
-{
-    if (g_10372924->m_dlg) {
-        g_10372924->m_prog2 = 32000.0f;
-        SendMessageA(GetDlgItem(g_10372924->m_dlg, 0x478), 0x401, 0, 0x7d000000);
-    }
-    if (g_10372924->m_dlg) {
-        g_10372924->m_pos2 = 1;
-        s_LMG_app *a = g_10372924;
-        SendMessageA(GetDlgItem(a->m_dlg, 0x478), 0x402, (int)a->m_prog2, 0);
-    }
-}
-
-static __forceinline void LOG_SetRange2()
-{
-    if (g_10372924->m_dlg) {
-        g_10372924->m_prog1 = 32000.0f;
-        SendMessageA(GetDlgItem(g_10372924->m_dlg, 0x477), 0x401, 0, 0x7d000000);
-    }
-    if (g_10372924->m_dlg) {
-        g_10372924->m_pos1 = 1;
-        s_LMG_app *a = g_10372924;
-        SendMessageA(GetDlgItem(a->m_dlg, 0x477), 0x402, (int)a->m_prog1, 0);
-    }
-}
-
-static __forceinline void LOG_SetText(const char *s)
-{
-    if (g_10372924->m_dlg)
-        SetDlgItemTextA(g_10372924->m_dlg, 0x479, s ? s : "");
-}
-
 static __forceinline void LOG_AddLine(const char *s)
 {
     SendDlgItemMessageA(g_10372924->m_dlg, 0x456, LB_ADDSTRING, 0, (LPARAM)s);
@@ -147,12 +115,54 @@ static __forceinline void LOG_CheckData()
     }
 }
 
-// STUB: LOGS 0x100823e0 register allocation
+static __forceinline void LOG_SetRange1()
+{
+    if (g_10372924->m_dlg) {
+        g_10372924->m_prog2 = 32000.0f;
+        HWND h = GetDlgItem(g_10372924->m_dlg, 0x478);
+        SendMessageA(h, 0x401, 0, 0x7d000000);
+    }
+    if (g_10372924->m_dlg) {
+        g_10372924->m_pos2 = 1;
+        int pos = (int)g_10372924->m_prog2;
+        HWND h = GetDlgItem(g_10372924->m_dlg, 0x478);
+        SendMessageA(h, 0x402, pos, 0);
+    }
+}
+
+static __forceinline void LOG_SetRange2()
+{
+    if (g_10372924->m_dlg) {
+        g_10372924->m_prog1 = 32000.0f;
+        HWND h = GetDlgItem(g_10372924->m_dlg, 0x477);
+        SendMessageA(h, 0x401, 0, 0x7d000000);
+    }
+    if (g_10372924->m_dlg) {
+        g_10372924->m_pos1 = 1;
+        int pos = (int)g_10372924->m_prog1;
+        HWND h = GetDlgItem(g_10372924->m_dlg, 0x477);
+        SendMessageA(h, 0x402, pos, 0);
+    }
+}
+
+extern char g_102411a0[]; // ""
+
+static __forceinline void LOG_SetText(const char *s)
+{
+    if (g_10372924->m_dlg) {
+        if (s)
+            SetDlgItemTextA(g_10372924->m_dlg, 0x479, s);
+        else
+            SetDlgItemTextA(g_10372924->m_dlg, 0x479, g_102411a0);
+    }
+}
+
+// FUNCTION: LOGS 0x100823e0
 void LMG_Release()
 {
     LOG_SetRange1();
     LOG_SetRange2();
-    LOG_SetText("");
+    LOG_SetText(g_102411a0);
     SetDlgItemTextA(g_10372924->m_dlg, 0x40c, "show less");
     SetWindowPos(g_10372924->m_dlg, HWND_TOPMOST, 0, 0, g_10372924->m_cx, g_10372924->m_cy, SWP_NOMOVE);
     g_10372924->m_10c |= 1;

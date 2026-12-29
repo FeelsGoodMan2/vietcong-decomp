@@ -291,7 +291,7 @@ struct s_BurnLights {
 
 int LOG_100264a0(s_sphere *pts, int n, int max, float r, float add, s_sphere *out); // 0x100264a0
 
-// STUB: LOGS 0x100268b0 stack layout of the light description
+// FUNCTION: LOGS 0x100268b0
 int s_BurnLights::M_100268b0(s_sphere *s, unsigned int n)
 {
     if (m_count > 0) {
@@ -344,12 +344,13 @@ int s_BurnLights::M_100268b0(s_sphere *s, unsigned int n)
         d.m_col.x = m_r;
         d.m_col.y = m_g;
         d.m_col.z = m_b;
+        s_sphere *sp = &m_sph[i];
         d.m_20 = 0x80;
-        d.m_pos = m_sph[i].m_pos;
-        d.m_r = m_sph[i].m_r;
-        d.m_18 = 0;
+        d.m_pos = sp->m_pos;
+        d.m_r = sp->m_r;
+        *(float *)&d.m_18 = 0.0f;
         d.m_1c = 1.0f;
-        d.m_40 = 0;
+        *(float *)&d.m_40 = 0.0f;
         m_obj[i] = g_1036f8a0->CreateLight(&d);
         if (!m_obj[i]) {
             free(m_sph);

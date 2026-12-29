@@ -24,15 +24,6 @@ static inline int BytePrecision(unsigned long value)
     return i;
 }
 
-static inline int BitPrecision(unsigned long value)
-{
-    int i;
-    for (i = 32; i; --i)
-        if (value >> (i - 1))
-            break;
-    return i;
-}
-
 static inline word32 Crop(word32 value, int bits)
 {
     return value & ((1 << bits) - 1);
@@ -54,17 +45,22 @@ void c_RandomNumberGenerator::GenerateBlock(byte *output, unsigned int size)
         *output++ = GenerateByte();
 }
 
-// STUB: LOGS 0x100f0240 register allocation: range in eax instead of ebp
+static inline unsigned int BitPrecision(unsigned long value)
+{
+    unsigned int i;
+    for (i = 32; i; --i)
+        if (value >> (i - 1))
+            break;
+    return i;
+}
+
+// FUNCTION: LOGS 0x100f0240
 word32 c_RandomNumberGenerator::GenerateWord32(word32 lo, word32 hi)
 {
-    const word32 range = hi - lo;
-    int maxBytes, maxBits;
-    for (maxBytes = 4; maxBytes; --maxBytes)
-        if (range >> (maxBytes - 1) * 8)
-            break;
-    for (maxBits = 32; maxBits; --maxBits)
-        if (range >> (maxBits - 1))
-            break;
+    word32 range = hi - lo;
+    int maxBytes = BytePrecision(range);
+    unsigned int maxBits = BitPrecision(range);
+
     word32 value;
     do {
         value = 0;
@@ -72,6 +68,7 @@ word32 c_RandomNumberGenerator::GenerateWord32(word32 lo, word32 hi)
             value = (value << 8) | GenerateByte();
         value = Crop(value, maxBits);
     } while (value > range);
+
     return value + lo;
 }
 

@@ -635,7 +635,16 @@ extern s_COL_obj *g_10830020;
 extern c_GAM_wpnInst *g_1082e294[0x80];
 extern c_GAM_weapDef9 *g_10830024[0xa0];
 
-// STUB: GAME 0x101c5060 register pushes and pointer reloads
+template <class T>
+static __forceinline void GAM_Wpn9_Free58(T *p)
+{
+    if (p->m_58) {
+        BES_ReleaseNOD(p->m_58);
+        XBES_Remove_Scene(p->m_58);
+    }
+}
+
+// FUNCTION: GAME 0x101c5060
 void GAM_WeaponsDone()
 {
     unsigned int i;
@@ -644,13 +653,11 @@ void GAM_WeaponsDone()
             BES_ReleaseNOD(g_10830344[i]);
             g_10830344[i] = 0;
         }
-    for (unsigned int j = 0; j < g_1082baa4; j++) {
-        s_GAM_track9 *t = g_1082f9dc[j];
-        if (t) {
-            t->Delete();
+    for (unsigned int j = 0; j < g_1082baa4; j++)
+        if (g_1082f9dc[j]) {
+            g_1082f9dc[j]->Delete();
             g_1082f9dc[j] = 0;
         }
-    }
     g_1082baa4 = 0;
     g_1083001c = 0;
     g_1082f954 = 0;
@@ -658,13 +665,11 @@ void GAM_WeaponsDone()
         COL_OBJ_Release(g_10830020);
         g_10830020 = 0;
     }
-    for (unsigned int k = 0; k < 0x80; k++) {
-        c_GAM_wpnInst *w = g_1082e294[k];
-        if (w) {
-            w->Free();
+    for (unsigned int k = 0; k < 0x80; k++)
+        if (g_1082e294[k]) {
+            g_1082e294[k]->Free();
             g_1082e294[k] = 0;
         }
-    }
     for (unsigned int l = 0; l < 0xa0; l++)
         if (g_10830024[l]) {
             g_10830024[l]->Release();
@@ -672,10 +677,7 @@ void GAM_WeaponsDone()
         }
     for (unsigned int m = 0; m < 0x20; m++) {
         if (g_1082cec4[m]) {
-            if (g_1082cec4[m]->m_58) {
-                BES_ReleaseNOD(g_1082cec4[m]->m_58);
-                XBES_Remove_Scene(g_1082cec4[m]->m_58);
-            }
+            GAM_Wpn9_Free58(g_1082cec4[m]);
             GFREE(g_1082cec4[m]);
         }
     }

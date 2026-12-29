@@ -88,15 +88,14 @@ extern float g_102033f0;
 extern float g_102033f4;
 struct s_GAM_rndOut { c_Vector3 m_0; int _0c[12]; float m_3c; };
 
-// STUB: GAME 0x100bf040 register choice for the two arguments
+// FUNCTION: GAME 0x100bf040
 int GAM_TrigNear(s_GAM_rndTrig *t, c_Vector3 *p)
 {
     if (V_InRange(*p, t->m_0->m_c, t->m_6c)) {
         float hi = g_102033f4;
         float lo = g_102033f0;
-        s_GAM_rndOut *o = (s_GAM_rndOut *)&t->m_2c;
-        o->m_3c = (hi - lo) * ((rand() % 1001) * 0.001f) + lo;
-        o->m_0 = *p;
+        *(float *)&t->_38[12] = (hi - lo) * ((rand() % 1001) * 0.001f) + lo;
+        t->m_2c = *p;
     }
     return 0;
 }

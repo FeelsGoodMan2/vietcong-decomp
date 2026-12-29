@@ -124,7 +124,7 @@ s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags); // 0x10086880
 #define FIRST(it, f) ((s_LM_face *)LOG_10086880(it, f))
 #define NEXT(it) ((s_LM_face *)LOG_10086980(it))
 
-// STUB: LOGS 0x10086880 loop bottom and found-path store order
+// FUNCTION: LOGS 0x10086880
 s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags)
 {
     if (!(g_10372930->m_2c & 1))
@@ -136,37 +136,45 @@ s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags)
     if (flags & 0x11) {
         s_ItemList *l = g_10372924->m_6c;
         s_LM_face *p = l->m_arr;
-        for (unsigned int i = 0; i < l->m_n; p++, i++) {
-            if (!(flags & 0x10)) {
-                if (!(flags & 4) && (p->m_0 & 0x100))
-                    continue;
-                if ((flags & 0x20) && (p->m_0 & 0x100))
-                    continue;
-                if ((flags & 8) && !(p->m_0 & 0x10))
-                    continue;
+        unsigned int i = 0;
+        if (l->m_n > 0) {
+            while (1) {
+                if ((flags & 0x10) ||
+                    (((flags & 4) || !(p->m_0 & 0x100)) &&
+                     (!(flags & 0x20) || !(p->m_0 & 0x100)) &&
+                     (!(flags & 8) || (p->m_0 & 0x10)))) {
+                    r = p;
+                    it->m_idx = i + 1;
+                    it->m_state = 0;
+                    break;
+                }
+                p++;
+                i++;
+                if (i >= l->m_n)
+                    break;
             }
-            it->m_idx = i + 1;
-            it->m_state = 0;
-            r = p;
-            break;
         }
     }
     if ((flags & 0x12) && !r && (g_10372930->m_2c & 2)) {
         s_ItemList *l = g_10372924->m_70;
         s_LM_face *p = l->m_arr;
-        for (unsigned int i = 0; i < l->m_n; p++, i++) {
-            if (!(flags & 0x10)) {
-                if (!(flags & 4) && (p->m_0 & 0x100))
-                    continue;
-                if ((flags & 0x20) && (p->m_0 & 0x100))
-                    continue;
-                if ((flags & 8) && !(p->m_0 & 0x10))
-                    continue;
+        unsigned int i = 0;
+        if (l->m_n > 0) {
+            while (1) {
+                if ((flags & 0x10) ||
+                    (((flags & 4) || !(p->m_0 & 0x100)) &&
+                     (!(flags & 0x20) || !(p->m_0 & 0x100)) &&
+                     (!(flags & 8) || (p->m_0 & 0x10)))) {
+                    it->m_idx = i + 1;
+                    it->m_state = 1;
+                    r = p;
+                    break;
+                }
+                p++;
+                i++;
+                if (i >= l->m_n)
+                    break;
             }
-            it->m_idx = i + 1;
-            it->m_state = 1;
-            r = p;
-            break;
         }
     }
     return (s_Item *)r;

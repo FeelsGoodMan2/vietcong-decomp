@@ -346,7 +346,24 @@ void c_ske_skelet::M_10106da0(c_Vector3 *pts, c_Vector3 *n, s_SKE_frame *f)
     SKE_Rotate((s_quat *)(f->m_data + 0xc), &q);
 }
 
-// STUB: LOGS 0x10107130 written from the disassembly
+static __forceinline c_ske_quats *LoadAddQuats(ulong n)
+{
+    switch (n) {
+    case 0:
+        return LOG_10106bc0("G\\!\\LArm.std");
+    case 1:
+        return LOG_10106bc0("G\\!\\RArm.std");
+    case 2:
+        return LOG_10106bc0("G\\!\\LHip.std");
+    case 3:
+        return LOG_10106bc0("G\\!\\RHip.std");
+    case 4:
+        return LOG_10106bc0("G\\!\\Throax.std");
+    }
+    return 0;
+}
+
+// FUNCTION: LOGS 0x10107130
 void c_ske_skelet::Set(s_SKE_skelet_Set *s)
 {
     s_SKE_frame f;
@@ -354,49 +371,48 @@ void c_ske_skelet::Set(s_SKE_skelet_Set *s)
     c_Vector3 pos;
     s_quat q;
     float t;
-    if (s->m_dth && (s->m_dth->m_flags & 1)) {
-        memcpy(m_c, s->m_dth->m_data, s->m_dth->m_size);
-        pos = *(c_Vector3 *)s->m_dth->m_data;
-        ((c_Vector3 *)m_c)->x = 0.0f;
-        ((c_Vector3 *)m_c)->y = 0.0f;
-        ((c_Vector3 *)m_c)->z = 0.0f;
-        q.w = 1.0f;
-        q.x = 0.0f;
-        q.y = 0.0f;
-        q.z = 0.0f;
-    } else {
-        if (s->m_dth) {
-            float len = 0.0f;
-            for (ulong i = 0; i < s->m_n; i++) {
-                float l = s->m_play->m_s->m_a->m_nFrames / s->m_play->m_s->m_a->m_fps;
-                if (l > len)
-                    len = l;
-            }
-            s->m_dth->m_end = len - 0.5f;
+    if (s->m_dth) {
+        if (s->m_dth->m_flags & 1) {
+            memcpy(m_c, s->m_dth->m_data, s->m_dth->m_size);
+            pos = *(c_Vector3 *)s->m_dth->m_data;
+            memset(m_c, 0, sizeof(c_Vector3));
+            q.w = 1.0f;
+            q.x = 0.0f;
+            q.y = 0.0f;
+            q.z = 0.0f;
+            goto posed;
         }
-        pos = *s->m_pos;
-        if (s->m_n > 1) {
-            t = s->m_play[0].m_time;
-            s->m_play[0].Pose((float *)m_c, this);
-            for (ulong i = 1; i < s->m_n; i++) {
-                s->m_play[i].Blend((float *)m_c, s->m_play[i].m_w, this);
-                if (s->m_play[0].m_time < t)
-                    t = s->m_play[i].m_time;
-            }
-        } else {
-            s->m_play[0].Pose((float *)m_c, this);
-            t = s->m_play[0].m_time;
+        float len = 0.0f;
+        for (ulong i = 0; i < s->m_n; i++) {
+            float l = s->m_play->m_s->m_a->m_nFrames / s->m_play->m_s->m_a->m_fps;
+            if (l > len)
+                len = l;
         }
-        LOG_1008d1e0(s->m_ang, &q);
-        f.m_rot = s->m_rot;
+        s->m_dth->m_end = len - 0.5f;
     }
+    pos = *s->m_pos;
+    if (s->m_n > 1) {
+        t = s->m_play[0].m_time;
+        s->m_play[0].Pose((float *)m_c, this);
+        for (ulong i = 1; i < s->m_n; i++) {
+            s->m_play[i].Blend((float *)m_c, s->m_play[i].m_w, this);
+            if (s->m_play[0].m_time < t)
+                t = s->m_play[i].m_time;
+        }
+    } else {
+        s->m_play[0].Pose((float *)m_c, this);
+        t = s->m_play[0].m_time;
+    }
+    f.m_rot = s->m_rot;
+    LOG_1008d1e0(s->m_ang, &q);
+posed:
     f.m_quat = &q;
     if (g_10ff7a40 >= (ulong)3)
         g_10ff7a3c++;
-    f.m_data = m_c;
-    f.m_scale = m_14;
     f.m_pos = &pos;
+    f.m_scale = m_14;
     f._10 = 0;
+    f.m_data = m_c;
     if (s->m_add) {
         f.m_add = s->m_add;
         if (s->m_add->m_idx == 0) {
@@ -406,32 +422,13 @@ void c_ske_skelet::Set(s_SKE_skelet_Set *s)
             s->m_add->m_idx++;
         }
         if (!g_10ff7a28[s->m_add->m_idx - 1]) {
-            c_ske_quats *a;
-            switch (s->m_add->m_idx - 1) {
-            case 0:
-                a = LOG_10106bc0("G\\!\\LArm.std");
-                break;
-            case 1:
-                a = LOG_10106bc0("G\\!\\RArm.std");
-                break;
-            case 2:
-                a = LOG_10106bc0("G\\!\\LHip.std");
-                break;
-            case 3:
-                a = LOG_10106bc0("G\\!\\RHip.std");
-                break;
-            case 4:
-                a = LOG_10106bc0("G\\!\\Throax.std");
-                break;
-            default:
-                a = 0;
-                break;
-            }
-            g_10ff7a28[s->m_add->m_idx - 1] = a;
+            g_10ff7a28[s->m_add->m_idx - 1] = LoadAddQuats(s->m_add->m_idx - 1);
             s->m_add->m_quats = g_10ff7a28[s->m_add->m_idx - 1];
         }
         s->m_add->m_quats = g_10ff7a28[s->m_add->m_idx - 1];
-        if (s->m_add->m_quats) {
+        if (!s->m_add->m_quats) {
+            s->m_add->m_idx = 0;
+        } else {
             s->m_add->m_frame = s->m_add->m_quats->m_fps * f.m_add->m_time;
             if (s->m_add->m_quats->m_nFrames < s->m_add->m_frame) {
                 s->m_add->m_idx = 0;
@@ -440,19 +437,22 @@ void c_ske_skelet::Set(s_SKE_skelet_Set *s)
                 m_root->M_10106390(&f);
                 goto tick;
             }
-        } else {
-            s->m_add->m_idx = 0;
         }
     }
     M_10106da0(s->m_pts, &s->m_20, &f);
     m_root->M_10105ea0(&f);
 tick:
-    if (g_10ff7a40 >= (ulong)3)
-        g_10ff7a3c++;
-    if (s->m_dth && !(s->m_dth->m_flags & 1)) {
-        if (t < s->m_dth->m_end)
-            s->m_dth->M_1005aed0(*(int *)&s->m_dt);
-        else
-            s->m_dth->M_1005a740(s->m_dt);
+    if (s->m_dth) {
+        if (g_10ff7a40 >= (ulong)3)
+            g_10ff7a3c++;
+        if (!(s->m_dth->m_flags & 1)) {
+            if (t < s->m_dth->m_end)
+                s->m_dth->M_1005aed0(*(int *)&s->m_dt);
+            else
+                s->m_dth->M_1005a740(s->m_dt);
+        }
+    } else {
+        if (g_10ff7a40 >= (ulong)3)
+            g_10ff7a3c++;
     }
 }

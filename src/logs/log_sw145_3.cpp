@@ -141,24 +141,24 @@ struct s_COM_GROW_type {
     void Load(unsigned long id, char *dir); // 0x1003fdd0
 };
 
-// STUB: LOGS 0x1003fdd0 argument load and store scheduling (emutest OK)
+// FUNCTION: LOGS 0x1003fdd0
 void s_COM_GROW_type::Load(unsigned long id, char *dir)
 {
     char path[512];
+    unsigned long n;
     m_id = id;
     m_aiVis = 0;
     m_aiVis2 = 1.0f;
     m_flags = 0;
     m_density = 1024.0f;
     m_vis = 0;
-    sprintf(path, "%s\\%c\\ini.txt", dir, (char)id);
+    sprintf(path, "%s\\%c\\ini.txt", dir, (char)m_id);
     if (BF_FileExist(path)) {
         void *f = BF_FileOpen(path, 0);
         unsigned long size = (unsigned long)BF_FileSize(f);
         char *buf = (char *)HeapAlloc(g_110cb9f0, 0, size);
         BF_FileRead(f, buf, size);
         BF_FileClose(f);
-        unsigned long n;
         float *v = (float *)INI_read(buf, size, "GROW_VISIBILITY", "f", &n, 0);
         if (n > 0)
             m_vis = v[0];

@@ -388,7 +388,16 @@ void c_GAM_botFire::Update(float dt)
     }
 }
 
-// STUB: GAME 0x101921a0 loop variable kept on the x87 stack instead of memory
+static __forceinline c_Vector3 V_AddVal(c_Vector3 a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+// FUNCTION: GAME 0x101921a0
 int GAM_CanWalkTo(c_Vector2 *a, c_Vector2 *b, unsigned long n, s_COM_wp_blocker *w)
 {
     c_Vector3 p, q, d, v1, v2;
@@ -405,14 +414,12 @@ int GAM_CanWalkTo(c_Vector2 *a, c_Vector2 *b, unsigned long n, s_COM_wp_blocker 
         return 0;
     len = V_DistR(p, q);
     d = V_Div(V_Sub(q, p), len);
-    float n2;
-    for (t = 0.0f; t < len; t = n2) {
+    for (t = 0.0f; t < len; t += 5.0f) {
         t2 = t + 5.0f;
-        n2 = t2;
         if (t2 > len)
             t2 = len;
         v1 = V_Add(p, V_Scale(d, t));
-        v2 = V_Add(p, V_Scale(d, t2));
+        v2 = V_AddVal(p, V_Scale(d, t2));
         if (!COM_MAI_Get(v1.x, v1.y, &v1.z))
             return 0;
         if (!COM_MAI_Get(v2.x, v2.y, &v2.z))

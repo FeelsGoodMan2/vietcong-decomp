@@ -52,7 +52,7 @@ void GAM_FindPlayerCmd(s_GAM_cmdArgs *c, int a, int b)
     }
 }
 
-// STUB: GAME 0x1014b240 bit count per byte kept in a register instead of the stack
+// FUNCTION: GAME 0x1014b240
 void GAM_BitGet(unsigned char *buf, unsigned int *pos, unsigned char *dst, unsigned int n)
 {
     unsigned int left = n;
@@ -65,8 +65,14 @@ void GAM_BitGet(unsigned char *buf, unsigned int *pos, unsigned char *dst, unsig
         unsigned char c = 0;
         unsigned int sh = 0;
         while (k) {
-            unsigned int m = avail < k ? avail : k;
-            c |= ((unsigned char)(*p >> (8 - avail)) & (0xff >> (8 - m))) << sh;
+            unsigned char b = *p;
+            unsigned int m = avail;
+            if (avail >= k)
+                m = k;
+            b >>= 8 - avail;
+            b &= 0xff >> (8 - m);
+            b <<= sh;
+            c |= b;
             sh += m;
             avail -= m;
             if (!avail) {

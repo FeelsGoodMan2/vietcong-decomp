@@ -55,7 +55,7 @@ inline void LuDecomp(s_GAM_mat44 *m, int *idx, float *d)
     }
 }
 
-inline void LuSolve(s_GAM_mat44 *m, int *idx, float *b)
+static __forceinline void LuSolve(s_GAM_mat44 *m, int *idx, float *b)
 {
     int i, ii = -1, ip, j;
     float sum;
@@ -64,21 +64,25 @@ inline void LuSolve(s_GAM_mat44 *m, int *idx, float *b)
         sum = b[ip];
         b[ip] = b[i];
         if (ii >= 0) {
-            for (j = ii; j <= i - 1; j++)
-                sum -= b[j] * m->m[i][j];
+            for (j = ii; j <= i - 1; j++) {
+                float bj = b[j];
+                sum -= bj * m->m[i][j];
+            }
         } else if (sum != 0.0)
             ii = i;
         b[i] = sum;
     }
     for (i = 3; i >= 0; i--) {
         sum = b[i];
-        for (j = i + 1; j < 4; j++)
-            sum -= m->m[i][j] * b[j];
+        for (j = i + 1; j < 4; j++) {
+            float mij = m->m[i][j];
+            sum -= mij * b[j];
+        }
         b[i] = sum / m->m[i][i];
     }
 }
 
-// STUB: GAME 0x1003a7d0 operand order of two inner products
+// FUNCTION: GAME 0x1003a7d0
 s_GAM_mat44 ED_MatInv(const s_GAM_mat44 &m)
 {
     s_GAM_mat44 t = m;

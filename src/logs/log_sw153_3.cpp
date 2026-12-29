@@ -213,15 +213,14 @@ static __forceinline int BUF_Play(s_SNDbuf *b, int loop)
     return 1;
 }
 
-// STUB: LOGS 0x10117150 logic complete; register allocation
+// FUNCTION: LOGS 0x10117150
 int LOG_10117150(s_SNDplayer *p, ulong snd, ulong fl, float dist, ulong t, s_SNDvoice **v)
 {
     int sel = -1;
     ulong n = 0;
     ulong i;
     g_10ff8798++;
-    ulong max = g_10ff80a0;
-    if (max) {
+    if (g_10ff80a0) {
         for (i = 0; i < g_10ff80e4; i++) {
             s_SNDvoice *w = &g_10ff8794[i];
             if ((w->m_buf.m_flags & 4) && (w->m_flags & 0x20)) {
@@ -234,7 +233,7 @@ int LOG_10117150(s_SNDplayer *p, ulong snd, ulong fl, float dist, ulong t, s_SND
             g_10ff80e8++;
             goto found;
         }
-        if (n > max) {
+        if (n > g_10ff80a0) {
             ulong best = 0;
             for (i = 0; i < g_10ff80e4; i++) {
                 s_SNDvoice *w = &g_10ff8794[i];
@@ -280,13 +279,15 @@ int LOG_10117150(s_SNDplayer *p, ulong snd, ulong fl, float dist, ulong t, s_SND
     }
     if (sel != -1)
         goto found;
-    for (i = 0; i < g_10ff80e4; i++) {
-        s_SNDvoice *w = &g_10ff8794[i];
-        ulong pri = w->m_34;
-        if ((pri == fl && w->m_dist > dist) || pri < fl) {
-            dist = w->m_dist;
-            fl = pri;
-            sel = i;
+    {
+        ulong pri = fl;
+        for (i = 0; i < g_10ff80e4; i++) {
+            s_SNDvoice *w = &g_10ff8794[i];
+            if ((w->m_34 == pri && w->m_dist > dist) || w->m_34 < pri) {
+                dist = w->m_dist;
+                pri = w->m_34;
+                sel = i;
+            }
         }
     }
     if (sel == -1)

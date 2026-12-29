@@ -119,22 +119,22 @@ public:
     int M_1012d250(char *name);
 };
 
-// STUB: LOGS 0x1012d250 90.1 %, register allocation in the list insert
+// FUNCTION: LOGS 0x1012d250
 int SDB_LIST::M_1012d250(char *name)
 {
     s_SDBvar *v = M_1012cf30(name);
     if (!v)
         v = new s_SDBvar(name, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    s_SdbScope *s = m_4;
-    if (!s->m_last)
-        s->m_first = v;
-    else {
+    if (!m_4->m_last) {
+        m_4->m_first = v;
+        m_4->m_last = v;
+    } else {
         v->m_next = m_4->m_last->m_next;
         v->m_prev = m_4->m_last;
         if (m_4->m_last->m_next)
             m_4->m_last->m_next->m_prev = v;
         m_4->m_last->m_next = v;
+        m_4->m_last = v;
     }
-    m_4->m_last = v;
     return 0;
 }

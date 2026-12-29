@@ -66,14 +66,33 @@ int PHS_CountThrowingPower(c_Vector3 *from, float angle, c_Vector3 *to, c_Vector
     return 1;
 }
 
-// STUB: LOGS 0x100a44f0 float temporaries of the vector expressions differ
+static __forceinline c_Vector3 VMulL(float f, const c_Vector3 &a)
+{
+    c_Vector3 r;
+    r.x = f * a.x;
+    r.y = f * a.y;
+    r.z = f * a.z;
+    return r;
+}
+
+static __forceinline c_Vector3 VSumR(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100a44f0
 void PHS_CountTrajectory(c_Vector3 *p, c_Vector3 *v, float t, int *n, c_Vector3 *out, float e)
 {
+    c_Vector3 g(0.0f, 0.0f, -10.0f);
     int num = *n;
     if (num >= 3 && !(t <= 0.0f)) {
         // the vertical part stays in the FPU: the difference cancels to the rounding error of 0.01f
         float k = (float)(v->z * -10.0f) * 0.01f;
-        c_Vector3 h(v->x - 0.0f, v->y - 0.0f, v->z - k * -10.0f);
+        c_Vector3 h = VDiff(*v, VMulL(k, g));
         float len = VLen(h);
         float step;
         if (len > 0.0f)
@@ -84,14 +103,12 @@ void PHS_CountTrajectory(c_Vector3 *p, c_Vector3 *v, float t, int *n, c_Vector3 
             out[0] = *p;
             int i = 1;
             for (float tau = step; tau < t; tau += step) {
-                c_Vector3 g = Grav(tau * tau * 0.5f);
-                out[i] = VSum(VSum(*p, VScale(*v, tau)), g);
+                out[i] = VSumR(VSum(*p, VScale(*v, tau)), VMulL(tau * tau * 0.5f, g));
                 i++;
                 if (i == *n - 1)
                     break;
             }
-            c_Vector3 g = Grav(t * t * 0.5f);
-            out[i] = VSum(*p, VScale(*v, t)).Add(g);
+            out[i] = VSumR(*p, VScale(*v, t)).Add(VMulL(t * t * 0.5f, g));
             i++;
             *n = i;
             return;

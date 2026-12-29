@@ -132,19 +132,37 @@ struct I3D_obj {
     void *m_2c;                 // +0x2c
 };
 
-// STUB: LOGS 0x10007ca0 register allocation of the inlined c_POS releases
+static __forceinline void BES_ReleaseLodSet(s_LodSet *l)
+{
+    if (l && l->m_n > 0) {
+        BES_FREE(l->m_dist);
+        BES_FREE(l->m_lod);
+    }
+}
+
+static __forceinline void BES_ReleaseSph(s_ObjSph *s)
+{
+    POS_ReleaseIn(s->m_pos, &s->m_link);
+    if (s)
+        HeapFree(g_110cb9f0, 0, s);
+}
+
+static __forceinline void BES_ReleaseBox(s_ObjBox *b)
+{
+    POS_ReleaseIn(b->m_pos, &b->m_link);
+    if (b)
+        HeapFree(g_110cb9f0, 0, b);
+}
+
+// FUNCTION: LOGS 0x10007ca0
 void BES_ReleaseObject(I3D_obj *o)
 {
     if (!o)
         return;
-    s_LodSet *l = o->m_lodSet;
-    if (l) {
+    if (o->m_lodSet) {
         switch (o->m_type) {
         case 1:
-            if (l && l->m_n > 0) {
-                BES_FREE(l->m_dist);
-                BES_FREE(l->m_lod);
-            }
+            BES_ReleaseLodSet(o->m_lodSet);
             break;
         }
         BES_FREE(o->m_lodSet);
@@ -160,23 +178,16 @@ void BES_ReleaseObject(I3D_obj *o)
             HeapFree(g_110cb9f0, 0, o->m_2c);
         o->m_2c = 0;
     }
-    s_ObjSph *s = o->m_sph;
-    if (s) {
-        POS_ReleaseIn(s->m_pos, &s->m_link);
-        if (s)
-            HeapFree(g_110cb9f0, 0, s);
+    if (o->m_sph) {
+        BES_ReleaseSph(o->m_sph);
         o->m_sph = 0;
     }
-    s_ObjBox *b = o->m_box;
-    if (b) {
-        POS_ReleaseIn(b->m_pos, &b->m_link);
-        if (b)
-            HeapFree(g_110cb9f0, 0, b);
+    if (o->m_box) {
+        BES_ReleaseBox(o->m_box);
         o->m_box = 0;
     }
-    void *link = o->m_28;
-    if (link) {
-        POS_ReleaseIn(o->m_nod->m_pos, (ulong *)link);
+    if (o->m_28) {
+        POS_ReleaseIn(o->m_nod->m_pos, (ulong *)o->m_28);
         BES_FREE(o->m_28);
     }
     o->Set(1, 0);

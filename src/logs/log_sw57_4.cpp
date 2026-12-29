@@ -39,7 +39,7 @@ bool fs_world::M_100c6cd0(c_PHS_obj *o, int wheel)
 }
 
 // Acceleration of the object by all wheels: springs along the normal of the ground, and grip.
-// STUB: LOGS 0x100c6f20 complete; registers, stack layout and scheduling
+// FUNCTION: LOGS 0x100c6f20
 c_Vector3 fs_world::M_100c6f20(c_PHS_obj *o)
 {
     c_Vector3 sum;
@@ -48,8 +48,7 @@ c_Vector3 fs_world::M_100c6f20(c_PHS_obj *o)
         c_Vector3 f;
         V_Put(&f, 0, 0, 0);
         c_Matrix m = o->m_do->m_nod->M_100087b0();
-        c_Vector3 b = V_AddV(o->m_240[i], o->m_23c[i]);
-        c_Vector3 dir = LOG_10012a70(b, m).Sub(LOG_10012a70(o->m_23c[i], m));
+        c_Vector3 dir = LOG_10012a70(V_Add(o->m_23c[i], o->m_240[i]), m).Sub(LOG_10012a70(o->m_23c[i], m));
         c_Vector3 vel = o->m_90.Add(LOG_1002e470(g_10f4c480, GRAVITY));
         if (o->m_258[i] > o->m_25c[i]) {
             f = M_100c69e0(o, i);

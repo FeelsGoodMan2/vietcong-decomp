@@ -650,7 +650,24 @@ int SNDS_Exit()
     return 1;
 }
 
-// STUB: LOGS 0x1011a750 written from the disassembly
+static __forceinline void SND_DestroyAllPlayers()
+{
+    ulong *ids;
+    s_SNDplayer *p;
+    ulong n;
+    if (!LOG_10130ed0(g_10ff809c, &ids, &n) && n) {
+        for (ulong i = 0; i < n; i++) {
+            if (LOG_10130dd0(g_10ff809c, ids[i], &p))
+                return;
+            LOG_10118af0(p);
+            LOG_10118700(p);
+            LOG_10130e30(g_10ff809c, ids[i]);
+        }
+        LOG_10130ef0(ids);
+    }
+}
+
+// FUNCTION: LOGS 0x1011a750
 int SNDS_Restart(s_SNDS_RestartData *rd)
 {
     if (!g_10ff8a6c)
@@ -661,22 +678,8 @@ int SNDS_Restart(s_SNDS_RestartData *rd)
         s_SNDS_SoundCapability cap;
         SNDS_TestSoundCapabilities(g_10ff8180.m_hwnd, &cap, 0);
     }
-    ulong n;
-    ulong *ids;
     g_10ff8a6c = 0;
-    if (!LOG_10130ed0(g_10ff809c, &ids, &n) && n) {
-        ulong i;
-        for (i = 0; i < n; i++) {
-            s_SNDplayer *p;
-            if (LOG_10130dd0(g_10ff809c, ids[i], &p))
-                break;
-            LOG_10118af0(p);
-            LOG_10118700(p);
-            LOG_10130e30(g_10ff809c, ids[i]);
-        }
-        if (i >= n)
-            LOG_10130ef0(ids);
-    }
+    SND_DestroyAllPlayers();
     SND_ReleaseCapture();
     SND_FreeVoiceBuffers();
     if (g_10ff8794)
@@ -689,12 +692,13 @@ int SNDS_Restart(s_SNDS_RestartData *rd)
         g_10ff8a68 = LOG_10115240(&rd->m_fmt, rd->m_env);
         if (!g_10ff876c) {
             g_10ff876c = LOG_10130f00(LOG_10110b10, 0);
-            if (!g_10ff876c)
+            if (g_10ff876c) {
+                if (!LOG_10111490(g_10ff8180.m_envFile)) {
+                    LG(1, "!SNDS_Init: load sound environment data");
+                    return 0;
+                }
+            } else
                 return 0;
-            if (!LOG_10111490(g_10ff8180.m_envFile)) {
-                LG(1, "!SNDS_Init: load sound environment data");
-                return 0;
-            }
         }
     } else
         g_10ff8a68 = 0;

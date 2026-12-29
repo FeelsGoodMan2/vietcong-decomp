@@ -30,25 +30,24 @@ public:
     void M_10026200(); // 0x10026200
 };
 
-// STUB: LOGS 0x100260f0 fpu spill of age and life
+// FUNCTION: LOGS 0x100260f0
 void s_BurnLights::Tick(float t)
 {
     int flag = 0;
     for (int i = 0; i < 4; i++) {
-        s_BurnLight *p = &m_l[i];
-        if (p->m_life == 0.0f) {
+        if (m_l[i].m_life == 0.0f) {
             flag = 1;
         } else {
-            p->m_life -= t;
-            float age = p->m_age += t;
-            if (p->m_life <= 0.0f) {
-                p->m_life = 0;
-                p->m_int = 0;
+            m_l[i].m_life -= t;
+            m_l[i].m_age += t;
+            if (m_l[i].m_life <= 0.0f) {
+                m_l[i].m_life = 0.0f;
+                m_l[i].m_int = 0.0f;
                 flag = 1;
             } else {
-                float x = LOG_MIN(1.0f, age + age + 0.1f);
-                float y = LOG_MIN(1.0f, p->m_life * 0.5f);
-                p->m_int = LOG_MIN(x, y);
+                float x = LOG_MIN(1.0f, m_l[i].m_age * 2.0f + 0.1f);
+                float y = LOG_MIN(1.0f, m_l[i].m_life * 0.5f);
+                m_l[i].m_int = LOG_MIN(x, y);
             }
         }
     }

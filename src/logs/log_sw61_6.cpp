@@ -54,7 +54,12 @@ extern c_COM_FaceOctTree g_10269948;
 
 int REN_sphere_visible(s_sphere *s); // 0x100e4610
 
-// STUB: LOGS 0x10039e50 register and temporary layout
+static __forceinline float WAT_Light(c_Vector3 n)
+{
+    return ((n.x + n.y + n.z) * 0.57735056f + 1.0f) * 0.5f;
+}
+
+// FUNCTION: LOGS 0x10039e50
 void WAT_DEV_Render_cfaces()
 {
     if (g_10269948.m_n > 0) {
@@ -70,20 +75,24 @@ void WAT_DEV_Render_cfaces()
             s.m_pos = (f->m_v[0] + f->m_v[1] + f->m_v[2]) * 0.33333334f;
             s.m_r = 10.0f;
             if (REN_sphere_visible(&s)) {
-                c_Vector3 &n = f->m_n;
-                float l = ((n.z + n.y + n.x) * 0.57735056f + 1.0f) * 0.5f;
+                float l = WAT_Light(f->m_n);
                 if (l < 0.0f)
                     l = 0.0f;
-                unsigned char b = (unsigned char)(l * 255.0f);
-                ulong g = b >> 1;
-                ulong color = 0xff000000 | (g << 16) | (g << 8) | b;
-                buf[k].pos = f->m_v[0];
+                ulong color = (unsigned char)(l * 255.0f);
+                color |= 0xff000000 | ((color >> 1) << 16) | ((color >> 1) << 8);
+                buf[k].pos.x = f->m_v[0].x;
+                buf[k].pos.y = f->m_v[0].y;
+                buf[k].pos.z = f->m_v[0].z;
                 buf[k].color = color;
                 k++;
-                buf[k].pos = f->m_v[1];
+                buf[k].pos.x = f->m_v[1].x;
+                buf[k].pos.y = f->m_v[1].y;
+                buf[k].pos.z = f->m_v[1].z;
                 buf[k].color = color;
                 k++;
-                buf[k].pos = f->m_v[2];
+                buf[k].pos.x = f->m_v[2].x;
+                buf[k].pos.y = f->m_v[2].y;
+                buf[k].pos.z = f->m_v[2].z;
                 buf[k].color = color;
                 k++;
                 if (k == 0xfde6) {

@@ -101,7 +101,7 @@ void LOG_100d4be0(c_Vector3 *a, c_Vector3 *b, c_Matrix *m, c_Vector3 *mn, c_Vect
     }
 }
 
-// STUB: LOGS 0x100d5990 x87 sum order in point*matrix, registers
+// FUNCTION: LOGS 0x100d5990
 int c_PHS_engine::M_100d5990(c_PHS_cell *c, s_sphere *s, float r)
 {
     if (c) {
@@ -118,7 +118,7 @@ int c_PHS_engine::M_100d5990(c_PHS_cell *c, s_sphere *s, float r)
             c_Matrix m = o->m_do->m_nod->GetMat();
             c_Vector3 p = PHS_MulCoord(o->m_center, m);
             c_Vector3 d = SubV(p, s->m_pos);
-            if (r * r + (r + r + o->m_radius) * o->m_radius < d.Dot(d))
+            if (d.Dot(d) > r * r + (r + r + o->m_radius) * o->m_radius)
                 continue;
             if (SphereHitsFaces(o, s, r) == true)
                 return 1;

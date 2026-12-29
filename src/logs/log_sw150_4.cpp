@@ -220,7 +220,40 @@ static inline c_Vector3 MulCoord(const c_Vector3 *v, const float *m)
     return r;
 }
 
-// STUB: LOGS 0x1006a6e0 register allocation
+static __forceinline void POS_Free(c_POS *t)
+{
+    if (t)
+        HeapFree(g_110cb9f0, 0, t);
+}
+
+static __forceinline void POS_Drop(c_POS *p)
+{
+    if (--p->m_refs == 0) {
+        if (p->m_parent)
+            p->m_parent->Release(&p->m_flags);
+        BES_FREE(p->m_link);
+        BES_FREE(p->m_68);
+        BES_FREE(p->m_move);
+        POS_Free(p);
+    }
+}
+
+static __forceinline void FADE_Delete(s_AttFade *d)
+{
+    COM_EXCP_SetProc(1, 0xca1);
+    COM_EXCP_SetProc(2, (ulong)d);
+    COM_EXCP_SetProc(3, (ulong)d->m_pos);
+    if (d->m_pos) {
+        c_POS *p = d->m_pos;
+        POS_Drop(p);
+    }
+    COM_EXCP_SetProc(1, 0xca2);
+    if (d)
+        HeapFree(g_110cb9f0, 0, d);
+    COM_EXCP_SetProc(1, 0xca3);
+}
+
+// FUNCTION: LOGS 0x1006a6e0
 void c_ISKE::ReleaseAttObjs(int a)
 {
     unsigned int i;
@@ -234,9 +267,8 @@ void c_ISKE::ReleaseAttObjs(int a)
                 EQP_Release(m_attEqp[i]);
                 m_attEqp[i] = 0;
             }
-            s_AttFade *d = m_attPos[i];
-            if (d) {
-                ATT_Delete(d);
+            if (m_attPos[i]) {
+                FADE_Delete(m_attPos[i]);
                 m_attPos[i] = 0;
             }
         }
@@ -245,11 +277,10 @@ void c_ISKE::ReleaseAttObjs(int a)
         for (i = 0; i < m_nAtt; i++) {
             if (m_attFlag[i])
                 continue;
-            s_AttFade *d = m_attPos[i];
             s_NOD *n = m_att[i];
             void *e = m_attEqp[i];
-            if (d) {
-                ATT_Delete(d);
+            if (m_attPos[i]) {
+                FADE_Delete(m_attPos[i]);
                 m_attPos[i] = 0;
             }
             RemAttObj(m_att[i], m_attEqp[i]);

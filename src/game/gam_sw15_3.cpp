@@ -483,7 +483,12 @@ inline void V_SubBy(c_Vector3 &a, c_Vector3 b)
 }
 extern s_COL_obj *g_107781a0;
 
-// STUB: GAME 0x1012e570 final copies to the out parameters
+static __forceinline void V_Set(c_Vector3 *d, const c_Vector3 &s)
+{
+    *d = s;
+}
+
+// FUNCTION: GAME 0x1012e570
 void GAM_Get3pvCamera(c_GAM_player *pl, s_GAM_matW *m, c_Vector3 *pos, c_Vector3 *look, float dist)
 {
     c_Vector3 a, off, r, d;
@@ -524,6 +529,6 @@ void GAM_Get3pvCamera(c_GAM_player *pl, s_GAM_matW *m, c_Vector3 *pos, c_Vector3
     COL_OBJ_SetPos(g_107781a0, &a);
     COL_OBJ_SetDir(g_107781a0, &d);
     COL_OBJ_DoTick(g_107781a0, 1.0f, 0, 0.0f, 0, "3pv camera");
-    *pos = COL_OBJ_GetPos(g_107781a0);
+    V_Set(pos, COL_OBJ_GetPos(g_107781a0));
     *look = a;
 }

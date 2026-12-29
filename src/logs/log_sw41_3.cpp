@@ -114,22 +114,19 @@ struct c_Big {
     c_Big *M_100eb2a0(uint n);
 };
 
-// STUB: LOGS 0x100eb2a0 register allocation of the word shift loop
+// FUNCTION: LOGS 0x100eb2a0
 c_Big *c_Big::M_100eb2a0(uint n)
 {
     if (n) {
         uint words = n >> 4;
-        n &= 0xf;
+        uint bits = n & 0xf;
         ushort *d = m_4 + 127;
-        if (words < 127) {
-            int rs = 16 - n;
-            for (int i = 127 - words; i; i--) {
-                *d = (ushort)(d[-(int)words - 1] >> rs) | (ushort)(d[-(int)words] << n);
-                d--;
-            }
+        for (uint i = words; i < 127; i++) {
+            *d = (*(d - words - 1) >> (16 - bits)) | (*(d - words) << bits);
+            d--;
         }
         if (words < 128) {
-            *d = d[-(int)words] << n;
+            *d = *(d - words) << bits;
             d--;
         }
         for (uint k = 0; k < (words < 128 ? words : 128); k++)

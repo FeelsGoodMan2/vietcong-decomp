@@ -2467,16 +2467,18 @@ s_GAM_mat16 GAM_Identity()
     return r;
 }
 
-// STUB: GAME 0x10136670 the zero constant is shared in a register
+// FUNCTION: GAME 0x10136670
 void c_GAM_d28b::Func_10136670(int a)
 {
     if (m_00 != 1 && m_08 == 0) {
         m_08 = 2;
-        if (a)
+        if (a) {
             m_0c = -1.0f;
-        else
+            m_10 = 0;
+        } else {
             m_0c = 5.0f;
-        m_10 = 0;
+            m_10 = 0;
+        }
     }
 }
 

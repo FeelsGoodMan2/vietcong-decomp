@@ -204,18 +204,18 @@ public:
     int m_150, m_154, m_158, m_15c;
 };
 
-// STUB: GAME 0x101037f0 store order of the rectangles
+// FUNCTION: GAME 0x101037f0
 void c_SW37_panel::Layout()
 {
     int h;
     m_20->GetMetric(0x16, &h);
-    m_130.y = 0;
     m_130.x = m_14 - (g_1071bb50 * 2 + 2) - g_1071bac0;
+    m_130.y = 0;
+    m_130.w = g_1071bac0 + g_1071bb50 * 2 + 2;
+    m_130.h = m_18;
     m_140.x = 0;
     m_140.y = 0;
-    m_130.w = g_1071bac0 + g_1071bb50 * 2 + 2;
     m_140.w = m_14 - m_130.w + 1;
-    m_130.h = m_18;
     m_140.h = m_18;
     m_f0.x = g_1071bb50 * 2 + 2;
     m_f0.y = m_18 * 2 / 3;

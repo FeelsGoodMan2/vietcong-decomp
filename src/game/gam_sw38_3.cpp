@@ -257,11 +257,15 @@ void c_GAM_mpPl::SendState()
     }
 }
 
-struct s_GAM_mat4 { float m[16]; };
+struct s_GAM_mat4 {
+    float m[16];
+    s_GAM_mat4() {}
+    s_GAM_mat4(const s_GAM_mat4 &a) { memcpy(this, &a, sizeof(*this)); }
+};
 s_GAM_mat4 GAM_MatMul(s_GAM_mat4 a, s_GAM_mat4 b);  // 0x10033250
 s_GAM_mat4 GAM_RotZ(float a);                       // 0x100d6f60
 void GAM_Get3pvCamera(c_GAM_player *pl, s_GAM_mat4 *m, c_Vector3 *pos, c_Vector3 *look, float dist); // 0x1012e570
-static inline s_GAM_mat4 GAM_Ident4()
+static __forceinline s_GAM_mat4 GAM_Ident4()
 {
     s_GAM_mat4 r;
     memset(&r, 0, sizeof(r));
@@ -269,7 +273,7 @@ static inline s_GAM_mat4 GAM_Ident4()
         r.m[i * 5] = 1.0f;
     return r;
 }
-static inline s_GAM_mat4 GAM_RotX(float a)
+static __forceinline s_GAM_mat4 GAM_RotX(float a)
 {
     float c = (float)cos(a);
     float s = (float)sin(a);
@@ -286,10 +290,10 @@ public:
     c_Vector3 Get(c_GAM_player *pl, float a, c_Vector3 *look);
 };
 
-// STUB: GAME 0x10132360 RotX result built in the argument slot, frame 0x40 smaller
+// FUNCTION: GAME 0x10132360
 c_Vector3 c_GAM_specCam::Get(c_GAM_player *pl, float a, c_Vector3 *look)
 {
-    c_Vector3 p, l;
+    c_Vector3 l, p;
     s_GAM_mat4 m;
     if (!g_107781a0) {
         s_COL_obj_init_info info;

@@ -126,19 +126,19 @@ void COM_DrawImageHDC(HDC dc, char *name, int x, int y)
     IMG_Free(info.m_data);
 }
 
-// STUB: LOGS 0x10139180 register allocation
+// FUNCTION: LOGS 0x10139180
 int COM_BMP_Save(char *name, void *data, ulong w, ulong h, ulong bpp)
 {
     FILE *f = fopen(name, "wb");
     if (!f)
         return 0;
-    ulong row = (bpp >> 3) * w;
-    ulong padded = row;
+    ulong padded = (bpp >> 3) * w;
+    ulong row = padded;
     while (padded & 3)
         padded++;
-    int type = 0x4d42;
     ulong size = padded * h;
     ulong pad = padded - row;
+    int type = 0x4d42;
     ulong v;
     fwrite(&type, 1, 2, f);
     v = size + 0x36;
@@ -148,22 +148,24 @@ int COM_BMP_Save(char *name, void *data, ulong w, ulong h, ulong bpp)
     v = 0x36;
     fwrite(&v, 1, 4, f);
     BITMAPINFOHEADER bi;
-    memset(&bi, 0, sizeof bi);
-    bi.biSize = sizeof bi;
-    bi.biWidth = w;
+    bi.biBitCount = 24;
+    bi.biClrImportant = 0;
+    bi.biClrUsed = 0;
+    bi.biCompression = 0;
     bi.biHeight = h;
     bi.biPlanes = 1;
-    bi.biBitCount = 24;
+    bi.biSize = sizeof(BITMAPINFOHEADER);
     bi.biSizeImage = size;
+    bi.biWidth = w;
+    bi.biXPelsPerMeter = 0;
+    bi.biYPelsPerMeter = 0;
     fwrite(&bi, 1, sizeof bi, f);
     unsigned char *p = (unsigned char *)data;
-    if (h > 1) {
-        for (ulong i = h - 1; i; i--) {
-            fwrite(p, 1, padded, f);
-            p += row;
-        }
+    for (ulong i = 1; i < h; i++) {
+        fwrite(p, 1, padded, f);
+        p += row;
     }
-    fwrite(p, 1, row, f);
+    fwrite(p, 1, (bpp >> 3) * w, f);
     if (pad)
         fwrite(p, 1, pad, f);
     fclose(f);

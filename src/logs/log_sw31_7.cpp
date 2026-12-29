@@ -122,10 +122,11 @@ static inline u64 FSeek(HANDLE f, u64 pos, unsigned long mode)
     unsigned long r = SetFilePointer(f, (unsigned long)pos, (long *)HIPART(pos), mode);
     if (r == 0xffffffff && GetLastError())
         return (u64)-1;
-    return SETLOW(pos, r);
+    pos = SETLOW(pos, r);
+    return pos;
 }
 
-// STUB: LOGS 0x1012f2f0 register allocation of the returned high half
+// FUNCTION: LOGS 0x1012f2f0
 u64 FIO_SeekSet(HANDLE f, u64 pos)
 {
     return FSeek(f, pos, 0);

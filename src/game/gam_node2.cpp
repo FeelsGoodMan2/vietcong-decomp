@@ -943,17 +943,21 @@ public:
     s_GAM_cent *m_ents;
 };
 
-// STUB: GAME 0x100d3250 node in esi vs edi (register allocation)
+// FUNCTION: GAME 0x100d3250
 void c_GAM_ccoll::Collect(s_GAM_cnode *n)
 {
-    if (n->m_type == 0x10 && n->m_80 && n->m_80->m_04 && *n->m_80->m_04) {
-        if (!m_ents || m_ents[m_count].Set(n))
-            m_count++;
+    if (n->m_type == 0x10) {
+        s_GAM_cnodeObj *o = n->m_80;
+        if (o && o->m_04 && o->m_04[0] != 0) {
+            if (!m_ents)
+                m_count++;
+            else if (m_ents[m_count].Set(n))
+                m_count++;
+        }
     }
-    for (unsigned int i = 0; i < n->m_num; i++) {
-        s_GAM_cnode *k = n->m_kids[i];
-        if (k->m_58 & 8)
-            Collect(k);
+    for (int i = 0; (unsigned int)i < n->m_num; i++) {
+        if (n->m_kids[i]->m_58 & 8)
+            Collect(n->m_kids[i]);
     }
 }
 

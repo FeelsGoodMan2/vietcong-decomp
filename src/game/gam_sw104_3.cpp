@@ -131,7 +131,7 @@ public:
     c_GAM_bmp *m_220;
 };
 
-// STUB: GAME 0x100e20b0 register allocation and store order
+// FUNCTION: GAME 0x100e20b0
 void c_GAM_w8774::Layout()
 {
     int fh;
@@ -148,18 +148,19 @@ void c_GAM_w8774::Layout()
     int a, b;
     m_220->GetRange(&a, &b);
     int split = m_17c.x - GAM_FtoI((float)hh / b * a * g_1071bbb0);
-    int half = split / 2;
+    a = 0;
+    b = split / 2;
     m_12c.x = 0;
-    m_12c.y = fh + m_11c.y - 1;
+    m_12c.y = m_11c.h + m_11c.y - 1;
     m_12c.w = split + 1;
     m_12c.h = m_18 - fh * 12 + 12;
     m_13c.x = 0;
     m_13c.y = m_12c.h + m_12c.y - 1;
-    m_13c.w = half + 1;
+    m_13c.w = b + 1;
     m_13c.h = fh;
     m_14c = m_13c;
-    m_14c.x = half;
-    m_14c.w = split - half + 1;
+    m_14c.x = b;
+    m_14c.w = split - b + 1;
     if (!m_1e0->m_34)
         m_14c.h = 1;
     m_16c.x = split;
@@ -184,10 +185,10 @@ void c_GAM_w8774::Layout()
     m_1bc.y = m_1bc.y + m_1bc.h - 1;
     m_1bc.h = (m_1bc.w - 2) * d / c;
     m_1bc.h = GAM_FtoI((float)m_1bc.h * g_1071bbb0) + 2;
-    m_1cc = half * 35 / 100;
-    m_1d0 = half / 4;
-    m_1d4 = half * 48 / 100;
-    m_1d8 = (split - half) / 5;
+    m_1cc = (b - a) * 35 / 100;
+    m_1d0 = (b - a) / 4;
+    m_1d4 = (b - a) * 48 / 100;
+    m_1d8 = (split - b) / 5;
     m_1dc = (m_17c.x - split) * 48 / 100;
 }
 

@@ -217,7 +217,7 @@ s_SPO_item *LOG_10103900(s_SPO_item *it)
     return it;
 }
 
-// STUB: LOGS 0x101039a0 logic complete; esi/edi swapped between sector and design
+// FUNCTION: LOGS 0x101039a0
 s_SPO_sector *LOG_101039a0(s_SPO_sector *list, s_SPO_tmpl *t, void *ref)
 {
     s_SPO_sector *s = (s_SPO_sector *)malloc(sizeof(s_SPO_sector));
@@ -227,8 +227,9 @@ s_SPO_sector *LOG_101039a0(s_SPO_sector *list, s_SPO_tmpl *t, void *ref)
     s->m_portals = 0;
     s->m_occl = 0;
     if (t) {
-        s->m_design = DES_New(t, ref);
-        if (!s->m_design) {
+        s_SPO_design *d = DES_New(t, ref);
+        s->m_design = d;
+        if (!d) {
             free(s);
             return 0;
         }
@@ -238,15 +239,14 @@ s_SPO_sector *LOG_101039a0(s_SPO_sector *list, s_SPO_tmpl *t, void *ref)
     s->m_frame = 0;
     s->m_frameIn = 0;
     if (!list) {
-        s->m_user = 0;
         s->m_next = s;
         s->m_prev = s;
-        return s;
+    } else {
+        s->m_next = list->m_next;
+        s->m_prev = list;
+        s->m_next->m_prev = s;
+        s->m_prev->m_next = s;
     }
-    s->m_prev = list;
-    s->m_next = list->m_next;
-    s->m_next->m_prev = s;
-    s->m_prev->m_next = s;
     s->m_user = 0;
     return s;
 }

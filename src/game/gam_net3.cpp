@@ -130,7 +130,7 @@ void SC_MP_RecoverAllAiPlayers()
         }
 }
 
-// STUB: GAME 0x10165310 position vector kept in registers across the null branch
+// FUNCTION: GAME 0x10165310
 int SC_MP_RecoverAiPlayer(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
 {
     s_GAM_msgPos m;
@@ -146,7 +146,7 @@ int SC_MP_RecoverAiPlayer(s_GAM_netP *p, s_GAM_v3f *pos, float yaw)
         if (!c)
             return 0;
         c->GetMatrix(&t);
-        m.m_pos = c->m_mat.Pos();
+        m.m_pos = GAM_MatPos(&c->m_mat);
         m.SetYaw(p->m_cam->m_5c->Yaw());
     }
     m.m_who = p->m_body->m_2d0->m_10;

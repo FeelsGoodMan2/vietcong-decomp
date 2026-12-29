@@ -91,35 +91,37 @@ FILE *GAM_FOpen(const char *name, const char *mode); // 0x101d5e87
 int GAM_FClose(void *f);                            // 0x101d5cc2
 BOOL CALLBACK ED_UserDlg(HWND h, UINT msg, WPARAM w, LPARAM l); // 0x100db220
 
-// STUB: GAME 0x100db440 byte stores and dialog branch
+// FUNCTION: GAME 0x100db440
 int GAM_InitPtcSysEx(HINSTANCE inst, unsigned char *out)
 {
     char buf[256];
     GAM_sprintf(buf, "S%sTW%s\\Zbl%ssoft", "OF", "ARE", "eka");
     HKEY h = GAM_RegOpen(buf);
-    if (h)
+    if (h) {
         GAM_RegClose(h);
-    else {
-        sprintf(buf, "\\aberverxvsiawin32bssssi22x.xls");
-        buf[1] = '\\';
-        buf[8] = '\\';
-        buf[12] = '\\';
-        buf[18] = '\\';
-        buf[2] = 's';
-        buf[11] = 's';
-        buf[22] = 'p';
-        buf[21] = 'a';
-        buf[30] = 'l';
-        buf[29] = 'l';
-        buf[24] = '3';
-        buf[28] = 'd';
-        FILE *f = GAM_FOpen(buf, "rb");
-        if (f)
-            GAM_FClose(f);
-        else
-            return DialogBoxParamA(inst, "IDD_USERSEL", 0, (DLGPROC)ED_UserDlg, 0);
+        g_106c2c08 = (char)0xff;
+        *out = 0xff;
+        return 1;
     }
-    g_106c2c08 = (char)0xff;
-    *out = 0xff;
-    return 1;
+    sprintf(buf, "\\aberverxvsiawin32bssssi22x.xls");
+    buf[1] = '\\';
+    buf[8] = '\\';
+    buf[12] = '\\';
+    buf[18] = '\\';
+    buf[2] = 's';
+    buf[11] = 's';
+    buf[22] = 'p';
+    buf[21] = 'a';
+    buf[30] = 'l';
+    buf[29] = 'l';
+    buf[24] = '3';
+    buf[28] = 'd';
+    FILE *f = GAM_FOpen(buf, "rb");
+    if (f) {
+        GAM_FClose(f);
+        g_106c2c08 = (char)0xff;
+        *out = 0xff;
+        return 1;
+    }
+    return DialogBoxParamA(inst, "IDD_USERSEL", 0, (DLGPROC)ED_UserDlg, 0);
 }

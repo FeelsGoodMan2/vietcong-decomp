@@ -2448,17 +2448,20 @@ public:
     c_GAM_PLAY_member **m_pl;       // +0x10
 };
 
-// STUB: GAME 0x100c7660 count/max registers swapped
+// FUNCTION: GAME 0x100c7660
 void c_GAM_PLAY_group::AddPl(c_GAM_PLAY_member *p)
 {
-    if (m_max > m_num) {
+    if (m_num < m_max) {
         m_pl[m_num] = p;
         m_num++;
-        return;
+    } else {
+        int c = p->m_10;
+        int b = p->m_0c;
+        int a = p->m_08;
+        COM_message("c_GAM_PLAY_group::AddPl failed: %s [%d/%d/%d]  max is %d",
+                    p->GetName(), a, b, c, m_max);
+        LG(1, "c_GAM_PLAY_group::AddPl");
     }
-    COM_message("c_GAM_PLAY_group::AddPl failed: %s [%d/%d/%d]  max is %d",
-                p->GetName(), p->m_08, p->m_0c, p->m_10, m_max);
-    LG(1, "c_GAM_PLAY_group::AddPl");
 }
 
 // FUNCTION: GAME 0x100c76c0

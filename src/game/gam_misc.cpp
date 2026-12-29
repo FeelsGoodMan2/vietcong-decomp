@@ -262,7 +262,7 @@ public:
     void Func_1013ef90(int a);                      // 0x1013ef90
     int Func_1013efe0(unsigned char *msg, int b);   // 0x1013efe0
 
-    int m_00;
+    float m_00;
     int m_04;
     unsigned char m_08;
 };
@@ -1931,17 +1931,24 @@ c_GAM_14afa0 g_10797df0[2][40];
 int GAM_101c2b20(char *name, int a);                // 0x101c2b20
 extern c_GAM_797de0 g_10797de0;
 
-// STUB: GAME 0x1013cc90 induction base pointer and epilogue scheduling
+// FUNCTION: GAME 0x1013cc90
 void GAM_MP_LoadIni()
 {
     g_107965d8 = 0;
-    for (unsigned int j = 0; j < 2; j++)
-        for (unsigned int i = 0; i < 40; i++)
-            g_10797df0[j][i].Reset();
+    for (unsigned int j = 0; j < 2; j++) {
+        for (unsigned int i = 0; i < 40; i++) {
+            int k;
+            for (k = 0; k < 20; k++)
+                g_10797df0[j][i].m_14[k] = g_10797df0[j][i].m_88 * g_10797df0[j][i].m_8c;
+            for (k = 0; k < 9; k++)
+                g_10797df0[j][i].m_64[k] = g_10797df0[j][i].m_88 * g_10797df0[j][i].m_8c;
+            g_10797df0[j][i].m_90 = 0;
+        }
+    }
     GAM_101c2b20("ini\\mp.txt", 0);
     if (!GAM_101c2b20("ini\\mpfa.txt", 1))
         GAM_101c2b20("ini\\mp.txt", 1);
-    g_10797de0.m_00 = 0;
+    g_10797de0.m_00 = 0.0f;
 }
 
 class c_GAM_vote {
@@ -3642,25 +3649,29 @@ BOOL CALLBACK GAM_PropPageProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 unsigned int GAM_1004e380(s_GAM_hnode *n);          // 0x1004e380
 
-// STUB: GAME 0x1004e610 switch prologue (xor eax hoisted)
+// FUNCTION: GAME 0x1004e610
 unsigned int GAM_SelFlags()
 {
+    unsigned int r = 0;
     switch (g_1022fca0) {
     case 0:
-        return 0;
+        break;
     case 1: {
         s_GAM_hnode *v = (s_GAM_hnode *)g_1022fc9c[0].m_04;
         if (!v)
             v = g_1022fc94[g_1022fc9c[0].m_id]->m_08;
-        return GAM_1004e380(v);
+        r = GAM_1004e380(v);
+        break;
     }
-    }
-    unsigned int r = 0x73ee;
-    for (unsigned int i = 0; i < g_1022fca0; i++) {
-        s_GAM_hnode *v = (s_GAM_hnode *)g_1022fc9c[i].m_04;
-        if (!v)
-            v = g_1022fc94[g_1022fc9c[i].m_id]->m_08;
-        r &= GAM_1004e380(v);
+    default:
+        r = 0x73ee;
+        for (unsigned int i = 0; i < g_1022fca0; i++) {
+            s_GAM_hnode *v = (s_GAM_hnode *)g_1022fc9c[i].m_04;
+            if (!v)
+                v = g_1022fc94[g_1022fc9c[i].m_id]->m_08;
+            r &= GAM_1004e380(v);
+        }
+        break;
     }
     return r;
 }
@@ -5517,14 +5528,16 @@ int GAM_MatFromDirUpT(const c_Vector3 *a, const c_Vector3 *b, float *f)
     return 0;
 }
 
-// STUB: GAME 0x1012db90 copied vector: fpu load order differs
+// FUNCTION: GAME 0x1012db90
 int GAM_MatFromDirUp(const c_Vector3 *a, const c_Vector3 *b, float *f)
 {
-    float cx, cy, cz;
-    GAM_Cross(*a, *b, cx, cy, cz);
-    f[0] = cx;
-    f[1] = cy;
-    f[2] = cz;
+    c_Vector3 v = *b;
+    float x = v.z * a->y - v.y * a->z;
+    float y = v.x * a->z - v.z * a->x;
+    v.z = v.y * a->x - v.x * a->y;
+    f[0] = x;
+    f[1] = y;
+    f[2] = v.z;
     f[3] = 0.0f;
     f[4] = a->x;
     f[5] = a->y;

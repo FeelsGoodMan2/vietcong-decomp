@@ -490,17 +490,17 @@ void c_LogUvPageList::Clear()
     m_n = 0;
 }
 
-// STUB: LOGS 0x1004d5e0 mov ebp,[esi+ecx*4] before the lea
+// FUNCTION: LOGS 0x1004d5e0
 float c_LogUvMesh::ShortestEdge(int *idx)
 {
     float best;
     int i;
     int bi = -1;
-    int *e = (int *)m_edges;
+    int *e = &m_edges[0].v[0];
     for (i = 0; i < m_edgeN; i++) {
-        int a = *e++;
-        int b = *e++;
-        s_LogV3 d = Sub(m_verts[a], m_verts[b]);
+        s_LogV3 *v1 = &m_verts[*e++];
+        s_LogV3 *v2 = &m_verts[*e++];
+        s_LogV3 d = Sub(*v1, *v2);
         float l = d.x * d.x + d.y * d.y + d.z * d.z;
         if (bi < 0 || l < best) {
             best = l;

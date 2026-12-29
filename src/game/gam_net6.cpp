@@ -33,7 +33,7 @@ public:
     s_GAM_ban *m_arr;
 };
 
-// STUB: GAME 0x10141ab0 index kept in edx and reloaded, this kept in ebp in the original
+// FUNCTION: GAME 0x10141ab0
 int c_GAM_banList::Remove(unsigned int i)
 {
     if (i < m_num) {
@@ -47,8 +47,8 @@ int c_GAM_banList::Remove(unsigned int i)
             b->m_text = 0;
         }
         m_num--;
-        for (; i < m_num; i++)
-            m_arr[i] = m_arr[i + 1];
+        for (unsigned int j = i; j < m_num; j++)
+            m_arr[j] = m_arr[j + 1];
         Save();
         return 1;
     }
