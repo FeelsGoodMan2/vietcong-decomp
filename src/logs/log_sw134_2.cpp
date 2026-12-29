@@ -223,7 +223,7 @@ static inline ulong NET_NewClientId(s_NetConn *c)
     return c->m_60;
 }
 
-// STUB: LOGS 0x1009c0f0 register allocation
+// FUNCTION: LOGS 0x1009c0f0
 uint LOG_1009c0f0(s_NetConn *c, t_NetGameInit *i)
 {
     uint r = NET_ClearHosts(c);
@@ -244,10 +244,11 @@ uint LOG_1009c0f0(s_NetConn *c, t_NetGameInit *i)
         r = ((f_CreateGame)LOG_10094e20)(c->m_provider, i, &x);
         break;
     case 5:
-        break;
+        goto ok;
     }
     if (!NET_OK(r))
         return r;
+ok:
     r = LOG_10130970(c->m_mutex, -1);
     if (NET_OK(r)) {
         c->m_isServer = 1;

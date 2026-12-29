@@ -84,20 +84,48 @@ public:
     int GetText(int id, int *txt);                  // 0x10180e00
 };
 
-// STUB: GAME 0x1017fad0 vector arithmetic order
+static __forceinline c_Vector3 VecScale(const c_Vector3 &v, float s)
+{
+    c_Vector3 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+static __forceinline c_Vector3 VecNeg(const c_Vector3 &v)
+{
+    c_Vector3 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    r.z = -v.z;
+    return r;
+}
+
+static __forceinline void VecSubEq(c_Vector3 &a, const c_Vector3 &b)
+{
+    a.x -= b.x;
+    a.y -= b.y;
+    a.z -= b.z;
+}
+
+static __forceinline void VecScaleEq(c_Vector3 &a, float s)
+{
+    a.x *= s;
+    a.y *= s;
+    a.z *= s;
+}
+
+// FUNCTION: GAME 0x1017fad0
 int c_GAM_player::Func_1017fad0(int a)
 {
     c_Vector3 old = m_d0;
-    s_GAM_b08 *o = F(s_GAM_b08 *, 0xb08);
-    c_Vector3 h;
-    h.x = o->m_ac.x * 0.5f;
-    h.y = o->m_ac.y * 0.5f;
-    h.z = o->m_ac.z * 0.5f;
-    m_d0.x -= h.x;
-    m_d0.y -= h.y;
-    m_d0.z -= h.z;
+    VecSubEq(m_d0, VecScale(F(s_GAM_b08 *, 0xb08)->m_ac, 0.5f));
     SphDO_Add();
-    if (COM_COL_SphDO_CollideStatic(m_304, g_1020da7c == 2 ? 7 : 5)) {
+    unsigned long mask = 5;
+    if (g_1020da7c == 2)
+        mask = 7;
+    if (COM_COL_SphDO_CollideStatic(m_304, mask)) {
         if (m_304) {
             COM_COL_SphDO_Remove(m_304);
             if (m_304->m_38)
@@ -110,28 +138,18 @@ int c_GAM_player::Func_1017fad0(int a)
         m_d0 = old;
         return 0;
     }
-    o = F(s_GAM_b08 *, 0xb08);
-    c_Vector3 n;
-    n.x = -o->m_ac.x;
-    n.y = -o->m_ac.y;
-    n.z = -o->m_ac.z;
-    m_dc = n;
-    if (a) {
-        m_dc.x += m_dc.x;
-        m_dc.y += m_dc.y;
-        m_dc.z += m_dc.z;
-    }
+    m_dc = VecNeg(F(s_GAM_b08 *, 0xb08)->m_ac);
+    if (a)
+        VecScaleEq(m_dc, 2.0f);
     s_GAM_PL_678b *s = F(s_GAM_PL_678b *, 0x678);
     *(int *)&m_dc.z = 0x40d05422;
     if (s)
         s->m_e58 = 0;
-    float v = F(s_GAM_b08 *, 0xb08)->m_c0 + F(float, 0xb24) + 3.14159274f;
+    float v = F(s_GAM_b08 *, 0xb08)->m_c0;
     m_c8 &= ~0x400;
     F(int, 0xb08) = 0;
     F(int, 0xb0c) = 0;
-    m_fc = v;
-    m_100 = v;
-    m_104 = v;
+    m_104 = m_100 = m_fc = v + F(float, 0xb24) + 3.14159274f;
     return 1;
 }
 

@@ -126,30 +126,47 @@ static inline void BurnDestroy(c_COM_BURN_obj *o)
         HeapFree(g_110cb9f0, 0, o);
 }
 
+static __forceinline int POS_IsFlag4(c_POS *p)
+{
+    if (p->m_flags & 4)
+        return 1;
+    if (p->m_parent)
+        return p->m_parent->IsFlag4();
+    return 0;
+}
+
+static __forceinline c_Vector3 *CallTransform(c_Vector3 *out, c_Vector3 *v, float *m)
+{
+    typedef c_Vector3 *(*fn_t)(c_Vector3 *, c_Vector3 *, float *);
+    return ((fn_t)LOG_10005de0)(out, v, m);
+}
+
+static __forceinline float BurnSph_GetR(c_BurnSph *s)
+{
+    return s->m_r;
+}
+
 // STUB: LOGS 0x10025a80 register choice
 void COM_BURN_List_DoTick(float t)
 {
     unsigned int i;
-    g_10244f50 = 0;
-    g_10244f54 = 0;
+    memset(&g_10244f50, 0, 8);
     for (i = 0; i < g_1024a018; i++)
         g_10245fd8[i]->DoTick(t);
     g_10244f5c = 1.0f;
     g_10241900 += t;
     if (g_10241900 > 5.1f) {
         unsigned int k;
-        for (k = 0; k != g_1024a018; k++)
-            if (!(g_10245fd8[k]->m_flags & 3))
+        for (k = 0; k != g_1024a018; k++) {
+            if (!(g_10245fd8[k]->m_flags & 3)) {
+                BurnDestroy(g_10245fd8[k]);
                 break;
-        if (k == g_1024a018) {
-            g_10241900 = 0;
-        } else {
-            BurnDestroy(g_10245fd8[k]);
-            if (k == g_1024a018)
-                g_10241900 = 0;
-            else
-                g_10241900 = 3.57f;
+            }
         }
+        if (k == g_1024a018)
+            g_10241900 = 0;
+        else
+            g_10241900 = 3.57f;
     }
     g_1024490c += t;
     if (g_1024490c > 0.5f) {
@@ -158,16 +175,16 @@ void COM_BURN_List_DoTick(float t)
             if (!ent || PHS_GetObjectGhostFlag(ent))
                 continue;
             c_BurnSph *sph = g_10245fd8[i]->m_sph;
-            if ((sph->m_flags & 4) || (sph->m_node->m_flags & 4)
-                || (sph->m_node->m_parent && sph->m_node->m_parent->IsFlag4())) {
+            if ((sph->m_flags & 4) || POS_IsFlag4(sph->m_node)) {
                 c_POS *node = sph->m_node;
                 sph->m_flags &= ~4;
                 node->GetMatrix();
-                sph->m_world = LOG_10005de0(&sph->m_pos, node->m_mat);
+                c_Vector3 tmp;
+                sph->m_world = *CallTransform(&tmp, &sph->m_pos, node->m_mat);
             }
             s_sphere s;
             s.m_pos = sph->m_world;
-            s.m_r = g_10245fd8[i]->m_sph->m_r;
+            s.m_r = BurnSph_GetR(g_10245fd8[i]->m_sph);
             ulong n = 0x400;
             PHS_GetObjects(&s, g_10244f60, &n, 0);
             for (unsigned int j = 0; j < n; j++) {

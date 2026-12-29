@@ -66,7 +66,7 @@ static __forceinline void ENV_FreeData(s_SNDenv *e)
     }
 }
 
-// STUB: LOGS 0x10111490 written from the disassembly
+// FUNCTION: LOGS 0x10111490
 int LOG_10111490(char *name)
 {
     void *f = BF_FileOpen(name, 0x80000000);
@@ -79,34 +79,43 @@ int LOG_10111490(char *name)
     }
     BF_FileSeek(f, head.m_pos);
     ulong i;
+    ulong size;
     for (i = 0; i < head.m_count; i++) {
         s_SNDenv *e = (s_SNDenv *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SNDenv));
-        ulong size = BF_FileRead(f, e, sizeof(s_SNDenv));
+        size = BF_FileRead(f, e, sizeof(s_SNDenv));
         if (size < sizeof(s_SNDenv))
             goto fail;
         size = (ulong)e->m_data;
         e->m_data = HeapAlloc(g_110cb9f0, 0, size);
         if (BF_FileRead(f, e->m_data, size) != size) {
-            ENV_FreeData(e);
+            if (e->m_data) {
+                HeapFree(g_110cb9f0, 0, e->m_data);
+                e->m_data = 0;
+            }
             goto fail;
         }
         s_SNDenv *old;
         if (!LOG_10130dd0(g_10ff876c, e->m_id, &old)) {
-            ENV_FreeData(old);
+            if (old->m_data) {
+                HeapFree(g_110cb9f0, 0, old->m_data);
+                old->m_data = 0;
+            }
             *old = *e;
             ENV_Free(e);
             LOG_10130e30(g_10ff876c, old->m_id);
         } else if (LOG_10130d50(g_10ff876c, e->m_id, e, 0xffffffff)) {
-            ENV_FreeData(e);
+            if (e->m_data) {
+                HeapFree(g_110cb9f0, 0, e->m_data);
+                e->m_data = 0;
+            }
             goto fail;
         }
         continue;
     fail:
         ENV_Free(e);
         ulong *ids;
-        ulong n;
-        if (!LOG_10130ed0(g_10ff876c, &ids, &n) && n) {
-            for (ulong k = 0; k < n; k++)
+        if (!LOG_10130ed0(g_10ff876c, &ids, &size) && size) {
+            for (ulong k = 0; k < size; k++)
                 LOG_10130e30(g_10ff876c, ids[k]);
             LOG_10130630(ids);
         }

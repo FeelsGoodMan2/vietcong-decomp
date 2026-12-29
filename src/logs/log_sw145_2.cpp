@@ -360,15 +360,18 @@ void LOG_100874a0()
     unsigned int j = k + 1;
     s_LM_face *q = f + 1;
     while (j < g_10372924->m_6c->m_n) {
-        if (f->m_8 != q->m_8 || f->m_c != q->m_c)
+        if (*(__int64 *)&q->m_8 != *(__int64 *)&f->m_8)
             break;
         count++;
         q++;
         j++;
     }
 
-    for (; count; count--, f++)
+    while (count > 0) {
         f->m_0 |= 0x10;
+        f++;
+        count--;
+    }
 
     LOG_1008b760();
 }

@@ -87,14 +87,14 @@ int LOG_10079890(c_Vector3 *v, unsigned int lo, unsigned int hi, c_Vector3 *p, f
 {
     char buf[0x80];
     unsigned int mid, i;
-    float k;
+    float k2, k;
     while (lo != hi) {
         mid = (lo + hi) >> 1;
         k = LOG_10079510(&v[mid]);
         if (mid == lo || mid == hi)
             goto ends;
-        float klo = LOG_10079510(&v[lo]);
-        if (LOG_10079510(&v[hi]) == klo)
+        k2 = LOG_10079510(&v[lo]);
+        if (LOG_10079510(&v[hi]) == k2)
             goto linear;
         if (key < k) {
             for (i = mid; i < hi; i++)
@@ -133,7 +133,8 @@ found:
     }
 equal:
     for (i = mid - 1; i > lo; i--) {
-        if (!LOG_10079480(k, LOG_10079510(&v[i])))
+        k2 = LOG_10079510(&v[i]);
+        if (!LOG_10079480(k, k2))
             break;
         if (LOG_100794c0(&v[i], p))
             return i;
@@ -141,7 +142,8 @@ equal:
     if (LOG_100794c0(&v[i], p))
         return i;
     for (i = mid; i <= hi; i++) {
-        if (!LOG_10079480(k, LOG_10079510(&v[i])))
+        k2 = LOG_10079510(&v[i]);
+        if (!LOG_10079480(k, k2))
             break;
         if (LOG_100794c0(&v[i], p))
             return i;

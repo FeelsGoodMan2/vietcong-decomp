@@ -231,9 +231,13 @@ static __forceinline float Dot(const c_Vector3 &a, const c_Vector3 &b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static __forceinline float CrossZ(float ax, float ay, float bx, float by)
+static __forceinline c_Vector3 Cross(const c_Vector3 &a, const c_Vector3 &b)
 {
-    return ax * by - ay * bx;
+    c_Vector3 r;
+    r.x = a.z * b.y - a.y * b.z;
+    r.y = a.x * b.z - a.z * b.x;
+    r.z = a.y * b.x - a.x * b.y;
+    return r;
 }
 
 // Is the point p inside the triangle as it was drawn?
@@ -242,18 +246,22 @@ int LOG_1008b220(s_Item *f, const c_Matrix *m, POINT *p)
 {
     if (!(f->m_flags & 0x20))
         return 0;
-    float px = (float)p->x;
-    float py = (float)p->y;
+    c_Vector3 pt;
+    pt.x = (float)p->x;
+    pt.y = (float)p->y;
+    pt.z = 0.0f;
     c_Vector3 p1 = f->m_pos + f->m_e1;
     c_Vector3 p2 = f->m_pos + f->m_e2;
     c_Vector3 v0, v1, v2;
     Project(&v0, m, f->m_pos);
     Project(&v1, m, p1);
     Project(&v2, m, p2);
-    c_Vector3 c0, c1, c2;
-    c0 = c_Vector3(0.0f, 0.0f, CrossZ(px - v0.x, py - v0.y, v1.x - v0.x, v1.y - v0.y));
-    c1 = c_Vector3(0.0f, 0.0f, CrossZ(px - v1.x, py - v1.y, v2.x - v1.x, v2.y - v1.y));
-    c2 = c_Vector3(0.0f, 0.0f, CrossZ(px - v2.x, py - v2.y, v0.x - v2.x, v0.y - v2.y));
+    v0.z = 0.0f;
+    v1.z = 0.0f;
+    v2.z = 0.0f;
+    c_Vector3 c0 = Cross(v1 - v0, pt - v0);
+    c_Vector3 c1 = Cross(v2 - v1, pt - v1);
+    c_Vector3 c2 = Cross(v0 - v2, pt - v2);
     if (Dot(c1, c0) < 0.0f)
         return 0;
     if (Dot(c2, c1) < 0.0f)
@@ -305,10 +313,23 @@ static __forceinline void RotZ(c_Matrix *m, float a)
     m->m[1] = -s;
 }
 
-static __forceinline void RotX(c_Matrix *m, float a)
+static __forceinline void RotZ(c_Matrix *m, double a)
 {
-    float c = (float)cos(a);
     float s = (float)sin(a);
+    float c = (float)cos(a);
+    memset(m, 0, sizeof(*m));
+    m->m[15] = 1.0f;
+    m->m[10] = 1.0f;
+    m->m[0] = c;
+    m->m[4] = s;
+    m->m[5] = c;
+    m->m[1] = -s;
+}
+
+static __forceinline void RotX(c_Matrix *m, double a)
+{
+    float s = (float)sin(a);
+    float c = (float)cos(a);
     memset(m, 0, sizeof(*m));
     m->m[15] = 1.0f;
     m->m[0] = 1.0f;
@@ -329,9 +350,9 @@ void LOG_1008b760()
     memset(bm->m_bits, 0, bm->m_size);
     s_LMV_app *app = g_10372930;
     c_Matrix rz, rx, move, t, view, proj;
-    RotZ(&rz, -(float)atan2(app->m_cam.m_dir.x, app->m_cam.m_dir.y));
-    RotX(&rx, (float)atan2(app->m_cam.m_dir.z, sqrt(app->m_cam.m_dir.x * app->m_cam.m_dir.x +
-                                                   app->m_cam.m_dir.y * app->m_cam.m_dir.y)) + 1.57079637f);
+    RotZ(&rz, -atan2(app->m_cam.m_dir.x, app->m_cam.m_dir.y));
+    RotX(&rx, atan2(app->m_cam.m_dir.z, sqrt(app->m_cam.m_dir.x * app->m_cam.m_dir.x +
+                                             app->m_cam.m_dir.y * app->m_cam.m_dir.y)) + 1.57079637f);
     memset(&move, 0, sizeof(move));
     move.m[15] = 1.0f;
     move.m[10] = 1.0f;

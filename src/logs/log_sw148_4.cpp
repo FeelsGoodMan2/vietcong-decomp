@@ -93,7 +93,6 @@ void *LOG_1010f6d0(char *name, s_SNDCfmt *fmt, char **ogg); // 0x1010f6d0
 void *LOG_1010fa30(char *name, s_SNDCfmt *fmt); // 0x1010fa30
 int LOG_1010fca0(s_SNDCfile *f, void *buf, ulong n); // 0x1010fca0
 
-// bytes of an ADPCM block with s samples
 static inline ulong SNDC_BlockBytes(const s_SNDCfmt *fmt, ulong s)
 {
     ulong bits = fmt->m_bits * (s - 1);
@@ -105,29 +104,41 @@ static inline ulong SNDC_BlockBytes(const s_SNDCfmt *fmt, ulong s)
     return fmt->m_chans * (bytes + 4);
 }
 
-// STUB: LOGS 0x1010f460 written from the disassembly
+// bytes of an ADPCM block with s samples
+// FUNCTION: LOGS 0x1010f460
 int LOG_1010f460(short *outp, int *outBytes, char *in, int *inBytes, int len)
 {
+    unsigned char *inp;
+    short *out;
+    int sign0, sign1;
+    int delta0, delta1;
+    int step0, step1;
+    int valpred0, valpred1;
+    int vp0, vp1;
+    int index0, index1;
+    int bufferstep;
+    int i, n;
+
     if (!len) {
         *inBytes = 0;
         *outBytes = 0;
         return 1;
     }
+    inp = (unsigned char *)in + 8;
     *inBytes = len + 7;
     *outBytes = len * 4;
-    int valpred0 = *(short *)in;
-    int valpred1 = *(short *)(in + 4);
-    int index0 = (unsigned char)in[2];
-    int index1 = (unsigned char)in[6];
-    unsigned char *inp = (unsigned char *)in + 8;
-    int step0 = g_10181634[index0];
-    int step1 = g_10181634[index1];
-    *outp++ = valpred0;
-    *outp++ = valpred1;
-    int i = 0;
-    int bufferstep = 1;
-    for (len--; len; len--) {
-        int delta0, delta1;
+    out = outp;
+    valpred0 = *(short *)in;
+    valpred1 = *(short *)(in + 4);
+    index0 = (unsigned char)in[2];
+    index1 = (unsigned char)in[6];
+    step0 = g_10181634[index0];
+    step1 = g_10181634[index1];
+    *out++ = valpred0;
+    *out++ = valpred1;
+    bufferstep = 1;
+    i = 0;
+    for (n = len - 1; n; n--) {
         if (i && !(i & 7))
             inp += 4;
         if (bufferstep) {
@@ -150,18 +161,18 @@ int LOG_1010f460(short *outp, int *outBytes, char *in, int *inBytes, int len)
             index1 = 0;
         else if (index1 > 88)
             index1 = 88;
-        int sign0 = delta0 & 8;
-        int sign1 = delta1 & 8;
+        sign0 = delta0 & 8;
+        sign1 = delta1 & 8;
         delta0 &= 7;
         delta1 &= 7;
-        int vp0 = step0 >> 3;
+        vp0 = step0 >> 3;
         if (delta0 & 4)
             vp0 += step0;
         if (delta0 & 2)
             vp0 += step0 >> 1;
         if (delta0 & 1)
             vp0 += step0 >> 2;
-        int vp1 = step1 >> 3;
+        vp1 = step1 >> 3;
         if (delta1 & 4)
             vp1 += step1;
         if (delta1 & 2)
@@ -186,8 +197,8 @@ int LOG_1010f460(short *outp, int *outBytes, char *in, int *inBytes, int len)
             valpred1 = -32768;
         step0 = g_10181634[index0];
         step1 = g_10181634[index1];
-        *outp++ = valpred0;
-        *outp++ = valpred1;
+        *out++ = valpred0;
+        *out++ = valpred1;
     }
     return 1;
 }

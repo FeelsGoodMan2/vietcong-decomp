@@ -71,6 +71,14 @@ void *BF_FileOpen(char *name, ulong mode); // 0x1001a0f0
 ulong BF_FileRead(void *f, void *buf, ulong n); // 0x1001a7a0
 void BF_FileClose(void *f); // 0x1001a2c0
 
+static __forceinline ulong FindVert(s_MSHDEF_lod *lod, ulong want)
+{
+    for (ulong k = 0; k < lod->m_1c; k++)
+        if (lod->m_4[k] == want)
+            return k;
+    return 0;
+}
+
 // STUB: LOGS 0x1008f100 register allocation
 void *COM_MSHDEF_XLoadData(c_ske_skelet *ske, char *name)
 {
@@ -109,33 +117,30 @@ void *COM_MSHDEF_XLoadData(c_ske_skelet *ske, char *name)
             bestn = mesh->m_14[i].m_1c;
         }
     d->m_10 = best;
-    mesh = ske->m_1c->m_60->m_4;
-    ulong second = 0;
-    ulong secondn = 0;
-    for (i = 0; i < mesh->m_10; i++)
-        if (i != d->m_10 && mesh->m_14[i].m_1c > secondn) {
-            second = i;
-            secondn = mesh->m_14[i].m_1c;
+    best = 0;
+    bestn = 0;
+    s_MSHDEF_skin *skin = ske->m_1c->m_60;
+    for (i = 0; i < skin->m_4->m_10; i++)
+        if (i != d->m_10 && skin->m_4->m_14[i].m_1c > bestn) {
+            best = i;
+            bestn = skin->m_4->m_14[i].m_1c;
         }
-    d->m_14 = second;
+    d->m_14 = best;
 
     s_vec3 *dst = (s_vec3 *)d->m_1c;
-    s_MSHDEF_lod *lod = &ske->m_1c->m_60->m_4->m_14[d->m_10];
     char *p = d->m_18;
+    s_MSHDEF_lod *lod = &skin->m_4->m_14[d->m_10];
     for (i = 0; i < d->m_0; i++) {
-        ulong ng = ((s_SXD_frame *)p)->m_n;
-        p += sizeof(s_SXD_frame);
+        p += 8;
+        ulong ng = *(ulong *)p;
+        p += 8;
         for (ulong g = 0; g < ng; g++) {
-            ulong nv = ((s_SXD_group *)p)->m_n;
-            p += sizeof(s_SXD_group);
+            p += 4;
+            ulong nv = *(ulong *)p;
+            p += 8;
             for (ulong v = 0; v < nv; v++) {
                 ulong want = *(ulong *)p;
-                ulong k;
-                for (k = 0; k < lod->m_1c; k++)
-                    if (lod->m_4[k] == want)
-                        goto found;
-                k = 0;
-            found:
+                ulong k = FindVert(lod, want);
                 *(ulong *)p = k;
                 p += 4;
                 *dst++ = lod->m_c[k];
@@ -153,6 +158,7 @@ void *COM_MSHDEF_XLoadData(c_ske_skelet *ske, char *name)
         HeapFree(g_110cb9f0, 0, d->m_18);
         d->m_18 = 0;
     }
-    delete d;
+    if (d)
+        delete d;
     return 0;
 }

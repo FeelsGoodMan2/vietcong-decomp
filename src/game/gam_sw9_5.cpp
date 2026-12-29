@@ -141,7 +141,7 @@ public:
     void Call(s_GAM_evKill *e);                     // 0x10112070
 };
 extern c_GAM_cb g_1071d050;
-struct s_GAM_scrMsg { int m_0; s_GAM_mpPl *m_4; s_GAM_mpPl *m_8; int _0c; int m_10; int _14; };
+struct s_GAM_scrMsg { int m_0; s_GAM_mpPl *m_4; s_GAM_mpPl *m_8; int _0c; float m_10; int _14; };
 class c_GNET_script {
 public:
     void KillInfo(s_GAM_mpPl *a, s_GAM_mpPl *b)
@@ -150,9 +150,9 @@ public:
         if (!m_h)
             return;
         m.m_0 = 7;
+        m.m_10 = 0.0f;
         m.m_4 = a;
         m.m_8 = b;
-        m.m_10 = 0;
         COM_EXCP_SetProc(0, 0x63d6d4);
         COM_EXCP_SetProc(7, 0x63d6d4);
         void *r = SCR_ExecScript(m_h, &m);
@@ -168,7 +168,7 @@ extern int g_107cfc58;
 
 inline void GAM_AddFrag(int who, int by)
 {
-    s_GAM_mpPl *v = 0;
+    s_GAM_mpPl *v;
     if (who) {
         v = GAM_MpPl(who);
         if (v) {
@@ -177,7 +177,8 @@ inline void GAM_AddFrag(int who, int by)
                 v->m_2d7c--;
             v->m_2d78 = 0;
         }
-    }
+    } else
+        v = 0;
     if (by && by != who && v) {
         s_GAM_mpPl *k = GAM_MpPl(by);
         if (k) {
@@ -192,7 +193,7 @@ inline void GAM_AddFrag(int who, int by)
     }
 }
 
-// STUB: GAME 0x10162460 zero kept in ebx from the start
+// FUNCTION: GAME 0x10162460
 void GAM_SrvKill(int who, int by, int how)
 {
     s_GAM_mpPl *q = GAM_MpPl(by);

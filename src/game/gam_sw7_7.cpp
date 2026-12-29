@@ -12,19 +12,16 @@ extern s_ED_cmd7 *g_1054eef8;
 extern s_ED_cmd7 *g_1054eefc;
 extern int g_1025324c;
 extern unsigned int g_1054eee8;
-inline void ED_CmdFreeList(s_ED_cmd7 *p)
-{
-    do {
-        s_ED_cmd7 *n = p->m_next;
-        if (p)
-            HeapFree(g_1077774c, 0, p);
-        p = n;
-    } while (p);
-}
 inline void ED_CmdAdd(s_ED_cmd7 *c)
 {
     if (g_1054ef00) {
-        ED_CmdFreeList(g_1054ef00);
+        s_ED_cmd7 *p = g_1054ef00;
+        while (p) {
+            s_ED_cmd7 *n = p->m_next;
+            if (p)
+                HeapFree(g_1077774c, 0, p);
+            p = n;
+        }
         g_1054ef00 = NULL;
     }
     c->m_time = g_1025324c;
@@ -71,7 +68,7 @@ public:
 };
 extern c_ED_list7 g_1022fc70;
 
-// STUB: GAME 0x100748c0 register allocation (zero in ebx, 0x10 not shared between loops in the original)
+// FUNCTION: GAME 0x100748c0
 void ED_CmdSelFlags(int a, int b, int c)
 {
     s_ED_cmd7 *r = (s_ED_cmd7 *)HeapAlloc(g_1077774c, 0, 0x18);
@@ -161,12 +158,11 @@ inline unsigned int ED_RdInt(char *buf, int *pos)
     return v;
 }
 
-// STUB: GAME 0x1008b780 temporary register rotation in the field reads
+// FUNCTION: GAME 0x1008b780
 void ED_SAREA_Load(char *buf, int *pos)
 {
     unsigned int i;
     unsigned int n;
-    s_COM_sarea *s;
     for (i = 1; i < 0x40; i++)
         COM_SAREA_Get(i)->m_4[0] = 0;
     int ver = ED_RdInt(buf, pos);
@@ -175,53 +171,51 @@ void ED_SAREA_Load(char *buf, int *pos)
         COM_message("ED_SAREA_Load, unknown version: %d", ver);
         return;
     case 2:
-        i = ED_RdInt(buf, pos);
-        while (i != -1) {
+        while ((i = ED_RdInt(buf, pos)) != -1) {
             if (i >= 0x40) {
                 COM_message("ED_SAREA_Load: index out of range: %d [ %d ]", i, 0x40);
                 i = 0;
             }
-            s = COM_SAREA_Get(i);
+            s_COM_sarea &s = *COM_SAREA_Get(i);
             n = *(int *)(buf + *pos);
             *pos += 4;
-            ED_Rd(s->m_4, buf, pos, n);
-            s->m_4[n] = 0;
-            *(int *)&s->m_24 = *(int *)(buf + *pos);
+            char *p = s.m_4;
+            ED_Rd(p, buf, pos, n);
+            p[n] = 0;
+            s.m_24 = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_28 = *(int *)(buf + *pos);
+            s.m_28 = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_2c = *(int *)(buf + *pos);
+            s.m_2c = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_0 = *(int *)(buf + *pos);
+            s.m_0 = *(int *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_30 = *(int *)(buf + *pos);
+            s.m_30 = *(float *)(buf + *pos);
             *pos += 4;
-            i = ED_RdInt(buf, pos);
         }
         COM_SAREA_Get(0)->m_4[0] = 0;
         break;
     case 1:
-        i = ED_RdInt(buf, pos);
-        while (i != -1) {
+        while ((i = ED_RdInt(buf, pos)) != -1) {
             if (i >= 0x40) {
                 COM_message("ED_SAREA_Load: index out of range: %d [ %d ]", i, 0x40);
                 i = 0;
             }
-            s = COM_SAREA_Get(i);
+            s_COM_sarea &s = *COM_SAREA_Get(i);
             n = *(int *)(buf + *pos);
             *pos += 4;
-            ED_Rd(s->m_4, buf, pos, n);
-            s->m_4[n] = 0;
-            *(int *)&s->m_24 = *(int *)(buf + *pos);
+            char *p = s.m_4;
+            ED_Rd(p, buf, pos, n);
+            p[n] = 0;
+            s.m_24 = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_28 = *(int *)(buf + *pos);
+            s.m_28 = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_2c = *(int *)(buf + *pos);
+            s.m_2c = *(float *)(buf + *pos);
             *pos += 4;
-            *(int *)&s->m_0 = *(int *)(buf + *pos);
+            s.m_0 = *(int *)(buf + *pos);
             *pos += 4;
-            s->m_30 = 100.0f;
-            i = ED_RdInt(buf, pos);
+            s.m_30 = 100.0f;
         }
         COM_SAREA_Get(0)->m_4[0] = 0;
         break;

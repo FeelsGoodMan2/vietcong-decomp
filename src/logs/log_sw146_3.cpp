@@ -237,11 +237,9 @@ public:
     void Update(int a); // 0x100e9650
 };
 
-// Euler angles, scale and position to matrix, inline copy of LOG_10006b60
-static __forceinline void Euler(c_Matrix *t, const s_NODtrs *p)
+// list of the lights which moved since the last call
+static __forceinline void Euler(c_Matrix *t, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
 {
-    float rx = p->m_rot.x, ry = p->m_rot.y, rz = p->m_rot.z;
-    float sx = p->m_scale.x, sy = p->m_scale.y, sz = p->m_scale.z;
     float cx = (float)cos(rx);
     float cy = (float)cos(ry);
     float cz = (float)cos(rz);
@@ -254,16 +252,16 @@ static __forceinline void Euler(c_Matrix *t, const s_NODtrs *p)
     t->m[3] = 0;
     t->m[4] = (ny * nx * cz + nz * cx) * sy;
     float k = nz * ny;
-    t->m[5] = (cz * cx - k * nx) * sy;
+    t->m[5] = cz * cx * sy - k * nx * sy;
     t->m[6] = -(nx * cy * sy);
     t->m[7] = 0;
-    t->m[8] = (nz * nx - ny * cz * cx) * sz;
-    t->m[9] = (k * cx + nx * cz) * sz;
+    t->m[8] = nz * nx * sz - ny * cz * cx * sz;
+    t->m[9] = (nx * cz + k * cx) * sz;
     t->m[10] = cy * cx * sz;
     t->m[11] = 0;
-    t->m[12] = p->m_pos.x;
-    t->m[13] = p->m_pos.y;
-    t->m[14] = p->m_pos.z;
+    t->m[12] = px;
+    t->m[13] = py;
+    t->m[14] = pz;
     t->m[15] = 1.0f;
 }
 
@@ -275,7 +273,8 @@ static __forceinline void RebuildL(c_LogNode *n)
     if (n->m_parent) {
         if (n->m_trs) {
             c_Matrix t;
-            Euler(&t, n->m_trs);
+            s_NODtrs *p = n->m_trs;
+            Euler(&t, p->m_rot.x, p->m_rot.y, p->m_rot.z, p->m_scale.x, p->m_scale.y, p->m_scale.z, p->m_pos.x, p->m_pos.y, p->m_pos.z);
             n->m_mat = LOG_10005920(n->m_parent->M_100087b0(), t);
         } else {
             n->m_mat = LOG_10005920(n->m_parent->M_100087b0(), *n->m_local);
@@ -289,11 +288,10 @@ static __forceinline void RebuildL(c_LogNode *n)
     }
 }
 
-// list of the lights which moved since the last call
+// Euler angles, scale and position to matrix, inline copy of LOG_10006b60
 // STUB: LOGS 0x100e9650 complete; frame and layout of the inline matrix rebuild
 void c_REN_lights::Update(int a)
 {
-    int id = 1;
     if (!m_3f8) {
         m_524 = 0;
     } else {
@@ -305,7 +303,7 @@ void c_REN_lights::Update(int a)
         m_528[m_524] = m_424[i];
         m_524++;
     }
-    for (; id < 0xfe; id++) {
+    for (unsigned int id = 1; id < 0xfe; id++) {
         s_LIG_ls146 *l = m_lig[id - 1];
         if (l) {
             c_LogNode *n = l->m_pos;

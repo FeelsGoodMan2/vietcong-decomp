@@ -49,16 +49,14 @@ static __forceinline float DotBy(c_Vector3 a, const c_Vector3 &b)
 }
 
 // sphere against sphere: hit = point between the two, hitN = way from pos to the other one
-// STUB: LOGS 0x100db1a0 complete; x87 store of the distance, scheduling
+// FUNCTION: LOGS 0x100db1a0
 int LOG_100db1a0(c_Vector3 *pos, float r, c_Vector3 *pos2, float r2, c_Vector3 *hit, c_Vector3 *hitN)
 {
     c_Vector3 d = SubV(*pos, *pos2);
-    float d2 = d.z * d.z + d.y * d.y + d.x * d.x;
-
-    if (d2 < 0.000001f)
+    if (d.z * d.z + d.y * d.y + d.x * d.x < 0.000001f)
         return 1;
-
     float rr = r + r2;
+    float d2 = d.z * d.z + d.y * d.y + d.x * d.x;
     if (rr * rr >= d2) {
         if (hit) {
             float l = (float)sqrt(d2);
@@ -69,7 +67,6 @@ int LOG_100db1a0(c_Vector3 *pos, float r, c_Vector3 *pos2, float r2, c_Vector3 *
             *hitN = NegV(d);
         return 1;
     }
-
     return 0;
 }
 

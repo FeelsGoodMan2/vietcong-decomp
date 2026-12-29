@@ -208,17 +208,28 @@ public:
 
 #define G(type, p, off) (*(type *)((char *)(p) + (off)))
 
+static __forceinline float GetAiHear(char *ai)
+{
+    return *(float *)(ai + 0xb70);
+}
+
+static __forceinline float GetPlayerDist(c_GAM_player *pl, const c_Vector3 *a)
+{
+    return (float)sqrt(((s_GAM_pos *)&pl->m_d0)->Dist2(*a));
+}
+
 // STUB: GAME 0x10193a20 register allocation
 float c_GAM_senseP::HearShot(c_Vector3 *a, c_Vector3 *b, c_GAM_player *who, float x)
 {
     COM_EXCP_SetProc(0, 0x2da78960);
     COM_EXCP_SetProc(1, (((m_0->m_8 << 8) + m_0->m_c) << 8) + m_0->m_10);
-    float d = (float)sqrt(((s_GAM_pos *)&m_0->m_d0)->Dist2(*a));
-    float f = G(float, m_0->m_678, 0xb70);
+    float d = GetPlayerDist(m_0, a);
+    float f = GetAiHear(m_0->m_678);
     COM_EXCP_SetProc(0, 0x2da78961);
+    c_Vector3 v;
     if (f * x > d && G(float, m_0->m_678, 0xb74) > d) {
         float k = d < 15.0f ? 2.5f : 1.0f;
-        c_Vector3 v = *a;
+        v = *a;
         if (k == 1.0f) {
             d = G(float, m_0->m_678, 0xb6c) * d * 0.1f;
             v.x += (rand() * 6.10370189e-05f - 1.0f) * d;
@@ -231,12 +242,11 @@ float c_GAM_senseP::HearShot(c_Vector3 *a, c_Vector3 *b, c_GAM_player *who, floa
     COM_EXCP_SetProc(0, 0x2da78962);
     c_Vector3 p = m_0->m_d0;
     p.z += 1.2f;
-    c_Vector3 n;
-    CALC_NearestPointLineSegment(&p, a, b, &n);
+    CALC_NearestPointLineSegment(&p, a, b, &v);
     COM_EXCP_SetProc(0, 0x2da78963);
-    float dx = p.x - n.x;
-    float dy = p.y - n.y;
-    float dz = p.z - n.z;
+    float dx = p.x - v.x;
+    float dy = p.y - v.y;
+    float dz = p.z - v.z;
     float d2 = dx * dx + dy * dy + dz * dz;
     float s = 1.0f / d2;
     if (s > 50.0f)

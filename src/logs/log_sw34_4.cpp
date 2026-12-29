@@ -200,7 +200,7 @@ float LOG_1010aa30(s_capsS *s, int a, int b, float len, int steps, int n1, char 
 int LOG_1010c6f0(int a, int b, int c, int d, c_Vector3 *v, int n); // 0x1010c6f0
 void LOG_1010bdb0(int a, c_Vector3 *v, int n); // 0x1010bdb0
 
-// STUB: LOGS 0x1010c940 one byte: which of two equal epilogues the jump goes to
+// FUNCTION: LOGS 0x1010c940
 int LOG_1010c940(int a, int b, int c, int d)
 {
     int i = 0;
@@ -210,12 +210,13 @@ int LOG_1010c940(int a, int b, int c, int d)
     while (1) {
         LOG_1010bdb0(a, &v, 5);
         if (LOG_1010c6f0(a, b, c, d, &v, 5))
-            return 1;
-        if (i > 4) {
-            if (v.x * v.x + v.z * v.z + v.y * v.y > 0.0004f)
-                return 1;
-            return 0;
-        }
+            goto yes;
+        if (i > 4)
+            break;
         i++;
     }
+    if (v.x * v.x + v.z * v.z + v.y * v.y > 0.0004f)
+yes:
+        return 1;
+    return 0;
 }

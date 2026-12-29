@@ -449,17 +449,16 @@ int c_ISKE_COL::LineCollide(c_Vector3 *from, c_Vector3 *dir, float *dist, char *
     return 0;
 }
 
-// STUB: LOGS 0x1006c020 zero of the loop index is shared too early
+// FUNCTION: LOGS 0x1006c020
 int c_ISKE_COL_cluster::Collide(s_COL_ray *r)
 {
     *r->m_dist = 3.402823466e+38f;
     c_Matrix m;
-        m_bone->GetSphereMat(&m);
+    m_bone->GetSphereMat(&m);
     s_sphere s;
     if (m_bound) {
-        s_sphere *b = m_bound;
-        s.m_pos = MulCoord(&b->m_pos, m.m);
-        s.m_r = b->m_r;
+        s.m_pos = MulCoord(&m_bound->m_pos, m.m);
+        s.m_r = m_bound->m_r;
         if (!LOG_10027c00(r->m_from, r->m_ndir, r->m_len, &s, NULL))
             return 0;
     }
@@ -473,9 +472,7 @@ int c_ISKE_COL_cluster::Collide(s_COL_ray *r)
             r->m_part = m_part[i];
         }
     }
-    if (*r->m_dist <= 1.0f)
-        return 1;
-    return 0;
+    return *r->m_dist <= 1.0f;
 }
 
 // FUNCTION: LOGS 0x1006c290

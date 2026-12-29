@@ -46,7 +46,7 @@ extern s_GAM_objMsg122 g_107c104c;
 
 int GAM_1014b800(int to, void *buf, int len, int b, int c); // 0x1014b800
 
-// STUB: GAME 0x10160f80 register allocation, one local less
+// FUNCTION: GAME 0x10160f80
 void GAM_10160f80(float dt)
 {
     switch ((unsigned int)g_1020da78[0]) {
@@ -62,30 +62,26 @@ void GAM_10160f80(float dt)
             g_107cfc28 = 0.1f;
             unsigned int count = 0;
             int pos = 5;
-            unsigned char *dst = g_107c104c.m_data;
             for (unsigned int j = 0; j < g_107cfc2c; j++) {
                 s_GAM_ent122 *e = g_107cfc34[j];
                 if (!e || !e->m_70 || !e->m_70->m_8c)
                     continue;
                 s_GAM_do122 *o = e->m_70->m_8c;
                 int moving = !PHS_IsObjectFrozen((c_PHS_do *)o);
-                if (moving)
-                    g_107cfc38[j] = 1;
-                else {
-                    if (!g_107cfc38[j])
-                        continue;
-                    g_107cfc38[j] = 0;
+                if (moving || g_107cfc38[j]) {
+                    if (moving)
+                        g_107cfc38[j] = 1;
+                    else
+                        g_107cfc38[j] = 0;
+                    s_PHS_do_static st;
+                    *(unsigned int *)((char *)&g_107c104c + pos) = j;
+                    pos += 4;
+                    PHS_GetObjectStatic((c_PHS_do *)o, &st);
+                    st.m[0] = o->m_c->m_4;
+                    *(s_PHS_do_static *)((char *)&g_107c104c + pos) = st;
+                    pos += 0x1c;
+                    count++;
                 }
-                s_PHS_do_static st;
-                *(unsigned int *)dst = j;
-                pos += 4;
-                dst += 4;
-                PHS_GetObjectStatic((c_PHS_do *)o, &st);
-                st.m[0] = o->m_c->m_4;
-                *(s_PHS_do_static *)dst = st;
-                pos += 0x1c;
-                dst += 0x1c;
-                count++;
             }
             if (count) {
                 g_107c104c.m_type = 0x29;
@@ -103,10 +99,10 @@ void GAM_10160f80(float dt)
                 s_GAM_do122 *o = g_107cfc34[i]->m_70->m_8c;
                 s_GAM_doData122 *c = o->m_c;
                 float t = c->m_8 / c->m_c;
-                if (t < 1.0f)
-                    PHS_SetObjectStatic((c_PHS_do *)o, &c->m_10, &c->m_2c, t);
-                else
+                if (t >= 1.0f)
                     PHS_SetObjectStatic((c_PHS_do *)o, &c->m_2c, 0, 1.0f);
+                else
+                    PHS_SetObjectStatic((c_PHS_do *)o, &c->m_10, &c->m_2c, t);
             }
         }
         break;

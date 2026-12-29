@@ -205,10 +205,13 @@ void c_Skel::M_10017b50()
     s_LineVert v[4];
     unsigned int i;
     for (i = 0; i < 4; i++) {
+        v[i].m_pos.x = s->m_v[i].x;
+        v[i].m_pos.y = s->m_v[i].y;
+        v[i].m_pos.z = s->m_v[i].z;
         if (i < 2)
-            V_SetVert(v[i], s->m_v[i], 0xffff8800);
+            v[i].m_col = 0xffff8800;
         else
-            V_SetVert(v[i], s->m_v[i], 0xffff0088);
+            v[i].m_col = 0xffff0088;
     }
     c_POS *p = s->m_nod->m_pos;
     p->GetMatrix();

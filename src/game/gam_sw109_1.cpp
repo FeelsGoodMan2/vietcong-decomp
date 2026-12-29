@@ -82,7 +82,7 @@ void GAM_ZeroMem(void *p, unsigned int n);                              // 0x100
 void GAM_CopyMem(void *dst, const void *src, unsigned int n);           // 0x100231b0
 extern char g_10777750[];
 
-// STUB: GAME 0x10137b10 order of the length setup
+// FUNCTION: GAME 0x10137b10
 int GAM_DED_CheckCmdLine(char *cmd, unsigned long type, void *out, unsigned long size)
 {
     char *key = 0;
@@ -91,6 +91,7 @@ int GAM_DED_CheckCmdLine(char *cmd, unsigned long type, void *out, unsigned long
     unsigned int len = GAM_StrLen(cmd);
     if (len < 2)
         return 0;
+    unsigned int i = 0;
     unsigned int n = len + 1;
     g_10777750[0] = 0;
     unsigned int state = 0;
@@ -99,7 +100,7 @@ int GAM_DED_CheckCmdLine(char *cmd, unsigned long type, void *out, unsigned long
     char *buf = (char *)HeapAlloc(g_1077774c, 0, n);
     GAM_StrCpy(buf, cmd);
     char c;
-    for (unsigned int i = 0; i < n; i++) {
+    for (; i < n; i++) {
         switch (state) {
         case 0:
             c = buf[i];
@@ -353,7 +354,19 @@ extern c_GAM_ply8 *g_1080d458;
     n->m_5c[5] = (float)atan2(g_10800a5c.x, g_10800a5c.y);                      \
     n->m_64 |= 4;
 
-// STUB: GAME 0x10190670 register choice and scheduling
+static __forceinline void SetNodePos(s_GAM_node109 *n, c_Vector3 v)
+{
+    *(c_Vector3 *)n->m_5c = v;
+    n->m_64 |= 4;
+}
+
+static __forceinline void SetNodeYaw(s_GAM_node109 *n, float a)
+{
+    n->m_5c[5] = a;
+    n->m_64 |= 4;
+}
+
+// FUNCTION: GAME 0x10190670
 void GAM_PL_CreateDefaultPlayer(int a)
 {
     if (g_1080d458)
@@ -364,14 +377,15 @@ void GAM_PL_CreateDefaultPlayer(int a)
     s_GAM_plParW par;
     par.m_0 = 0;
     par.m_20 = "ini\\player\\default.ini";
-    par.m_4 = (a != 0) + 1;
+    par.m_4 = a ? 2 : 1;
     par.m_18 = "player";
     par.m_1c = UNI_AnsiToUni("player", name);
     s_GAM_node109 *n;
     GAM_NEWNODE109(n)
-    GAM_PLACENODE109(n)
+    SetNodePos(par.m_28, g_10800a38.m_pos);
+    SetNodeYaw(par.m_28, (float)atan2(g_10800a5c.x, g_10800a5c.y));
     memset(par.m_2c, 0, sizeof(par.m_2c));
-    par.m_10 = a != 0;
+    par.m_10 = a ? 1 : 0;
     par.m_2c[0] = 0x1e;
     par.m_2c[1] = 7;
     par.m_2c[2] = 1;

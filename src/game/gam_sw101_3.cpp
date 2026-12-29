@@ -47,14 +47,28 @@ __forceinline void GAM_Feet(s_sphere &s, s_COL_obj *o, float k)
     s.m_c = k * o->m_8->m_c;
 }
 
+static inline c_Vector3 V_Mul(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
 // STUB: GAME 0x100b0d20 stack slots of the vector temporaries
 int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
 {
     if (o->m_d8 != o->m_dc) {
         c_Vector3 p;
         COM_WP_GetPos(o->m_10[o->m_d8 + 1], &p);
+        p.z = 0;
         s_sphere s;
-        GAM_Feet(s, o->m_0, g_1020306c);
+        s.m_0.x = o->m_0->m_c.x;
+        s.m_0.y = o->m_0->m_c.y;
+        float r = (1.0f - g_1020306c) * o->m_0->m_8->m_c;
+        s.m_0.z = o->m_0->m_c.z - (r + r);
+        s.m_c = g_1020306c * o->m_0->m_8->m_c;
         c_Vector3 d;
         d.x = p.x - o->m_0->m_c.x;
         d.y = p.y - o->m_0->m_c.y;
@@ -64,6 +78,7 @@ int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
             l = 1.0f / l;
             d.x *= l;
             d.y *= l;
+            d.z *= l;
         }
         float speed = o->m_4;
         d.x *= speed;
@@ -74,8 +89,9 @@ int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
             o->m_8 = 0;
         } else {
             float q = -10.0f * dt;
-            d.z = q + o->m_8;
-            o->m_8 = q + o->m_8;
+            d.z = o->m_8;
+            d.z += q;
+            o->m_8 += q;
         }
         if (fix & 1)
             d.x = 0;
@@ -83,11 +99,7 @@ int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
             d.y = 0;
         if (fix & 4)
             d.z = 0;
-        c_Vector3 v;
-        v.x = d.x * dt;
-        v.y = d.y * dt;
-        v.z = d.z * dt;
-        o->m_0->m_18 = v;
+        o->m_0->m_18 = V_Mul(d, dt);
         s_COL_past_info past;
         COL_OBJ_DoTick(o->m_0, 1.0f, &past, 0, 0, 0);
         if (past.m_0 > 0) {
@@ -95,13 +107,13 @@ int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
             if (f && f->m_38)
                 o->m_c = f->m_38->m_2c4;
         }
-        c_Vector3 q;
-        COM_WP_GetPos(o->m_10[o->m_d8], &q);
-        q.z = 0;
-        p = V_Sub(p, q);
-        q = V_Sub(o->m_0->m_c, q);
-        q.z = 0;
-        if (p.x * p.x + p.y * p.y + p.z * p.z <= q.x * p.x + q.y * p.y + q.z * p.z)
+        COM_WP_GetPos(o->m_10[o->m_d8], &d);
+        d.z = 0;
+        p = V_Sub(p, d);
+        d.x = o->m_0->m_c.x - d.x;
+        d.y = o->m_0->m_c.y - d.y;
+        d.z = 0;
+        if (d.x * p.x + d.y * p.y + d.z * p.z >= p.x * p.x + p.y * p.y + p.z * p.z)
             o->m_d8++;
     }
     return 0;

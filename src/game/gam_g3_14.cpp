@@ -880,44 +880,65 @@ BOOL CALLBACK GAM_1005b220(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     return 0;
 }
 
+struct s_ED_key14_raw {
+    int m_id;
+    c_Vector3 m_pos;
+    int _10[8];
+};
+
+static __forceinline int ED_Find14(c_ED_tracks *self, int id, int type)
+{
+    for (unsigned int i = 0; i < self->Count(type); i++) {
+        switch (type) {
+        case 1:
+            if (self->m_keys1.m_data[i]->m_id == id)
+                return i;
+            break;
+        case 2:
+            if (self->m_keys2[i]->m_id == id)
+                return i;
+            break;
+        }
+    }
+    return 0x80000001;
+}
+
+static __forceinline void ED_GetBase14(c_ED_tracks *self, s_ED_key14 *out)
+{
+    if (out)
+        *out = self->m_base;
+}
+
+static __forceinline void ED_GetKey14(c_ED_tracks *self, int id, s_ED_key14 *out, int rel)
+{
+    s_ED_key14 base;
+    if (!out)
+        return;
+    int f = self->Find(id, 1);
+    if (f == (int)0x80000001)
+        return;
+    *out = *self->m_keys1.m_data[f];
+    if (rel) {
+        ED_GetBase14(self, &base);
+        ED_KeyAdd(out, &base, out);
+    }
+}
+
 // STUB: GAME 0x100253f0 22.0% frame size 0xac vs 0x84 and switch/register choice
 int c_ED_tracks::Func_100253f0(int type, int a, int b, void *out)
 {
-    unsigned int idx = 0;
-    while (idx < Count(type)) {
-        if (type == 1) {
-            if (m_keys1.m_data[idx]->m_id == a)
-                break;
-        } else if (type == 2) {
-            if (m_keys2[idx]->m_id == a)
-                break;
-        }
-        idx++;
-    }
-    if (idx >= Count(type) || idx == 0x80000001)
+    if (ED_Find14(this, a, type) == (int)0x80000001)
         return -1;
 
     if (b < m_minFrame || b > m_maxFrame)
         return -1;
 
     int overwritten = 0;
-    if (type == 1) {
-        unsigned int dstIdx = 0;
-        while (dstIdx < Count(1)) {
-            if (m_keys1.m_data[dstIdx]->m_id == b)
-                break;
-            dstIdx++;
-        }
-        if (dstIdx < Count(1) && dstIdx != 0x80000001) {
-            s_ED_key14 base;
-            if (out) {
-                int f = Find(b, 1);
-                if (f != (int)0x80000001) {
-                    *(s_ED_key14 *)out = *m_keys1.m_data[f];
-                    base = m_base;
-                    ED_KeyAdd((s_ED_key14 *)out, &base, (s_ED_key14 *)out);
-                }
-            }
+    switch (type) {
+    case 1: {
+        unsigned int dstIdx = ED_Find14(this, b, 1);
+        if (dstIdx != 0x80000001) {
+            ED_GetKey14(this, b, (s_ED_key14 *)out, 1);
             if (dstIdx < Count(1)) {
                 m_curve1.Remove(dstIdx);
                 delete m_keys1.m_data[dstIdx];
@@ -926,32 +947,25 @@ int c_ED_tracks::Func_100253f0(int type, int a, int b, void *out)
             overwritten = 1;
         }
 
-        s_ED_key14 tmp, key;
-        int f = Find(a, 1);
-        if (f != (int)0x80000001)
-            key = *m_keys1.m_data[f];
+        s_ED_key14_raw key;
+        ED_GetKey14(this, a, (s_ED_key14 *)&key, 0);
 
-        unsigned int srcIdx = 0;
-        while (srcIdx < Count(1)) {
-            if (m_keys1.m_data[srcIdx]->m_id == a)
-                break;
-            srcIdx++;
-        }
-        if (srcIdx >= Count(1))
-            srcIdx = 0x80000001;
-
+        unsigned int srcIdx = ED_Find14(this, a, 1);
         c_Vector3 tan;
         GetItem(srcIdx, &tan, 1);
         Remove(srcIdx, 1);
         key.m_id = b;
-        AddKey(&key, &tan);
-    } else if (type == 2) {
+        AddKey((s_ED_key14 *)&key, &tan);
+        break;
+    }
+    case 2: {
         int dstIdx = Find(b, 2);
         if (dstIdx != (int)0x80000001) {
             Get(b, (s_ED_ang14 *)out, 1);
             Remove(dstIdx, 2);
             overwritten = 1;
         }
+
         s_ED_ang14 ang;
         Get(a, &ang, 0);
         int srcIdx = Find(a, 2);
@@ -960,6 +974,8 @@ int c_ED_tracks::Func_100253f0(int type, int a, int b, void *out)
         Remove(srcIdx, 2);
         ang.m_id = b;
         AddAng(&ang, &tan);
+        break;
+    }
     }
 
     return overwritten;

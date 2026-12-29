@@ -391,8 +391,14 @@ void c_GAM_ai199e70::Tick(float dt)
         }
     }
     c_Vector2 d = V2_Sub(m_20, m_18);
-    m_18.x += V_Step(d.x, dt * 0.2f);
-    m_18.y += V_Step(d.y, dt * 0.1f);
+    float sx = dt * 0.2f;
+    if ((float)fabs(d.x) > sx)
+        d.x = d.x < 0.0f ? -sx : sx;
+    m_18.x += d.x;
+    float sy = dt * 0.1f;
+    if ((float)fabs(d.y) > sy)
+        d.y = d.y < 0.0f ? -sy : sy;
+    m_18.y += d.y;
 }
 
 // FUNCTION: GAME 0x1019a850

@@ -23,7 +23,7 @@ int GAM_FileLoad(unsigned char *name, unsigned char **data, int *size)
         strcpy(g_102217f8, "get_original_code_section_of_loaded_image(): Not Win32 application.");
         return -3;
     }
-    if (!(unsigned short)(nt->FileHeader.Characteristics & 0x2002)) {
+    if (0 == (nt->FileHeader.Characteristics & 0x2002)) {
         strcpy(g_102217f8, "get_original_code_section_of_loaded_image(): Not EXE nor DLL.");
         return -4;
     }
@@ -37,11 +37,10 @@ int GAM_FileLoad(unsigned char *name, unsigned char **data, int *size)
         return -1;
     }
     memcpy(code, name + nt->OptionalHeader.BaseOfCode, nt->OptionalHeader.SizeOfCode);
-    unsigned int base = nt->OptionalHeader.ImageBase;
-    if ((unsigned int)name != base && nt->OptionalHeader.DataDirectory[5].VirtualAddress) {
+    if ((unsigned int)name != nt->OptionalHeader.ImageBase && nt->OptionalHeader.DataDirectory[5].VirtualAddress) {
+        unsigned int delta = nt->OptionalHeader.ImageBase - (unsigned int)name;
         unsigned char *rel = name + nt->OptionalHeader.DataDirectory[5].VirtualAddress;
         unsigned char *end = rel + nt->OptionalHeader.DataDirectory[5].Size;
-        unsigned int delta = base - (unsigned int)name;
         while (rel < end) {
             unsigned int va = *(unsigned int *)rel;
             if (va >= nt->OptionalHeader.BaseOfCode) {
@@ -49,15 +48,23 @@ int GAM_FileLoad(unsigned char *name, unsigned char **data, int *size)
                 if (page < nt->OptionalHeader.SizeOfCode) {
                     unsigned short *e = (unsigned short *)(rel + 8);
                     while ((unsigned char *)e < rel + *(unsigned int *)(rel + 4)) {
-                        unsigned int off = (*e & 0xfff) + page;
-                        if (off < nt->OptionalHeader.SizeOfCode && (*e & 0xfffff000) == 0x3000)
-                            *(unsigned int *)(code + off) += delta;
+                        if (page + (*e & 0xfff) < nt->OptionalHeader.SizeOfCode) {
+                            if ((*e >> 12) == IMAGE_REL_BASED_HIGHLOW)
+                                *(unsigned int *)(code + page + (*e & 0xfff)) += delta;
+                        }
                         e++;
                     }
                 }
             }
             rel += *(unsigned int *)(rel + 4);
         }
+        if (data)
+            *data = code;
+        else
+            GAM_101d59e6(code);
+        if (size)
+            *size = nt->OptionalHeader.SizeOfCode;
+        return 0;
     }
     if (data)
         *data = code;

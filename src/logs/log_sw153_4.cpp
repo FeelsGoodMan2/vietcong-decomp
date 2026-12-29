@@ -270,54 +270,61 @@ void LOG_10119130()
     }
 }
 
-// STUB: LOGS 0x10119430 logic complete; x87 order and stack slots
+static __forceinline float LerpF(float a, float b, float f)
+{
+    return b - (b - a) * f;
+}
+
+// FUNCTION: LOGS 0x10119430
 int LOG_10119430(ulong a, ulong b, float f)
 {
     if (!g_10ff8188) {
         g_10ff7db8 = a;
-    } else {
-        if (g_10ff7db8 == a && g_10ff7db4 == b && f == g_10ff80dc)
-            return 1;
-        s_SNDenv *ea;
-        s_SNDenv *eb;
-        s_SNDenv mix;
-        s_SNDenv *e;
-        if (LOG_10130dd0(g_10ff876c, a, (int)&ea))
-            return 0;
-        if (f > 0.99f) {
-            e = ea;
-        } else {
-            if (LOG_10130dd0(g_10ff876c, b, (int)&eb)) {
-                LOG_10130e30(g_10ff876c, a);
-                return 0;
-            }
-            if (ea->m_2c != eb->m_2c) {
-                if (f < 0.5f)
-                    e = eb;
-                else
-                    e = ea;
-            } else {
-                mix = *ea;
-                mix.m_38 = eb->m_38 - (eb->m_38 - mix.m_38) * f;
-                mix.m_18 = eb->m_18 - (eb->m_18 - mix.m_18) * f;
-                mix.m_14 = eb->m_14 - (eb->m_14 - mix.m_14) * f;
-                mix.m_34 = eb->m_34 - (eb->m_34 - mix.m_34) * f;
-                mix.m_30 = eb->m_30 - (eb->m_30 - mix.m_30) * f;
-                mix.m_20 = eb->m_20 - (eb->m_20 - mix.m_20) * f;
-                mix.m_28 = eb->m_28 - (eb->m_28 - mix.m_28) * f;
-                mix.m_10 = eb->m_10 - (eb->m_10 - mix.m_10) * f;
-                mix.m_1c = eb->m_1c - (int)((float)(eb->m_1c - mix.m_1c) * f);
-                mix.m_24 = eb->m_24 - (int)((float)(eb->m_24 - mix.m_24) * f);
-                mix.m_08 = eb->m_08 - (int)((float)(eb->m_08 - mix.m_08) * f);
-                mix.m_0c = eb->m_0c - (int)((float)(eb->m_0c - mix.m_0c) * f);
-                e = &mix;
-            }
-            LOG_10130e30(g_10ff876c, b);
-        }
-        g_10ff89e4->Set(g_10160fd0, 1, 0, 0, &e->m_08, 0x38);
-        LOG_10130e30(g_10ff876c, a);
-        g_10ff7db8 = a;
+        g_10ff7db4 = b;
+        g_10ff80dc = f;
+        return 1;
     }
+    if (g_10ff7db8 == a && g_10ff7db4 == b && f == g_10ff80dc)
+        return 1;
+    s_SNDenv *ea;
+    s_SNDenv *eb;
+    s_SNDenv mix;
+    s_SNDenv *e;
+    if (LOG_10130dd0(g_10ff876c, a, (int)&ea))
+        return 0;
+    if (f > 0.99f) {
+        e = ea;
+    } else {
+        if (LOG_10130dd0(g_10ff876c, b, (int)&eb)) {
+            LOG_10130e30(g_10ff876c, a);
+            return 0;
+        }
+        if (ea->m_2c != eb->m_2c) {
+            if (f >= 0.5f)
+                e = ea;
+            else
+                e = eb;
+        } else {
+            mix = *ea;
+            e = &mix;
+            mix.m_38 = LerpF(mix.m_38, eb->m_38, f);
+            mix.m_18 = LerpF(mix.m_18, eb->m_18, f);
+            mix.m_14 = LerpF(mix.m_14, eb->m_14, f);
+            mix.m_34 = LerpF(mix.m_34, eb->m_34, f);
+            mix.m_30 = LerpF(mix.m_30, eb->m_30, f);
+            mix.m_20 = LerpF(mix.m_20, eb->m_20, f);
+            mix.m_28 = LerpF(mix.m_28, eb->m_28, f);
+            mix.m_10 = LerpF(mix.m_10, eb->m_10, f);
+            mix.m_1c = eb->m_1c - (int)((float)(eb->m_1c - mix.m_1c) * f);
+            mix.m_24 = eb->m_24 - (int)((float)(eb->m_24 - mix.m_24) * f);
+            mix.m_08 = eb->m_08 - (int)((float)(eb->m_08 - mix.m_08) * f);
+            mix.m_0c = eb->m_0c - (int)((float)(eb->m_0c - mix.m_0c) * f);
+        }
+        LOG_10130e30(g_10ff876c, b);
+    }
+    g_10ff89e4->Set(g_10160fd0, 1, 0, 0, &e->m_08, 0x38);
+    LOG_10130e30(g_10ff876c, a);
+    g_10ff7db8 = a;
     g_10ff7db4 = b;
     g_10ff80dc = f;
     return 1;

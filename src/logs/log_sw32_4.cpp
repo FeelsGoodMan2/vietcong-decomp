@@ -357,6 +357,23 @@ c_BES_BarAnim *COM_BARANIM_Get(s_sphere *s, int *side, c_Vector3 *out, c_Vector3
     return res;
 }
 
+static __forceinline void VScale(c_Vector3 *v, float k)
+{
+    v->x *= k;
+    v->y *= k;
+    v->z *= k;
+}
+
+static __forceinline c_Vector3 PosTransform(c_POS *p, const c_Vector3 &v)
+{
+    c_Vector3 r;
+    float w = 1.0f / (v.x * p->m_mat.m[0][3] + v.y * p->m_mat.m[1][3] + v.z * p->m_mat.m[2][3] + p->m_mat.m[3][3]);
+    r.x = (v.x * p->m_mat.m[0][0] + v.y * p->m_mat.m[1][0] + v.z * p->m_mat.m[2][0] + p->m_mat.m[3][0]) * w;
+    r.y = (v.x * p->m_mat.m[0][1] + v.y * p->m_mat.m[1][1] + v.z * p->m_mat.m[2][1] + p->m_mat.m[3][1]) * w;
+    r.z = (v.x * p->m_mat.m[0][2] + v.y * p->m_mat.m[1][2] + v.z * p->m_mat.m[2][2] + p->m_mat.m[3][2]) * w;
+    return r;
+}
+
 // STUB: LOGS 0x101354b0 order of the matrix sums
 void COM_LADDER_Tree_Create(s_NOD *n)
 {
@@ -374,27 +391,27 @@ void COM_LADDER_Tree_Create(s_NOD *n)
     if (!g_110a5088)
         return;
     g_110c9c34 = (s_LadNode *)HeapAlloc(g_110cb9f0, 0, g_110a5088 * sizeof(s_LadNode));
-    s_LadNode *l = g_110c9c34;
     unsigned int k = 0;
+    s_LadNode *l = g_110c9c34;
     if (n->m_flags & 0x20000) {
         l[k].m_lad = (c_BES_Ladder *)n->m_84;
         k++;
     }
     for (i = 0; i < n->m_nChild; i++)
         LOG_10135450(n->m_child[i], l, &k);
-    s_LadNode *b = g_110c9c34;
-    for (k = 0; k < g_110a5088; b++, k++) {
-        memset(&b->m_pos, 0, sizeof(b->m_pos));
-        c_Matrix *m = PosMat(b->m_lad->m_nod->m_pos);
+    l = g_110c9c34;
+    for (k = 0; k < g_110a5088; l++, k++) {
+        memset(&l->m_pos, 0, sizeof(l->m_pos));
+        c_POS *p = l->m_lad->m_nod->m_pos;
+        c_Matrix m;
+        p->GetMatrix(&m);
         for (unsigned int j = 0; j < 4; j++) {
-            b->m_lad->m_wld[j] = Transform(m, b->m_lad->m_loc[j]);
-            VAdd(b->m_pos, b->m_lad->m_wld[j]);
+            l->m_lad->m_wld[j] = PosTransform(p, l->m_lad->m_loc[j]);
+            VAdd(l->m_pos, l->m_lad->m_wld[j]);
         }
-        b->m_lad->M_10017310();
-        b->m_pos.x *= 0.25f;
-        b->m_pos.y *= 0.25f;
-        b->m_pos.z *= 0.25f;
-        b->m_r = VDist(b->m_pos, b->m_lad->m_wld[0]);
+        l->m_lad->M_10017310();
+        VScale(&l->m_pos, 0.25f);
+        l->m_r = VDist(l->m_pos, l->m_lad->m_wld[0]);
     }
     g_110a510c = COM_SphTree_New();
     COM_SphTree_Build(g_110a510c, g_110c9c34, sizeof(s_LadNode), 0, g_110a5088);

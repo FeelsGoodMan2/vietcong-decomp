@@ -248,6 +248,7 @@ void *LOG_10019ce0(char *name, unsigned long mode, int flag)
 int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
 {
     u64 total = 0;
+    int ok = 1;
     HANDLE h = FIO_OpenRead(name, 0);
     if (!h)
         return 0;
@@ -270,24 +271,27 @@ int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
         LOG_10130570(h);
         return 0;
     }
-    l->m_inPos = l->m_inLen;
     int more = 1;
-    int ok = 1;
+    l->m_inPos = l->m_inLen;
     int first = 1;
     u64 next = 0x20000;
-    while (left) {
+    while (more) {
+        if (!left)
+            break;
         if ((l->m_inPos > 0x10000 && rem) || first) {
+            first = 0;
             ulong keep = l->m_inLen - l->m_inPos;
             LOG_1012ef80(l->m_in, l->m_in + l->m_inPos, keep);
-            first = 0;
-            ulong get = l->m_inPos;
-            if (rem <= get) {
+            ulong get;
+            if (rem > l->m_inPos)
+                get = l->m_inPos;
+            else {
                 get = (ulong)rem;
                 l->m_inLen = get + keep;
             }
             FIO_Read(h, l->m_in + keep, get);
-            rem -= get;
             l->m_inPos = 0;
+            rem -= get;
         }
         ulong pos = l->m_outPos;
         l->m_outPos = pos + 0xc;
@@ -304,14 +308,12 @@ int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
         if (total > next) {
             u64 done = srcSize - left;
             if (total * 100 / done > 110 || total >= srcSize) {
-                OutputDebugStringA("110% optimimalization\n");
                 ok = 0;
+                OutputDebugStringA("110% optimimalization\n");
                 break;
             }
             next += 0x10000;
         }
-        if (!more)
-            break;
     }
     LOG_1008c7a0(l);
     HeapFree(g_110cb9f0, 0, buf);

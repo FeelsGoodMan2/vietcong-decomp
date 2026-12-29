@@ -57,54 +57,75 @@ public:
     unsigned int m_1c4;             // +0x1c4
 };
 
-// STUB: GAME 0x100262a0 register use; full logic
+static __forceinline unsigned int Count2(c_ED_tracks *self, int type)
+{
+    if (self->m_1a4 == type)
+        return self->m_1c4;
+    return 0;
+}
+
+static __forceinline unsigned int Index2(c_ED_tracks *self, int id)
+{
+    for (unsigned int i = 0; i < Count2(self, 2); i++)
+        if (self->m_1bc[i]->m_t == id)
+            return i;
+    return 0x80000001;
+}
+
+static __forceinline unsigned int FindKey(c_ED_tracks *self, int id, int type)
+{
+    for (unsigned int k = 0; k < ((c_ED_tracks_s52 *)self)->Count(type); k++)
+        if (self->m_1bc[k]->m_t == id)
+            return k;
+    return 0x80000001;
+}
+
+// FUNCTION: GAME 0x100262a0
 int c_ED_tracks::Near5(int frame, s_GAM_key5 *out, int dir)
 {
     int f = frame;
-    if (dir == 1) {
+    switch (dir) {
+    case 1:
         if (frame < m_188)
             return 0x80000001;
-        while (Index(f) == 0x80000001) {
-            f--;
-            if (f < m_188)
-                return 0x80000002;
-        }
-        if (out && m_1a4 == 2) {
-            int k = ((c_GAM_par2 *)this)->Find(f, m_1a4);
-            if (k != 0x80000001) {
-                *out = *m_1bc[k];
-                s_GAM_key5 base;
-                Base(&base);
-                out->m_4.x += base.m_4.x;
-                out->m_4.y += base.m_4.y;
-                out->m_4.z += base.m_4.z;
+        while (f >= m_188) {
+            if (Index2(this, f) != 0x80000001) {
+                if (out && m_1a4 == 2) {
+                    int k = ((c_GAM_par2 *)this)->Find(f, m_1a4);
+                    if (k != 0x80000001) {
+                        *out = *m_1bc[k];
+                        s_GAM_key5 base;
+                        Base(&base);
+                        out->m_4.x += base.m_4.x;
+                        out->m_4.y += base.m_4.y;
+                        out->m_4.z += base.m_4.z;
+                    }
+                }
+                return f;
             }
+            f--;
         }
-        return f;
-    }
-    if (dir == 2) {
+        break;
+    case 2:
         if (frame > m_18c)
             return 0x80000001;
-        while (Index(f) == 0x80000001) {
-            f++;
-            if (f > m_18c)
-                return 0x80000002;
-        }
-        if (out && m_1a4 == 2) {
-            unsigned int k;
-            for (k = 0; k < ((c_ED_tracks_s52 *)this)->Count(m_1a4); k++)
-                if (m_1bc[k]->m_t == f)
-                    break;
-            if (k >= ((c_ED_tracks_s52 *)this)->Count(2))
+        while (f <= m_18c) {
+            if (Index2(this, f) != 0x80000001) {
+                if (out && m_1a4 == 2) {
+                    unsigned int k = FindKey(this, f, m_1a4);
+                    if (k != 0x80000001) {
+                        *out = *m_1bc[k];
+                        s_GAM_key5 base;
+                        Base(&base);
+                        typedef void (c_GAM_vec::*t_AddVec)(c_Vec126);
+                        (((c_GAM_vec *)&out->m_4)->*(t_AddVec)&c_GAM_vec::Add)(base.m_4);
+                    }
+                }
                 return f;
-            if (k != 0x80000001) {
-                *out = *m_1bc[k];
-                s_GAM_key5 base;
-                Base(&base);
-                ((c_GAM_vec *)&out->m_4)->Add(base.m_4.x, base.m_4.y, base.m_4.z);
             }
+            f++;
         }
-        return f;
+        break;
     }
     return 0x80000002;
 }
