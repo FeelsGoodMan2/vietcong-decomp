@@ -279,6 +279,14 @@ symptom that the diff shows.
 - A pointer kept in a local for one use (`T *home = &m_d0`): write `&m_d0` at each use. The opposite also occurs: a member
   array used in a whole function through one local (`c_Vector3 *v = m_v`, 0x1004da70). Try both.
 
+- Flag tests go through a masked copy of the register: `if (0 != (fl & 0x10))`, not `if (fl & 0x10)`, in every test of
+  the function (0x100c3cc0).
+- A length used several times: copy it into a local in a small block of its own (`{ uint n = len; if (n <= m_0c) ... }`,
+  0x100f0900).
+- `path + len` is computed again each time: keep the address, or the index `n + len`, in a local (0x1001ca40).
+- Stack slots or registers differ and the logic is right: move a declaration to the top of the function (0x100ea6e0), or
+  use one variable for two purposes (0x1009b380).
+
 **Loads and stores in another order**
 
 - `m_left -= dt; m_age += dt;` and later uses of the members beat copies in float locals (0x1017b960).
@@ -287,6 +295,11 @@ symptom that the diff shows.
   (0x101633a0), and a struct store below the scalar resets (0x101b5540).
 - A value that goes through `eax` or the FPU although a plain copy would do: a small getter inlined with
   `__forceinline` (0x101d4490).
+
+- A constant 0 is kept in a register where the original stores an immediate: store it as a float,
+  `*(float *)&x = 0.0f` (0x101aaa10). Check whether the field is a float in the first place.
+- `memset` of a small struct against separate stores: set every field to 0 (0x100d1cf0).
+- A string built letter by letter on the stack: assign the letters in exactly the order of the original (0x101297e0).
 
 **Branches and exits**
 
@@ -297,6 +310,8 @@ symptom that the diff shows.
 - The end of a nested condition is shared: `goto yes; ... if (!x) yes: return 1; no: return 0;` (0x101ca6a0).
 - A choice between two message texts: two complete calls, one in each arm, not `cond ? "a" : "b"` (0x100dd590).
 - `xor` between a comparison and a flag: ``(c == '`') ^ flag``, not `!=` (0x100dd590).
+
+- `if (a && b)` against two nested `if`s: the same jumps, but other registers around them (0x1001e9b0).
 
 **Loops**
 
@@ -324,6 +339,13 @@ symptom that the diff shows.
 - A few per cent more for an unnatural spelling (64-bit values handled in halves, casts through `char *`) is not worth it.
 - Short rounds work best: one idea, compile, read the new diff, go on. Several matches came after ten or more attempts
   that changed nothing.
+
+- A low score can mislead: one wrong detail moves the registers of the whole function. 0x100d1cf0 went from 52 % to a match
+  with one change, so functions at 50-80 % are worth a try.
+- Check the match with the whole file compiled. A function can match alone and still get other registers behind the rest of
+  its file (0x10100310, 0x1002cd70); `autopermute.py --apply` rejects such results.
+- Compare the calls with the original. One rewrite of 0x10169e70 scored better only because it sent the same message three
+  times.
 
 ## Known unsolved patterns (stubbed)
 

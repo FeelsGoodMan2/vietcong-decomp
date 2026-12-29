@@ -4,7 +4,7 @@ Uses only the CPU, no hand-placed markers (for those see permute.py). Every work
 stub, parses its body into statements and hill-climbs over random source changes: statement order,
 operand order, inverted conditions, locals added / removed / hoisted / merged, signedness, loop forms,
 blocks, switches, address forms, early returns, shared exits, struct copies, narrow locals, stepped
-pointers, calls repeated in both branches, ^ for !=. Equal bytes with equal globals and constants prove a variant right, so changes need not
+pointers, calls repeated in both branches, ^ for !=, flag tests against 0, fields cleared one by one. Equal bytes with equal globals and constants prove a variant right, so changes need not
 preserve meaning by themselves. The file around the function is a precompiled header.
 
 Usage: .venv/Scripts/python tools/autopermute.py <module> [--min 90] [--max 100] [--seconds 120]
@@ -299,6 +299,7 @@ def ends(body):
 WIDTHS = ["short", "char", "unsigned short", "unsigned char", "int", "unsigned int"]
 BASIC = {"int", "char", "short", "long", "float", "double", "bool", "void", "BOOL", "DWORD"}
 LVAL = r"(\*?[A-Za-z_](?:[\w.]|->|\[[^\[\]]*\])*)"
+FLAG = re.compile(r"[\w.>\-\[\]]+ & [\w.>\-]+")
 VALUE = re.compile(r"(?<![\w.>])[A-Za-z_]\w*(?:->\w+|\.\w+|\[[^\[\]]*\]|(?<!\bif)\((?:[^()]|\([^()]*\))*\))+")
 
 
@@ -1047,10 +1048,70 @@ class Mutator:
         b.insert(p, d)
         return True
 
+    def m_flag(self, root):
+        """if (x & m) <-> if (0 != (x & m)), mostly in all tests of the function at once."""
+        c = []
+        for _, _, n, k in self.exprs(root):
+            if n[0] in ("if", "while", "do"):
+                if FLAG.fullmatch(n[k]):
+                    c.append((n, k, 0, len(n[k]), n[k], False))
+                    continue
+                for m in re.finditer(r"(?:0 != )?(?<![\w)])\((%s)\)(?: != 0)?" % FLAG.pattern, n[k]):
+                    whole = m[0].startswith("0 !=") or m[0].endswith("!= 0")
+                    if whole or not re.match(r"\s*([=!<>]=|[<>+\-*/])", n[k][m.end():]) and not re.search(r"([=!<>]=|[<>+\-*/!])\s*$", n[k][:m.start()]):
+                        c.append((n, k, m.start(), m.end(), m[1], whole))
+        if not c:
+            return False
+        kind = self.r.choice(c)[5]
+        c = [x for x in c if x[5] == kind]
+        if self.r.random() < 0.3:
+            c = [self.r.choice(c)]
+        form = self.r.choice(["0 != (%s)", "(%s) != 0"])
+        for n, k, a, z, e, _ in sorted(c, key=lambda x: -x[2]):
+            alone = a == 0 and z == len(n[k])
+            n[k] = n[k][:a] + ((e if alone else "(" + e + ")") if kind else form % e) + n[k][z:]
+        return True
+
+    def m_clear(self, root):
+        """memset(&s, 0, sizeof(s)) <-> every field set to 0."""
+        c = []
+        for b in self.bodies(root):
+            for i, n in enumerate(b):
+                if n[0] != "s":
+                    continue
+                m = re.fullmatch(r"memset\((&?)(.+), 0, sizeof\((\*?)(.+)\)\)", n[1])
+                if m and m[2].strip() == m[4].strip():
+                    e, arrow = m[2].strip(), m[3] == "*"
+                    for ty in self.types(e, root):
+                        names = self.members(ty.rstrip("* ").split()[-1])
+                        if not names:
+                            continue
+                        size = None if m[1] or arrow else re.search(r"\b%s\[(\w+)\]\s*;" % re.escape(re.split(r"\.|->", e)[-1]), self.pre)
+                        if size and int(size[1], 0) <= 4:
+                            new = [["s", "%s[%d].%s = 0" % (e, j, x)] for j in range(int(size[1], 0)) for x in names]
+                        elif m[1] or arrow:
+                            new = [["s", e + ("->" if arrow else ".") + x + " = 0"] for x in names]
+                        else:
+                            continue
+                        c.append((b, i, i + 1, new))
+                m = re.fullmatch(LVAL + r"(\.|->)(\w+) = 0(?:\.0f)?", n[1])
+                if m:
+                    same = re.compile(re.escape(m[1] + m[2]) + r"\w+ = 0(?:\.0f)?")
+                    z = i + 1
+                    while z < len(b) and b[z][0] == "s" and same.fullmatch(b[z][1]):
+                        z += 1
+                    if z - i > 2:
+                        c.append((b, i, z, [["s", ("memset(&%s, 0, sizeof(%s))" if m[2] == "." else "memset(%s, 0, sizeof(*%s))") % (m[1], m[1])]]))
+        if not c:
+            return False
+        b, i, z, new = self.r.choice(c)
+        b[i:z] = new
+        return True
+
     WEIGHTS = {"m_move": 8, "m_swapops": 5, "m_invert": 3, "m_decl": 6, "m_temp": 7, "m_param": 2, "m_type": 2,
                "m_assign": 4, "m_return": 1, "m_exprorder": 1, "m_index": 2, "m_unused": 2, "m_block": 2, "m_loop": 1,
                "m_switch": 1, "m_reuse": 2, "m_choose": 1,
-               "m_paren": 1, "m_struct": 2, "m_narrow": 2, "m_exit": 3, "m_callarm": 2, "m_xor": 1, "m_step": 2}
+               "m_paren": 1, "m_struct": 2, "m_narrow": 2, "m_exit": 3, "m_callarm": 2, "m_xor": 1, "m_step": 2, "m_flag": 1, "m_clear": 1}
     bold = False  # set when the search is stuck: more changes at once
 
     def mutate(self, root):
