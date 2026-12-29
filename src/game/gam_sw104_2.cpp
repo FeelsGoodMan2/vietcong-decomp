@@ -251,7 +251,7 @@ inline char *VER_Trim(char *s)
     return b;
 }
 
-// STUB: GAME 0x100ebbb0 register allocation
+// FUNCTION: GAME 0x100ebbb0
 int GAM_ParseVersion(char *name, s_GAM_verTxt *v)
 {
     s_GAM_verTxt res;
@@ -303,8 +303,7 @@ int GAM_ParseVersion(char *name, s_GAM_verTxt *v)
         }
         i = i + (unsigned int)len + 1;
     }
-    v->m_0 = res.m_0;
-    v->m_4 = res.m_4;
+    *v = res;
     return 0;
 bad:
     if (buf)

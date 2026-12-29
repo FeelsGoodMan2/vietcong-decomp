@@ -989,7 +989,7 @@ address,name,size,match
 0x1005b4e0,ED_TB_IconPressed,1552,98.78
 0x1005baf0,GAM_1005baf0,48,100.00
 0x1005bb20,GAM_1005bb20,752,100.00
-0x1005be10,ED_ToolbarDlg,912,99.67
+0x1005be10,ED_ToolbarDlg,912,100.00
 0x1005c1a0,ED_LoadBmp,560,100.00
 0x1005c3d0,ED_OnTexWinClosed,1264,64.16
 0x1005c8c0,ED_NewEntity,752,51.99
@@ -1921,7 +1921,7 @@ address,name,size,match
 0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100eba40,GAM_FreeMeshA,256,100.00
 0x100ebb40,GAM_FreeFree3,112,100.00
-0x100ebbb0,GAM_ParseVersion,688,99.56
+0x100ebbb0,GAM_ParseVersion,688,100.00
 0x100ebe60,GAM_UpdateThread,704,47.87
 0x100ec120,GAM_100ec120,512,100.00
 0x100ec320,GAM_100ec320,3632,32.85
@@ -3026,7 +3026,7 @@ address,name,size,match
 0x10177110,c_GAM_ply7::StepSound,320,96.56
 0x10177250,c_GAM_animSnd::Play,624,42.95
 0x101774d0,c_GAM_player::LayerSounds,400,14.25
-0x10177670,c_GAM_player::GetCover,480,98.96
+0x10177670,c_GAM_player::GetCover,480,100.00
 0x10177850,c_GAM_player::UpdateCover,784,100.00
 0x10177b60,c_GAM_plP::UpdateSoundArea,384,100.00
 0x10177ce0,c_GAM_player::GetSAreaValue,128,100.00

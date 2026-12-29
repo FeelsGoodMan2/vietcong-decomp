@@ -476,7 +476,7 @@ inline float VDistSq(const c_Vector3 &a, c_Vector3 b)
     return x * x + y * y + z * z;
 }
 
-// STUB: LOGS 0x10011340 eax/edx swap in the last return
+// FUNCTION: LOGS 0x10011340
 s_NOD *COM_BES_GetLodDummyLOD(s_NOD *n)
 {
     s_LodDummy *d = (s_LodDummy *)n->m_data;
@@ -494,11 +494,11 @@ found:
     near2 *= 0.8f;
     if (d->m_blend && !(d->m_dist[i] < 0.0f) && i >= d->m_n - 1 && dist > near2) {
         d->m_alpha = 1.0f - (dist - near2) / (r2 - near2);
-        return d->m_nod[i];
+        goto out;
     }
-    s_NOD **l = d->m_nod;
     d->m_alpha = 1.0f;
-    return l[i];
+out:
+    return d->m_nod[i];
 }
 
 class c_GrowLighting {

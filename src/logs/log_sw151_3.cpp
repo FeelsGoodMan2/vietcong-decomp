@@ -239,7 +239,7 @@ int c_UNET_Connection::Recv(ulong *id, int *type, int *size, int *data)
     return 0;
 }
 
-// STUB: LOGS 0x101267a0 register choice for m_14 before the pushes
+// FUNCTION: LOGS 0x101267a0
 int c_UNET_Connection::V6(int id, int len)
 {
     s_QMsg *m;
@@ -253,8 +253,7 @@ int c_UNET_Connection::V6(int id, int len)
     case 1:
         if (len && (uint)len < (uint)(m->m_c - m->m_10)) {
             m->m_10 += len;
-            LOG_10130e30(m_14, id);
-            return 0;
+            goto out;
         }
         LOG_10130e30(m_14, id);
         break;
@@ -262,6 +261,7 @@ int c_UNET_Connection::V6(int id, int len)
         LOG_10130e30(m_14, id);
         break;
     }
+out:
     LOG_10130e30(m_14, id);
     return 0;
 }

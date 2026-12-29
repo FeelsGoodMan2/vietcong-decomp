@@ -80,18 +80,19 @@ inline int IsOnI(int v)
 
 struct s_ED_ttText { HWND m_from; int m_id; unsigned int m_code; char *m_text; char _10[80]; HINSTANCE m_60; };
 
-// STUB: GAME 0x1005be10 pop ebx / xor eax order in the epilogue
+// FUNCTION: GAME 0x1005be10
 BOOL CALLBACK ED_ToolbarDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
 {
     RECT r;
+    s_ED_ttText *t;
     switch (m) {
     case WM_MOVE:
     case WM_SIZE:
         GetWindowRect(w, &r);
         COM_WPOS_Set(4, &r, 0);
         return 0;
-    case WM_NOTIFY: {
-        s_ED_ttText *t = (s_ED_ttText *)lp;
+    case WM_NOTIFY:
+        t = (s_ED_ttText *)lp;
         if (t->m_code == 0xfffffdf8) {
             unsigned int id = t->m_id - 0x9d08;
             t->m_60 = 0;
@@ -125,14 +126,15 @@ BOOL CALLBACK ED_ToolbarDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
             }
         }
         break;
-    }
     case WM_COMMAND:
         switch (LOWORD(wp)) {
         case IDCANCEL:
             MenuCheckI(MenuFindI(GetMenu(g_1077748c->GetWnd()), 0x9d85), 0x9d85, 0);
-            g_10395708 = g_1039570c = 0;
+            g_10395708 = 0;
+            g_1039570c = 0;
             DestroyWindow(w);
             INP_Clear(1);
+        out:
             return 0;
         }
         if (LOWORD(wp) >= 0x9d08 && LOWORD(wp) < 0x9d22)
@@ -142,7 +144,7 @@ BOOL CALLBACK ED_ToolbarDlg(HWND w, UINT m, WPARAM wp, LPARAM lp)
         g_10395708 = w;
         return 0;
     }
-    return 0;
+    goto out;
 }
 
 // FUNCTION: GAME 0x100660e0

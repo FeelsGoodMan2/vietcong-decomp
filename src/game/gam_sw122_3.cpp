@@ -184,7 +184,7 @@ float c_GAM_player::GetBreathHeal()
     return 0.0f;
 }
 
-// STUB: GAME 0x10177670 SEH function, split in functions.csv
+// FUNCTION: GAME 0x10177670
 unsigned int c_GAM_player::GetCover()
 {
     unsigned int best = 0;
@@ -203,21 +203,24 @@ unsigned int c_GAM_player::GetCover()
     }
     COM_EXCP_SetProc(0, 0x486d6e4);
     COM_EXCP_SetProc(1, m_49c->m_num);
+    int idx;
     __try {
-        for (unsigned int i = 0; i < m_49c->m_num; i++) {
-            COM_EXCP_SetProc(2, i);
+        idx = 0;
+        while (idx < m_49c->m_num) {
+            COM_EXCP_SetProc(2, idx);
             COM_EXCP_SetProc(0, 0x486d6e5);
-            COM_EXCP_SetProc(3, (unsigned long)m_49c->m_items[i]);
+            COM_EXCP_SetProc(3, (unsigned long)m_49c->m_items[idx]);
             COM_EXCP_SetProc(0, 0x486d6e6);
-            COM_EXCP_SetProc(4, (unsigned long)m_49c->m_items[i]->m_38);
-            if (m_49c->m_items[i]->m_38) {
+            COM_EXCP_SetProc(4, (unsigned long)m_49c->m_items[idx]->m_38);
+            if (m_49c->m_items[idx]->m_38) {
                 COM_EXCP_SetProc(0, 0x486d6e7);
-                COM_EXCP_SetProc(6, m_49c->m_items[i]->m_38->m_214);
+                COM_EXCP_SetProc(6, m_49c->m_items[idx]->m_38->m_214);
                 COM_EXCP_SetProc(0, 0x486d6e8);
-                if (m_49c->m_items[i]->m_38->m_214 > best)
-                    best = m_49c->m_items[i]->m_38->m_214;
+                if (m_49c->m_items[idx]->m_38->m_214 > best)
+                    best = m_49c->m_items[idx]->m_38->m_214;
             }
             COM_EXCP_SetProc(0, 0x486d6e9);
+            idx++;
         }
     } __except (1) {
         return 0;
