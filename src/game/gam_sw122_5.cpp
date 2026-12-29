@@ -260,7 +260,7 @@ public:
     int m_24;
 };
 
-// STUB: GAME 0x1017f8c0 switch block layout
+// FUNCTION: GAME 0x1017f8c0
 void s_GAM_1017f7e0::Tick(float dt)
 {
     int st = m_4;
@@ -303,11 +303,15 @@ void s_GAM_1017f7e0::Tick(float dt)
         w = m_14 / m_1c;
     else
         w = 1.0f;
-    float v = 1.0f;
+    float v;
     if (!m_24) {
         float d = len - m_14;
         if (d < m_20)
             v = d / m_20;
+        else
+            v = 1.0f;
+    } else {
+        v = 1.0f;
     }
     m_18 = w < v ? w : v;
     if (st == 2 || st == 4) {

@@ -55,46 +55,36 @@ extern s_LMedge *g_10372a34[];
 
 void LOG_100863a0(s_LineBmp *bm, const float *a, const float *c, unsigned int color); // 0x100863a0
 
-// STUB: LOGS 0x10088600 x87 scheduling of the corner temporaries
+static __forceinline void SetVec(float *v, float x, float y, float z)
+{
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+// FUNCTION: LOGS 0x10088600
 void LOG_10088600()
 {
     POINT p1 = g_10372930->m_b0;
     POINT p2 = g_10372930->m_b8;
     ScreenToClient(g_10372930->m_0, &p1);
     ScreenToClient(g_10372930->m_0, &p2);
-    s_LMV_app *app = g_10372930;
-    p1.x -= (int)app->m_48;
-    p1.y = (int)app->m_4c - p1.y;
-    p2.x -= (int)app->m_48;
-    p2.y = (int)app->m_4c - p2.y;
+    p1.x -= (int)g_10372930->m_48;
+    p1.y = (int)g_10372930->m_4c - p1.y;
+    p2.x -= (int)g_10372930->m_48;
+    p2.y = (int)g_10372930->m_4c - p2.y;
     float a[3], b[3];
-    a[0] = (float)p1.x;
-    a[1] = (float)p1.y;
-    a[2] = 0;
-    b[0] = (float)p2.x;
-    b[1] = (float)p1.y;
-    b[2] = 0;
-    LOG_100863a0(app->m_9c, a, b, 0xffffff);
-    a[0] = (float)p2.x;
-    a[1] = (float)p1.y;
-    a[2] = 0;
-    b[0] = (float)p2.x;
-    b[1] = (float)p2.y;
-    b[2] = 0;
+    SetVec(a, (float)p1.x, (float)p1.y, 0);
+    SetVec(b, (float)p2.x, (float)p1.y, 0);
     LOG_100863a0(g_10372930->m_9c, a, b, 0xffffff);
-    a[0] = (float)p2.x;
-    a[1] = (float)p2.y;
-    a[2] = 0;
-    b[0] = (float)p1.x;
-    b[1] = (float)p2.y;
-    b[2] = 0;
+    SetVec(a, (float)p2.x, (float)p1.y, 0);
+    SetVec(b, (float)p2.x, (float)p2.y, 0);
     LOG_100863a0(g_10372930->m_9c, a, b, 0xffffff);
-    a[0] = (float)p1.x;
-    a[1] = (float)p2.y;
-    a[2] = 0;
-    b[0] = (float)p1.x;
-    b[1] = (float)p1.y;
-    b[2] = 0;
+    SetVec(a, (float)p2.x, (float)p2.y, 0);
+    SetVec(b, (float)p1.x, (float)p2.y, 0);
+    LOG_100863a0(g_10372930->m_9c, a, b, 0xffffff);
+    SetVec(a, (float)p1.x, (float)p2.y, 0);
+    SetVec(b, (float)p1.x, (float)p1.y, 0);
     LOG_100863a0(g_10372930->m_9c, a, b, 0xffffff);
 }
 

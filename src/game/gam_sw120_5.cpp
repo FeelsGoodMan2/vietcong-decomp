@@ -136,7 +136,7 @@ public:
     void *m_3030;
 };
 
-// STUB: GAME 0x101519d0 register details
+// FUNCTION: GAME 0x101519d0
 void c_GAM_client9::Free()
 {
     if (!m_8) {
@@ -151,9 +151,10 @@ void c_GAM_client9::Free()
     g_1071d050.Push(&e);
     if (m_2f8c) {
         m_2f8c->Func_1016e190();
-        if (m_2f8c) {
-            m_2f8c->Destroy();
-            operator delete(m_2f8c);
+        c_GAM_netConn *p = m_2f8c;
+        if (p) {
+            p->Destroy();
+            operator delete(p);
             m_2f8c = 0;
         }
         m_2f8c = 0;

@@ -156,14 +156,11 @@ extern s_GAM_scene *g_1022fc90;
 void GAM_101394c0(s_GAM_tree6 *p);                                      // 0x101394c0
 void GAM_TreeReIndexMaterials(s_GAM_tree *t);                           // 0x10139460
 
-// STUB: GAME 0x10139620 register choice
+// FUNCTION: GAME 0x10139620
 void GAM_ReloadFiles()
 {
     g_1077748c->Flip();
-    g_10777718.m_snd = 0;
-    g_10777718.m_weap = 0;
-    g_10777718.m_mat = 0;
-    g_10777718.m_scr = 0;
+    memset(&g_10777718, 0, sizeof(g_10777718));
     if (BF_FileExist("cfg\\dev_reload.cfg")) {
         void *h = BF_FileOpen("cfg\\dev_reload.cfg", 0);
         BF_FileRead(h, &g_10777718, 0x10);

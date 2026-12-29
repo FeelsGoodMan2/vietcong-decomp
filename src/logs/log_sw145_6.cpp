@@ -112,30 +112,30 @@ static inline c_Vector3 operator+(c_Vector3 a, const c_Vector3 &b)
     return r;
 }
 
-// STUB: LOGS 0x1004e7f0 register choice for counter and element (emutest OK)
+// FUNCTION: LOGS 0x1004e7f0
 void c_LogUnwrap::M_1004e7f0(int i)
 {
-    while (1) {
-        m_tris[m_group->m_p[i].m_0].m_c = 1;
-        m_triN++;
-        int t = m_group->m_p[i].m_0;
-        s_UnwrapTri *tr = &m_tris[t];
-        ((c_STgen *)this)->M_1004e220(t, &tr->m_0, &tr->m_4, &tr->m_8);
-        m_tri[0] = m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
-        m_tri[1] = m_items[m_ids[m_group->m_p[i].m_0]].m_e1 + m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
-        m_tri[2] = m_items[m_ids[m_group->m_p[i].m_0]].m_e2 + m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
-        tr = &m_tris[m_group->m_p[i].m_0];
-        ((s_VertPool *)this)->M_1004e6c0(m_tri, &tr->m_0, &tr->m_4, &tr->m_8);
-        int j = m_group->m_p[i].m_4;
-        if (j >= 0 && !m_tris[j].m_c)
-            M_1004e7f0(j);
-        j = m_group->m_p[i].m_8;
-        if (j >= 0 && !m_tris[j].m_c)
-            M_1004e7f0(j);
-        i = m_group->m_p[i].m_c;
-        if (i < 0 || m_tris[i].m_c)
-            break;
-    }
+    m_tris[m_group->m_p[i].m_0].m_c = 1;
+    m_triN++;
+    ((c_STgen *)this)->M_1004e220(
+        m_group->m_p[i].m_0,
+        &m_tris[m_group->m_p[i].m_0].m_0,
+        &m_tris[m_group->m_p[i].m_0].m_4,
+        &m_tris[m_group->m_p[i].m_0].m_8);
+    m_tri[0] = m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
+    m_tri[1] = m_items[m_ids[m_group->m_p[i].m_0]].m_e1 + m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
+    m_tri[2] = m_items[m_ids[m_group->m_p[i].m_0]].m_e2 + m_items[m_ids[m_group->m_p[i].m_0]].m_pos;
+    ((s_VertPool *)this)->M_1004e6c0(
+        m_tri,
+        &m_tris[m_group->m_p[i].m_0].m_0,
+        &m_tris[m_group->m_p[i].m_0].m_4,
+        &m_tris[m_group->m_p[i].m_0].m_8);
+    if (m_group->m_p[i].m_4 >= 0 && !m_tris[m_group->m_p[i].m_4].m_c)
+        M_1004e7f0(m_group->m_p[i].m_4);
+    if (m_group->m_p[i].m_8 >= 0 && !m_tris[m_group->m_p[i].m_8].m_c)
+        M_1004e7f0(m_group->m_p[i].m_8);
+    if (m_group->m_p[i].m_c >= 0 && !m_tris[m_group->m_p[i].m_c].m_c)
+        M_1004e7f0(m_group->m_p[i].m_c);
 }
 
 struct s_LogV3 {

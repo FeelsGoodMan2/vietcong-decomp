@@ -33,7 +33,7 @@ int GAM_101b7660(char *name, int *info);            // 0x101b7660
 void GAM_10115f40(int v);                           // 0x10115f40
 int GAM_101b8ad0(int testOnly);                     // 0x101b8ad0, quick load
 
-// STUB: GAME 0x101368c0 block layout, logic complete
+// FUNCTION: GAME 0x101368c0
 void GAM_101368c0(float dt)
 {
     if (g_10778448 > 0.0f) {
@@ -52,9 +52,7 @@ void GAM_101368c0(float dt)
                     if (!g_107790f0)
                         GAM_10115f40(0x84a);
                 }
-                g_107790e8 = 0;
-                g_107790ec = 0;
-                g_107790f0 = 0;
+                ZeroMemory(&g_107790e8, 12);
             }
             COM_SndExt_PlayPlayers();
             SNDS_Music_UnPauseAll(0);
@@ -68,9 +66,7 @@ void GAM_101368c0(float dt)
             if (!g_107790f0)
                 GAM_10115f40(0x1b7f);
         } else {
-            g_107790e8 = 0;
-            g_107790ec = 0;
-            g_107790f0 = 0;
+            ZeroMemory(&g_107790e8, 12);
         }
     }
     if (g_10777858 == 2 && g_10777d28 != 1 && g_10777d2c != 7 && (g_10777d2c != 2 || g_10777d40 < 0xf0000000)

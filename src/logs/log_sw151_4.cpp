@@ -199,7 +199,7 @@ void UTXT_Init(ulong lang)
     }
 }
 
-// STUB: LOGS 0x10127f50 folder name copy loop uses other addressing
+// FUNCTION: LOGS 0x10127f50
 void UTXT_GetLanguages(s_UTXT_init_languages *p)
 {
     s_BF_FindFile ff;
@@ -213,11 +213,11 @@ void UTXT_GetLanguages(s_UTXT_init_languages *p)
     char *f = BF_FindFirstFile(mask, 1, &ff);
     while (f) {
         strcpy(name, f);
-        char *s = name + len;
         int j = 0;
-        char c = s[0];
-        for (; c && c != '\\'; c = s[j + 1], ++j)
-            name[j] = c;
+        while (name[len + j] && name[len + j] != '\\') {
+            name[j] = name[len + j];
+            j++;
+        }
         name[j] = 0;
         COM_TXT_ConvertToSmallCaseString(name);
         ulong i;

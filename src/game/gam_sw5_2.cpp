@@ -683,44 +683,44 @@ int c_GAM_banList::RemoveIp(char *ip)
     return 0;
 }
 
-// STUB: GAME 0x10141580 register allocation of the counters and the zero register
+// FUNCTION: GAME 0x10141580
 int c_GAM_banList::Load(char *name, unsigned int *num)
 {
-    unsigned int n;
-    int added = 0;
     FILE *f = fopen(name, "rb");
+    int added = 0;
     if (f) {
-    fread(&n, 1, 4, f);
-    *num = n;
-    if (n) {
-        s_GAM_ban *a = (s_GAM_ban *)HeapAlloc(g_1077774c, 0, (m_num + n) * sizeof(s_GAM_ban));
-        if (m_num)
-            memcpy(a, m_arr, m_num * sizeof(s_GAM_ban));
-        if (m_arr) {
-            HeapFree(g_1077774c, 0, m_arr);
-            m_arr = 0;
-        }
-        m_arr = a;
-        unsigned int k = m_num;
-        for (unsigned int i = 0; i < n; i++) {
-            m_arr[k].Load(f);
-            for (unsigned int j = 0; j < m_num; i++)        // the original counts i here, not j
-                if (m_arr[k].Same(m_arr[0]))
-                    break;
-            if (j < m_num)
-                m_arr[k].Free();
-            else {
-                k++;
-                added++;
+        unsigned int n;
+        fread(&n, 1, 4, f);
+        *num = n;
+        if (n) {
+            s_GAM_ban *a = (s_GAM_ban *)HeapAlloc(g_1077774c, 0, (m_num + n) * sizeof(s_GAM_ban));
+            if (m_num)
+                memcpy(a, m_arr, m_num * sizeof(s_GAM_ban));
+            if (m_arr) {
+                HeapFree(g_1077774c, 0, m_arr);
+                m_arr = 0;
             }
+            m_arr = a;
+            unsigned int k = m_num;
+            for (unsigned int i = 0; i < n; i++) {
+                m_arr[k].Load(f);
+                for (unsigned int j = 0; j < m_num; i++)
+                    if (m_arr[k].Same(m_arr[0]))
+                        break;
+                if (j < m_num)
+                    m_arr[k].Free();
+                else {
+                    k++;
+                    added++;
+                }
+            }
+            m_num = k;
         }
-        m_num = k;
+        fclose(f);
+        Save();
+    } else {
+        *num = 0;
     }
-    fclose(f);
-    Save();
-    return added;
-    }
-    *num = 0;
     return added;
 }
 

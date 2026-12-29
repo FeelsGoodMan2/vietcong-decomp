@@ -50,55 +50,55 @@ void c_LogMat4::M_100a3090(float x, float y, float z)
     *this = r;
 }
 
-// STUB: LOGS 0x100a3180 frame 4 bytes larger
+// FUNCTION: LOGS 0x100a3180
 void LOG_100a3180(c_Matrix *m, int *idx, float *d)
 {
-    int i, j, k, best;
-    float big, s, t;
+    int i, imax, j, k;
+    float big, dum, sum, temp;
     float vv[4];
 
     *d = 1.0f;
     for (i = 0; i < 4; i++) {
-        big = 0;
+        big = 0.0f;
         for (j = 0; j < 4; j++)
-            if ((t = (float)fabs(m->m[i * 4 + j])) > big)
-                big = t;
+            if ((temp = (float)fabs(m->m[i * 4 + j])) > big)
+                big = temp;
         vv[i] = 1.0f / big;
     }
     for (j = 0; j < 4; j++) {
         for (i = 0; i < j; i++) {
-            s = m->m[i * 4 + j];
+            sum = m->m[i * 4 + j];
             for (k = 0; k < i; k++)
-                s -= m->m[i * 4 + k] * m->m[k * 4 + j];
-            m->m[i * 4 + j] = s;
+                sum -= m->m[i * 4 + k] * m->m[k * 4 + j];
+            m->m[i * 4 + j] = sum;
         }
-        big = 0;
+        big = 0.0f;
         for (i = j; i < 4; i++) {
-            s = m->m[i * 4 + j];
+            sum = m->m[i * 4 + j];
             for (k = 0; k < j; k++)
-                s -= m->m[i * 4 + k] * m->m[k * 4 + j];
-            m->m[i * 4 + j] = s;
-            if ((t = vv[i] * (float)fabs(s)) >= big) {
-                big = t;
-                best = i;
+                sum -= m->m[i * 4 + k] * m->m[k * 4 + j];
+            m->m[i * 4 + j] = sum;
+            if ((dum = vv[i] * (float)fabs(sum)) >= big) {
+                big = dum;
+                imax = i;
             }
         }
-        if (j != best) {
+        if (j != imax) {
             for (k = 0; k < 4; k++) {
-                t = m->m[best * 4 + k];
-                m->m[best * 4 + k] = m->m[j * 4 + k];
-                m->m[j * 4 + k] = t;
+                dum = m->m[imax * 4 + k];
+                m->m[imax * 4 + k] = m->m[j * 4 + k];
+                m->m[j * 4 + k] = dum;
             }
             *d = -*d;
-            vv[best] = vv[j];
+            vv[imax] = vv[j];
         }
-        idx[j] = best;
+        idx[j] = imax;
         if (m->m[j * 4 + j] == 0.0f)
             m->m[j * 4 + j] = 1.0e-20f;
         if (j != 3) {
-            t = 1.0f / m->m[j * 4 + j];
+            dum = 1.0f / m->m[j * 4 + j];
             for (i = j + 1; i < 4; i++)
-                m->m[i * 4 + j] *= t;
+                m->m[i * 4 + j] *= dum;
         }
     }
 }

@@ -27,12 +27,12 @@ c_Vector3 fs_world::M_100c69e0(c_PHS_obj *o, int wheel)
 }
 
 // Is the wheel on the ground? The rest of the work is left over in the original too.
-// STUB: LOGS 0x100c6cd0 complete; registers, stack layout and scheduling
+// FUNCTION: LOGS 0x100c6cd0
 bool fs_world::M_100c6cd0(c_PHS_obj *o, int wheel)
 {
     c_Matrix m = o->m_do->m_nod->GetMat();
-    c_Vector3 p = LOG_10012a70(V_Add(o->m_240[wheel], o->m_23c[wheel]), m);
-    o->m_90.Add(LOG_1002e470(g_10f4c480, GRAVITY));
+    LOG_10012a70(V_Add(o->m_23c[wheel], o->m_240[wheel]), m);
+    c_Vector3 vel = o->m_90.Add(LOG_1002e470(g_10f4c480, GRAVITY));
     if (o->m_258[wheel] > o->m_25c[wheel])
         return true;
     return false;

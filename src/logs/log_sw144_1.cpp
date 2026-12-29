@@ -159,7 +159,12 @@ inline float V_Dot(const c_Vector3 &a, const c_Vector3 &b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// STUB: LOGS 0x10017130 vertex copy scheduling and the dot product load order
+static __forceinline float V_LenSq(const c_Vector3 &v)
+{
+    return v.z * v.z + v.x * v.x + v.y * v.y;
+}
+
+// FUNCTION: LOGS 0x10017130
 void c_Skel::M_10017130()
 {
     s_SkelA *s = (s_SkelA *)this;
@@ -170,12 +175,8 @@ void c_Skel::M_10017130()
     v[3].m_pos = s->m_v[1];
     v[4].m_pos = s->m_v[2];
     v[5].m_pos = s->m_v[3];
-    v[0].m_col = 0x5500ffff;
-    v[1].m_col = 0x5500ffff;
-    v[2].m_col = 0x55ffffff;
-    v[3].m_col = 0x5500ffff;
-    v[4].m_col = 0x55ffffff;
-    v[5].m_col = 0x55ffffff;
+    v[0].m_col = v[1].m_col = v[3].m_col = 0x5500ffff;
+    v[2].m_col = v[4].m_col = v[5].m_col = 0x55ffffff;
     c_POS *p = s->m_nod->m_pos;
     p->GetMatrix();
     g_1036f8a0->SetWorld(&p->m_mat);
@@ -190,7 +191,7 @@ void c_Skel::M_10017130()
         COM_RenderSphere(&sph, 8, &q->m_mat, 0xff00ffff, 0);
     }
     for (i = 0; i < 2; i++) {
-        if (V_Dot(s->m_dir[i], s->m_dir[i]) > 0.1f) {
+        if (V_LenSq(s->m_dir[i]) > 0.1f) {
             sph.m_pos = s->m_dir[i];
             sph.m_r = 0.15f;
             COM_RenderSphere(&sph, 0xc, 0, 0xffff00ff, 1);

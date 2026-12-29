@@ -4,14 +4,24 @@
 
 // cuts the polygon in at the plane (p, pn) and keeps the side pn points away from; ids: edges a corner lies on, new corners get
 // those of both ends in common and id. Returns the number of corners, also in nOut.
-// STUB: LOGS 0x100d9480 complete; loop head: p is loaded ahead of the loop, registers
+static __forceinline c_Vector3 V_SubRef(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100d9480
 int LOG_100d9480(c_Vector3 *in, int n, char *ids, c_Vector3 *p, c_Vector3 *pn, char id, c_Vector3 *out, int *nOut, char *outIds)
 {
     int i = 0;
     int j = n - 1;
     int count = 0;
     for (; i < n; j = i++) {
-        float d = V_DotR(V_Sub(in[j], *p), *pn);
+        c_Vector3 pp = *p;
+        float d = V_DotR(V_SubRef(in[j], pp), *pn);
         if (d <= 0.00001f) {
             outIds[count] = ids[j];
             out[count] = in[j];

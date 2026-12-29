@@ -239,12 +239,28 @@ int c_GAM_weapon::SCR_GetAnimLen(int a, float *t, float fps)
     return 0;
 }
 
-// STUB: GAME 0x101c7400 argument load order
+// FUNCTION: GAME 0x101c7400
 int c_GAM_weapon::SCR_GetAnimTime(int a, float *t, float fps)
 {
     if (m_0->m_170) {
         s_GAM_animMsg m;
-        FillMsg(m, 5, a, *(int *)t, fps);
+        m.m_0 = 5;
+        m.m_8 = m_0;
+        m.m_4 = m_c;
+        m.m_c = a;
+        m.m_10 = *(int *)t;
+        m.m_14 = 0;
+        m.m_18 = m_4->GetViewPos(0);
+        m.m_24 = m_2c;
+        m.m_2c = m_4->Get_328State();
+        m.m_34 = Flags();
+        m.m_38 = IsSecond();
+        m.m_30 = fps;
+        short id = GetCurBatchMagazineId();
+        if (m_0->m_a8[id].m_00 > 0)
+            m.m_28 = m_3c[id];
+        else
+            m.m_28 = m_4->GetAmmo(m_0->m_a8[id].m_02);
         COM_EXCP_SetProc(0, 0x63d6f8);
         COM_EXCP_SetProc(7, 0x63d6f8);
         char *r = (char *)SCR_ExecScript(m_0->m_170, &m);
@@ -253,7 +269,7 @@ int c_GAM_weapon::SCR_GetAnimTime(int a, float *t, float fps)
         if (!r)
             COM_message("c_weap::SCR_GetAnimTime: %s", SCR_GetExecError(m_0->m_170));
         else if (*r) {
-            *(int *)t = *(int *)&m.m_30;
+            *t = m.m_30;
             return 1;
         }
     }

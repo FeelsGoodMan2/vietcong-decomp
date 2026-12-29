@@ -28,7 +28,7 @@ c_COM_MainSystemInfo *COM_GetMainSystemInfo()
     return &g_110ce5b0;
 }
 
-// STUB: LOGS 0x1013d250 register allocation
+// FUNCTION: LOGS 0x1013d250
 void COM_CopyFolder(char *src, char *dst, int sub, char **masks, char **excl)
 {
     s_BF_FindFile ff;
@@ -37,19 +37,20 @@ void COM_CopyFolder(char *src, char *dst, int sub, char **masks, char **excl)
     char out[0x200];
     char *f;
     if (masks) {
-        if (!**masks)
-            return;
-        for (char **p = masks; **p; p++) {
-            sprintf(path, "%s\\*.%s", src, *p);
-            for (f = BF_FindFirstFile(path, sub, &ff); f; f = BF_FindNextFile(&ff)) {
+        for (int i = 0; *masks[i]; i++) {
+            sprintf(path, "%s\\*.%s", src, masks[i]);
+            f = BF_FindFirstFile(path, sub, &ff);
+            while (f) {
                 strcpy(rel, f + strlen(src) + 1);
                 sprintf(out, "%s\\%s", dst, rel);
                 COM_CopyFile(f, out, 0);
+                f = BF_FindNextFile(&ff);
             }
         }
     } else {
         sprintf(path, "%s\\*.*", src);
-        for (f = BF_FindFirstFile(path, sub, &ff); f; f = BF_FindNextFile(&ff)) {
+        f = BF_FindFirstFile(path, sub, &ff);
+        while (f) {
             if (excl) {
                 strcpy(rel, f);
                 for (int n = strlen(rel); n; n--) {
@@ -63,12 +64,15 @@ void COM_CopyFolder(char *src, char *dst, int sub, char **masks, char **excl)
                 for (i = 0; *excl[i]; i++)
                     if (!_stricmp(excl[i], out))
                         break;
-                if (*excl[i])
+                if (*excl[i]) {
+                    f = BF_FindNextFile(&ff);
                     continue;
+                }
             }
             strcpy(rel, f + strlen(src) + 1);
             sprintf(out, "%s\\%s", dst, rel);
             COM_CopyFile(f, out, 0);
+            f = BF_FindNextFile(&ff);
         }
     }
 }

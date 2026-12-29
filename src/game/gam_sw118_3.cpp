@@ -95,7 +95,13 @@ public:
     s_GAM_geffSlot *m_18;
 };
 
-// STUB: GAME 0x100dc9b0 register allocation in the inlined constructor
+static __forceinline void SetPos(s_GAM_geffEnt *e, c_Vector3 v)
+{
+    e->m_5c->m_0 = v;
+    e->m_64 |= 4;
+}
+
+// FUNCTION: GAME 0x100dc9b0
 void c_GAM_geff::Add(c_Vector3 *pos, c_Vector3 *rot, c_Vector3 *size)
 {
     if (m_10 == m_14) {
@@ -114,7 +120,7 @@ void c_GAM_geff::Add(c_Vector3 *pos, c_Vector3 *rot, c_Vector3 *size)
     s_GAM_geffEnt *e = m_18[m_10].m_4;
     memset(e, 0, sizeof(*e));
     e->Init();
-    e->SetPos(*pos);
+    SetPos(e, *pos);
     if (rot)
         e->SetRot(*rot);
     else

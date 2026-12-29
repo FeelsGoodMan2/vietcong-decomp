@@ -930,7 +930,7 @@ address,name,size,match
 0x1004fac0,GAM_NameDlgProc,144,100.00
 0x1004fb50,ED_DrawPreview,288,100.00
 0x1004fc70,GAM_PropPageProc,128,100.00
-0x1004fcf0,ED_LibEdit,512,94.53
+0x1004fcf0,ED_LibEdit,512,100.00
 0x1004fef0,ED_SnapDlgSet,512,100.00
 0x100500f0,ED_PlaceDlgInit,1168,100.00
 0x10050580,ED_LibPreview,480,56.25
@@ -1463,7 +1463,7 @@ address,name,size,match
 0x100bb920,GAM_FxDrawD,576,39.06
 0x100bbb50,GAM_FowlAdd,1008,100.00
 0x100bbf40,GAM_FxSecTouchD,736,100.00
-0x100bc220,GAM_FxSecRayD,480,71.67
+0x100bc220,GAM_FxSecRayD,512,100.00
 0x100bc420,GAM_FxSecTickD,352,100.00
 0x100bc580,GAM_FxSecDrawD,336,100.00
 0x100bc6d0,GAM_ViewRelease,176,100.00
@@ -1720,7 +1720,7 @@ address,name,size,match
 0x100d3a90,GAM_FileHash,224,100.00
 0x100d3b70,s_GAM_d3b70::Remove,64,100.00
 0x100d3bb0,GAM_BF_Callback,48,100.00
-0x100d3be0,GAM_LoadProfile,496,83.47
+0x100d3be0,GAM_LoadProfile,496,100.00
 0x100d3dd0,GAM_FindProfile,192,100.00
 0x100d3e90,GAM_Nop_100d3e90,16,100.00
 0x100d3ea0,GAM_Nop_100d3ea0,16,100.00
@@ -1806,7 +1806,7 @@ address,name,size,match
 0x100dc5d0,c_GAM_ligBlend::Set,96,100.00
 0x100dc630,c_GAM_ligs12::Tick,672,100.00
 0x100dc8d0,c_GAM_geff::Load,224,100.00
-0x100dc9b0,c_GAM_geff::Add,480,61.88
+0x100dc9b0,c_GAM_geff::Add,464,100.00
 0x100dcb80,c_GAM_animIt::Render,384,100.00
 0x100dcd00,GAM_GEFF_Load,480,100.00
 0x100dcee0,GAM_FreeDyn,368,100.00
@@ -1975,7 +1975,7 @@ address,name,size,match
 0x100f7720,c_GAM_modDlg::Init,1136,19.28
 0x100f7b90,c_GAM_modDlg::AddMod,176,100.00
 0x100f7c40,c_GAM_modDlg::Fill,288,100.00
-0x100f7d60,c_GAM_modDlg::Func_100f7d60,464,18.32
+0x100f7d60,c_GAM_modDlg::Func_100f7d60,464,100.00
 0x100f7f30,c_GAM_f7f30::Func_100f7f30,704,100.00
 0x100f81f0,c_GAM_bodyPage::Apply,560,100.00
 0x100f8430,GAM_InitSrvOpts,32,31.25
@@ -2470,7 +2470,7 @@ address,name,size,match
 0x10136840,GAM_CNS_Process,80,100.00
 0x10136890,GAM_DoTickDedicated,32,100.00
 0x101368b0,GAM_101368b0,16,100.00
-0x101368c0,GAM_101368c0,576,42.71
+0x101368c0,GAM_101368c0,592,100.00
 0x10136b10,GAM_DoTick,3712,96.17
 0x10137990,GAM_DED_DoTick,256,100.00
 0x10137a90,GAM_DED_Init,128,100.00
@@ -2508,7 +2508,7 @@ address,name,size,match
 0x10139460,GAM_TreeReIndexMaterials,96,100.00
 0x101394c0,GAM_101394c0,64,100.00
 0x10139500,GAM_10139500,288,71.18
-0x10139620,GAM_ReloadFiles,512,47.27
+0x10139620,GAM_ReloadFiles,512,100.00
 0x10139820,GAM_Get_LoadedFilename,48,100.00
 0x10139850,GAM_Set_LoadedFilename,48,100.00
 0x10139880,GAM_SwitchToAnimEditor,96,100.00
@@ -2566,7 +2566,7 @@ address,name,size,match
 0x1013d5a0,c_GAM_joinMenu::Func_1013d5a0,1088,100.00
 0x1013d9e0,c_GAM_d9e0::Start,32,100.00
 0x1013da00,c_GAM_joinMenu::SetPage,1040,100.00
-0x1013de10,c_GAM_joinMenu::Input,576,99.31
+0x1013de10,c_GAM_joinMenu::Input,576,100.00
 0x1013e050,s_GAM_13e050::Init,80,100.00
 0x1013e0a0,c_GAM_joinMenu::Update,288,100.00
 0x1013e1c0,GAM_MpUpdate,272,100.00
@@ -2611,7 +2611,7 @@ address,name,size,match
 0x10141380,c_GAM_banList::Load,160,100.00
 0x10141420,c_GAM_banList::Clear,176,100.00
 0x101414d0,c_GAM_banList::Save,176,100.00
-0x10141580,c_GAM_banList::Load,576,23.78
+0x10141580,c_GAM_banList::Load,576,100.00
 0x101417c0,c_GAM_banList::Update,384,100.00
 0x10141940,c_GAM_banList::Add,368,100.00
 0x10141ab0,c_GAM_banList::Remove,288,22.57
@@ -2764,7 +2764,7 @@ address,name,size,match
 0x10151310,GAM_10151310,1376,100.00
 0x10151870,GAM_RemoveClient,192,100.00
 0x10151930,c_GAM_2d8c::FreePairs,160,100.00
-0x101519d0,c_GAM_client9::Free,544,31.80
+0x101519d0,c_GAM_client9::Free,544,100.00
 0x10151bf0,GNET_PL_DoRecover,768,72.40
 0x10151ee0,GNET_SRV_RecoverPlayer,400,100.00
 0x10152070,GNET_PL_Recover,896,74.89
@@ -2940,7 +2940,7 @@ address,name,size,match
 0x1016b1c0,c_GAM_replay::Read,352,100.00
 0x1016b320,GAM_1016b320,64,100.00
 0x1016b360,GAM_PrintConn,336,100.00
-0x1016b4b0,GAM_1016b4b0,528,75.57
+0x1016b4b0,GAM_1016b4b0,528,100.00
 0x1016b6c0,GNET_CLN_TraficStatus,704,100.00
 0x1016b980,GAM_1016b980,80,100.00
 0x1016b9d0,GAM_1016b9d0,80,100.00
@@ -3106,7 +3106,7 @@ address,name,size,match
 0x1017f3c0,c_GAM_player::FilterInput,752,100.00
 0x1017f6b0,c_GAM_plP::SetAction,304,100.00
 0x1017f7e0,s_GAM_1017f7e0::Set,224,100.00
-0x1017f8c0,s_GAM_1017f7e0::Tick,528,45.08
+0x1017f8c0,s_GAM_1017f7e0::Tick,528,100.00
 0x1017fad0,c_GAM_player::Func_1017fad0,496,100.00
 0x1017fcc0,c_GAM_player::LADDER_DoTick,3488,18.95
 0x10180a70,c_GAM_player::Func_10180a70,272,100.00
@@ -3271,7 +3271,7 @@ address,name,size,match
 0x101973f0,s_GAM_PL_678::SetE94Sq,32,100.00
 0x10197410,s_GAM_PL_678::Func_10197410,32,100.00
 0x10197430,c_GAM_aiS::EndOrder,416,100.00
-0x101975d0,c_GAM_aiS::Func_101975d0,512,20.12
+0x101975d0,c_GAM_aiS::Func_101975d0,512,100.00
 0x101977d0,c_GAM_ai7::FollowPoint,368,100.00
 0x10197940,c_GAM_medic::FindPatient,784,12.63
 0x10197c60,c_GAM_aiS::Func_10197c60,560,11.96
@@ -3929,7 +3929,7 @@ address,name,size,match
 0x101c6e90,c_GAM_wpnLoad::Load,432,100.00
 0x101c7040,c_weap::SCR_Set,464,22.20
 0x101c7210,c_GAM_weapon::SCR_GetAnimLen,496,90.52
-0x101c7400,c_GAM_weapon::SCR_GetAnimTime,496,86.90
+0x101c7400,c_GAM_weapon::SCR_GetAnimTime,496,100.00
 0x101c75f0,GAM_WEAP_AngDir,448,17.63
 0x101c77c0,c_GAM_sway::Tick,400,100.00
 0x101c7950,s_GAM_c7950::Check,32,100.00

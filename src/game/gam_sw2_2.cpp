@@ -569,7 +569,7 @@ inline void ED_LibFill(HWND w)
 extern int g_106a37c0;
 BOOL CALLBACK ED_LibDlg(HWND w, UINT m, WPARAM wp, LPARAM lp); // 0x10056de0
 
-// STUB: GAME 0x1004fcf0 register choice in the list refill loop
+// FUNCTION: GAME 0x1004fcf0
 void ED_LibEdit(HWND w)
 {
     if (!g_106a37c0)
@@ -598,8 +598,29 @@ void ED_LibEdit(HWND w)
     g_10250b48.Add(tmp);
     if (buf)
         HeapFree(g_1077774c, 0, buf);
-    g_10250b48.Save();
-    ED_LibFill(w);
+    {
+        char path[0x100];
+        sprintf(path, "%s\\%s.ptl", "dev\\libs", g_10250b48.m_4);
+        SetFileAttributesA(path, 0x80);
+        FILE *f = fopen(path, "wb");
+        if (!f) {
+            COM_message("c_ED_lib::Save : %s", path);
+        } else {
+            for (unsigned int j = 0; j < g_10250b48.m_0; j++)
+                fwrite(g_10250b48.m_42c[j], 1, strlen(g_10250b48.m_42c[j]) + 1, f);
+            fclose(f);
+        }
+    }
+    HWND l = GetDlgItem(w, 0x42a);
+    SendMessageA(l, 0x184, 0, 0);
+    for (unsigned int k = 0; k < g_10250b48.m_0; k++) {
+        if (g_10250b48.m_13cc[k])
+            SendMessageA(l, 0x180, 0, (LPARAM)g_10250b48.m_13cc[k]);
+        else
+            SendMessageA(l, 0x180, 0, (LPARAM)g_10250b48.m_42c[k]);
+        if (g_10250b48.m_44[k])
+            SendMessageA(l, 0x185, 1, k);
+    }
 }
 
 extern int g_106a51cc, g_106a51d0, g_106a51d4, g_106a51d8, g_106a51dc, g_106a51e0, g_106a51e4, g_106a51e8;

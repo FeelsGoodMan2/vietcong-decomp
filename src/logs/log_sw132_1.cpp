@@ -304,7 +304,17 @@ found:
     return NET_DP8_Unlock(h);
 }
 
-// STUB: LOGS 0x10092e10 scheduling of the heap arguments and copy stores
+static inline void *DP8_Alloc(ulong size)
+{
+    return HeapAlloc(g_110cb9f0, 0, size);
+}
+
+static inline void DP8_Free(void *p)
+{
+    HeapFree(g_110cb9f0, 0, p);
+}
+
+// FUNCTION: LOGS 0x10092e10
 uint LOG_10092e10(void *h, s_Dp8Player *src, void **id)
 {
     s_Dp8Conn *c;
@@ -313,13 +323,26 @@ uint LOG_10092e10(void *h, s_Dp8Player *src, void **id)
         return r;
     s_Dp8Player *p;
     for (p = c->m_players; p; p = p->m_next) {
-        if (!memcmp(&p->m_guid, &src->m_guid, sizeof(GUID)))
-            goto found;
+        if (!memcmp(&p->m_guid, &src->m_guid, sizeof(GUID))) {
+            if (p->m_data) {
+                DP8_Free(p->m_data);
+                p->m_data = 0;
+                p->m_dataSize = 0;
+            }
+            if (src->m_dataSize && src->m_data) {
+                p->m_data = DP8_Alloc(src->m_dataSize);
+                if (p->m_data) {
+                    p->m_dataSize = src->m_dataSize;
+                    LOG_1012ef80(p->m_data, src->m_data, p->m_dataSize);
+                }
+            }
+            NET_DP8_Unlock(h);
+            return 1;
+        }
     }
-    p = (s_Dp8Player *)HeapAlloc(g_110cb9f0, 0, sizeof(s_Dp8Player));
+    p = (s_Dp8Player *)DP8_Alloc(sizeof(s_Dp8Player));
     if (!p) {
-        if (g_10efce00)
-            LOG_10092a40(h, 1);
+        NET_DP8_Unlock(h);
         return 6;
     }
     LOG_10130640(p, 1, sizeof(s_Dp8Player), 0);
@@ -328,7 +351,7 @@ uint LOG_10092e10(void *h, s_Dp8Player *src, void **id)
     p->m_guid = src->m_guid;
     p->m_addr = src->m_addr;
     if (src->m_dataSize && src->m_data) {
-        p->m_data = HeapAlloc(g_110cb9f0, 0, src->m_dataSize);
+        p->m_data = DP8_Alloc(src->m_dataSize);
         if (p->m_data) {
             p->m_dataSize = src->m_dataSize;
             LOG_1012ef80(p->m_data, src->m_data, p->m_dataSize);
@@ -341,22 +364,6 @@ uint LOG_10092e10(void *h, s_Dp8Player *src, void **id)
     r = NET_DP8_Unlock(h);
     src->m_addr->AddRef();
     return r;
-found:
-    if (p->m_data) {
-        HeapFree(g_110cb9f0, 0, p->m_data);
-        p->m_data = 0;
-        p->m_dataSize = 0;
-    }
-    if (src->m_dataSize && src->m_data) {
-        p->m_data = HeapAlloc(g_110cb9f0, 0, src->m_dataSize);
-        if (p->m_data) {
-            p->m_dataSize = src->m_dataSize;
-            LOG_1012ef80(p->m_data, src->m_data, p->m_dataSize);
-        }
-    }
-    if (g_10efce00)
-        LOG_10092a40(h, 1);
-    return 1;
 }
 
 // FUNCTION: LOGS 0x10093020

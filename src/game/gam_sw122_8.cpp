@@ -61,7 +61,12 @@ extern float g_10777940[10];
 int GAM_1014b800(int to, void *buf, int len, int b, int c); // 0x1014b800
 int GNET_CLN_TraficStatus(int from, unsigned char *m); // 0x1016b6c0
 
-// STUB: GAME 0x1016b4b0 register allocation
+static __forceinline float GAM_GetFloat122(float v)
+{
+    return v;
+}
+
+// FUNCTION: GAME 0x1016b4b0
 void GAM_1016b4b0(int a, int b)
 {
     switch (b & 0xff) {
@@ -70,19 +75,18 @@ void GAM_1016b4b0(int a, int b)
         g_107c104c[1] = 1;
         int pos = 2;
         for (unsigned int i = 0; i < (unsigned int)g_107bddf8; i++) {
-            s_GAM_cliRec122 *r = &g_107bde00[i];
-            c_GAM_netPl122b *pl = GAM_FindPl122b(r->m_id);
+            c_GAM_netPl122b *pl = GAM_FindPl122b(g_107bde00[i].m_id);
             if (pl && pl->m_10 != 2) {
                 *(int *)(g_107c104c + pos) = pl->m_id;
                 pos += 4;
-                *(float *)(g_107c104c + pos) = r->m_14;
+                *(float *)(g_107c104c + pos) = GAM_GetFloat122(g_107bde00[i].m_14);
                 pos += 4;
-                *(int *)(g_107c104c + pos) = r->m_38;
+                *(int *)(g_107c104c + pos) = g_107bde00[i].m_38;
                 pos += 4;
-                *(int *)(g_107c104c + pos) = r->m_40;
+                *(int *)(g_107c104c + pos) = g_107bde00[i].m_40;
                 pos += 4;
                 int out[7];
-                r->m_8->GetInfo(out);
+                g_107bde00[i].m_8->GetInfo(out);
                 *(int *)(g_107c104c + pos) = out[1];
                 pos += 4;
                 *(int *)(g_107c104c + pos) = out[0] - out[1];
@@ -91,7 +95,7 @@ void GAM_1016b4b0(int a, int b)
         }
         *(int *)(g_107c104c + pos) = 0;
         pos += 4;
-        for (int k = 0; k < 10; k++) {
+        for (unsigned int k = 0; k < 10; k++) {
             if (g_10777940[k] > 255.0f)
                 g_107c104c[pos] = 0xff;
             else
@@ -111,21 +115,19 @@ void GAM_1016b4b0(int a, int b)
                 break;
         if (i >= (unsigned int)g_107bddf8)
             return;
-        s_GAM_cliRec122 *r = &g_107bde00[i];
-        float v = r->m_14;
         s_GAM_trafMsg122 msg;
+        msg.m_2 = GAM_GetFloat122(g_107bde00[i].m_14);
         msg.m_type = 0x66;
         msg.m_1 = 0;
         int out[7];
-        if (r->m_8)
-            r->m_8->GetInfo(out);
+        if (g_107bde00[i].m_8)
+            g_107bde00[i].m_8->GetInfo(out);
         else
             memset(out, 0, sizeof(out));
-        msg.m_2 = v;
         msg.m_6 = out[1];
         msg.m_a = out[0] - out[1];
-        msg.m_e = r->m_38;
-        msg.m_12 = r->m_40;
+        msg.m_e = g_107bde00[i].m_38;
+        msg.m_12 = g_107bde00[i].m_40;
         GAM_1014b800(a, &msg, 0x16, 1, 0);
         break;
     }

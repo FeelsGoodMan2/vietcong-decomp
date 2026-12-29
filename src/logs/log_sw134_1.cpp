@@ -997,12 +997,12 @@ ulong NSP_Server_Init(s_NSP_ServerInit *init)
     return 0;
 }
 
-// STUB: LOGS 0x1009ad10 register allocation in the switches
+// FUNCTION: LOGS 0x1009ad10
 ulong NSP_Server_PutMessage(ulong id, void *msg, ulong *size)
 {
     unsigned char *m = (unsigned char *)msg;
+    ulong n;
     if (!g_10efcee0) {
-        ulong n;
         switch (m[0]) {
         case 4:
         case 6:
@@ -1030,33 +1030,35 @@ ulong NSP_Server_PutMessage(ulong id, void *msg, ulong *size)
     case 4:
         LG(3, "NSP_Server_PutMessage: NSP_MSG_LOGINREQUEST ");
         LOG_10099990(*(unsigned short *)(m + 1));
-        *size = 3;
-        return 0;
+        n = 3;
+        break;
     case 6:
         LG(3, "NSP_Server_PutMessage: NSP_MSG_LOGOUT ");
         LOG_10099b60(*(unsigned short *)(m + 1), 1);
-        *size = 3;
-        return 0;
+        n = 3;
+        break;
     case 1:
         LG(3, "NSP_Server_PutMessage: NSP_MSG_VOICEDATA ");
         LOG_10099c40(id, m[1], m + 4, *(unsigned short *)(m + 2));
-        *size = *(unsigned short *)(m + 2) + 4;
-        return 0;
+        n = *(unsigned short *)(m + 2) + 4;
+        break;
     case 2:
         LG(3, "NSP_Server_PutMessage: NSP_MSG_VOICEDATA2");
         LOG_10099c40(*(unsigned short *)(m + 1), m[3], m + 6, *(unsigned short *)(m + 4));
-        *size = *(unsigned short *)(m + 4) + 6;
-        return 0;
+        n = *(unsigned short *)(m + 4) + 6;
+        break;
     case 7:
         LG(3, "NSP_Server_PutMessage: NSP_MSG_STOPDATA");
         LOG_10099c40(id, 0, 0, 0);
-        *size = 1;
-        return 0;
+        n = 1;
+        break;
     default:
         LG(3, "!NSP_Server_PutMessage: unknown message ID");
         *size = 1;
         return 5;
     }
+    *size = n;
+    return 0;
 }
 
 static inline s_VoiceEnc *NSP_CreateDecoder(int codec)

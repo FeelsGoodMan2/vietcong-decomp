@@ -467,7 +467,7 @@ public:
     int m_224;
 };
 
-// STUB: GAME 0x1013de10 hovered button reloaded into edx instead of ecx
+// FUNCTION: GAME 0x1013de10
 void c_GAM_joinMenu::Input(float dt)
 {
     POINT p;
@@ -518,11 +518,16 @@ void c_GAM_joinMenu::Input(float dt)
                     wcscpy(d, WTXT_Get(0x3f8));
                 else
                     swprintf(d, UNI_AnsiToUniBuf("%d/%d", 0), GAM_MP_CountRefs(id) < lim ? GAM_MP_CountRefs(id) : lim, lim);
-                m_8 = hit;
-                return;
+            } else {
+                m_20[0] = 0;
             }
+            break;
+        default:
+            m_20[0] = 0;
+            break;
         }
+    } else {
+        m_20[0] = 0;
     }
-    m_20[0] = 0;
     m_8 = hit;
 }

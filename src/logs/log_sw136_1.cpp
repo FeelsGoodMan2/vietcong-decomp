@@ -270,7 +270,12 @@ int LOG_1010bdb0(s_sphere *s, c_Vector3 *v, int n)
 }
 
 // turns the sphere about the axis through c by ang; 0 = turned completely
-// STUB: LOGS 0x1010c460 store order in front of the loop
+static __forceinline float V_DotY(const c_Vector3 &a, c_Vector3 b)
+{
+    return a.x * b.x + a.z * b.z + a.y * b.y;
+}
+
+// FUNCTION: LOGS 0x1010c460
 int LOG_1010c460(s_sphere *s, c_Vector3 *c, c_Vector3 *axis, float ang, int n)
 {
     c_Vector3 d = s->m_pos - *c;
@@ -292,7 +297,7 @@ int LOG_1010c460(s_sphere *s, c_Vector3 *c, c_Vector3 *axis, float ang, int n)
             return 0;
         ax = s->m_pos - hit;
         ax.NormalizeR();
-        if (V_Dot(ax, *axis) < 0.0f)
+        if (V_DotY(ax, *axis) < 0.0f)
             ax.Neg();
     }
 }

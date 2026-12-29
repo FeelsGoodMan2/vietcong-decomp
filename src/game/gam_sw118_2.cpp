@@ -250,7 +250,7 @@ __declspec(dllimport) char *BF_FindNextFile(s_BF_FindFile *ff);
 __declspec(dllimport) void BF_FindFileStop(s_BF_FindFile *ff);
 __declspec(dllimport) int CRPT_DeCryptData(unsigned char *in, ulong n, unsigned char *out, ulong *outLen, char *key);
 
-// STUB: GAME 0x100d3be0 register allocation
+// FUNCTION: GAME 0x100d3be0
 int GAM_LoadProfile(char *a, char *b, void *c, char *name)
 {
     if (!name)
@@ -264,43 +264,42 @@ int GAM_LoadProfile(char *a, char *b, void *c, char *name)
             s_BF_FindFile ff;
             unsigned char out[0x80];
             char *f = BF_FindFirstFile("beta\\*.crd", 0, &ff);
-            if (f) {
-                do {
-                    void *h2 = BF_FileOpen(f, 0);
-                    if (h2) {
-                        unsigned char data[0x80];
-                        ulong len;
-                        BF_FileRead(h2, data, 0x80);
-                        BF_FileClose(h2);
-                        len = 0x80;
-                        if (CRPT_DeCryptData(data, 0x80, out, &len, name) && len == 0x64) {
-                            unsigned int i = out[0];
-                            if (i <= 0x32) {
-                                if (a)
-                                    strcpy(a, (char *)out + 1);
-                                i += 2;
-                                unsigned int l = out[i];
-                                i++;
-                                if (l <= 0x32) {
-                                    if (b)
-                                        strcpy(b, (char *)out + i);
-                                    i = i + l + 1;
-                                    while (1) {
-                                        if (i >= 0x64) {
-                                            BF_FindFileStop(&ff);
-                                            if (c)
-                                                memcpy(c, out, 0x64);
-                                            return 1;
-                                        }
-                                        if (out[i] != i)
-                                            break;
-                                        i++;
+            while (f) {
+                void *h2 = BF_FileOpen(f, 0);
+                if (h2) {
+                    unsigned char data[0x80];
+                    ulong len;
+                    BF_FileRead(h2, data, 0x80);
+                    BF_FileClose(h2);
+                    len = 0x80;
+                    if (CRPT_DeCryptData(data, 0x80, out, &len, name) && len == 0x64) {
+                        unsigned int i = out[0];
+                        if (i <= 0x32) {
+                            if (a)
+                                strcpy(a, (char *)out + 1);
+                            i += 2;
+                            unsigned int l = out[i];
+                            i++;
+                            if (l <= 0x32) {
+                                if (b)
+                                    strcpy(b, (char *)out + i);
+                                i = i + l + 1;
+                                while (1) {
+                                    if (i >= 0x64) {
+                                        BF_FindFileStop(&ff);
+                                        if (c)
+                                            memcpy(c, out, 0x64);
+                                        return 1;
                                     }
+                                    if (out[i] != i)
+                                        break;
+                                    i++;
                                 }
                             }
                         }
                     }
-                } while ((f = BF_FindNextFile(&ff)) != 0);
+                }
+                f = BF_FindNextFile(&ff);
             }
             if (a)
                 a[0] = 0;

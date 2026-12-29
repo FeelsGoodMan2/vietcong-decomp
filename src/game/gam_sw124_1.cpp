@@ -148,7 +148,12 @@ public:
     float m_e94;                        // +0xe94
 };
 
-// STUB: GAME 0x101975d0 compare tree and block layout
+static __forceinline bool IsWounded_101975d0(s_GAM_life124 *hp)
+{
+    return (hp->m_8 > -hp->m_10 && hp->m_8 < 0.0f) || (hp->m_8 > 0.0f && hp->m_8 < hp->m_c);
+}
+
+// FUNCTION: GAME 0x101975d0
 int c_GAM_aiS::Func_101975d0(float dt)
 {
     switch (m_1dc) {
@@ -168,15 +173,13 @@ int c_GAM_aiS::Func_101975d0(float dt)
     }
     case 1: {
         c_GAM_player *p = m_1e0;
-        s_GAM_life124 *hp = p->m_2d0;
-        if ((hp->m_8 > -hp->m_10 && hp->m_8 < 0.0f) || (hp->m_8 > 0.0f && hp->m_8 < hp->m_c)) {
-            if (V_DistSq(m_0->m_d0, p->m_d0) < 1.0f) {
-                m_0->USE_DoHeal(p, 2);
-                return 1;
-            }
-            return Follow(p, 0);
+        if (!IsWounded_101975d0(p->m_2d0))
+            return 0;
+        if (V_DistSq(m_0->m_d0, p->m_d0) < 1.0f) {
+            m_0->USE_DoHeal(p, 2);
+            return 1;
         }
-        return 0;
+        return Follow(p, 0);
     }
     }
 }

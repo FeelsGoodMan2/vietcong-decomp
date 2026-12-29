@@ -295,7 +295,7 @@ int COM_DXTN_CompressData(void *data, unsigned long w, unsigned long h, void *ou
     return 1;
 }
 
-// STUB: LOGS 0x10049930 w * h * 4 is computed after the first test
+// FUNCTION: LOGS 0x10049930
 int COM_DXTN_DeCompressData(void *data, unsigned long w, unsigned long h, void *out, unsigned long fourcc)
 {
     c_LogDds *dds = new c_LogDds;
@@ -304,11 +304,12 @@ int COM_DXTN_DeCompressData(void *data, unsigned long w, unsigned long h, void *
         return 0;
     }
     dds->DeCompress();
-    fourcc = w * h * 4;
-    if (dds->GetRgba(out, &fourcc)) {
+    unsigned long *pSize = &fourcc;
+    *pSize = w * h * 4;
+    if (!dds->GetRgba(out, pSize)) {
         delete dds;
-        return 1;
+        return 0;
     }
     delete dds;
-    return 0;
+    return 1;
 }

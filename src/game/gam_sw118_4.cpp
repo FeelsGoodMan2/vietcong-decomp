@@ -327,22 +327,23 @@ public:
     float m_19c;
 };
 
-// STUB: GAME 0x100f7d60 store order
+// FUNCTION: GAME 0x100f7d60
 void c_GAM_modDlg::Func_100f7d60()
 {
     int fh;
     m_20->GetMetric(0x16, &fh);
-    int a, b, w;
+    int a, b, c, w;
     if (m_198) {
-        w = m_14 * 6 / 10;
         a = 0;
+        w = m_14 * 6 / 10;
         b = w - 1;
+        c = m_14 - w + 1;
     } else {
         w = m_14 * 6 / 10;
         a = m_14 - w;
         b = 0;
+        c = m_14 - w + 1;
     }
-    int c = m_14 - w + 1;
     m_110.x = b;
     m_110.y = 0;
     m_110.w = c;

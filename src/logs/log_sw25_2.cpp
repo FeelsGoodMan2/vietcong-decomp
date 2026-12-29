@@ -257,33 +257,39 @@ void c_UWmap::Release()
     }
 }
 
-// STUB: LOGS 0x1011f1c0 patch pointer loaded before the clear loop
+// FUNCTION: LOGS 0x1011f1c0
 void c_UWmap::Init(int n, s_UWpatch *p, int w, int h, float a, s_UWgroup *g, int ng, int b)
 {
+    struct s_UWitem { int m_idx; int _04[3]; };
     int i;
     int used = 0;
     int *tab = new int[n];
     memset(tab, 0, n * sizeof(int));
     for (i = 0; i < ng; i++) {
+        s_UWitem *&it = *(s_UWitem **)&g[i].m_items;
         for (int j = 0; j < g[i].m_n; j++) {
             used++;
-            tab[g[i].m_items[j].m_idx] = 1;
+            tab[it[j].m_idx] = 1;
         }
     }
     m_n = n - used + ng;
     m_isl = new c_UWisland[m_n];
+    s_UWpatch *pp = p;
     memset(m_isl, 0, m_n * sizeof(c_UWisland));
     c_UWisland *q = m_isl;
     ulong k1 = 0;
     for (i = 0; i < n; i++) {
         if (!tab[i]) {
-            q->InitPatch(&p[i]);
+            q->InitPatch(pp);
             k1++;
             q++;
         }
+        pp++;
     }
+    s_UWgroup *gr = g;
     for (i = 0; i < ng; i++) {
-        q->InitGroup(p, &g[i]);
+        q->InitGroup(p, gr);
+        gr++;
         q++;
         k1++;
     }

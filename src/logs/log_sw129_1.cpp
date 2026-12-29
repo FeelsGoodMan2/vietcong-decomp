@@ -606,22 +606,76 @@ static __forceinline void EntryVehicle(s_COM_Car_Entry *p, unsigned int &n, s_SC
     }
 }
 
-// STUB: LOGS 0x1002b9a0 order of the array and index stores; emutest OK
+// FUNCTION: LOGS 0x1002b9a0
 void c_COM_Car::EntryAdd(s_SC_Car_AddEntry *e)
 {
-    s_COM_Car_Entry *p = EntryNew(m_entry, m_nEntry);
-    EntryVehicle(p, m_nEntry, e);
+    char name[256];
+    s_COM_Car_Entry *a = (s_COM_Car_Entry *)NEW((m_nEntry + 1) * sizeof(s_COM_Car_Entry));
+    if (m_nEntry) {
+        memcpy(a, m_entry, m_nEntry * sizeof(s_COM_Car_Entry));
+        FREE(m_entry);
+    }
+    s_COM_Car_Entry *p = &a[m_nEntry];
+    m_entry = a;
+    m_nEntry++;
+
+    p->m_used = 0;
+    p->m_idx = m_nEntry - 1;
+    p->m_type = 0;
+    p->m_pos = e->m_pos;
+    float r = e->m_rad;
+    p->m_r = r;
+    p->m_rad = r * r;
+    p->m_14 = e->m_04;
+    p->m_id = e->m_id;
+    p->m_30 = e->m_1c;
+    p->m_3c = e->m_28;
+    p->m_18 = e->m_08;
+    p->m_48 = e->m_34;
+    p->m_4c = e->m_38;
+    p->m_50 = e->m_3c;
+    p->m_54 = e->m_40;
+    p->m_58 = e->m_44;
+    p->m_5c = e->m_48;
+    p->m_nView = e->m_nView;
+    if (e->m_nView > 0)
+        p->m_angle = Rad((float)(e->m_nView - 1) * 45.0f);
+    else
+        p->m_angle = 0.0f;
+    p->m_68 = e->m_54;
+    p->m_6c = e->m_58;
+    p->m_a0 = 0;
+    memset(p->m_anim, 0, sizeof(p->m_anim));
+    if (e->m_name) {
+        for (unsigned int i = 0; i < 9; i++) {
+            sprintf(name, "g\\characters\\anims\\link\\%s\\%d.stg", e->m_name, i);
+            if (BF_FileExist(name))
+                p->m_anim[i] = SKE_LoadAnimData(name);
+        }
+        sprintf(name, "g\\characters\\anims\\link\\%s\\death.stg", e->m_name);
+        if (BF_FileExist(name))
+            p->m_anim[9] = SKE_LoadAnimData(name);
+        if (e->m_nView > 0) {
+            sprintf(name, "g\\characters\\anims\\link\\%s\\%db.stg", e->m_name, e->m_nView);
+            if (BF_FileExist(name))
+                p->m_anim[10] = SKE_LoadAnimData(name);
+        }
+    }
 }
 
-// STUB: LOGS 0x1002c9b0 frame 8 bytes too large; emutest OK
+// FUNCTION: LOGS 0x1002c9b0
 void c_COM_Car::RenderShadow()
 {
     if (!(m_nod->m_flags & 0x40000) || REN_GetVideoOpt()->m_shadow < 0.1f)
         return;
     s_sphere s;
-    float k;
     PHS_Object_GetBSphere(m_nod->m_ent, &s);
-    float dist = CamDist(s.m_pos);
+    c_Vector3 cam = g_1036f8a0->GetCam()->m_pos;
+    float dx = s.m_pos.x - cam.x;
+    float dy = s.m_pos.y - cam.y;
+    float dz = s.m_pos.z - cam.z;
+    float dist = (float)sqrt(dx * dx + dy * dy + dz * dz) * g_1036f8a0->GetCam()->m_1c;
+    float k;
     if (dist > 13.0f || REN_GetVideoOpt()->m_shadow < 0.8f)
         k = 1.0f;
     else
@@ -645,19 +699,90 @@ void c_COM_Car::RenderShadow()
     }
 }
 
-// STUB: LOGS 0x1002d5c0 order of the array and index stores; emutest OK
+// FUNCTION: LOGS 0x1002d5c0
 void c_COM_Ship::EntryAdd(s_SC_Car_AddEntry *e)
 {
-    s_COM_Car_Entry *p = EntryNew(m_entry, m_nEntry);
-    EntryVehicle(p, m_nEntry, e);
+    char name[256];
+    s_COM_Car_Entry *a = (s_COM_Car_Entry *)NEW((m_nEntry + 1) * sizeof(s_COM_Car_Entry));
+    if (m_nEntry) {
+        memcpy(a, m_entry, m_nEntry * sizeof(s_COM_Car_Entry));
+        FREE(m_entry);
+    }
+    s_COM_Car_Entry *p = &a[m_nEntry];
+    m_entry = a;
+    m_nEntry++;
+    p->m_used = 0;
+    p->m_idx = m_nEntry - 1;
+    p->m_type = 0;
+    p->m_pos = e->m_pos;
+    float r = e->m_rad;
+    p->m_r = r;
+    p->m_rad = r * r;
+    p->m_14 = e->m_04;
+    p->m_id = e->m_id;
+    p->m_30 = e->m_1c;
+    p->m_3c = e->m_28;
+    p->m_18 = e->m_08;
+    p->m_48 = e->m_34;
+    p->m_4c = e->m_38;
+    p->m_50 = e->m_3c;
+    p->m_54 = e->m_40;
+    p->m_58 = e->m_44;
+    p->m_5c = e->m_48;
+    p->m_nView = e->m_nView;
+    if (e->m_nView > 0)
+        p->m_angle = Rad((float)(e->m_nView - 1) * 45.0f);
+    else
+        p->m_angle = 0.0f;
+    p->m_68 = e->m_54;
+    p->m_6c = e->m_58;
+    p->m_a0 = 0;
+    memset(p->m_anim, 0, sizeof(p->m_anim));
+    if (e->m_name) {
+        for (unsigned int i = 0; i < 9; i++) {
+            sprintf(name, "g\\characters\\anims\\link\\%s\\%d.stg", e->m_name, i);
+            if (BF_FileExist(name))
+                p->m_anim[i] = SKE_LoadAnimData(name);
+        }
+        sprintf(name, "g\\characters\\anims\\link\\%s\\death.stg", e->m_name);
+        if (BF_FileExist(name))
+            p->m_anim[9] = SKE_LoadAnimData(name);
+        if (e->m_nView > 0) {
+            sprintf(name, "g\\characters\\anims\\link\\%s\\%db.stg", e->m_name, e->m_nView);
+            if (BF_FileExist(name))
+                p->m_anim[10] = SKE_LoadAnimData(name);
+        }
+    }
 }
 
-// STUB: LOGS 0x1002ebe0 order of the array and index stores; emutest OK
+// FUNCTION: LOGS 0x1002ebe0
 void c_COM_Heli::EntryAdd(s_SC_Car_AddEntry *e)
 {
     char name[256];
-    s_COM_Car_Entry *p = EntryNew(m_entry, m_nEntry);
-    EntryFill(p, m_nEntry, e);
+    s_COM_Car_Entry *a = (s_COM_Car_Entry *)NEW((m_nEntry + 1) * sizeof(s_COM_Car_Entry));
+    if (m_nEntry) {
+        memcpy(a, m_entry, m_nEntry * sizeof(s_COM_Car_Entry));
+        FREE(m_entry);
+    }
+    s_COM_Car_Entry *p = &a[m_nEntry];
+    m_entry = a;
+    m_nEntry++;
+    p->m_used = 0;
+    p->m_idx = m_nEntry - 1;
+    p->m_type = 0;
+    p->m_pos = e->m_pos;
+    float r = e->m_rad;
+    p->m_r = r;
+    p->m_rad = r * r;
+    p->m_14 = e->m_04;
+    p->m_id = e->m_id;
+    p->m_30 = e->m_1c;
+    p->m_3c = e->m_28;
+    p->m_18 = e->m_08;
+    p->m_48 = e->m_34;
+    p->m_4c = e->m_38;
+    p->m_50 = e->m_3c;
+    p->m_54 = e->m_40;
     p->m_68 = 0;
     p->m_6c = e->m_58;
     p->m_a0 = 0;

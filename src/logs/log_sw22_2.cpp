@@ -269,11 +269,41 @@ int PTC_Release(int all)
     return PTC_ReleaseIn(all);
 }
 
-// STUB: LOGS 0x100dee30 SIB base/index order
+static __forceinline int PTC_ReleaseIn_1(int all)
+{
+    for (uint i = 0; i < 512; i++)
+        if (g_10f9cd70[i].m_type)
+            LOG_100debd0(&g_10f9cd70[i]);
+    if (all) {
+        LG(3, "PTC_Release");
+        for (uint t = 0; t < 20; t++)
+            if (g_10fa3880[t])
+                g_1036f8a0->TexRelease(g_10fa3880[t]);
+        memset(g_10fa3880, 0, sizeof(void *) * 20);
+        for (uint a = 0; a < 200; a++)
+            BES_FREE(g_10f9b790[a].m_data);
+        for (uint k = 0; k < 200; k++) {
+            s_PtcDef *d = &g_10fa3ce0[k];
+            if (d->m_n) {
+                s_PtcSpr *&spr = d->m_spr;
+                for (uint j = 0; j < d->m_n; j++)
+                    BES_FREE(spr[j].m_74);
+                BES_FREE(d->m_spr);
+                d->m_n = 0;
+                d->m_sound = 0;
+            }
+        }
+        memset(g_10fa3ce0, 0, sizeof(s_PtcDef) * 200);
+        LG(3, "PTC_Release end");
+    }
+    return 1;
+}
+
+// FUNCTION: LOGS 0x100dee30
 int PTC_Init()
 {
     char name[252];
-    PTC_ReleaseIn(1);
+    PTC_ReleaseIn_1(1);
     LG(3, "PTC_Init");
     if (LOG_100dd760("ini\\ptc.txt"))
         COM_message("Compiling file 'ini\\ptc.txt' errors: %d", g_10fa3878);
@@ -416,7 +446,17 @@ inline void PtcExt_Unmark(s_NOD *n)
         n->m_flags &= ~0x10000;
 }
 
-// STUB: LOGS 0x100e02f0 nod of the removed pos is kept in ebp
+static __forceinline void PtcExt_RemoveAt(uint &i)
+{
+    s_NOD *n = g_10fa2d70[i].m_nod;
+    PtcExt_Clear(&g_10fa2d70[i]);
+    g_10fa2d70[i] = g_10fa2d70[--g_10fa38d4];
+    i--;
+    if (n)
+        PtcExt_Unmark(n);
+}
+
+// FUNCTION: LOGS 0x100e02f0
 void COM_PtcExt_DoTick(float dt)
 {
     for (uint i = 0; i < g_10fa38d4; i++) {
@@ -434,14 +474,8 @@ void COM_PtcExt_DoTick(float dt)
             }
         }
         e->m_time -= dt;
-        if (e->m_time <= 0) {
-            s_NOD *n = e->m_nod;
-            PtcExt_Clear(e);
-            g_10fa2d70[i] = g_10fa2d70[--g_10fa38d4];
-            i--;
-            if (n)
-                PtcExt_Unmark(n);
-        }
+        if (e->m_time <= 0)
+            PtcExt_RemoveAt(i);
     }
 }
 
