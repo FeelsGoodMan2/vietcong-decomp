@@ -178,12 +178,8 @@ How to get MSVC6 SP5 (/Ob2) to emit the original bytes. Each entry is a pattern 
 - In a function with `#pragma optimize("", off)` the stack slot of a local depends on its name.
 - Whether VC6 merges identical exits can change with the function that stands before it in the file (`0x10008470`).
 
-## Known unsolved patterns (stubbed)
+### Further patterns
 
-The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Recurring causes:
-
-- eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
-- Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
 - `add esp` not flushed before a variadic callee (`sprintf`): the C source had no prototype; call it through a non-variadic cast.
 - Jump table missing because empty cases were dropped: `return` instead of `break` in them.
 - Inline `isspace` that reads `__mb_cur_max`: C++ lacks the C macro, so define `(MB_CUR_MAX > 1 ? _isctype(c, _SPACE) : _pctype[c] & _SPACE)`.
@@ -264,3 +260,74 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 - Three equal byte stores or a three byte copy: `memcpy(dst, src, 3)` gives the word plus byte moves.
 - The same block written twice in the original, each with its own constant: one `static __forceinline` helper called twice, with the flags passed as an argument and masked inside.
 - A pointer argument stored in a typed local at the top (`const T *src = (const T *)b`) changes the registers of the whole function; cast at the place of use when the original reloads the argument.
+
+## Recipes by symptom
+
+Each of these turned at least one stubbed function into a match (address of an example in brackets). Start with the
+symptom that the diff shows.
+
+**One register differs, the code is otherwise the same**
+
+- The member is loaded twice in the original: keep the owner in a local and write the member twice
+  (`pl = l->m_10[j]; if (pl->m_678) pl->m_678->m_318.Add(...)`), not the member itself (0x100c8860).
+- The original loads a global before the compare: `T *p = g_x; if (m_4 == p && p->F())` (0x101ca6a0).
+- A result compared as `short` or `char`: store it in a local of that type first (`short ammo = GetAmmo(..)`, 0x101ca6a0).
+- A struct copy that takes the wrong scratch register: assign through a pointer to the target
+  (`s_GAM_v2 *q = &m_p; *q = m_c;`, 0x1011aec0), or copy the members one by one (0x100e8a70).
+- An `int` passed where the callee takes a `float` (`*(int *)&f`): correct the prototype and pass the float; the stack
+  slots and the `fstp` order then follow (0x1004f420).
+- A pointer kept in a local for one use (`T *home = &m_d0`): write `&m_d0` at each use. The opposite also occurs: a member
+  array used in a whole function through one local (`c_Vector3 *v = m_v`, 0x1004da70). Try both.
+
+**Loads and stores in another order**
+
+- `m_left -= dt; m_age += dt;` and later uses of the members beat copies in float locals (0x1017b960).
+- Whole struct first, then the arithmetic: `len = dir->Length(); v = *dir; v.x /= len;` (0x100d60f0).
+- The order of the stores is the order of the statements: move a constant store (`msg.m_01 = 0`) down until it fits
+  (0x101633a0), and a struct store below the scalar resets (0x101b5540).
+- A value that goes through `eax` or the FPU although a plain copy would do: a small getter inlined with
+  `__forceinline` (0x101d4490).
+
+**Branches and exits**
+
+- One exit in the original, several in ours: a single `return` after the `switch` or `if/else` (0x1004fc70, 0x101633a0,
+  0x10020e00). An early `return` in ours is often an `else` in the original.
+- `c ? 1 : 0` against two separate stores: `if (a) x = 1; else x = 0;` (0x100747c0); a value chosen for a call argument
+  the same way, into a local, with the compare operands swapped (0x101177b0).
+- The end of a nested condition is shared: `goto yes; ... if (!x) yes: return 1; no: return 0;` (0x101ca6a0).
+- A choice between two message texts: two complete calls, one in each arm, not `cond ? "a" : "b"` (0x100dd590).
+- `xor` between a comparison and a flag: ``(c == '`') ^ flag``, not `!=` (0x100dd590).
+
+**Loops**
+
+- The original steps a pointer that points into the middle of the element (`[esi-10]`, `[esi-0c]`): the source used a
+  pointer to the tested field and `do ... while` (0x101a8e10, 0x100888a0). Check first that indexing cannot do it.
+- `while (n) { ...; ++p; --n; }` with the parameters themselves as counters (0x101abf90).
+- A search loop whose hit is handled after the loop: `while (strcmp(..) != 0) { if (last) return -1; i++; }` and then the
+  hit (0x100f12c0).
+- The loop bound is compared through a register: get the count from a `__forceinline` helper (0x10024a00, 0x1001b5c0).
+
+**Array helpers of the engine**
+
+- Remove an element: `if (i < count) { copy down; count--; clear the last }` as one inline member (0x1001b5c0).
+- An accessor that checks the index (`Get(i)`) is used at every place, also where ours reads `m_08[i]` (0x100ea9b0).
+
+## Checking a proposed rewrite
+
+- A higher score is not proof. `tools/emutest.py` must not report DIFF, and the diff has to be read as well: rewrites
+  that scored better dropped calls or inverted a condition (0x1001dc70, 0x10139500).
+- Some rows of `functions.csv` end too early: the code after an `__except` or `catch` handler is outside the row
+  (0x1001dc70 goes on at 0x1001dd50, 0x10139500 at 0x101395aa). The score of such a function covers its first part only
+  and emutest reports DIFF for correct code. Disassemble the jump targets and compare by hand.
+- After a match, simplify: put back the shorter spelling piece by piece as long as the bytes stay the same. In 0x1011aec0
+  an inline that had been written out by hand turned out to need one extra pointer.
+- A few per cent more for an unnatural spelling (64-bit values handled in halves, casts through `char *`) is not worth it.
+- Short rounds work best: one idea, compile, read the new diff, go on. Several matches came after ten or more attempts
+  that changed nothing.
+
+## Known unsolved patterns (stubbed)
+
+The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Recurring causes:
+
+- eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
+- Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
