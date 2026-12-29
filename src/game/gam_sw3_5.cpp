@@ -145,7 +145,6 @@ struct s_GAM_effOwner {
     s_GAM_effList m_34;
     s_GAM_effOwner *m_3c;
 };
-inline float GAM_OwnR(s_GAM_effOwner *o) { return o->m_c; }
 class c_GAM_skeScene {
 public:
     void Release();                                 // 0x100b1110
@@ -207,7 +206,7 @@ void GAM_PL_GetPositions(c_Vector3 *out, unsigned int *count); // 0x1018edd0
 int GAM_EffOwnerTick(s_GAM_effOwner *o, float dt);  // 0x100be190
 int GAM_EffOwnerJoin(s_GAM_effOwner *a, s_GAM_effOwner *b); // 0x100bd760
 
-// STUB: GAME 0x100c4180 order of the radius sum
+// FUNCTION: GAME 0x100c4180
 int GAM_FxTick(s_GAM_fxScene *s, float dt)
 {
     {
@@ -230,7 +229,7 @@ int GAM_FxTick(s_GAM_fxScene *s, float dt)
         if (r == 2)
             for (s_GAM_effOwner *q = s->m_70; q; q = q->m_3c)
                 if (!q->m_24)
-                    if (V_DistSq(q->m_0, o->m_0) <= V_Sq(g_10203340 + GAM_OwnR(o) + GAM_OwnR(q)))
+                    if (V_DistSq(q->m_0, o->m_0) <= V_Sq((float)(g_10203340 + o->m_c) + q->m_c))
                         if (GAM_EffOwnerJoin(q, o))
                             break;
     }

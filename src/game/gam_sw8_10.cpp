@@ -551,7 +551,7 @@ public:
 };
 extern c_GAM_geff g_10718570[32];
 
-// STUB: GAME 0x100dcd00 ini pointer copied before the loop test
+// FUNCTION: GAME 0x100dcd00
 void GAM_GEFF_Load()
 {
     unsigned int i;
@@ -563,27 +563,31 @@ void GAM_GEFF_Load()
     for (i = 0; i < 32; i++)
         g_10718570[i].Free();
     ini = (char *)INI_read_file("ini\\geff.txt", "GEFF", "issf", &n, 0);
-    char *p;
-    for (i = 0, p = ini; i < n; i++) {
-        unsigned int id = *(unsigned int *)p;
-        p += 4;
-        if (id > 0 && id < 32) {
-            strcpy(a, p);
-            p += 64;
-            COM_TXT_CutSpacesOnBegining(a);
-            COM_TXT_CutSpacesAtEnd(a);
-            strcpy(b, p);
-            p += 64;
-            COM_TXT_CutSpacesOnBegining(b);
-            COM_TXT_CutSpacesAtEnd(b);
-            f = *(float *)p;
+    i = 0;
+    if (n > 0) {
+        char *p = ini;
+        do {
+            unsigned int id = *(unsigned int *)p;
             p += 4;
-            g_10718570[id].Load(a, b, f);
-        } else {
-            if (id >= 32)
-                COM_message("ini\\geff.txt item index out of range");
-            p += 128;
-        }
+            if (id > 0 && id < 32) {
+                strcpy(a, p);
+                p += 64;
+                COM_TXT_CutSpacesOnBegining(a);
+                COM_TXT_CutSpacesAtEnd(a);
+                strcpy(b, p);
+                p += 64;
+                COM_TXT_CutSpacesOnBegining(b);
+                COM_TXT_CutSpacesAtEnd(b);
+                f = *(float *)p;
+                p += 4;
+                g_10718570[id].Load(a, b, f);
+            } else {
+                if (id >= 32)
+                    COM_message("ini\\geff.txt item index out of range");
+                p += 128;
+            }
+            i++;
+        } while (i < n);
     }
     INI_release(ini);
 }

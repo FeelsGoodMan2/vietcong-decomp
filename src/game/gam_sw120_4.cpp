@@ -39,7 +39,7 @@ extern unsigned int g_10778328;
 extern char g_10778330;
 void GAM_FillEffList(HWND dlg);                     // 0x10138af0
 
-// STUB: GAME 0x10138bc0 register details
+// FUNCTION: GAME 0x10138bc0
 int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp)
 {
     char buf[1000];
@@ -61,16 +61,16 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
         SendMessageA(lb, LB_SETCURSEL, sel, 0);
         GAM_FillEffList(hwnd);
         SetFocus(lb);
-        break;
+        return 0;
     }
     case WM_COMMAND:
         switch (LOWORD(wp)) {
         case 1:
             EndDialog(hwnd, 1);
-            break;
+            return 0;
         case 2:
             EndDialog(hwnd, 0);
-            break;
+            return 0;
         case 0x3f6: {
             HWND h = GetDlgItem(hwnd, 0x3f6);
             int sel = SendMessageA(h, LB_GETCURSEL, 0, 0);
@@ -85,7 +85,7 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
                     count++;
                 }
             }
-            break;
+            goto done;
         }
         case 0x3f7: {
             HWND h = GetDlgItem(hwnd, 0x3f7);
@@ -93,11 +93,15 @@ int __stdcall GAM_10138bc0(HWND hwnd, unsigned int msg, unsigned int wp, long lp
             if (sel == -1)
                 sel = 0;
             g_10778324 = sel;
-            break;
+            goto done;
         }
+        default:
+            goto done;
         }
-        break;
+    default:
+        goto done;
     }
+    done:
     return 0;
 }
 

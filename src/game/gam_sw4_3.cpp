@@ -673,11 +673,14 @@ void c_GAM_optPage::SetOpt(unsigned int i, s_GAM_idVal *v, unsigned int n, unsig
     case 2: {
         s_GAM_slider s;
         GAM_ZeroMem(&s, sizeof(s));
-        s_GAM_idVal r = *v;
+        s_GAM_idVal r;
+        r.m_4 = v->m_4;
+        r.m_0 = v->m_0;
         s.m_14 = 1;
         s.m_0 = 1;
         s.m_18 = 1;
-        s.Set(r.m_0, r.m_4);
+        s.m_c = r.m_4;
+        s.m_8 = r.m_0;
         s.m_4 = 2;
         s.m_10 = cur;
         ((c_GAM_widW *)m_18c[i])->SetSlider(&s);

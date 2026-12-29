@@ -258,18 +258,25 @@ __forceinline c_GAM_netPl **GNET_GetFreePlayer()
     return 0;
 }
 
-// STUB: GAME 0x10151130 operand order of one fmul and one branch
+// FUNCTION: GAME 0x10151130
 int GAM_10151130(unsigned char *m, int skip)
 {
     if (skip)
         return 0x65;
-    c_GAM_netPl *p = GNET_SearchPl(*(int *)(m + 1));
-    if (p && p->m_f4) {
-        if (!p->m_260)
-            p->m_20 = 3;
-        else
-            GNET_PL_DoRecover(p);
-        return 0x65;
+    c_GAM_netPl *p;
+    unsigned int i;
+    for (i = 0; i < 64; i++) {
+        if (g_107ae9c8[i] && g_107ae9c8[i]->m_id == *(int *)(m + 1)) {
+            p = g_107ae9c8[i];
+            if (p->m_f4) {
+                if (!p->m_260)
+                    p->m_20 = 3;
+                else
+                    GNET_PL_DoRecover(p);
+                return 0x65;
+            }
+            break;
+        }
     }
     c_GAM_netPl **slot = GNET_GetFreePlayer();
     if (!slot) {
@@ -282,7 +289,7 @@ int GAM_10151130(unsigned char *m, int skip)
     p->m_268 = (float)((float)rand() * 3.05185094e-05f) * 2.5f + 0.4f;
     float a = (float)rand() * 3.05185094e-05f;
     p->m_264 = (float)rand() + a;   // the original does not scale the second one
-    for (int i = 0; i < 20; i++)
+    for (i = 0; i < 20; i++)
         p->m_2d28[i] = p->m_264 * p->m_268;
     p->m_id = *(int *)(m + 1);
     strcpy(p->m_28, (char *)m + 5);
