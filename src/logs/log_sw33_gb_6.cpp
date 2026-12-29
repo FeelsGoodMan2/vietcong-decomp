@@ -562,60 +562,62 @@ void ghiDoReceivingHeaders(GHIConnection *connection)
     }
 }
 
-// STUB: LOGS 0x1014eb10 original keeps zero in ebp
+// FUNCTION: LOGS 0x1014eb10
 int ghiProcessIncomingFileData(GHIConnection *connection, char *data, int len)
 {
     char *newline;
+    int appendLen;
     if (connection->chunkedTransfer) {
-    while (len > 0) {
-        if (connection->chunkReadingState == 0) {
-            newline = strchr(data, '\n');
-            if (newline) {
-            ghiAppendToChunkHeader(connection, data, newline - data - 1);
-            newline++;
-            len -= newline - data;
-            data = newline;
-            connection->chunkBytesLeft = ghiReadChunkSize(connection);
-            if (connection->chunkBytesLeft == -1) {
+        while (len > 0) {
+            if (connection->chunkReadingState == 0) {
+                newline = strchr(data, '\n');
+                if (newline) {
+                    ghiAppendToChunkHeader(connection, data, newline - data - 1);
+                    newline++;
+                    len -= newline - data;
+                    data = newline;
+                    connection->chunkBytesLeft = ghiReadChunkSize(connection);
+                    if (connection->chunkBytesLeft == -1) {
+                        connection->completed = 1;
+                        connection->result = 7;
+                        return 0;
+                    }
+                    if (connection->chunkBytesLeft == 0)
+                        connection->chunkReadingState = 3;
+                    else
+                        connection->chunkReadingState = 1;
+                } else {
+                    ghiAppendToChunkHeader(connection, data, len);
+                    return 1;
+                }
+            } else if (connection->chunkReadingState == 1) {
+                appendLen = connection->chunkBytesLeft < len ? connection->chunkBytesLeft : len;
+                if (!ghiAppendFileData(connection, data, appendLen))
+                    return 0;
+                data += appendLen;
+                len -= appendLen;
+                connection->chunkBytesLeft -= appendLen;
+                if (connection->chunkBytesLeft == 0)
+                    connection->chunkReadingState = 2;
+            } else if (connection->chunkReadingState == 2) {
+                newline = strchr(data, '\n');
+                if (newline == NULL)
+                    return 1;
+                newline++;
+                len -= newline - data;
+                data = newline;
+                connection->chunkHeader[0] = 0;
+                connection->chunkHeaderLen = 0;
+                connection->chunkBytesLeft = 0;
+                connection->chunkReadingState = 0;
+            } else if (connection->chunkReadingState == 3) {
                 connection->completed = 1;
-                connection->result = 7;
-                return 0;
-            }
-            connection->chunkReadingState = connection->chunkBytesLeft ? 1 : 3;
+                return 1;
             } else {
-                ghiAppendToChunkHeader(connection, data, len);
-                return 1;
-            }
-        } else if (connection->chunkReadingState == 1) {
-            int n = connection->chunkBytesLeft;
-            if (n >= len)
-                n = len;
-            if (!ghiAppendFileData(connection, data, n))
                 return 0;
-            data += n;
-            len -= n;
-            connection->chunkBytesLeft -= n;
-            if (!connection->chunkBytesLeft)
-                connection->chunkReadingState = 2;
-        } else if (connection->chunkReadingState == 2) {
-            newline = strchr(data, '\n');
-            if (!newline)
-                return 1;
-            newline++;
-            len -= newline - data;
-            data = newline;
-            connection->chunkHeader[0] = 0;
-            connection->chunkHeaderLen = 0;
-            connection->chunkBytesLeft = 0;
-            connection->chunkReadingState = 0;
-        } else if (connection->chunkReadingState == 3) {
-            connection->completed = 1;
-            return 1;
-        } else {
-            return 0;
+            }
         }
-    }
-    return 1;
+        return 1;
     }
     return ghiAppendFileData(connection, data, len);
 }

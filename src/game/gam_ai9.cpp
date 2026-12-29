@@ -323,17 +323,16 @@ void GAM_PLSCR_Add(char *name, int id)
     COM_message("Player script init failed [%s]", name);
 }
 
-// STUB: GAME 0x101aa320 register choice in the search loop
+// FUNCTION: GAME 0x101aa320
 void GAM_PLSCR_Release(int id)
 {
     for (unsigned int i = 0; i < g_1080d454; i++) {
         if (g_10802e18[i]->m_18 == id) {
-            c_GAM_plScr *p = g_10802e18[i];
-            if (p) {
+            if (g_10802e18[i]) {
+                c_GAM_plScr *p = g_10802e18[i];
                 p->Free();
-                c_GAM_plScr *q = p;
-                if (q)
-                    HeapFree(g_1077774c, 0, q);
+                if (p)
+                    HeapFree(g_1077774c, 0, p);
                 g_10802e18[i] = 0;
             }
             g_10802e18[i] = g_10802e18[g_1080d454 - 1];

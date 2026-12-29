@@ -157,22 +157,22 @@ static __forceinline void VOICE_Kill(s_SNDvoice *v)
     }
 }
 
-// STUB: LOGS 0x10118c80 complete logic (emutest OK); register and stack slot allocation
+// FUNCTION: LOGS 0x10118c80
 int LOG_10118c80(s_SNDplayer *p)
 {
     int more = 1;
     ulong count = 0;
     ulong now = LOG_10130d40();
     ulong i;
+    ulong id;
+    s_SNDqueued *e;
     if (p->m_fadeEnd > now) {
         p->m_vol = ((now - p->m_fadeStart) * p->m_volTo + (p->m_fadeEnd - now) * p->m_vol) / (p->m_fadeEnd - p->m_fadeStart);
         p->m_fadeStart = now;
     } else {
         p->m_vol = p->m_volTo;
     }
-    do {
-        ulong id;
-        s_SNDqueued *e;
+    while (1) {
         if (LOG_10130df0(p->m_tab, (int)&id, (int)&e))
             break;
         if (e->m_time <= now) {
@@ -182,7 +182,9 @@ int LOG_10118c80(s_SNDplayer *p)
             more = 0;
         }
         LOG_10130e30(p->m_tab, id);
-    } while (more);
+        if (!more)
+            break;
+    }
 
     s_SNDvoice *list[64];
     for (i = 0; i < g_10ff80e4; i++) {

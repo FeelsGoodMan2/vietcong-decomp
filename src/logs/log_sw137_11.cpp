@@ -43,16 +43,36 @@ static inline c_Vec3 CrossQ(const c_Vec3 &a, c_Vec3 b)
     return r;
 }
 
-// STUB: LOGS 0x100d71e0 vector temporaries of the inlined parts
+static __forceinline float LOG_DotV(c_Vec3 a, const c_Vec3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+static __forceinline c_Vec3 LOG_Mul(const c_Vec3 &d, float t)
+{
+    c_Vec3 r;
+    r.x = d.x * t;
+    r.y = d.y * t;
+    r.z = d.z * t;
+    return r;
+}
+
+static __forceinline c_Vec3 LOG_AddV(const c_Vec3 &d, const c_Vec3 &a)
+{
+    c_Vec3 r;
+    r.x = d.x + a.x;
+    r.y = d.y + a.y;
+    r.z = d.z + a.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100d71e0
 int LOG_100d71e0(c_Vec3 *a, c_Vec3 *b, c_Vec3 *c, c_Vec3 *d, c_Vec3 *hit, float *t)
 {
-    float s = DotQ(*a - *c, *d);
+    float s = LOG_DotV(*a - *c, *d);
     int sa;
     if (s > 0.0f)
         sa = 1;
     else
         sa = s < 0.0f ? 2 : 3;
-    s = DotQ(*b - *c, *d);
+    s = LOG_DotV(*b - *c, *d);
     int sb;
     if (s > 0.0f)
         sb = 1;
@@ -63,11 +83,12 @@ int LOG_100d71e0(c_Vec3 *a, c_Vec3 *b, c_Vec3 *c, c_Vec3 *d, c_Vec3 *hit, float 
     if (hit) {
         c_Vec3 dir = SubQ(*b, *a);
         float k = -(DotQ(SubQ(*a, *c), *d) / DotQ(dir, *d));
-        *hit = AlongQ(dir, k, *a);
+        *hit = LOG_AddV(LOG_Mul(dir, k), *a);
         if (t)
             *t = k;
     } else if (t) {
-        *t = -(DotQ(SubQ(*a, *c), *d) / DotQ(SubQ(*b, *a), *d));
+        c_Vec3 dir = SubQ(*b, *a);
+        *t = -(DotQ(SubQ(*a, *c), *d) / DotQ(dir, *d));
     }
     return 1;
 }

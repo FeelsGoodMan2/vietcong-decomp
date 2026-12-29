@@ -64,7 +64,44 @@ __forceinline void GAM_Basis(s_GAM_matW &m, const c_Vector3 &u, c_Vector3 d)
     r[2].v = d;
 }
 
-// STUB: GAME 0x100b8c80 x87 scheduling in basis setup
+static __forceinline void Set3(float *v, float a, float b, float c)
+{
+    v[0] = a;
+    v[1] = b;
+    v[2] = c;
+}
+
+static __forceinline c_Vector3 GAM_CrossUD(const c_Vector3 &u, c_Vector3 d)
+{
+    c_Vector3 r;
+    r.x = d.z * u.y - d.y * u.z;
+    r.y = d.x * u.z - d.z * u.x;
+    r.z = d.y * u.x - d.x * u.y;
+    return r;
+}
+
+static __forceinline void GAM_BasisUD(s_GAM_matW &m, const c_Vector3 &u, const c_Vector3 &d)
+{
+    c_Vector3 c = GAM_CrossUD(u, d);
+    m.m[0][3] = 0;
+    m.m[1][3] = 0;
+    m.m[2][3] = 0;
+    m.m[3][0] = 0;
+    m.m[3][1] = 0;
+    m.m[3][2] = 0;
+    m.m[3][3] = 1.0f;
+    m.m[0][0] = c.x;
+    m.m[0][1] = c.y;
+    m.m[0][2] = c.z;
+    m.m[1][0] = u.x;
+    m.m[1][1] = u.y;
+    m.m[1][2] = u.z;
+    m.m[2][0] = d.x;
+    m.m[2][1] = d.y;
+    m.m[2][2] = d.z;
+}
+
+// FUNCTION: GAME 0x100b8c80
 int GAM_FxDrawC(s_GAM_fxC *o)
 {
     s_GAM_skePose pose;
@@ -76,11 +113,9 @@ int GAM_FxDrawC(s_GAM_fxC *o)
     pose.m_0.y = b->m_c.y;
     pose.m_0.z = b->m_c.z - b->m_8->m_c;
     pose.m_18 = b->m_8->m_c;
-    GAM_Basis(m, o->m_14, o->m_20);
+    GAM_BasisUD(m, o->m_14, o->m_20);
     GAM_MatDecompose(&m, &rx, &ry, &rz, &kx, &ky, &kz, &tx, &ty, &tz);
-    pose.m_c[0] = rx;
-    pose.m_c[1] = ry;
-    pose.m_c[2] = rz;
+    Set3(pose.m_c, rx, ry, rz);
     pose.m_1c = 1;
     switch (o->m_74) {
     case 0:
@@ -110,7 +145,7 @@ int GAM_FxDrawC(s_GAM_fxC *o)
     return 0;
 }
 
-// STUB: GAME 0x100bb920 x87 scheduling in basis setup
+// FUNCTION: GAME 0x100bb920
 int GAM_FxDrawD(s_GAM_fxD *o)
 {
     s_GAM_skePose pose;
@@ -122,11 +157,9 @@ int GAM_FxDrawD(s_GAM_fxD *o)
     pose.m_0.y = b->m_c.y;
     pose.m_0.z = b->m_c.z - b->m_8->m_c;
     pose.m_18 = b->m_8->m_c;
-    GAM_Basis(m, o->m_14, o->m_20);
+    GAM_BasisUD(m, o->m_14, o->m_20);
     GAM_MatDecompose(&m, &rx, &ry, &rz, &kx, &ky, &kz, &tx, &ty, &tz);
-    pose.m_c[0] = rx;
-    pose.m_c[1] = ry;
-    pose.m_c[2] = rz;
+    Set3(pose.m_c, rx, ry, rz);
     pose.m_1c = 1;
     switch (o->m_74) {
     case 0:
@@ -157,3 +190,4 @@ int GAM_FxDrawD(s_GAM_fxD *o)
     o->m_4->Draw(&pose);
     return 0;
 }
+

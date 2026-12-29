@@ -179,7 +179,7 @@ found:
     return pos;
 }
 
-// STUB: GAME 0x1000e670 register choice in the list growth
+// FUNCTION: GAME 0x1000e670
 int c_GAM_listInner::Insert(int pos, const c_GAM_flag01 &s)
 {
     if (!((c_GAM_str *)&s)->Func_10003e00())
@@ -194,7 +194,8 @@ int c_GAM_listInner::Insert(int pos, const c_GAM_flag01 &s)
     if ((unsigned int)pos > m_120.m_08)
         pos = m_120.m_08;
     if (!m_120.Insert(e, pos)) {
-        if (!m_120.Resize(m_120.m_04 + 0x1000, 1))
+        unsigned int cap = m_120.m_04;
+        if (!m_120.Resize(cap + 0x1000, 1))
             return -1;
         m_120.Insert(e, pos);
     }

@@ -71,7 +71,7 @@ public:
     int m_1b0[13];                  // +0x1b0
 };
 
-// STUB: GAME 0x1013d160 register choice in the last loop
+// FUNCTION: GAME 0x1013d160
 void c_GAM_joinMenu::Func_1013d160()
 {
     m_0 = 3;
@@ -102,12 +102,13 @@ void c_GAM_joinMenu::Func_1013d160()
         m_18 = 0;
     }
     g_1020daf0 = 20;
-    for (unsigned int k = 0; k < 20; k++) {
+    int *out = g_1020daf4;
+    for (unsigned int k = 0; k < 20; k++, out++) {
         s_GAM_spawn *s = &g_10797df0[GAM_ActiveSide()][m_14];
         int id = GAM_WeapId(s, s->m_14[k]);
-        g_1020daf4[k] = id;
+        *out = id;
         if (id && g_10830024[id] && g_10830024[id]->m_74 == 10 && !g_107ad074)
-            g_1020daf4[k] = 0;
+            *out = 0;
     }
     g_1020daf4[2] = m_18;
     GAM_ApplyLoadout(1);

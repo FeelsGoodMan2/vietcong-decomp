@@ -611,20 +611,32 @@ int GAM_1002c6f0(HWND dlg)
     return 1;
 }
 
-// STUB: GAME 0x10090de0 31.1% register allocation and error-exit sharing
+static __forceinline void ED_SlotRemove(unsigned int i)
+{
+    if (g_1022fc94[i]->m_8)
+        g_1022fc70.Detach(g_1022fc94[i]->m_8);
+    g_1022fc94[i]->Prop(0x63, 0, 0);
+    g_1022fc94[i] = 0;
+}
+
+// FUNCTION: GAME 0x10090de0
 int GAM_10090de0(FILE *f)
 {
     unsigned int num;
+    unsigned int id;                            // length of the name first, then the slot
+    unsigned int parentIdx;
+    int type;
+    s_ED_sel sel;
+
     if (fread(&num, 1, 4, f) < 4)
         return 0;
 
     unsigned int *map = (unsigned int *)HeapAlloc(g_1077774c, 0, num * 4);
-    unsigned int *mp = map;
-    unsigned int nameLen;
+    unsigned int n = 0;
 
-    while (fread(&nameLen, 1, 4, f) >= 4) {
-        if (nameLen > 0) {
-            if (fread(g_1054cbbc, 1, nameLen, f) < nameLen) {
+    while (fread(&id, 1, 4, f) >= 4) {
+        if (id > 0) {
+            if (id > fread(g_1054cbbc, 1, id, f)) {
                 if (map)
                     HeapFree(g_1077774c, 0, map);
                 return 0;
@@ -633,14 +645,13 @@ int GAM_10090de0(FILE *f)
             g_1054cbbc[0] = 0;
         }
 
-        int type;
         if (fread(&type, 1, 4, f) < 4) {
             if (map)
                 HeapFree(g_1077774c, 0, map);
             return 0;
         }
 
-        unsigned int id = g_1022fc70.AddSlot(0);
+        id = g_1022fc70.AddSlot(0);
         if (!id) {
             if (map)
                 HeapFree(g_1077774c, 0, map);
@@ -649,29 +660,25 @@ int GAM_10090de0(FILE *f)
 
         int oldFlag = g_1054dac4;
         g_1054dac4 = 1;
-        if (!g_1022fc94[id]->Load(id, type, g_1054cbbc, 0)) {
+        s_ED_slot *slot = g_1022fc94[id];
+        if (!slot->Load(id, type, g_1054cbbc, 0)) {
             g_1054dac4 = oldFlag;
-            if (g_1022fc94[id]->m_8)
-                g_1022fc70.Detach(g_1022fc94[id]->m_8);
-            g_1022fc94[id]->Prop(0x63, 0, 0);
-            g_1022fc94[id] = 0;
+            ED_SlotRemove(id);
             if (map)
                 HeapFree(g_1077774c, 0, map);
             return 0;
         }
 
-        if (!GAM_10090940(f, g_1022fc94[id]->m_8)) {
-            if (g_1022fc94[id]->m_8)
-                g_1022fc70.Detach(g_1022fc94[id]->m_8);
-            g_1022fc94[id]->Prop(0x63, 0, 0);
-            g_1022fc94[id] = 0;
+        slot = g_1022fc94[id];
+        if (!GAM_10090940(f, slot->m_8)) {
+            ED_SlotRemove(id);
             if (map)
                 HeapFree(g_1077774c, 0, map);
             return 0;
         }
 
-        *mp++ = id;
-        unsigned int parentIdx;
+        map[n] = id;
+        n++;
         if (fread(&parentIdx, 1, 4, f) < 4) {
             if (map)
                 HeapFree(g_1077774c, 0, map);
@@ -684,7 +691,6 @@ int GAM_10090de0(FILE *f)
 
         g_1054dac4 = oldFlag;
         g_1022fc70.UniqueName(id, 0);
-        s_ED_sel sel;
         sel.m_0 = id;
         sel.m_4 = 0;
         g_1022fc70.Add(&sel);

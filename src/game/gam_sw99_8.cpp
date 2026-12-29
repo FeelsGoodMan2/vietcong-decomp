@@ -62,44 +62,67 @@ static __forceinline void GAM_SrvLog()
     }
 }
 
-// STUB: GAME 0x1014e340 stack slot allocation
-void GNET_SRV_AddClient(void *msg)
+struct s_GAM_clns12 {
+    int m_num;
+    int _04;
+    s_GAM_cln12 m_c[1];
+};
+
+static __forceinline s_GAM_clns12 *GAM_Clns()
 {
-    s_GAM_joinMsg *m = (s_GAM_joinMsg *)msg;
-    GAM_10003180("Add client: %d", m->m_8);
-    sprintf(g_107ad6e0, "add cln: %d srvcon: %d", m->m_8, m->m_c);
-    GAM_SrvLog();
-    g_107bde00[g_107bddf8].m_0 = m->m_8;
-    g_107bde00[g_107bddf8].m_4 = m->m_c;
-    ((c_GAM_link *)&g_107bde00[g_107bddf8].m_8)->Init((void *)g_1020da80, m->m_8, 1);
-    g_107bde00[g_107bddf8].m_4c = 0;
-    g_107bddf8++;
-    char name[0x80];
-    s_GAM_joinEv ev;
-    ev.m_c = name;
-    ev.m_0 = 0x64;
-    ev.m_4 = m->m_8;
-    ev.m_8 = m->m_c;
-    if (m->m_10 & 1) {
-        if (m->m_14 == 2)
-            ev.m_10 = 2;
-        else
-            ev.m_10 = 0;
-    } else {
-        if (m->m_14 == 2)
-            COM_message("Join logic error");
-        ev.m_10 = 1;
-    }
+    return (s_GAM_clns12 *)&g_107bddf8;
+}
+
+static __forceinline void GAM_ClnName(int id, char *name)
+{
     s_NetAddress a;
     memset(&a, 0, sizeof(a));
     a.m_0 = 0x10;
     a.m_8 = name;
     a.m_c = 0x80;
-    unsigned int err = NET_GetClientAddress((void *)g_1020da80, (void *)m->m_8, &a);
+    unsigned int err = NET_GetClientAddress((void *)g_1020da80, (void *)id, &a);
     if (err != 0 && err != 0x10b && err != 0xa) {
         name[0] = 'X';
         name[1] = 0;
     }
+}
+
+// FUNCTION: GAME 0x1014e340
+void GNET_SRV_AddClient(void *msg)
+{
+    s_GAM_joinMsg *m = (s_GAM_joinMsg *)msg;
+    s_GAM_joinEv ev;
+    char name[0x80];
+    GAM_10003180("Add client: %d", m->m_8);
+    sprintf(g_107ad6e0, "add cln: %d srvcon: %d", m->m_8, m->m_c);
+    GAM_SrvLog();
+    GAM_Clns()->m_c[GAM_Clns()->m_num].m_0 = m->m_8;
+    GAM_Clns()->m_c[GAM_Clns()->m_num].m_4 = m->m_c;
+    ((c_GAM_link *)&GAM_Clns()->m_c[GAM_Clns()->m_num].m_8)->Init((void *)g_1020da80, m->m_8, 1);
+    GAM_Clns()->m_c[GAM_Clns()->m_num].m_4c = 0;
+    GAM_Clns()->m_num++;
+    ev.m_0 = 0x64;
+    ev.m_4 = m->m_8;
+    ev.m_8 = m->m_c;
+    ev.m_c = name;
+    if (m->m_10 & 1) {
+        switch (m->m_14) {
+        case 2:
+            ev.m_10 = 2;
+            break;
+        default:
+            ev.m_10 = 0;
+            break;
+        }
+    } else {
+        switch (m->m_14) {
+        case 2:
+            COM_message("Join logic error");
+            break;
+        }
+        ev.m_10 = 1;
+    }
+    GAM_ClnName(m->m_8, name);
     g_1071d050.Call((int)&ev);
     GAM_SrvDlgUpdate();
 }

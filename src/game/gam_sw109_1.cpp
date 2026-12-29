@@ -420,7 +420,7 @@ void GAM_PL_CreateDefaultPlayer(int a)
     }
 }
 
-// STUB: GAME 0x10190490 register choice and scheduling
+// FUNCTION: GAME 0x10190490
 void GAM_PL_CreateCustomePlayer(int a)
 {
     char path[256];
@@ -432,15 +432,16 @@ void GAM_PL_CreateCustomePlayer(int a)
     unsigned short name[256];
     s_GAM_plParW par;
     par.m_0 = 0;
+    par.m_4 = a ? 2 : 1;
     par.m_20 = path;
-    par.m_4 = (a != 0) + 1;
     par.m_18 = "player";
     par.m_1c = UNI_AnsiToUni("player", name);
     s_GAM_node109 *n;
     GAM_NEWNODE109(n)
-    GAM_PLACENODE109(n)
+    SetNodePos(par.m_28, g_10800a38.m_pos);
+    SetNodeYaw(par.m_28, (float)atan2(g_10800a5c.x, g_10800a5c.y));
     memset(par.m_2c, 0, sizeof(par.m_2c));
-    par.m_10 = a != 0;
+    par.m_10 = a ? 1 : 0;
     par.m_2c[0] = 0;
     par.m_2c[1] = 0;
     par.m_2c[2] = 1;

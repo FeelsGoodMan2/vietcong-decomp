@@ -76,7 +76,44 @@ struct s_GAM_fxA {
     c_Vector3 m_128;                // up
 };
 
-// STUB: GAME 0x100b3220 stack slots of the pose and matrix
+static __forceinline void GAM_Set3(float *d, float x, float y, float z)
+{
+    d[0] = x;
+    d[1] = y;
+    d[2] = z;
+}
+
+static __forceinline c_Vector3 GAM_CrossA(const c_Vector3 &u, c_Vector3 d)
+{
+    c_Vector3 r;
+    r.x = d.z * u.y - d.y * u.z;
+    r.y = d.x * u.z - d.z * u.x;
+    r.z = d.y * u.x - d.x * u.y;
+    return r;
+}
+
+static __forceinline void GAM_BasisA(s_GAM_matW &m, const c_Vector3 &u, const c_Vector3 &d)
+{
+    c_Vector3 c = GAM_CrossA(u, d);
+    m.m[0][3] = 0;
+    m.m[1][3] = 0;
+    m.m[2][3] = 0;
+    m.m[3][0] = 0;
+    m.m[3][1] = 0;
+    m.m[3][2] = 0;
+    m.m[3][3] = 1.0f;
+    m.m[0][0] = c.x;
+    m.m[0][1] = c.y;
+    m.m[0][2] = c.z;
+    m.m[1][0] = u.x;
+    m.m[1][1] = u.y;
+    m.m[1][2] = u.z;
+    m.m[2][0] = d.x;
+    m.m[2][1] = d.y;
+    m.m[2][2] = d.z;
+}
+
+// FUNCTION: GAME 0x100b3220
 int GAM_FxDrawA(s_GAM_fxA *o)
 {
     s_GAM_skePose pose;
@@ -86,7 +123,11 @@ int GAM_FxDrawA(s_GAM_fxA *o)
         pose.m_0.y = o->m_e0->m_c.y - o->m_e0->m_8->m_c * o->m_11c.y;
         pose.m_0.z = o->m_e0->m_c.z - o->m_e0->m_8->m_c;
         pose.m_18 = o->m_e0->m_8->m_c;
-        GAM_Angles(pose, o->m_11c, o->m_128);
+        s_GAM_matW m;
+        float rx, ry, rz, px, py, pz, sx, sy, sz;
+        GAM_BasisA(m, o->m_11c, o->m_128);
+        GAM_MatDecompose(&m, &rx, &ry, &rz, &px, &py, &pz, &sx, &sy, &sz);
+        GAM_Set3(pose.m_c, rx, ry, rz);
         pose.m_1c = 1;
         pose.m_20[0].m_idx = 1;
         pose.m_20[0].m_a = 0;

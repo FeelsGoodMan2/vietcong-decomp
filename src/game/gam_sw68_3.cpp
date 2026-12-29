@@ -260,22 +260,26 @@ public:
     float m_63c;                            // +0x63c
 };
 
-// STUB: GAME 0x10172a60 scheduling after pow, evaluation order of the animation index
+// FUNCTION: GAME 0x10172a60
 float c_GAM_player::GetViewRy()
 {
     if (m_14) {
         COM_message("c_GAM_player::GetViewRy: undefined status");
         return 0.0f;
     }
-    float s = (float)(pow((float)fabs(m_318), 0.7) * m_318);
-    float t, f;
-    int from, to;
+    float t = (float)fabs(m_318);
+    float s = (float)pow(t, 0.7);
+    s *= m_318;
+    float f;
+    int to, from;
     if (m_310 > 0) {
-        t = (float)pow(m_314 / GAM_AnimLen(g_10804014[m_628][GetAnimId(m_310 - 1)]), 0.4f);
+        int w = m_628;
+        int id = GetAnimId(m_310 - 1);
+        t = (float)pow(m_314 / GAM_AnimLen(g_10804014[w][id]), 0.4f);
         f = 1.0f - t;
     }
     if (m_310 == 0) {
-        from = to = (int)m_328;
+        to = from = (int)m_328;
         f = 1.0f;
         t = 0.0f;
     } else switch (m_310) {

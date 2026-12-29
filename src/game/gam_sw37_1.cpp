@@ -29,12 +29,20 @@ extern c_GAM_1071bbe8 *g_1071bbe8;
 
 inline c_GAM_node *GAM_PickParent(c_GAM_node **p) { return p ? g_1071bbe8->m_c : *p; }
 
-// STUB: GAME 0x100ead10 only an address trick gives the match: the original takes the address of a copy of text
+static __forceinline void GAM_GetParent(c_GAM_1071bbe8 *g, c_GAM_node **out)
+{
+    if (out)
+        *out = g->m_c;
+}
+
+// FUNCTION: GAME 0x100ead10
 void GAM_100ead10(int a, unsigned short *text, unsigned short *cap)
 {
     if (g_1071bbe8) {
         if (text && cap) {
-            c_GAM_nodeOwner *o = GAM_PickParent((c_GAM_node **)&text)->GetOwnerRef();
+            c_GAM_node *n;
+            GAM_GetParent(g_1071bbe8, &n);
+            c_GAM_nodeOwner *o = n->GetOwnerRef();
             GAM_MsgBox((c_GAM_wnd5 *)o, text, cap, 1, 0);
             o->Release();
         }

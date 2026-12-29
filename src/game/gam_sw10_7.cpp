@@ -379,7 +379,14 @@ public:
     int m_104, m_108, m_10c, m_110, m_114, m_118, m_11c, m_120, m_124, m_128;
 };
 
-// STUB: GAME 0x1000c7c0 order of the two selection branches in the drag case
+static __forceinline int GUI_EditHasSel(c_GUI_edit *e)
+{
+    if (e->m_10c == e->m_110 && e->m_10c == 0)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: GAME 0x1000c7c0
 void c_GUI_edit::OnMouse(int msg, s_GUI_pt *p, unsigned long w, int d)
 {
     switch (msg) {
@@ -416,12 +423,12 @@ void c_GUI_edit::OnMouse(int msg, s_GUI_pt *p, unsigned long w, int d)
             int old = m_108;
             int i = HitTest(p->x - m_128);
             if (old != i) {
-                if (m_10c == m_110 && m_10c == 0) {
-                    SetCaret(i);
-                    SetSel(old, i);
-                } else {
+                if (GUI_EditHasSel(this)) {
                     SetCaret(i);
                     SetSel(-1, i);
+                } else {
+                    SetCaret(i);
+                    SetSel(old, i);
                 }
                 Redraw();
             }

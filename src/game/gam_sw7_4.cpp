@@ -10,29 +10,13 @@ public:
     int IsTextKey(unsigned int vk);
 };
 
-// STUB: GAME 0x10011710 redundant movsx before and eax,1 folded, moves the tail
+// FUNCTION: GAME 0x10011710
 int c_GUI_edit7::IsTextKey(unsigned int vk)
 {
+    char state;
     if ((GetKeyState(0xa2) & 0x8000) || (GetKeyState(0xa3) & 0x8000) || (GetKeyState(0xa4) & 0x8000) || (GetKeyState(0xa5) & 0x8000))
         return 0;
     switch (vk) {
-    case 0x60:
-    case 0x61:
-    case 0x62:
-    case 0x63:
-    case 0x64:
-    case 0x65:
-    case 0x66:
-    case 0x67:
-    case 0x68:
-    case 0x69:
-    {
-        int r = (char)GetKeyState(0x90);
-        r &= 1;
-        return r;
-    }
-    default:
-        return 1;
     case 0x8:
     case 0x9:
     case 0xd:
@@ -87,7 +71,22 @@ int c_GUI_edit7::IsTextKey(unsigned int vk)
     case 0xfc:
     case 0xfd:
         return 0;
+    case 0x60:
+    case 0x61:
+    case 0x62:
+    case 0x63:
+    case 0x64:
+    case 0x65:
+    case 0x66:
+    case 0x67:
+    case 0x68:
+    case 0x69:
+        state = (char)GetKeyState(0x90);
+        if (state & 1)
+            return 1;
+        return 0;
     }
+    return 1;
 }
 
 struct s_GUI_pos { int x, y; };
@@ -391,28 +390,32 @@ public:
     int CalcSizes();
 };
 
-// STUB: GAME 0x1000bc10 width array spilled instead of living in ebp
+// FUNCTION: GAME 0x1000bc10
 int c_GUI_table7::CalcSizes()
 {
+    int id;
+    s_GUI_row7 *it;
+    unsigned int a, b;
+    unsigned int i, row, h;
+    unsigned int *w;
     int changed = 0;
-    unsigned int *w = (unsigned int *)HeapAlloc(g_1077774c, 0, m_f8 * 4);
-    for (unsigned int k = 0; k < m_f8; k++)
-        w[k] = m_10c[k];
-    for (unsigned int row = 0; row < m_f4; row++) {
-        int id;
-        s_GUI_row7 *it;
+    w = (unsigned int *)HeapAlloc(g_1077774c, 0, m_f8 * 4);
+    for (i = 0; i < m_f8; i++)
+        w[i] = m_10c[i];
+    for (row = 0; row < m_f4; row++) {
         if (!TAB_GetAt(m_f0, row, &id, &it)) {
-            unsigned int h = 0;
-            for (unsigned int i = 0; i < m_f8; i++) {
-                unsigned int a, b;
+            h = 0;
+            for (i = 0; i < m_f8; i++) {
                 if (it->m_14[i].m_0)
                     it->m_14[i].m_0->GetSize((int *)&a, (int *)&b);
                 else {
                     a = 0;
                     b = 0;
                 }
-                if (!m_10c[i] && w[i] < a)
-                    w[i] = a;
+                if (!m_10c[i]) {
+                    if (w[i] < a)
+                        w[i] = a;
+                }
                 if (h < b)
                     h = b;
             }
@@ -428,8 +431,8 @@ int c_GUI_table7::CalcSizes()
             TAB_Release(m_f0, id);
         }
     }
-    for (unsigned int m = 0; m < m_f8; m++) {
-        if (m_110[m] != w[m]) {
+    for (i = 0; i < m_f8; i++) {
+        if (m_110[i] != w[i]) {
             changed = 1;
             break;
         }

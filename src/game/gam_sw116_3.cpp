@@ -114,7 +114,32 @@ int GAM_FxRayB(s_GAM_fxB *o, c_Vector3 *p, c_Vector3 *d)
     return 0;
 }
 
-// STUB: GAME 0x100b5f10 x87 scheduling in basis setup
+static __forceinline void Set3(float *v, float a, float b, float c)
+{
+    v[0] = a;
+    v[1] = b;
+    v[2] = c;
+}
+
+static __forceinline void GAM_BasisB(s_GAM_matW &m, const c_Vector3 &u, c_Vector3 d)
+{
+    s_GAM_row *r = (s_GAM_row *)&m;
+    c_Vector3 c = V_Cross(u, d);
+    r[0].w = 0;
+    r[1].w = 0;
+    r[2].w = 0;
+    r[3].v.x = 0;
+    r[3].v.y = 0;
+    r[3].v.z = 0;
+    r[3].w = 1.0f;
+    r[0].v.x = c.x;
+    r[0].v.y = c.y;
+    r[0].v.z = c.z;
+    r[1].v = u;
+    r[2].v = d;
+}
+
+// FUNCTION: GAME 0x100b5f10
 int GAM_FxDrawB(s_GAM_fxB *o)
 {
     s_GAM_skePose pose;
@@ -126,11 +151,9 @@ int GAM_FxDrawB(s_GAM_fxB *o)
     pose.m_0.y = b->m_c.y - b->m_8->m_c * o->m_14.y;
     pose.m_0.z = b->m_c.z - b->m_8->m_c;
     pose.m_18 = b->m_8->m_c;
-    GAM_Basis(m, o->m_14, o->m_20);
+    GAM_BasisB(m, o->m_14, o->m_20);
     GAM_MatDecompose(&m, &rx, &ry, &rz, &kx, &ky, &kz, &tx, &ty, &tz);
-    pose.m_c[0] = rx;
-    pose.m_c[1] = ry;
-    pose.m_c[2] = rz;
+    Set3(pose.m_c, rx, ry, rz);
     pose.m_1c = 1;
     switch (o->m_74) {
     case 0:
@@ -150,8 +173,8 @@ int GAM_FxDrawB(s_GAM_fxB *o)
         pose.m_20[0].m_idx = 4;
         break;
     }
-    pose.m_20[0].m_b = 1.0f;
     pose.m_20[0].m_a = o->m_58 * o->m_50;
+    pose.m_20[0].m_b = 1.0f;
     ((c_GAM_skeScene *)o->m_4)->Draw(&pose);
     return 0;
 }

@@ -5043,11 +5043,16 @@ void c_GAM_mat10::SetPair(int i, int j, float v)
 int g_106c4e38;
 char *GAM_10139390();                               // 0x10139390
 
-// STUB: GAME 0x10079b90 import call takes the helper's args left on the stack (deferred pop)
+static __forceinline void BuildLevelOct(int a, int flags)
+{
+    COL_BuildOCT_from_NOD_2(GAM_10139390(), 0, a, flags);
+    COL_OCT_Fill_ColMats();
+}
+
+// FUNCTION: GAME 0x10079b90
 void GAM_BuildOct(int a)
 {
-    COL_BuildOCT_from_NOD_2(GAM_10139390(), 0, a, g_106c4e38);
-    COL_OCT_Fill_ColMats();
+    BuildLevelOct(a, g_106c4e38);
 }
 
 class c_GAM_efe70 {

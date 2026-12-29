@@ -616,7 +616,43 @@ void CNS_KeyPressed(int c)
     }
 }
 
-// STUB: LOGS 0x10042310 mov eax,esi before cmp
+static __forceinline void HistoryBack()
+{
+    int i, old;
+    if (!g_1036ce90)
+        return;
+    old = g_1036d044;
+    for (i = 1; i < g_1036d03c; i++) {
+        if (g_1036d044 == g_1036ca70) {
+            g_1036d044 = old;
+            return;
+        }
+        g_1036d044 = (g_1036d044 + 99) % 100;
+    }
+    if (g_1036d044 == g_1036ca70) {
+        g_1036d044 = old;
+        return;
+    }
+    if (g_1036ca6c == 1 && g_1036d04c >= g_1036d03c)
+        g_1036d044 = (g_1036d044 + 2) % 100;
+}
+
+static __forceinline void HistoryNext()
+{
+    int i, n;
+    if (!g_1036ce90)
+        return;
+    n = g_1036d03c;
+    if (g_1036ca6c == 1)
+        n = g_1036d03c - 2;
+    for (i = 1; i < n; i++) {
+        if (g_1036d044 == g_1036ce98)
+            break;
+        g_1036d044 = (g_1036d044 + 1) % 100;
+    }
+}
+
+// FUNCTION: LOGS 0x10042310
 void CNS_KeyDown(int k)
 {
     int i;
@@ -629,8 +665,13 @@ void CNS_KeyDown(int k)
         CNS_KeyPressed(' ');
     } else if (k == VK_BACK) {
         if (g_1036d040 > 0) {
-            for (i = g_1036d040; i < g_1036ca74; i++)
-                g_1036d5e4[i - 1] = g_1036d5e4[i];
+            i = g_1036d040;
+            if (g_1036d040 < g_1036ca74) {
+                do {
+                    g_1036d5e4[i - 1] = g_1036d5e4[i];
+                    i++;
+                } while (i < g_1036ca74);
+            }
             g_1036d040--;
             g_1036ca74--;
         }
@@ -664,9 +705,9 @@ void CNS_KeyDown(int k)
             g_1036d040 = g_1036ca74 = 0;
         }
     } else if (k == VK_PRIOR) {
-        LookBack();
+        HistoryBack();
     } else if (k == VK_NEXT) {
-        LookNext();
+        HistoryNext();
     }
 }
 

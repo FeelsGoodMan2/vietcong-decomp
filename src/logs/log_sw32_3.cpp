@@ -718,21 +718,23 @@ void COM_WP_Blocker_Release(s_COM_wp_blocker *b)
     BLK_Free(b);
 }
 
-// STUB: LOGS 0x10134290 stack slot order
+// FUNCTION: LOGS 0x10134290
 void s_COM_wp_blocker::M_10134290()
 {
     unsigned short id[100];
     s_sphere t;
     unsigned long n = 100;
     unsigned int i;
+    unsigned short k;
+    float rr;
     switch (m_type) {
     case 4: {
         WPH.GetInRange((s_sphere *)m_p, id, &n);
         t.m_r = 0.3f;
-        float rr = ((s_sphere *)m_p)->m_r;
+        rr = ((s_sphere *)m_p)->m_r;
         rr *= rr;
         for (i = 0; i < n; i++) {
-            unsigned short k = id[i];
+            k = id[i];
             c_Vector3 p = g_110a6508[k].GetPos();
             p.z += 0.5f;
             if (VDistSq(p, ((s_sphere *)m_p)->m_pos) < rr) {
@@ -752,7 +754,7 @@ void s_COM_wp_blocker::M_10134290()
         WPH.GetInRange(&t, id, &n);
         t.m_r = 0.3f;
         for (i = 0; i < n; i++) {
-            unsigned short k = id[i];
+            k = id[i];
             t.m_pos = g_110a6508[k].GetPos();
             t.m_pos.z += 0.6f;
             if (PHS_ObjectBboxSphereCollision((c_PHS_do *)m_p, &t)) {

@@ -127,62 +127,69 @@ public:
     s_GAM_hit122 m_1e4[8];
 };
 
-// STUB: GAME 0x10168e30 frame layout
+struct s_GAM_useMsg122 {
+    unsigned char m_type;
+    unsigned char m_item;
+    unsigned char _02[18];
+};
+
+// FUNCTION: GAME 0x10168e30
 int c_GAM_srvInv::Check(int type)
 {
-    unsigned int i = 0;
     if (g_10777d28 != 1 || !m_0 || !m_0->m_f4 || m_0->m_f4->m_4 == 3)
         return 1;
-    if (type == 0x32) {
-        if (m_194[23]) {
-            m_194[23]--;
-            m_1dc = 0;
+    switch (type) {
+    default: {
+        if (g_106bf1c8[type].m_0)
             return 1;
-        }
-        if (m_1dc > 2.0f) {
-            s_GAM_typeMsg122 msg;
-            msg.m_type = 7;
-            msg.m_item = (unsigned char)m_slots[5].m_id;
-            g_107793b0.Send(m_0->m_id, &msg, 2, 0);
+        for (unsigned int i = 0; i < 20; i++) {
+            if (m_slots[i].m_id && GAM_100cd610(m_slots[i].m_id, 0) == type) {
+                s_GAM_slot122 *s = &m_slots[i];
+                int id = s->m_id;
+                if (id) {
+                    if (m_1e0 == 8)
+                        DropOld(0);
+                    m_1e4[m_1e0].m_id = id;
+                    m_1e4[m_1e0].m_4 = 0;
+                }
+                if (m_slots[i].m_c < 10.0f) {
+                    s_GAM_wpDef122 *w = (s_GAM_wpDef122 *)g_10830024[s->m_id];
+                    int a = w->m_aa;
+                    m_194[a] += w->m_a8;
+                    if (m_194[a] > g_1082f958[a].m_max)
+                        m_194[a] = g_1082f958[a].m_max;
+                }
+                memset(s, 0, sizeof(*s));
+                return 1;
+            }
         }
         return 0;
     }
-    if (type == 0x3b) {
-        if (m_194[19]) {
-            m_194[19]--;
-            m_1dc = 0;
-            return 1;
+    case 0x3b:
+        if (m_194[19] == 0) {
+            if (m_1dc > 2.0f) {
+                s_GAM_useMsg122 msg;
+                msg.m_type = 6;
+                msg.m_item = (unsigned char)m_slots[4].m_id;
+                g_107793b0.Send(m_0->m_id, &msg, 2, 0);
+            }
+            return 0;
         }
-        if (m_1dc > 2.0f) {
-            s_GAM_typeMsg122 msg;
-            msg.m_type = 6;
-            msg.m_item = (unsigned char)m_slots[4].m_id;
-            g_107793b0.Send(m_0->m_id, &msg, 2, 0);
+        m_194[19]--;
+        break;
+    case 0x32:
+        if (m_194[23] == 0) {
+            if (m_1dc > 2.0f) {
+                s_GAM_useMsg122 msg;
+                msg.m_type = 7;
+                msg.m_item = (unsigned char)m_slots[5].m_id;
+                g_107793b0.Send(m_0->m_id, &msg, 2, 0);
+            }
+            return 0;
         }
-        return 0;
+        m_194[23]--;
+        break;
     }
-    if (g_106bf1c8[type].m_0)
-        return 1;
-    for (; i < 20; i++)
-        if (m_slots[i].m_id && GAM_100cd610(m_slots[i].m_id, 0) == type)
-            break;
-    if (i >= 20)
-        return 0;
-    s_GAM_slot122 *s = &m_slots[i];
-    int id = s->m_id;
-    if (id) {
-        if (m_1e0 == 8)
-            DropOld(0);
-        m_1e4[m_1e0].m_id = id;
-        m_1e4[m_1e0].m_4 = 0;
-    }
-    if (s->m_c < 10.0f) {
-        s_GAM_wpDef122 *w = (s_GAM_wpDef122 *)g_10830024[s->m_id];
-        int a = w->m_aa;
-        m_194[a] += w->m_a8;
-        if (m_194[a] > g_1082f958[a].m_max)
-            m_194[a] = g_1082f958[a].m_max;
-    }
-    memset(s, 0, sizeof(*s));
+    m_1dc = 0;
     return 1;
 }

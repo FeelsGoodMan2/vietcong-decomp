@@ -406,7 +406,7 @@ void c_UWisland::CalcBoundsRot(float a)
     }
 }
 
-// STUB: LOGS 0x10120470 width and height kept on the fpu stack
+// FUNCTION: LOGS 0x10120470
 void c_UWisland::BestRotation()
 {
     float bw, bh, ang;
@@ -414,16 +414,16 @@ void c_UWisland::BestRotation()
     for (float a = -1.5707964f; a < 1.5707964f; a += 0.031415928f) {
         CalcBoundsRot(a);
         float w = m_max.x - m_min.x;
-        if (best < 0.0f || w < best) {
+        if (best < 0.0f || m_max.x - m_min.x < best) {
             bw = w;
             bh = m_max.y - m_min.y;
-            best = w;
+            best = m_max.x - m_min.x;
             ang = a;
         }
         float h = m_max.y - m_min.y;
         if (h < best) {
             bw = w;
-            bh = h;
+            bh = m_max.y - m_min.y;
             best = h;
             ang = a;
         }

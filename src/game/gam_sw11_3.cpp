@@ -320,7 +320,30 @@ inline c_Vector3 IT_MatPos(const s_GAM_mat *m)
     return v;
 }
 
-// STUB: GAME 0x100cc2c0 register rotation in vector copy and switch tail
+static __forceinline c_Vector3 IT_ItemPos(const s_GAM_mat *m)
+{
+    c_Vector3 v;
+    if (!m) {
+        memset(&v, 0, sizeof(v));
+        return v;
+    }
+    float w = 1.0f / m->m[3][3];
+    v.x = m->m[3][0] * w;
+    v.y = m->m[3][1] * w;
+    v.z = m->m[3][2] * w;
+    return v;
+}
+
+static __forceinline void IT_PlaceWalker(c_GAM_item *it)
+{
+    if (!it->m_28) {
+        it->m_28 = SPO_WALKER_Create();
+        c_Vector3 v = IT_ItemPos(it->m_18->m_4->m_4->GetMat());
+        SPO_WALKER_Teleport(it->m_28, &v, 0.4f);
+    }
+}
+
+// FUNCTION: GAME 0x100cc2c0
 c_GAM_item *GAM_ItemCreate(int type, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int stab, s_GAM_nodP *from,
                            int a11, int a12, int a13, int flags)
 {
@@ -353,7 +376,7 @@ c_GAM_item *GAM_ItemCreate(int type, int a2, int a3, int a4, int a5, int a6, int
         else {
             char *q = g_106ad2a8[g_106aff10]->m_18->m_4->m_8;
             n = (s_GAM_nodP *)BES_NOD_GetSubEntity((s_NOD *)from, q);
-        };
+        }
         COM_EXCP_SetProc(0, 0xe3120);
         if (n) {
             COM_EXCP_SetProc(0, 0xe3121);
@@ -362,10 +385,7 @@ c_GAM_item *GAM_ItemCreate(int type, int a2, int a3, int a4, int a5, int a6, int
             PHS_SetObjectFrozenFlag((c_PHS_do *)g_106ad2a8[g_106aff10]->m_18, 1);
             COM_EXCP_SetProc(0, 0xe3122);
             c_GAM_item *it = g_106ad2a8[g_106aff10];
-            if (!it->m_28)
-                it->m_28 = SPO_WALKER_Create();
-            c_Vector3 v = IT_MatPos(it->m_18->m_4->m_4->GetMat());
-            SPO_WALKER_Teleport(it->m_28, &v, 0.4f);
+            IT_PlaceWalker(it);
             SPO_UpdateNodSPOWalker(it->m_c, it->m_28);
         } else
             COM_message("GAM_ITEM_Create() set_from failed [ %s ]", from->m_8);
@@ -383,17 +403,21 @@ c_GAM_item *GAM_ItemCreate(int type, int a2, int a3, int a4, int a5, int a6, int
         COM_EXCP_SetProc(0, 0xe3126);
     }
     COM_EXCP_SetProc(0, 0xe3127);
-    g_106aff10++;
+    ++g_106aff10;
     switch (type) {
     case 0x8c:
-    case 0x95:
-        SNDS_PlaySound(0, 0x943, COM_SndCtrl_Create(g_106ad2a8[g_106aff10 - 1]->m_4, 0x18, 0), 0x18, 0, 0x80000d00, 0, 0);
+    case 0x95: {
+        void *o = g_106ad2a8[g_106aff10 - 1]->m_4;
+        SNDS_PlaySound(0, 0x943, COM_SndCtrl_Create(o, 0x18, 0), 0x18, 0, 0x80000d00, 0, 0);
         break;
+    }
     case 0x88:
     case 0x89:
-    case 0x93:
-        SNDS_PlaySound(0, 0x952, COM_SndCtrl_Create(g_106ad2a8[g_106aff10 - 1]->m_4, 0x18, 0), 0x18, 0, 0x80000d00, 0, 0);
+    case 0x93: {
+        void *o = g_106ad2a8[g_106aff10 - 1]->m_4;
+        SNDS_PlaySound(0, 0x952, COM_SndCtrl_Create(o, 0x18, 0), 0x18, 0, 0x80000d00, 0, 0);
         break;
+    }
     }
     COM_EXCP_SetProc(0, 0xe3128);
     return g_106ad2a8[g_106aff10 - 1];

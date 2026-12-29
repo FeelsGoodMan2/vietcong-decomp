@@ -29,17 +29,18 @@ public:
 };
 extern c_GAM_drv615 *g_1077748c;
 
-// STUB: GAME 0x1013ac60 registers and stack slots
+// FUNCTION: GAME 0x1013ac60
 void GAM_ReportMods(char *out)
 {
     float y = 5.0f;
-    for (int *p = g_1020a3f8; *p != -1; p++) {
-        int id = *p;
+    for (int i = 0; g_1020a3f8[i] != -1; i++) {
+        int id = g_1020a3f8[i];
         char name[256];
         float perc, ms, percA, msA;
-        float x = 0.0f;
+        float x;
         if (id != 0xdddddddd) {
             if (id != 0xeeeeeeee) {
+                x = 0.0f;
                 strcpy(name, g_1020a378[id]);
                 perc = COM_PROF2_GetPerc(id);
                 ms = COM_PROF2_GetMs(id);
@@ -67,27 +68,27 @@ void GAM_ReportMods(char *out)
                 }
             } else {
                 y += 10.0f;
-                perc = ms = msA = percA = 0.0f;
+                percA = msA = ms = perc = x = 0.0f;
                 strcpy(name, "Game ticks:");
-                for (int *q = g_1020a4b8; *q; q++) {
-                    perc += COM_PROF2_GetPerc(*q);
-                    ms += COM_PROF2_GetMs(*q);
+                for (int j = 0; g_1020a4b8[j]; j++) {
+                    perc += COM_PROF2_GetPerc(g_1020a4b8[j]);
+                    ms += COM_PROF2_GetMs(g_1020a4b8[j]);
                     if (out) {
-                        percA += COM_PROF2_GetPercAvr(*q);
-                        msA += COM_PROF2_GetMsAvr(*q);
+                        percA += COM_PROF2_GetPercAvr(g_1020a4b8[j]);
+                        msA += COM_PROF2_GetMsAvr(g_1020a4b8[j]);
                     }
                 }
                 x = -30.0f;
             }
         } else {
-            perc = ms = msA = percA = 0.0f;
+            percA = msA = ms = perc = x = 0.0f;
             strcpy(name, "Rendering:");
-            for (int *q = g_1020a480; *q; q++) {
-                perc += COM_PROF2_GetPerc(*q);
-                ms += COM_PROF2_GetMs(*q);
+            for (int k = 0; g_1020a480[k]; k++) {
+                perc += COM_PROF2_GetPerc(g_1020a480[k]);
+                ms += COM_PROF2_GetMs(g_1020a480[k]);
                 if (out) {
-                    percA += COM_PROF2_GetPercAvr(*q);
-                    msA += COM_PROF2_GetMsAvr(*q);
+                    percA += COM_PROF2_GetPercAvr(g_1020a480[k]);
+                    msA += COM_PROF2_GetMsAvr(g_1020a480[k]);
                 }
             }
             x = -30.0f;

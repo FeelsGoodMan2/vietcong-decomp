@@ -223,7 +223,7 @@ public:
     void (*m_58)(int id, int ok);
 };
 
-// STUB: GAME 0x1016c5e0 string length is masked in ecx in the original
+// FUNCTION: GAME 0x1016c5e0
 void c_GAM_fileSend::SendList()
 {
     unsigned int n = 11;
@@ -243,17 +243,17 @@ void c_GAM_fileSend::SendList()
         *(unsigned int *)&((char *)&g_107c104c)[n] = (unsigned int)BF_FileSize(m_30[i]);
         n += 4;
         unsigned int k = strlen(m_30[i]);
-        ((char *)&g_107c104c)[n] = (char)k;
-        k &= 0xff;
+        ((unsigned char *)&g_107c104c)[n] = (unsigned char)k;
+        unsigned int len = k & 0xff;
         n++;
-        memcpy(&((char *)&g_107c104c)[n], m_30[i], k);
-        n += k;
-        k = strlen(m_34[i]);
-        ((char *)&g_107c104c)[n] = (char)k;
-        k &= 0xff;
+        memcpy(&((char *)&g_107c104c)[n], m_30[i], len);
+        n += len;
+        unsigned int k2 = strlen(m_34[i]);
+        ((unsigned char *)&g_107c104c)[n] = (unsigned char)k2;
+        unsigned int len2 = k2 & 0xff;
         n++;
-        memcpy(&((char *)&g_107c104c)[n], m_34[i], k);
-        n += k;
+        memcpy(&((char *)&g_107c104c)[n], m_34[i], len2);
+        n += len2;
     }
     GAM_NetSend(m_c, &g_107c104c, n, 1, 0);
 }

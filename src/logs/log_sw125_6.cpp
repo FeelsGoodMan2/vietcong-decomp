@@ -55,12 +55,24 @@ void c_Vector3::Scale(float f)
     z = f * z;
 }
 
-// STUB: LOGS 0x100d7160 x87 operand order
+static __forceinline c_Vector3 Diff(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline float Dot3(const c_Vector3 &a, const c_Vector3 &b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+// FUNCTION: LOGS 0x100d7160
 int LOG_100d7160(c_Vector3 *a, c_Vector3 *p, c_Vector3 *n)
 {
-    c_Vector3 q = *p;
-    float x = a->x - q.x, y = a->y - q.y, z = a->z - q.z;
-    float d = x * n->x + y * n->y + z * n->z;
+    float d = Dot3(Diff(*a, *p), *n);
     if (d > 0.0f)
         return 1;
     return d < 0.0f ? 2 : 3;

@@ -331,7 +331,7 @@ extern float g_106ad6dc;
 extern int g_106ad6e0, g_106ad6e4;
 extern void *g_106ad6e8;
 
-// STUB: GAME 0x100d0f50 zero register hoisted
+// FUNCTION: GAME 0x100d0f50
 void GAM_CarShipPathSave()
 {
     if (!g_1080d458) {
@@ -343,11 +343,7 @@ void GAM_CarShipPathSave()
             COM_message("player is not sitting on driver possition");
             return;
         }
-        g_106ad6d8 = 0;
-        g_106ad6dc = 0;
-        g_106ad6e0 = 0;
-        g_106ad6e4 = 0;
-        g_106ad6e8 = 0;
+        memset(&g_106ad6d8, 0, 20);
         g_106ad6dc = 2.0f;
         if (DialogBoxParamA(g_1077748c->GetInst(), "IDD_SAVEPATH", g_1077748c->GetWnd(), GAM_StepDlgProc, 0)) {
             g_106ad6e4 = 10000;

@@ -64,7 +64,28 @@ void *BF_FileOpen(char *name, unsigned long mode); // 0x1001a0f0
 void BF_FileClose(void *f); // 0x1001a2c0
 unsigned long BF_FileRead(void *f, void *buf, unsigned long n); // 0x1001a7a0
 
-// STUB: LOGS 0x1003bfe0 stack slot order of the locals only
+static __forceinline void OctNewNodes(c_COM_FaceOctTree *t, ulong n)
+{
+    FREE(t->m_10);
+    t->m_10 = (s_OctNode *)NEW(n * sizeof(s_OctNode));
+    t->m_14 = 0;
+}
+
+static __forceinline void OctNewChildren(c_COM_FaceOctTree *t, ulong n)
+{
+    FREE(t->m_18);
+    t->m_18 = (s_OctNode **)NEW(n * 4);
+    t->m_1c = 0;
+}
+
+static __forceinline void OctNewFaces(c_COM_FaceOctTree *t, ulong n)
+{
+    FREE(t->m_20);
+    t->m_20 = (c_cface **)NEW(n * 4);
+    t->m_24 = 0;
+}
+
+// FUNCTION: LOGS 0x1003bfe0
 int c_COM_FaceOctTree::Read(char *name, int a, int flag)
 {
     if (!BF_FileExist(name))
@@ -112,18 +133,9 @@ int c_COM_FaceOctTree::Read(char *name, int a, int flag)
     FREE(m_face);
     m_face = (c_cface *)NEW(m_n * sizeof(c_cface));
     BF_FileRead(f, m_face, m_n * sizeof(c_cface));
-    ulong cnt = nNode;
-    FREE(m_10);
-    m_10 = (s_OctNode *)NEW(cnt * sizeof(s_OctNode));
-    m_14 = 0;
-    cnt = nNode;
-    FREE(m_18);
-    m_18 = (s_OctNode **)NEW(cnt * 4);
-    m_1c = 0;
-    cnt = m_n;
-    FREE(m_20);
-    m_20 = (c_cface **)NEW(cnt * 4);
-    m_24 = 0;
+    OctNewNodes(this, nNode);
+    OctNewChildren(this, nNode);
+    OctNewFaces(this, m_n);
 
     s_OctNode *stk[100];
     int left[100];

@@ -428,22 +428,24 @@ void c_ske_skelet::ScaleBone(c_ske_bone *b, float s)
             ScaleBone(b->m_child->m_b[i], s);
 }
 
-// STUB: LOGS 0x10106780 logic complete; compiler folds the size sum differently
+// FUNCTION: LOGS 0x10106780
 void s_ske_coll::Alloc(int n)
 {
-    int s2 = n * 2;
-    int s12 = n * 12;
-    int s4 = n * 4;
-    m_mem = (char *)HeapAlloc(g_110cb9f0, 0, s12 + s12 + s4 + s2 + s2);
+    int s4 = n * sizeof(unsigned short);
+    int s8 = n * sizeof(unsigned short);
+    int s10 = n * sizeof(ulong);
+    int s14 = n * sizeof(c_Vector3);
+    int sc = n * sizeof(c_Vector3);
+    m_mem = (char *)HeapAlloc(g_110cb9f0, 0, sc + s14 + s10 + s8 + s4);
     char *p = m_mem;
     m_4 = (unsigned short *)p;
-    p += s2;
-    m_8 = (unsigned short *)p;
-    p += s2;
-    m_10 = (ulong *)p;
     p += s4;
+    m_8 = (unsigned short *)p;
+    p += s8;
+    m_10 = (ulong *)p;
+    p += s10;
     m_14 = (c_Vector3 *)p;
-    p += s12;
+    p += s14;
     m_c = (c_Vector3 *)p;
 }
 

@@ -166,12 +166,18 @@ inline void GAM_Say122(char *s, c_GAM_player *p)
     GAM_SubtitleAdd(UNI_AnsiToUniBuf(s, 9), (unsigned short *)((char *)p->m_10c + 0x48), p, 0, 0, 0, 4.0f, 0, 0);
 }
 
-// STUB: GAME 0x1017ada0 register allocation
+static __forceinline void GAM_SetWait122(s_GAM_PL_678 *s, float t)
+{
+    s->m_244 = 0;
+    s->m_23c = t;
+}
+
+// FUNCTION: GAME 0x1017ada0
 void c_GAM_player::Func_1017ada0()
 {
     int mode;
     if (m_678->m_238 == 2)
-        mode = ((m_c8 & 0x40) != 0) + 1;
+        mode = (m_c8 & 0x40) ? 2 : 1;
     else
         mode = 0;
     if (g_106ad4b8.SpeachDone(this, mode))
@@ -198,8 +204,7 @@ void c_GAM_player::Func_1017ada0()
         c_Vector3 pos;
         int m, run, x;
         ((c_GAM_teamTab *)g_106adef0)->Func_100c6020(this, &pos, &m, &run, &x, &route);
-        m_678->m_244 = 0;
-        m_678->m_23c = 0.5f;
+        GAM_SetWait122(m_678, 0.5f);
         if (m_c8 & 0x40)
             GAM_Say122("Jeste nejsme po kupe, radsi na ne pockam.", this);
         else
@@ -208,8 +213,7 @@ void c_GAM_player::Func_1017ada0()
     }
     case 1:
         GAM_101a2d80();
-        m_678->m_244 = 0;
-        m_678->m_23c = -1.0f;
+        GAM_SetWait122(m_678, -1.0f);
         GAM_Say122("Ok, sem jak prkno.", this);
         break;
     case 2:
@@ -261,52 +265,57 @@ inline int GAM_HasId122(c_GAM_player *p, int id)
     return 0;
 }
 
-// STUB: GAME 0x1017ee00 item pointer base and frame
+static __forceinline void SetPair(c_ske_stream **q, c_ske_stream *anim, s_GAM_selfFree *obj)
+{
+    q[0] = anim;
+    q[1] = (c_ske_stream *)obj;
+}
+
+// FUNCTION: GAME 0x1017ee00
 void c_GAM_a18::Tick(float dt, c_GAM_player *p)
 {
-    int i;
+    unsigned int i;
     for (i = 0; i < 5; i++) {
-        s_GAM_a18Item *it = &m_items[i];
         int id = i + 0x3e8;
-        if (it->m_active && *(int *)((char *)p + 0x62c) != id && !GAM_HasId122(p, id)) {
-            if (it->m_mem) {
-                HeapFree(g_1077774c, 0, it->m_mem);
-                it->m_mem = 0;
+        if (m_items[i].m_active && *(int *)((char *)p + 0x62c) != id && !GAM_HasId122(p, id)) {
+            if (m_items[i].m_mem) {
+                HeapFree(g_1077774c, 0, m_items[i].m_mem);
+                m_items[i].m_mem = 0;
             }
-            if (it->m_anim) {
-                ISKE_Release_c_AnimData(it->m_anim);
-                it->m_anim = 0;
+            if (m_items[i].m_anim) {
+                ISKE_Release_c_AnimData(m_items[i].m_anim);
+                m_items[i].m_anim = 0;
             }
-            if (it->m_obj) {
-                it->m_obj->Free(1);
-                it->m_obj = 0;
+            if (m_items[i].m_obj) {
+                m_items[i].m_obj->Free(1);
+                m_items[i].m_obj = 0;
             }
-            it->m_active = 0;
+            m_items[i].m_active = 0;
         }
     }
     for (i = 0; i < 5; i++)
         if (m_items[i].m_anim)
-            g_10804fb4[i]->Set(m_items[i].m_anim, m_items[i].m_obj);
+            SetPair(&g_10804fb4[i]->m_4, m_items[i].m_anim, m_items[i].m_obj);
     int n = m_50;
     if (n == -1)
         return;
-    s_GAM_a18Item *cur = &m_items[n];
-    if (!cur->m_mem) {
+    if (!m_items[n].m_mem) {
         m_50 = -1;
         return;
     }
-    s_GAM_animInfo122 *info = *(s_GAM_animInfo122 **)cur->m_anim;
+    s_GAM_animInfo122 *info = *(s_GAM_animInfo122 **)m_items[n].m_anim;
     float len = (float)(info->m_frames - 1) / info->m_fps;
     m_54 += dt;
     if (m_54 < len)
         return;
-    if (n != 1) {
+    switch (n) {
+    case 1:
+        break;
+    default:
         if (len > 0.0f) {
-            float t = m_54;
             do
-                t -= len;
-            while (!(t < len));
-            m_54 = t;
+                m_54 -= len;
+            while (m_54 >= len);
         } else
             m_54 = 0;
         return;
@@ -324,13 +333,11 @@ void c_GAM_a18::Tick(float dt, c_GAM_player *p)
     *((char *)p + 0x31c) = 0;
     *(int *)((char *)p + 0x320) = 0;
     *(int *)((char *)p + 0x324) = 0;
-    int &e4 = *(int *)((char *)p + 0x6e4);
-    float &e8 = *(float *)((char *)p + 0x6e8);
-    if (!e4)
-        e8 = e8 > 4.0f ? e8 : 4.0f;
+    if (!*(int *)((char *)p + 0x6e4))
+        *(float *)((char *)p + 0x6e8) = *(float *)((char *)p + 0x6e8) > 4.0f ? *(float *)((char *)p + 0x6e8) : 4.0f;
     else {
-        e4 = 0;
-        e8 = 4.0f;
+        *(int *)((char *)p + 0x6e4) = 0;
+        *(float *)((char *)p + 0x6e8) = 4.0f;
     }
     *(int *)((char *)p + 0x500) = 0;
 }

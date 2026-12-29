@@ -129,7 +129,7 @@ static inline s_RenNode *RenFlagged(s_RenNode *p)
     return p;
 }
 
-// STUB: LOGS 0x100e5480 complete logic; registers and stack slots
+// FUNCTION: LOGS 0x100e5480
 void c_RenBuffer::Render()
 {
     COM_EXCP_SetProc(0, 0x465b);
@@ -193,9 +193,7 @@ void c_RenBuffer::Render()
         g_1036f8a0->SetFogParams(&f);
     } else if (g_10fa6a18) {
         g_1036f8a0->SetFog(1);
-        f.m_color = g_10fa6a20;
-        f.m_start = g_10fa6a24;
-        f.m_end = g_10fa6a28;
+        f = *(s_Fog *)&g_10fa6a20;
         f.m_start *= g_10fa6a3c;
         f.m_end *= g_10fa6a3c;
         g_1036f8a0->SetFogParams(&f);
@@ -212,7 +210,7 @@ void c_RenBuffer::Render()
             LOG_100e59a0((s_RenDummy *)&m_48[it->m_sub]);
     }
 
-    if (m_28) {
+    if (m_28 > 0) {
         g_1036f8a0->SetFog(0);
         I3D_CameraProp *cam = g_1036f8a0->GetCamera();
         float z = m_2c->m_dist + 10.0f;

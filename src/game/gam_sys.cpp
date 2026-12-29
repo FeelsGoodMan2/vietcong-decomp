@@ -3398,15 +3398,13 @@ void SC_SetObjectivesNoSound(unsigned int n, const void *src)
     g_1075ca54 = 4.0f;
 }
 
-// STUB: GAME 0x1011e020 value copied through ecx before the stores
-void GAM_1011e020(int a, float b)
+// FUNCTION: GAME 0x1011e020
+void GAM_1011e020(float a, float b)
 {
     if ((float)fabs(b) < 0.05f) {
-        int v = a;
-        g_10777430 = v;
-        g_10777438 = a;
+        *(float *)&g_10777430 = *(float *)&g_10777438 = a;
     } else {
-        g_10777430 = a;
+        *(float *)&g_10777430 = a;
         *(float *)&g_10777434 = 1.0f / b;
     }
 }

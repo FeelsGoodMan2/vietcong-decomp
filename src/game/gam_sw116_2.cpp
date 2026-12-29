@@ -100,25 +100,70 @@ int GAM_EffDraw(s_GAM_eff *e)
     return 0;
 }
 
-// STUB: GAME 0x100bd430 scheduling and stack slots
+static __forceinline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Cross2(const c_Vector3 &u, c_Vector3 d)
+{
+    c_Vector3 r;
+    r.x = d.z * u.y - d.y * u.z;
+    r.y = d.x * u.z - d.z * u.x;
+    r.z = d.y * u.x - d.x * u.y;
+    return r;
+}
+
+static __forceinline float V_Len(float x, float y, float z)
+{
+    return (float)sqrt(x * x + y * y + z * z);
+}
+
+static __forceinline float V_LenUp(float x, float y, float z)
+{
+    return (float)sqrt(x * x + (y * y + z * z));
+}
+
+static __forceinline void V_Norm(c_Vector3 &v)
+{
+    float l = V_Len(v.x, v.y, v.z);
+    if (l > 0.0f) {
+        float i = 1.0f / l;
+        v.x *= i;
+        v.y *= i;
+        v.z *= i;
+    }
+}
+
+static __forceinline void V_NormUp(c_Vector3 &v)
+{
+    float l = V_LenUp(v.x, v.y, v.z);
+    if (l > 0.0f) {
+        float i = 1.0f / l;
+        v.x *= i;
+        v.y *= i;
+        v.z *= i;
+    }
+}
+
+// FUNCTION: GAME 0x100bd430
 int GAM_EffRelease(s_GAM_eff *e)
 {
-    c_Vector3 d;
     e->m_0 = e->m_c;
     e->m_108 = e->m_c;
     e->m_114 = e->m_c;
     e->m_13c = 0;
-    c_Vector3 p = e->m_c;
-    d.x = e->m_18.x - p.x;
-    d.y = e->m_18.y - p.y;
-    d.z = e->m_18.z - p.z;
-    e->m_120 = d;
-    V_Normalize(e->m_120);
+    e->m_120 = V_Sub(e->m_18, e->m_c);
+    V_Norm(e->m_120);
     e->m_12c.y = e->m_120.x;
     e->m_12c.x = -e->m_120.y;
     e->m_12c.z = 0;
-    e->m_12c = V_Cross(e->m_120, e->m_12c);
-    V_Normalize(e->m_12c);
+    e->m_12c = V_Cross2(e->m_120, e->m_12c);
+    V_NormUp(e->m_12c);
     e->m_144 = 0;
     e->m_148 = 0;
     e->m_14c = 0;

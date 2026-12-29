@@ -214,16 +214,8 @@ public:
     s_GAM_aiOwner *m_0;
 };
 
-// STUB: GAME 0x101a8ea0 frame slots
-int c_GAM_ai9::TestPos(float x, float y, float *z, int a, int b)
+static __forceinline unsigned int GAM_CoverMask9(float x, float y, float h)
 {
-    float h;
-    if (z)
-        h = *z;
-    else if (!COM_MAI_Get(x, y, &h))
-        return 0;
-    if (a && (float)fabs(*(float *)a - h) > 0.3f)
-        return 0;
     float x0 = x - 2.1f;
     float y0 = y - 2.1f;
     unsigned int mask = 0;
@@ -237,28 +229,47 @@ int c_GAM_ai9::TestPos(float x, float y, float *z, int a, int b)
         }
         x0 += 0.7f;
     }
-    if (((c_GAM_dirMask *)this)->GetMask(x, y, h) & ~mask)
+    return mask;
+}
+
+// FUNCTION: GAME 0x101a8ea0
+int c_GAM_ai9::TestPos(float x, float y, float *z, int a, int b)
+{
+    float h;
+    c_Vector2 from, to;
+    c_Vector3 v;
+    if (z)
+        h = *z;
+    else if (!COM_MAI_Get(x, y, &h))
         return 0;
-    s_GAM_aiOwner *me = m_0;
-    if ((float)fabs(h - me->m_d0.z) > 0.7f) {
-        c_Vector2 from(me->m_d0.x, me->m_d0.y);
-        c_Vector2 to(x, y);
+    if (a && (float)fabs(*(float *)a - h) > 0.3f)
+        return 0;
+    {
+        unsigned int mask = GAM_CoverMask9(x, y, h);
+        if (((c_GAM_dirMask *)this)->GetMask(x, y, h) & ~mask)
+            return 0;
+    }
+    if ((float)fabs(h - m_0->m_d0.z) > 0.7f) {
+        from.x = m_0->m_d0.x;
+        from.y = m_0->m_d0.y;
+        to.x = x;
+        to.y = y;
         if (!COM_MAI_CanWalk(&from, &to, 0.7f))
             return 0;
     }
-    c_Vector3 v;
     v.x = x;
     v.y = y;
     v.z = h;
-    if (!((c_GAM_visSt *)this)->IsHidden(&v, 0))
-        return 0;
-    if (b) {
-        c_Vector3 *out = (c_Vector3 *)b;
-        out->x = x;
-        out->y = y;
-        out->z = h;
+    if (((c_GAM_visSt *)this)->IsHidden(&v, 0)) {
+        if (b) {
+            c_Vector3 *out = (c_Vector3 *)b;
+            out->x = x;
+            out->y = y;
+            out->z = h;
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // FUNCTION: GAME 0x101a2b90

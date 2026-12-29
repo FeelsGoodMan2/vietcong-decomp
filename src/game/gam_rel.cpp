@@ -638,32 +638,43 @@ extern HWND g_10253264;
 void GAM_10098960(int a, char *s);                  // 0x10098960
 void GAM_10037570(char *dir, char *mask, void (*cb)(int, char *)); // 0x10037570
 
-// STUB: GAME 0x10098980 ebp pushed only on the WM_COMMAND path
+static __forceinline int GAM_ScriptDlgCmd(HWND h, WPARAM wp)
+{
+    switch (LOWORD(wp)) {
+    case IDOK: {
+        int i = SendDlgItemMessageA(h, 0x4dc, LB_GETCARETINDEX, 0, 0);
+        if (i == -1) {
+            COM_message("ERROR: No script file is marked.");
+            break;
+        }
+        SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, i, (LPARAM)(g_10551e50 + strlen(g_10551e50)));
+        EndDialog(h, 1);
+        break;
+    }
+    case IDCANCEL:
+        EndDialog(h, 0);
+        break;
+    }
+    return 0;
+}
+
+static __forceinline int GAM_ScriptDlgInit(HWND h, LPARAM lp)
+{
+    g_10551e50 = (char *)lp;
+    g_10253264 = GetDlgItem(h, 0x4dc);
+    GAM_10037570(g_10551e50, "*.c", GAM_10098960);
+    SetFocus(GetDlgItem(h, 0x4dc));
+    return 0;
+}
+
+// FUNCTION: GAME 0x10098980
 int CALLBACK GAM_ScriptDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
     case WM_INITDIALOG:
-        g_10551e50 = (char *)lp;
-        g_10253264 = GetDlgItem(h, 0x4dc);
-        GAM_10037570(g_10551e50, "*.c", GAM_10098960);
-        SetFocus(GetDlgItem(h, 0x4dc));
-        return 0;
+        return GAM_ScriptDlgInit(h, lp);
     case WM_COMMAND:
-        switch (LOWORD(wp)) {
-        case IDOK: {
-            int i = SendDlgItemMessageA(h, 0x4dc, LB_GETCARETINDEX, 0, 0);
-            if (i == -1) {
-                COM_message("ERROR: No script file is marked.");
-                return 0;
-            }
-            SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, i, (LPARAM)(g_10551e50 + strlen(g_10551e50)));
-            EndDialog(h, 1);
-            return 0;
-        }
-        case IDCANCEL:
-            EndDialog(h, 0);
-            return 0;
-        }
+        GAM_ScriptDlgCmd(h, wp);
         break;
     }
     return 0;

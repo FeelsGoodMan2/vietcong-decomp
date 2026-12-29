@@ -247,16 +247,22 @@ c_Matrix *LOG_100dccb0(c_Vector3 *center, c_Vector3 *ang, c_Matrix *m)
 }
 
 // matrix with rows cross(dir, up), dir, up
-// STUB: LOGS 0x100dcef0 written from the disassembly
+static __forceinline c_Vector3 CrossV(c_Vector3 a, const c_Vector3 *b)
+{
+    c_Vector3 r;
+    r.x = a.z * b->y - a.y * b->z;
+    r.y = a.x * b->z - a.z * b->x;
+    r.z = a.y * b->x - a.x * b->y;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100dcef0
 void LOG_100dcef0(c_Vector3 *dir, c_Vector3 *up, c_Matrix *m)
 {
-    c_Vector3 a = *up;
-    float x = a.z * dir->y - a.y * dir->z;
-    float y = a.x * dir->z - a.z * dir->x;
-    float z = a.y * dir->x - a.x * dir->y;
-    m->m[0][0] = x;
-    m->m[0][1] = y;
-    m->m[0][2] = z;
+    c_Vector3 r = CrossV(*up, dir);
+    m->m[0][0] = r.x;
+    m->m[0][1] = r.y;
+    m->m[0][2] = r.z;
     m->m[0][3] = 0;
     m->m[1][0] = dir->x;
     m->m[1][1] = dir->y;

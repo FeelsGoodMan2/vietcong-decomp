@@ -98,7 +98,16 @@ static inline unsigned long W_CloseEvent(HANDLE h)
     return CloseHandle(h) ? 0 : 3;
 }
 
-// STUB: LOGS 0x101301a0 ebx/edi swapped
+static __forceinline unsigned long W_NewEvent(HANDLE *out)
+{
+    HANDLE h = CreateEventA(0, 1, 0, 0);
+    if (!h)
+        return 8;
+    *out = h;
+    return 0;
+}
+
+// FUNCTION: LOGS 0x101301a0
 unsigned long LOG_101301a0(s_WTab *t, unsigned long id, int wait)
 {
     HANDLE ev;
@@ -113,14 +122,12 @@ unsigned long LOG_101301a0(s_WTab *t, unsigned long id, int wait)
     return 3;
 found:
     if (wait) {
-        HANDLE h = W_CreateEvent();
-        if (h) {
-            ev = h;
-            n->m_event = h;
-        } else {
+        r = W_NewEvent(&ev);
+        if (r) {
             W_Unlock(t->m_mutex);
-            return 8;
+            return r;
         }
+        n->m_event = ev;
     }
     W_Unlock(t->m_mutex);
     r = LOG_1012ffb0(t, id);

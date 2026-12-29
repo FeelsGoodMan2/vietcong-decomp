@@ -10,7 +10,7 @@ extern char g_106c3a88[50][100];
 extern char g_10718958[256];
 extern char g_106c77d8[256];
 
-// STUB: GAME 0x100dadb0 second name copy loop increments in another order
+// FUNCTION: GAME 0x100dadb0
 void GAM_100dadb0()
 {
     FILE *f = fopen("dev\\gameu.txt", "r");
@@ -58,8 +58,8 @@ void GAM_100dadb0()
                         COM_message("GAM_CheckUserFileCreate() : Error - missplaced symbol EOS on line ");
                         return;
                     }
-                    i++;
                     g_107171e8[num][k] = d;
+                    i++;
                 } else
                     g_107171e8[num][k] = c;
             }
@@ -95,8 +95,8 @@ void GAM_100dadb0()
                         COM_message("GAM_CheckUserFileCreate() : Error - missplaced symbol EOS on line ");
                         return;
                     }
-                    i++;
                     g_106c3a88[num][k] = d;
+                    i++;
                 } else
                     g_106c3a88[num][k] = c;
             }
@@ -111,7 +111,7 @@ void GAM_100dadb0()
                 g_106c3a88[j][k] = (char)(rand() % 256);
             }
         for (k = 0; k < 256; k++)
-            g_10718958[k] = g_106c77d8[k] = (char)k;
+            g_106c77d8[k] = g_10718958[k] = (char)k;
         for (k = 0; k < 1000; k++) {
             int a = rand() % 256;
             int b = rand() % 256;

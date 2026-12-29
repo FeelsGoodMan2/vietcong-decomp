@@ -517,8 +517,8 @@ int c_GAM_misc::Func_100160d0(int a) { return Func_10015f00(a, 1, 0); }
 // FUNCTION: GAME 0x100160f0
 int c_GAM_misc::Func_100160f0(int a) { return Func_10015f00(a, 0, 0); }
 
-// STUB: GAME 0x10016c90 load order
-int c_GAM_misc::Func_10016c90(int a) { return Func_10016880(m_118, a); }
+// FUNCTION: GAME 0x10016c90
+int c_GAM_misc::Func_10016c90(int a) { return Func_10016880(Get118(), a); }
 
 // FUNCTION: GAME 0x10017ed0
 int c_GAM_misc::Get118() { return m_118; }

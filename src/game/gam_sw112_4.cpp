@@ -122,59 +122,58 @@ extern int g_107773a0, g_107773a4, g_107773a8, g_107773ac, g_107773b0, g_107773b
 extern int g_1075ca58[], g_10761dd0[], g_10768220[], g_10770a04[];
 int GAM_DashPts(int x, int w, int y, int h, int d, int *px, int *py); // 0x1011bfd0
 
-// STUB: GAME 0x1011c090 vertex store order, logic complete
+// FUNCTION: GAME 0x1011c090
 void GAM_TipFrame()
 {
     if (g_1077742c)
         return;
     int n = GAM_DashPts(g_10777388, g_10777390, g_107773a8, g_107773b0, g_107773b8, g_10770a04, g_1075ca58);
     int m = GAM_DashPts(g_1077738c, g_10777394, g_107773ac, g_107773b4, g_107773bc, g_10768220, g_10761dd0);
-    int alpha = (int)(g_10777398 * 255.0f);
-    unsigned int color = (alpha << 24) | (g_1077739c & 0xffffff);
-    if (m > 1) {
-        for (unsigned int j = 0; j < (unsigned int)m >> 1; j++) {
-            if (n > 1) {
-                for (unsigned int i = 0; i < (unsigned int)n >> 1; i++) {
-                    s_GAM_vtx q[4];
-                    q[0].z = 0.0f;
-                    q[0].rhw = 1.0f;
-                    q[0].color = color;
-                    q[1].z = 0.0f;
-                    q[1].rhw = 1.0f;
-                    q[1].color = color;
-                    q[2].z = 0.0f;
-                    q[2].rhw = 1.0f;
-                    q[2].color = color;
-                    q[3].z = 0.0f;
-                    q[3].rhw = 1.0f;
-                    q[3].color = color;
-                    float x0 = (float)g_10770a04[2 * i];
-                    float y0 = (float)g_10768220[2 * j];
-                    q[0].x = x0;
-                    q[0].y = y0;
-                    float u0 = ((float)g_1075ca58[2 * i] + 0.5f) / (float)g_107773a0;
-                    q[0].u = u0;
-                    float v0 = ((float)g_10761dd0[2 * j] + 0.5f) / (float)g_107773a4;
-                    q[0].v = v0;
-                    float x1 = (float)g_10770a04[2 * i + 1];
-                    q[1].v = v0;
-                    q[3].u = u0;
-                    q[1].x = x1;
-                    q[2].x = x1;
-                    q[1].y = y0;
-                    float u1 = ((float)g_1075ca58[2 * i + 1] + 0.5f) / (float)g_107773a0;
-                    q[1].u = u1;
-                    float y1 = (float)g_10768220[2 * j + 1];
-                    q[2].y = y1;
-                    q[3].y = y1;
-                    q[2].u = u1;
-                    float v1 = ((float)g_10761dd0[2 * j + 1] + 0.5f) / (float)g_107773a4;
-                    q[2].v = v1;
-                    q[3].v = v1;
-                    q[3].x = x0;
-                    g_1077748c->DrawPrim(q, 2, 0x144, 6, g_107773c0, 3, 0, 1);
-                }
-            }
+    unsigned int color = ((int)(g_10777398 * 255.0f) << 24) | (g_1077739c & 0xffffff);
+    for (int j = 1; j < m; j += 2) {
+        for (int i = 1; i < n; i += 2) {
+            s_GAM_vtx q[4];
+            q[0].z = 0.0f;
+            q[0].rhw = 1.0f;
+            q[0].color = color;
+            q[1].z = 0.0f;
+            q[1].rhw = 1.0f;
+            q[1].color = color;
+            q[2].z = 0.0f;
+            q[2].rhw = 1.0f;
+            q[2].color = color;
+            q[3].z = 0.0f;
+            q[3].rhw = 1.0f;
+            q[3].color = color;
+
+            float x0 = (float)g_10770a04[i - 1];
+            q[0].x = x0;
+            float y0 = (float)g_10768220[j - 1];
+            q[0].y = y0;
+            float u0 = ((float)g_1075ca58[i - 1] + 0.5f) / (float)g_107773a0;
+            q[0].u = u0;
+            float v0 = ((float)g_10761dd0[j - 1] + 0.5f) / (float)g_107773a4;
+            q[0].v = v0;
+
+            float x1 = (float)g_10770a04[i];
+            q[1].x = x1;
+            q[1].y = y0;
+            float u1 = ((float)g_1075ca58[i] + 0.5f) / (float)g_107773a0;
+            q[1].u = u1;
+            q[1].v = v0;
+
+            q[2].x = x1;
+            float y1 = (float)g_10768220[j];
+            q[2].y = y1;
+            q[2].u = u1;
+            float v1 = ((float)g_10761dd0[j] + 0.5f) / (float)g_107773a4;
+            q[2].v = v1;
+
+            q[3].x = x0;
+            q[3].y = y1;
+            q[3].u = u0;
+            q[3].v = v1;
+            g_1077748c->DrawPrim(q, 2, 0x144, 6, g_107773c0, 3, 0, 1);
         }
     }
 }

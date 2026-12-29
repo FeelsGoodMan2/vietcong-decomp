@@ -268,7 +268,7 @@ public:
 extern c_GAM_speechS g_1071d078[], g_10775d00[];
 extern unsigned int g_1071d06c, g_10770d54;
 
-// STUB: GAME 0x1011a6a0 register allocation
+// FUNCTION: GAME 0x1011a6a0
 void GAM_1011a6a0()
 {
     int id = g_10768788;
@@ -276,17 +276,16 @@ void GAM_1011a6a0()
     int first = 1;
     unsigned int i;
     for (i = 0; i < g_1071d06c; i++) {
-        c_GAM_speechS *e = &g_1071d078[i];
-        if (e->m_14 != id)
+        if (g_1071d078[i].m_14 != id)
             continue;
         if (first) {
-            if (e->m_44)
-                SNDS_PlaySound(COM_SndExt_GetPlayer(1), 0x28ac, COM_SndCtrl_Create(e->m_44, 7, 0), 7, 0, 0x80007000, 0, 0);
+            if (g_1071d078[i].m_44)
+                SNDS_PlaySound(COM_SndExt_GetPlayer(1), 0x28ac, COM_SndCtrl_Create(g_1071d078[i].m_44, 7, 0), 7, 0, 0x80007000, 0, 0);
             else
                 SNDS_PlaySound(COM_SndExt_GetPlayer(1), 0x28ad, COM_SndCtrl_Create(0, 0x11, 0), 0x11, 0, 0x3007000, 0, 0);
             first = 0;
         }
-        e->Stop(1, 1);
+        g_1071d078[i].Stop(1, 1);
         g_1071d06c--;
         for (unsigned int j = i; j < g_1071d06c; j++)
             g_1071d078[j] = g_1071d078[j + 1];

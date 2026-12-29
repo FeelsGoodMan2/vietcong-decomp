@@ -394,7 +394,7 @@ public:
     int m_184;
 };
 
-// STUB: GAME 0x101714a0 loop base pointer is the event member instead of the name member
+// FUNCTION: GAME 0x101714a0
 void c_GAM_wanmSet::Load(char *buf, unsigned long &pos)
 {
     unsigned long n;
@@ -420,6 +420,7 @@ void c_GAM_wanmSet::Load(char *buf, unsigned long &pos)
     GAM_SAV_Rd(m_180, buf, pos);
     GAM_SAV_Rd(m_184, buf, pos);
     for (i = 0; i < 2; i++) {
+        c_ED_ANM_stg *&ev = m_08[i].m_ev;
         GAM_SAV_Get(&n, buf, pos, 4);
         if (n) {
             m_08[i].m_name = (char *)HeapAlloc(g_1077774c, 0, n);
@@ -429,7 +430,7 @@ void c_GAM_wanmSet::Load(char *buf, unsigned long &pos)
             COM_TXT_CutFilenameExtension(tmp);
             strcat(tmp, ".sto");
             if (BF_FileExist(tmp)) {
-                GAM_LoadStg(m_08[i].m_ev, tmp);
+                GAM_LoadStg(ev, tmp);
             }
             GAM_SAV_Get(&m_08[i].m_08, buf, pos, 4);
             GAM_SAV_Get(&m_08[i].m_0c, buf, pos, 4);
@@ -448,7 +449,7 @@ void c_GAM_wanmSet::Load(char *buf, unsigned long &pos)
                 }
             } else
                 m_08[i].m_anim = 0;
-            GAM_FreeStg(m_08[i].m_ev);
+            GAM_FreeStg(ev);
         }
     }
 }

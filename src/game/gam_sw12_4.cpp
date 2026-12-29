@@ -93,7 +93,7 @@ public:
     int m_2f6c;
 };
 
-// STUB: GAME 0x101592c0 player id read into ebx (dead this) in the server branch
+// FUNCTION: GAME 0x101592c0
 void c_GNET_player12::SendCreateMessage()
 {
     unsigned int i;
@@ -134,8 +134,11 @@ void c_GNET_player12::SendCreateMessage()
     switch (g_1020da78) {
     case 1:
     case 2:
-        if (g_10777d28 == 1 && !GAM_SetAuth())
-            COM_message("c_GNET_player::SendCreateMessage() failed");
+        if (g_10777d28 == 1) {
+            int id = m_id;
+            if (!GAM_SetSlotVal(id, g_107aeac8.m_auth))
+                COM_message("c_GNET_player::SendCreateMessage() failed");
+        }
         sprintf(g_107ad6e0, "SendCreateMessage: NTM_SRV_CREATEPLAYER2 h:%d auth:%d name:%s", g_107aeac8.m_id,
             g_107aeac8.m_auth, g_107aeac8.m_name);
         GAM_ConLog(g_107ad6e0);

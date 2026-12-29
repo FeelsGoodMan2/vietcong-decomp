@@ -102,7 +102,22 @@ static __forceinline int BF_ReadDir(HANDLE f, s_BFdir *dir)
     }
 }
 
-// STUB: LOGS 0x1001d020 register order in the inlined FindNextFile tail
+static __forceinline char *BF_TakeName(s_BF_FindFile *ff)
+{
+    if (ff && ff->m_buf) {
+        if (ff->m_pos < ff->m_size) {
+            unsigned char *p = ff->m_buf + ff->m_pos;
+            unsigned char n = *p;
+            ff->m_pos += n + 2;
+            return (char *)p + 1;
+        }
+        VirtualFree(ff->m_buf, 0, MEM_RELEASE);
+        ff->m_buf = 0;
+    }
+    return 0;
+}
+
+// FUNCTION: LOGS 0x1001d020
 char *BF_FindFirstFileOffline(char *name, char *mask, int sub, s_BF_FindFile *ff)
 {
     if (!g_1024119c)
@@ -138,5 +153,5 @@ char *BF_FindFirstFileOffline(char *name, char *mask, int sub, s_BF_FindFile *ff
     LOG_1001c8f0(&dir, m, sub, ff);
     LOG_10130570(f);
     BF_FreeDir();
-    return BF_NextName(ff);
+    return BF_TakeName(ff);
 }

@@ -354,21 +354,28 @@ HBITMAP ED_LoadBmp(char *name, int *outW, int *outH, int bpp)
     return bmp;
 }
 
-// STUB: GAME 0x10093610 15.6% register allocation (edi zero reg) and error-return sharing
+// FUNCTION: GAME 0x10093610
 int GAM_10093610(char *fname, s_ED_sndList13 *list1, s_ED_sndGrpList13 *list2)
 {
-    FILE *f = fopen(fname, "wb");
+    FILE *f;
+    s_ED_snd13 *p;
+    s_ED_sndGrp13 *q;
+    s_ED_sndHdr13 h;
+    s_ED_grpHdr13 gh;
+    unsigned int n1, n2;
+
+    f = fopen(fname, "wb");
     if (!f)
         return 0;
 
-    unsigned int n1 = 0;
-    for (s_ED_snd13 *p = list1->m_00; p; p = p->m_1c) {
+    n1 = 0;
+    for (p = list1->m_00; p; p = p->m_1c) {
         if (p->m_04)
             n1++;
     }
 
-    unsigned int n2 = 0;
-    for (s_ED_sndGrp13 *q = list2->m_00; q; q = q->m_0c) {
+    n2 = 0;
+    for (q = list2->m_00; q; q = q->m_0c) {
         if (q->m_04 > 0)
             n2++;
     }
@@ -382,47 +389,45 @@ int GAM_10093610(char *fname, s_ED_sndList13 *list1, s_ED_sndGrpList13 *list2)
         return 0;
     }
 
-    for (s_ED_snd13 *p2 = list1->m_00; p2; p2 = p2->m_1c) {
-        if (p2->m_04) {
-            s_ED_sndHdr13 h;
-            h.m_00 = p2->m_00;
-            h.m_04 = p2->m_08;
-            h.m_08 = p2->m_0c;
-            h.m_0c = p2->m_10;
-            h.m_10 = p2->m_14;
-            h.m_14 = p2->m_18;
-            h.m_len1 = strlen(p2->m_04) + 1;
-            h.m_len2 = strlen(p2->m_24) + 1;
+    for (p = list1->m_00; p; p = p->m_1c) {
+        if (p->m_04) {
+            h.m_00 = p->m_00;
+            h.m_04 = p->m_08;
+            h.m_08 = p->m_0c;
+            h.m_0c = p->m_10;
+            h.m_10 = p->m_14;
+            h.m_14 = p->m_18;
+            h.m_len1 = strlen(p->m_04) + 1;
+            h.m_len2 = strlen(p->m_24) + 1;
             if (fwrite(&h, 1, sizeof(h), f) < sizeof(h)) {
                 fclose(f);
                 return 0;
             }
-            if (fwrite(p2->m_04, 1, h.m_len1, f) < h.m_len1) {
+            if (h.m_len1 > fwrite(p->m_04, 1, h.m_len1, f)) {
                 fclose(f);
                 return 0;
             }
-            if (fwrite(p2->m_24, 1, h.m_len2, f) < h.m_len2) {
+            if (h.m_len2 > fwrite(p->m_24, 1, h.m_len2, f)) {
                 fclose(f);
                 return 0;
             }
         }
     }
 
-    for (s_ED_sndGrp13 *q2 = list2->m_00; q2; q2 = q2->m_0c) {
-        if (q2->m_04 >= 1) {
-            s_ED_grpHdr13 gh;
-            gh.m_00 = q2->m_00;
-            gh.m_cnt = q2->m_04;
-            gh.m_len = strlen(q2->m_14) + 1;
+    for (q = list2->m_00; q; q = q->m_0c) {
+        if (q->m_04 >= 1) {
+            gh.m_00 = q->m_00;
+            gh.m_cnt = q->m_04;
+            gh.m_len = strlen(q->m_14) + 1;
             if (fwrite(&gh, 1, sizeof(gh), f) < sizeof(gh)) {
                 fclose(f);
                 return 0;
             }
-            if (fwrite(q2->m_08, 1, gh.m_cnt * 4, f) < gh.m_cnt * 4) {
+            if (gh.m_cnt * 4 > fwrite(q->m_08, 1, gh.m_cnt * 4, f)) {
                 fclose(f);
                 return 0;
             }
-            if (fwrite(q2->m_14, 1, gh.m_len, f) < gh.m_len) {
+            if (gh.m_len > fwrite(q->m_14, 1, gh.m_len, f)) {
                 fclose(f);
                 return 0;
             }

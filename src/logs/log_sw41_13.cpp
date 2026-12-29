@@ -33,7 +33,16 @@ extern s_LMV_app *g_10372930;
 s_Item *LOG_10086880(s_ItemIter *it, unsigned int flags); // 0x10086880
 s_Item *LOG_10086980(s_ItemIter *it); // 0x10086980
 
-// STUB: LOGS 0x10086db0 fpu scheduling of the centroid sum
+static __forceinline c_Vector3 V_AddV(c_Vector3 a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x10086db0
 void LOG_10086db0()
 {
     s_ItemIter it;
@@ -45,14 +54,14 @@ void LOG_10086db0()
     sum.z = 0.0f;
 
     for (s_Item *p = LOG_10086880(&it, 0xb); p; p = LOG_10086980(&it)) {
-        c_Vector3 a = p->m_e1 + p->m_pos;
-        c_Vector3 b = p->m_e2 + p->m_pos;
+        c_Vector3 a = V_AddV(p->m_e1, p->m_pos);
+        c_Vector3 b = V_AddV(p->m_e2, p->m_pos);
         c_Vector3 c = (a + p->m_pos + b) * 0.33333334f;
 
+        n++;
         sum.x = sum.x + c.x;
         sum.y = sum.y + c.y;
         sum.z = sum.z + c.z;
-        n++;
     }
 
     if (n) {
