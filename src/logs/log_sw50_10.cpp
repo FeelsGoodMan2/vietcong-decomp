@@ -125,8 +125,9 @@ int SDB_LIST::M_1012d250(char *name)
     s_SDBvar *v = M_1012cf30(name);
     if (!v)
         v = new s_SDBvar(name, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    if (!m_4->m_last)
-        m_4->m_first = v;
+    s_SdbScope *s = m_4;
+    if (!s->m_last)
+        s->m_first = v;
     else {
         v->m_next = m_4->m_last->m_next;
         v->m_prev = m_4->m_last;

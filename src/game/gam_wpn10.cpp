@@ -692,14 +692,14 @@ void GAM_BTRAP_Remove2(int id, int send, int boom); // 0x101d11f0
 // STUB: GAME 0x101d11f0 register of the flag
 void GAM_BTRAP_Remove(int id, int send, int boom)
 {
-    for (unsigned int i = 0; i < g_1082ed64; i++) {
+    unsigned int i;
+    c_Vector3 p;
+    for (i = 0; i < g_1082ed64; i++) {
         c_GAM_trap *t = g_1082cab8[i];
-        if (t->m_0 != id)
-            continue;
-        {
+        if (t->m_0 == id) {
             if (boom) {
                 int own = t->m_14;
-                c_Vector3 p = t->m_3c;
+                p = t->m_3c;
                 GAM_BTRAP_Remove(t->m_0, 0, 0);
                 GAM_Explode(&p, 199, 7.0f, 150.0f, own, 0x34);
             } else {

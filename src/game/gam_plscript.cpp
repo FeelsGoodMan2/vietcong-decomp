@@ -107,20 +107,19 @@ void c_GAM_PlScript::Message(unsigned long param1, unsigned long param2)
     m_numMessages++;
 }
 
-// STUB: GAME 0x101aaa10
-// Same code, but VC6 keeps the constant 0 for pl_id in a register across the
-// loop (and rotates the loop) where the original stores an immediate.
+// FUNCTION: GAME 0x101aaa10
 int c_GAM_PlScript::DoTick()
 {
     s_SC_P_info info;
     int ret = m_numMessages > 0;
-    for (unsigned int i = 0; i < m_numMessages; i++) {
+    unsigned int i = 0;
+    while (i < m_numMessages) {
         info.param1 = m_mesParam1[i];
         info.param2 = m_mesParam2[i];
         info.mes = SC_P_MES_EVENT;
         info.param3 = m_param3;
         info.elapsed_time = m_elapsed;
-        info.pl_id = 0;
+        *(float *)&info.pl_id = 0.0f;
         info.next_exe_time = m_nextExe;
         GAM_EXCP_MARK(0x63d6ea);
         void *ok = SCR_ExecScript(m_script, &info);
@@ -130,6 +129,7 @@ int c_GAM_PlScript::DoTick()
         m_param3 = info.param3;
         m_nextExe = info.next_exe_time;
         m_14 = info.next_exe_time;
+        i++;
     }
     m_numMessages = 0;
     return ret;

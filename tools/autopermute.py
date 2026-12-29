@@ -8,7 +8,7 @@ pointers, calls repeated in both branches, ^ for !=. Equal bytes with equal glob
 preserve meaning by themselves. The file around the function is a precompiled header.
 
 Usage: .venv/Scripts/python tools/autopermute.py <module> [--min 90] [--max 100] [--seconds 120]
-           [--jobs N] [--only 0xADDR ...]      search; results go to build/autoperm/<module>/<addr>.txt
+           [--jobs N] [--wide] [--only 0xADDR ...]      search; results go to build/autoperm/<module>/<addr>.txt
        .venv/Scripts/python tools/autopermute.py <module> --apply
            write the found matches into src/ (STUB becomes FUNCTION); then build, compare, checkrefs
 Run it alone: 12 jobs on 20 threads try about 400 variants per second, next to other work far fewer.
@@ -40,6 +40,7 @@ from permute import isolate  # noqa: E402
 
 BIN = os.environ.get("VC6_BIN", r"G:\tools\vc6sp5-bin")
 BATCH = 12  # variants per compiler run
+NARROW, WIDE = (12, 6, 24), (30, 12, 72)  # kept variants: distance above the best, per score, in all
 VC = os.environ.get("VC6_DIR", r"G:\tools\vc6\VC98")
 
 # ---------------------------------------------------------------- statements
@@ -1213,7 +1214,8 @@ def load_result(mod, addr):
 
 
 def work(job):
-    mod, path, addr, size, seconds, seed = job
+    mod, path, addr, size, seconds, seed, wide = job
+    above, per_score, keep = WIDE if wide else NARROW
     tmp = tempfile.mkdtemp(prefix="ap_")
     try:
         t = Target(mod, path, addr, size, tmp)
@@ -1247,7 +1249,7 @@ def work(job):
         while time.time() < end and pool[0][0] > 0:
             batch, idle = [], 0
             while len(batch) < BATCH and idle < 500:
-                nodes = mut.mutate(pool[min(int(rnd.expovariate(0.35)), len(pool) - 1)][2])
+                nodes = mut.mutate(pool[min(int(rnd.expovariate(0.12 if wide else 0.35)), len(pool) - 1)][2])
                 key = nodes and hash(emit(nodes))
                 if not nodes or key in seen:
                     idle += 1
@@ -1257,21 +1259,21 @@ def work(job):
             if not batch:
                 break
             tries += len(batch)
-            limit, top = pool[0][0] + 12, pool[0][0]
+            limit, top = pool[0][0] + above, pool[0][0]
             new = [(s, tries, n) for s, n in zip(t.score(batch), batch) if s is not None and s <= limit]
             if not new:
                 continue
             pool += new
             pool.sort(key=lambda x: (x[0], len(emit(x[2]))))
-            # at most 6 variants per score, 24 in all, so that equal ones do not crowd out the rest
+            # only some variants per score, so that equal ones do not crowd out the rest
             kept, per = [], {}
             for x in pool:
                 per[x[0]] = per.get(x[0], 0) + 1
-                if per[x[0]] <= 6:
+                if per[x[0]] <= per_score:
                     kept.append(x)
-            pool = kept[:24]
+            pool = kept[:keep]
             stuck = 0 if pool[0][0] < top else stuck + 1
-            mut.bold = stuck % 40 > 25  # in turns, about every 500 variants
+            mut.bold = stuck % 40 > (10 if wide else 25)  # in turns, about every 500 variants
         best = pool[0]
         if best[0] < start:
             os.makedirs(os.path.dirname(result_path(mod, addr)), exist_ok=True)
@@ -1332,6 +1334,7 @@ def main():
     ap.add_argument("--max", type=float, default=100)
     ap.add_argument("--seconds", type=float, default=120)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
+    ap.add_argument("--wide", action="store_true", help="keep worse variants too and change more at once; for long runs")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--new", action="store_true", help="only stubs without a result of an earlier run")
     ap.add_argument("--apply", action="store_true")
@@ -1344,7 +1347,7 @@ def main():
     size = {int(r["address"], 16): int(r["size"]) for r in csv.DictReader(open(os.path.join(data, "functions.csv")))}
     only = {int(a, 16) for a in args.only or []}
     seed = int(time.time())
-    jobs = [(mod, path, addr, size[addr], args.seconds, seed + addr) for kind, addr, _, path, _ in C.annotations(mod)
+    jobs = [(mod, path, addr, size[addr], args.seconds, seed + addr, args.wide) for kind, addr, _, path, _ in C.annotations(mod)
             if kind == "STUB" and addr in size and (addr in only if only else args.min <= pct.get(addr, 0) < args.max)]
     jobs = [j for j in jobs if not (load_result(mod, j[2]) or {"score": 1})["score"] == 0]
     if args.new:

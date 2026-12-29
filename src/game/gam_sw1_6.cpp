@@ -95,6 +95,6 @@ int c_SPL_curveS::Accel(float t, c_Vector3 *out)
     float u = t - (float)i;
     *out = V_Add(V_Add(V_Add(V_Mul(m_04[i]->m_00, 12.0f * u - 6.0f), V_Mul(m_04[i]->m_0c, 6.0f * u - 4.0f)),
         V_Mul(m_04[i]->m_18, 6.0f - 12.0f * u)), V_Mul(m_04[i]->m_24, 6.0f * u - 2.0f));
-    return 1;
+    return m_0c != 0;
 }
 

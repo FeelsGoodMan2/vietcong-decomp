@@ -370,9 +370,10 @@ static inline float V_Len(float z, float y, float x)
 // STUB: LOGS 0x100574f0 eax/edx swapped
 void c_IK::M_100574f0(s_IKNode *n)
 {
-    n->m_pos = n->m_bone->m_7c;
-    n->m_pos -= m_ske->m_4->m_7c;
-    n->m_pos.x += m_ske->m_4->m_4c.x;
+    c_Vector3 *p = &n->m_pos;
+    *p = n->m_bone->m_7c;
+    *p -= m_ske->m_4->m_7c;
+    p->x += m_ske->m_4->m_4c.x;
     n->m_pos.y += m_ske->m_4->m_4c.y;
     n->m_pos.z += m_ske->m_4->m_4c.z;
     if (n->m_bone->m_4->m_type == 2) {
@@ -381,7 +382,10 @@ void c_IK::M_100574f0(s_IKNode *n)
         n->m_78 = 0;
         n->m_7c = 0;
     }
-    n->m_len = V_Len(n->m_bone->m_70.z, n->m_bone->m_70.y, n->m_bone->m_70.x);
+    s_IKBone *b = n->m_bone;
+    c_Vector3 *v = &b->m_70;
+    float len = V_Len(v->x, v->y, v->z);
+    n->m_len = len;
 }
 
 // FUNCTION: LOGS 0x100575e0

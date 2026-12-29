@@ -439,20 +439,22 @@ int LOG_1001c8f0(s_BFdir *tab, char *mask, int sub, s_BF_FindFile *ff)
     return tab->m_n;
 }
 
-// STUB: LOGS 0x1001ca40 written from the disassembly
+// FUNCTION: LOGS 0x1001ca40
 void LOG_1001ca40(char *mask, int sub, char *path, int len4, s_BF_FindFile *ff)
 {
     WIN32_FIND_DATAA fd;
     int len = LOG_1012efe0(path);
     if (sub) {
-        LOG_101306a0(path + len, "*.*");
+        char *d = path + len;
+        LOG_101306a0(d, "*.*");
         HANDLE h = FindFirstFileA(path, &fd);
         if (h != INVALID_HANDLE_VALUE) {
             do {
                 if ((fd.dwFileAttributes & 0x10) && fd.cFileName[0] != '.') {
-                    int n = LOG_101306a0(path + len, fd.cFileName);
-                    path[n + len] = '\\';
-                    path[n + len + 1] = 0;
+                    int n = LOG_101306a0(d, fd.cFileName);
+                    int at = n + len;
+                    path[at] = '\\';
+                    path[at + 1] = 0;
                     LOG_1001ca40(mask, sub, path, len4, ff);
                 }
             } while (FindNextFileA(h, &fd));

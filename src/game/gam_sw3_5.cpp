@@ -174,26 +174,26 @@ int GAM_FxSecTickC(s_GAM_fxView *l, float dt);      // 0x100b9700
 int GAM_FxSecTickD(s_GAM_fxView *l, float dt);      // 0x100bc420
 int GAM_FxSecTickE(s_GAM_fxView *l, float dt);      // 0x100c3210
 
-// STUB: GAME 0x100c3cc0 flag tests go through a masked register copy
+// FUNCTION: GAME 0x100c3cc0
 int GAM_FxRay(s_GAM_fxScene *s, c_Vector3 *a, c_Vector3 *b, unsigned int fl)
 {
-    if (fl & 0x10)
+    if (0 != (fl & 0x10))
         if (GAM_FxSecRayA(&s->m_10, a, b))
             return -1;
-    if (fl & 0x60)
+    if (0 != (fl & 0x60))
         for (s_GAM_effOwner *o = s->m_70; o; o = o->m_3c)
             if (GAM_EffRemove(o, a, b))
                 return -2;
-    if (fl & 0x80)
+    if (0 != (fl & 0x80))
         if (GAM_FxSecRayB(&s->m_12c, a, b))
             return -3;
-    if (fl & 0x100)
+    if (0 != (fl & 0x100))
         if (GAM_FxSecRayC(&s->m_18c, a, b))
             return -4;
-    if (fl & 0x200)
+    if (0 != (fl & 0x200))
         if (GAM_FxSecRayD(&s->m_1ec, a, b))
             return -5;
-    if (fl & 0x400)
+    if (0 != (fl & 0x400))
         if (GAM_FxSecRayE(&s->m_24c, a, b))
             return -6;
     return 0;

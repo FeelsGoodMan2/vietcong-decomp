@@ -7,14 +7,42 @@ int GAM_GetExport(char *base, char *name, void **out, int undec);              /
 int GAM_1001f930(HANDLE process, DWORD pid, char *name, void ***images, unsigned int *num); // 0x1001f930
 int GAM_1001fed0(void *p);                          // 0x1001fed0
 
-// STUB: GAME 0x101297e0 stack string and EH frame layout, logic complete
+// FUNCTION: GAME 0x101297e0
 void *GAM_101297e0()
 {
-    char name[] = { 'N', 't', 'Q', 'u', 'e', 'r', 'y', 'P', 'e', 'r', 'f', 'o', 'r', 'm', 'a', 'n',
-                    'c', 'e', 'C', 'o', 'u', 'n', 't', 'e', 'r', 0 };
-    void **images;
-    int num;
     void *out;
+    HMODULE h;
+    int num;
+    void **images;
+    char dll[64];
+    char name[64];
+
+    name[4] = 'e';
+    name[8] = 'e';
+    name[17] = 'e';
+    name[19] = 'o';
+    name[23] = 'e';
+    name[11] = 'o';
+    name[5] = 'r';
+    name[9] = 'r';
+    name[12] = 'r';
+    name[3] = 'u';
+    name[24] = 'r';
+    name[20] = 'u';
+    name[16] = 'c';
+    name[1] = 't';
+    name[22] = 't';
+    name[25] = 0;
+    name[14] = 'a';
+    name[6] = 'y';
+    name[0] = 'N';
+    name[7] = 'P';
+    name[10] = 'f';
+    name[13] = 'm';
+    name[15] = 'n';
+    name[21] = 'n';
+    name[18] = 'C';
+    name[2] = 'Q';
 
     if (!GAM_1001f930(GetCurrentProcess(), GetCurrentProcessId(), name, &images,
                       (unsigned int *)&num)) {
@@ -22,8 +50,17 @@ void *GAM_101297e0()
         if (num > 1)
             return 0;
     }
-    char dll[] = { 'n', 't', 'd', 'l', 'l', '.', 'd', 'l', 'l', 0 };
-    HMODULE h = GetModuleHandleA(dll);
+    dll[3] = 'l';
+    dll[7] = 'l';
+    dll[4] = 'l';
+    dll[8] = 'l';
+    dll[0] = 'n';
+    dll[9] = 0;
+    dll[5] = '.';
+    dll[1] = 't';
+    dll[2] = 'd';
+    dll[6] = 'd';
+    h = GetModuleHandleA(dll);
     if (!h)
         return 0;
     try {

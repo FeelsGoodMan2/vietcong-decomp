@@ -504,43 +504,47 @@ HTREEITEM GAM_TreeOpenPath(HWND w, char *name)
     char line[0x400];
     char s[0x100];
     TV_ITEMA it;
-    int c, n;
+    int n;
+    int c;
     HTREEITEM h = (HTREEITEM)SendMessageA(w, TVM_GETNEXTITEM, TVGN_ROOT, 0);
     FILE *f = fopen(name, "rt");
     if (!f)
         return 0;
-next:
-    n = 0;
-read:
-    c = fgetc(f);
-    if (c != -1 && c != '\\') {
-        if (c == '\r' || c == '\n')
-            goto read;
-        line[n++] = c;
+    while (1) {
+        n = 0;
+        while (n < 0x400) {
+            c = fgetc(f);
+            if (c == -1 || c == '\\')
+                break;
+            if (c == '\r' || c == '\n')
+                continue;
+            line[n] = c;
+            n++;
+        }
         if (n == 0x400) {
             fclose(f);
             return 0;
         }
-        goto read;
-    }
-    line[n] = 0;
-    for (;;) {
-        it.hItem = h;
-        it.mask = TVIF_TEXT;
-        it.pszText = s;
-        it.cchTextMax = 0xff;
-        SendMessageA(w, TVM_GETITEMA, 0, (LPARAM)&it);
-        if (!stricmp(s, line))
-            break;
-        h = (HTREEITEM)SendMessageA(w, TVM_GETNEXTITEM, TVGN_NEXT, (LPARAM)h);
-        if (!h) {
-            fclose(f);
-            return 0;
+        line[n] = 0;
+        while (1) {
+            it.hItem = h;
+            it.mask = TVIF_TEXT;
+            it.pszText = s;
+            it.cchTextMax = 0xff;
+            SendMessageA(w, TVM_GETITEMA, 0, (LPARAM)&it);
+            if (!stricmp(s, line))
+                break;
+            h = (HTREEITEM)SendMessageA(w, TVM_GETNEXTITEM, TVGN_NEXT, (LPARAM)h);
+            if (!h) {
+                fclose(f);
+                return 0;
+            }
         }
-    }
-    if (c == '\\') {
-        h = (HTREEITEM)SendMessageA(w, TVM_GETNEXTITEM, TVGN_CHILD, (LPARAM)h);
-        goto next;
+        if (c == '\\') {
+            h = (HTREEITEM)SendMessageA(w, TVM_GETNEXTITEM, TVGN_CHILD, (LPARAM)h);
+            continue;
+        }
+        break;
     }
     SendMessageA(w, TVM_SELECTITEM, TVGN_CARET, (LPARAM)h);
     fclose(f);

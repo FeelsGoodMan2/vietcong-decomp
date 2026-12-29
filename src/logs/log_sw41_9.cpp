@@ -163,7 +163,7 @@ public:
     int Load(char *name);
 };
 
-// STUB: LOGS 0x100f0900 load order of length compare and registers
+// FUNCTION: LOGS 0x100f0900
 int c_Tables::Load(char *name)
 {
     void *f = BF_FileOpen(name, 0, 0);
@@ -173,15 +173,21 @@ int c_Tables::Load(char *name)
     uint len = 0;
     BF_FileRead(f, &len, 1);
     BF_FileRead(f, tmp, len);
-    if (len <= m_0c) {
-        memset(m_10, 0, m_0c * 2);
-        memcpy(m_10, tmp, len);
+    {
+        uint n = len;
+        if (n <= m_0c) {
+            memset(m_10, 0, m_0c * 2);
+            memcpy(m_10, tmp, n);
+        }
     }
     BF_FileRead(f, &len, 1);
     BF_FileRead(f, tmp, len);
-    if (len <= m_14) {
-        memset(m_18, 0, m_14 * 2);
-        memcpy(m_18, tmp, len);
+    {
+        uint n = len;
+        if (n <= m_14) {
+            memset(m_18, 0, m_14 * 2);
+            memcpy(m_18, tmp, n);
+        }
     }
     BF_FileRead(f, &m_1c, 4);
     BF_FileClose(f);

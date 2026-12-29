@@ -608,9 +608,12 @@ struct s_COM_speech_phase {
     float m_wb;                 // +0x14
 };
 
-// STUB: LOGS 0x1008f780 register allocation and layout of the found block
+// FUNCTION: LOGS 0x1008f780
 void COM_MSHDEF_XGetSpeechPhase(s_COM_speech_phase *p)
 {
+    unsigned int i;
+    int a, b;
+    float w;
     s_MSH_speech *s = p->m_speech;
     unsigned int n = s->m_n;
     if (!n) {
@@ -621,9 +624,6 @@ void COM_MSHDEF_XGetSpeechPhase(s_COM_speech_phase *p)
         return;
     }
     s_MSH_key *k = s->m_key;
-    unsigned int i;
-    int a, b;
-    float w;
     for (i = 0; i < n; i++) {
         if (k->m_t < p->m_t)
             k++;
@@ -631,8 +631,8 @@ void COM_MSHDEF_XGetSpeechPhase(s_COM_speech_phase *p)
             if (i == 0) {
                 a = k->m_phase;
                 w = 0;
+                b = k[1].m_phase;
                 k++;
-                b = k->m_phase;
             } else {
                 k--;
                 float t = k->m_t;
@@ -647,13 +647,13 @@ void COM_MSHDEF_XGetSpeechPhase(s_COM_speech_phase *p)
             break;
         }
     }
-    k--;
-    a = k[-1].m_phase;
-    b = k->m_phase;
+    k -= 2;
+    a = k->m_phase;
+    b = k[1].m_phase;
     w = 1.0f;
 found:
-    p->m_a = a;
     p->m_b = b;
+    p->m_a = a;
     p->m_wa = 1.0f - w;
     p->m_wb = w;
 }

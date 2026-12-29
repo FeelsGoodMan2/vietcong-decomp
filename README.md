@@ -6,7 +6,7 @@ The goal is to reconstruct the C++ source code of **Vietcong 1.60** (Pterodon / 
 
 <p align="center"><img src="docs/progress-summary.svg" alt="Progress summary" width="460"></p>
 
-**Status:** code is written for 7,631 of the 7,958 functions (nearly all of them outside the launcher), and 6,046 are byte-identical to the original. What does not match yet is mostly the bigger functions, above all in `pd3d8.dll`. The launcher has not been started. There is no playable build yet.
+**Status:** code is written for 7,631 of the 7,958 functions (nearly all of them outside the launcher), and 6,054 are byte-identical to the original. What does not match yet is mostly the bigger functions, above all in `pd3d8.dll`. The launcher has not been started. There is no playable build yet.
 
 ## Progress
 

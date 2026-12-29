@@ -114,13 +114,12 @@ int GAM_InitPtcSysEx(HINSTANCE inst, unsigned char *out)
         buf[24] = '3';
         buf[28] = 'd';
         FILE *f = GAM_FOpen(buf, "rb");
-        if (!f)
-            goto dialog;
-        GAM_FClose(f);
+        if (f)
+            GAM_FClose(f);
+        else
+            return DialogBoxParamA(inst, "IDD_USERSEL", 0, (DLGPROC)ED_UserDlg, 0);
     }
     g_106c2c08 = (char)0xff;
     *out = 0xff;
     return 1;
-dialog:
-    return DialogBoxParamA(inst, "IDD_USERSEL", 0, (DLGPROC)ED_UserDlg, 0);
 }

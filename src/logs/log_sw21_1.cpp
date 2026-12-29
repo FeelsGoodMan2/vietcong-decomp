@@ -583,10 +583,14 @@ char c_partNames::Find(char *name, int *num)
     b[1] = ' ';
     b[0] = ' ';
     for (unsigned int i = 0; i < m_n; i++) {
+        char *s0 = m_e[i].m_name;
+        char *s = s0;
         int k = 0;
-        while (m_e[i].m_name[k] && b[k] == m_e[i].m_name[k])
+        while (*s && b[k] == *s) {
+            s++;
             k++;
-        if (!m_e[i].m_name[k]) {
+        }
+        if (!s0[k]) {
             if (!b[k]) {
                 *num = 0;
                 return m_e[i].m_id;

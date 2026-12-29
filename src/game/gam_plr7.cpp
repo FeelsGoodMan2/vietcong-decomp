@@ -405,21 +405,20 @@ struct s_GAM_hitInfo {
     int _04[6];
 };
 
-// STUB: GAME 0x101893a0 health pointer stays in ebp and the area array is reloaded
+// FUNCTION: GAME 0x101893a0
 void c_GAM_ply7::SetAreaHP(unsigned int area, float hp, int quick)
 {
-    c_GAM_plrHP *h = m_2d0;
-    if (area >= h->m_18) {
-        LG(2, "c_GAM_player::SetHealthAreaHP: area_id: %d (max is %d)", area, h->m_18);
+    if (area >= m_2d0->m_18) {
+        LG(2, "c_GAM_player::SetHealthAreaHP: area_id: %d (max is %d)", area, m_2d0->m_18);
         return;
     }
-    if (h->m_1c[area].m_10 < hp) {
+    if (m_2d0->m_1c[area].m_10 < hp) {
         s_GAM_hitInfo inf;
         int res;
         memset(&inf, 0, sizeof(inf));
-        inf.m_hp = hp - h->m_1c[area].m_10;
+        inf.m_hp = hp - m_2d0->m_1c[area].m_10;
         res = 0;
-        if (h->m_1c[area].Heal(&inf, &res))
+        if (m_2d0->m_1c[area].Heal(&inf, &res))
             AreaA(area);
         else if (quick)
             AreaA(area);
@@ -431,7 +430,7 @@ void c_GAM_ply7::SetAreaHP(unsigned int area, float hp, int quick)
             break;
         }
     } else if (hp == 0.0f) {
-        h->m_1c[area].m_10 = 0.0f;
+        m_2d0->m_1c[area].m_10 = 0.0f;
         m_2d0->m_1c[area].m_15 = 0;
         m_2d0->m_1c[area].m_14 = 0;
     }

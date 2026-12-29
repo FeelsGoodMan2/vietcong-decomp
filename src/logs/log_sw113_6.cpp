@@ -225,9 +225,13 @@ void LOG_100dcef0(c_Vector3 *dir, c_Vector3 *up, c_Matrix *m)
     m->m[0][1] = y;
     m->m[0][2] = z;
     m->m[0][3] = 0;
-    *(c_Vector3 *)m->m[1] = *dir;
+    m->m[1][0] = dir->x;
+    m->m[1][1] = dir->y;
+    m->m[1][2] = dir->z;
     m->m[1][3] = 0;
-    *(c_Vector3 *)m->m[2] = *up;
+    m->m[2][0] = up->x;
+    m->m[2][1] = up->y;
+    m->m[2][2] = up->z;
     m->m[2][3] = 0;
     m->m[3][0] = 0;
     m->m[3][1] = 0;
