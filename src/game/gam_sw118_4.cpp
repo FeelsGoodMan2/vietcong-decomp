@@ -54,17 +54,19 @@ static __forceinline bool Bad(unsigned int i, unsigned int n, s_GAM_newsLine **a
     return i >= n || !(e = arr[i]);
 }
 
-// STUB: GAME 0x100ea6e0 stack layout
+// FUNCTION: GAME 0x100ea6e0
 int s_GAM_newsLines::Place(unsigned int i, int x, int y, void *font, s_GAM_newsCol *col, int f)
 {
+    unsigned int size;
     s_GAM_newsLine *e;
     if (Bad(i, m_num, m_arr, e))
         return 0;
 
     char name[0x208];
     GAM_ZeroMem(name, 0x104);
-    if (f & 1) {
-        unsigned int size = 0x104;
+    int named = f & 1;
+    if (named) {
+        size = 0x104;
         ((c_GAM_nameNode *)e->m_w)->GetName(name, &size);
         RECT r;
         r.top = 0;

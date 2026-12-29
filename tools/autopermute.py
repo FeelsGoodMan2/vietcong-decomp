@@ -3,7 +3,8 @@
 Uses only the CPU, no hand-placed markers (for those see permute.py). Every worker process takes one
 stub, parses its body into statements and hill-climbs over random source changes: statement order,
 operand order, inverted conditions, locals added / removed / hoisted / merged, signedness, loop forms,
-blocks, switches, address forms, early returns. Equal bytes with equal globals and constants prove a variant right, so changes need not
+blocks, switches, address forms, early returns, shared exits, struct copies, narrow locals, stepped
+pointers, calls repeated in both branches, ^ for !=. Equal bytes with equal globals and constants prove a variant right, so changes need not
 preserve meaning by themselves. The file around the function is a precompiled header.
 
 Usage: .venv/Scripts/python tools/autopermute.py <module> [--min 90] [--max 100] [--seconds 120]
@@ -44,6 +45,7 @@ VC = os.environ.get("VC6_DIR", r"G:\tools\vc6\VC98")
 # ---------------------------------------------------------------- statements
 # Nodes: ["s", text] ["c", comment] ["lab", text] ["if", cond, body, else|None] ["for", header, body]
 #        ["while", cond, body] ["do", body, cond] ["switch", cond, body] ["blk", body]
+#        ["try", keyword, body, handler, body] ["raw", text of an __asm block]
 SKIP = re.compile(r"\s+")
 WORD = re.compile(r"[A-Za-z_]\w*")
 
@@ -137,8 +139,22 @@ class Parser:
             self.balanced(";")
             self.i += 1
             return ["do", b, c]
-        if w in ("try", "__try", "__asm", "asm"):
-            raise ValueError("unsupported statement")
+        if w in ("try", "__try"):
+            self.i = m.end()
+            b = self.body()
+            self.ws()
+            a = self.i
+            self.i = t.index("{", a)
+            return ["try", w, b, t[a:self.i].strip(), self.body()]
+        if w in ("__asm", "_asm", "asm"):
+            a, self.i = self.i, m.end()
+            line = t.index("\n", a)
+            brace = t.find("{", a, line)
+            if brace < 0:
+                self.i = line
+            else:
+                self.i = t.index("}", brace) + 1
+            return ["raw", t[a:self.i].rstrip()]
         if w in ("case", "default"):
             s = self.balanced(":")
             self.i += 1
@@ -146,6 +162,16 @@ class Parser:
         if m and re.match(r"\s*:(?!:)", t[m.end():]):
             self.i = t.index(":", m.end()) + 1
             return ["lab", w + ":"]
+        start = self.i
+        if w.isupper():  # macros that are a statement of their own, or that open the bracket of a call
+            m = re.compile(r"[A-Z_0-9]+\([^()\n]*\)[ \t]*(?=\n)").match(t, start)
+            if m:
+                self.i = m.end()
+                return ["raw", m[0].rstrip()]
+            m = re.compile(r"[A-Z_0-9]+ [^;{}]*\);").match(t, start)
+            if m:
+                self.i = m.end()
+                return ["raw", re.sub(r"\s*\n\s*", " ", m[0])]
         s = self.balanced(";")
         self.i += 1
         return ["s", s]
@@ -173,8 +199,10 @@ def emit(nodes, ind=1):
         k = n[0]
         if k == "s":
             out.append(pad + n[1] + ";\n")
-        elif k == "c":
+        elif k in ("c", "raw"):
             out.append(pad + n[1] + "\n")
+        elif k == "try":
+            out.append(pad + n[1] + " {\n" + emit(n[2], ind + 1) + pad + "} " + n[3] + " {\n" + emit(n[4], ind + 1) + pad + "}\n")
         elif k == "lab":
             out.append("    " * (ind - 1) + n[1] + "\n")
         elif k == "blk":
@@ -265,6 +293,12 @@ def negate(c):
 def ends(body):
     b = [n for n in body if n[0] != "c"]
     return bool(b) and b[-1][0] == "s" and re.match(r"(return|goto|break|continue)\b", b[-1][1])
+
+
+WIDTHS = ["short", "char", "unsigned short", "unsigned char", "int", "unsigned int"]
+BASIC = {"int", "char", "short", "long", "float", "double", "bool", "void", "BOOL", "DWORD"}
+LVAL = r"(\*?[A-Za-z_](?:[\w.]|->|\[[^\[\]]*\])*)"
+VALUE = re.compile(r"(?<![\w.>])[A-Za-z_]\w*(?:->\w+|\.\w+|\[[^\[\]]*\]|(?<!\bif)\((?:[^()]|\([^()]*\))*\))+")
 
 
 class Mutator:
@@ -707,10 +741,315 @@ class Mutator:
         b[i] = n
         return True
 
+    def m_struct(self, root):
+        """A struct copy: whole <-> member by member, or through a pointer to the target or the source."""
+        c = []
+        for b in self.bodies(root):
+            for i, n in enumerate(b):
+                m = n[0] == "s" and not decl(n[1]) and re.match(LVAL + " = " + LVAL + "$", n[1])
+                if m:
+                    c.append((b, i, m[1], m[2]))
+        if not c:
+            return False
+        b, i, x, y = self.r.choice(c)
+        mx, my = (re.match(r"(.+?)(->|\.)(\w+)$", e) for e in (x, y))
+        if mx and my and mx[3] == my[3]:  # a run of x.a = y.a; x.b = y.b;
+            same = re.compile("%s = %s$" % (re.escape(mx[1] + mx[2]) + r"(\w+)", re.escape(my[1] + my[2]) + r"\1"))
+            a = i
+            while a and b[a - 1][0] == "s" and same.match(b[a - 1][1]):
+                a -= 1
+            z = i + 1
+            while z < len(b) and b[z][0] == "s" and same.match(b[z][1]):
+                z += 1
+            if z - a > 1:
+                b[a:z] = [["s", " = ".join(("*" if e[2] == "->" else "") + e[1] for e in (mx, my))]]
+                return True
+        ty = [t for e in (x, y) for t in self.types(e.lstrip("*"), root) if t.split()[-1] not in BASIC]
+        ty = [t.rstrip("* ") for t in ty if x[0] == "*" or y[0] == "*" or "*" not in t]
+        if not ty:
+            return False
+        ty = self.r.choice(ty)
+        if self.r.random() < 0.5:
+            v = self.fresh(root)
+            if self.r.random() < 0.6:
+                e, new = x, "*%s = %s" % (v, y)
+            else:
+                e, new = y, "%s = *%s" % (x, v)
+            if e[0] == "*":
+                return False
+            b[i:i + 1] = [["s", "%s *%s = &%s" % (ty, v, e)], ["s", new]]
+            return True
+        names = self.members(ty.split()[-1])
+        if not names:
+            return False
+        x, y = (e[1:] + "->" if e[0] == "*" else e + "." for e in (x, y))
+        b[i:i + 1] = [["s", x + n + " = " + y + n] for n in names]
+        return True
+
+    def members(self, ty):
+        """Data members of a small plain struct, or None."""
+        m = re.search(r"\b(?:struct|class)\s+%s\s*\{(.*?)\n?\}\s*;" % re.escape(ty), self.pre, re.S)
+        if not m:
+            return None
+        out = []
+        for line in re.sub(r"//[^\n]*|\b(?:public|private|protected):", "", m[1]).split(";"):
+            d = re.match(r"\s*(?:unsigned\s+)?\w+\s*[\s*]\s*(\w+(?:\s*,\s*\**\w+)*)\s*$", line)
+            if d:
+                out += [n.strip(" *") for n in d[1].split(",")]
+            elif line.strip() and "(" not in line:
+                return None  # arrays, nested types
+        return out if 1 < len(out) <= 8 else None
+
+    def m_narrow(self, root):
+        """A local of another width, or a compared value kept in a short or char first."""
+        ds = [n for b in self.bodies(root) for n in b if n[0] == "s" and decl(n[1]) and decl(n[1])[0] in WIDTHS]
+        if ds and self.r.random() < 0.5:
+            n = self.r.choice(ds)
+            ty, name, init = decl(n[1])
+            n[1] = declare(self.r.choice([w for w in WIDTHS if w != ty]), name, init)
+            return True
+        c = []
+        for b, p, n, k in self.exprs(root):
+            if n[0] in ("if", "switch") or n[0] == "s" and n[1].startswith("return "):
+                c += [(b, p, n, k, m[0]) for m in VALUE.finditer(n[k])]
+        if not c:
+            return False
+        b, p, n, k, e = self.r.choice(c)
+        v = self.fresh(root)
+        n[k] = n[k].replace(e, v)
+        b.insert(p, ["s", declare(self.r.choice(WIDTHS[:4]), v, e)])
+        return True
+
+    def m_exit(self, root):
+        """One exit instead of several returns, or a shared ending behind a label."""
+        rs = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "s" and re.match(r"return\b", n[1])]
+        gs = [(b, i) for b in self.bodies(root) for i, n in enumerate(b) if n[0] == "s" and n[1].startswith("goto ")]
+        text = emit(root)
+        label = next(x for x in ("out", "done", "fail", "end1", "end2", "end3", "end4", "end5", "end6")
+                     if not re.search(r"\b%s\b" % x, text) or x == "end6")
+        if gs and self.r.random() < 0.4:  # write a short shared ending out again
+            b, i = self.r.choice(gs)
+            for t in self.bodies(root):
+                for j, n in enumerate(t):
+                    if n[0] == "lab" and n[1] == b[i][1][5:].strip() + ":":
+                        z = next((z for z in range(j + 1, min(j + 7, len(t))) if ends(t[j + 1:z + 1])), None)
+                        if z is None:
+                            return False
+                        b[i:i + 1] = json.loads(json.dumps(t[j + 1:z + 1]))
+                        if len(gs) == 1 or not re.search(r"goto %s;" % re.escape(n[1][:-1]), emit(root)):
+                            t.remove(n)
+                        return True
+            return False
+        if len(rs) < 2:
+            return False
+        how = self.r.choice(["tail", "tail", "goto", "else", "switch"])
+        if how == "tail":
+            (b, i), (t, j) = self.r.sample(rs, 2)
+            if b is t:
+                return False
+            k = 0
+            while k <= min(i, j) and b[i - k] == t[j - k] and b[i - k][0] == "s" and not decl(b[i - k][1]):
+                k += 1
+            if not k:
+                return False
+            k = k if self.r.random() < 0.7 else self.r.randrange(1, k + 1)
+            t.insert(j - k + 1, ["lab", label + ":"])
+            b[i - k + 1:i + 1] = [["s", "goto " + label]]
+            return True
+        void = self.ret.split()[-1] == "void"
+        v = self.fresh(root)
+        if how == "goto":
+            if root[-1][0] != "s" or not root[-1][1].startswith("return"):
+                return False
+            for b, i in sorted(rs, key=lambda x: -x[1]):
+                last = b is root and i == len(root) - 1
+                b[i:i + 1] = ([] if void else [["s", v + " = " + b[i][1][7:]]]) + ([] if last else [["s", "goto " + label]])
+            root += [["lab", label + ":"], ["s", "return" if void else "return " + v]]
+            if not void:
+                root.insert(0, ["s", declare(self.ret, v)])
+            return True
+        if void:
+            return False
+        if how == "else":  # if (c) return a; ... return b;  ->  if (c) v = a; else { ... v = b; } return v;
+            c = [i for i, n in enumerate(root[:-1]) if n[0] == "if" and n[3] is None and n[2] and n[2][-1][0] == "s"
+                 and n[2][-1][1].startswith("return ")]
+            if not c or root[-1][0] != "s" or not root[-1][1].startswith("return "):
+                return False
+            i = self.r.choice(c)
+            n, rest = root[i], root[i + 1:]
+            n[2][-1] = ["s", v + " = " + n[2][-1][1][7:]]
+            rest[-1] = ["s", v + " = " + rest[-1][1][7:]]
+            n[3] = rest
+            root[i + 1:] = [["s", "return " + v]]
+            root.insert(i if self.r.random() < 0.5 else 0, ["s", declare(self.ret, v)])
+            return True
+        c = [i for i, n in enumerate(root) if n[0] == "switch"]  # case N: return a;  ->  v = a; break;
+        if not c:
+            return False
+        i = self.r.choice(c)
+        after = root[i + 1] if i + 1 < len(root) else None
+        if not after or after[0] != "s" or not after[1].startswith("return "):
+            return False
+
+        def walk(nodes):
+            for j in range(len(nodes) - 1, -1, -1):
+                x = nodes[j]
+                if x[0] == "s" and x[1].startswith("return "):
+                    nodes[j:j + 1] = [["s", v + " = " + x[1][7:]], ["s", "break"]]
+                elif x[0] in ("if", "blk"):
+                    for y in x[1:]:
+                        if isinstance(y, list):
+                            walk(y)
+        walk(root[i][2])
+        root[i + 1] = ["s", "return " + v]
+        root.insert(i, ["s", declare(self.ret, v, after[1][7:])])
+        return True
+
+    def m_callarm(self, root):
+        """f(c ? a : b)  <->  if (c) f(a); else f(b);"""
+        c = []
+        for b in self.bodies(root):
+            for i, n in enumerate(b):
+                if n[0] == "s" and "?" in n[1] and not decl(n[1]):
+                    s, tk = n[1], tokens(n[1])
+                    for q in (j for j in range(len(tk)) if tk[j][2] == "?"):
+                        lo, colon = q - 1, None
+                        hi, depth = q + 1, 0
+                        while lo >= 0 and (depth or tk[lo][2] not in ("(", ",", "=", "return", "[")):
+                            depth += (tk[lo][2] in (")", "]")) - (tk[lo][2] in ("(", "["))
+                            lo -= 1
+                        depth = 0
+                        while hi < len(tk) and (depth or tk[hi][2] not in (")", ",", "]")):
+                            t = tk[hi][2]
+                            depth += (t in ("(", "[")) - (t in (")", "]"))
+                            if t == ":" and not depth and colon is None:
+                                colon = hi
+                            hi += 1
+                        if lo < 0 or colon is None or colon == q + 1 or hi == colon + 1 or lo + 1 == q:
+                            continue
+                        cond = s[tk[lo + 1][0]:tk[q - 1][1]]
+                        x, y = s[tk[q + 1][0]:tk[colon - 1][1]], s[tk[colon + 1][0]:tk[hi - 1][1]]
+                        z = tk[hi - 1][1]
+                        a = tk[lo + 1][0]
+                        c.append((b, i, ["if", cond, [["s", s[:a] + x + s[z:]]], [["s", s[:a] + y + s[z:]]]]))
+                elif n[0] == "if" and n[3] and len(n[2]) == len(n[3]) == 1 and n[2][0][0] == n[3][0][0] == "s":
+                    x, y = n[2][0][1], n[3][0][1]
+                    tx, ty = [t[2] for t in tokens(x)], [t[2] for t in tokens(y)]
+                    if len(tx) == len(ty) and "(" in tx and not decl(x):
+                        d = [j for j in range(len(tx)) if tx[j] != ty[j]]
+                        if len(d) == 1 and d[0] > tx.index("("):
+                            a, z, w = tokens(x)[d[0]]
+                            arm = "(%s) ? %s : %s" % (n[1], w, ty[d[0]])
+                            alone = tx[d[0] - 1] in ("(", ",") and tx[d[0] + 1] in (")", ",")
+                            c.append((b, i, ["s", x[:a] + (arm if alone else "(" + arm + ")") + x[z:]]))
+        if not c:
+            return False
+        b, i, n = self.r.choice(c)
+        b[i] = n
+        return True
+
+    def m_xor(self, root):
+        """a != b <-> a ^ b, a == b <-> !(a ^ b)"""
+        c = []
+        for _, _, n, k in self.exprs(root):
+            if n[0] != "for":
+                tk = tokens(n[k])
+                c += [(n, k, tk, i) for i in range(len(tk)) if tk[i][2] in ("!=", "==", "^") and is_binary(tk, i)]
+        if not c:
+            return False
+        n, k, tk, i = self.r.choice(c)
+        s, op = n[k], tk[i][2]
+        a, b = operand(tk, i, -1, PREC[op]), operand(tk, i, 1, PREC[op])
+        if a[0] > a[1] or b[0] > b[1]:
+            return False
+        lo, hi = tk[a[0]][0], tk[b[1]][1]
+        x, y = s[lo:tk[a[1]][1]], s[tk[b[0]][0]:hi]
+        if op == "^":
+            x, y = (e if re.fullmatch(r"[\w.\->\[\]]+|\([^()]*\)", e) else "(" + e + ")" for e in (x, y))
+            new = "%s != %s" % (x, y)
+        else:
+            if y in ("0", "NULL"):
+                return False
+            new = ("(%s ^ %s)" if op == "!=" else "!(%s ^ %s)") % (x, y)
+        n[k] = s[:lo] + new + s[hi:]
+        return True
+
+    def m_step(self, root):
+        """a[i] in a loop -> a pointer that is stepped, to the element or to the only field used."""
+        c = []
+        for b in self.bodies(root):
+            for p, n in enumerate(b):
+                if n[0] == "for":
+                    h = [x.strip() for x in n[1].split(";")]
+                    m = len(h) == 3 and re.search(r"(?:^|, )(?:(\w+)\+\+|\+\+(\w+))(?:,|$)", h[2])
+                    body = n[2]
+                elif n[0] in ("while", "do"):
+                    h, body = None, n[2] if n[0] == "while" else n[1]
+                    m = next((m for m in (re.fullmatch(r"(\w+)\+\+|\+\+(\w+)", x[1]) for x in body if x[0] == "s") if m), None)
+                else:
+                    continue
+                if m:
+                    i = m[1] or m[2]
+                    names = {x[1] for _, _, y, k in self.exprs(body)
+                             for x in re.finditer(r"(?<![\w.>])((?:[A-Za-z_]\w*(?:->|\.))*[A-Za-z_]\w*)\[%s\]" % i, y[k])}
+                    c += [(b, p, n, h, body, i, a) for a in sorted(names)]
+        if not c:
+            return False
+        b, p, n, h, body, i, a = self.r.choice(c)
+        v = self.fresh(root)
+        ty = self.r.choice(self.types(a, root))
+        if ty == "void" or a.split(".")[0].split("->")[0] == i:
+            return False
+        elem, pat = ty, r"(?<![\w.>])%s\[%s\]" % (re.escape(a), i)
+        if ty.endswith("*") and self.r.random() < 0.5:  # declared as a pointer, not as an array of pointers
+            elem = ty[:-1].strip()
+        init = h and re.search(r"(?:^|\W)%s = ([^,]+)" % i, h[0])
+        first = a if init and init[1] == "0" else "%s + %s" % (a, init[1] if init else i)
+        use = [(y, k) for _, _, y, k in self.exprs(body)]
+        fields = {x for y, k in use for x in re.findall(pat + r"(\.\w+)?", y[k])}
+        step = v + "++"
+        if len(fields) == 1 and "" not in fields and self.r.random() < 0.6:
+            f = fields.pop()
+            fty = self.r.choice(self.types(f[1:], root))
+            start = "&%s[%s]%s" % (a, init[1] if init else i, f)
+            for y, k in use:
+                y[k] = re.sub(pat + re.escape(f), lambda m: "(*%s)" % v, y[k])
+            step = "%s = (%s *)((char *)%s + sizeof(%s))" % (v, fty, v, elem)
+            elem = fty
+        else:
+            start = first
+            for y, k in use:
+                y[k] = re.sub(pat + r"\.", lambda m: v + "->", y[k])
+                y[k] = re.sub(pat, lambda m: "(*%s)" % v, y[k])
+        d = ["s", declare(elem + (" *" if not elem.endswith("*") else "*"), v, start)]
+        if not h:
+            j = next(j for j, x in enumerate(body) if x[0] == "s" and re.fullmatch(r"(%s)\+\+|\+\+(%s)" % (i, i), x[1]))
+            body.insert(j + self.r.randrange(2), ["s", step])
+            b.insert(p, d)
+            return True
+        t = re.fullmatch(r"%s < (.+)" % i, h[1])
+        alone = not re.search(r"\b%s\b" % i, emit(body)) and h[2] in (i + "++", "++" + i) and first == a and t
+        q = self.r.random()
+        if alone and q < 0.25 and step == v + "++":  # the end address as bound
+            n[1] = "; %s < %s + %s; %s" % (v, a, t[1], step)
+        elif alone and q < 0.6:  # count down
+            w = next(x for x in ("cnt", "cnt2", "cnt3", "cnt4", "cnt5") if not re.search(r"\b%s\b" % x, emit(root)))
+            if q < 0.45 and "continue" not in emit(body):
+                b[p] = ["do", body + [["s", step]], "--" + w]
+            else:
+                n[1] = "; %s; %s, --%s" % (w, step, w)
+            b.insert(p, ["s", "int %s = %s" % (w, t[1])])
+        else:
+            x = [h[2], step]
+            self.r.shuffle(x)
+            n[1] = "%s; %s; %s" % (h[0], h[1], ", ".join(x))
+        b.insert(p, d)
+        return True
+
     WEIGHTS = {"m_move": 8, "m_swapops": 5, "m_invert": 3, "m_decl": 6, "m_temp": 7, "m_param": 2, "m_type": 2,
                "m_assign": 4, "m_return": 1, "m_exprorder": 1, "m_index": 2, "m_unused": 2, "m_block": 2, "m_loop": 1,
                "m_switch": 1, "m_reuse": 2, "m_choose": 1,
-               "m_paren": 1}
+               "m_paren": 1, "m_struct": 2, "m_narrow": 2, "m_exit": 3, "m_callarm": 2, "m_xor": 1, "m_step": 2}
     bold = False  # set when the search is stuck: more changes at once
 
     def mutate(self, root):
@@ -946,7 +1285,23 @@ def work(job):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def whole_file_matches(mod, path, addr, size, raw):
+    """The search compiles one function; the finished file can still give other registers."""
+    tmp = tempfile.mkdtemp(prefix="ap_")
+    try:
+        t = Target(mod, path, addr, size, tmp)
+        with open(os.path.join(tmp, "whole.cpp"), "w", encoding="utf-8") as f:
+            f.write(raw)
+        t.cl(["whole.cpp"])
+        obj = os.path.join(tmp, "whole.obj")
+        return os.path.exists(obj) and t.score_obj(obj) == 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def apply(mod):
+    size = {int(r["address"], 16): int(r["size"])
+            for r in csv.DictReader(open(os.path.join(C.ROOT, "data", mod, "functions.csv")))}
     for p in sorted(glob.glob(os.path.join(os.path.dirname(result_path(mod, 0)), "*.txt"))):
         r = json.load(open(p, encoding="utf-8"))
         if r["score"] != 0:
@@ -962,6 +1317,9 @@ def apply(mod):
             continue
         end = raw.index("\n}\n", raw.index("\n{\n", m.end())) + 3
         raw = raw[:m.start()] + "// FUNCTION: %s 0x%08x\n" % (m[1], addr) + r["text"] + raw[end:]
+        if not whole_file_matches(mod, path, addr, size[addr], raw):
+            print(f"0x{addr:08x} skipped: no match when the whole file is compiled")
+            continue
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(raw)
         print(f"0x{addr:08x} applied to {os.path.relpath(path, C.ROOT)}")

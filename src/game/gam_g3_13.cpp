@@ -630,11 +630,12 @@ static inline int IsDirty4_13(c_GAM_wnode13 *wn)
     return 0;
 }
 
-// STUB: GAME 0x1009b380 65.5% fld term order in matrix-point product and scale struct copy
+// FUNCTION: GAME 0x1009b380
 void GAM_RenderNodeRec(s_NOD *n)
 {
     if (n->m_7c == 1) {
         c_ED_renObj13 *obj = (c_ED_renObj13 *)n->m_80;
+        s_sphere vs;
         s_ED_sph13 *sp = obj->m_sph;
 
         if ((sp->m_flags & 4) || IsDirty4_13(sp->m_wn)) {
@@ -643,13 +644,9 @@ void GAM_RenderNodeRec(s_NOD *n)
             wn->GetWorld();
             sp->m_world = MatMulPt13(&wn->m_world, &sp->m_local);
         }
-
-        s_sphere vs;
         vs.pos = sp->m_world;
-
-        s_ED_sph13 *sp2 = obj->m_sph;
-        c_GAM_wnode13 *wn = sp2->m_wn;
-
+        sp = obj->m_sph;
+        c_GAM_wnode13 *wn = sp->m_wn;
         if ((wn->m_flags & 8) || (wn->m_parent && wn->m_parent->IsFlag8())) {
             for (unsigned int i = 0; i < wn->m_numDeps; i++)
                 *wn->m_deps[i] |= 8;
@@ -666,14 +663,11 @@ void GAM_RenderNodeRec(s_NOD *n)
                 wn->m_scale.x = wn->m_trs->scale.x;
                 wn->m_scale.y = wn->m_trs->scale.y;
                 wn->m_scale.z = wn->m_trs->scale.z;
-            } else {
+            } else
                 wn->m_scale.x = wn->m_scale.y = wn->m_scale.z = 1.0f;
-            }
-
             wn->m_maxScale = MAX2_13(wn->m_scale.x, MAX2_13(wn->m_scale.y, wn->m_scale.z));
         }
-
-        vs.rad = wn->m_maxScale * sp2->m_rad;
+        vs.rad = wn->m_maxScale * sp->m_rad;
         if (REN_sphere_visible_planes(&vs, 6))
             obj->Render();
     }

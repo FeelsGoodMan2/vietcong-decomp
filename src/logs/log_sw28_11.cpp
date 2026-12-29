@@ -154,7 +154,7 @@ int c_LogUvMesh::Area()
     return 0;
 }
 
-// STUB: LOGS 0x1004b070 one byte: base and index of a lea swapped
+// FUNCTION: LOGS 0x1004b070
 void c_LogUvMesh::FitScale(float max, float unused)
 {
     float best = -1.0f;
@@ -169,7 +169,8 @@ void c_LogUvMesh::FitScale(float max, float unused)
         if (d < best)
             best = d;
     }
-    if (best < max && fabs(best - max) > 0.0001) {
+    float diff = fabs(best - max);
+    if (best < max && diff > 0.0001) {
         max = max / best;
         for (i = 0; i < m_vertN; i++) {
             m_verts[i].x *= max;

@@ -167,7 +167,7 @@ void LOG_1001e610(HWND h)
     delete buf;
 }
 
-// STUB: LOGS 0x1001e9b0 load order of h and wParam in the key handler (4 bytes)
+// FUNCTION: LOGS 0x1001e9b0
 BOOL CALLBACK LOG_1001e9b0(HWND h, UINT msg, WPARAM w, LPARAM l)
 {
     RECT rc;
@@ -200,16 +200,18 @@ BOOL CALLBACK LOG_1001e9b0(HWND h, UINT msg, WPARAM w, LPARAM l)
         int id = GetDlgCtrlID(GetFocus());
         int key = w;
         if (id != VK_F1) {
-            if (id == 0x407 && key == VK_RETURN) {
-                int sel = SendDlgItemMessageA(h, id, LB_GETCARETINDEX, 0, 0);
-                GetCurrentDirectoryA(0x104, g_1024139c);
-                _strlwr(g_1024139c);
-                char name[260];
-                SendDlgItemMessageA(h, 0x407, LB_GETTEXT, sel, (LPARAM)name);
-                strcat(g_1024139c, name);
-                g_102418e0 = g_102418ec;
-                EndDialog(h, 1);
-                return 1;
+            if (id == 0x407) {
+                if (key == VK_RETURN) {
+                    int sel = SendDlgItemMessageA(h, id, LB_GETCARETINDEX, 0, 0);
+                    GetCurrentDirectoryA(0x104, g_1024139c);
+                    _strlwr(g_1024139c);
+                    char name[260];
+                    SendDlgItemMessageA(h, 0x407, LB_GETTEXT, sel, (LPARAM)name);
+                    strcat(g_1024139c, name);
+                    g_102418e0 = g_102418ec;
+                    EndDialog(h, 1);
+                    return 1;
+                }
             }
         } else {
             MessageBoxA(h, "SOUCE FILE SELECTOR HELP:\n  F1 - this help\n  ARROWS - window movement\n"

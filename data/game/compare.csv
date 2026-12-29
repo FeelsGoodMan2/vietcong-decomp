@@ -1329,7 +1329,7 @@ address,name,size,match
 0x1009a260,ED_DupDlgProc,1872,37.18
 0x1009a9c0,ED_FreeOctName,240,100.00
 0x1009aab0,GAM_DuplicateScene,2256,100.00
-0x1009b380,GAM_RenderNodeRec,592,95.95
+0x1009b380,GAM_RenderNodeRec,592,100.00
 0x1009b5d0,GAM_1009b5d0,2192,23.49
 0x1009be40,c_ED_pairSet::Render,912,13.93
 0x1009c1c0,ED_SHOWHIDE_NiceCursors,48,100.00
@@ -1731,7 +1731,7 @@ address,name,size,match
 0x100d44a0,GAM_100d44a0,1520,10.66
 0x100d4b20,GAM_100d4b20,496,100.00
 0x100d4d10,GAM_ClearEnt40,64,100.00
-0x100d4d50,GAM_TouchCells,256,98.44
+0x100d4d50,GAM_TouchCells,256,100.00
 0x100d4e50,GAM_CellTick,192,100.00
 0x100d4f10,c_GAM_GROW_type::Load,656,100.00
 0x100d51a0,c_GAM_GROW_type::InitSqs,2032,13.34
@@ -1907,7 +1907,7 @@ address,name,size,match
 0x100ea2a0,GAM_GetToken,224,100.00
 0x100ea380,c_GAM_ptrVec::Free,16,100.00
 0x100ea390,c_GAM_helpVec::Add,832,41.71
-0x100ea6e0,s_GAM_newsLines::Place,448,95.31
+0x100ea6e0,s_GAM_newsLines::Place,448,100.00
 0x100ea8a0,c_GAM_winArr::MoveAll,272,100.00
 0x100ea9b0,c_GAM_listBox::Select,128,100.00
 0x100eaa30,c_GAM_ptrVec::Get,32,100.00
@@ -2979,7 +2979,7 @@ address,name,size,match
 0x1016dfc0,c_GAM_netConn::Send,128,100.00
 0x1016e040,c_GAM_pinger::OnMsg,224,100.00
 0x1016e120,c_GAM_netConn::GetInfo,112,100.00
-0x1016e190,c_GAM_dummyConn::Func_1016e190,672,99.11
+0x1016e190,c_GAM_dummyConn::Func_1016e190,672,100.00
 0x1016e430,c_GAM_netStat::Estimate,240,93.75
 0x1016e520,c_GAM_netStat::AddSample,864,100.00
 0x1016e880,GAM_1016e880,48,100.00

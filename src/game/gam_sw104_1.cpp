@@ -338,17 +338,16 @@ public:
     int m_4a0;
 };
 
-// STUB: GAME 0x1016e190 register allocation
+// FUNCTION: GAME 0x1016e190
 void c_GAM_dummyConn::Func_1016e190()
 {
-    unsigned int sent = 0;
-    unsigned int n = 0;
+    int n = 0;
     char *start = 0;
+    int sent = 0;
     m_464 += m_18;
-    unsigned int now = GAM_10023a30();
-
+    int now = GAM_10023a30();
     if (m_47c == 2) {
-        for (unsigned int j = 0; j < m_24; j++)
+        for (int j = 0; j < m_24; j++)
             if (m_1c[j].m_flags & 1)
                 m_1c->m_sent = 1;                   // sic: the original always marks record 0
     }

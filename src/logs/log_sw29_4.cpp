@@ -403,16 +403,15 @@ s_IKNode *c_IK::M_100575e0(s_IKBone *b, s_IKNode *parent)
     return k;
 }
 
-// STUB: LOGS 0x100576a0 register choice at the start, reload of m_8 before the loop
+// FUNCTION: LOGS 0x100576a0
 void c_IK::M_100576a0(s_IKNode *n)
 {
+    s_Quat r;
     s_IKBone *b = n->m_bone;
-    float *p = (float *)((char *)m_v + n->m_84);
     c_Vector3 v = b->m_70;
+    float *p = (float *)((char *)m_v + n->m_84);
     s_Quat *q = &b->m_c;
     unsigned int i;
-    s_Quat r;
-
     if (!b->m_88) {
         q->w = 1.0f;
         q->x = 0;

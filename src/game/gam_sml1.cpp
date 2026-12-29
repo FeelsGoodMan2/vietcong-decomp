@@ -437,7 +437,7 @@ extern float g_106c2d0c;
 struct s_GAM_v2 { float x, y; };
 extern s_GAM_v2 g_10204bb0[9];
 
-// STUB: GAME 0x100d4d50 register choice for the cell set
+// FUNCTION: GAME 0x100d4d50
 void GAM_TouchCells()
 {
     if (g_106c3120)
@@ -450,7 +450,7 @@ void GAM_TouchCells()
         while (p < (float *)((char *)g_10204bb0 + sizeof(g_10204bb0) + sizeof(float))) {
             s_GAM_cellDef *d = set->m_0;
             if (d->m_c != 0.0f) {
-                int x = (int)((p[-1] * d->m_c + cam.x - set->m_18) / d->m_c);
+                int x = (int)((p[-1] * (d->m_c) + cam.x - set->m_18) / d->m_c);
                 int y = (int)((*p * d->m_c + cam.y - set->m_20) / d->m_c);
                 if (x >= 0 && x < set->m_30 && y >= 0 && y < set->m_34) {
                     int k = set->m_30 * y + x;
