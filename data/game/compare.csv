@@ -920,7 +920,7 @@ address,name,size,match
 0x1004e610,GAM_SelFlags,128,100.00
 0x1004e690,ED_ApplySelView,256,100.00
 0x1004e790,ED_Render,384,100.00
-0x1004e910,ED_ChangeMode,2064,50.24
+0x1004e910,ED_ChangeMode,2048,100.00
 0x1004f110,ED_WIN_OnSelChanged,336,97.92
 0x1004f260,ED_WIN_Layout,288,100.00
 0x1004f380,ED_WIN_Init,1168,100.00
@@ -986,7 +986,7 @@ address,name,size,match
 0x1005ab30,ED_Dlg7,1808,36.67
 0x1005b200,GAM_1005b200,32,100.00
 0x1005b220,GAM_1005b220,704,100.00
-0x1005b4e0,ED_TB_IconPressed,1552,98.78
+0x1005b4e0,ED_TB_IconPressed,1552,100.00
 0x1005baf0,GAM_1005baf0,48,100.00
 0x1005bb20,GAM_1005bb20,752,100.00
 0x1005be10,ED_ToolbarDlg,912,100.00
@@ -1592,7 +1592,7 @@ address,name,size,match
 0x100cb7e0,c_GAM_pickup::Taken,64,100.00
 0x100cb820,c_GAM_Item8::Func_100cb820,448,100.00
 0x100cb9e0,c_GAM_recIdx::Get,32,100.00
-0x100cba00,c_GAM_Item8::Tick,1920,74.84
+0x100cba00,c_GAM_Item8::Tick,1920,100.00
 0x100cc180,c_GAM_witem::Reset,144,100.00
 0x100cc210,GAM_GlowPos,176,100.00
 0x100cc2c0,GAM_ItemCreate,1184,100.00
@@ -1658,7 +1658,7 @@ address,name,size,match
 0x100d0260,c_GAM_svObj::Save,192,100.00
 0x100d0320,s_GAM_sav50::Load,528,100.00
 0x100d0530,c_GAM_sndList::Add,128,100.00
-0x100d05b0,c_GAM_bombing::Tick,1104,19.66
+0x100d05b0,c_GAM_bombing::Tick,1152,100.00
 0x100d0a30,s_SAV_100d0a30::Extend,128,100.00
 0x100d0ab0,c_GAM_ldObj::Load,192,100.00
 0x100d0b70,c_GAM_LevelScript::Save,192,100.00
@@ -1996,7 +1996,7 @@ address,name,size,match
 0x100fd0a0,c_GAM_optPage::SetNames,352,100.00
 0x100fd200,c_GAM_optPage::SetOpt,336,96.73
 0x100fd350,GAM_100fd350,32,100.00
-0x100fd370,c_GAM_w891c::c_GAM_w891c,1632,66.79
+0x100fd370,c_GAM_w891c::c_GAM_w891c,1648,100.00
 0x100fda00,c_GAM_w891c::~c_GAM_w891c,288,100.00
 0x100fdb20,c_GAM_cfgDlg::HandleMsg,2656,62.09
 0x100fe590,c_GAM_srvDlg::Layout,400,100.00
@@ -2209,7 +2209,7 @@ address,name,size,match
 0x101177b0,c_GAM_txtMenu::Draw,176,100.00
 0x10117860,c_HUD_MenuS::Tick,576,100.00
 0x10117aa0,c_GAM_srvList::Collect,144,100.00
-0x10117b30,GAM_10117b30,1296,41.74
+0x10117b30,GAM_10117b30,1296,100.00
 0x10118040,GAM_10118040,16,100.00
 0x10118050,GAM_10118050,32,100.00
 0x10118070,GAM_MenuCommand,1648,100.00
@@ -2796,7 +2796,7 @@ address,name,size,match
 0x10157e60,c_GAM_mpPl::TickHost,3664,31.71
 0x10158b30,c_GAM_stats::Load,368,100.00
 0x10158ca0,c_GAM_stats::Save,320,100.00
-0x10158de0,GAM_PackCreate,512,20.31
+0x10158de0,GAM_PackCreate,592,100.00
 0x10159030,GAM_10159030,656,100.00
 0x101592c0,c_GNET_player12::SendCreateMessage,1248,100.00
 0x101597a0,c_GNET_player12::SendCreateMessageToClient,816,100.00

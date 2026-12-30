@@ -453,31 +453,6 @@ inline void ED_OpenMainDialog()
     }
 }
 
-inline void ED_WIN_AddTab(int mode, char *text)
-{
-    int i;
-    for (i = 0; i < 12; i++)
-        if (g_106a1fa8[i] == mode) {
-            if (g_106a1fd8 != mode)
-                ED_WIN_OnSelChanged(mode);
-            return;
-        }
-    for (i = 0; i < 12; i++)
-        if (!g_106a1fa8[i])
-            break;
-    if (i == 12) {
-        COM_message("ED_WIN_AddTab: failed 001");
-        return;
-    }
-    g_106a1fa8[i] = mode;
-    TCITEMA item;
-    item.mask = TCIF_TEXT | TCIF_IMAGE;
-    item.iImage = -1;
-    item.pszText = text;
-    SendMessageA(g_106a1e7c, TCM_INSERTITEMA, i, (LPARAM)&item);
-    ED_WIN_OnSelChanged(g_106a1fa8[i]);
-}
-
 #define ED_SETCURSOR(name)                                                                  \
     if (g_1077928c)                                                                         \
         DestroyCursor(g_1077928c);                                                          \
@@ -490,7 +465,38 @@ inline void ED_WIN_AddTab(int mode, char *text)
     if (g_1039570c)                                                                         \
         SendMessageA(g_1039570c, TB_CHECKBUTTON, id, 1)
 
-// STUB: GAME 0x1004e910 written from the disassembly, not matched; logic complete
+static __forceinline int ED_HasTab(int mode)
+{
+    for (unsigned int i = 0; i < 12; i++)
+        if (g_106a1fa8[i] == mode)
+            return 1;
+    return 0;
+}
+
+static __forceinline void ED_WIN_AddTab(int mode, char *text)
+{
+    if (!ED_HasTab(mode)) {
+        unsigned int i;
+        for (i = 0; i < 12; i++)
+            if (!g_106a1fa8[i])
+                break;
+        if (i == 12) {
+            COM_message("ED_WIN_AddTab: failed 001");
+            return;
+        }
+        g_106a1fa8[i] = mode;
+        TCITEMA item;
+        item.mask = TCIF_TEXT | TCIF_IMAGE;
+        item.iImage = -1;
+        item.pszText = text;
+        SendMessageA(g_106a1e7c, TCM_INSERTITEMA, i, (LPARAM)&item);
+        ED_WIN_OnSelChanged(g_106a1fa8[i]);
+    } else if (g_106a1fd8 != mode) {
+        ED_WIN_OnSelChanged(mode);
+    }
+}
+
+// FUNCTION: GAME 0x1004e910
 void ED_ChangeMode(unsigned long mode, int update)
 {
     if (g_106ab76c > 0)
@@ -521,6 +527,9 @@ void ED_ChangeMode(unsigned long mode, int update)
     case 1:
         OSI_Set("Mode: Move");
         break;
+    case 6:
+        OSI_Set("Mode: Duplicate");
+        break;
     case 2:
         OSI_Set("Mode: Rotate");
         break;
@@ -530,21 +539,18 @@ void ED_ChangeMode(unsigned long mode, int update)
     case 4:
         OSI_Set("Mode: SetParent");
         break;
-    case 5:
-        OSI_Set("Mode: Placeator");
-        ED_OpenMainDialog();
-        ED_WIN_AddTab(3, g_106a1ef4);
-        break;
-    case 6:
-        OSI_Set("Mode: Duplicate");
+    case 8:
+        OSI_Set("Mode: SelectSector");
         break;
     case 7:
         OSI_Set("Mode: Ruler");
         ED_OpenMainDialog();
         ED_WIN_AddTab(7, g_106a1f44);
         break;
-    case 8:
-        OSI_Set("Mode: SelectSector");
+    case 5:
+        OSI_Set("Mode: Placeator");
+        ED_OpenMainDialog();
+        ED_WIN_AddTab(3, g_106a1ef4);
         break;
     case 9:
         OSI_Set("Mode: Pipeta");
@@ -563,13 +569,13 @@ void ED_ChangeMode(unsigned long mode, int update)
         switch (g_106ab768) {
         case 0: ED_CHECK(0x9d0a); break;
         case 1: ED_CHECK(0x9d0b); break;
+        case 6: ED_CHECK(0x9d0e); break;
+        case 8: ED_CHECK(0x9d11); break;
         case 2: ED_CHECK(0x9d0c); break;
         case 3: ED_CHECK(0x9d0d); break;
         case 4: ED_CHECK(0x9d12); break;
         case 5: ED_CHECK(0x9d0f); break;
-        case 6: ED_CHECK(0x9d0e); break;
         case 7: ED_CHECK(0x9d10); break;
-        case 8: ED_CHECK(0x9d11); break;
         case 10: ED_CHECK(0x9d15); break;
         case 11:
             ED_CHECK(0x9d0b);
@@ -581,13 +587,13 @@ void ED_ChangeMode(unsigned long mode, int update)
     switch (g_106ab768) {
     case 0: ED_SETCURSOR("dev\\editor\\select.cur"); break;
     case 1: ED_SETCURSOR("dev\\editor\\move.cur"); break;
+    case 6: ED_SETCURSOR("dev\\editor\\copy.cur"); break;
     case 2: ED_SETCURSOR("dev\\editor\\rotate.cur"); break;
     case 3: ED_SETCURSOR("dev\\editor\\scale.cur"); break;
     case 4: ED_SETCURSOR("dev\\editor\\link.cur"); break;
-    case 5: ED_SETCURSOR("dev\\editor\\placeator.cur"); break;
-    case 6: ED_SETCURSOR("dev\\editor\\copy.cur"); break;
-    case 7: ED_SETCURSOR("dev\\editor\\ruler.cur"); break;
     case 8: ED_SETCURSOR("dev\\editor\\associate.cur"); break;
+    case 7: ED_SETCURSOR("dev\\editor\\ruler.cur"); break;
+    case 5: ED_SETCURSOR("dev\\editor\\placeator.cur"); break;
     case 9: ED_SETCURSOR("dev\\editor\\pipeta.cur"); break;
     case 10: ED_SETCURSOR("dev\\editor\\align.cur"); break;
     case 11: ED_SETCURSOR("dev\\editor\\move_snap.cur"); break;

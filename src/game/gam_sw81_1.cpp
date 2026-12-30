@@ -164,7 +164,7 @@ public:
     float *m_30;
 };
 
-// STUB: GAME 0x100cba00 frame layout (0x1f0 vs 0x1e4)
+// FUNCTION: GAME 0x100cba00
 int c_GAM_Item8::Tick(float dt)
 {
     if (m_0 & 2)
@@ -205,8 +205,8 @@ int c_GAM_Item8::Tick(float dt)
             GAM_10161ad0(m_4);
             Func_100cb820();
             s_GAM_msg25 msg;
-            msg.m_pos = p;
             msg.m_0d = 2;
+            msg.m_pos = p;
             msg.m_who = n;
             msg.m_15 = 0x1b;
             GNET_EXPL_AddToLaterBuffer(&msg);
@@ -269,13 +269,15 @@ int c_GAM_Item8::Tick(float dt)
         }
         break;
     }
-    case 0x8e:
-        if (m_24 && m_24->m_4) {
-            p = m_24->m_0->m_18->m_4->m_4->WorldPos();
-            p.z += 0.3f;
-            g_1077748c->SetPiece(m_24->m_4, &p, 2.5f, 0);
+    case 0x8e: {
+        s_GAM_itFx2 *f = m_24;
+        if (f && f->m_4) {
+            c_Vector3 q = f->m_0->m_18->m_4->m_4->WorldPos();
+            q.z += 0.3f;
+            g_1077748c->SetPiece(f->m_4, &q, 2.5f, 0);
         }
         break;
+    }
     }
     int type = g_106bf1a8[m_8].m_0;
     if (type == 0x32 || type == 0x3b) {
@@ -289,8 +291,8 @@ int c_GAM_Item8::Tick(float dt)
                 if (p.x <= 50000.0f && p.x >= -50000.0f && p.y <= 50000.0f && p.y >= -50000.0f &&
                     p.z <= 50000.0f && p.z >= -50000.0f) {
                     s_GAM_msg25 msg;
-                    msg.m_pos = p;
                     msg.m_0d = 1;
+                    msg.m_pos = p;
                     msg.m_who = who;
                     msg.m_15 = type;
                     GNET_EXPL_AddToLaterBuffer(&msg);

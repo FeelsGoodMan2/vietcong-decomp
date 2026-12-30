@@ -12,43 +12,46 @@ struct s_GAM_msgCreate {
     unsigned char m[0x1fa];
 };
 
-// STUB: GAME 0x10158de0 register details
+static __forceinline void GAM_PackChars(unsigned char *o, unsigned int *pos, unsigned char *s, unsigned int n)
+{
+    unsigned int i = 0;
+    while (n > i) {
+        GAM_PackBits(o, pos, i + s, 7);
+        i++;
+    }
+}
+
+static __forceinline void GAM_PackStr(unsigned char *o, unsigned int *pos, char *s)
+{
+    int len = GAM_StrLen(s);
+    GAM_PackChars(o, pos, (unsigned char *)s, len + 1);
+}
+
+// FUNCTION: GAME 0x10158de0
 int GAM_PackCreate(s_GAM_msgCreate *msg, char *out)
 {
-    unsigned char *m = (unsigned char *)msg;
     unsigned char *o = (unsigned char *)out;
     unsigned int pos = 0;
-    unsigned int i, n;
-    GAM_PackBits(o, &pos, m, 8);
-    GAM_PackBits(o, &pos, m + 1, 0x20);
-    n = GAM_StrLen((char *)m + 5) + 1;
-    for (i = 0; i < n; i++)
-        GAM_PackBits(o, &pos, m + 5 + i, 7);
-    n = GAM_StrLen((char *)m + 0x25) + 1;
-    for (i = 0; i < n; i++)
-        GAM_PackBits(o, &pos, m + 0x25 + i, 7);
-    n = GAM_StrLen((char *)m + 0x65) + 1;
-    for (i = 0; i < n; i++)
-        GAM_PackBits(o, &pos, m + 0x65 + i, 7);
-    int *v = (int *)(m + 0x85);
-    for (int k = 0; k < 20; k++, v++)
-        GAM_PackBits(o, &pos, (unsigned char *)v, 8);
-    GAM_PackBits(o, &pos, m + 0xd5, 2);
-    s_GAM_cvar120 *c = (s_GAM_cvar120 *)(m + 0xd9);
-    for (unsigned int j = 0; j < *(unsigned int *)(m + 0xd5); j++) {
-        unsigned int len = GAM_StrLen(c[j].m_name) + 1;
-        for (i = 0; i < len; i++)
-            GAM_PackBits(o, &pos, (unsigned char *)c[j].m_name + i, 7);
-        len = GAM_StrLen(c[j].m_value) + 1;
-        for (i = 0; i < len; i++)
-            GAM_PackBits(o, &pos, (unsigned char *)c[j].m_value + i, 7);
+    unsigned int j;
+    GAM_PackBits(o, &pos, msg->m, 8);
+    GAM_PackBits(o, &pos, msg->m + 1, 0x20);
+    GAM_PackStr(o, &pos, (char *)msg->m + 5);
+    GAM_PackStr(o, &pos, (char *)msg->m + 0x25);
+    GAM_PackStr(o, &pos, (char *)msg->m + 0x65);
+    for (j = 0; j < 20; j++)
+        GAM_PackBits(o, &pos, msg->m + 0x85 + j * 4, 8);
+    unsigned int *num = (unsigned int *)(msg->m + 0xd5);
+    GAM_PackBits(o, &pos, (unsigned char *)num, 2);
+    for (j = 0; j < *num; j++) {
+        GAM_PackStr(o, &pos, ((s_GAM_cvar120 *)(msg->m + 0xd9))[j].m_name);
+        GAM_PackStr(o, &pos, ((s_GAM_cvar120 *)(msg->m + 0xd9))[j].m_value);
     }
-    GAM_PackBits(o, &pos, m + 0x1d9, 3);
-    GAM_PackBits(o, &pos, m + 0x1dd, 4);
-    GAM_PackBits(o, &pos, m + 0x1e1, 8);
-    GAM_PackBits(o, &pos, m + 0x1e5, 6);
-    GAM_PackBits(o, &pos, m + 0x1e9, 6);
-    GAM_PackBits(o, &pos, m + 0x1ed, 0xd);
+    GAM_PackBits(o, &pos, msg->m + 0x1d9, 3);
+    GAM_PackBits(o, &pos, msg->m + 0x1dd, 4);
+    GAM_PackBits(o, &pos, msg->m + 0x1e1, 8);
+    GAM_PackBits(o, &pos, msg->m + 0x1e5, 6);
+    GAM_PackBits(o, &pos, msg->m + 0x1e9, 6);
+    GAM_PackBits(o, &pos, msg->m + 0x1ed, 0xd);
     return (pos & 7) ? (pos >> 3) + 1 : pos >> 3;
 }
 

@@ -200,47 +200,47 @@ inline float V_DistPlane(c_Vector3 *p, c_Vector3 *q, c_Vector3 *n)
     return -V_Dot3(p->x - q->x, p->y - q->y, p->z - q->z, *n);
 }
 
-// STUB: LOGS 0x10028710 esi/edx swap, dot product term order
+static __forceinline float V_DistSqA(c_Vector3 a, c_Vector3 b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    return x * x + y * y + z * z;
+}
+
+// FUNCTION: LOGS 0x10028710
 int CALC_InterCFaceSphere(c_cface *f, s_sphere *s)
 {
-    c_Vector3 *n = &f->m_pl.m_n;
-    float h = V_DistPlane(&s->m_pos, &f->m_v[0], n);
-    if ((float)fabs(h) > s->m_r)
+    float h = V_DistPlane(&s->m_pos, &f->m_v[0], (&f->m_pl.m_n));
+    if (s->m_r < (float)fabs(h))
         return 0;
     float r2 = s->m_r * s->m_r;
     if (V_DistSq(s->m_pos, f->m_v[0]) <= r2)
         return 1;
+    float len, t;
     if (V_DistSq(s->m_pos, f->m_v[1]) <= r2)
         return 1;
     if (V_DistSq(s->m_pos, f->m_v[2]) <= r2)
         return 1;
-    float len, t;
-    c_Vector3 e;
-    e = f->m_v[1] - f->m_v[0];
+    c_Vector3 e = f->m_v[1] - f->m_v[0];
     len = e.Length();
     V_Scale(e, 1.0f / len);
-    t = (s->m_pos.x - f->m_v[0].x) * e.x + (s->m_pos.y - f->m_v[0].y) * e.y + (s->m_pos.z - f->m_v[0].z) * e.z;
-    if (t > 0.0f && t < len) {
-        if (V_DistSq(f->m_v[0] + V_Mul(t, e), s->m_pos) <= r2)
-            return 1;
-    }
+    float v = ((s->m_pos.x - f->m_v[0].x) * e.x + (s->m_pos.y - f->m_v[0].y) * e.y) + (s->m_pos.z - f->m_v[0].z) * e.z;
+    t = v;
+    if (t > 0.0f && t < len && V_DistSqA(f->m_v[0] + V_Mul(t, e), s->m_pos) <= r2)
+        return 1;
     e = f->m_v[2] - f->m_v[0];
     len = e.Length();
     V_Scale(e, 1.0f / len);
-    t = (s->m_pos.x - f->m_v[0].x) * e.x + (s->m_pos.y - f->m_v[0].y) * e.y + (s->m_pos.z - f->m_v[0].z) * e.z;
-    if (t > 0.0f && t < len) {
-        if (V_DistSq(f->m_v[0] + V_Mul(t, e), s->m_pos) <= r2)
-            return 1;
-    }
+    t = (s->m_pos.x - f->m_v[0].x) * e.x + (s->m_pos.z - f->m_v[0].z) * e.z + (s->m_pos.y - f->m_v[0].y) * e.y;
+    if (t > 0.0f && t < len && V_DistSqA(f->m_v[0] + V_Mul(t, e), s->m_pos) <= r2)
+        return 1;
     e = f->m_v[1] - f->m_v[2];
     len = e.Length();
     V_Scale(e, 1.0f / len);
     t = (s->m_pos.x - f->m_v[2].x) * e.x + (s->m_pos.y - f->m_v[2].y) * e.y + (s->m_pos.z - f->m_v[2].z) * e.z;
-    if (t > 0.0f && t < len) {
-        if (V_DistSq(f->m_v[2] + V_Mul(t, e), s->m_pos) <= r2)
-            return 1;
-    }
-    c_Vector3 p;
-    p = s->m_pos + V_Mul(h, *n);
-    return CALC_PointInsideFace(&p, f->m_v, n);
+    if (t > 0.0f && t < len && V_DistSqA(f->m_v[2] + V_Mul(t, e), s->m_pos) <= r2)
+        return 1;
+    c_Vector3 p = s->m_pos + V_Mul(h, f->m_pl.m_n);
+    return CALC_PointInsideFace(&p, f->m_v, &f->m_pl.m_n);
 }

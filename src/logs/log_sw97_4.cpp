@@ -8,25 +8,29 @@ void LOG_10139e30(void *f, char *fmt, ...); // 0x10139e30
 int LOG_1013a780(void *f, void *a, unsigned long addr); // 0x1013a780
 void LOG_1013a8e0(void *f, EXCEPTION_RECORD *r, int a); // 0x1013a8e0
 
+static __forceinline void Out(HANDLE h, const void *p, DWORD len)
+{
+    DWORD n = 0;
+    WriteFile(h, p, len, &n, 0);
+}
+
 static __forceinline void NewLine(HANDLE h)
 {
     char nl[2];
-    DWORD n = 0;
     nl[0] = 0xd;
     nl[1] = 0xa;
-    WriteFile(h, nl, 2, &n, 0);
+    Out(h, nl, 2);
 }
 
 static __forceinline void WriteLine(char *s)
 {
     if (g_110cbaf4 != INVALID_HANDLE_VALUE) {
-        DWORD n = 0;
-        WriteFile(g_110cbaf4, s, strlen(s), &n, 0);
+        Out(g_110cbaf4, s, strlen(s));
         NewLine(g_110cbaf4);
     }
 }
 
-// STUB: LOGS 0x1013b3a0 stack slots only, frame 0x14 vs 0xc (emutest OK 22/32)
+// FUNCTION: LOGS 0x1013b3a0
 int LOG_1013b3a0(EXCEPTION_POINTERS *ep, char *name)
 {
     if (!ep)
@@ -41,8 +45,16 @@ int LOG_1013b3a0(EXCEPTION_POINTERS *ep, char *name)
     } else {
         LONG high = 0;
         SetFilePointer(h, 0, &high, FILE_END);
-        NewLine(h);
-        NewLine(h);
+        char nl1[2];
+        nl1[0] = 0xd;
+        nl1[1] = 0xa;
+        DWORD n1 = 0;
+        WriteFile(h, nl1, 2, &n1, 0);
+        char nl2[2];
+        nl2[0] = 0xd;
+        nl2[1] = 0xa;
+        DWORD n2 = 0;
+        WriteFile(h, nl2, 2, &n2, 0);
     }
     g_110cbaf4 = h;
     if (h != INVALID_HANDLE_VALUE) {

@@ -69,14 +69,17 @@ extern c_GAM_player *g_1080d458;
 extern c_GAM_player *g_10723420;
 extern int g_10777330;
 
-// STUB: GAME 0x10117b30 register allocation (zero register and cached imports), logic complete
+// FUNCTION: GAME 0x10117b30
 void GAM_10117b30(int type, int v)
 {
     int side, group;
+    c_GAM_player *p;
+    s_GAM_ent920 *grp;
     if (v) {
         side = g_1080d458->m_8;
         group = g_1080d458->m_c;
-    } else {
+    }
+    else {
         side = 0;
         group = 0;
     }
@@ -87,72 +90,80 @@ void GAM_10117b30(int type, int v)
     switch (type) {
     default:
         if ((unsigned int)type >= 11 && (unsigned int)type <= 17) {
-        unsigned int s = ((c_GAM_player *)v)->m_8;
-        if (s > 1) {
-            COM_message("GAM_HUD_Menu_Init:pl->GetSide() >1");
-            return;
-        }
-        g_1071dad0.SetTitle(WTXT_Get(g_107942f8[s][type - 11]));
-        for (unsigned int i = 0; i < 7; i++)
-            if (g_107969d8[s][type - 11][i].m_id)
-                g_1071dad0.AddItem(type * 10 + i, WTXT_Get(g_107969d8[s][type - 11][i].m_id), i + 2, 0, 0);
+            unsigned int s = ((c_GAM_player *)v)->m_8;
+            if (1 < s) {
+                COM_message("GAM_HUD_Menu_Init:pl->GetSide() >1");
+                return;
+            }
+            g_1071dad0.SetTitle(WTXT_Get(g_107942f8[s][type - 11]));
+            for (unsigned int i = 0; i < 7; i++) {
+                if (g_107969d8[s][type - 11][i].m_id)
+                    g_1071dad0.AddItem(type * 10 + i, WTXT_Get(g_107969d8[s][type - 11][i].m_id), i + 2, 0, 0);
+            }
         }
         break;
-    case 10: {
-        if (g_10777330) {
-            g_1071dad0.Close();
-            return;
-        }
-        unsigned int s = ((c_GAM_player *)v)->m_8;
-        if (s > 1) {
-            COM_message("GAM_HUD_Menu_Init:pl->GetSide() >1");
-            return;
-        }
-        g_1071dad0.SetTitle(WTXT_Get(0x7d0));
-        for (unsigned int i = 0; i < 7; i++)
-            if (g_107942f8[s][i])
-                g_1071dad0.AddItem(0x64 + i, WTXT_Get(g_107942f8[s][i]), i + 2, 0, 0);
-        break;
-    }
-    case 5: {
-        if (g_10777330) {
-            g_1071dad0.Close();
-            return;
-        }
-        g_1071dad0.SetTitle(WTXT_Get(0x7d0));
-        s_GAM_ent920 *grp = ((c_GAM_teamTab *)&g_106adef0)->Func_100c5e00();
-        if (!grp)
+    case 10:
+        {
+            if (g_10777330) {
+                g_1071dad0.Close();
+                return;
+            }
+            unsigned int s = ((c_GAM_player *)v)->m_8;
+            if (s > 1) {
+                COM_message("GAM_HUD_Menu_Init:pl->GetSide() >1");
+                return;
+            }
+            g_1071dad0.SetTitle(WTXT_Get(0x7d0));
+            for (unsigned int i = 0; i < 7; i++) {
+                if (g_107942f8[s][i])
+                    g_1071dad0.AddItem(0x64 + i, WTXT_Get(g_107942f8[s][i]), i + 2, 0, 0);
+            }
             break;
-        if (grp->m_40 > 0) {
-            g_1071dad0.AddItem(0x34, WTXT_Get(0x7d1), 2, 0, 0);
-            g_1071dad0.AddItem(0x32, WTXT_Get(0x7d2), 3, 0, 0);
-            g_1071dad0.AddItem(0x35, WTXT_Get(0x7d3), 4, 0, 0);
-            g_1071dad0.AddItem(0x33, WTXT_Get(0x7d4), 5, 0, 0);
-        } else
-            g_1071dad0.AddItem(0x35, WTXT_Get(0x7d3), 4, 0, 0);
-        g_1071dad0.AddItem(0x36, WTXT_Get(0x7d5), 6, 0, 0);
-        g_1071dad0.AddItem(0x37, WTXT_Get(0x7d6), 7, 0, 0);
-        if (g_1080d458) {
-            if (grp->m_74c)
-                g_1071dad0.AddItem(0x38, WTXT_Get(0x7d8), 8, 0, 0);
-            else
-                g_1071dad0.AddItem(0x38, WTXT_Get(0x7d7), 8, 0, 0);
         }
-        break;
-    }
-    case 4: {
+    case 5:
+        {
+            if (g_10777330) {
+                g_1071dad0.Close();
+                break;
+            }
+            g_1071dad0.SetTitle(WTXT_Get(0x7d0));
+            grp = ((c_GAM_teamTab *)&g_106adef0)->Func_100c5e00();
+            if (!grp)
+                break;
+            if (grp->m_40 > 0) {
+                g_1071dad0.AddItem(0x34, WTXT_Get(0x7d1), 2, 0, 0);
+                g_1071dad0.AddItem(0x32, WTXT_Get(0x7d2), 3, 0, 0);
+                g_1071dad0.AddItem(0x35, WTXT_Get(0x7d3), 4, 0, 0);
+                g_1071dad0.AddItem(0x33, WTXT_Get(0x7d4), 5, 0, 0);
+            }
+            else
+                g_1071dad0.AddItem(0x35, WTXT_Get(0x7d3), 4, 0, 0);
+            g_1071dad0.AddItem(0x36, WTXT_Get(0x7d5), 6, 0, 0);
+            g_1071dad0.AddItem(0x37, WTXT_Get(0x7d6), 7, 0, 0);
+            if (g_1080d458) {
+                if (grp->m_74c)
+                    g_1071dad0.AddItem(0x38, WTXT_Get(0x7d8), 8, 0, 0);
+                else
+                    g_1071dad0.AddItem(0x38, WTXT_Get(0x7d7), 8, 0, 0);
+            }
+            break;
+        }
+    case 4:
         g_1071dad0.SetTitle(WTXT_Get(0x7d0));
         g_1071dad0.AddItem(0, WTXT_Get(0x7d1), 0xb, 0, 0);
         c_GAM_player *list[32];
         unsigned int count = 32;
         ((c_GAM_player *)v)->GetGroupMembers(list, &count, 1);
         for (unsigned int i = 0; i < count; i++) {
-            c_GAM_player *p = list[i];
+            p = list[i];
             unsigned short text[256];
-            swprintf(text, UNI_AnsiToUniBuf("%s [ %s ]", 0), p->GetName(), WTXT_Get(p->m_10 + 0xa8c));
-            g_1071dad0.AddItem(i + 1, text, p->m_10 + 1, g_10723420 == p ? 3 : 1, (int)p);
+            int w = p->m_10 + 0xa8c;
+            swprintf(text, UNI_AnsiToUniBuf("%s [ %s ]", 0), p->GetName(), WTXT_Get(w));
+            int col = 1;
+            if (g_10723420 == p)
+                col = 3;
+            g_1071dad0.AddItem(i + 1, text, p->m_10 + 1, col, (int)p);
         }
         break;
-    }
     }
 }

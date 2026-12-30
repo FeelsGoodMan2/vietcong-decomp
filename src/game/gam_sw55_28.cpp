@@ -151,7 +151,6 @@ struct s_GUI_colS {
     int m_0;
     int m_4;
     c_GAM_flag01 m_8;
-    int m_10;
 };
 
 class c_GAM_w83b8 : public c_GAM_wnd {
@@ -199,7 +198,7 @@ public:
     int m_188;
 };
 
-// STUB: GAME 0x100fd370 frame layout
+// FUNCTION: GAME 0x100fd370
 c_GAM_w891c::c_GAM_w891c(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     s_GUI_colS col;
@@ -215,18 +214,18 @@ c_GAM_w891c::c_GAM_w891c(s_GAM_rcInit *p) : c_GAM_wnd(p)
     s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
     s.m_1c = p->m_1c;
-    s.m_rc = m_134;
     s.m_10 = 0;
     s.m_18 = this;
     s.m_20 = (void *)GAM_100fd350;
     s.m_24 = this;
+    s.m_rc = m_134;
     m_fc = new c_GAM_w83b8(&s);
     c_GAM_flag01 *name = new c_GAM_flag01(WTXT_Get(0x17e8));
     m_fc->SwapA(0, m_154);
     m_fc->SetColName(0, *name);
     if (name)
         delete name;
-    int i;
+    unsigned int i;
     for (i = 1; i < 4; i++) {
         col.m_8 = WTXT_Get(0x17e8 + i);
         col.m_0 = m_158[i - 1];
@@ -251,9 +250,10 @@ c_GAM_w891c::c_GAM_w891c(s_GAM_rcInit *p) : c_GAM_wnd(p)
     m_f8->SetTextW(WTXT_Get(0x17f4));
     m_f8->SetCaption(WTXT_Get(0x17fe));
     m_164 = 0;
-    if (!g_1071cba4)
-        m_168 = g_1071cba4 = GAM_LoadTx3Dir("Ini\\Multiplayer\\Maps");
-    else
+    if (!g_1071cba4) {
+        m_168 = GAM_LoadTx3Dir("Ini\\Multiplayer\\Maps");
+        g_1071cba4 = m_168;
+    } else
         m_168 = g_1071cba4;
     s.m_rc.x = m_14;
     s.m_rc.y = m_18;
@@ -272,10 +272,10 @@ c_GAM_w891c::c_GAM_w891c(s_GAM_rcInit *p) : c_GAM_wnd(p)
     m_17c->SetSlot2(1, *(int *)((char *)this + 0x54));
     m_178 = new c_GAM_w8334(&s);
     int cnt;
+    int key;
+    char **val;
     if (!GAM_MutexRead(m_168, &cnt) && cnt) {
         for (unsigned int j = 0; j < (unsigned int)cnt; j++) {
-            int key;
-            char **val;
             if (!GAM_10023b80((int)m_168, j, (int)&key, (int)&val)) {
                 int idx = m_16c->AddItemA((int)*val);
                 m_16c->Func_1000b3e0(idx, key);

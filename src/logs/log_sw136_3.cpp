@@ -383,14 +383,14 @@ static __forceinline int SN_Free(s_sphere *s, s_sphere *o, c_Vector3 *n, int cnt
 }
 
 // moves the outer spheres back inside the limits of the joints; old = positions to return to when it fails
-// STUB: LOGS 0x1010ca00 x87 operand order of the inlined transforms
+// FUNCTION: LOGS 0x1010ca00
 void c_COM_sneak::M_1010ca00(c_Vector3 *old)
 {
     int step = 0;
     do {
         c_Matrix m;
         c_Vector3 n[4];
-        c_Vector3 ax, v;
+        c_Vector3 ax;
         int ok = 1;
         ax.x = m_sph[1].m_pos.y - m_sph[0].m_pos.y;
         ax.y = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
@@ -398,37 +398,37 @@ void c_COM_sneak::M_1010ca00(c_Vector3 *old)
         ax.NormalizeI();
 
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[1][0]);
-        v.x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
-        v.y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
-        v.z = 0.0f;
-        n[0] = XForm(v, m);
-        n[0].NormalizeI();
+        n[0].x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
+        n[0].y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
+        n[0].z = 0.0f;
+        n[0] = XForm(n[0], m);
+        n[0].NormalizeR();
 
         ax.Neg();
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[1][1]);
-        v.x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
-        v.y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
-        v.z = 0.0f;
-        n[1] = XForm(v, m);
-        n[1].NormalizeI();
+        n[1].x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
+        n[1].y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
+        n[1].z = 0.0f;
+        n[1] = XForm(n[1], m);
+        n[1].NormalizeR();
 
         ax.x = 0.0f;
         ax.y = 0.0f;
         ax.z = 1.0f;
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[2][0]);
-        v.x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
-        v.y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
-        v.z = 0.0f;
-        n[2] = XForm(v, m);
-        n[2].NormalizeI();
+        n[2].x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
+        n[2].y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
+        n[2].z = 0.0f;
+        n[2] = XForm(n[2], m);
+        n[2].NormalizeR();
 
         ax.Neg();
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[2][1]);
-        v.x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
-        v.y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
-        v.z = 0.0f;
-        n[3] = XForm(v, m);
-        n[3].NormalizeI();
+        n[3].x = -(m_sph[1].m_pos.x - m_sph[0].m_pos.x);
+        n[3].y = -(m_sph[1].m_pos.y - m_sph[0].m_pos.y);
+        n[3].z = 0.0f;
+        n[3] = XForm(n[3], m);
+        n[3].NormalizeR();
 
         if (SN_Free(&m_sph[2], &m_sph[0], n, 4))
             ok = 0;
@@ -439,11 +439,11 @@ void c_COM_sneak::M_1010ca00(c_Vector3 *old)
         ax.NormalizeI();
 
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[0][0]);
-        v.x = m_sph[1].m_pos.x - m_sph[0].m_pos.x;
-        v.y = m_sph[1].m_pos.y - m_sph[0].m_pos.y;
-        v.z = 0.0f;
-        n[0] = XForm(v, m);
-        n[0].NormalizeI();
+        n[0].x = m_sph[1].m_pos.x - m_sph[0].m_pos.x;
+        n[0].y = m_sph[1].m_pos.y - m_sph[0].m_pos.y;
+        n[0].z = 0.0f;
+        n[0] = XForm(n[0], m);
+        n[0].NormalizeR();
 
         ax.Neg();
         LOG_1010a500(&m, &ax, 1.57079637f - m_lim[0][1]);
@@ -454,7 +454,7 @@ void c_COM_sneak::M_1010ca00(c_Vector3 *old)
         n[1].Normalize();
 
         if (LOG_1010c940(&m_sph[1], &m_sph[0], n, 2) == 1) {
-            if (g_10ff7d94 && V_AbsF(m_64.z) < V_AbsF(g_10ff7d94->m_n.z))
+            if (g_10ff7d94 && fabs(m_64.z) < fabs(g_10ff7d94->m_n.z))
                 m_64 = g_10ff7d94->m_n;
         } else if (ok) {
             return;

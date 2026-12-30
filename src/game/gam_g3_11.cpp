@@ -240,22 +240,6 @@ static inline c_GAM_wnode *ED_GetSelWnode(unsigned int idx)
     return n->m_4;
 }
 
-static inline void ED_DeselectTypes0e0f()
-{
-    ED_DeselectRootType0d();
-    unsigned int i;
-    do {
-        for (i = 0; i < g_1022fca0; i++) {
-            s_NOD *n = g_1022fc9c[i].m_4;
-            if (n && (n->m_7c == 0xe || n->m_7c == 0xf)) {
-                s_ED_sel s = g_1022fc9c[i];
-                g_1022fc70.Remove(&s);
-                break;
-            }
-        }
-    } while (i != g_1022fca0);
-}
-
 static inline int ED_ChangedFromSaveInline()
 {
     if (ED_LightSum() != g_1054eee8.m_hash)
@@ -478,9 +462,31 @@ int GAM_ED_SCN2_Import()
     return err;
 }
 
-// STUB: GAME 0x1005b4e0 stack offset of case-21 cfg struct ([esp+0x10] vs [esp+0x24]) (98.8%)
+static __forceinline void ED_DeselectTypes0e0f()
+{
+    ED_DeselectRootType0d();
+    unsigned int i;
+    s_ED_sel *sel = g_1022fc9c;
+    unsigned int num = g_1022fca0;
+    do {
+        for (i = 0; i < num; i++) {
+            s_NOD *n = sel[i].m_4;
+            if (n && (n->m_7c == 0xe || n->m_7c == 0xf)) {
+                s_ED_sel s = g_1022fc9c[i];
+                g_1022fc70.Remove(&s);
+                sel = g_1022fc9c;
+                num = g_1022fca0;
+                break;
+            }
+        }
+    } while (i != num);
+}
+
+// FUNCTION: GAME 0x1005b4e0
 void ED_TB_IconPressed(unsigned long i)
 {
+    s_ED_cfg11 cfg;
+    char dlgData[0x14];
     switch (i) {
     case 2:
         ED_ChangeMode(0, 0);
@@ -503,7 +509,6 @@ void ED_TB_IconPressed(unsigned long i)
     case 12:
         ED_DeselectTypes0e0f();
         if (g_1022fca0 > 0) {
-            char dlgData[0x4c];
             if (DialogBoxParamA(GetModuleHandleA(0), MAKEINTRESOURCEA(0xc4), g_1077748c->GetWnd(), ED_ParachuteDlgProc, (LPARAM)dlgData) == 1)
                 GAM_100390f0(dlgData);
         } else {
@@ -613,21 +618,18 @@ void ED_TB_IconPressed(unsigned long i)
         g_1054cfc0[4].m_4 = !g_1054cfc0[4].m_4;
         if (g_1039570c)
             SendMessageA(g_1039570c, TB_CHECKBUTTON, 0x9d1d, !g_1054cfc0[4].m_4);
-        {
-            s_ED_cfg11 cfg;
-            g_1077748c->GetCfg(&cfg);
-            cfg.m_04 = g_1054cfc0[0].m_4;
-            cfg.m_10 = !g_1054cfc0[4].m_4;
-            cfg.m_0c = !g_1054cfc0[1].m_4;
-            cfg.m_14 = !g_1054cfc0[5].m_4;
-            cfg.m_18 = !g_1054cfc0[6].m_4;
-            cfg.m_1c = !g_1054cfc0[14].m_4;
-            cfg.m_20 = !g_1054cfc0[7].m_4;
-            cfg.m_24 = !g_1054cfc0[8].m_4;
-            cfg.m_28 = !g_1054cfc0[3].m_4;
-            g_1077748c->SetCfg(&cfg);
-            g_1077748c->V178(g_1054cfc0[2].m_4);
-        }
+        g_1077748c->GetCfg(&cfg);
+        cfg.m_04 = g_1054cfc0[0].m_4;
+        cfg.m_10 = !g_1054cfc0[4].m_4;
+        cfg.m_0c = !g_1054cfc0[1].m_4;
+        cfg.m_14 = !g_1054cfc0[5].m_4;
+        cfg.m_18 = !g_1054cfc0[6].m_4;
+        cfg.m_1c = !g_1054cfc0[14].m_4;
+        cfg.m_20 = !g_1054cfc0[7].m_4;
+        cfg.m_24 = !g_1054cfc0[8].m_4;
+        cfg.m_28 = !g_1054cfc0[3].m_4;
+        g_1077748c->SetCfg(&cfg);
+        g_1077748c->V178(g_1054cfc0[2].m_4);
         break;
     case 22:
         if (g_1077748c->GetMoveSpeed() != 1.0f) {

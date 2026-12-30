@@ -58,11 +58,6 @@ struct s_GAM_msg54 {
 };
 #pragma pack(pop)
 
-inline float GAM_Rnd1()
-{
-    return rand() * (1.0f / 32767.0f) * 2.0f - 1.0f;
-}
-
 class c_GAM_bombing {
 public:
     void Tick(float dt);                            // 0x100d05b0
@@ -87,12 +82,17 @@ public:
 };
 extern c_GAM_bombing g_106c1930;
 
-// STUB: GAME 0x100d05b0 frame layout of the hit point temporaries
+static __forceinline float GAM_Rnd1()
+{
+    return (float)(rand() * (1.0f / 32767.0f)) * 2.0f - 1.0f;
+}
+
+// FUNCTION: GAME 0x100d05b0
 void c_GAM_bombing::Tick(float dt)
 {
+    float t;
     s_bound b;
     c_Vector3 from, dir, hit;
-    float t;
     if (m_delay > 0.0f) {
         m_delay -= dt;
         if (m_delay > 0.0f)
@@ -102,12 +102,10 @@ void c_GAM_bombing::Tick(float dt)
         from.z = b.m[5] + 1.0f;
         dir.x = 0.1f;
         dir.y = 0.1f;
-        dir.z = b.m[4] - 1.0f - from.z;
+        float v = b.m[4] - 1.0f;
+        dir.z = v - from.z;
         if (COL_GetLineFirstCollision(&from, &dir, &t, 1)) {
-            c_Vector3 d = V_Mul(dir, t);
-    hit.x = d.x + from.x;
-    hit.y = d.y + from.y;
-    hit.z = d.z + from.z;
+            hit = V_Add(V_Mul(dir, t), from);
             if (g_106ad4b8.m_00) {
                 s_GAM_lsMsg9 m;
                 memset(&m, 0, sizeof(m));
@@ -123,16 +121,16 @@ void c_GAM_bombing::Tick(float dt)
             }
         }
     }
-    for (unsigned int i = 0; i < m_num;) {
-        s_GAM_bomb *e = &m_e[i];
-        e->m_t -= dt;
-        if (e->m_t > 0.0f) {
-            i++;
-        } else {
-            GAM_101ce9c0(&e->m_pos.x, 0xc6, 12.0f, 1500.0f, e->m_who, 0);
+    int i = 0;
+    while (i < m_num) {
+        m_e[i].m_t -= dt;
+        if (m_e[i].m_t <= 0.0f) {
+            GAM_101ce9c0(&m_e[i].m_pos.x, 0xc6, 12.0f, 1500.0f, m_e[i].m_who, 0);
             m_num--;
-            *e = m_e[m_num];
+            m_e[i] = m_e[m_num];
         }
+        else
+            i++;
     }
     if (!m_left)
         return;
@@ -151,17 +149,14 @@ void c_GAM_bombing::Tick(float dt)
     dir.x = 0.1f;
     dir.y = 0.1f;
     dir.z = b.m[4] - 1.0f - from.z;
-    if (!COL_GetLineFirstCollision(&from, &dir, &t, 1))
-        return;
-    c_Vector3 d = V_Mul(dir, t);
-    hit.x = d.x + from.x;
-    hit.y = d.y + from.y;
-    hit.z = d.z + from.z;
-    g_106c1930.Add(m_who, &hit, 4.0f);
-    s_GAM_msg54 msg;
-    msg.id = 0x54;
-    msg.pos = hit;
-    msg.t = 4.0f;
-    GAM_1014b800(2, &msg, 0x11, 1, 0);
-    m_left--;
+    if (COL_GetLineFirstCollision(&from, &dir, &t, 1)) {
+        s_GAM_msg54 msg;
+        hit = V_Add(V_Mul(dir, t), from);
+        g_106c1930.Add(m_who, &hit, 4.0f);
+        msg.id = 0x54;
+        msg.pos = hit;
+        msg.t = 4.0f;
+        GAM_1014b800(2, &msg, 0x11, 1, 0);
+        m_left--;
+    }
 }
