@@ -273,7 +273,7 @@ static inline void ED_RenderOneNode15(s_NOD *n)
         GAM_RenderNodeRec(n->m_6c[i]);
 }
 
-static inline void ED_SetParent15(c_GAM_wnode15 *wn, c_GAM_wnode15 *parent)
+static __forceinline void ED_SetParent15(c_GAM_wnode15 *wn, c_GAM_wnode15 *parent)
 {
     if (wn->m_parent)
         wn->m_parent->Remove(&wn->m_flags);
@@ -281,8 +281,7 @@ static inline void ED_SetParent15(c_GAM_wnode15 *wn, c_GAM_wnode15 *parent)
     if (parent) {
         unsigned int *dep = &wn->m_flags;
         if (dep) {
-            unsigned int oldCnt = parent->m_numDeps;
-            parent->m_numDeps = oldCnt + 1;
+            unsigned int oldCnt = parent->m_numDeps++;
             unsigned int **arr = (unsigned int **)HeapAlloc(g_1077774c, 0, (oldCnt + 1) * 4);
             if (parent->m_deps) {
                 memcpy(arr, parent->m_deps, oldCnt * 4);
@@ -292,31 +291,28 @@ static inline void ED_SetParent15(c_GAM_wnode15 *wn, c_GAM_wnode15 *parent)
                 }
             }
             parent->m_deps = arr;
-            arr[oldCnt] = dep;
+            parent->m_deps[oldCnt] = dep;
         }
         parent->m_60++;
     }
 }
 
-// STUB: GAME 0x1009be40 13.9% register allocation and inlined reparent helper
+// FUNCTION: GAME 0x1009be40
 void c_ED_pairSet::Render(int idx, c_GAM_wnode15 *pos)
 {
-    if (idx < 0 || idx >= m_count)
-        return;
+    if (idx >= 0 && idx < m_count) {
+        if (!pos && !m_items[idx].m_node->m_4->m_parent) {
+            ED_RenderOneNode15(m_items[idx].m_node);
+        } else {
+            c_GAM_wnode15 *oldParent = m_items[idx].m_node->m_4->m_parent;
+            ED_SetParent15(m_items[idx].m_node->m_4, pos);
 
-    if (!pos && !m_items[idx].m_node->m_4->m_parent) {
-        ED_RenderOneNode15(m_items[idx].m_node);
-        return;
+            m_items[idx].m_node->m_4->m_flags |= 4;
+            ED_RenderOneNode15(m_items[idx].m_node);
+
+            ED_SetParent15(m_items[idx].m_node->m_4, oldParent);
+        }
     }
-
-    c_GAM_wnode15 *wn = m_items[idx].m_node->m_4;
-    c_GAM_wnode15 *oldParent = wn->m_parent;
-    ED_SetParent15(wn, pos);
-
-    m_items[idx].m_node->m_4->m_flags |= 4;
-    ED_RenderOneNode15(m_items[idx].m_node);
-
-    ED_SetParent15(m_items[idx].m_node->m_4, oldParent);
 }
 
 // STUB: GAME 0x1002baf0 14.5% inline key/ang getter null checks and stack layout

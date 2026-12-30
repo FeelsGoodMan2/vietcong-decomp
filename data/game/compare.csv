@@ -281,7 +281,7 @@ address,name,size,match
 0x10010730,c_GUI_desk7::OnWndMsg,912,100.00
 0x10010ac0,c_GUI_root::OnMouse,560,100.00
 0x10010cf0,c_GAM_10cf0::Func_10010cf0,48,100.00
-0x10010d20,c_GUI_desk7::Create,944,37.61
+0x10010d20,c_GUI_desk7::Create,928,100.00
 0x100110c0,c_GAM_1071bad4::Func_100110c0,576,100.00
 0x10011300,c_GUI_root::Message,1008,20.44
 0x10011710,c_GUI_edit7::IsTextKey,384,100.00
@@ -542,7 +542,7 @@ address,name,size,match
 0x100231e0,GAM_MoveMemBack,48,100.00
 0x10023210,GAM_StrCpy,64,100.00
 0x10023250,GAM_StrCmpI,144,100.00
-0x100232e0,GAM_WcsCmp,112,8.04
+0x100232e0,GAM_WcsCmp,96,100.00
 0x10023340,GAM_StrLen,48,100.00
 0x10023370,GAM_sprintf,32,100.00
 0x10023390,GAM_sscanf,32,100.00
@@ -645,7 +645,7 @@ address,name,size,match
 0x10026710,c_ED_tracks::Lerp,784,11.61
 0x10026a10,c_ED_tracks_s52::SampleKeyF,64,100.00
 0x10026a50,c_GUI_track::Sample,240,100.00
-0x10026b40,c_ED_tracks::SampleKey,1056,42.99
+0x10026b40,c_ED_tracks::SampleKey,1024,100.00
 0x10026f40,c_GUI_track::Mix,688,12.35
 0x10027280,c_GAM_trackS::Interp,320,32.50
 0x100273b0,c_ED_tracks::Remove,336,100.00
@@ -1034,7 +1034,7 @@ address,name,size,match
 0x100660e0,ED_UpdateViewMenu,896,100.00
 0x10066460,ED_Undo,16,100.00
 0x10066470,ED_Redo,16,100.00
-0x10066480,c_ED_undoMove::Flush,1664,94.65
+0x10066480,c_ED_undoMove::Flush,1664,100.00
 0x10066b00,c_ED_undoMove::Set,224,100.00
 0x10066be0,ED_SCN_ChangedFromSave,48,100.00
 0x10066c10,ED_LISTWIN_CreateNextTime,32,100.00
@@ -1331,7 +1331,7 @@ address,name,size,match
 0x1009aab0,GAM_DuplicateScene,2256,100.00
 0x1009b380,GAM_RenderNodeRec,592,100.00
 0x1009b5d0,GAM_1009b5d0,2192,23.49
-0x1009be40,c_ED_pairSet::Render,912,13.93
+0x1009be40,c_ED_pairSet::Render,896,100.00
 0x1009c1c0,ED_SHOWHIDE_NiceCursors,48,100.00
 0x1009c1f0,ED_ChangeAxis,320,100.00
 0x1009c330,GAM_ED_SwitchMenuItemCheckState,144,100.00
@@ -1776,7 +1776,7 @@ address,name,size,match
 0x100d9ed0,GAM_100d9ed0,96,100.00
 0x100d9f30,ED_FindPhys,96,100.00
 0x100d9f90,c_GAM_rndItem::Func_100d9f90,352,100.00
-0x100da0f0,SC_FPV_FlyOffCartridge,1072,36.29
+0x100da0f0,SC_FPV_FlyOffCartridge,1040,100.00
 0x100da500,GAM_TickTimedNods,128,100.00
 0x100da580,GAM_100da580,80,100.00
 0x100da5d0,GAM_100da5d0,80,100.00
@@ -2048,7 +2048,7 @@ address,name,size,match
 0x10102d50,c_GAM_mapList::GetAt,192,100.00
 0x10102e10,GAM_LimClamp,112,100.00
 0x10102e80,GAM_10102e80,32,100.00
-0x10102ea0,c_GAM_w89a0::c_GAM_w89a0,1472,31.39
+0x10102ea0,c_GAM_w89a0::c_GAM_w89a0,1472,100.00
 0x10103480,c_GAM_refE::~c_GAM_refE,16,100.00
 0x10103490,c_GAM_addr::OnMsg,624,100.00
 0x10103700,c_GAM_addr::Parse,240,100.00
@@ -2260,7 +2260,7 @@ address,name,size,match
 0x1011bd70,SC_SetObjectivesNoSound,80,100.00
 0x1011bdc0,SC_ShowHelp,144,100.00
 0x1011be50,GAM_CON_ExpandKeys,384,100.00
-0x1011bfd0,GAM_DashPts,208,4.81
+0x1011bfd0,GAM_DashPts,192,100.00
 0x1011c090,GAM_TipFrame,608,100.00
 0x1011c2f0,GAM_CON_PrintText,544,34.19
 0x1011c510,GAM_TipIconA,1056,97.25
@@ -2438,7 +2438,7 @@ address,name,size,match
 0x10131400,GAM_Nop_10131400,16,100.00
 0x10131410,GAM_CamToSpectator,192,100.00
 0x101314d0,GAM_PushEvt9,48,100.00
-0x10131500,GAM_10131500,1520,98.29
+0x10131500,GAM_10131500,1520,100.00
 0x10131af0,GAM_FrameTick,1056,100.00
 0x10131f10,GAM_MainTick,1104,97.37
 0x10132360,c_GAM_specCam::Get,416,100.00
@@ -3775,7 +3775,7 @@ address,name,size,match
 0x101be3a0,SC_NOD_Get,96,100.00
 0x101be400,SC_NOD_GetNoMessage,64,100.00
 0x101be440,SC_NOD_GetNoMessage_Entity,32,100.00
-0x101be460,SC_NOD_GetTransform,32,18.75
+0x101be460,SC_NOD_GetTransform,80,100.00
 0x101be4b0,SC_NOD_SetTransform,144,100.00
 0x101be540,SC_NOD_Hide,48,100.00
 0x101be570,SC_NOD_GetPosInOtherSpace,624,14.74

@@ -274,27 +274,27 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 struct s_COM_Flare { int m_0; c_Vector3 m_4; };
 __declspec(dllimport) void COM_FLR_Release(s_COM_Flare *f);
 
-// STUB: GAME 0x1011bfd0 register allocation
+// FUNCTION: GAME 0x1011bfd0
 int GAM_DashPts(int x, int w, int y, int h, int d, int *px, int *py)
 {
-    int n = 0;
     int step = h - 2 * d;
+    int cx = x;
     int xe = w - d;
     int ye = step + d;
-    int len = xe > ye ? ye : xe;
-    int cx = x;
     int cy = y;
+    int n = 0;
+    int len = xe;
+    if (len > ye)
+        len = ye;
     xe += x;
     ye += y;
     while (len > 0) {
         px[n] = cx;
-        py[n] = cy;
-        n++;
+        py[n++] = cy;
         cx += len;
         cy += len;
         px[n] = cx;
-        py[n] = cy;
-        n++;
+        py[n++] = cy;
         len = xe - cx;
         if (len > step)
             len = step;
@@ -302,13 +302,12 @@ int GAM_DashPts(int x, int w, int y, int h, int d, int *px, int *py)
             cy = y + d;
     }
     px[n] = xe;
-    py[n] = ye;
-    n++;
+    py[n++] = ye;
     xe += d;
     ye += d;
     px[n] = xe;
-    py[n] = ye;
-    return n + 1;
+    py[n++] = ye;
+    return n;
 }
 
 // FUNCTION: GAME 0x1012dc40

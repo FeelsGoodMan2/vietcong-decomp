@@ -2370,8 +2370,18 @@ struct s_SC_objHas04 {
     s_SC_obj5c *m_04;               // +0x04
 };
 
-// STUB: GAME 0x101be460 original copies memberwise, ours uses rep movsd
-void SC_NOD_GetTransform(s_SC_objHas04 *p, s_SC_5c *out) { *out = *p->m_04->m_5c; }
+// FUNCTION: GAME 0x101be460
+void SC_NOD_GetTransform(s_SC_objHas04 *p, s_SC_5c *out)
+{
+    s_SC_5c *src = p->m_04->m_5c;
+    out->m_pos = src->m_pos;
+    out->m_0c = src->m_0c;
+    out->m_10 = src->m_10;
+    out->m_14 = src->m_14;
+    out->m_18 = src->m_18;
+    out->m_1c = src->m_1c;
+    out->m_20 = src->m_20;
+}
 
 // FUNCTION: GAME 0x101be940
 void SC_DUMMY_Set_DoNotRenHier(char *name, int on)

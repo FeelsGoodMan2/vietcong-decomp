@@ -46,17 +46,19 @@ static inline s_ED_cmd *ED_NewCmd(int size, int type)
 static __forceinline void ED_PushCmd(s_ED_cmd *c)
 {
     s_ED_cmd *p = g_1054ef00;
-    while (p) {
-        s_ED_cmd *next = p->m_next;
-        ED_FreeCmd(p);
-        p = next;
+    if (p) {
+        while (p) {
+            s_ED_cmd *next = p->m_next;
+            ED_FreeCmd(p);
+            p = next;
+        }
+        g_1054ef00 = 0;
     }
-    g_1054ef00 = 0;
     c->m_time = g_1025324c;
     if (g_1054eef8) {
         g_1054eefc->m_next = c;
-        c->m_next = 0;
         c->m_prev = g_1054eefc;
+        c->m_next = 0;
         g_1054eefc = c;
     } else {
         g_1054eefc = c;
@@ -67,12 +69,7 @@ static __forceinline void ED_PushCmd(s_ED_cmd *c)
     g_1054eee8 |= 3;
 }
 
-inline int ED_Moved(const s_ED_v3 &v)
-{
-    return (float)fabs(v.x) > 1e-7f || (float)fabs(v.y) > 1e-7f || (float)fabs(v.z) > 1e-7f;
-}
-
-// STUB: GAME 0x10066480 ours tail-merges the case blocks, logic complete
+// FUNCTION: GAME 0x10066480
 void c_ED_undoMove::Flush()
 {
     s_ED_cmd *c;
@@ -80,7 +77,7 @@ void c_ED_undoMove::Flush()
     case 1:
     case 2:
     case 3:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x20, 0x14);
             c->m_14 = m_4;
             ED_PushCmd(c);
@@ -88,7 +85,7 @@ void c_ED_undoMove::Flush()
         }
         break;
     case 4:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x20, 0x15);
             c->m_14 = m_4;
             ED_PushCmd(c);
@@ -96,7 +93,7 @@ void c_ED_undoMove::Flush()
         }
         break;
     case 7:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x20, 0x55);
             c->m_14 = m_4;
             ED_PushCmd(c);
@@ -104,7 +101,7 @@ void c_ED_undoMove::Flush()
         }
         break;
     case 8:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x20, 0x56);
             c->m_14 = m_4;
             ED_PushCmd(c);
@@ -112,7 +109,7 @@ void c_ED_undoMove::Flush()
         }
         break;
     case 6:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x2c, 0x13);
             c->m_14 = g_106a27d0;
             c->m_20 = m_4;
@@ -121,7 +118,7 @@ void c_ED_undoMove::Flush()
         }
         break;
     case 9:
-        if (ED_Moved(m_4)) {
+        if ((float)fabs(m_4.x) > 1e-7f || (float)fabs(m_4.y) > 1e-7f || (float)fabs(m_4.z) > 1e-7f) {
             c = ED_NewCmd(0x2c, 0x6b);
             c->m_14 = g_106a27d0;
             c->m_20 = m_4;

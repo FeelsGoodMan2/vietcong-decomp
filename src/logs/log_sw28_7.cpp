@@ -6,51 +6,52 @@ struct s_LogColor {
 
 typedef unsigned short word;
 
-static inline int DistSq(s_LogColor c1, s_LogColor c2)
-{
-    int b = c2.b - c1.b;
-    int g = c2.g - c1.g;
-    int r = c2.r - c1.r;
-    if (b < 0)
-        b = -b;
-    if (g < 0)
-        g = -g;
-    if (r < 0)
-        r = -r;
-    return r * r + g * g + b * b;
-}
-
-static inline int LenSq(s_LogColor c)
-{
-    int b = c.b;
-    int g = c.g;
-    int r = c.r;
-    if (b < 0)
-        b = -b;
-    if (g < 0)
-        g = -g;
-    if (r < 0)
-        r = -r;
-    return r * r + g * g + b * b;
-}
-
 struct s_LogColorSet {
     s_LogColor m_avg;           // +0x00
     s_LogColor m_col[16];       // +0x04
     unsigned int m_count;       // +0x44
 };
 
+static __forceinline int DistSq(s_LogColor c1, s_LogColor c2)
+{
+    int b = c1.b - c2.b;
+    if (b < 0)
+        b = -b;
+    int g = c1.g - c2.g;
+    if (g < 0)
+        g = -g;
+    int r = c1.r - c2.r;
+    if (r < 0)
+        r = -r;
+    return r * r + g * g + b * b;
+}
+
+static __forceinline int LenSq(s_LogColor c)
+{
+    int b = c.b;
+    if (b < 0)
+        b = -b;
+    int g = c.g;
+    if (g < 0)
+        g = -g;
+    int r = c.r;
+    if (r < 0)
+        r = -r;
+    return r * r + g * g + b * b;
+}
+
 // picks the two end colours of a block
-// STUB: LOGS 0x10047210 complete logic; frame 0x4b4 vs 0x4a8
+// FUNCTION: LOGS 0x10047210
 void LOG_10047210(s_LogColor *px, unsigned int n, s_LogColor *c0, s_LogColor *c1, int useAlpha)
 {
     s_LogColorSet set[16];
-    s_LogColorSet *big = set;
+    s_LogColorSet *big;
     unsigned int count = 0;
     unsigned int i, j, k;
     unsigned int best, d, sel;
     *c0 = px[0];
     *c1 = px[0];
+    big = set;
     for (i = 0; i < n; i++)
         set[i].m_count = 0;
     for (i = 0; i < n; i++) {
@@ -59,7 +60,7 @@ void LOG_10047210(s_LogColor *px, unsigned int n, s_LogColor *c0, s_LogColor *c1
         best = 16;
         sel = count;
         for (j = 0; j < count; j++) {
-            d = DistSq(set[j].m_avg, px[i]);
+            d = DistSq(px[i], set[j].m_avg);
             if (d < best) {
                 best = d;
                 sel = j;
@@ -72,9 +73,10 @@ void LOG_10047210(s_LogColor *px, unsigned int n, s_LogColor *c0, s_LogColor *c1
             s->m_count++;
             count++;
         } else {
-            unsigned int b = 0, g = 0, r = 0;
+            unsigned int b, g, r;
             s->m_col[s->m_count] = px[i];
             s->m_count++;
+            r = g = b = 0;
             for (k = 0; k < s->m_count; k++) {
                 b += s->m_col[k].b;
                 g += s->m_col[k].g;
@@ -94,7 +96,7 @@ void LOG_10047210(s_LogColor *px, unsigned int n, s_LogColor *c0, s_LogColor *c1
             if (&set[i] == big)
                 continue;
             for (j = 0; j < set[i].m_count; j++) {
-                d = DistSq(*c0, set[i].m_col[j]);
+                d = DistSq(set[i].m_col[j], *c0);
                 if (d > best) {
                     best = d;
                     *c1 = set[i].m_col[j];

@@ -244,7 +244,7 @@ int SCR_MakeException(int h, unsigned int a, unsigned int b, unsigned int c); //
 void LOG_101313a0(short id); // 0x101313a0
 void COM_message(char *fmt, ...); // 0x101383a0
 
-// STUB: LOGS 0x1000cb30 HeapFree null checks and register choice
+// FUNCTION: LOGS 0x1000cb30
 void BES_ReleaseNOD(s_NOD *n)
 {
     for (unsigned int i = 0; i < n->m_nChild; i++) {
@@ -296,17 +296,18 @@ void BES_ReleaseNOD(s_NOD *n)
             ((c_COM_sndsw *)n->m_data)->M_101085d0();
         break;
     case 11:
-    case 12: {
-        s_NodRefData *d = (s_NodRefData *)n->m_data;
-        if (d && --d->m_ref == 0) {
-            BES_FREE(d->m_c);
-            BES_FREE(d->m_10);
-            BES_FREE(d->m_18);
-            if (d)
-                HeapFree(g_110cb9f0, 0, d);
+    case 12:
+        if (n->m_data) {
+            s_NodRefData *d = (s_NodRefData *)n->m_data;
+            if (--d->m_ref == 0) {
+                BES_FREE(d->m_c);
+                BES_FREE(d->m_10);
+                BES_FREE(d->m_18);
+                if (d)
+                    HeapFree(g_110cb9f0, 0, d);
+            }
         }
         break;
-    }
     case 13:
         if (n->m_data) {
             void *u = SPO_GetSectorUserData(((s_NodSpo *)n->m_data)->m_0);
@@ -381,8 +382,8 @@ void BES_ReleaseNOD(s_NOD *n)
             HeapFree(g_110cb9f0, 0, n->m_84);
     }
     if (n->m_flags & 0x40000) {
-        s_NodExt *x = (s_NodExt *)n->m_84;
-        if (x) {
+        if (n->m_84) {
+            s_NodExt *x = (s_NodExt *)n->m_84;
             POS_ReleaseIn(x->m_pos, (ulong *)x);
             x->m_pos = 0;
             BES_FREE(x->m_c);
@@ -396,8 +397,8 @@ void BES_ReleaseNOD(s_NOD *n)
         SCR_MakeException(0, 0x10001, n->m_script, 0);
         n->m_script = 0;
     }
-    s_NodFaces *f = n->m_faces;
-    if (f) {
+    if (n->m_faces) {
+        s_NodFaces *f = n->m_faces;
         if (--f->m_ref == 0) {
             BES_FREE(f->m_c);
             BES_FREE(f->m_4);
@@ -407,8 +408,8 @@ void BES_ReleaseNOD(s_NOD *n)
         }
         n->m_faces = 0;
     }
-    int *ref = n->m_88;
-    if (ref) {
+    if (n->m_88) {
+        int *ref = n->m_88;
         if (--*ref == 0 && ref)
             HeapFree(g_110cb9f0, 0, ref);
         n->m_88 = 0;

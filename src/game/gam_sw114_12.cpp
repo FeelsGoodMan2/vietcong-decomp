@@ -40,17 +40,6 @@ public:
     int m_1a4;
 };
 
-__forceinline void GAM_Norm114(c_Vector3 &v)
-{
-    float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-    if (len > 0.0f) {
-        float k = 1.0f / len;
-        v.x *= k;
-        v.y *= k;
-        v.z *= k;
-    }
-}
-
 __forceinline c_Vector3 GAM_Cross114(const c_Vector3 &a, const c_Vector3 &b)
 {
     c_Vector3 r;
@@ -60,11 +49,32 @@ __forceinline c_Vector3 GAM_Cross114(const c_Vector3 &a, const c_Vector3 &b)
     return r;
 }
 
-// STUB: GAME 0x10026b40 x87 and stack layout of the vector maths, logic complete
+static __forceinline c_Vector3 GAM_Sub114(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline void GAM_Norm114(c_Vector3 &v)
+{
+    float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    if (len > 0.0f) {
+        len = 1.0f / len;
+        v.x = v.x * len;
+        v.y = v.y * len;
+        v.z = v.z * len;
+    }
+}
+
+// FUNCTION: GAME 0x10026b40
 int c_ED_tracks::SampleKey(int t, s_GAM_mtl30 *out, s_GAM_key5 *k)
 {
     int mixA = 1, mixB = 1;
     s_GAM_mtl30 a1, a2, r;
+    s_GAM_key5 b1, b2, s;
     int i = Near(t, &a1, 1);
     if (i == 0x80000001)
         return 0x80000001;
@@ -79,7 +89,6 @@ int c_ED_tracks::SampleKey(int t, s_GAM_mtl30 *out, s_GAM_key5 *k)
         if (j == 0x80000002)
             a2 = a1;
     }
-    s_GAM_key5 b1, b2, s;
     i = Near5(t, &b1, 1);
     if (i == 0x80000001)
         return 0x80000001;
@@ -107,17 +116,13 @@ int c_ED_tracks::SampleKey(int t, s_GAM_mtl30 *out, s_GAM_key5 *k)
         Base(&b2);
         s = b2;
     }
-    c_Vector3 side = GAM_Cross114(r.m_10, r.m_1c);
+    c_Vector3 side;
+    side = GAM_Cross114(r.m_10, r.m_1c);
     GAM_Norm114(side);
-    c_Vector3 dir;
-    dir.x = s.m_4.x - r.m_4.x;
-    dir.y = s.m_4.y - r.m_4.y;
-    dir.z = s.m_4.z - r.m_4.z;
-    GAM_Norm114(dir);
-    r.m_10 = dir;
-    c_Vector3 up = GAM_Cross114(side, r.m_10);
-    GAM_Norm114(up);
-    r.m_1c = up;
+    r.m_10 = GAM_Sub114(s.m_4, r.m_4);
+    GAM_Norm114(r.m_10);
+    r.m_1c = GAM_Cross114(side, r.m_10);
+    GAM_Norm114(r.m_1c);
     *out = r;
     *k = s;
     out->m_t = t;

@@ -330,17 +330,18 @@ void s_IMG_layers::M_10084490(unsigned char *buf, int pitch, int k, int val)
     }
 }
 
-// STUB: LOGS 0x100846a0 register allocation
+// FUNCTION: LOGS 0x100846a0
 void s_IMG_layers::M_100846a0(unsigned char *alpha, int alphaPitch, unsigned char *buf, int pitch, unsigned char *tmp, int rowBytes, int k)
 {
     unsigned char *d = m_layers[k].m_data;
-    int n = *d++;
+    unsigned int n = *d++;
     int x = *(unsigned short *)d;
     d += 2;
     int y = *(unsigned short *)d;
     d += 2;
     int rows = *(unsigned short *)d;
-    d += n + 2;
+    d += 2;
+    d += n;
     unsigned char *src = buf + y * pitch + x * 4;
     unsigned char *dst = tmp + y * rowBytes + x * 4;
     unsigned char *a = alpha + y * alphaPitch + x * 4;
@@ -350,23 +351,28 @@ void s_IMG_layers::M_100846a0(unsigned char *alpha, int alphaPitch, unsigned cha
         d += 2;
         rows--;
         LOG_10083950(a, alphaPitch, n, &d, src, dst, len, pitch);
-        while (rows) {
-            int skip = 0;
-            int c;
-            do {
-                c = (signed char)*d++;
-                skip += c;
-            } while ((c == 0x7f || c == -0x80) && m_10);
+        if (rows) {
+            int skip = LOG_RowSkip(d, this);
             src += skip * 4;
             dst += skip * 4;
             a += skip * 4;
             len = *(unsigned short *)d;
             d += 2;
-            dst += rowBytes;
-            src += pitch;
-            a += alphaPitch;
-            LOG_10083950(a, alphaPitch, n, &d, src, dst, len, pitch);
-            rows--;
+            while (1) {
+                src += pitch;
+                dst += rowBytes;
+                a += alphaPitch;
+                LOG_10083950(a, alphaPitch, n, &d, src, dst, len, pitch);
+                rows--;
+                if (!rows)
+                    break;
+                skip = LOG_RowSkip(d, this);
+                len = *(unsigned short *)d;
+                d += 2;
+                src += skip * 4;
+                dst += skip * 4;
+                a += skip * 4;
+            }
         }
     }
     if (g_10372910) {

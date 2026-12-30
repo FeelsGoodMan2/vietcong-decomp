@@ -126,13 +126,19 @@ extern int g_10778450;
 extern float g_10778458;
 extern char g_10778340[];
 
-// STUB: GAME 0x10131500 ctrl kept in ebp instead of ebx; logic complete
+static __forceinline void GAM_VersionName(char *name)
+{
+    if (g_10777710)
+        strcpy(name, "Multiplayer demo v1.60");
+    else
+        sprintf(name, "v%d.%02d", (unsigned int)g_1020da5c / 100, (unsigned int)g_1020da5c % 100);
+}
+
+// FUNCTION: GAME 0x10131500
 void GAM_10131500()
 {
-    int ctrl = INP_GetKey(0x9d);
-    ctrl |= INP_GetKey(0x1d);
-    int shift = INP_GetKey(0x36);
-    shift |= INP_GetKey(0x2a);
+    int ctrl = INP_GetKey(0x9d) | INP_GetKey(0x1d);
+    int shift = INP_GetKey(0x36) | INP_GetKey(0x2a);
     int slot;
     if (GAM_1016d660(&slot)) {
         if (INP_GetKeyJustPressed(1))
@@ -238,10 +244,7 @@ void GAM_10131500()
                     g_10779260 = (g_10777858 == 2) + 1;
                     COM_SndExt_PausePlayers();
                     char name[256];
-                    if (g_10777710)
-                        strcpy(name, "Multiplayer demo v1.60");
-                    else
-                        sprintf(name, "v%d.%02d", (unsigned int)g_1020da5c / 100, (unsigned int)g_1020da5c % 100);
+                    GAM_VersionName(name);
                     GAM_SetMusicName(name);
                     GAM_100e5dd0(2, 0, &g_10779260, (int *)&g_10777728);
                     g_10777858 = 8;

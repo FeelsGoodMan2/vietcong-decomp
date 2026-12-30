@@ -3207,20 +3207,17 @@ int GAM_GetFileName(char *dst, const char *path)
     return n;
 }
 
-// STUB: GAME 0x100232e0 loop shape differs
+// FUNCTION: GAME 0x100232e0
 int GAM_WcsCmp(const unsigned short *a, const unsigned short *b)
 {
     unsigned int i = 0;
-    if (a[0] == b[0]) {
-        while (a[i] && b[i]) {
-            i++;
-            if (a[i] != b[i])
-                break;
-        }
-    }
-    if (b[i] == a[i] && b[i] == 0)
+    while (a[i] == b[i] && a[i] && b[i])
+        i++;
+    unsigned short ca = a[i];
+    unsigned short cb = b[i];
+    if (cb == ca && cb == 0)
         return 0;
-    return (b[i] < a[i]) ? 1 : 2;
+    return (cb < ca) ? 1 : 2;
 }
 
 // STUB: GAME 0x100235c0 register allocation differs

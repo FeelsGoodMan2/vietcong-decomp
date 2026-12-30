@@ -139,23 +139,25 @@ public:
     char m_180[20];
 };
 
-// STUB: GAME 0x10102ea0 frame size and store order
+// FUNCTION: GAME 0x10102ea0
 c_GAM_w89a0::c_GAM_w89a0(s_GAM_rcInit *p) : c_GAM_wnd(p)
 {
     if (m_1c) {
         m_1c->Release();
-        m_28 |= 0x800;
+        int flags = m_28;
+        flags |= 0x800;
         m_1c = 0;
+        m_28 = flags;
     }
     Layout();
     s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
     s.m_1c = m_20;
-    s.m_rc = m_140;
     s.m_24 = this;
     s.m_20 = (void *)GAM_10102e80;
     s.m_10 = 0;
     s.m_18 = this;
+    s.m_rc = m_140;
     m_174 = new c_GAM_w80ac(&s);
     s.m_rc = m_130;
     m_170 = new c_GAM_w80ac(&s);
@@ -203,7 +205,8 @@ c_GAM_w89a0::c_GAM_w89a0(s_GAM_rcInit *p) : c_GAM_wnd(p)
             char *pw = (char *)HeapAlloc(g_1077774c, 0, size + 1);
             GAM_RegQuery(k, "Direct password", (BYTE *)pw, size);
             pw[size] = 0;
-            for (unsigned int i = 0; i < size; i++)
+            unsigned int len = size;
+            for (unsigned int i = 0; i < len; i++)
                 pw[i] ^= 0x1f;
             m_16c->SetTextA(pw);
             if (pw)

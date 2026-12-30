@@ -309,13 +309,6 @@ inline c_PHS_do *GAM_FindPhys14(s_NOD *e)
     }
     return 0;
 }
-inline c_Vector3 GAM_MatPos14(c_Matrix *m)
-{
-    if (!m)
-        return c_Vector3(0.0f, 0.0f, 0.0f);
-    float w = 1.0f / m->m[3][3];
-    return c_Vector3(w * m->m[3][0], w * m->m[3][1], w * m->m[3][2]);
-}
 inline c_Vector3 GAM_MatMul14(c_Matrix *m, c_Vector3 v)
 {
     if (!m)
@@ -333,7 +326,36 @@ inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b)
 }
 inline float GAM_Rnd11() { return rand() * (2.0f / 32767.0f) - 1.0f; }
 
-// STUB: GAME 0x100da0f0 esi/edi swapped, object pointer spilled, one more vector temporary
+static __forceinline c_Vector3 GAM_NodPos14(s_NOD *n)
+{
+    c_Matrix *m = n->m_4->World();
+    c_Vector3 r;
+    if (!m) {
+        memset(&r, 0, sizeof(r));
+        return r;
+    }
+    float w = 1.0f / m->m[3][3];
+    r.x = w * m->m[3][0];
+    r.y = w * m->m[3][1];
+    r.z = w * m->m[3][2];
+    return r;
+}
+
+static __forceinline c_Vector3 GAM_NodMul14(s_NOD *n, c_Vector3 v)
+{
+    return GAM_MatMul14(n->m_4->World(), v);
+}
+
+static __forceinline c_Vector3 GAM_Sub14(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// FUNCTION: GAME 0x100da0f0
 void SC_FPV_FlyOffCartridge(s_GAM_shell14 *d)
 {
     c_PHS_dynamo dyn;
@@ -357,20 +379,26 @@ void SC_FPV_FlyOffCartridge(s_GAM_shell14 *d)
     g_106c3128[g_1071ba90].m_4 = o;
     COM_EXCP_SetTxtProc(0, g_1021e8fc);
     PHS_GetObjectKinetics(o, &dyn);
-    dyn.m_10 = GAM_MatMul14(n->m_4->World(), d->m_8) - GAM_MatPos14(n->m_4->World());
+    dyn.m_10 = GAM_Sub14(GAM_NodMul14(n, d->m_8), GAM_NodPos14(n));
     dyn.m_n = 0;
     if (d->m_14 != 0.0f) {
-        dyn.m_70[dyn.m_n] = c_Vector3(1.0f, 0.0f, 0.0f);
+        dyn.m_70[dyn.m_n].x = 1.0f;
+        dyn.m_70[dyn.m_n].y = 0.0f;
+        dyn.m_70[dyn.m_n].z = 0.0f;
         dyn.m_20[dyn.m_n] = d->m_14;
         dyn.m_n++;
     }
     if (d->m_18 != 0.0f) {
-        dyn.m_70[dyn.m_n] = c_Vector3(0.0f, 1.0f, 0.0f);
+        dyn.m_70[dyn.m_n].x = 0.0f;
+        dyn.m_70[dyn.m_n].y = 1.0f;
+        dyn.m_70[dyn.m_n].z = 0.0f;
         dyn.m_20[dyn.m_n] = d->m_18;
         dyn.m_n++;
     }
     if (d->m_1c != 0.0f) {
-        dyn.m_70[dyn.m_n] = c_Vector3(0.0f, 0.0f, 1.0f);
+        dyn.m_70[dyn.m_n].x = 0.0f;
+        dyn.m_70[dyn.m_n].y = 0.0f;
+        dyn.m_70[dyn.m_n].z = 1.0f;
         dyn.m_20[dyn.m_n] = d->m_1c;
         dyn.m_n++;
     }

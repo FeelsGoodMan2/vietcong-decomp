@@ -151,7 +151,7 @@ mouse:
     return 1;
 }
 
-// STUB: GAME 0x10010d20 descriptor pointer in ebx instead of edi, one extra stack slot
+// FUNCTION: GAME 0x10010d20
 int c_GUI_desk7::Create(s_GUI_deskDesc *d, int a, int b, int cx, int cy)
 {
     WNDCLASSA wc;
@@ -173,8 +173,8 @@ int c_GUI_desk7::Create(s_GUI_deskDesc *d, int a, int b, int cx, int cy)
     int sx = GetSystemMetrics(SM_CXSCREEN);
     int sy = GetSystemMetrics(SM_CYSCREEN);
     if (d) {
-        ex = d->m_exStyle;
         style = d->m_style;
+        ex = d->m_exStyle;
     } else {
         style = 0xca0000;
         ex = 0;
@@ -183,11 +183,11 @@ int c_GUI_desk7::Create(s_GUI_deskDesc *d, int a, int b, int cx, int cy)
     wc.lpszClassName = m_130;
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
-    wc.lpszMenuName = 0;
+    wc.hbrBackground = 0;
     wc.hCursor = LoadCursorA(0, IDC_ARROW);
     wc.hIcon = 0;
     wc.hInstance = inst;
-    wc.hbrBackground = 0;
+    wc.lpszMenuName = 0;
     wc.lpfnWndProc = GAM_WndProc;
     if (!RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         return 4;
@@ -217,9 +217,9 @@ int c_GUI_desk7::Create(s_GUI_deskDesc *d, int a, int b, int cx, int cy)
     int w = r.right - r.left;
     int h = r.bottom - r.top;
     if (w != cx || h != cy) {
-        h = cy * 2 - h;
-        w = cx * 2 - w;
-        SetWindowPos(m_f0, 0, (sx - w) / 2, (sy - h) / 2, w, h, 0);
+        int nw = cx + cx - w;
+        int nh = cy + cy - h;
+        SetWindowPos(m_f0, 0, (sx - nw) / 2, (sy - nh) / 2, nw, nh, 0);
     }
     SetWindowLongA(m_f0, GWL_USERDATA, (LONG)this);
     EnableWindow(m_f0, 1);

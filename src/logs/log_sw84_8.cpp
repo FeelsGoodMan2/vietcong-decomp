@@ -24,7 +24,7 @@ struct s_Clip01 {
     }
 };
 
-// STUB: LOGS 0x1002a030 complete logic (emutest OK 64/64); x87 order of negations and a stack slot
+// FUNCTION: LOGS 0x1002a030
 void LOG_1002a030(s_Clip01 *c)
 {
     c->m_n = 0;
@@ -32,10 +32,11 @@ void LOG_1002a030(s_Clip01 *c)
     float py = c->m_0->y;
     float dx = c->m_4->x - px;
     float dy = c->m_4->y - py;
-    float t;
+    float t, n;
     if ((float)fabs(dx) < 0.00001f) {
         if (px > 0.0f && px < 1.0f) {
-            t = -py / dy;
+            n = -py;
+            t = n / dy;
             if (t >= 0.0f && t <= 1.0f)
                 c->Add(px, 0.0f, t);
             t = (1.0f - py) / dy;
@@ -44,7 +45,8 @@ void LOG_1002a030(s_Clip01 *c)
         }
     } else if ((float)fabs(dy) < 0.00001f) {
         if (py > 0.0f && py < 1.0f) {
-            t = -px / dx;
+            n = -px;
+            t = n / dx;
             if (t >= 0.0f && t <= 1.0f)
                 c->Add(0.0f, py, t);
             t = (1.0f - px) / dx;
@@ -52,27 +54,29 @@ void LOG_1002a030(s_Clip01 *c)
                 c->Add(1.0f, py, t);
         }
     } else {
-        float v = -px * dy / dx + py;
-        if (v >= 0.0f && v <= 1.0f) {
-            t = (v - py) / dy;
+        n = -px;
+        float y0 = n * dy / dx + py;
+        if (y0 >= 0.0f && y0 <= 1.0f) {
+            t = (y0 - py) / dy;
             if (t > 0.0f && t < 1.0f)
                 c->Add(t * dx + px, t * dy + py, t);
         }
-        v = (1.0f - px) * dy / dx + py;
-        if (v >= 0.0f && v <= 1.0f) {
-            t = (v - py) / dy;
+        float y1 = (1.0f - px) * dy / dx + py;
+        if (y1 >= 0.0f && y1 <= 1.0f) {
+            t = (y1 - py) / dy;
             if (t > 0.0f && t < 1.0f)
                 c->Add(t * dx + px, t * dy + py, t);
         }
-        v = -py * dx / dy + px;
-        if (v >= 0.0f && v <= 1.0f) {
-            t = (v - px) / dx;
+        n = -py;
+        float x0 = n * dx / dy + px;
+        if (x0 >= 0.0f && x0 <= 1.0f) {
+            t = (x0 - px) / dx;
             if (t > 0.0f && t < 1.0f)
                 c->Add(t * dx + px, t * dy + py, t);
         }
-        v = (1.0f - py) * dx / dy + px;
-        if (v >= 0.0f && v <= 1.0f) {
-            t = (v - px) / dx;
+        float x1 = (1.0f - py) * dx / dy + px;
+        if (x1 >= 0.0f && x1 <= 1.0f) {
+            t = (x1 - px) / dx;
             if (t > 0.0f && t < 1.0f)
                 c->Add(t * dx + px, t * dy + py, t);
         }
