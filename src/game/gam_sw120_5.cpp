@@ -306,44 +306,49 @@ int GAM_10151130(unsigned char *m, int skip)
     return 0x65;
 }
 
-// STUB: GAME 0x10154c10 frame and x87 order
+static __forceinline c_Vector3 Sub(const c_Vector3 *a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a->x - b.x;
+    r.y = a->y - b.y;
+    r.z = a->z - b.z;
+    return r;
+}
+
+static __forceinline float Len(const c_Vector3 &v)
+{
+    return (float)sqrt(v.z * v.z + v.y * v.y + v.x * v.x);
+}
+
+// FUNCTION: GAME 0x10154c10
 float c_GAM_netPl::ItemRate(const c_Vector3 *pos)
 {
+    c_Vector3 d;
     float r = 1.0f;
     if (m_20 == 5 && m_f4) {
-        c_Vector3 p = m_f4->Get_d0();
-        float dx = pos->x - p.x, dy = pos->y - p.y, dz = pos->z - p.z;
-        float dist = (float)sqrt(dz * dz + dy * dy + dx * dx);
+        c_Vector3 p, dir;
+        p = m_f4->Get_d0();
+        float dist = Len(Sub(pos, p));
         if (dist > g_1077748c->GetCamera()[5])
-            return 30.0f;
-        if (dist > 10.0f) {
-            c_Vector3 dir;
+            r = 30.0f;
+        else if (dist > 10.0f) {
             m_f4->GetDir(&dir, 0, 0);
-            c_Vector3 d;
-            d.x = pos->x - p.x;
-            d.y = pos->y - p.y;
-            d.z = pos->z - p.z;
-            float l = (float)sqrt(d.z * d.z + d.y * d.y + d.x * d.x);
-            if (l > 0.0f) {
-                float s = 1.0f / l;
-                d.x *= s;
-                d.y *= s;
-                d.z *= s;
+            d = Sub(pos, p);
+            r = Len(d);
+            if (r > 0.0f) {
+                r = 1.0f / r;
+                d.x *= r;
+                d.y *= r;
+                d.z *= r;
             }
-            float k;
-            if (dist > 120.0f)
-                k = 30.0f;
-            else if (dist < 20.0f)
-                k = 1.0f;
-            else
-                k = (dist - 20.0f) * 0.289999992f + 1.0f;
-            if (dir.y * d.y + dir.z * d.z + dir.x * d.x < 0.0f && !(k > 3.0f))
-                return 3.0f;
-            return k;
+            r = (dist > 120.0f) ? 30.0f : ((dist < 20.0f)) ? 1.0f : (dist - 20.0f) * 0.289999992f + 1.0f;
+            float v = dir.y;
+            r = (dir.x * d.x + (v * d.y + dir.z * d.z) < 0.0f && !(r > 3.0f)) ? 3.0f : r;
         }
-        return r;
     }
-    return (m_c & 0x20) ? 1.0f : 3.0f;
+    else
+        r = (m_c & 0x20) ? 1.0f : 3.0f;
+    return r;
 }
 
 #pragma pack(push, 1)

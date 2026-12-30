@@ -33,12 +33,52 @@ static inline c_Vector3 V_Negated(const c_Vector3 &v)
     return r;
 }
 
-// STUB: LOGS 0x100d3d00 x87 scheduling and temporaries (frame 12 B smaller); emutest OK
+static __forceinline float V_GravLen(float x, float y, float z)
+{
+    return (float)sqrt(x * x + y * y + z * z);
+}
+
+static __forceinline float V_LenOf(const c_Vector3 &v)
+{
+    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+static __forceinline void V_ScaleBy(c_Vector3 &v, float s)
+{
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+static __forceinline void V_Normalize(c_Vector3 &v)
+{
+    float l = V_LenOf(v);
+    if (l > 0.0f)
+        V_ScaleBy(v, 1.0f / l);
+}
+
+static __forceinline c_Vector3 V_MinusVal(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+template <class T> static __forceinline c_Matrix V_CurrentMat(T *nod)
+{
+    nod->UpdateC();
+    return nod->m_mat;
+}
+
+// FUNCTION: LOGS 0x100d3d00
 void c_PHS_engine::M_100d3d00(c_PHS_obj *o)
 {
     // gravity, scaled to the length 2
-    c_Vector3 g = *(c_Vector3 *)&m_30;
-    float k = 2.0f / (float)sqrt(g.x * g.x + g.y * g.y + g.z * g.z);
+    const c_Vector3 *src = (const c_Vector3 *)&m_30;
+    c_Vector3 g = *src;
+    float k = 2.0f / V_GravLen(src->x, src->y, src->z);
     g.x *= k;
     g.y *= k;
     g.z *= k;
@@ -51,19 +91,10 @@ void c_PHS_engine::M_100d3d00(c_PHS_obj *o)
             ;
         if (tries <= 0)
             break;
-        float l = (float)sqrt(n.z * n.z + n.y * n.y + n.x * n.x);
-        if (l > 0.0f) {
-            float s = 1.0f / l;
-            n.x *= s;
-            n.y *= s;
-            n.z *= s;
-        }
+        V_Normalize(n);
         MoveObj(o, V_Scaled(n, 0.03f), 0, 0, 0, 0, 0);
         o->m_nForce = 0;
-        o->m_do->m_nod->UpdateC();
-        c_Matrix m = o->m_do->m_nod->m_mat;
-        c_Vector3 p = LOG_10012a70(o->m_centerAll, m);
-        c_Vector3 r = V_Negated(V_Minus(hit, p));
+        c_Vector3 r = V_Negated(V_MinusVal(hit, LOG_10012a70(o->m_centerAll, V_CurrentMat(o->m_do->m_nod))));
         o->AddForceW(r.Cross(n), angle);
         TurnObj(o, 1.0f, 0, 0, 0, 0, 0);
         angle *= 0.83333331f;

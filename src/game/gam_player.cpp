@@ -2194,11 +2194,34 @@ static inline s_GAM_group *GAM_GroupOf(c_GAM_player *pl)
     return (unsigned int)pl->m_0c >= cnt ? 0 : &gs[pl->m_0c];
 }
 
-// STUB: GAME 0x100ce4c0 player pointer held in ecx in the original; ours uses edx and reorders the group lookup
+// one side's entry in the team table; the entries are 0x1c bytes apart
+struct s_GAM_sideTab {
+    unsigned char _000[0x19c];
+    unsigned int m_numGroups;       // +0x19c
+    s_GAM_group *m_groups;          // +0x1a0
+
+    __forceinline s_GAM_group *Get(unsigned int i)
+    {
+        if (i >= m_numGroups)
+            return 0;
+        return &m_groups[i];
+    }
+};
+
+static __forceinline s_GAM_group *GAM_CurGroup()
+{
+    c_GAM_player *pl = g_curPlayer;
+    if (!pl)
+        return 0;
+    s_GAM_sideTab *side = (s_GAM_sideTab *)((char *)&g_106adef0 + pl->m_08 * 0x1c);
+    return side->Get(pl->m_0c);
+}
+
+// FUNCTION: GAME 0x100ce4c0
 void GAM_GetCurGroupAI(c_GAM_player **out, unsigned int *count)
 {
-    s_GAM_group *g;
-    if (!g_curPlayer || !(g = GAM_GroupOf(g_curPlayer))) {
+    s_GAM_group *g = GAM_CurGroup();
+    if (!g) {
         *count = 0;
         return;
     }
@@ -2206,9 +2229,11 @@ void GAM_GetCurGroupAI(c_GAM_player **out, unsigned int *count)
     for (unsigned int i = 0; i < g->m_numMembers; i++) {
         c_GAM_player *p = g->m_members[i];
         if (p->m_678) {
-            *out++ = p;
-            if (++n == *count)
-                break;
+            *out = p;
+            n++;
+            out++;
+            if (n == *count)
+                return;
         }
     }
     *count = n;

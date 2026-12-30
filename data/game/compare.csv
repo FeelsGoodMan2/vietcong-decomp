@@ -472,7 +472,7 @@ address,name,size,match
 0x1001eb20,GAM_API_1001eb20,96,100.00
 0x1001eb80,GAM_API_1001eb80,96,100.00
 0x1001ebe0,GAM_API_1001ebe0,32,100.00
-0x1001ec00,GAM_API_1001ec00,80,90.00
+0x1001ec00,GAM_API_1001ec00,80,100.00
 0x1001ec50,GAM_API_1001ec50,32,100.00
 0x1001ec70,GAM_API_1001ec70,32,100.00
 0x1001ec90,GAM_PageAddFlow,368,100.00
@@ -726,7 +726,7 @@ address,name,size,match
 0x10034860,c_GAM_ptrArr::Get20,32,59.38
 0x10034880,s_GAM_arr8::RemoveAt,96,100.00
 0x100348e0,LEX_Number,416,100.00
-0x10034a80,GAM_CreditsInit,992,96.67
+0x10034a80,GAM_CreditsInit,992,100.00
 0x10034e60,GAM_CreditsTick,1392,47.34
 0x100353e0,GAM_CreditsLine,3248,37.13
 0x10036090,LEX_Null,272,100.00
@@ -1199,7 +1199,7 @@ address,name,size,match
 0x10088500,c_GAM_hgrps::Apply,64,100.00
 0x10088540,c_ED_groups::Save,272,100.00
 0x10088650,c_GAM_hgrps::Load,480,100.00
-0x10088830,c_GAM_hgrps::HideBelow,112,46.43
+0x10088830,c_GAM_hgrps::HideBelow,112,100.00
 0x100888a0,c_ED_groups::ClearMark8000,96,100.00
 0x10088900,ED_UpdateUndoMenu,336,100.00
 0x10088a50,ED_SaveModes,48,100.00
@@ -1356,7 +1356,7 @@ address,name,size,match
 0x100a1800,c_GAM_camDef::Reset,352,100.00
 0x100a1960,c_ED_grid::Update,480,100.00
 0x100a1b40,c_ED_grid::Pick,896,100.00
-0x100a1ec0,c_ED_grid::PickHeight,1136,39.17
+0x100a1ec0,c_ED_grid::PickHeight,1136,100.00
 0x100a2330,ED_DrawMark,368,100.00
 0x100a24a0,ED_SnapVertex,1648,97.69
 0x100a2b10,ED_SnapEdge,2912,96.50
@@ -1627,7 +1627,7 @@ address,name,size,match
 0x100ce330,s_GAM_sav3::Extend,48,100.00
 0x100ce360,s_GAM_eqpAtt::Load,64,100.00
 0x100ce3a0,SC_Items_InSphere,288,100.00
-0x100ce4c0,GAM_GetCurGroupAI,144,13.89
+0x100ce4c0,GAM_GetCurGroupAI,144,100.00
 0x100ce550,GAM_100ce550,48,100.00
 0x100ce580,GAM_GetSaveDir,112,100.00
 0x100ce5f0,GAM_PLAY_LoadSavedGame,256,100.00
@@ -2777,7 +2777,7 @@ address,name,size,match
 0x10154700,c_GAM_netPl4::Tick,256,100.00
 0x10154800,c_GAM_mpPl::Capture,368,100.00
 0x10154970,c_GAM_netPl4::Interval,624,20.99
-0x10154c10,c_GAM_netPl::ItemRate,480,22.92
+0x10154c10,c_GAM_netPl::ItemRate,544,100.00
 0x10154e30,c_GAM_netPl4::Send,3104,15.37
 0x10155a60,GAM_SendStats,352,100.00
 0x10155bc0,GAM_NetPlayersTick,208,100.00
@@ -3287,7 +3287,7 @@ address,name,size,match
 0x10199c50,s_GAM_PL_678::Func_10199c50,16,100.00
 0x10199c60,c_GAM_aiS::Func_10199c60,528,78.22
 0x10199e70,c_GAM_ai199e70::Tick,480,63.75
-0x1019a050,s_GAM_aiS::ForcedJumpTick,1280,99.53
+0x1019a050,s_GAM_aiS::ForcedJumpTick,1280,100.00
 0x1019a550,s_GAM_aiS::Func_1019a550,832,20.67
 0x1019a850,c_GAM_aiS::Func_1019a850,544,100.00
 0x1019aa70,s_GAM_aiS::Func_1019aa70,1808,31.42
@@ -3398,7 +3398,7 @@ address,name,size,match
 0x101ad280,c_GAM_ad280::Release,128,100.00
 0x101ad300,c_GAM_10803618::Func_101ad300,400,100.00
 0x101ad490,c_GAM_ad280::ForceAnim_DoStatic,176,100.00
-0x101ad540,c_GAM_burn::Update,1040,39.33
+0x101ad540,c_GAM_burn::Update,1056,100.00
 0x101ad960,c_GAM_sndQ::Update,3440,31.54
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae720,GAM_LoadHands,304,100.00
@@ -4036,6 +4036,6 @@ address,name,size,match
 0x101d46d0,s_SAV_101d46d0::Get,160,100.00
 0x101d4770,c_GAM_flagSt::Set,240,100.00
 0x101d4860,GAM_101d4860,624,37.66
-0x101d4ad0,GAM_101d4ad0,352,18.18
+0x101d4ad0,GAM_101d4ad0,464,100.00
 0x101d4ca0,GAM_Fragments,1168,23.20
 0x101d5120,GAM_LoadMapFpv,320,100.00

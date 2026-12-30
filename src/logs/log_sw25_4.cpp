@@ -323,42 +323,54 @@ static inline void NormV(c_Vector3 &v, float l2)
     }
 }
 
-// STUB: LOGS 0x101205c0 cross product with constant axis, 4 bytes of frame
+static __forceinline c_Vector3 CrossVal(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+static __forceinline float DotVal(c_Vector3 a, const c_Vector3 &b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+// FUNCTION: LOGS 0x101205c0
 void c_UWisland::Flatten()
 {
     c_Matrix m;
     s_UWquat q;
+    c_Vector3 up;
+    float l2;
     ulong i;
+    up.x = 0.0f;
     CalcNormals();
-    c_Vector3 n = m_normal;
-    float z = n.z;
+    up.y = 0.0f;
+    up.z = 1.0f;
+    float z = DotVal(m_normal, up);
     if (z != 1.0f && z != -1.0f) {
-        float a;
-        if (z < 0.0f)
-            a = (float)acos(-z) + 3.141592f;
-        else
-            a = (float)acos(-z);
-        c_Vector3 v = CrossUp(m_normal);
-        float l2 = v.x * v.x + v.y * v.y + v.z * v.z;
+        float a = (z < 0.0f) ? (float)acos(-z) + 3.141592f : (float)acos(-z);
+        c_Vector3 v = CrossVal(m_normal, up);
+        l2 = v.x * v.x + v.y * v.y + v.z * v.z;
         if (l2 < 0.001f) {
             memset(&m, 0, sizeof(m));
             m.m[3][3] = 1.0f;
             m.m[2][2] = 1.0f;
             m.m[1][1] = 1.0f;
             m.m[0][0] = 1.0f;
-            Transform(&m);
-            return;
+        } else {
+            NormV(v, l2);
+            QuatAxis(&q, v, a * 0.5f);
+            LOG_1008cfd0(&q, &m);
         }
-        NormV(v, l2);
-        QuatAxis(&q, v, a * 0.5f);
-        LOG_1008cfd0(&q, &m);
         Transform(&m);
         return;
     }
     s_UWvert *v = m_verts;
     for (i = 0; i < m_nVerts; v++, i++) {
-        v->m_p.x *= z;
         v->m_p.z = 0;
+        v->m_p.x *= z;
     }
     for (i = 0; i < m_nTris; i++)
         m_tris[i].m_normal.Set(0, 0, 1.0f);

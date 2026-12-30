@@ -264,20 +264,20 @@ static inline void CLIP4_Append(s_CLIP_pt4 *last, s_CLIP_pt4 *p)
     last->m_next = p;
 }
 
-// STUB: LOGS 0x10104470 register allocation (d in ebp instead of edi)
+// FUNCTION: LOGS 0x10104470
 s_CLIP_poly *LOG_10104470(s_SPO_design *d, int both, s_CLIP_vec4 *org, s_CLIP_vec4 *n, int nPlanes, float *mat)
 {
     s_CLIP_poly *res = 0;
     unsigned short nVert = d->m_tmpl->m_nVert;
     unsigned short nIdx = d->m_tmpl->m_nIdx;
     unsigned short *idx = d->m_tmpl->m_idx;
-    unsigned int i;
+    unsigned short i;
     for (i = 0; i < nVert; i++)
         LOG_1006ec30((c_Vector3 *)&d->m_vert[i], mat, &d->m_1c[i].x);
-    for (i = 0; i < nIdx; i += 3, idx += 3) {
-        s_SPO_vec *v0 = &d->m_vert[idx[0]];
-        s_SPO_vec *v1 = &d->m_vert[idx[1]];
-        s_SPO_vec *v2 = &d->m_vert[idx[2]];
+    for (i = 0; i < nIdx; i += 3) {
+        s_SPO_vec *v0 = &d->m_vert[idx[i]];
+        s_SPO_vec *v1 = &d->m_vert[idx[i + 1]];
+        s_SPO_vec *v2 = &d->m_vert[idx[i + 2]];
         c_Vector3 a, b, nrm, t;
         a.x = v1->x - v0->x;
         a.y = v1->y - v0->y;
@@ -289,44 +289,51 @@ s_CLIP_poly *LOG_10104470(s_SPO_design *d, int both, s_CLIP_vec4 *org, s_CLIP_ve
         t.x = g_10ff7820.x - v0->x;
         t.y = g_10ff7820.y - v0->y;
         t.z = g_10ff7820.z - v0->z;
-        s_CLIP_pt4 *poly, *last;
+        s_CLIP_pt4 *p, *last;
         if (LOG_1006ebd0(&nrm, &t) > 0.0f) {
-            poly = LOG_10050260();
-            poly->m_pos = d->m_1c[idx[0]];
-            poly->m_next = poly;
-            poly->m_prev = poly;
-            last = LOG_10050260();
-            last->m_pos = d->m_1c[idx[1]];
-            CLIP4_Append(poly, last);
-            poly = LOG_10050260();
-            poly->m_pos = d->m_1c[idx[2]];
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i]];
+            p->m_next = p;
+            p->m_prev = p;
+            last = p;
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i + 1]];
+            CLIP4_Append(last, p);
+            last = p;
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i + 2]];
+            CLIP4_Append(last, p);
+            last = p;
         } else {
             if (!both)
                 continue;
-            poly = LOG_10050260();
-            poly->m_pos = d->m_1c[idx[0]];
-            poly->m_next = poly;
-            poly->m_prev = poly;
-            last = LOG_10050260();
-            last->m_pos = d->m_1c[idx[2]];
-            CLIP4_Append(poly, last);
-            poly = LOG_10050260();
-            poly->m_pos = d->m_1c[idx[1]];
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i]];
+            p->m_next = p;
+            p->m_prev = p;
+            last = p;
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i + 2]];
+            CLIP4_Append(last, p);
+            last = p;
+            p = LOG_10050260();
+            p->m_pos = d->m_1c[idx[i + 1]];
+            CLIP4_Append(last, p);
+            last = p;
         }
-        CLIP4_Append(last, poly);
-        if (!poly)
+        if (!p)
             continue;
         for (int k = 0; k < nPlanes; k++) {
-            s_CLIP_pt4 *c = LOG_100508f0(poly, org, &n[k]);
-            LOG_10050290(poly);
-            poly = c;
-            if (!poly)
+            p = LOG_100508f0(p, org, &n[k]);
+            LOG_10050290(last);
+            if (!p)
                 break;
+            last = p;
         }
-        if (!poly)
+        if (!p)
             continue;
         s_CLIP_pt *l = 0;
-        s_CLIP_pt4 *q = poly;
+        s_CLIP_pt4 *q = p;
         do {
             s_CLIP_pt *np = LOG_100501f0();
             float w = q->m_pos.w != 0.0f ? 1.0f / q->m_pos.w : 1e-7f;
@@ -344,8 +351,8 @@ s_CLIP_poly *LOG_10104470(s_SPO_design *d, int both, s_CLIP_vec4 *org, s_CLIP_ve
             }
             l = np;
             q = q->m_next;
-        } while (q != poly);
-        LOG_10050290(poly);
+        } while (q != p);
+        LOG_10050290(p);
         s_CLIP_poly *h = LOG_100502d0();
         h->m_pts = l;
         LOG_10050380(l, h);

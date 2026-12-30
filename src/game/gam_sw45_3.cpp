@@ -212,21 +212,36 @@ int c_ED_grid::Pick(float eps, c_Vector3 *out, int *snapped)
 }
 
 // Height above (from->x, from->y) that the mouse points at. Snaps to a multiple of the line distance within eps.
-// STUB: GAME 0x100a1ec0 register allocation, logic complete
+static __forceinline c_Vector3 V_ScaleA(float s, const c_Vector3 &v)
+{
+    float x = s * v.x;
+    float y = s * v.y;
+    float z = s * v.z;
+    c_Vector3 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
+// FUNCTION: GAME 0x100a1ec0
 int c_ED_grid::PickHeight(float eps, c_Vector3 *from, c_Vector3 *out, int *snapped)
 {
     c_Vector3 ray, s, e, f;
-    s = ray = V_Add(V_Add(V_Scale((float)m_20 / (float)m_24 * m_54, m_6c), V_Scale(m_4c, m_34)), V_Scale((float)m_22 / (float)m_26 * m_58, m_40));
+    s = ray = V_Add(V_Add(V_ScaleA((float)m_20 / (float)m_24 * m_54, m_6c), V_ScaleA(m_4c, m_34)), V_ScaleA((float)m_22 / (float)m_26 * m_58, m_40));
     ray = V_Cross(m_6c, ray);
     if (ray.z == 0.0f)
         return 0;
     if (out) {
-        c_Vector3 q = *from;
-        q.z = 0.0f;
-        float d = -(V_Dot(V_SubV(q, m_28), ray) / ray.z);
-        ray.Set(q.x, q.y, d);
-        s.x = q.x;
-        s.y = q.y;
+        e.x = from->x;
+        e.y = from->y;
+        e.z = 0.0f;
+        float d = -(V_Dot(V_SubV(e, m_28), ray) / ray.z);
+        ray.x = e.x;
+        ray.y = e.y;
+        ray.z = d;
+        s.x = e.x;
+        s.y = e.y;
         s.z = (ray.z >= 0.0f ? (float)(int)(ray.z / m_0 + 0.5f) : (float)(int)(ray.z / m_0 - 0.5f)) * m_0;
         e.z = V_Dot(V_Sub(m_28, s), m_34);
         if (e.z == 0.0f) {

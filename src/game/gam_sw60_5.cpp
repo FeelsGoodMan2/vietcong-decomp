@@ -79,7 +79,34 @@ inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector
 inline c_Vector3 V_Sub(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
 
-// STUB: GAME 0x101ad540 vector temporaries, frame size
+static __forceinline c_Vector3 V_AddB(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_MulB(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+static __forceinline c_Vector3 V_SubBA(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// FUNCTION: GAME 0x101ad540
 void c_GAM_burn::Update(float dt)
 {
     if (!g_1080d458 || !(g_1080d458->m_c8 & 0x100))
@@ -114,9 +141,10 @@ void c_GAM_burn::Update(float dt)
     m_70 += dt;
     s_GAM_seq605 *s = m_4d0->m_0;
     if (m_70 > (float)(s->m_0c - 1) / s->m_08) {
-        g_1080d458->m_c8 &= ~0x100;
-        memset(g_1080d458->m_980, 0, sizeof g_1080d458->m_980);
-        ISKE_BURN_ClearAll(g_1080d458->m_378);
+        c_GAM_ply8 *p = g_1080d458;
+        p->m_c8 &= ~0x100;
+        memset(p->m_980, 0, sizeof p->m_980);
+        ISKE_BURN_ClearAll(p->m_378);
         m_70 = 0;
         return;
     }
@@ -124,11 +152,11 @@ void c_GAM_burn::Update(float dt)
     COM_MSHDEF_GetHandFireZone(*m_44, v);
     c_Vector3 pts[8];
     memcpy(pts, v, sizeof v);
-    c_Vector3 d = V_Sub(v[1], v[0]);
-    pts[4] = V_Add(v[0], V_Mul(d, 0.33f));
-    pts[5] = V_Add(v[0], V_Mul(d, 0.66f));
-    c_Vector3 e = V_Sub(v[3], v[2]);
-    pts[6] = V_Add(v[2], V_Mul(e, 0.33f));
+    c_Vector3 d = V_SubBA(v[1], v[0]);
+    pts[4] = V_AddB(v[0], V_MulB(d, 0.33f));
+    pts[5] = V_AddB(v[0], V_MulB(d, 0.66f));
+    c_Vector3 e = V_SubBA(v[3], v[2]);
+    pts[6] = V_AddB(v[2], V_MulB(e, 0.33f));
     pts[7] = v[2] + V_Scale(0.66f, e);
     for (int i = 0; i < 8; i++) {
         m_94[i]->SetPos(pts[i]);

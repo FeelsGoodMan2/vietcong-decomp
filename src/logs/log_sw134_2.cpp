@@ -431,7 +431,7 @@ ulong __stdcall LOG_1009d1e0(void *arg)
     return r;
 }
 
-// STUB: LOGS 0x1009d680 register allocation and stack slots
+// FUNCTION: LOGS 0x1009d680
 uint LOG_1009d680(s_NetConn *c, void **players, ulong n, ulong flags, void *data, ulong len)
 {
     if (!n)
@@ -440,85 +440,89 @@ uint LOG_1009d680(s_NetConn *c, void **players, ulong n, ulong flags, void *data
     if (!buf)
         return 6;
     uint r;
-    if (*players != (void *)1 && *players != (void *)2) {
-        ulong *grp = (ulong *)HeapAlloc(g_110cb9f0, 0, n * 4);
-        if (!grp) {
+    ulong count;
+    void **list;
+    if (!(*players != (void *)1 && *players != (void *)2)) {
+        r = LOG_1009bd60(c, &list, &count);
+        if (!NET_OK(r) || !count) {
             HeapFree(g_110cb9f0, 0, buf);
-            return 6;
-        }
-        ulong i;
-        for (i = 0; i < n; i++)
-            grp[i] = 0;
-        r = LOG_10130970(c->m_mutex, -1);
-        if (!NET_OK(r)) {
-            HeapFree(g_110cb9f0, 0, buf);
-            if (grp)
-                HeapFree(g_110cb9f0, 0, grp);
             return r;
         }
-        for (s_NetClient *p = c->m_clients; p; p = p->m_next)
-            for (i = 0; i < n; i++)
-                if (players[i] == p->m_id) {
-                    grp[i] = (ulong)p->m_player;
-                    break;
-                }
-        r = LOG_101309a0(c->m_mutex);
-        ulong done = 0;
-        ulong last = 0xffffffff;
-        while (done < n) {
-            ulong cnt = 0;
-            ulong best = 0;
-            void *who;
-            ulong k;
-            for (k = 0; k < n; k++) {
-                if (grp[k] < last) {
-                    if (grp[k] > best) {
-                        cnt = 1;
-                        best = grp[k];
-                        who = players[k];
-                    } else
-                        cnt++;
-                }
-            }
-            if (cnt == 1) {
-                *(unsigned short *)buf = (unsigned short)(((ulong)who << 4) + 7);
-                LOG_1012ef80(buf + 2, data, len);
-                r = LOG_1009c950(c, (void *)best, flags, buf, len + 2, 0);
-            } else {
-                unsigned short *w = (unsigned short *)(buf + 2);
-                for (k = 0; k < n; k++)
-                    if (grp[k] == best)
-                        *w++ = (unsigned short)(ulong)players[k];
-                *(unsigned short *)buf = (unsigned short)((cnt << 4) + 8);
-                LOG_1012ef80(data, buf + cnt * 2 + 2, len); // sic: source and destination swapped
-                r = LOG_1009c950(c, (void *)best, flags, buf, len + cnt * 2 + 2, 0);
-            }
-            done += cnt;
-            last = best;
+        if (*players == (void *)1) {
+            buf[0] = 9;
+            LOG_1012ef80(buf + 1, data, len);
         }
-        HeapFree(g_110cb9f0, 0, buf);
-        if (grp)
-            HeapFree(g_110cb9f0, 0, grp);
-        return r;
-    }
-    void **list;
-    ulong count;
-    r = LOG_1009bd60(c, &list, &count);
-    if (!NET_OK(r) || !count) {
+        else {
+            buf[0] = 0xc;
+            LOG_1012ef80(buf + 1, data, len);
+        }
+        for (ulong i = 0; i < count; i++)
+            r = LOG_1009c950(c, list[i], flags, buf, len + 1, 0);
+        BES_FREE(list);
         HeapFree(g_110cb9f0, 0, buf);
         return r;
     }
-    if (*players == (void *)1) {
-        buf[0] = 9;
-        LOG_1012ef80(buf + 1, data, len);
-    } else {
-        buf[0] = 0xc;
-        LOG_1012ef80(buf + 1, data, len);
+    list = (void **)HeapAlloc(g_110cb9f0, 0, n * 4);
+    if (!list) {
+        HeapFree(g_110cb9f0, 0, buf);
+        return 6;
     }
-    for (ulong i = 0; i < count; i++)
-        r = LOG_1009c950(c, list[i], flags, buf, len + 1, 0);
-    BES_FREE(list);
+    ulong i;
+    for (i = 0; i < n; i++)
+        list[i] = 0;
+    r = LOG_10130970(c->m_mutex, -1);
+    if (!NET_OK(r)) {
+        HeapFree(g_110cb9f0, 0, buf);
+        BES_FREE(list);
+        return r;
+    }
+    for (s_NetClient *p = c->m_clients; p; p = p->m_next) {
+        for (i = 0; i < n; i++) {
+            if (players[i] == p->m_id) {
+                list[i] = p->m_player;
+                break;
+            }
+        }
+    }
+    r = LOG_101309a0(c->m_mutex);
+    ulong done = 0;
+    ulong last = 0xffffffff;
+    while (done < n) {
+        ulong best = 0;
+        void *who;
+        ulong k;
+        count = 0;
+        for (k = 0; k < n; k++) {
+            if ((ulong)list[k] < last) {
+                if ((ulong)list[k] > best) {
+                    count = 1;
+                    best = (ulong)list[k];
+                    who = players[k];
+                }
+                else
+                    count++;
+            }
+        }
+        if (count == 1) {
+            *(unsigned short *)buf = (unsigned short)(((ulong)who << 4) + 7);
+            LOG_1012ef80(buf + 2, data, len);
+            r = LOG_1009c950(c, (void *)best, flags, buf, len + 2, 0);
+        }
+        else {
+            unsigned short *w;
+            for (k = 0, w = (unsigned short *)(buf + 2); k < n; k++) {
+                if ((ulong)list[k] == best)
+                    *w++ = (unsigned short)(ulong)players[k];
+            }
+            *(unsigned short *)buf = (unsigned short)((count << 4) + 8);
+            LOG_1012ef80(data, buf + count * 2 + 2, len);
+            r = LOG_1009c950(c, (void *)best, flags, buf, len + count * 2 + 2, 0);
+        }
+        last = best;
+        done += count;
+    }
     HeapFree(g_110cb9f0, 0, buf);
+    BES_FREE(list);
     return r;
 }
 

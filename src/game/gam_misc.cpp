@@ -3101,19 +3101,23 @@ public:
     s_GAM_hgrp m_grps[1];
 };
 
-// STUB: GAME 0x10088830 group base pointer / register allocation
+// FUNCTION: GAME 0x10088830
 void c_GAM_hgrps::HideBelow(int level)
 {
     for (unsigned int i = 0; i < m_num; i++) {
-        s_GAM_hgrp *g = &m_grps[i];
-        if (g->m_level < level) {
-            for (unsigned int j = 0; j < g->m_count; j++) {
-                s_GAM_hent *e = &g->m_ents[j];
-                if (!e->m_04) {
-                    s_GAM_hobj *o = g_1022fc94[e->m_id];
-                    if (o && o->m_08)
-                        o->m_08->m_58 |= 0x8000;
+        if (m_grps[i].m_level < level) {
+            for (unsigned int j = 0; j < m_grps[i].m_count; j++) {
+                // the entry's own node, or else the node of the object it names
+                s_GAM_hnode *node = (s_GAM_hnode *)m_grps[i].m_ents[j].m_04;
+                if (!node) {
+                    s_GAM_hobj *o = g_1022fc94[m_grps[i].m_ents[j].m_id];
+                    if (!o)
+                        continue;
+                    node = o->m_08;
+                    if (!node)
+                        continue;
                 }
+                node->m_58 |= 0x8000;
             }
         }
     }

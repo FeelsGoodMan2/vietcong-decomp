@@ -69,7 +69,25 @@ static inline float DEV_Light(c_Vector3 n)
     return f;
 }
 
-// STUB: LOGS 0x10039960 x87 order of the centre, registers
+static __forceinline c_Vector3 DEV_Add(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = b.x + a.x;
+    r.y = b.y + a.y;
+    r.z = b.z + a.z;
+    return r;
+}
+
+static __forceinline c_Vector3 DEV_Scale(const c_Vector3 &a, float k)
+{
+    c_Vector3 r;
+    r.x = a.x * k;
+    r.y = a.y * k;
+    r.z = a.z * k;
+    return r;
+}
+
+// FUNCTION: LOGS 0x10039960
 void COL_DEV_Render_cfaces()
 {
     if (g_10269e58.m_n > 0) {
@@ -78,23 +96,29 @@ void COL_DEV_Render_cfaces()
             return;
         g_1036f8a0->SetTex(0);
         g_1036f8a0->SetShade(3);
-        ulong n = 0;
-        for (ulong i = 0; i < g_10269e58.m_n; i++) {
+        ulong i, n;
+        for (i = 0, n = 0; i < g_10269e58.m_n; i++) {
             c_cface *f = g_10269e58.GetFace(i);
             s_sphere s;
-            s.m_c = (f->m_v0 + f->m_v1 + f->m_v2) * 0.333333333f;
+            s.m_c = DEV_Scale(DEV_Add(DEV_Add(f->m_v0, f->m_v1), f->m_v2), 0.333333333f);
             s.m_r = 10.0f;
             if (REN_sphere_visible(&s)) {
-                unsigned char c = (unsigned char)(DEV_Light(f->m_n) * 255.0f);
-                ulong col = 0xff000000 | (c << 16) | (c << 8) | c;
-                v[n].m_pos = f->m_v0;
-                v[n].m_color = col;
+                ulong c = (ulong)(DEV_Light(f->m_n) * 255.0f) & 0xff;
+                c |= 0xff000000 | (c << 16) | (c << 8);
+                v[n].m_pos.x = f->m_v0.x;
+                v[n].m_pos.y = f->m_v0.y;
+                v[n].m_pos.z = f->m_v0.z;
+                v[n].m_color = c;
                 n++;
-                v[n].m_pos = f->m_v1;
-                v[n].m_color = col;
+                v[n].m_pos.x = f->m_v1.x;
+                v[n].m_pos.y = f->m_v1.y;
+                v[n].m_pos.z = f->m_v1.z;
+                v[n].m_color = c;
                 n++;
-                v[n].m_pos = f->m_v2;
-                v[n].m_color = col;
+                v[n].m_pos.x = f->m_v2.x;
+                v[n].m_pos.y = f->m_v2.y;
+                v[n].m_pos.z = f->m_v2.z;
+                v[n].m_color = c;
                 n++;
                 if (n == DEVMAX) {
                     g_1036f8a0->DrawPrim(v, DEVMAX / 3, 0x42, 4, 0, 0, 0, 1);
@@ -111,22 +135,28 @@ void COL_DEV_Render_cfaces()
             return;
         g_1036f8a0->SetTex(0);
         g_1036f8a0->SetShade(3);
-        ulong n = 0;
-        for (ulong i = 0; i < g_10275350.m_n; i++) {
+        ulong i, n;
+        for (i = 0, n = 0; i < g_10275350.m_n; i++) {
             c_cface *f = g_10275350.GetFace(i);
             s_sphere s;
-            s.m_c = (f->m_v0 + f->m_v1 + f->m_v2) * 0.333333333f;
+            s.m_c = DEV_Scale(DEV_Add(DEV_Add(f->m_v0, f->m_v1), f->m_v2), 0.333333333f);
             s.m_r = 10.0f;
             if (REN_sphere_visible(&s)) {
-                unsigned char c = (unsigned char)(DEV_Light(f->m_n) * 255.0f);
+                ulong c = (ulong)(DEV_Light(f->m_n) * 255.0f) & 0xff;
                 ulong col = 0xff000000 | ((c >> 1) << 16) | (c << 8) | (c >> 1);
-                v[n].m_pos = f->m_v0;
+                v[n].m_pos.x = f->m_v0.x;
+                v[n].m_pos.y = f->m_v0.y;
+                v[n].m_pos.z = f->m_v0.z;
                 v[n].m_color = col;
                 n++;
-                v[n].m_pos = f->m_v1;
+                v[n].m_pos.x = f->m_v1.x;
+                v[n].m_pos.y = f->m_v1.y;
+                v[n].m_pos.z = f->m_v1.z;
                 v[n].m_color = col;
                 n++;
-                v[n].m_pos = f->m_v2;
+                v[n].m_pos.x = f->m_v2.x;
+                v[n].m_pos.y = f->m_v2.y;
+                v[n].m_pos.z = f->m_v2.z;
                 v[n].m_color = col;
                 n++;
                 if (n == DEVMAX) {

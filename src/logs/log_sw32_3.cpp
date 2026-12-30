@@ -771,13 +771,14 @@ void s_COM_wp_blocker::M_10134290()
     }
 }
 
-// STUB: LOGS 0x101345d0 stack slot order
+// FUNCTION: LOGS 0x101345d0
 void s_COM_wp_blocker::M_101345d0()
 {
     unsigned short id[100];
     s_sphere t;
     unsigned long n = 100;
     unsigned int i;
+    c_Vector3 a, b;
     switch (m_type) {
     case 4: {
         s_sphere *s = (s_sphere *)m_p;
@@ -786,10 +787,10 @@ void s_COM_wp_blocker::M_101345d0()
         WPH.GetInRange(&t, id, &n);
         for (i = 0; i < n; i++) {
             c_COM_WP *w = &g_110a6508[id[i]];
-            c_Vector3 a = w->GetPos();
+            a = w->GetPos();
             a.z += 0.6f;
             for (unsigned short j = 0; j < (unsigned int)w->m_n; j++) {
-                c_Vector3 b = g_110a6508[w->m_link[j]].GetPos();
+                b = g_110a6508[w->m_link[j]].GetPos();
                 b.z += 0.6f;
                 c_Vector3 d;
                 d = b - a;
@@ -813,10 +814,10 @@ void s_COM_wp_blocker::M_101345d0()
         WPH.GetInRange(&t, id, &n);
         for (i = 0; i < n; i++) {
             c_COM_WP *w = &g_110a6508[id[i]];
-            c_Vector3 a = w->GetPos();
+            a = w->GetPos();
             a.z += 0.9f;
             for (unsigned short j = 0; j < (unsigned int)w->m_n; j++) {
-                c_Vector3 b = g_110a6508[w->m_link[j]].GetPos();
+                b = g_110a6508[w->m_link[j]].GetPos();
                 b.z += 0.9f;
                 if (PHS_ObjectBboxLineCollision((c_PHS_do *)m_p, &a, &b, 0)) {
                     if (m_nLink == 40)

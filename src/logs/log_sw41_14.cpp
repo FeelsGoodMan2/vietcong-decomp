@@ -37,51 +37,53 @@ public:
     void Run(); // 0x10126890
 };
 
-// STUB: LOGS 0x10126ad0 load order in the send loop
+// FUNCTION: LOGS 0x10126ad0
 int c_RecvQueue::SendPending()
 {
     ulong id;
     s_QMsg *msg;
     int go = 1;
-    int res;
     int r = LOG_10130e10(m_20, 0, &id, &msg);
     while (!r) {
         do {
             WSABUF buf;
-            DWORD sent;
             uint len = msg->m_c - msg->m_10;
             buf.buf = msg->m_8;
-            buf.len = len;
-            if (WSASend(m_34, &buf, 1, &sent, 0, 0, 0) == SOCKET_ERROR) {
-                int e;
-                switch (WSAGetLastError()) {
-                case WSAEWOULDBLOCK:
-                    e = 1;
-                    break;
-                case WSANOTINITIALISED:
-                    e = 2;
-                    break;
-                default:
-                    e = 0xff;
-                    break;
+            {
+                buf.len = len;
+                DWORD sent;
+                if (WSASend(m_34, &buf, 1, &sent, 0, 0, 0) == SOCKET_ERROR) {
+                    int e;
+                    switch (WSAGetLastError()) {
+                    case WSAEWOULDBLOCK:
+                        e = 1;
+                        break;
+                    case WSANOTINITIALISED:
+                        e = 2;
+                        break;
+                    default:
+                        e = 0xff;
+                        break;
+                    }
+                    switch (e) {
+                    case 1:
+                        break;
+                    default:
+                        LOG_101260d0(1, "! iSendData: Error (%d)", e);
+                        break;
+                    }
+                    r = e;
                 }
-                switch (e) {
-                case 1:
-                    break;
-                default:
-                    LOG_101260d0(1, "! iSendData: Error (%d)", e);
-                    break;
+                else {
+                    len = sent;
+                    r = 0;
                 }
-                res = e;
-            } else {
-                len = sent;
-                res = 0;
             }
-            if (!res) {
+            if (!r)
                 msg->m_10 += len;
-            } else {
-                if (res == 1)
-                    res = 0;
+            else {
+                if (r == 1)
+                    r = 0;
                 go = 0;
             }
         } while (msg->m_10 < msg->m_c && go);
@@ -92,8 +94,9 @@ int c_RecvQueue::SendPending()
             LOG_10130e30(m_20, id);
         }
         LOG_10130e30(m_20, id);
-        if (!go)
-            return res;
+        if (!go) {
+            return r;
+        }
         r = LOG_10130e10(m_20, 0, &id, &msg);
     }
     if (r == 0xc)

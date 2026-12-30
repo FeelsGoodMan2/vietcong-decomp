@@ -42,22 +42,52 @@ static inline c_Vector3 AlongP(const c_Vector3 &d, float t, const c_Vector3 &a)
 }
 
 // keeps the part of a polygon on the back side of a plane
-// STUB: LOGS 0x100d9290 float temporaries and loop registers
+static __forceinline c_Vector3 MulC(const c_Vector3 &a, float t)
+{
+    c_Vector3 r;
+    r.x = a.x * t;
+    r.y = a.y * t;
+    r.z = a.z * t;
+    return r;
+}
+
+static __forceinline c_Vector3 AddC(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 SubPA(const c_Vector3 &a, c_Vector3 b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    c_Vector3 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100d9290
 int LOG_100d9290(c_Vector3 *in, int n, c_Vector3 *point, c_Vector3 *normal, c_Vector3 *out, int *nOut)
 {
     int count = 0;
-    c_Vector3 *prev = &in[n - 1];
+    int j = n - 1;
     for (int i = 0; i < n; i++) {
-        float dp = DotP(SubP(*prev, *point), *normal);
+        float dp = DotP(SubPA(in[j], *point), *normal);
         if (dp <= 0.00001f)
-            out[count++] = *prev;
-        float ed = DotP(SubP(in[i], *prev), *normal);
+            out[count++] = in[j];
+        float ed = DotP(SubPA(in[i], in[j]), *normal);
         if (ed != 0.0f) {
             float t = -(dp / ed);
             if (t > 0.0f && t < 1.0f)
-                out[count++] = AlongP(SubP(in[i], *prev), t, *prev);
+                out[count++] = AddC(MulC(SubP(in[i], in[j]), t), in[j]);
         }
-        prev = &in[i];
+        j = i;
     }
     if (nOut)
         *nOut = count;

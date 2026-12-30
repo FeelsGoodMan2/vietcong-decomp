@@ -153,7 +153,16 @@ static __forceinline bool GAM_FjBlocked(c_GAM_player *p)
         || (p->m_678 && p->m_678->m_e04);
 }
 
-// STUB: GAME 0x1019a050 FPU load order of the pitch limit, position copy registers
+static __forceinline c_Vector3 V_AddA(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+// FUNCTION: GAME 0x1019a050
 int s_GAM_aiS::ForcedJumpTick(float dt)
 {
     if (GAM_FjBlocked(m_0)) {
@@ -169,7 +178,7 @@ int s_GAM_aiS::ForcedJumpTick(float dt)
         m_e30 = dt + m_e30;
         if (m_e30 < m_e34) {
             float t = m_e30 / m_e34;
-            m_0->m_d0 = V_Add(V_Mul(m_e3c, t), m_e48);
+            m_0->m_d0 = V_AddA(V_Mul(m_e3c, t), m_e48);
             char text[128];
             sprintf(text, "AN: %d/%2.2f/%2.3f %d/%2.2f/%2.3f FJ: %d  %2.2f/%2.2f", m_0->m_50c, m_0->m_51c,
                     m_0->m_510, m_0->m_52c, m_0->m_53c, m_0->m_530, m_e2c, m_e30, m_e34);

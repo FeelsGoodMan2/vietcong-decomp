@@ -353,14 +353,14 @@ extern void *g_10224588, *g_10224dcc, *g_10224580;
 extern float g_10224dd0, g_10224db0, g_10225404, g_10224598, g_1022459c, g_10224dc4, g_10224dc8, g_10225400, g_10224594, g_10224ff0, g_10224dd4;
 extern char g_102249ac[];
 
-// STUB: GAME 0x10034a80 constant 3 and strcpy count registers swapped
+// FUNCTION: GAME 0x10034a80
 int GAM_CreditsInit(char *name, s_GAM_credOpt *o)
 {
     g_10224db4 = 0;
     void *f = BF_FileOpen(name, 0x80000000);
     if (!f)
         return -1;
-    unsigned int size = (unsigned int)BF_FileSize(f);
+    int size = (unsigned int)BF_FileSize(f);
     g_10224dbc = HeapAlloc(g_1077774c, 0, size);
     if (!g_10224dbc) {
         BF_FileClose(f);
@@ -372,8 +372,7 @@ int GAM_CreditsInit(char *name, s_GAM_credOpt *o)
         return -2;
     }
     BF_FileClose(f);
-    g_102245a4 = 0;
-    g_10224dc0 = 0;
+    g_10224dc0 = g_102245a4 = 0;
     g_10224dd0 = 0.0f;
     g_10224db0 = 0.1f;
     g_10224fe4 = -1;
@@ -382,8 +381,7 @@ int GAM_CreditsInit(char *name, s_GAM_credOpt *o)
     g_10224db8 = 0x28cc;
     g_102253fc = 0x28cd;
     g_1022458c = 2;
-    g_10224598 = 1.0f;
-    g_1022459c = 1.0f;
+    g_1022459c = g_10224598 = 1.0f;
     if (o) {
         g_10224dc4 = o->m_0;
         g_10224dc8 = o->m_4;
@@ -391,14 +389,15 @@ int GAM_CreditsInit(char *name, s_GAM_credOpt *o)
         g_10224594 = o->m_c;
         if (o->m_10 > 0) {
             g_10224fe8 = o->m_10;
-            g_1022459c = g_10224594 / (float)(g_1077748c->GetVal(2) * g_10224fe8);
+            g_1022459c = (g_10224594 / (float)(g_1077748c->GetVal(2) * g_10224fe8));
             if (o->m_11)
                 g_10224598 = g_1022459c;
-        } else
+        }
+        else
             g_10224fe8 = (int)(g_10224594 / ((float)g_1077748c->GetVal(2) * g_1022459c));
-    } else {
-        g_10224dc4 = 0.0f;
-        g_10224dc8 = 0.0f;
+    }
+    else {
+        g_10224dc8 = g_10224dc4 = 0.0f;
         g_10225400 = 800.0f;
         g_10224594 = 600.0f;
         g_10224fe8 = (int)(g_10224594 / ((float)g_1077748c->GetVal(2) * g_1022459c));
@@ -424,15 +423,13 @@ int GAM_CreditsInit(char *name, s_GAM_credOpt *o)
         return -3;
     }
     g_10224578 = -1;
-    strcpy(g_102249ac, "g\\textures\\credits");
-    g_10224dac = 0;
-    g_10224ff4 = 0;
+    g_10224ff4 = g_10224dac = 0;
     g_10224584 = 0;
     g_102253f8 = 1;
     g_10224fec = 3;
-    g_10224ff0 = 1.0f;
-    g_10224dd4 = 1.0f;
+    g_10224dd4 = g_10224ff0 = 1.0f;
     g_10224db4 = 3;
+    strcpy(g_102249ac, "g\\textures\\credits");
     return 0;
 }
 

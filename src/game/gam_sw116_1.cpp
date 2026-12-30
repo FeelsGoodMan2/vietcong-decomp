@@ -125,15 +125,19 @@ int GAM_API_1001eb80(c_GUI_UniPage *page, unsigned int id, int on)
     return 0;
 }
 
-// STUB: GAME 0x1001ec00 register allocation in item lookup
+// FUNCTION: GAME 0x1001ec00
 int GAM_API_1001ec00(c_GUI_UniPage *page, unsigned int id)
 {
-    s_UPItem *p = page->Get(id, 3);
+    int v;
+    s_UPItem *p;
+    p = page->Get(id, 3);
     if (p) {
         s_UPButton *b = (s_UPButton *)p->m_4;
         b->m_20->MarkDirty();
         b->m_20->Notify27();
-        return 1;
+        v = 1;
     }
-    return 0;
+    else
+        v = 0;
+    return v;
 }
