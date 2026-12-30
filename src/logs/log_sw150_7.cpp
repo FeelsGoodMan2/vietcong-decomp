@@ -47,7 +47,7 @@ static int s_octDir[8][3] = {
     { -1, 0, -1 }, { 0, 0, -1 }, { -1, 0, 0 }, { 0, 0, 0 },
 };
 
-// STUB: LOGS 0x1011e4e0 register allocation, loop pointer strength reduction
+// FUNCTION: LOGS 0x1011e4e0
 s_OctNode *c_OctTree::BuildNode(ulong *in, ulong n, s_OctBound *b)
 {
     ulong cnt = 0;
@@ -64,15 +64,16 @@ s_OctNode *c_OctTree::BuildNode(ulong *in, ulong n, s_OctBound *b)
     float hx = (b->m_x1 - b->m_x0) * 0.5f;
     float hy = (b->m_y1 - b->m_y0) * 0.5f;
     float hz = (b->m_z1 - b->m_z0) * 0.5f;
-    float cx = hx + b->m_x0;
-    float cy = hy + b->m_y0;
-    float cz = hz + b->m_z0;
+    s_sphere cen;
+    cen.x = hx + b->m_x0;
+    cen.y = hy + b->m_y0;
+    cen.z = hz + b->m_z0;
     ulong i;
     for (i = 0; i < 8; i++) {
         s_OctBound c;
-        c.m_x0 = s_octDir[i][0] * hx + cx;
-        c.m_y0 = s_octDir[i][1] * hy + cy;
-        c.m_z0 = s_octDir[i][2] * hz + cz;
+        c.m_x0 = s_octDir[i][0] * hx + cen.x;
+        c.m_y0 = s_octDir[i][1] * hy + cen.y;
+        c.m_z0 = s_octDir[i][2] * hz + cen.z;
         c.m_x1 = c.m_x0 + hx;
         c.m_y1 = c.m_y0 + hy;
         c.m_z1 = c.m_z0 + hz;

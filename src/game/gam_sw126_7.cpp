@@ -98,28 +98,35 @@ extern unsigned int g_1020db44;
 extern s_GAM_msg2b g_107ad07e;
 int GAM_1014b800(int to, void *buf, int len, int b, int c); // 0x1014b800
 
-// STUB: GAME 0x10169e70 split in functions.csv; full logic
+// FUNCTION: GAME 0x10169e70
 void GAM_10169e70(float dt)
 {
+    unsigned int c, j;
+    int id;
+
     g_107cfc44 -= dt;
-    if (g_107cfc44 > 0.0f)
-        return;
-    for (unsigned int i = 0; i < g_107cfc40; i++) {
-        int to = g_107c0c24[i];
-        unsigned int cnt = 0;
-        __try {
-            for (unsigned int k = 0; k < 64; k++)
-                if (g_107ae9c8[k] && !g_107ae9c8[k]->m_88)
-                    cnt++;
-        } __except (1) {
-            COM_AddToLogFile("dev\\srv_wrn.txt", "Spectator err");
-            cnt = g_1020db44;
+    if (!(g_107cfc44 > 0.0f)) {
+        for (unsigned int i = 0; i < g_107cfc40; i++) {
+            id = g_107c0c24[i];
+            c = 0;
+            __try {
+                for (j = 0; j < 64; j++)
+                    if (g_107ae9c8[j] && !g_107ae9c8[j]->m_88)
+                        c++;
+            } __except (1) {
+                COM_AddToLogFile("dev\\srv_wrn.txt", "Spectator err");
+                c = g_1020db44;
+            }
+            if (c < g_1020db44) {
+                g_107ad07e.m_type = 0x61;
+                g_107ad07e.m_sub = 1;
+                GAM_1014b800(id, &g_107ad07e, 2, 1, 0);
+            } else {
+                g_107ad07e.m_type = 0x61;
+                g_107ad07e.m_sub = 0;
+                GAM_1014b800(id, &g_107ad07e, 2, 1, 0);
+            }
         }
-        g_107ad07e.m_type = 0x61;
-        g_107ad07e.m_sub = 1;
-        if (!(cnt < g_1020db44))
-            g_107ad07e.m_sub = 0;
-        GAM_1014b800(to, &g_107ad07e, 2, 1, 0);
+        g_107cfc40 = 0;
     }
-    g_107cfc40 = 0;
 }

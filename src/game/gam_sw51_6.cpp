@@ -206,52 +206,55 @@ public:
     int m_1dc, m_1e0, m_1e4, m_1e8, m_1ec, m_1f0, m_1f4, m_1f8;
 };
 
-// STUB: GAME 0x10106200 layout of the empty-selection exit in the remove branch
+// FUNCTION: GAME 0x10106200
 int c_GAM_srvDlg::OnKey(int id, int msg, int a, int b)
 {
-    if (msg != 0x101)
+    switch (msg) {
+    default:
         return 0;
-    if (id == m_1ec) {
-        Store();
-        Close();
-    } else if (id == m_1f0) {
-        Close();
-    } else if (id == m_1f4) {
-        Fill();
-    } else if (id == m_1f8) {
-        SetDefault();
-    } else if (id == m_1e8) {
-        c_GAM_flag01 s;
-        int i = m_1d8->GetSel();
-        if (i != 0xeeeeeeee && i + 1 != m_1d8->Count()) {
-            m_1d8->GetItemText(i, &s);
-            int v = m_1d8->Func_1000ede0(i);
-            m_1d8->Delete(i);
-            int n = m_1d8->Insert(i + 1, s);
-            m_1d8->Func_1000edb0(n, v);
-            m_1d8->Select(n, 1);
-        }
-    } else if (id == m_1e4) {
-        c_GAM_flag01 s;
-        int i = m_1d8->GetSel();
-        if (i != 0xeeeeeeee && i != 0) {
-            m_1d8->GetItemText(i, &s);
-            int v = m_1d8->Func_1000ede0(i);
-            m_1d8->Delete(i);
-            int n = m_1d8->Insert(i - 1, s);
-            m_1d8->Func_1000edb0(n, v);
-            m_1d8->Select(n, 1);
-        }
-    } else if (id == m_1e0) {
-        c_GAM_flag01 s;
-        int i = m_1d8->GetSel();
-        if (i != 0xeeeeeeee) {
+    case 0x101:
+        if (id == m_1ec) {
+            Store();
+            Close();
+        } else if (id == m_1f0) {
+            Close();
+        } else if (id == m_1f4) {
+            Fill();
+        } else if (id == m_1f8) {
+            SetDefault();
+        } else if (id == m_1e8) {
+            c_GAM_flag01 s;
+            int i = m_1d8->GetSel();
+            if (i != 0xeeeeeeee && i + 1 != m_1d8->Count()) {
+                m_1d8->GetItemText(i, &s);
+                int v = m_1d8->Func_1000ede0(i);
+                m_1d8->Delete(i);
+                int n = m_1d8->Insert(i + 1, s);
+                m_1d8->Func_1000edb0(n, v);
+                m_1d8->Select(n, 1);
+            }
+        } else if (id == m_1e4) {
+            c_GAM_flag01 s;
+            int i = m_1d8->GetSel();
+            if (i != 0xeeeeeeee && i != 0) {
+                m_1d8->GetItemText(i, &s);
+                int v = m_1d8->Func_1000ede0(i);
+                m_1d8->Delete(i);
+                int n = m_1d8->Insert(i - 1, s);
+                m_1d8->Func_1000edb0(n, v);
+                m_1d8->Select(n, 1);
+            }
+        } else if (id == m_1e0) {
+            c_GAM_flag01 s;
+            int i = m_1d8->GetSel();
+            if (i == 0xeeeeeeee)
+                break;
             m_1d8->GetItemText(i, &s);
             int v = m_1d8->Func_1000ede0(i);
             unsigned int num = m_1d8->Count();
             m_1d8->Delete(i);
             if (num > 1)
-                m_1d8->Select((i + 1 != num) - 1 + i, 1);
+                m_1d8->Select(i + (i + 1 == num ? -1 : 0), 1);
             int n = FindPos(1, v);
             if (n != -1)
                 n = m_1d4->Insert(n, s);
@@ -260,22 +263,23 @@ int c_GAM_srvDlg::OnKey(int id, int msg, int a, int b)
             m_1d4->Func_1000edb0(n, v);
             m_1d4->Select2(-1, 0);
             m_1d4->Select(n, 1);
+        } else if (id == m_1dc) {
+            c_GAM_flag01 s;
+            int i = m_1d4->GetSel();
+            if (i != 0xeeeeeeee) {
+                m_1d4->GetItemText(i, &s);
+                int v = m_1d4->Func_1000ede0(i);
+                unsigned int num = m_1d4->Count();
+                m_1d4->Delete(i);
+                if (num > 1)
+                    m_1d4->Select(i + (i + 1 == num ? -1 : 0), 1);
+                int n = m_1d8->Add(s);
+                m_1d8->Func_1000edb0(n, v);
+                m_1d8->Select2(-1, 0);
+                m_1d8->Select(n, 1);
+            }
         }
-    } else if (id == m_1dc) {
-        c_GAM_flag01 s;
-        int i = m_1d4->GetSel();
-        if (i != 0xeeeeeeee) {
-            m_1d4->GetItemText(i, &s);
-            int v = m_1d4->Func_1000ede0(i);
-            unsigned int num = m_1d4->Count();
-            m_1d4->Delete(i);
-            if (num > 1)
-                m_1d4->Select((i + 1 != num) - 1 + i, 1);
-            int n = m_1d8->Add(s);
-            m_1d8->Func_1000edb0(n, v);
-            m_1d8->Select2(-1, 0);
-            m_1d8->Select(n, 1);
-        }
+        break;
     }
     return 1;
 }

@@ -68,7 +68,7 @@ public:
     }
 };
 
-// STUB: GAME 0x10188440 argument pushes scheduled differently in one call
+// FUNCTION: GAME 0x10188440
 void c_GAM_ply60::DropAll()
 {
     m_878 = 0;
@@ -108,7 +108,10 @@ void c_GAM_ply60::DropAll()
                                     b[1] = 0;
                                     b[0] = 0;
                                     c_Vector3 rot;
-                                    rot.x = GAM_Rnd1() * 3.14159274f;
+                                    float r = (float)rand();
+                                    r = r * 6.103701889514923e-05f;
+                                    float yaw = r - 1.0f;
+                                    rot.x = yaw * 3.14159274f;
                                     rot.z = 1.57079637f;
                                     rot.y = 0.0f;
                                     GAM_SendHit((s_GAM_mpPl *)m_10c, id, b, 3, &pos, -1, 0, 0, &rot, 1, 0, 0);

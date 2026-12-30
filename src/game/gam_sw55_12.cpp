@@ -115,7 +115,7 @@ public:
     int m_578;                      // +0x578
 };
 
-// STUB: GAME 0x100f6380 edi shrink wrapping
+// FUNCTION: GAME 0x100f6380
 int c_GAM_mpWnd::Func_100f6380(s_GAM_srvInfo *v)
 {
     s_GAM_cellIn cell;
@@ -153,10 +153,22 @@ int c_GAM_mpWnd::Func_100f6380(s_GAM_srvInfo *v)
     if (v->m_20 != g_1071c11c || v->m_34 >= v->m_30)
         cell.m_00 |= 2;
     int row = m_25c->Func_10016c90((int)&cell);
-    m_25c->AddIcon(row, 0, (v->m_38 & 2) ? m_530 : m_544);
-    m_25c->AddIcon(row, 0, (v->m_38 & 4) ? m_534 : m_544);
-    m_25c->AddIcon(row, 0, (v->m_38 & 1) ? m_538 : m_544);
-    m_25c->AddIcon(row, 0, v->m_24 ? m_540 : m_544);
+    if (v->m_38 & 2)
+        m_25c->AddIcon(row, 0, m_530);
+    else
+        m_25c->AddIcon(row, 0, m_544);
+    if (v->m_38 & 4)
+        m_25c->AddIcon(row, 0, m_534);
+    else
+        m_25c->AddIcon(row, 0, m_544);
+    if (v->m_38 & 1)
+        m_25c->AddIcon(row, 0, m_538);
+    else
+        m_25c->AddIcon(row, 0, m_544);
+    if (v->m_24)
+        m_25c->AddIcon(row, 0, m_540);
+    else
+        m_25c->AddIcon(row, 0, m_544);
     cell.m_08 = v->m_44;
     m_25c->SetCell(row, m_4c0, &cell);
     cell.m_08 = v->m_4c;

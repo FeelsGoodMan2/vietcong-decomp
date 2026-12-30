@@ -188,18 +188,23 @@ inline void ED_DelType(int type)
     }
 }
 
-// STUB: GAME 0x10038430 zero cached in ebx, saved globals in registers
+struct s_ED_saved {
+    int m_cb44;
+    int m_cb28;
+};
+
+// FUNCTION: GAME 0x10038430
 void GAM_ED_SCN2_Inport_Pip(int ask, int merge, int quiet)
 {
     char name[0x304];
     char full[0x304];
     int id;
     char ver;
-    int old[2];
-    old[1] = g_1022cb28;
-    old[0] = g_1022cb44;
+    s_ED_saved old;
     FILE *f;
     unsigned int i;
+    old.m_cb28 = g_1022cb28;
+    old.m_cb44 = g_1022cb44;
     name[0] = 0;
     if (!GAM_GetLevelNameForPipa(name))
         sprintf(name, "%s", "_");
@@ -211,54 +216,44 @@ void GAM_ED_SCN2_Inport_Pip(int ask, int merge, int quiet)
         f = fopen(full, "rb");
     } else
         f = 0;
-    if (!f) {
-        if (quiet) {
-            g_1022cb28 = old[1];
-            g_1022cb44 = old[0];
-            return;
+    if (f || (!quiet && ED_AskPipFile(1, name, 0x28100c) == 1)) {
+        if (!merge) {
+            ED_DelType(8);
+            ED_DelType(10);
+            for (i = 1; i < 0x40; i++)
+                if (COM_SAREA_Get(i)->m_4)
+                    COM_SAREA_Get(i)->m_4 = 0;
         }
-        if (ED_AskPipFile(1, name, 0x28100c) != 1) {
-            g_1022cb28 = old[1];
-            g_1022cb44 = old[0];
-            return;
-        }
-    }
-    if (!merge) {
-        ED_DelType(8);
-        ED_DelType(10);
-        for (i = 1; i < 0x40; i++)
-            if (COM_SAREA_Get(i)->m_4)
-                COM_SAREA_Get(i)->m_4 = 0;
-    }
-    if (!f)
-        f = fopen(name, "rb");
-    if (f) {
-        fread(&ver, 1, 1, f);
-        if (ver == 1) {
-            ED_PipLoadPlayers(f);
-            ED_PipLoadSpots(f);
-            for (;;) {
-                if (fread(&id, 1, 4, f) < 4) {
-                    LG(1, "GAM_ED_SCN2_Inport_SndAreasTable(): File is corrupt!");
-                    break;
+        if (!f)
+            f = fopen(name, "rb");
+        if (f) {
+            fread(&ver, 1, 1, f);
+            if (ver == 1) {
+                ED_PipLoadPlayers(f);
+                ED_PipLoadSpots(f);
+                while (1) {
+                    if (fread(&id, 1, 4, f) < 4) {
+                        LG(1, "GAM_ED_SCN2_Inport_SndAreasTable(): File is corrupt!");
+                        break;
+                    }
+                    if (id == -1)
+                        break;
+                    fread(COM_SAREA_Get(id), 1, 0x34, f);
                 }
-                if (id == -1)
-                    break;
-                fread(COM_SAREA_Get(id), 1, 0x34, f);
-            }
-            if (ask == 1) {
-                if (!merge)
-                    COM_message("Pip's import was done successfully.");
-                else
-                    COM_message("Pip's merge was done successfully.");
-            }
+                if (ask == 1) {
+                    if (!merge)
+                        COM_message("Pip's import was done successfully.");
+                    else
+                        COM_message("Pip's merge was done successfully.");
+                }
+            } else
+                LG(1, "GAM_ED_SCN2_Inport_Pip(): Bad version of file '%s'", name);
+            fclose(f);
         } else
-            LG(1, "GAM_ED_SCN2_Inport_Pip(): Bad version of file '%s'", name);
-        fclose(f);
-    } else
-        LG(1, "GAM_ED_SCN2_Inport_Pip(): Cannot open input file '%s'", name);
-    g_1022cb28 = old[1];
-    g_1022cb44 = old[0];
+            LG(1, "GAM_ED_SCN2_Inport_Pip(): Cannot open input file '%s'", name);
+    }
+    g_1022cb28 = old.m_cb28;
+    g_1022cb44 = old.m_cb44;
 }
 
 int GUI_StrLenA(const char *s);                     // 0x10023340

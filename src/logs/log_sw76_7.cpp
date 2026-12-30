@@ -53,16 +53,34 @@ static __forceinline c_Vector3 XForm(const c_Vector3 &v, const c_Matrix &mt)
     return r;
 }
 
-// STUB: LOGS 0x1010bfe0 x87 term order in the inlined transform
+static __forceinline float RowSum(const c_Vector3 &v, const float *m)
+{
+    float s = m[0] * v.x;
+    s += m[8] * v.z;
+    s += m[4] * v.y;
+    s += m[12];
+    return s;
+}
+static __forceinline c_Vector3 XFormX(const c_Vector3 &vv, const c_Matrix &mt)
+{
+    c_Vector3 r;
+    float w = 1.0f / RowSum(vv, mt.m + 3);
+    r.x = RowSum(vv, mt.m) * w;
+    r.y = RowSum(vv, mt.m + 1) * w;
+    r.z = RowSum(vv, mt.m + 2) * w;
+    return r;
+}
+
+// FUNCTION: LOGS 0x1010bfe0
 float LOG_1010bfe0(c_Vector3 *pos, int a, int b, int c, float len, c_Vector3 *hit, c_Vector3 *hitN)
 {
+    int i = 0;
     float best = len;
     c_Vector3 p, pn;
     g_10ff7d94 = 0;
     g_10ff7d38 = -1;
     g_10ff7d6c = -1;
-    int i;
-    for (i = 0; i < g_10ff7d58; i++) {
+    for (; i < g_10ff7d58; i++) {
         s_colFace *f = ((s_colFace **)g_10ff7d78)[i];
         float t = LOG_100db2f0(pos, a, b, c, len, f, &f->m_n, &p, &pn);
         if (t < best) {
@@ -124,6 +142,6 @@ float LOG_1010bfe0(c_Vector3 *pos, int a, int b, int c, float len, c_Vector3 *hi
     }
     c_Matrix m;
     LOG_1010a600(&m, b, c, best);
-    *pos = XForm(*pos, m);
+    *pos = XFormX(*pos, m);
     return best;
 }

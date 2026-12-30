@@ -121,18 +121,19 @@ public:
     int m_1a4;                      // +0x1a4
 };
 
-// STUB: GAME 0x100f7720 argument evaluation order around GetMetric/Set
+// FUNCTION: GAME 0x100f7720
 void c_GAM_modDlg::Init(s_GAM_modIn *in)
 {
-    m_1a4 = in->m_0;
-    if (!in->m_0)
+    int type = in->m_0;
+    m_1a4 = type;
+    if (!type)
         m_194 = 0;
     else
         m_194 = 1;
     s_GAM_rcInit s;
     GAM_ZeroMem(&s, sizeof s);
-    s.m_1c = m_20;
     s.m_10 = 0;
+    s.m_1c = m_20;
     s.m_18 = this;
     c_GAM_bitmap *bmp = new c_GAM_bitmap(in->m_8);
     int w, h;
@@ -159,18 +160,18 @@ void c_GAM_modDlg::Init(s_GAM_modIn *in)
     s_GUI_bmpSet t;
     GAM_ZeroMem(&t, sizeof t);
     t.m_00 = m_50;
-    s.m_rc = m_110;
     t.m_04 = bmp;
     t.m_08 = 4;
+    s.m_rc = m_110;
     m_f8 = new c_GAM_w80ac(&s);
     m_f8->SetBitmap(&t);
     s.m_rc = m_160;
     m_fc = new c_GAM_w80ac(&s);
     s.m_rc = m_180;
     m_104 = new c_GAM_w80ac(&s);
-    s.m_rc = m_130;
     s.m_24 = this;
     s.m_20 = (void *)GAM_100f7650;
+    s.m_rc = m_130;
     m_108 = new c_GAM_w8140(&s);
     m_108->SetCaption(WTXT_Get(0x17b4));
     s.m_rc = m_150;

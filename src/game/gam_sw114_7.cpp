@@ -32,21 +32,34 @@ inline c_Vector3 GAM_MulPoint114(const c_Vector3 &v, const float *m)
     return r;
 }
 
-// STUB: GAME 0x10089ae0 x87 order of the matrix products, logic complete
+static __forceinline c_Vector3 GAM_Project114(const c_Vector3 &v, const float *m)
+{
+    if (!m)
+        return v;
+    c_Vector3 r;
+    float w = 1.0f / (m[3] * v.x + m[7] * v.y + m[11] * v.z + m[15]);
+    r.x = (m[0] * v.x + m[4] * v.y + m[8] * v.z + m[12]) * w;
+    r.y = (m[1] * v.x + m[5] * v.y + m[9] * v.z + m[13]) * w;
+    r.z = (m[2] * v.x + m[6] * v.y + m[10] * v.z + m[14]) * w;
+    return r;
+}
+
+static __forceinline c_Vector3 GAM_ToWorld114(c_GAM_wnode *n, const c_Vector3 &v)
+{
+    n->GetWorld();
+    return GAM_Project114(v, n->m_c);
+}
+
+// FUNCTION: GAME 0x10089ae0
 void GAM_10089ae0(void *p)
 {
     s_GAM_box114 *b = (s_GAM_box114 *)p;
-    b->x0 = FLT_MAX;
-    b->y0 = FLT_MAX;
-    b->z0 = FLT_MAX;
-    b->x1 = -FLT_MAX;
-    b->y1 = -FLT_MAX;
-    b->z1 = -FLT_MAX;
+    b->x0 = b->y0 = b->z0 = FLT_MAX;
+    b->x1 = b->y1 = b->z1 = -FLT_MAX;
     for (unsigned int i = 0; i < g_1022fc98; i++) {
         s_GAM_hobj *o = g_1022fc94[i];
         if (!o || !o->m_0 || !o->m_4)
             continue;
-        c_GAM_wnode *n = o->m_8->m_4;
         c_Vector3 lo, hi;
         lo.x = o->m_4[0];
         lo.y = o->m_4[2];
@@ -54,11 +67,8 @@ void GAM_10089ae0(void *p)
         hi.x = o->m_4[1];
         hi.y = o->m_4[3];
         hi.z = o->m_4[5];
-        n->GetWorld();
-        lo = GAM_MulPoint114(lo, n->m_c);
-        n = g_1022fc94[i]->m_8->m_4;
-        n->GetWorld();
-        hi = GAM_MulPoint114(hi, n->m_c);
+        lo = GAM_ToWorld114(o->m_8->m_4, lo);
+        hi = GAM_ToWorld114(g_1022fc94[i]->m_8->m_4, hi);
         if (lo.x > -100000.0f && lo.y > -100000.0f && lo.z > -100000.0f &&
             hi.x < 100000.0f && hi.y < 100000.0f && hi.z < 100000.0f) {
             if (b->x0 > lo.x)

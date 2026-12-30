@@ -60,13 +60,53 @@ static __forceinline c_Vector3 Transform(const c_Vector3 &p, const c_Matrix *m)
     return r;
 }
 
-// STUB: LOGS 0x1000fc30 written from the disassembly
+static __forceinline c_Matrix MatRotX(float a)
+{
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    c_Matrix one;
+    MatOne(one);
+    c_Matrix t = one;
+    t.m[1][1] = c;
+    t.m[2][2] = c;
+    t.m[1][2] = -s;
+    t.m[2][1] = s;
+    return t;
+}
+
+static __forceinline c_Matrix MatRotY(float a)
+{
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    c_Matrix one;
+    MatOne(one);
+    c_Matrix t = one;
+    t.m[0][0] = c;
+    t.m[2][2] = c;
+    t.m[2][0] = -s;
+    t.m[0][2] = s;
+    return t;
+}
+
+static __forceinline c_Matrix MatRotZ(float a)
+{
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    c_Matrix one;
+    MatOne(one);
+    c_Matrix t = one;
+    t.m[0][0] = c;
+    t.m[1][1] = c;
+    t.m[0][1] = -s;
+    t.m[1][0] = s;
+    return t;
+}
+
+// FUNCTION: LOGS 0x1000fc30
 void LOG_1000fc30(c_POS *p, float r, int axis, ulong col)
 {
     c_Vector3 v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
+    memset(&v, 0, sizeof(v));
     switch (axis) {
     case 0:
         v.y = r;
@@ -80,45 +120,18 @@ void LOG_1000fc30(c_POS *p, float r, int axis, ulong col)
     }
     s_LineVtx vtx[33];
     c_Matrix mat;
-    double a = 0.0f;
+    float a = 0.0f;
     for (int i = 0; i < 32; i++) {
         switch (axis) {
-        case 0: {
-            c_Matrix t;
-            float c = (float)cos(a);
-            float s = (float)sin(a);
-            MatOne(t);
-            t.m[1][1] = c;
-            t.m[2][2] = c;
-            t.m[1][2] = -s;
-            t.m[2][1] = s;
-            mat = t;
+        case 2:
+            mat = MatRotZ(a);
             break;
-        }
-        case 1: {
-            c_Matrix t;
-            float c = (float)cos(a);
-            float s = (float)sin(a);
-            MatOne(t);
-            t.m[0][0] = c;
-            t.m[2][2] = c;
-            t.m[2][0] = -s;
-            t.m[0][2] = s;
-            mat = t;
+        case 1:
+            mat = MatRotY(a);
             break;
-        }
-        case 2: {
-            c_Matrix t;
-            float c = (float)cos(a);
-            float s = (float)sin(a);
-            MatOne(t);
-            t.m[0][0] = c;
-            t.m[1][1] = c;
-            t.m[0][1] = -s;
-            t.m[1][0] = s;
-            mat = t;
+        case 0:
+            mat = MatRotX(a);
             break;
-        }
         }
         vtx[i].m_pos = Transform(v, &mat);
         vtx[i].m_col = col;

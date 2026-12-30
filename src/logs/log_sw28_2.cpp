@@ -223,7 +223,7 @@ void LOG_100414b0(int i)
     }
 }
 
-// STUB: LOGS 0x10041620 complete logic; order of the pointer clears
+// FUNCTION: LOGS 0x10041620
 void CNS_AddCommand(s_CNS_command *c)
 {
     int i, j, k, n;
@@ -233,39 +233,41 @@ void CNS_AddCommand(s_CNS_command *c)
     for (i = 0; i < c->m_count; i++)
         if (c->m_param[i].m_type <= 0 || c->m_param[i].m_type > 5)
             return;
-    hi = g_1036ca80;
     lo = 0;
-    while (lo < hi) {
-        int m = (hi + lo) / 2;
-        int r = _stricmp(c->m_name, g_1036c8d0[m]);
-        if (r == 0) {
-            for (j = 0; j < c->m_count; j++) {
-                if (g_1036a550[m][j] == 0) {
-                    lo = m + 1;
-                    break;
+    hi = g_1036ca80;
+    if (g_1036ca80 > 0) {
+        do {
+            int m = (hi + lo) / 2;
+            int r = _stricmp(c->m_name, g_1036c8d0[m]);
+            if (r == 0) {
+                for (j = 0; j < c->m_count; j++) {
+                    if (g_1036a550[m][j] == 0) {
+                        lo = m + 1;
+                        break;
+                    }
+                    if (c->m_param[j].m_type < g_1036a550[m][j]) {
+                        hi = m;
+                        break;
+                    }
+                    if (c->m_param[j].m_type > g_1036a550[m][j]) {
+                        lo = m + 1;
+                        break;
+                    }
                 }
-                if (c->m_param[j].m_type < g_1036a550[m][j]) {
+                if (j == c->m_count)
                     hi = m;
-                    break;
+                if (j == c->m_count) {
+                    if (j == 10)
+                        return;
+                    if (g_1036a550[m][j] == 0)
+                        return;
                 }
-                if (c->m_param[j].m_type > g_1036a550[m][j]) {
-                    lo = m + 1;
-                    break;
-                }
-            }
-            if (j == c->m_count)
+            } else if (r < 0) {
                 hi = m;
-            if (j == c->m_count) {
-                if (j == 10)
-                    return;
-                if (g_1036a550[m][j] == 0)
-                    return;
+            } else {
+                lo = m + 1;
             }
-        } else if (r < 0) {
-            hi = m;
-        } else {
-            lo = m + 1;
-        }
+        } while (lo < hi);
     }
     for (i = g_1036ca80; i > lo; i--) {
         g_1036c8d0[i] = g_1036c8d0[i - 1];
@@ -279,13 +281,15 @@ void CNS_AddCommand(s_CNS_command *c)
         }
     }
     g_1036ca80++;
+    g_1036c8d0[lo] = 0;
     g_1036d454[lo] = 0;
     g_1036d6e0[lo] = 0;
     g_1036c5a8[lo] = 0;
     g_1036c73c[lo] = 0;
-    memset(g_1036b608[lo], 0, sizeof(g_1036b608[lo]));
-    memset(g_1036a550[lo], 0, sizeof(g_1036a550[lo]));
-    g_1036c8d0[lo] = 0;
+    for (j = 0; j < 10; j++) {
+        g_1036a550[lo][j] = 0;
+        g_1036b608[lo][j] = 0;
+    }
     g_1036c8d0[lo] = (char *)HeapAlloc(g_110cb9f0, 0, strlen(c->m_name) + 1);
     if (!g_1036c8d0[lo]) {
         LOG_100414b0(lo);
@@ -299,9 +303,8 @@ void CNS_AddCommand(s_CNS_command *c)
     for (j = 0; j < c->m_count; j++) {
         g_1036a550[lo][j] = c->m_param[j].m_type;
         if (g_1036a550[lo][j] == 5) {
-            char **e = c->m_param[j].m_enum;
             n = 0;
-            while (e[n])
+            while (c->m_param[j].m_enum[n])
                 n++;
             if (n == 0) {
                 LOG_100414b0(lo);
@@ -326,8 +329,8 @@ void CNS_AddCommand(s_CNS_command *c)
         }
     }
     for (; j < 10; j++) {
-        g_1036b608[lo][j] = 0;
         g_1036a550[lo][j] = 0;
+        g_1036b608[lo][j] = 0;
     }
     g_1036c8cc++;
 }

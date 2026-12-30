@@ -57,14 +57,26 @@ static __forceinline float TriHit(c_Vector3 *a, c_Vector3 *b, const c_Vector3 &p
     return LOG_100dc320(a, b, tri, &n, 0, 0);
 }
 
-// STUB: LOGS 0x10033e70 frame 0x74 vs 0x80, n and z kept in other registers, ix/iy slots differ
+static __forceinline float TriHit2(c_Vector3 *a, c_Vector3 *b, const c_Vector3 &p0, const c_Vector3 &p1, const c_Vector3 &p2, c_Vector3 &n)
+{
+    c_Vector3 u = p1 - p0;
+    c_Vector3 v = p2 - p0;
+    c_Vector3 tri[3];
+    tri[0] = p0;
+    tri[1] = p1;
+    tri[2] = p2;
+    n = Cross(v, u);
+    Normalize(n);
+    return LOG_100dc320(a, b, tri, &n, 0, 0);
+}
+
+// FUNCTION: LOGS 0x10033e70
 float LOG_10033e70(s_Zmap *z, float x, float y, c_Vector3 *a, c_Vector3 *b)
 {
-    int n = z->m_n;
-    int cx = (int)(x / (float)n);
-    int ix = (int)(x - (float)(n * cx));
-    int cy = (int)(y / (float)n);
-    int iy = (int)(y - (float)(n * cy));
+    int cx = (int)(x / (float)z->m_n);
+    int ix = (int)(x - (float)(z->m_n * cx));
+    int cy = (int)(y / (float)z->m_n);
+    int iy = (int)(y - (float)(z->m_n * cy));
     c_Vector3 p1;
     p1.x = x;
     p1.y = y;
@@ -85,7 +97,8 @@ float LOG_10033e70(s_Zmap *z, float x, float y, c_Vector3 *a, c_Vector3 *b)
     p4.y = y + 1.0f;
     if (!LOG_10033990(z, cx, cy, ix, iy + 1, &p4.z))
         return 0.0f;
-    float t1 = TriHit(a, b, p1, p2, p3);
-    float t2 = TriHit(a, b, p1, p3, p4);
+    c_Vector3 norm;
+    float t1 = TriHit2(a, b, p1, p2, p3, norm);
+    float t2 = TriHit2(a, b, p1, p3, p4, norm);
     return t1 < t2 ? t1 : t2;
 }

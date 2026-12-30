@@ -12,6 +12,8 @@ public:
 };
 
 struct s_GAM_mat44 {
+    s_GAM_mat44() {}
+    s_GAM_mat44(const s_GAM_mat44 &o) { memcpy(this, &o, sizeof(*this)); }
     float m[16];
 };
 
@@ -1015,16 +1017,30 @@ static inline c_Vector3 ED_MatPos14(const s_GAM_mat44 *m)
     return v;
 }
 
-// STUB: GAME 0x100390f0 23.4% frame size 0x1ec vs 0xec due to inlined matrix temporaries
+static __forceinline c_Vector3 ED_NodePos14(const s_GAM_mat44 *m)
+{
+    c_Vector3 v;
+    if (!m) {
+        memset(&v, 0, sizeof(v));
+    } else {
+        float inv = 1.0f / m->m[15];
+        v.x = m->m[12] * inv;
+        v.y = m->m[13] * inv;
+        v.z = m->m[14] * inv;
+    }
+    return v;
+}
+
+// FUNCTION: GAME 0x100390f0
 void GAM_100390f0(s_ED_para14 *data)
 {
     g_10393758 = (s_NOD **)HeapAlloc(g_1077774c, 0, (g_1022fca0 + 1) * 4);
     unsigned int i;
     for (i = 0; i < g_1022fca0; i++) {
-        s_NOD *n = g_1022fc9c[i].m_4;
-        if (!n)
-            n = g_1022fc94[g_1022fc9c[i].m_0]->m_8;
-        g_10393758[i] = n;
+        if (g_1022fc9c[i].m_4)
+            g_10393758[i] = g_1022fc9c[i].m_4;
+        else
+            g_10393758[i] = g_1022fc94[g_1022fc9c[i].m_0]->m_8;
     }
     g_10393758[i] = 0;
 
@@ -1080,7 +1096,8 @@ void GAM_100390f0(s_ED_para14 *data)
             }
         }
 
-        c_Vector3 pos = ED_MatPos14(&wn->m_world);
+        c_Vector3 pos;
+        pos = ED_NodePos14(&wn->m_world);
         float best = 1e20f;
         if (GAM_10038b30(&pos, g_103952bc, numTargets, g_10393758, &data->m_dir, &best) == 1) {
             best += data->m_offset;

@@ -550,7 +550,12 @@ public:
     int m_e54;
 };
 
-// STUB: GAME 0x101a76c0 grenade block placed inline instead of at the end
+static __forceinline void SetFloat(float &dst, float v)
+{
+    dst = v;
+}
+
+// FUNCTION: GAME 0x101a76c0
 void c_GAM_ai::UpdateBody(float dt)
 {
     c_Vector3 v;
@@ -563,75 +568,74 @@ void c_GAM_ai::UpdateBody(float dt)
     }
     if (m_c70)
         return;
-    if (!(m_e10 > 0.0f) || !m_e0c) {
-        if (m_e10 > 0.0f) {
+    if (m_e10 > 0.0f) {
+        if (!m_e0c) {
             m_e10 = 0.0f;
             m_e14 = 0.0f;
-        }
-    none:
-        if (m_e0c) {
-            SKE_GetBoneEndLoc(m_e0c->m_378->m_0, 4, &v);
-            if (V_Dist2Sq(v, m_0->m_d0) < 0.3f && V_LenSq(m_0->m_dc.x, m_0->m_dc.y, m_0->m_dc.z) < 0.8f) {
-                Reset();
-                m_e18 = rand() % 3 + 0x391;
-                m_e10 = GAM_AnimLen(m_e18);
-                if (rand() % 8 == 4) {
-                    m_e14 = 3.0f;
-                    m_0->m_ab8 = m_e10 + 3.0f;
-                } else
-                    m_0->m_ab8 = m_e10;
-                return;
+        } else {
+            SKE_GetBoneEndLoc(m_e0c->m_378->m_0, 0x17, &v);
+            if (m_e14 > 0.0f) {
+                float old = m_e14;
+                dt = m_e14 - dt;
+                m_e14 = dt;
+                if (old > 1.5f && dt <= 1.5f) {
+                    m_2bc = v;
+                    m_2b4 = 2;
+                    m_2b8 = 0;
+                    SetFloat(m_2c8, m_0->m_328);
+                    memset(&m_2cc, 0, sizeof(m_2cc));
+                    m_2d8 = 0.5f;
+                    m_2dc = 1;
+                }
+                m_b40 = 2;
+                m_b3c = 3.0f;
+            } else {
+                m_e10 -= dt;
+                if (!(m_e10 > 0.0f)) {
+                    m_e0c = 0;
+                    goto none;
+                }
             }
-            if (m_170 != 1 || !((float)fabs(v.x - m_180.x) < 1.0f) || !((float)fabs(v.y - m_180.y) < 1.0f)
-                || !((float)fabs(v.z - m_180.z) < 1.0f)) {
-                MoveTo(&v, -1, 0.0f);
-                m_e54 = 1;
-            }
-        }
-        if (m_e0c)
-            return;
-        c_GAM_player *p = FindMine(100.0f, 20.0f, &g_1080d458->m_d0);
-        if (p) {
-            m_e10 = 0.0f;
-            m_e0c = p;
-            p->m_c8 |= 0x200000;
-            m_240 = 0;
-            m_2e8 = 0;
-            m_2ec = 0;
-            m_2e4 = 2;
+            if (m_e14 > 0.0f)
+                kind = 1;
+            LookAt(&v, m_e10, kind, 6);
             return;
         }
-        m_238 = 1;
-        return;
     }
-    SKE_GetBoneEndLoc(m_e0c->m_378->m_0, 0x17, &v);
-    if (m_e14 > 0.0f) {
-        float old = m_e14;
-        dt = m_e14 - dt;
-        m_e14 = dt;
-        if (old > 1.5f && dt <= 1.5f) {
-            m_2bc = v;
-            m_2b4 = 2;
-            m_2b8 = 0;
-            m_2c8 = m_0->m_328;
-            memset(&m_2cc, 0, sizeof(m_2cc));
-            m_2d8 = 0.5f;
-            m_2dc = 1;
+none:
+    if (m_e0c) {
+        SKE_GetBoneEndLoc(m_e0c->m_378->m_0, 4, &v);
+        if (V_Dist2Sq(v, m_0->m_d0) < 0.3f && V_LenSq(m_0->m_dc.x, m_0->m_dc.y, m_0->m_dc.z) < 0.8f) {
+            Reset();
+            m_e18 = rand() % 3 + 0x391;
+            m_e10 = GAM_AnimLen(m_e18);
+            if (rand() % 8 == 4) {
+                m_e14 = 3.0f;
+                m_0->m_ab8 = m_e10 + 3.0f;
+            } else
+                SetFloat(m_0->m_ab8, m_e10);
+            return;
         }
-        m_b40 = 2;
-        m_b3c = 3.0f;
-        if (m_e14 > 0.0f)
-            kind = 1;
-        LookAt(&v, m_e10, kind, 6);
+        if (m_170 != 1 || !((float)fabs(v.x - m_180.x) < 1.0f) || !((float)fabs(v.y - m_180.y) < 1.0f)
+            || !((float)fabs(v.z - m_180.z) < 1.0f)) {
+            MoveTo(&v, -1, 0.0f);
+            m_e54 = 1;
+        }
+    }
+    if (m_e0c)
+        return;
+    c_GAM_player *p = FindMine(100.0f, 20.0f, &g_1080d458->m_d0);
+    if (p) {
+        m_e10 = 0.0f;
+        m_e0c = p;
+        p->m_c8 |= 0x200000;
+        m_240 = 0;
+        m_2e8 = 0;
+        m_2ec = 0;
+        m_2e4 = 2;
         return;
     }
-    m_e10 -= dt;
-    if (m_e10 > 0.0f) {
-        LookAt(&v, m_e10, kind, 6);
-        return;
-    }
-    m_e0c = 0;
-    goto none;
+    m_238 = 1;
 }
 
 struct s_GAM_mat;

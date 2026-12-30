@@ -179,7 +179,59 @@ ulong LOG_1001bce0(unsigned short *name, ulong flag, ulong mode, ulong index)
     return 0;
 }
 
-// STUB: LOGS 0x1001bf10 written from the disassembly
+static __forceinline HANDLE BF_OpenArchive(unsigned short *name)
+{
+    if (g_10241094)
+        return FIO_OpenReadW(name, 0x80000000);
+    char a[260];
+    int r = WideCharToMultiByte(CP_OEMCP, 0, name, LOG_10130ca0(name), a, 260, 0, 0);
+    if (!r)
+        return 0;
+    a[r] = 0;
+    return FIO_OpenRead(a, 0x80000000);
+}
+
+static __forceinline ulong BF_GetArchiveTime(unsigned short *name, FILETIME *time)
+{
+    HANDLE f = BF_OpenArchive(name);
+    if (!f)
+        return 0xffffffff;
+    s_BFhead head;
+    if (FIO_Read(f, &head, sizeof(head)) == sizeof(head) && head.m_sig == 0x46474942
+        && FIO_Size(f) == head.m_total && !(head.m_ver < 0x4c425a00 && head.m_ver > 0x4c425a01)) {
+        LOG_10130570(f);
+        *time = head.m_time;
+        return 0;
+    }
+    LOG_10130570(f);
+    return 0x10000007;
+}
+
+static __forceinline int BF_RereadDir(HANDLE f, ulong flag, s_BFhead *out)
+{
+    s_BFhead h;
+    int r;
+    if (FIO_Read(f, &h, sizeof(h)) != sizeof(h))
+        return 0x10000007;
+    if (h.m_sig != 0x46474942 || FIO_Size(f) != h.m_total || (g_10241080 && g_10241080 != h.m_ver))
+        return 0x10000007;
+    switch (h.m_ver) {
+    case 0x4c425a00:
+        r = LOG_1001b960(&g_10241040, f, &h, (void *)flag);
+        break;
+    case 0x4c425a01:
+        r = LOG_1001baf0(&g_10241040, f, &h, (void *)flag);
+        break;
+    default:
+        r = 0x10000007;
+        break;
+    }
+    if (!r && out)
+        *out = h;
+    return r;
+}
+
+// FUNCTION: LOGS 0x1001bf10
 ulong BF_LoadBF(unsigned short *name, ulong mode)
 {
     int newer = 0;
@@ -195,8 +247,7 @@ ulong BF_LoadBF(unsigned short *name, ulong mode)
     g_10241040.m_n = 0;
     g_10241040.m_used = 0;
     ulong *ids = (ulong *)HeapAlloc(g_110cb9f0, 0, n * 4);
-    ulong i;
-    for (i = 0; i < n; i++) {
+    for (ulong i = 0; i < n; i++) {
         if (LOG_10130e10(g_10241090, i, &ids[i], 0)) {
             if (ids)
                 HeapFree(g_110cb9f0, 0, ids);
@@ -206,41 +257,16 @@ ulong BF_LoadBF(unsigned short *name, ulong mode)
     ulong res;
     FILETIME time;
     if (mode == 1) {
-        newer = mode;
+        newer = 1;
         res = LOG_1001bce0(name, 0, mode, (ulong)-1);
     } else if (mode == 2) {
-        HANDLE f;
-        if (g_10241094) {
-            f = FIO_OpenReadW(name, 0x80000000);
-        } else {
-            char a[260];
-            int r = WideCharToMultiByte(CP_OEMCP, 0, name, LOG_10130ca0(name), a, 260, 0, 0);
-            if (!r)
-                goto noFile;
-            a[r] = 0;
-            f = FIO_OpenRead(a, 0x80000000);
-        }
-        if (!f) {
-        noFile:
-            res = 0xffffffff;
+        res = BF_GetArchiveTime(name, &time);
+        if (res)
             newer = 1;
-        } else {
-            s_BFhead head;
-            if (FIO_Read(f, &head, sizeof(head)) == sizeof(head) && head.m_sig == 0x46474942
-                && FIO_Size(f) == head.m_total && !(head.m_ver < 0x4c425a00 && head.m_ver > 0x4c425a01)) {
-                LOG_10130570(f);
-                time = head.m_time;
-                res = 0;
-            } else {
-                LOG_10130570(f);
-                res = 0x10000007;
-                newer = 1;
-            }
-        }
     }
-    for (i = 0; i < n; i++) {
+    for (ulong j = 0; j < n; j++) {
         s_BFitem *it;
-        if (LOG_10130dd0(g_10241090, ids[i], &it)) {
+        if (LOG_10130dd0(g_10241090, ids[j], &it)) {
             if (ids)
                 HeapFree(g_110cb9f0, 0, ids);
             return 0x1000000b;
@@ -251,11 +277,11 @@ ulong BF_LoadBF(unsigned short *name, ulong mode)
             if (it->m_mode == 2 && *(u64 *)&time >= *(u64 *)&it->m_head.m_time)
                 newer = 1;
             if (newer)
-                res = LOG_1001bce0(name, 0, 2, i);
+                res = LOG_1001bce0(name, 0, 2, j);
         }
         FIO_SeekSet(it->m_f, 0);
-        int r = BF_ReadDir(it->m_f, it->m_flag, &it->m_head);
-        LOG_10130e30(g_10241090, ids[i]);
+        int r = BF_RereadDir(it->m_f, it->m_flag, &it->m_head);
+        LOG_10130e30(g_10241090, ids[j]);
         if (r) {
             if (ids)
                 HeapFree(g_110cb9f0, 0, ids);

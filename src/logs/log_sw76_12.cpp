@@ -62,28 +62,29 @@ done:
     return 1;
 }
 
-// STUB: LOGS 0x1013a1a0 buffer slot order (frame 0x8a0 vs 0x89c) and register choice
+// FUNCTION: LOGS 0x1013a1a0
 int LOG_1013a1a0(char *path, uint target, char *out, uint maxLen)
 {
     *out = 0;
     HANDLE h = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, 0, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
-    DWORD hi;
-    unsigned long size = GetFileSize(h, &hi);
+    unsigned long size;
+    {
+        DWORD hi;
+        size = GetFileSize(h, &hi);
+    }
     unsigned long total = 0;
     unsigned long pos = 0x401;
     char line[0x280];
     char buf[0x400];
-    char word[0x80];
     char sect[0x80];
+    char word[0x80];
     char name[0x80];
     char addrTxt[0x80];
-    if (LOG_1013a080(h, buf, &pos, &total, size, word, 0x80)) {
-        while (strcmp(word, "Lib:Object")) {
-            if (!LOG_1013a080(h, buf, &pos, &total, size, word, 0x80))
-                break;
-        }
+    while (LOG_1013a080(h, buf, &pos, &total, size, word, 0x80)) {
+        if (!strcmp(word, "Lib:Object"))
+            break;
     }
     uint last = 0xffffffff;
     uint addr, seg, off;

@@ -274,10 +274,11 @@ unsigned int c_ED_tracks_s52::Count(int type) {
     return 0;
 }
 
-// STUB: GAME 0x10026a10 fld/sub esp order around floor(m_19c * t)
+// FUNCTION: GAME 0x10026a10
 int c_ED_tracks_s52::SampleKeyF(float t, s_GAM_mtl30_s52 *out, s_GAM_key5_s52 *k) {
-    float r = m_19c * t;
-    return SampleKey((int)floor(r), out, k);
+    float f = m_19c;
+    int i = (int)floor(f * t);
+    return SampleKey(i, out, k);
 }
 
 // ---- c_REC_fileV::EndRaw ---------------------------------------------------

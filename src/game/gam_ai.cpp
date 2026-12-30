@@ -3516,7 +3516,7 @@ void s_QF_SideE::AddEnemyToGroupEqp(char *a, char *b)
 
 class c_GAM_clayUpd {
 public:
-    void Func_101d4770(int a, int b, int c, c_Vector3 *pos, int d); // 0x101d4770
+    void Func_101d4770(int a, int b, int c, c_Vector3 *pos, float d); // 0x101d4770
 };
 
 #pragma pack(push, 1)
@@ -3526,7 +3526,7 @@ struct s_GAM_clayMsg {
     int m_05;
     int m_09;
     c_Vector3 m_0d;
-    int m_19;
+    float m_19;
 };
 #pragma pack(pop)
 
@@ -3534,8 +3534,8 @@ extern int g_1020da78[0x47];
 int GAM_1014b640(int to, void *buf, int len, int b, int c); // 0x1014b640
 int GAM_1014b800(int a, void *buf, int len, int b, int c); // 0x1014b800
 
-// STUB: GAME 0x101d4170 original keeps b in ebp and a in edi; ours reloads b
-void GAM_Claymore_Update(int a, int b, int c, c_Vector3 *pos, int d, int send)
+// FUNCTION: GAME 0x101d4170
+void GAM_Claymore_Update(int a, int b, int c, c_Vector3 *pos, float d, int send)
 {
     s_GAM_clayEnt *e;
     unsigned int i;
@@ -3547,8 +3547,8 @@ void GAM_Claymore_Update(int a, int b, int c, c_Vector3 *pos, int d, int send)
             COM_message("GAM_Claymore_Update() - limit reached");
             return;
         }
-        e = (s_GAM_clayEnt *)HeapAlloc(g_heap, 0, 0x24);
-        g_1082ed6c[g_1082ed68] = e;
+        g_1082ed6c[g_1082ed68] = (s_GAM_clayEnt *)HeapAlloc(g_heap, 0, 0x24);
+        e = g_1082ed6c[g_1082ed68];
         g_1082ed68++;
         memset(e, 0, 0x24);
     } else

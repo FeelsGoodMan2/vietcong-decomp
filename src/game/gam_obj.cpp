@@ -901,11 +901,17 @@ int g_10777710;
 // FUNCTION: GAME 0x100367c0
 void GAM_100367c0() { g_1022540c = g_10225408 = 0; }
 
-// STUB: GAME 0x100367d0 branch layout
+// FUNCTION: GAME 0x100367d0
 int GAM_100367d0()
 {
-    if (!g_10777710 && g_10225410 != 1)
-        return 0;
+    if (!g_10777710) {
+        switch (g_10225410) {
+        case 1:
+            break;
+        default:
+            return 0;
+        }
+    }
     return 1;
 }
 

@@ -208,19 +208,6 @@ static __forceinline float V_Dot(const c_Vector3 &a, const c_Vector3 &b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static __forceinline void F_Plane(s_CfacePlane *f)
-{
-    float ax = f->m_v[1].x - f->m_v[0].x;
-    float ay = f->m_v[1].y - f->m_v[0].y;
-    float az = f->m_v[1].z - f->m_v[0].z;
-    float bx = f->m_v[0].x - f->m_v[2].x;
-    float by = f->m_v[0].y - f->m_v[2].y;
-    float bz = f->m_v[0].z - f->m_v[2].z;
-    V_Cross(&f->m_n, ax, ay, az, bx, by, bz);
-    V_Norm(&f->m_n);
-    f->m_d = V_Dot(f->m_v[0], f->m_n);
-}
-
 static __forceinline void F_Uv(s_CfacePlane *f)
 {
     f->m_uv[1] = f->m_uv[3] = f->m_uv[5] = 0xffff;
@@ -233,6 +220,31 @@ static __forceinline void Range(float *b, float v)
         b[0] = v;
     else if (v > b[1])
         b[1] = v;
+}
+
+static __forceinline void F_Plane(s_CfacePlane *f)
+{
+    float ax = f->m_v[1].x - f->m_v[0].x;
+    float ay = f->m_v[1].y - f->m_v[0].y;
+    float az = f->m_v[1].z - f->m_v[0].z;
+    float bx = f->m_v[0].x - f->m_v[2].x;
+    float by = f->m_v[0].y - f->m_v[2].y;
+    float bz = f->m_v[0].z - f->m_v[2].z;
+    V_Cross(&f->m_n, ax, ay, az, bx, by, bz);
+    V_Norm(&f->m_n);
+    float d = f->m_n.x * f->m_v[0].x + f->m_n.y * f->m_v[0].y;
+    float z = f->m_v[0].z;
+    d += z * f->m_n.z;
+    f->m_d = d;
+}
+
+static __forceinline void F_Range(c_NodFaces *f, int k, float v)
+{
+    float *b = f->m_box;
+    if (v < b[k])
+        b[k] = v;
+    else if (v > b[k + 1])
+        b[k + 1] = v;
 }
 
 static __forceinline int FillMesh(s_NOD *n, float size, const c_Vector3 *t, int nFace)
@@ -268,14 +280,14 @@ static __forceinline int FillMesh(s_NOD *n, float size, const c_Vector3 *t, int 
     n->m_faces->m_box[4] = t[0].z * size;
     n->m_faces->m_box[5] = t[0].z * size;
     for (i = 1; i < nFace * 3; i++) {
-        Range(n->m_faces->m_box, t[i].x * size);
-        Range(n->m_faces->m_box + 2, t[i].y * size);
-        Range(n->m_faces->m_box + 4, t[i].z * size);
+        F_Range(n->m_faces, 0, t[i].x * size);
+        F_Range(n->m_faces, 2, t[i].y * size);
+        F_Range(n->m_faces, 4, t[i].z * size);
     }
     return 1;
 }
 
-// STUB: LOGS 0x100032a0 operand order of the plane distance, box pointer register
+// FUNCTION: LOGS 0x100032a0
 int BES_NOD_LvlCamera_Fill_nod_cface(s_NOD *n, float size)
 {
     return FillMesh(n, size, g_1018f098, 31);
@@ -306,7 +318,7 @@ void BES_DoRenderLvlCamera(c_POS *pos, unsigned long color, float size)
     DrawMesh(pos, g_1018f4f8, 31);
 }
 
-// STUB: LOGS 0x100040e0 operand order of the plane distance, box pointer register
+// FUNCTION: LOGS 0x100040e0
 int BES_NOD_Northstar_Fill_nod_cface(s_NOD *n, float size)
 {
     return FillMesh(n, size, g_1018fb30, 22);
@@ -435,3 +447,4 @@ float c_NodFaces::LineIntersect(c_POS *pos, c_Vector3 *a, c_Vector3 *b, c_Vector
     }
     return best;
 }
+

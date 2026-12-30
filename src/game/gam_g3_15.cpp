@@ -471,7 +471,7 @@ int GAM_1002b380(HWND h, int idx)
     return 0;
 }
 
-// STUB: GAME 0x1003a110 31.6% fgetc/ungetc inline helper and loop layout
+// FUNCTION: GAME 0x1003a110
 int GAM_1003a110()
 {
     char buf[256];
@@ -482,13 +482,12 @@ int GAM_1003a110()
     g_106abb88 = 0;
     int cap = 0;
     int bytes = 0;
+    int len;
 
     while (1) {
         int ch = fgetc(f);
-        if (ch == EOF) {
-            fclose(f);
-            return 1;
-        }
+        if (ch == EOF)
+            break;
         ungetc(ch, f);
 
         if (g_106abb88 == cap) {
@@ -504,12 +503,11 @@ int GAM_1003a110()
             g_106abb8c = arr;
         }
 
-        do {
-            ch = fgetc(f);
-        } while (ch == ' ');
+        while ((ch = fgetc(f)) == ' ')
+            ;
         ungetc(ch, f);
 
-        int len = -1;
+        len = -1;
         do {
             len++;
             buf[len] = (char)fgetc(f);
@@ -521,9 +519,8 @@ int GAM_1003a110()
             goto fail;
         strcpy(g_106abb8c[g_106abb88].m_name, buf);
 
-        do {
-            ch = fgetc(f);
-        } while (ch == ' ');
+        while ((ch = fgetc(f)) == ' ')
+            ;
         ungetc(ch, f);
 
         len = -1;
@@ -543,13 +540,14 @@ int GAM_1003a110()
                 HeapFree(g_1077774c, 0, g_106abb8c[g_106abb88].m_name);
                 g_106abb8c[g_106abb88].m_name = 0;
             }
-            goto fail;
+fail:
+            fclose(f);
+            return 0;
         }
 
         for (int i = 0; i < g_106abb8c[g_106abb88].m_count; i++) {
-            do {
-                ch = fgetc(f);
-            } while (ch == ' ');
+            while ((ch = fgetc(f)) == ' ')
+                ;
             ungetc(ch, f);
 
             len = -1;
@@ -560,9 +558,8 @@ int GAM_1003a110()
             buf[len] = 0;
             g_106abb8c[g_106abb88].m_pairs[i].a = atoi(buf);
 
-            do {
-                ch = fgetc(f);
-            } while (ch == ' ');
+            while ((ch = fgetc(f)) == ' ')
+                ;
             ungetc(ch, f);
 
             len = -1;
@@ -574,22 +571,19 @@ int GAM_1003a110()
             g_106abb8c[g_106abb88].m_pairs[i].b = atoi(buf);
         }
 
-        do {
-            ch = fgetc(f);
-        } while (ch == ' ');
+        while ((ch = fgetc(f)) == ' ')
+            ;
         ungetc(ch, f);
 
-        do {
-            ch = fgetc(f);
-        } while (ch == '\n');
+        while ((ch = fgetc(f)) == '\n')
+            ;
         ungetc(ch, f);
 
         g_106abb88++;
     }
 
-fail:
     fclose(f);
-    return 0;
+    return 1;
 }
 
 static inline c_Vector3 MatMulPt15(const s_GAM_mat44 *m, const c_Vector3 *v)

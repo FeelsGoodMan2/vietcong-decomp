@@ -370,10 +370,74 @@ struct s_GAM_pig {
     s_GAM_pig *m_a8;
 };
 
-// STUB: GAME 0x100bec70 sphere position copy is scheduled as load x, load y before the radius; one parameter home differs
+struct s_PigSph {
+    c_Vector3 m_pos;
+    float m_r;
+
+    __forceinline s_PigSph(c_Vector3 p, float r) : m_pos(p), m_r(r) {}
+};
+struct s_PigCol {
+    int m_0;
+    int m_4;
+    s_GAM_sph *m_8;
+};
+static __forceinline void PigMove(s_GAM_colO *o, c_Vector3 *v, float *t)
+{
+    s_PigSph sp(o->m_c, g_1020338c);
+    COM_MAI_Zscene_MoveSphere((s_sphere *)&sp, v, t);
+}
+static __forceinline void PigDrop(s_GAM_pig *d, c_Vector3 *v)
+{
+    float t;
+    PigMove(d->m_0, v, &t);
+    if (t < 1.0f)
+        d->m_0->m_c.z += t * v->z;
+}
+
+// FUNCTION: GAME 0x100bec70
 int GAM_PigInit(s_GAM_pig *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b, float c)
 {
-    ANIM_PLACE(g_10203370, g_1020338c, r)
+    s_PigCol in;
+    in.m_4 = 1;
+    in.m_8 = (s_GAM_sph *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_sph));
+    in.m_8->m_0.x = 0;
+    in.m_8->m_0.y = 0;
+    in.m_8->m_0.z = 0;
+    in.m_8->m_c = g_1020338c;
+    in.m_0 = 1;
+    d->m_0 = (s_GAM_colO *)COL_OBJ_Create((s_COL_obj_init_info *)&in);
+    if (!d->m_0)
+        return -1;
+    int i;
+    for (i = 0; i < g_10203370; i++) {
+        float x = GAM_Rnd(-r, r);
+        d->m_0->m_c.x = x + p->x;
+        d->m_0->m_c.y = GAM_Rnd(-r, r) + p->y;
+        d->m_0->m_c.z = r;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        float t;
+        PigMove(d->m_0, &v, &t);
+        if (t < 1.0f) {
+            d->m_0->m_c.z += t * v.z;
+            break;
+        }
+    }
+    if (i == g_10203370) {
+        d->m_0->m_c.x = p->x;
+        d->m_0->m_c.y = p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        PigDrop(d, &v);
+    }
+    d->m_4 = s;
+    d->m_8 = *p;
+    d->m_44 = r;
     d->m_48 = g_10203394;
     d->m_4c = 0;
     d->m_50 = 0.001f;
@@ -391,14 +455,14 @@ int GAM_PigInit(s_GAM_pig *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a,
     d->m_2c.x = 0;
     d->m_2c.y = 0;
     d->m_2c.z = 0;
+    d->m_84 = 4;
     d->m_6c = b;
     d->m_70 = a;
     d->m_74 = c;
-    d->m_84 = 4;
+    d->m_78 = g_1020339c;
     d->m_88 = 0;
     d->m_8c = 0;
     d->m_80 = 0;
-    d->m_78 = g_1020339c;
     return 0;
 }
 

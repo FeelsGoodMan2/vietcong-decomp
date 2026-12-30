@@ -8,11 +8,8 @@ public:
 __declspec(dllimport) float COM_hlp_SetZero2Pi(float a);
 __declspec(dllimport) float COM_hlp_GetAnglesDiff(float a, float b);
 
-// STUB: GAME 0x10172d00 register order of the two locals and default return placement, logic complete
-unsigned int GAM_MoveDirAnim(unsigned int anim, float speed, float heading, c_Vector3 *dirv)
+static __forceinline int GetAnimStance(unsigned int anim, int &stance, int &weap)
 {
-    int stance = 0;
-    int weap = 0;
     switch (anim) {
     case 0xc8:
     case 0xc9:
@@ -50,8 +47,18 @@ unsigned int GAM_MoveDirAnim(unsigned int anim, float speed, float heading, c_Ve
     case 0xa3:
         break;
     default:
-        return anim;
+        return 0;
     }
+    return 1;
+}
+
+// FUNCTION: GAME 0x10172d00
+unsigned int GAM_MoveDirAnim(unsigned int anim, float speed, float heading, c_Vector3 *dirv)
+{
+    int weap = 0;
+    int stance = 0;
+    if (!GetAnimStance(anim, stance, weap))
+        return anim;
     float moveAng = COM_hlp_SetZero2Pi((float)atan2(dirv->x, dirv->y));
     heading = COM_hlp_SetZero2Pi(heading);
     float diff = COM_hlp_GetAnglesDiff(heading, moveAng);
