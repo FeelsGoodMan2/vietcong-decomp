@@ -32,7 +32,7 @@ public:
 extern c_GAM_drv7 *g_1077748c;
 extern char g_1020a368[3][5];
 
-// STUB: GAME 0x1013a340 register choice and buffer slots (65 %, 85 % aligned)
+// FUNCTION: GAME 0x1013a340
 void GAM_1013a340(UINT delDup, UINT delWrong)
 {
     FILE *info;
@@ -56,8 +56,8 @@ void GAM_1013a340(UINT delDup, UINT delWrong)
     char tmp[512];
     char levels[100][64];
     char data[100][64];
-    unsigned int num = 0;
     long h = _findfirst("levels\\*.*", &fd);
+    unsigned int num = 0;
     if (h != -1) {
         do {
             if ((fd.attrib & 0x10) && fd.name[0] != '.') {
@@ -124,7 +124,8 @@ void GAM_1013a340(UINT delDup, UINT delWrong)
                 COM_TXT_CutFilenameExtension(base);
                 if (g_1077748c->FindTex(base, dds)) {
                     COM_TXT_ConvertToSmallCaseString(dds);
-                    if (COM_TXT_strings_same(dds + strlen(dds) - 3, "dds") &&
+                    unsigned int len = strlen(dds);
+                    if (COM_TXT_strings_same(&dds[len - 3], "dds") &&
                         COM_TXT_strings_same_len(dds, lvlDir, lvlLen)) {
                         if (delDup) {
                             SetFileAttributesA(file, FILE_ATTRIBUTE_NORMAL);
@@ -150,7 +151,8 @@ void GAM_1013a340(UINT delDup, UINT delWrong)
             COM_TXT_CutFilenameExtension(base);
             if (g_1077748c->FindTex(base, dds)) {
                 COM_TXT_ConvertToSmallCaseString(dds);
-                if (COM_TXT_strings_same(dds + strlen(dds) - 3, "dds") &&
+                unsigned int len = strlen(dds);
+                if (COM_TXT_strings_same(&dds[len - 3], "dds") &&
                     COM_TXT_strings_same_len(dds, "g\\", 2)) {
                     if (delDup) {
                         SetFileAttributesA(file, FILE_ATTRIBUTE_NORMAL);

@@ -34,7 +34,7 @@ public:
     int *m_40c;                     // +0x40c
 };
 
-// STUB: GAME 0x100fc640 complete (emutest OK), 93 % aligned, registers and order
+// FUNCTION: GAME 0x100fc640
 void c_GAM_w88f0::Layout()
 {
     unsigned int k;
@@ -47,8 +47,7 @@ void c_GAM_w88f0::Layout()
     m_350 = m_1b0;
     m_350 = m_1b0;
     m_350.y += m_1b0.h - 1;
-    int lw = half - k * 3;
-    m_350.w = lw;
+    m_350.w = half - k * 3;
     m_360 = m_350;
     m_360.x += half - k;
     m_360.w = k;
@@ -62,7 +61,7 @@ void c_GAM_w88f0::Layout()
     m_3b0.w = half - m_3b0.x;
     m_290 = m_390;
     m_290.y += m_1b0.h - 1;
-    m_290.w = lw;
+    m_290.w = half - k * 3;
     m_330 = m_290;
     m_330.x += half - k;
     m_330.w = k;
@@ -94,12 +93,11 @@ void c_GAM_w88f0::Layout()
     m_2e0 = m_2c0;
     m_2e0.y = m_260.y;
     m_190.x = 0;
-    m_190.y = m_260.h + m_260.y - 1;
+    m_190.y = m_260.y + m_260.h - 1;
     m_190.w = half;
     m_190.h = m_18 - m_190.y;
     m_1c0.x = 4;
-    unsigned int kh = k >> 1;
-    m_1c0.y = kh;
+    m_1c0.y = k / 2;
     m_1c0.w = half - g_1071bb50 * 2;
     m_1c0.h = k;
     m_1d0 = m_1c0;
@@ -115,7 +113,7 @@ void c_GAM_w88f0::Layout()
     m_270 = m_200;
     m_270.y += k - 1;
     m_220 = m_270;
-    m_220.y += kh + k - 1;
+    m_220.y += k / 2 + k - 1;
     m_230 = m_220;
     m_230.y += k - 1;
 
@@ -142,15 +140,14 @@ void c_GAM_w88f0::Layout()
         m_1a0.w = m_14 - half + 1;
         m_1a0.h = m_18 - m_1a0.y;
     } else {
-        int x = half - 1;
-        m_1a0.x = x;
-        m_370.x = x;
+        m_1a0.x = half - 1;
         m_1a0.y = m_3f0[i - 1].y + m_3f0[i - 1].h - 1;
         m_1a0.w = m_14 - half + 1;
-        m_370.h = k;
         m_1a0.h = m_18 - k * 4 - m_1a0.y + 4;
-        m_370.y = m_1a0.y + m_1a0.h - 1;
+        m_370.x = half - 1;
         m_370.w = m_1a0.w / 2;
+        m_370.y = m_1a0.y + m_1a0.h - 1;
+        m_370.h = k;
         m_3c0 = m_370;
         m_3c0.x += m_370.w - 1;
         m_3c0.w = m_1a0.w - m_370.w + 1;
@@ -159,7 +156,7 @@ void c_GAM_w88f0::Layout()
         m_3d0 = m_3c0;
         m_3d0.y += k - 1;
         m_3a0 = m_3d0;
-        m_3a0.x = x;
+        m_3a0.x = half - 1;
         m_3a0.w = m_1a0.w;
         m_3a0.y += k - 1;
         m_3e0 = m_3a0;

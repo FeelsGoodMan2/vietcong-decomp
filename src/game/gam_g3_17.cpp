@@ -160,7 +160,7 @@ static inline void ED_FreeTree17(s_ED_tree *n)
     }
 }
 
-// STUB: GAME 0x1009a260 37.2% nested SendDlgItemMessageA/strlen ordering and free loop registers
+// FUNCTION: GAME 0x1009a260
 BOOL CALLBACK ED_DupDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     char buf1[512];
@@ -186,8 +186,8 @@ BOOL CALLBACK ED_DupDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
             SendDlgItemMessageA(h, 0x4dc, LB_SETCURSEL, 0, 0);
             strcpy(buf1, "Levels\\");
-            int sel = SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0);
-            SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, sel, (LPARAM)(buf1 + strlen(buf1)));
+            SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0),
+                                (LPARAM)(buf1 + strlen(buf1)));
 
             s_ED_tree *t2 = GAM_10054150(buf1, "*.sco");
             SendDlgItemMessageA(h, 0x4b3, LB_RESETCONTENT, 0, 0);
@@ -236,13 +236,11 @@ BOOL CALLBACK ED_DupDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                 }
             }
             strcpy(g_1022db30->m_dir, "Levels\\");
-            {
-                int sel = SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0);
-                SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, sel, (LPARAM)(g_1022db30->m_dir + strlen(g_1022db30->m_dir)));
-                sel = SendDlgItemMessageA(h, 0x4b3, LB_GETCURSEL, 0, 0);
-                SendDlgItemMessageA(h, 0x4b3, LB_GETTEXT, sel, (LPARAM)g_1022db30->m_src);
-                GetDlgItemTextA(h, 0x41c, g_1022db30->m_dst, 0x63);
-            }
+            SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0),
+                                (LPARAM)(g_1022db30->m_dir + strlen(g_1022db30->m_dir)));
+            SendDlgItemMessageA(h, 0x4b3, LB_GETTEXT, SendDlgItemMessageA(h, 0x4b3, LB_GETCURSEL, 0, 0),
+                                (LPARAM)g_1022db30->m_src);
+            GetDlgItemTextA(h, 0x41c, g_1022db30->m_dst, 0x63);
             strcpy(buf1, g_1022db30->m_dir);
             strcat(buf1, "\\");
             strcat(buf1, g_1022db30->m_dst);
@@ -253,7 +251,7 @@ BOOL CALLBACK ED_DupDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                     fclose(f);
                     if (MessageBoxA(h, "Destination sub-level already exists.\n\nOverwrite ?", "That is the serious question !", MB_YESNO | MB_ICONQUESTION) == IDNO) {
                         SetFocus(GetDlgItem(h, 0x41c));
-                        return 0;
+                        break;
                     }
                 }
             }
@@ -266,12 +264,12 @@ BOOL CALLBACK ED_DupDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             GetDlgItemTextA(h, 0x41c, buf1, 0x1ff);
             break;
         case 0x4b3:
-            break;
+            return 0;
         case 0x4dc:
             if (HIWORD(wp) == LBN_SELCHANGE) {
                 strcpy(buf1, "Levels\\");
-                int sel = SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0);
-                SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, sel, (LPARAM)(buf1 + strlen(buf1)));
+                SendDlgItemMessageA(h, 0x4dc, LB_GETTEXT, SendDlgItemMessageA(h, 0x4dc, LB_GETCURSEL, 0, 0),
+                                    (LPARAM)(buf1 + strlen(buf1)));
                 s_ED_tree *t = GAM_10054150(buf1, "*.sco");
                 SendDlgItemMessageA(h, 0x4b3, LB_RESETCONTENT, 0, 0);
                 for (s_ED_tree *p = t; p; p = p->m_sib) {

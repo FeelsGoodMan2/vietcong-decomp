@@ -241,7 +241,14 @@ static inline float DlgGetFloat18(HWND h, int id, int *ok)
     return 0.0f;
 }
 
-// STUB: GAME 0x1002d4d0 18.5% WM_COMMAND switch table vs binary tree layout
+static __forceinline void DlgSetFloat18(HWND h, int id, float v)
+{
+    char buf[256] = "";
+    sprintf(buf, "%.3f", v);
+    SetDlgItemTextA(h, id, buf);
+}
+
+// FUNCTION: GAME 0x1002d4d0
 BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     int ok;
@@ -257,7 +264,7 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                         int nv = ud->iPos + ud->iDelta;
                         int endPos = (short)SendDlgItemMessageA(h, 0x3ee, UDM_GETPOS, 0, 0);
                         SendDlgItemMessageA(h, 0x3ef, UDM_SETPOS, 0, (unsigned short)(endPos - nv + 1));
-                        SendDlgItemMessageA(h, 0x3ee, UDM_SETRANGE, 0, (nv & 0xffff) | 0x7fff0000);
+                        SendDlgItemMessageA(h, 0x3ee, UDM_SETRANGE, 0, MAKELONG(nv, 0x7fff));
                         return 0;
                     }
                 case 0x3ee:
@@ -265,7 +272,7 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                         int nv = ud->iPos + ud->iDelta;
                         int startPos = (short)SendDlgItemMessageA(h, 0x3eb, UDM_GETPOS, 0, 0);
                         SendDlgItemMessageA(h, 0x3ef, UDM_SETPOS, 0, (unsigned short)(nv - startPos + 1));
-                        SendDlgItemMessageA(h, 0x3eb, UDM_SETRANGE, 0, ((nv & 0xffff) << 16) | 0x8000);
+                        SendDlgItemMessageA(h, 0x3eb, UDM_SETRANGE, 0, MAKELONG(0x8000, nv));
                         return 0;
                     }
                 case 0x3ef:
@@ -290,16 +297,8 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             SendDlgItemMessageA(h, 0x3eb, UDM_SETPOS, 0, (unsigned short)p->m_start);
             SendDlgItemMessageA(h, 0x3ee, UDM_SETPOS, 0, (unsigned short)p->m_end);
             SendDlgItemMessageA(h, 0x3ef, UDM_SETPOS, 0, (unsigned short)(p->m_end - p->m_start + 1));
-            {
-                char buf[256] = "";
-                sprintf(buf, "%.3f", (double)p->m_fps);
-                SetDlgItemTextA(h, 0x463, buf);
-            }
-            {
-                char buf[256] = "";
-                sprintf(buf, "%.3f", (double)p->m_scale);
-                SetDlgItemTextA(h, 0x469, buf);
-            }
+            DlgSetFloat18(h, 0x463, p->m_fps);
+            DlgSetFloat18(h, 0x469, p->m_scale);
             CheckDlgButton(h, 0x419, p->m_loop);
             CheckDlgButton(h, 0x41a, g_10224334);
             CheckDlgButton(h, 0x423, g_10224338);
@@ -308,10 +307,14 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             CheckDlgButton(h, 0x426, g_10224344);
             SendDlgItemMessageA(h, 0x444, TBM_SETRANGE, 1, 0x03e80001);
             SendDlgItemMessageA(h, 0x444, TBM_SETPOS, 1, (int)g_1022435c);
-            if (p->m_mode == 1)
-                CheckDlgButton(h, 0x41d, 1);
-            else if (p->m_mode == 2)
+            switch (p->m_mode) {
+            case 2:
                 CheckDlgButton(h, 0x41e, 1);
+                break;
+            case 1:
+                CheckDlgButton(h, 0x41d, 1);
+                break;
+            }
             SetWindowLongA(h, GWL_USERDATA, (LONG)p);
             return 1;
         }
@@ -320,16 +323,19 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         case IDOK:
         case 0x463:
             switch (GetDlgCtrlID(GetFocus())) {
+            case 0x463:
+                Sleep(0);
+                break;
             case 0x41c:
                 {
                     int v = GetDlgItemInt(h, 0x41c, &ok, TRUE);
                     if (ok) {
                         DWORD rng = SendDlgItemMessageA(h, 0x3eb, UDM_GETRANGE, 0, 0);
                         if (v >= (short)LOWORD(rng) && v <= (short)HIWORD(rng)) {
-                            SendDlgItemMessageA(h, 0x3eb, UDM_SETPOS, 0, (unsigned short)v);
+                            SendDlgItemMessageA(h, 0x3eb, UDM_SETPOS, 0, MAKELONG(v, 0));
                             int endPos = (short)SendDlgItemMessageA(h, 0x3ee, UDM_GETPOS, 0, 0);
                             SendDlgItemMessageA(h, 0x3ef, UDM_SETPOS, 0, (unsigned short)(endPos - v + 1));
-                            SendDlgItemMessageA(h, 0x3ee, UDM_SETRANGE, 0, (v & 0xffff) | 0x7fff0000);
+                            SendDlgItemMessageA(h, 0x3ee, UDM_SETRANGE, 0, MAKELONG(v, 0x7fff));
                         }
                     }
                 }
@@ -340,16 +346,13 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                     if (ok) {
                         DWORD rng = SendDlgItemMessageA(h, 0x3ee, UDM_GETRANGE, 0, 0);
                         if (v >= (short)LOWORD(rng) && v <= (short)HIWORD(rng)) {
-                            SendDlgItemMessageA(h, 0x3ee, UDM_SETPOS, 0, (unsigned short)v);
+                            SendDlgItemMessageA(h, 0x3ee, UDM_SETPOS, 0, MAKELONG(v, 0));
                             int startPos = (short)SendDlgItemMessageA(h, 0x3eb, UDM_GETPOS, 0, 0);
                             SendDlgItemMessageA(h, 0x3ef, UDM_SETPOS, 0, (unsigned short)(v - startPos + 1));
-                            SendDlgItemMessageA(h, 0x3eb, UDM_SETRANGE, 0, ((v & 0xffff) << 16) | 0x8000);
+                            SendDlgItemMessageA(h, 0x3eb, UDM_SETRANGE, 0, MAKELONG(0x8000, v));
                         }
                     }
                 }
-                break;
-            case 0x463:
-                Sleep(0);
                 break;
             case 0x464:
                 {
@@ -365,7 +368,7 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                 }
                 break;
             }
-            return 1;
+            break;
         case 0x49b:
             {
                 s_ED_trProps18 *p = (s_ED_trProps18 *)GetWindowLongA(h, GWL_USERDATA);
@@ -382,16 +385,19 @@ BOOL CALLBACK ED_TrackPropsDlgProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
                 g_10224340 = IsDlgButtonChecked(h, 0x424);
                 g_10224344 = IsDlgButtonChecked(h, 0x426);
                 g_1022435c = (float)SendDlgItemMessageA(h, 0x444, TBM_GETPOS, 0, 0);
-                p->m_mode = IsDlgButtonChecked(h, 0x41d) ? 1 : 2;
+                if (IsDlgButtonChecked(h, 0x41d))
+                    p->m_mode = 1;
+                else
+                    p->m_mode = 2;
                 fv = DlgGetFloat18(h, 0x469, &ok);
                 if (ok && fv != 0.0f)
                     p->m_scale = fv;
                 EndDialog(h, 0);
             }
-            return 1;
+            break;
         case 0x49c:
             EndDialog(h, 1);
-            return 1;
+            break;
         }
         return 1;
     }

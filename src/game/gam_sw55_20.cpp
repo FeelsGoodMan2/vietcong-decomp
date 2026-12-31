@@ -109,7 +109,14 @@ public:
     s_GAM_opts m_1d0;               // +0x1d0
 };
 
-// STUB: GAME 0x10101810 register choice and short branches
+static __forceinline char *SrvOptsName()
+{
+    if (!g_1071cbac)
+        return 0;
+    return g_1071c228;
+}
+
+// FUNCTION: GAME 0x10101810
 int c_GAM_srvPage14::Notify(c_GAM_wnd *a, unsigned int msg, int c, int d)
 {
     int res = 1;
@@ -172,7 +179,7 @@ int c_GAM_srvPage14::Notify(c_GAM_wnd *a, unsigned int msg, int c, int d)
             s_GAM_start *s = (s_GAM_start *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_start));
             GAM_ZeroMem(s, sizeof(s_GAM_start));
             s->m_04 = g_1071cb9c;
-            s->m_00 = g_1071cbac ? g_1071c228 : 0;
+            s->m_00 = SrvOptsName();
             s->m_08 = 0;
             s_GAM_opts opts;
             if (g_1071cbac)
@@ -237,8 +244,8 @@ int c_GAM_srvPage14::Notify(c_GAM_wnd *a, unsigned int msg, int c, int d)
         c_GAM_bitmap *bmp = new c_GAM_bitmap(((s_GAM_label *)c)->m_04);
         s_GUI_bmpSet t;
         t.m_00 = m_50;
-        t.m_04 = bmp;
         t.m_08 = 4;
+        t.m_04 = bmp;
         m_100->SetBitmap(&t);
         bmp->Release();
         break;

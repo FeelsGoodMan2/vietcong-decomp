@@ -75,10 +75,18 @@ void GAM_DrawAiVisib();                             // 0x1012bd00
 inline void GAM_DbgNextLine81() { g_107774b8 += g_1077748c->FontH(g_10778f4c) * g_10778f54; }
 
 #define DBG_PRINT g_1077748c->Print(5.0f, g_107774b8, g_10778f4c, g_10778f54, g_10778f54, g_10778f50,
-// STUB: GAME 0x1012be00 stack slots of the key name buffer
+static __forceinline void GAM_DbgAddKey(char *text, unsigned int key)
+{
+    char num[10];
+    sprintf(num, "%d ", key);
+    strcat(text, num);
+}
+
+// FUNCTION: GAME 0x1012be00
 void GAM_1012be00(float dt)
 {
-    char text[256];
+    unsigned int i;
+    char text[260];
     g_107774b8 = 5.0f;
     if (g_10777d28 == 1 && g_10777d94) {
         DBG_PRINT "DEDICATED SERVER RUNNING");
@@ -88,12 +96,9 @@ void GAM_1012be00(float dt)
         GAM_1012a470();
     if (g_10778f58) {
         strcpy(text, "keys: ");
-        for (unsigned int i = 0; i < 256; i++) {
-            if (INP_GetKey(i)) {
-                char num[16];
-                sprintf(num, "%d ", i);
-                strcat(text, num);
-            }
+        for (i = 0; i < 256; i++) {
+            if (INP_GetKey(i))
+                GAM_DbgAddKey(text, i);
         }
         DBG_PRINT text);
         GAM_DbgNextLine81();
@@ -110,12 +115,14 @@ void GAM_1012be00(float dt)
         GAM_DbgNextLine81();
     }
     if (g_10778f68) {
+        i = 0;
         CALC_STAT_DoTick(dt);
-        for (unsigned int i = 0; CALC_STAT_WriteInfo(i, text); i++) {
+        while (CALC_STAT_WriteInfo(i, text)) {
             if (i == 0)
                 GAM_DbgNextLine81();
             DBG_PRINT text);
             GAM_DbgNextLine81();
+            i++;
         }
     }
     if (g_10778f6c)

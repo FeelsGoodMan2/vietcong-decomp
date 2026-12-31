@@ -38,11 +38,11 @@ static __forceinline void MIX_Find(MIXERLINE *line, s_SNDctl *c, int idx, ulong 
 {
     MIXERLINECONTROLS lc;
     MIXERCONTROL mc;
-    mc.cbStruct = sizeof(mc);
     lc.dwLineID = line->dwLineID;
-    lc.cbmxctrl = sizeof(mc);
-    lc.cbStruct = sizeof(lc);
     lc.cControls = line->cControls;
+    mc.cbStruct = sizeof(mc);
+    lc.cbStruct = sizeof(lc);
+    lc.cbmxctrl = sizeof(mc);
     lc.pamxctrl = &mc;
     lc.dwControlType = type;
     if (mixerGetLineControls((HMIXEROBJ)g_10ff875c, &lc, MIXER_GETLINECONTROLSF_ONEBYTYPE) == 0) {
@@ -55,7 +55,7 @@ static __forceinline void MIX_Find(MIXERLINE *line, s_SNDctl *c, int idx, ulong 
     }
 }
 
-// STUB: LOGS 0x101139c0 written from the disassembly
+// FUNCTION: LOGS 0x101139c0
 int LOG_101139c0()
 {
     LOG_10130670(g_10ff7dc0, 0xd8);
@@ -77,8 +77,8 @@ int LOG_101139c0()
         mixerClose(mix);
         return 0;
     }
-    ulong n = line.cConnections;
     g_10ff875c = mix;
+    ulong n = line.cConnections;
     MIX_Find(&line, &g_10ff87a0, 0, 0x50030002);
     MIX_Find(&line, &g_10ff8720, 0, 0x50030003);
     MIX_Find(&line, &g_10ff7dc0[8], 0, 0x50030001);

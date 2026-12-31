@@ -63,7 +63,7 @@ extern int g_10768758, g_1076875c;
 extern float g_1071d8c8, g_1071d8cc, g_10209644, g_10209648;
 extern int g_1075cd78[9];
 
-// STUB: GAME 0x10113890 complete logic, switch-case tail merge and register order differ
+// FUNCTION: GAME 0x10113890
 void GAM_HudAmmo(c_GAM_player *pl, int big)
 {
     s_GAM_weaponH *w = pl->EnsureWeapon();
@@ -82,8 +82,8 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
     case 5:
         cur = 0;
         mags = pl->GetAmmo(0x13);
-        iconMags = w->m_def->m_138;
         iconCur = 0xff;
+        iconMags = w->m_def->m_138;
         break;
     case 8:
         cur = 0;
@@ -94,8 +94,8 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
     case 9:
         cur = 0;
         mags = pl->GetAmmo(0x16);
-        iconMags = w->m_def->m_138;
         iconCur = 0xff;
+        iconMags = w->m_def->m_138;
         break;
     default:
         if (w->m_def->m_a8 == 0)
@@ -103,8 +103,8 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
         if (w->m_def->m_a8 == 1) {
             cur = 0;
             mags = pl->GetAmmo(w->m_def->m_aa) + w->m_3c;
-            iconMags = w->m_def->m_138;
             iconCur = 0xff;
+            iconMags = w->m_def->m_138;
         } else {
             cur = w->m_3c;
             if (w->m_def->m_138 == w->m_def->m_13c) {
@@ -136,8 +136,8 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
     n = 0;
     q.num = &n;
     q.buf = v;
-    float x = g_10723310 + g_10762b00 - 40.0f;
-    float y = g_107414c0 + g_107632d8 - 80.0f;
+    float x = g_10762b00 + g_10723310 - 40.0f;
+    float y = g_107632d8 + g_107414c0 - 80.0f;
     if (!big && iconCur != 0xff) {
         float a = (g_1071d8c8 + 1.0f) * 0.5f;
         if (a > 1.0f)
@@ -160,16 +160,17 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
                           0xbda86e - ((int)(a * -255.0f) << 24), txt);
     }
     y += 40.0f;
-    if (iconMags != 0xff) {
+    if (iconMags != 0xff && (!big || g_1071d8cc > 0.0f)) {
         float a;
-        if (big) {
-            if (!(g_1071d8cc > 0.0f))
-                goto draw;
-            a = g_1071d8cc * 0.7f;
-        } else
+        if (!big) {
             a = (g_1071d8cc + 1.0f) * 0.5f;
-        if (a > 1.0f)
-            a = 1.0f;
+            if (a > 1.0f)
+                a = 1.0f;
+        } else {
+            a = g_1071d8cc * 0.7f;
+            if (a > 1.0f)
+                a = 1.0f;
+        }
         q.u0 = (float)((unsigned int)iconMags % 7) * 33.0f + 2.0f;
         q.v0 = (float)((unsigned int)iconMags / 7) * 33.0f + 2.0f;
         q.x0 = x;
@@ -181,16 +182,18 @@ void GAM_HudAmmo(c_GAM_player *pl, int big)
         q.col = 0xffffff - ((int)(a * -255.0f) << 24);
         GAM_AddQuadW(&q, 1.0f / 256.0f);
         sprintf(txt, "%d", mags);
-        if (big)
-            a = g_1071d8cc * 0.7f;
-        else
+        if (!big) {
             a = (g_1071d8cc + 1.0f) * 0.5f;
-        if (a > 1.0f)
-            a = 1.0f;
+            if (a > 1.0f)
+                a = 1.0f;
+        } else {
+            a = g_1071d8cc * 0.7f;
+            if (a > 1.0f)
+                a = 1.0f;
+        }
         g_1077748c->Print(x - g_1077748c->TextW(3, 1.0f, txt) - 5.0f, y + 6.0f - 10.0f, 3, 1.0f, 1.0f,
                           0xbda86e - ((int)(a * -255.0f) << 24), txt);
     }
-draw:
     g_1077748c->SetZ(0);
     g_1077748c->Draw(v, n / 3, 0x144, 4, g_1075cd78[6], 3, 1, 1);
     g_1077748c->SetZ(1);
