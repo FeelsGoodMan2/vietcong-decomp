@@ -382,3 +382,23 @@ The full list is the `// STUB:` comments in `src/` (`grep -rn "STUB:" src`). Rec
 
 - eax/ecx swap in the `c_GAM_apiNode` accessor family (0x1001e6xx).
 - Register swaps from MSVC's allocator (ebx/ebp, esi/edi) that no statement reorder fixed.
+
+## How the compiler decides (stack slots, operand order, inlining)
+
+Rules worked out by the [mafia-re](https://github.com/Marvisak/mafia-re) project on a slightly newer build of the same code generator
+(13.00.9044, ours is 12.00.8966), so take them as strong hints and check the result.
+
+- **Stack slots of scalars:** a variable's weight is the number of its memory references. Heavier ones get a slot first; a variable shares
+  a free slot when their lifetimes do not overlap. So to move a scalar, change how often it is read from memory or where it dies: read a
+  member twice instead of keeping it in a local (or the reverse), reuse one variable, or end its life earlier with a block.
+- **Frames over 128 bytes** are sorted: slots with more references lie lower, arrays and big structs lie above the scalars.
+  Smaller frames keep the order in which the slots were made.
+- **The rule does not hold for small structs** such as `c_Vector3` (checked on five of our functions): for those the order comes from
+  declarations and from inlined helpers returning by value.
+- **Swapped operands** (`fld a; fmul b` against `fld b; fmul a`, the same with `add`): the order comes from the variables' internal numbers,
+  not from the order in the source. Numbers go up with the first appearance, and every inlined call takes some. What changes them:
+  declaring or first using a variable elsewhere, a getter by value instead of by reference, one inline call more or less before the spot.
+- **Two loads in swapped order** and everything else equal: again only the numbering. Move the first use of one of them.
+- **Inlining** goes call by call against a budget: twice the size of the calling function, at least 1000. Later calls in a long function
+  stay calls when it is used up, and past a fixed total only `__forceinline` helpers go in. If the original calls a small helper near the
+  end that ours inlines, our function is too small before it (a helper written out by hand, or a missing one); the reverse means too big.
