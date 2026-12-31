@@ -60,47 +60,88 @@ static inline void ED_Refill(HWND w)
     ED_FillLines(w, 0x4dc, &g_10551ba8, 0, -1, g_101fdae0);
 }
 
-// STUB: GAME 0x10052650 register allocation (ebx pushed early), logic complete
+static __forceinline void ED_First(s_ED_textCur *t)
+{
+    if (t->m_0) {
+        t->m_4 = t->m_0;
+        t->m_8 = 0;
+        t->m_c = 0;
+        char c;
+        while ((c = t->m_4[t->m_c]) != 0 && c != '\n')
+            t->m_c++;
+        t->m_c++;
+    }
+}
+
+static __forceinline void ED_SetText(s_ED_textCur *t, char *text)
+{
+    t->m_0 = text;
+    t->m_4 = text;
+    t->m_8 = 0;
+    t->m_c = 0;
+    while (text[t->m_c]) {
+        if (text[t->m_c] == '\n')
+            break;
+        t->m_c++;
+    }
+    t->m_c++;
+}
+
+static __forceinline void ED_Refill8(HWND w)
+{
+    SendDlgItemMessageA(w, 0x4dc, LB_RESETCONTENT, 0, 0);
+    g_10551ba8.m_0 = LOG_F_GetLogText(0);
+    ED_First(&g_10551ba8);
+    ED_FillLines(w, 0x4dc, &g_10551ba8, 0, -1, g_101fdae0);
+}
+
+static __forceinline void ED_Init8(HWND w)
+{
+    SendDlgItemMessageA(w, 0x4dc, LB_RESETCONTENT, 0, 0);
+    SendDlgItemMessageA(w, 0x4dc, LB_SETHORIZONTALEXTENT, 0x7d0, 0);
+    char *text = LOG_F_GetLogText(0);
+    if (text) {
+        ED_SetText(&g_10551ba8, text);
+        ED_FillLines(w, 0x4dc, &g_10551ba8, 0, -1, g_101fdae0);
+        if (g_101fdad8 == 1) {
+            CheckDlgButton(w, 0x419, 1);
+            ED_ScrollEnd(w);
+        } else {
+            CheckDlgButton(w, 0x419, 0);
+        }
+        SetDlgItemInt(w, 0x41c, g_101fdadc, FALSE);
+        if (g_101fdae0 == 1)
+            CheckRadioButton(w, 0x41d, 0x420, 0x420);
+        if (g_101fdae0 == 2)
+            CheckRadioButton(w, 0x41d, 0x420, 0x41f);
+        if (g_101fdae0 == 4)
+            CheckRadioButton(w, 0x41d, 0x420, 0x41e);
+        if (g_101fdae0 == 7)
+            CheckRadioButton(w, 0x41d, 0x420, 0x41d);
+    } else {
+        g_10551ba8.m_0 = 0;
+        EnableWindow(GetDlgItem(w, 0x4dc), FALSE);
+        EnableWindow(GetDlgItem(w, 0x419), FALSE);
+        EnableWindow(GetDlgItem(w, 0x41c), FALSE);
+        EnableWindow(GetDlgItem(w, 0x420), FALSE);
+        EnableWindow(GetDlgItem(w, 0x41f), FALSE);
+        EnableWindow(GetDlgItem(w, 0x41e), FALSE);
+        EnableWindow(GetDlgItem(w, 0x41d), FALSE);
+    }
+    SetFocus(GetDlgItem(w, 0x4dc));
+}
+
+// FUNCTION: GAME 0x10052650
 BOOL CALLBACK ED_Dlg8(HWND w, UINT m, WPARAM wp, LPARAM lp)
 {
     switch (m) {
     case WM_INITDIALOG:
         ED_SetWndRect(w, &g_106a1fdc);
-        SendDlgItemMessageA(w, 0x4dc, LB_RESETCONTENT, 0, 0);
-        SendDlgItemMessageA(w, 0x4dc, LB_SETHORIZONTALEXTENT, 0x7d0, 0);
-        g_10551ba8.m_0 = LOG_F_GetLogText(0);
-        if (g_10551ba8.m_0) {
-            g_10551ba8.First();
-            ED_FillLines(w, 0x4dc, &g_10551ba8, 0, -1, g_101fdae0);
-            if (g_101fdad8 == 1) {
-                CheckDlgButton(w, 0x419, 1);
-                ED_ScrollEnd(w);
-            } else {
-                CheckDlgButton(w, 0x419, 0);
-            }
-            SetDlgItemInt(w, 0x41c, g_101fdadc, FALSE);
-            if (g_101fdae0 == 1)
-                CheckRadioButton(w, 0x41d, 0x420, 0x420);
-            if (g_101fdae0 == 2)
-                CheckRadioButton(w, 0x41d, 0x420, 0x41f);
-            if (g_101fdae0 == 4)
-                CheckRadioButton(w, 0x41d, 0x420, 0x41e);
-            if (g_101fdae0 == 7)
-                CheckRadioButton(w, 0x41d, 0x420, 0x41d);
-        } else {
-            EnableWindow(GetDlgItem(w, 0x4dc), FALSE);
-            EnableWindow(GetDlgItem(w, 0x419), FALSE);
-            EnableWindow(GetDlgItem(w, 0x41c), FALSE);
-            EnableWindow(GetDlgItem(w, 0x420), FALSE);
-            EnableWindow(GetDlgItem(w, 0x41f), FALSE);
-            EnableWindow(GetDlgItem(w, 0x41e), FALSE);
-            EnableWindow(GetDlgItem(w, 0x41d), FALSE);
-        }
-        SetFocus(GetDlgItem(w, 0x4dc));
+        ED_Init8(w);
         break;
     case WM_DESTROY:
         KillTimer(w, 0x64);
-        g_10551ba8.First();
+        ED_First(&g_10551ba8);
         break;
     case WM_COMMAND:
         switch (LOWORD(wp)) {
@@ -123,24 +164,24 @@ BOOL CALLBACK ED_Dlg8(HWND w, UINT m, WPARAM wp, LPARAM lp)
             KillTimer(w, 0x64);
             SetTimer(w, 0x64, g_101fdadc, 0);
             break;
-        case 0x41d:
-            g_101fdae0 = 7;
-            ED_Refill(w);
-            break;
-        case 0x41e:
-            g_101fdae0 = 4;
-            ED_Refill(w);
-            break;
-        case 0x4dc:
-            SendDlgItemMessageA(w, 0x4dc, LB_SETSEL, 1, 0);
-            break;
         case 0x420:
             g_101fdae0 = 1;
-            ED_Refill(w);
+            ED_Refill8(w);
             break;
         case 0x41f:
             g_101fdae0 = 2;
-            ED_Refill(w);
+            ED_Refill8(w);
+            break;
+        case 0x41e:
+            g_101fdae0 = 4;
+            ED_Refill8(w);
+            break;
+        case 0x41d:
+            g_101fdae0 = 7;
+            ED_Refill8(w);
+            break;
+        case 0x4dc:
+            SendDlgItemMessageA(w, 0x4dc, LB_SETSEL, 1, 0);
             break;
         }
         break;
@@ -148,9 +189,9 @@ BOOL CALLBACK ED_Dlg8(HWND w, UINT m, WPARAM wp, LPARAM lp)
         char *t = LOG_F_GetLogText(1);
         if (t) {
             int last = g_10551ba8.m_8;
-            g_10551ba8.m_0 = t;
-            g_10551ba8.First();
-            ED_FillLines(w, 0x4dc, &g_10551ba8, last + 1, -1, g_101fdae0);
+            ED_SetText(&g_10551ba8, t);
+            last++;
+            ED_FillLines(w, 0x4dc, &g_10551ba8, last, -1, g_101fdae0);
             if (g_101fdad8 == 1)
                 ED_ScrollEnd(w);
         }

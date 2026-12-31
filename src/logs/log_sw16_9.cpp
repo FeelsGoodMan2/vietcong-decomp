@@ -162,7 +162,7 @@ unsigned long BF_GetFileSourceBF(void *f, unsigned short *buf, unsigned long *le
     return 0x1000000a;
 }
 
-// STUB: LOGS 0x1001a7a0 layout of the shared return 0
+// FUNCTION: LOGS 0x1001a7a0
 unsigned long BF_FileRead(void *f, void *buf, unsigned long n)
 {
     if (!buf || !n)
@@ -178,7 +178,7 @@ unsigned long BF_FileRead(void *f, void *buf, unsigned long n)
             return 0;
     }
     unsigned long got;
-retry:
+    while (1) {
         if (LOG_1012f350(p->m_f, p->m_base + p->m_pos, 0) == p->m_base + p->m_pos) {
             switch (p->m_mode) {
             case 2: {
@@ -203,14 +203,13 @@ retry:
             }
             p->m_pos += got;
             if (got)
-                goto done;
+                break;
         }
         if (!g_10241084)
             return 0;
-        if (MessageBoxA(0, 0, "File not found!", 0x2005) == IDRETRY)
-            goto retry;
-        return 0;
-done:
+        if (MessageBoxA(0, 0, "File not found!", 0x2005) != IDRETRY)
+            return 0;
+    }
     return got;
 }
 

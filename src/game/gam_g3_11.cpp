@@ -348,7 +348,7 @@ void ED_LocateSelected(unsigned long mode)
     }
 }
 
-// STUB: GAME 0x10091080 1-insn scheduling of g_106a2cb0 load vs strcat (98.4%)
+// FUNCTION: GAME 0x10091080
 int GAM_ED_SCN2_Import()
 {
     char path[0x200];
@@ -446,7 +446,7 @@ int GAM_ED_SCN2_Import()
             len--;
         }
         char *base = &path[len];
-        strcat(base, " import group");
+        strcat(&path[len], " import group");
         s_ED_group *grp = &g_106a2cb4[g_106a2cb0++];
         if (strlen(base) >= 0x20)
             base[0x1f] = 0;

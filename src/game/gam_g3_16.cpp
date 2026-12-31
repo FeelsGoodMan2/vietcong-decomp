@@ -338,36 +338,62 @@ static __forceinline HTREEITEM ED_InsertTreeItem16(HWND tree, HTREEITEM parent, 
     return (HTREEITEM)SendMessageA(tree, TVM_INSERTITEMA, 0, (LPARAM)&tvis);
 }
 
-// STUB: GAME 0x10053600 41.0% HeapAlloc register caching and inline free loop layout
+static __forceinline HTREEITEM ED_InsertItemRef(HWND tree, HTREEITEM parent, HTREEITEM after, char *text, const int &img)
+{
+    TVINSERTSTRUCTA tvis;
+    tvis.hParent = parent;
+    tvis.hInsertAfter = after;
+    tvis.item.mask = TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
+    tvis.item.pszText = text;
+    tvis.item.cchTextMax = lstrlenA(text);
+    tvis.item.iSelectedImage = tvis.item.iImage = img;
+    return (HTREEITEM)SendMessageA(tree, TVM_INSERTITEMA, 0, (LPARAM)&tvis);
+}
+
+static __forceinline s_ED_tree *ED_NewDirNode(const char *name)
+{
+    s_ED_tree *n = (s_ED_tree *)HeapAlloc(g_1077774c, 0, sizeof(s_ED_tree));
+    n->m_name = (char *)HeapAlloc(g_1077774c, 0, strlen(name) + 1);
+    strcpy(n->m_name, name);
+    n->m_isDir = 1;
+    n->m_sib = 0;
+    n->m_child = 0;
+    return n;
+}
+
+static __forceinline s_ED_tree *ED_DropTree(s_ED_tree *n)
+{
+    while (n) {
+        s_ED_tree *cur = n;
+        n = n->m_sib;
+        if (cur->m_child)
+            GAM_FreeLNodes(cur->m_child);
+        if (cur->m_name) {
+            HeapFree(g_1077774c, 0, cur->m_name);
+            cur->m_name = 0;
+        }
+        if (cur)
+            HeapFree(g_1077774c, 0, cur);
+    }
+    return n;
+}
+
+// FUNCTION: GAME 0x10053600
 int GAM_10053600(HWND tree, char *cacheFile, char *dir, int addSpecial)
 {
     SendMessageA(tree, TVM_DELETEITEM, 0, (LPARAM)TVI_ROOT);
 
     s_ED_tree *root = GAM_LoadLNodes(cacheFile);
     if (!root) {
-        s_ED_tree *pkg = (s_ED_tree *)HeapAlloc(g_1077774c, 0, sizeof(s_ED_tree));
-        pkg->m_name = (char *)HeapAlloc(g_1077774c, 0, strlen("Package") + 1);
-        strcpy(pkg->m_name, "Package");
-        pkg->m_isDir = 1;
-        pkg->m_sib = 0;
-        pkg->m_child = 0;
+        s_ED_tree *pkg = ED_NewDirNode("Package");
         pkg->m_child = GAM_10054150(dir, "*.bes");
-        if (!pkg->m_child) {
-            ED_FreeTree16(pkg);
-            pkg = 0;
-        }
+        if (!pkg->m_child)
+            pkg = ED_DropTree(pkg);
 
-        s_ED_tree *prog = (s_ED_tree *)HeapAlloc(g_1077774c, 0, sizeof(s_ED_tree));
-        prog->m_name = (char *)HeapAlloc(g_1077774c, 0, strlen("Progress") + 1);
-        strcpy(prog->m_name, "Progress");
-        prog->m_isDir = 1;
-        prog->m_sib = 0;
-        prog->m_child = 0;
+        s_ED_tree *prog = ED_NewDirNode("Progress");
         prog->m_child = ED_ScanDir(dir, "*.*");
-        if (!prog->m_child) {
-            ED_FreeTree16(prog);
-            prog = 0;
-        }
+        if (!prog->m_child)
+            prog = ED_DropTree(prog);
 
         root = GAM_TreeMerge(pkg, prog);
         if (root)
@@ -376,32 +402,42 @@ int GAM_10053600(HWND tree, char *cacheFile, char *dir, int addSpecial)
 
     if (root) {
         ED_TreeFill(root, tree, 0);
-        ED_FreeTree16(root);
+        ED_DropTree(root);
     }
 
     if (addSpecial == 1) {
-        HTREEITEM sp = ED_InsertTreeItem16(tree, 0, TVI_FIRST, "special objects", g_106aa0c0);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "light", g_1022ce74);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "scripting helper", g_1054eecc);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "fauna", g_102536f4);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "player", g_106ab3b0);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "event", g_1054c328);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "dummy", g_1054bb14);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "sound switch", g_10393a18);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "way point", g_106a5298);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "MP helper", g_10395304);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "Recovery point", g_1023027c);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "Spectator camera", g_103a57f0);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "level item", g_106aa0bc);
-        ED_InsertTreeItem16(tree, sp, TVI_SORT, "Northstar", g_1054c330);
+        HTREEITEM sp = ED_InsertItemRef(tree, 0, TVI_FIRST, "special objects", g_106aa0c0);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "light", g_1022ce74);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "scripting helper", g_1054eecc);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "fauna", g_102536f4);
+        {
+            TVINSERTSTRUCTA tvis;
+            tvis.hParent = sp;
+            tvis.hInsertAfter = TVI_SORT;
+            tvis.item.mask = TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
+            tvis.item.pszText = "player";
+            tvis.item.cchTextMax = lstrlenA("player");
+            tvis.item.iSelectedImage = g_106ab3b0;
+            tvis.item.iImage = g_106ab3b0;
+            SendMessageA(tree, TVM_INSERTITEMA, 0, (LPARAM)&tvis);
+        }
+        ED_InsertItemRef(tree, sp, TVI_SORT, "event", g_1054c328);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "dummy", g_1054bb14);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "sound switch", g_10393a18);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "way point", g_106a5298);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "MP helper", g_10395304);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "Recovery point", g_1023027c);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "Spectator camera", g_103a57f0);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "level item", g_106aa0bc);
+        ED_InsertItemRef(tree, sp, TVI_SORT, "Northstar", g_1054c330);
     }
 
     if (g_10778474[0]) {
-        HTREEITEM cur = ED_InsertTreeItem16(tree, 0, TVI_FIRST, "current level", g_10253268);
+        HTREEITEM cur = ED_InsertItemRef(tree, 0, TVI_FIRST, "current level", g_10253268);
         s_ED_tree *lvl = ED_ScanDir(g_10778474, "*.*");
         if (lvl) {
             ED_TreeFill(lvl, tree, cur);
-            ED_FreeTree16(lvl);
+            ED_DropTree(lvl);
         }
     }
 

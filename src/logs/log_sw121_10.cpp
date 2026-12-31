@@ -209,13 +209,40 @@ static __forceinline s_SPO_occDesign *DesignNew()
     return (s_SPO_occDesign *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SPO_occDesign));
 }
 
-// STUB: LOGS 0x100fbcf0 register allocation
+static __forceinline s_SPO_item *SectorAddItem(I3D_obj *key, s_SPO_sector *sec, s_SPO_tmpl *t, void *ref)
+{
+    g_10ff77ac = 0;
+    if (!LOG_100019c0(&g_10ff7748, &key, 0)) {
+        g_10ff77ac = LOG_10103840(key, t, ref);
+        if (!g_10ff77ac)
+            return g_10ff77ac;
+        LOG_10001370(&g_10ff7748, &key, g_10ff77ac);
+    }
+    return LOG_10103aa0(sec, g_10ff77ac);
+}
+
+static __forceinline void SectorsAddAll(I3D_obj *o)
+{
+    for (s_SPO_secList *l = o->m_sec; l; l = l->m_next)
+        o->m_design->m_item = SectorAddItem(o, l->m_sector,o->m_design->m_tmpl, &o->m_design->m_ref);
+}
+
+static __forceinline void DesignDelete(I3D_obj *o)
+{
+    TmplRelease(o->m_design->m_tmpl);
+    if (o->m_design->m_pos)
+        POS_ReleaseIn(o->m_design->m_pos, &o->m_design->m_link);
+    BES_FREE(o->m_design);
+    o->m_design = 0;
+}
+
+// FUNCTION: LOGS 0x100fbcf0
 void COM_SPO_UpdateOccludingDesign(I3D_obj *o)
 {
     if (!o->m_sec) {
         if (!o->m_design)
             return;
-        DesignFree(o);
+        DesignDelete(o);
         return;
     }
     switch ((o->m_flags >> 22) & 3) {
@@ -226,17 +253,22 @@ void COM_SPO_UpdateOccludingDesign(I3D_obj *o)
                 COM_message("Error[%s][%d]:Out of memory", "D:\\PTEN\\src\\com_secscene.cpp", 0x449);
                 return;
             }
+            o->m_design->m_type = 1;
+            BoxTmpl(o);
+            DesignLink(o);
+            o->m_design->m_18 = 1;
+            SectorsAddAll(o);
         } else {
             if (o->m_design->m_type == 1)
                 return;
             SectorsRemove(o);
             TmplRelease(o->m_design->m_tmpl);
+            o->m_design->m_type = 1;
+            BoxTmpl(o);
+            DesignLink(o);
+            o->m_design->m_18 = 1;
+            SectorsAddAll(o);
         }
-        o->m_design->m_type = 1;
-        BoxTmpl(o);
-        DesignLink(o);
-        o->m_design->m_18 = 1;
-        SectorsAdd(o);
         break;
     case 2:
         if (!o->m_design) {
@@ -245,23 +277,28 @@ void COM_SPO_UpdateOccludingDesign(I3D_obj *o)
                 COM_message("Error[%s][%d]:Out of memory", "D:\\PTEN\\src\\com_secscene.cpp", 0x474);
                 return;
             }
+            o->m_design->m_type = 2;
+            o->m_design->m_tmpl = (s_SPO_tmpl *)LOG_100fbc60((s_SPO_occBox *)o);
+            DesignLink(o);
+            o->m_design->m_18 = 0;
+            SectorsAddAll(o);
         } else {
             if (o->m_design->m_type == 2)
                 return;
             SectorsRemove(o);
             TmplRelease(o->m_design->m_tmpl);
+            o->m_design->m_type = 2;
+            o->m_design->m_tmpl = (s_SPO_tmpl *)LOG_100fbc60((s_SPO_occBox *)o);
+            DesignLink(o);
+            o->m_design->m_18 = 0;
+            SectorsAddAll(o);
         }
-        o->m_design->m_type = 2;
-        o->m_design->m_tmpl = (s_SPO_tmpl *)LOG_100fbc60((s_SPO_occBox *)o);
-        DesignLink(o);
-        o->m_design->m_18 = 0;
-        SectorsAdd(o);
         break;
     default:
         if (!o->m_design)
             return;
         SectorsRemove(o);
-        DesignFree(o);
+        DesignDelete(o);
         break;
     }
 }

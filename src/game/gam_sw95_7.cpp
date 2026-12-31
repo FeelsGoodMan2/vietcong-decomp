@@ -84,7 +84,7 @@ public:
 
 #define REG(name, field) GAM_RegQuery(k, name, (BYTE *)&field, 4)
 
-// STUB: GAME 0x100f43b0 registers and stack slots of the list loops
+// FUNCTION: GAME 0x100f43b0
 void c_GAM_mpWnd::Func_100f43b0()
 {
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings()");
@@ -107,6 +107,7 @@ void c_GAM_mpWnd::Func_100f43b0()
     }
     GAM_GetRegistryPath(g_1071c788, "Multiplayer");
     HKEY k = GAM_RegOpen(g_1071c788);
+    DWORD size;
     if (k) {
         GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - loading from registry");
         REG("Use filters", m_48c);
@@ -127,17 +128,15 @@ void c_GAM_mpWnd::Func_100f43b0()
             REG("Sort column LAN", m_4d4);
             REG("Sort direction LAN", m_4d8);
         }
-        DWORD size;
         if (!GAM_RegQuerySize(k, "Filter GameMode", &size)) {
             GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - MM_SL2_REG_FGAMEMODE (%d)", size);
             m_49c = (unsigned short *)HeapAlloc(g_1077774c, 0, size);
             GAM_RegQuery(k, "Filter GameMode", (BYTE *)m_49c, size);
-            GAM_RegClose(k);
         } else {
             m_49c = (unsigned short *)HeapAlloc(g_1077774c, 0, 2);
             *m_49c = 0;
-            GAM_RegClose(k);
         }
+        GAM_RegClose(k);
     } else {
         GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - invalid registry");
         m_49c = (unsigned short *)HeapAlloc(g_1077774c, 0, 2);
@@ -190,9 +189,15 @@ void c_GAM_mpWnd::Func_100f43b0()
         m_498 = 10000;
     }
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - FilterDedicated");
-    m_29c->SetMode(m_4a0 ? 1 : 0);
+    if (m_4a0)
+        m_29c->SetMode(1);
+    else
+        m_29c->SetMode(0);
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - FilterServerFull");
-    m_2a0->SetMode(m_4a4 ? 1 : 0);
+    if (m_4a4)
+        m_2a0->SetMode(1);
+    else
+        m_2a0->SetMode(0);
     if (m_2a4) {
         GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - FilterFavourites");
         if (m_4a8)
@@ -203,17 +208,26 @@ void c_GAM_mpWnd::Func_100f43b0()
         m_4a8 = 0;
     }
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - FilterVietnamMode");
-    m_2a8->SetMode(m_4ac ? 1 : 0);
+    if (m_4ac)
+        m_2a8->SetMode(1);
+    else
+        m_2a8->SetMode(0);
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - FilterVersion");
-    m_2ac->SetMode(m_4b0 ? 1 : 0);
+    if (m_4b0)
+        m_2ac->SetMode(1);
+    else
+        m_2ac->SetMode(0);
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - NoPassword");
-    m_2b0->SetMode(m_4b4 ? 1 : 0);
+    if (m_4b4)
+        m_2b0->SetMode(1);
+    else
+        m_2b0->SetMode(0);
     GAM_MMLog("c_MM_ServerList2::iP1LoadFilterSettings() - CheckBoxes completed");
 
     // the game types of all maps, each name once
     unsigned int sel = 0xeeeeeeee;
-    unsigned int cnt = 0;
     unsigned int num2 = 0;
+    unsigned int cnt = 0;
     GAM_HashCount(g_1071cba4, &cnt);
     unsigned int i, j, n;
     for (i = 0; i < cnt; i++) {
@@ -233,7 +247,7 @@ void c_GAM_mpWnd::Func_100f43b0()
                     for (n = 0; n < num2; n++) {
                         if (!GAM_WcsCmp(name, (unsigned short *)m_28c->GetData(n))) {
                             found = 1;
-                            break;
+                            n = num2;
                         }
                     }
                     if (!found) {

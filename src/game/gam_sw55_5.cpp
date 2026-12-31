@@ -85,14 +85,6 @@ public:
     c_GAM_table *m_2e4;             // +0x2e4
 };
 
-static inline int GAM_KeyLocked(int id)
-{
-    for (s_GAM_keyDef *k = g_101e8a30; k->m_00; k++)
-        if (k->m_00 == id && (k->m_04 & 0x1000))
-            return 1;
-    return 0;
-}
-
 static inline int GAM_KeyIndex(int id)
 {
     for (int k = 0; g_101e8a30[k].m_00; k++)
@@ -116,7 +108,15 @@ static inline int GAM_KeyIndex(int id)
             found = m_2b8[i].m_id;                                  \
     }
 
-// STUB: GAME 0x101094f0 three bytes, one constant/register
+static __forceinline int GAM_KeyLocked(int id)
+{
+    for (int k = 0; g_101e8a30[k].m_00; k++)
+        if (g_101e8a30[k].m_00 == id && (g_101e8a30[k].m_04 & 0x1000))
+            return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101094f0
 int c_GAM_dlgCtl::Func_101094f0(unsigned int a, int b)
 {
     s_GAM_cell cell;

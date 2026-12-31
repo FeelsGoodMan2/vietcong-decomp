@@ -370,7 +370,12 @@ void c_ED_ent_list::MarkSel()
     }
 }
 
-// STUB: GAME 0x10046d10 ebx/ebp swap of the two cached imports
+static __forceinline void ED_IfbDone(parsed_buffer_t *b)
+{
+    COM_IFB_Release(b);
+}
+
+// FUNCTION: GAME 0x10046d10
 void c_ED_ent_list::CloneSel()
 {
     int id, ok;
@@ -387,7 +392,7 @@ void c_ED_ent_list::CloneSel()
                     if (COM_IFB_Init(&b, "dev\\editor\\spec_camera.ini") == 1) {
                         int *p = g_1022fc70.m_24[id]->m_8->m_80;
                         ok = ED_LoadSpecCam(*p, &b, 0);
-                        COM_IFB_Release(&b);
+                        ED_IfbDone(&b);
                         if (ok)
                             break;
                     }
@@ -399,7 +404,7 @@ void c_ED_ent_list::CloneSel()
                     if (COM_IFB_Init(&b, "dev\\editor\\respawn_points.ini") == 1) {
                         int *p = g_1022fc70.m_24[id]->m_8->m_80;
                         ok = ED_LoadRespawn(p, &b, 0);
-                        COM_IFB_Release(&b);
+                        ED_IfbDone(&b);
                         if (ok)
                             break;
                     }
@@ -411,7 +416,7 @@ void c_ED_ent_list::CloneSel()
                     if (COM_IFB_Init(&b, "dev\\editor\\mp_helpers.ini") == 1) {
                         int *p = g_1022fc70.m_24[id]->m_8->m_80;
                         ok = ED_LoadHelper(p[0] - 1, p[1] - 1, &b, 0, 0);
-                        COM_IFB_Release(&b);
+                        ED_IfbDone(&b);
                         if (ok)
                             break;
                     }

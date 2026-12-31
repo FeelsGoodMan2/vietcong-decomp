@@ -110,15 +110,17 @@ inline void GAM_SrvShowHistory88(HWND hwnd)
     SendMessageA(GetDlgItem(hwnd, 0x41c), WM_KEYDOWN, VK_END, 0);
 }
 
-// STUB: GAME 0x10140090 full logic, frame 0x708 vs 0x7a0 (local slots overlap differently)
+// FUNCTION: GAME 0x10140090
 BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
+    char title[256];
     switch (msg) {
     case WM_SETFOCUS:
         SetFocus(GetDlgItem(hwnd, 0x41c));
         return TRUE;
     case WM_SIZE:
-        if (wp == SIZE_MINIMIZED) {
+        switch (wp) {
+        case SIZE_MINIMIZED: {
             CNS_Close(1);
             GAM_Tray88(NIM_ADD, hwnd, 0, 0);
             if (!g_1079ca74)
@@ -138,6 +140,8 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             if (icon)
                 DestroyIcon(icon);
             ShowWindow(hwnd, SW_HIDE);
+            break;
+        }
         }
         break;
     case WM_DESTROY:
@@ -153,10 +157,9 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         GAM_SrvDlgText(0, UNI_AnsiToUniBuf("", 0));
         GAM_SrvDlgText(1, UNI_AnsiToUniBuf("Loading scene", 0));
         GAM_SrvDlgText(2, UNI_AnsiToUniBuf("", 0));
+        unsigned int ver = g_1020da5c;
         SendDlgItemMessageA(hwnd, 0x4dc, LB_SETHORIZONTALEXTENT, 0x320, 0);
-        char title[256];
-        sprintf(title, "Vietcong v%d.%02d : %s : %d", (unsigned int)g_1020da5c / 100,
-                (unsigned int)g_1020da5c % 100, (char *)g_107bdcd8, g_10777db0);
+        sprintf(title, "Vietcong v%d.%02d : %s : %d", ver / 100, ver % 100, (char *)g_107bdcd8, g_10777db0);
         SetWindowTextA(hwnd, title);
         CNS_Open(0);
         SendDlgItemMessageA(hwnd, 0x4dc, LB_RESETCONTENT, 0, 0);
@@ -174,7 +177,7 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         int n = SendDlgItemMessageA(hwnd, 0x4dc, LB_GETCOUNT, 0, 0) - 1;
         if (n > 0x62) {
             trimmed = 1;
-            for (int k = n - 0x62; k; k--)
+            for (; n > 0x62; n--)
                 SendDlgItemMessageA(hwnd, 0x4dc, LB_DELETESTRING, 0, 0);
         }
         while (CNS_GetHistoryline(g_10779348, g_1079690c, 200) < 0)
@@ -207,6 +210,13 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             DestroyWindow(hwnd);
             g_10797dd0 = 0;
             break;
+        case 0x9df3:
+            CNS_Close(1);
+            GAM_Tray88(NIM_DELETE, hwnd, 0, 0);
+            g_1079ca70 = 2;
+            DestroyWindow(hwnd);
+            g_10797dd0 = 0;
+            break;
         case 0x9df2:
             GAM_SrvRestore88(hwnd);
             CNS_Open(0);
@@ -217,12 +227,20 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                 g_10779348++;
             }
             break;
-        case 0x9df3:
-            CNS_Close(1);
-            GAM_Tray88(NIM_DELETE, hwnd, 0, 0);
-            g_1079ca70 = 2;
-            DestroyWindow(hwnd);
-            g_10797dd0 = 0;
+        }
+        break;
+    case 0x464:
+        switch (lp) {
+        case WM_RBUTTONUP: {
+            HMENU menu = GetSubMenu(LoadMenuA(g_1077748c->GetInstance(), (LPCSTR)0xb5), 0);
+            POINT pt;
+            GetCursorPos(&pt);
+            SetForegroundWindow(hwnd);
+            TrackPopupMenu(menu, 0, pt.x, pt.y, 0, hwnd, 0);
+            break;
+        }
+        case WM_LBUTTONUP:
+            GAM_SrvRestore88(hwnd);
             break;
         }
         break;
@@ -237,10 +255,10 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             GAM_SrvShowHistory88(hwnd);
         break;
     case 0x403:
-        if (CNS_HistoryCmdCrsNext())
-            GAM_SrvShowHistory88(hwnd);
-        else
+        if (!CNS_HistoryCmdCrsNext())
             SetWindowTextA(GetDlgItem(hwnd, 0x41c), "");
+        else
+            GAM_SrvShowHistory88(hwnd);
         break;
     case 0x404:
         SendDlgItemMessageA(hwnd, 0x4dc, LB_SETCURSEL, 0, 0);
@@ -258,21 +276,6 @@ BOOL CALLBACK GAM_10140090(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         SendDlgItemMessageA(hwnd, 0x4dc, LB_SETCURSEL, g_107965d0, 0);
         break;
     }
-    case 0x464:
-        switch (lp) {
-        case WM_LBUTTONUP:
-            GAM_SrvRestore88(hwnd);
-            break;
-        case WM_RBUTTONUP: {
-            HMENU menu = GetSubMenu(LoadMenuA(g_1077748c->GetInstance(), (LPCSTR)0xb5), 0);
-            POINT pt;
-            GetCursorPos(&pt);
-            SetForegroundWindow(hwnd);
-            TrackPopupMenu(menu, 0, pt.x, pt.y, 0, hwnd, 0);
-            break;
-        }
-        }
-        break;
     }
     return FALSE;
 }
