@@ -55,7 +55,7 @@ struct s_Vtx94 {
     ulong m_color;
 };
 
-static __forceinline c_Vector3 Add94(const c_Vector3 &a, c_Vector3 b)
+static __forceinline c_Vector3 Add94(c_Vector3 a, c_Vector3 b)
 {
     c_Vector3 r;
     r.x = a.x + b.x;
@@ -82,7 +82,7 @@ static __forceinline c_Vector3 Mul94(const c_Vector3 &a, float f)
     return r;
 }
 
-// STUB: LOGS 0x10010940 temporaries of the vector sums are laid out differently
+// FUNCTION: LOGS 0x10010940
 void LOG_10010940(c_LogNode *nod)
 {
     nod->M_100087b0();
@@ -92,9 +92,7 @@ void LOG_10010940(c_LogNode *nod)
 
     for (unsigned int i = 0; i < 6; i++) {
         c_Vector3 dir;
-        dir.x = 0.0f;
-        dir.y = 0.0f;
-        dir.z = 0.0f;
+        memset(&dir, 0, sizeof(dir));
         c_Vector3 side[2];
         memset(side, 0, sizeof(side));
         switch (i) {
@@ -130,29 +128,20 @@ void LOG_10010940(c_LogNode *nod)
         v[n].m_color = 0xffbb00bb;
         n++;
 
-        float t = 0.5f;
-        do {
-            s_Vtx94 *p = &v[n];
-            n += 4;
-            for (int k = 0; k < 2; k++, p += 2) {
+        for (float t = 0.5f; t < 3.1f; t += 0.5f) {
+            for (int k = 0; k < 2; k++) {
                 if (fmod(t, 1.0) > 0.1f) {
-                    c_Vector3 h = Mul94(side[k], 0.5f);
-                    c_Vector3 d = Mul94(dir, t);
-                    p[0].m_p = Add94(Add94(pos, d), h);
-                    p[1].m_p = Minus94(Add94(pos, d), h);
-                    p[1].m_color = 0xb0bb00bb;
-                    p[0].m_color = 0xb0bb00bb;
+                    v[n].m_p = Add94(Add94(pos, Mul94(dir, t)), Mul94(side[k], 0.5f));
+                    v[n + 1].m_p = Minus94(Add94(pos, Mul94(dir, t)), Mul94(side[k], 0.5f));
+                    v[n].m_color = v[n + 1].m_color = 0xb0bb00bb;
                 } else {
-                    c_Vector3 s = side[k];
-                    c_Vector3 d = Mul94(dir, t);
-                    p[0].m_p = Add94(s, Add94(pos, d));
-                    p[1].m_p = Add94(pos, d).Sub(side[k]);
-                    p[1].m_color = 0xffbb00bb;
-                    p[0].m_color = 0xffbb00bb;
+                    v[n].m_p = Add94(Add94(pos, Mul94(dir, t)), side[k]);
+                    v[n + 1].m_p = Add94(pos, Mul94(dir, t)).Sub(side[k]);
+                    v[n].m_color = v[n + 1].m_color = 0xffbb00bb;
                 }
+                n += 2;
             }
-            t += 0.5f;
-        } while (t < 3.1f);
+        }
     }
     g_1036f8a0->SetWorldMatrix(0);
     g_1036f8a0->DrawPrim(v, (unsigned int)n >> 1, 0x42, 2, 0, 6, 1, 1);
