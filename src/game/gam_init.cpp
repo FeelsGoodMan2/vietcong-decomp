@@ -217,11 +217,57 @@ static const s_GAM_srvOpt s_srvOpts[38] = {
     { "Restart map voting", 0, 0, 1, 1, 0x1c4 },
 };
 
-// STUB: GAME 0x100f8430 copies a table, the original stores field by field
+static __forceinline void SetOpt(int i, const char *name, int type, int mn, int mx, int def, int off)
+{
+    g_102065d0[i].m_name = name;
+    g_102065d0[i].m_type = type;
+    g_102065d0[i].m_min = mn;
+    g_102065d0[i].m_max = mx;
+    g_102065d0[i].m_def = def;
+    g_102065d0[i].m_off = off;
+}
+
+// FUNCTION: GAME 0x100f8430
 void GAM_InitSrvOpts()
 {
-    for (int i = 0; i < 38; i++)
-        g_102065d0[i] = s_srvOpts[i];
+    g_102065d0[0].m_off = 0x0;
+    SetOpt(1, "Auto balanced teams", 0, 0, 1, 0, 0x8);
+    SetOpt(2, "Maximum players", 0, 2, 64, 32, 0x2c);
+    SetOpt(3, "Enemy camera", 0, 0, 1, 0, 0x4);
+    SetOpt(4, "Dedicated server", 0, 0, 1, 0, 0xc);
+    SetOpt(5, "Internet game", 0, 0, 1, 1, 0x10);
+    SetOpt(6, "Hide server IP", 0, 0, 1, 0, 0x14);
+    SetOpt(7, "Port number", 0, 2000, 32767, 5425, 0x28);
+    SetOpt(8, "Cooperative difficulty", 0, 0, 4, 1, 0x160);
+    SetOpt(9, "Player respawn method", 0, 0, 100, 60, 0x164);
+    SetOpt(10, "Weapon respawn limit", 0, 0, 100, 30, 0x168);
+    SetOpt(11, "Soldiers", 0, -1, 100, -1, 0x190);
+    SetOpt(12, "Engineers", 0, -1, 100, -1, 0x194);
+    SetOpt(13, "Medics", 0, -1, 100, -1, 0x198);
+    SetOpt(14, "Snipers", 0, -1, 100, -1, 0x19c);
+    SetOpt(15, "Radiomans", 0, -1, 100, -1, 0x1a0);
+    SetOpt(16, "MachineGunners", 0, -1, 100, -1, 0x1a4);
+    SetOpt(17, "ATG mission time", 0, 2, 10, 5, 0x180);
+    SetOpt(18, "TT mission time", 0, 0, 30, 0, 0x184);
+    SetOpt(19, "TT respawn time", 0, 0, 60, 0, 0x188);
+    SetOpt(20, "CTF respawn time", 0, 0, 60, 0, 0x18c);
+    SetOpt(21, "Immortality after respawn", 0, 2, 10, 3, 0x24);
+    SetOpt(22, "Vietnam mode", 0, 0, 1, 0, 0x18);
+    SetOpt(23, "Vietnam chat mode", 0, 0, 1, 0, 0x1c);
+    SetOpt(24, "Ammo boxes", 0, 0, 1, 1, 0x20);
+    SetOpt(25, "Team kill", 1, 2, 5, 3, 0x16c);
+    SetOpt(26, "Team kill ban", 0, 0, 200, 6, 0x170);
+    SetOpt(27, "Ping kick", 1, 50, 750, 0, 0x174);
+    SetOpt(28, "Idle player kick", 1, 2, 20, 10, 0x178);
+    SetOpt(29, "Team booby trap", 0, 0, 1, 1, 0x17c);
+    SetOpt(30, "Hradba enable", 0, 0, 1, 1, 0x1a8);
+    SetOpt(31, "Hradba auto update", 0, 0, 1, 1, 0x1ac);
+    SetOpt(32, "Hradba upload limit", 0, 1, 64, 5, 0x1b0);
+    SetOpt(33, "User-map enable", 0, 0, 1, 1, 0x1b4);
+    SetOpt(34, "User-map upload limit", 0, 5, 256, 10, 0x1b8);
+    SetOpt(35, "Voice chat", 0, 0, 2, 0, 0x1bc);
+    SetOpt(36, "Change map voting", 0, 0, 1, 1, 0x1c0);
+    SetOpt(37, "Restart map voting", 0, 0, 1, 1, 0x1c4);
 }
 
 extern "C" void *__cdecl memset(void *dst, int c, unsigned int n);

@@ -127,7 +127,13 @@ extern s_INP_UniControl g_10777c24[11], g_10777c50, g_10777c70[5];
 #define IS_LONG(u) ((float)INP_UC_GetStatusLong(&(u)) == 1.0f ? 1 : 0)
 #define IS_SHORT(u) ((float)INP_UC_GetStatusShort(&(u)) == 1.0f ? 1 : 0)
 
-// STUB: GAME 0x10175ef0 complete, register and block order differ
+static __forceinline s_GAM_wdef82 *WDef(c_GAM_player *p)
+{
+    s_GAM_wpn82 *w = p->GetWeapon();
+    return !w ? 0 : w->m_0;
+}
+
+// FUNCTION: GAME 0x10175ef0
 void GAM_GetInput(s_GAM_input *in, float dt)
 {
     unsigned int i;
@@ -225,7 +231,7 @@ void GAM_GetInput(s_GAM_input *in, float dt)
             }
             in->m_0 = 1.0f;
             if (g_1080d458->m_ca0 && g_1080d458->HasWeapon())
-                in->m_0 = g_1080d458->GetWeaponDef()->m_80;
+                in->m_0 = WDef(g_1080d458)->m_80;
             return;
         case 2:
             zoomOnly = 1;
@@ -260,7 +266,7 @@ void GAM_GetInput(s_GAM_input *in, float dt)
     }
     in->m_0 = 1.0f;
     if ((in->m_54 || g_1080d458->m_ca0) && g_1080d458->HasWeapon())
-        in->m_0 = g_1080d458->GetWeaponDef()->m_80;
+        in->m_0 = WDef(g_1080d458)->m_80;
     in->m_94 = INP_UC_GetStatusJustPressed(&g_10777c14);
     in->m_64 = INP_UC_GetStatusJustPressed(&g_10777be4);
     in->m_68 = INP_UC_GetStatusJustPressed(&g_10777be8);
@@ -271,6 +277,9 @@ void GAM_GetInput(s_GAM_input *in, float dt)
     in->m_a0 = IS_LONG(g_10777c18);
     switch (g_10777d28) {
     case 0:
+        in->m_70 = 0;
+        in->m_6c = 0;
+        break;
     case 1:
         in->m_70 = 0;
         in->m_6c = 0;
@@ -309,7 +318,7 @@ void GAM_GetInput(s_GAM_input *in, float dt)
 
     if (!REN_Get_REN_camera()->m_3c)
         return;
-    if (g_1080d458->HasWeapon() && (g_1080d458->GetWeaponDef()->m_7c & 2)) {
+    if (g_1080d458->HasWeapon() && (WDef(g_1080d458)->m_7c & 2)) {
         // this one does not fire under water
         if (in->m_78)
             SNDS_PlaySound(COM_SndExt_GetPlayer(4), 0xb06, COM_SndCtrl_Create(0, 0xe, 0), 0xe, 0, 0x80002000, 0, 0);

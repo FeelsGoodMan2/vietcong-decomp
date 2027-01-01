@@ -75,7 +75,7 @@ static __forceinline void RefreshVars(HWND h, int line)
     SendMessageA(list, LB_ADDSTRING, 0, (LPARAM)g_102411a0);
 }
 
-// STUB: LOGS 0x1001ef60 registers, tail merging
+// FUNCTION: LOGS 0x1001ef60
 BOOL CALLBACK LOG_1001ef60(HWND h, UINT msg, WPARAM w, LPARAM l)
 {
     switch (msg) {
@@ -123,17 +123,16 @@ BOOL CALLBACK LOG_1001ef60(HWND h, UINT msg, WPARAM w, LPARAM l)
                 int i;
                 for (i = 0; g_102411a8[i]; i++) {
                     g_102417dc[i] = g_102411a8[i];
-                    if (g_102411a8[i] == '|')
-                        goto bar;
+                    if (g_102411a8[i] == '|') {
+                        while (g_102417dc[i] == ' ' || g_102417dc[i] == '\t' || g_102417dc[i] == '|')
+                            i--;
+                        g_102417dc[i + 1] = 0;
+                        strcpy(g_102411a8, g_102417dc);
+                        goto done;
+                    }
                 }
                 g_102411a8[0] = 0;
-                if (0) {
-bar:
-                    while (g_102417dc[i] == ' ' || g_102417dc[i] == '\t' || g_102417dc[i] == '|')
-                        i--;
-                    g_102417dc[i + 1] = 0;
-                    strcpy(g_102411a8, g_102417dc);
-                }
+done:
                 if (LOG_1001e3f0(sel) >= sel && g_1106f940.M_1012de20(0))
                     break;
                 if (DialogBoxParamA(GetModuleHandleA(0), (char *)0x6a, h, LOG_1001e170, (LPARAM)g_102411a8) != 1)
@@ -306,7 +305,8 @@ bar:
     case WM_COMMAND:
         switch (LOWORD(w)) {
         case ID_VAR:
-            if (HIWORD(w) == LBN_SELCHANGE) {
+            switch (HIWORD(w)) {
+            case LBN_SELCHANGE:
                 if (SendDlgItemMessageA(h, ID_VAR, LB_GETSELCOUNT, 0, 0) > 0)
                     SendDlgItemMessageA(h, ID_VAR, LB_SETSEL, 0, SendDlgItemMessageA(h, ID_VAR, LB_GETCARETINDEX, 0, 0));
                 else
@@ -315,7 +315,8 @@ bar:
             }
             break;
         case ID_SRC:
-            if (HIWORD(w) == LBN_SELCHANGE) {
+            switch (HIWORD(w)) {
+            case LBN_SELCHANGE: {
                 LOG_1001e760(h);
                 int n = SendDlgItemMessageA(h, ID_SRC, LB_GETSELCOUNT, 0, 0);
                 if (n != g_1106f940.M_1012bbb0()) {
@@ -329,6 +330,8 @@ bar:
                     }
                     SendDlgItemMessageA(h, ID_SRC, LB_SETSEL, 0, i);
                 }
+                break;
+            }
             }
             break;
         }

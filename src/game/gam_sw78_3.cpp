@@ -120,7 +120,7 @@ public:
     cfg.m_c = val; \
     c->SetCfg(&cfg);
 
-// STUB: GAME 0x100fbff0 range field store order, logic complete
+// FUNCTION: GAME 0x100fbff0
 void c_GAM_w88f0::InitPass()
 {
     s_GAM_rangeCfg cfg;
@@ -128,7 +128,13 @@ void c_GAM_w88f0::InitPass()
     GAM_SETRANGE_HL(m_13c, g_102067d0, g_102067d4, m_3f8->m_24, 1);
     GAM_sprintf(buf, "%d", m_3f8->m_24);
     m_134->SetTextA(buf);
-    GAM_SETRANGE_HL(m_150, g_10206608, g_1020660c, m_3f8->m_2c, 1);
+    m_150->GetCfg(&cfg);
+    cfg.m_10 = 1;
+    cfg.m_8 = g_1020660c;
+    cfg.m_4 = g_10206608;
+    cfg.m_14 = 1;
+    cfg.m_c = m_3f8->m_2c;
+    m_150->SetCfg(&cfg);
     GAM_sprintf(buf, "%d", m_3f8->m_2c);
     m_164->SetTextA(buf);
     if (m_3fc == 0 || m_3fc == 1) {

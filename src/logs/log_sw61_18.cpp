@@ -39,71 +39,74 @@ struct I3D_CreateObjectProp {
     s_CreateGroup *m_group;     // +0x0c
 };
 
-// STUB: LOGS 0x10007450 register choice and stack layout
+// FUNCTION: LOGS 0x10007450
 void BES_CalculateBSphere(I3D_CreateObjectProp *p, ulong idx, c_Vector3 *centre,
                           float *radius, c_Bbox *box)
 {
-    c_Vector3 mn, mx;
-    mn.x = 1e10f;
-    mn.y = 1e10f;
-    mn.z = 1e10f;
-    mx.x = -1e10f;
-    mx.y = -1e10f;
-    mx.z = -1e10f;
+    float mnx, mny, mnz, mxx, mxy, mxz;
+    mnx = mny = mnz = 1e10f;
+    mxx = mxy = mxz = -1e10f;
     unsigned int i;
     for (i = 0; i < p->m_n; i++) {
         if (i == idx || idx == 0xffffffff) {
+            unsigned int step = p->m_group[i].m_stride >> 2;
             s_CreateGroup *g = &p->m_group[i];
-            unsigned int step = g->m_stride >> 2;
             float *v = g->m_vtx;
             for (unsigned int k = 0; k < g->m_nVtx; k++) {
-                if (mn.x > v[0])
-                    mn.x = v[0];
-                if (mx.x < v[0])
-                    mx.x = v[0];
-                if (mn.y > v[1])
-                    mn.y = v[1];
-                if (mx.y < v[1])
-                    mx.y = v[1];
-                if (mn.z > v[2])
-                    mn.z = v[2];
-                if (mx.z < v[2])
-                    mx.z = v[2];
+                float x = v[0];
+                if (mnx > x)
+                    mnx = x;
+                if (mxx < x)
+                    mxx = x;
+                float y = v[1];
+                if (mny > y)
+                    mny = y;
+                if (mxy < y)
+                    mxy = y;
+                float z = v[2];
+                if (mnz > z)
+                    mnz = z;
+                if (mxz < z)
+                    mxz = z;
                 v += step;
             }
         }
     }
     if (box) {
         s_Corners c;
-        c.v[0].Set(mn.x, mn.y, mn.z);
-        c.v[1].Set(mx.x, mn.y, mn.z);
-        c.v[2].Set(mx.x, mx.y, mn.z);
-        c.v[3].Set(mn.x, mx.y, mn.z);
-        c.v[4].Set(mn.x, mn.y, mx.z);
-        c.v[5].Set(mx.x, mn.y, mx.z);
-        c.v[6].Set(mx.x, mx.y, mx.z);
-        c.v[7].Set(mn.x, mx.y, mx.z);
+        c.v[0].Set(mnx, mny, mnz);
+        c.v[1].Set(mxx, mny, mnz);
+        c.v[2].Set(mxx, mxy, mnz);
+        c.v[3].Set(mnx, mxy, mnz);
+        c.v[4].Set(mnx, mny, mxz);
+        c.v[5].Set(mxx, mny, mxz);
+        c.v[6].Set(mxx, mxy, mxz);
+        c.v[7].Set(mnx, mxy, mxz);
         box->m_c = c;
         box->m_flags |= 4;
     }
-    c_Vector3 mid;
-    mid.x = (mx.x + mn.x) * 0.5f;
-    mid.y = (mx.y + mn.y) * 0.5f;
-    mid.z = (mx.z + mn.z) * 0.5f;
+    float cx = (mxx + mnx) * 0.5f;
+    float cy = (mxy + mny) * 0.5f;
+    float cz = (mxz + mnz) * 0.5f;
     float r2 = 0.0f;
     for (i = 0; i < p->m_n; i++) {
         if (i == idx || idx == 0xffffffff) {
+            unsigned int step = p->m_group[i].m_stride >> 2;
             s_CreateGroup *g = &p->m_group[i];
-            unsigned int step = g->m_stride >> 2;
             float *v = g->m_vtx;
             for (unsigned int k = 0; k < g->m_nVtx; k++) {
-                float d = (mid - *(c_Vector3 *)v).LengthSq();
+                float dx = cx - v[0];
+                float dy = cy - v[1];
+                float dz = cz - v[2];
+                float d = dz * dz + dy * dy + dx * dx;
                 if (d > r2)
                     r2 = d;
                 v += step;
             }
         }
     }
-    *centre = mid;
+    centre->x = cx;
+    centre->y = cy;
+    centre->z = cz;
     *radius = (float)sqrt(r2);
 }

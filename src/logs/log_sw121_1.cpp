@@ -43,7 +43,6 @@ struct s_I3D_LM_loaded {
     s_LM_tab **m_8;             // +0x08
     s_LM_tab **m_c;             // +0x0c
     unsigned int m_n;           // +0x10
-    s_I3D_LM_loaded() { m_0 = 0; m_4 = 0; m_8 = 0; m_c = 0; m_n = 0; }
 };
 
 extern HANDLE g_110cb9f0;
@@ -51,21 +50,22 @@ extern HANDLE g_110cb9f0;
 ulong BF_FileRead(void *f, void *buf, ulong n); // 0x1001a7a0
 void BF_FileClose(void *f); // 0x1001a2c0
 
-// STUB: LOGS 0x10083080 register allocation
+// FUNCTION: LOGS 0x10083080
 s_I3D_LM_loaded *LOG_10083080(void *f, unsigned int n, ulong id, unsigned __int64 key, void *a)
 {
     s_I3D_LM_loaded *l = new s_I3D_LM_loaded;
+    memset(l, 0, sizeof(*l));
     s_LM_tab **tabs = (s_LM_tab **)HeapAlloc(g_110cb9f0, 0, n * 4);
-    l->m_n = n;
     int total = 0;
+    l->m_n = n;
     unsigned int i;
     for (i = 0; i < n; i++) {
         ulong skip;
         BF_FileRead(f, &skip, 4);
         s_LM_tab *t = new s_LM_tab;
         t->m_i = i;
-        t->m_key = key;
         t->m_id = id;
+        t->m_key = key;
         tabs[i] = t;
         t->m_20 = a;
         BF_FileRead(f, &t->m_18, 4);
@@ -94,16 +94,16 @@ s_I3D_LM_loaded *LOG_10083080(void *f, unsigned int n, ulong id, unsigned __int6
     l->m_8 = (s_LM_tab **)HeapAlloc(g_110cb9f0, 0, total * 4);
     int k = 0;
     for (i = 0; i < n; i++) {
-        s_LM_page2 *p = tabs[i]->m_a;
-        for (unsigned int j = 0; j < tabs[i]->m_n; j++) {
-            l->m_8[k] = tabs[i];
+        s_LM_tab *t = tabs[i];
+        s_LM_page2 *p = t->m_a;
+        for (unsigned int j = 0; j < t->m_n; j++) {
+            l->m_8[k++] = tabs[i];
             uv->m_v[0] = p->m_x;
             uv->m_v[1] = p->m_y;
             uv->m_v[2] = p->m_ax + p->m_x;
             uv->m_v[3] = p->m_ay + p->m_y;
             uv->m_v[4] = p->m_bx + p->m_x;
             uv->m_v[5] = p->m_by + p->m_y;
-            k++;
             uv++;
             p++;
         }

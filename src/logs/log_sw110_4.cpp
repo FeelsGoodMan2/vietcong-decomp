@@ -352,7 +352,7 @@ static __forceinline void SND_FreeDef(s_SNDdef *d)
         HeapFree(g_110cb9f0, 0, d);
 }
 
-// STUB: LOGS 0x1011ce10 written from the disassembly
+// FUNCTION: LOGS 0x1011ce10
 int SNDS_ImportSoundDatabase(s_SNDS_ImportSound *s, ulong n, s_SNDS_ImportMSound *ms, ulong mn, char *dir, ulong flags)
 {
     if (!g_10ff8a6c)
@@ -394,7 +394,7 @@ int SNDS_ImportSoundDatabase(s_SNDS_ImportSound *s, ulong n, s_SNDS_ImportMSound
         s_SNDdef *d = (s_SNDdef *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SNDdef));
         if (!d)
             return 0;
-        memcpy(d, s, sizeof(s_SNDdef));
+        *d = *(s_SNDdef *)s;
         d->m_db = flags;
         d->m_time = 0;
         d->m_refs = 0;
@@ -428,18 +428,17 @@ int SNDS_ImportSoundDatabase(s_SNDS_ImportSound *s, ulong n, s_SNDS_ImportMSound
         g_10ff8788 = maxg;
     }
     for (i = 0; i < mn; i++) {
-        ulong k = ms->m_id;
-        s_SNDgroup *g = g_10ff80d8[k - 10000];
-        k -= 10000;
-        if (g) {
-            if (g->m_ids) {
-                HeapFree(g_110cb9f0, 0, g->m_ids);
-                g->m_ids = 0;
+        ulong k = ms->m_id - 10000;
+        if (g_10ff80d8[k]) {
+            s_SNDgroup *old = g_10ff80d8[k];
+            if (old->m_ids) {
+                HeapFree(g_110cb9f0, 0, old->m_ids);
+                old->m_ids = 0;
             }
-            if (g)
-                HeapFree(g_110cb9f0, 0, g);
+            if (old)
+                HeapFree(g_110cb9f0, 0, old);
         }
-        g = (s_SNDgroup *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SNDgroup));
+        s_SNDgroup *g = (s_SNDgroup *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SNDgroup));
         if (!g)
             return 0;
         memcpy(g, ms, 0x2c);
@@ -448,8 +447,8 @@ int SNDS_ImportSoundDatabase(s_SNDS_ImportSound *s, ulong n, s_SNDS_ImportMSound
         g->m_db = flags;
         g->m_14 = 0;
         g->m_1c = 0;
-        ms++;
         g_10ff80d8[k] = g;
+        ms++;
     }
     if (mn)
         LOG_10111b20(g_10ff80d8, g_10ff8788 + 1, g_10ff86f4);

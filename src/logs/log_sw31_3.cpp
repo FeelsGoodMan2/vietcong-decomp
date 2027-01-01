@@ -656,7 +656,7 @@ bool SCR_SaveScriptGlobals(int h, char *out, long *size)
     return false;
 }
 
-// STUB: LOGS 0x1012af20 inner loop variables spilled differently
+// FUNCTION: LOGS 0x1012af20
 long SCR_LoadScriptGlobals(int h, char *in)
 {
     int i, k, cnt, pos;
@@ -684,10 +684,12 @@ long SCR_LoadScriptGlobals(int h, char *in)
         i += strlen(buf + i) + 1;
         int ofs = GETINT(buf + i);
         i += 4;
-        pos = 0;
         int num = GETINT(buf + i);
         i += 4;
-        while (in[pos]) {
+        pos = 0;
+        while (1) {
+            if (!in[pos])
+                break;
             char *nm = in + pos;
             pos += strlen(in + pos) + 1;
             int n = GETINT(in + pos);
@@ -701,7 +703,9 @@ long SCR_LoadScriptGlobals(int h, char *in)
     }
     delete[] buf;
     pos = 0;
-    while (in[pos]) {
+    while (1) {
+        if (!in[pos])
+            break;
         pos += strlen(in + pos) + 1;
         pos += GETINT(in + pos) * 4 + 4;
     }

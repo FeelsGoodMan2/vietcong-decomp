@@ -251,7 +251,7 @@ int GAM_1016d660(int *out);                         // 0x1016d660
 void GAM_DrawFull();                                // 0x1011e420
 void GAM_1012e880(float dt);                        // 0x1012e880
 
-// STUB: GAME 0x10136b10 registers
+// FUNCTION: GAME 0x10136b10
 int GAM_DoTick(int active, int *quit)
 {
     if (g_10777fdc) {
@@ -594,29 +594,28 @@ int GAM_DoTick(int active, int *quit)
     }
     COM_EXCP_SetProc(0, 0x1f);
     switch (g_10779274) {
+    case 1:
+        if (COM_LDR_Check(g_10777714))
+            break;
+        g_10777644 += g_10777714;
+        if (g_10777644 >= 1.5f) {
+            g_10779274 = 0;
+            COM_LDR_Reinit(0, 0);
+            break;
+        }
+        COM_LDR_UpdTxt("Starting game ...");
+        if (g_10777644 <= 0.0f)
+            COM_RenderFacesOverScreen(0xff000000);
+        else if (g_10777644 < 1.0f)
+            COM_RenderFacesOverScreen((unsigned long)((1.0f - g_10777644) * 255.0f) << 24);
+        unsigned long a;
+        if (g_10777644 < 0.5f)
+            a = 255;
+        else
+            a = (unsigned long)((1.5f - g_10777644) * 255.0f);
+        COM_LDR_UpdAlpha(a);
     default:
         COM_LDR_Check(g_10777714);
-        break;
-    case 1:
-        if (!COM_LDR_Check(g_10777714)) {
-            g_10777644 += g_10777714;
-            if (g_10777644 >= 1.5f) {
-                g_10779274 = 0;
-                COM_LDR_Reinit(0, 0);
-            } else {
-                COM_LDR_UpdTxt("Starting game ...");
-                if (g_10777644 <= 0.0f)
-                    COM_RenderFacesOverScreen(0xff000000);
-                else if (g_10777644 < 1.0f)
-                    COM_RenderFacesOverScreen((unsigned long)((1.0f - g_10777644) * 255.0f) << 24);
-                unsigned long a;
-                if (g_10777644 < 0.5f)
-                    a = 255;
-                else
-                    a = (unsigned long)((1.5f - g_10777644) * 255.0f);
-                COM_LDR_UpdAlpha(a);
-            }
-        }
         break;
     }
     int slot;

@@ -16,7 +16,6 @@ int GAM_10023af0(int a, int b, int c, int d);       // 0x10023af0
 int GAM_PtInRect(const int *r, int x, int y);       // 0x10004a60
 int GAM_ClipRect(RECT *d, const RECT *c);           // 0x10004a90
 void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
-unsigned int GUI_GetKeyMask();                      // 0x10012340
 unsigned int __stdcall GUI_TranslateKey(unsigned int k, int lp); // 0x10011890
 extern HANDLE g_1077774c;
 
@@ -29,6 +28,7 @@ public:
     int Broadcast(int a, int b, int c, int flags);  // 0x10002550
     void OnMouse(int type, int x, int y, int d);    // 0x10010ac0
     unsigned int MapKey(unsigned int vk, long lp);  // 0x10011890
+    unsigned int GetKeyMask();                      // 0x10012340
     int Message(int msg, int p2, int p3);
 
     int _00[3];
@@ -47,7 +47,7 @@ public:
     int m_12c;
 };
 
-// STUB: GAME 0x10011300 switch block layout and registers, logic complete
+// FUNCTION: GAME 0x10011300
 int c_GUI_root::Message(int msg, int p2, int p3)
 {
     int res = 0;
@@ -76,7 +76,7 @@ int c_GUI_root::Message(int msg, int p2, int p3)
         p2 = 1;
         while (e) {
             if (!p2)
-                return res;
+                break;
             if (GAM_PtInRect((const int *)e, r[0], r[1]) &&
                 GAM_PtInRect((const int *)e, r[2] - 1, r[3] - 1))
                 p2 = 0;
@@ -84,7 +84,7 @@ int c_GUI_root::Message(int msg, int p2, int p3)
             e = e->m_10;
         }
         if (!p2)
-            return res;
+            break;
         s_GUI_hover *n = (s_GUI_hover *)HeapAlloc(g_1077774c, 0, sizeof(s_GUI_hover));
         GAM_ZeroMem(n, sizeof(s_GUI_hover));
         n->m_0 = *(RECT *)r;
@@ -101,10 +101,9 @@ int c_GUI_root::Message(int msg, int p2, int p3)
         if (m_114 != p2) {
             LG(3, "GUI_M_RELEASEMOUSECAPTURE: mouse was not captured");
         } else {
-            int x = m_fc - 1;
             m_114 = 0;
-            m_fc = x;
-            OnMouse(0, x + 1, m_100, 0);
+            m_fc--;
+            OnMouse(0, m_fc + 1, m_100, 0);
         }
         break;
     case 18:
@@ -130,15 +129,17 @@ int c_GUI_root::Message(int msg, int p2, int p3)
         m_11c = 0;
         break;
     case 44:
-        return Broadcast(0x2c, p2, p3, 1);
-    case 20:
-        *(unsigned int *)p2 = MapKey(GUI_GetKeyMask(), 0);
+        res = Broadcast(0x2c, p2, p3, 1);
         break;
-    case 42: {
-        int x = Broadcast(0x2a, p2, p3, 2);
-        m_12c = 1;
-        return x;
+    case 20: {
+        unsigned int k = GetKeyMask();
+        *(unsigned int *)p2 = MapKey(k, 0);
+        break;
     }
+    case 42:
+        res = Broadcast(0x2a, p2, p3, 2);
+        m_12c = 1;
+        break;
     case 43:
         if (m_12c) {
             Broadcast(0x2b, 0, 0, 2);

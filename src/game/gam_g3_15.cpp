@@ -596,34 +596,58 @@ static inline c_Vector3 MatMulPt15(const s_GAM_mat44 *m, const c_Vector3 *v)
     return r;
 }
 
-// STUB: GAME 0x1009cfd0 17.0% ED_TransformPoint return copy slot order
+static __forceinline c_Vector3 Xf15(c_GAM_wnode15 *wn, c_Vector3 p)
+{
+    wn->GetWorld();
+    return ED_TransformPoint(&p, &wn->m_world);
+}
+
+static __forceinline c_Vector3 Mm15(const s_GAM_mat44 *m, c_Vector3 v)
+{
+    c_Vector3 r;
+    if (!m) {
+        r = v;
+        return r;
+    }
+    float inv = 1.0f / (v.z * m->m[11] + v.y * m->m[7] + v.x * m->m[3] + m->m[15]);
+    r.x = (v.z * m->m[8] + v.y * m->m[4] + v.x * m->m[0] + m->m[12]) * inv;
+    r.y = (v.z * m->m[9] + v.y * m->m[5] + v.x * m->m[1] + m->m[13]) * inv;
+    r.z = (v.z * m->m[10] + v.y * m->m[6] + v.x * m->m[2] + m->m[14]) * inv;
+    return r;
+}
+
+static __forceinline c_Vector3 Xm15(c_GAM_wnode15 *wn, c_Vector3 p)
+{
+    wn->GetWorld();
+    return Mm15(&wn->m_world, p);
+}
+
+// FUNCTION: GAME 0x1009cfd0
 void GAM_1009cfd0(s_ED_box15 *box, c_GAM_wnode15 *wn, c_Vector3 *out)
 {
-    c_Vector3 tmp;
-
     out[0].x = box->minx; out[0].y = box->miny; out[0].z = box->minz;
-    tmp = out[0]; wn->GetWorld(); out[0] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[0] = Xf15(wn, out[0]);
 
     out[1].x = box->maxx; out[1].y = box->miny; out[1].z = box->minz;
-    tmp = out[1]; wn->GetWorld(); out[1] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[1] = Xf15(wn, out[1]);
 
     out[2].x = box->maxx; out[2].y = box->maxy; out[2].z = box->minz;
-    tmp = out[2]; wn->GetWorld(); out[2] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[2] = Xf15(wn, out[2]);
 
     out[3].x = box->minx; out[3].y = box->maxy; out[3].z = box->minz;
-    tmp = out[3]; wn->GetWorld(); out[3] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[3] = Xf15(wn, out[3]);
 
     out[4].x = box->minx; out[4].y = box->miny; out[4].z = box->maxz;
-    tmp = out[4]; wn->GetWorld(); out[4] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[4] = Xf15(wn, out[4]);
 
     out[5].x = box->maxx; out[5].y = box->miny; out[5].z = box->maxz;
-    tmp = out[5]; wn->GetWorld(); out[5] = ED_TransformPoint(&tmp, &wn->m_world);
+    out[5] = Xf15(wn, out[5]);
 
     out[6].x = box->maxx; out[6].y = box->maxy; out[6].z = box->maxz;
-    tmp = out[6]; wn->GetWorld(); out[6] = MatMulPt15(&wn->m_world, &tmp);
+    out[6] = Xm15(wn, out[6]);
 
     out[7].x = box->minx; out[7].y = box->maxy; out[7].z = box->maxz;
-    tmp = out[7]; wn->GetWorld(); out[7] = MatMulPt15(&wn->m_world, &tmp);
+    out[7] = Xm15(wn, out[7]);
 }
 
 static inline int StartsWithUpper15(const char *s, const char *prefix)

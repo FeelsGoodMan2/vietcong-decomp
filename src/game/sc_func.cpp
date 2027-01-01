@@ -2811,17 +2811,12 @@ int GAM_MP_CountRefs(int v)
     return n;
 }
 
-// STUB: GAME 0x10169310 the zero register is hoisted out of the loop
+// FUNCTION: GAME 0x10169310
 void SC_MP_SRV_ClearPlsStats()
 {
     for (s_SC_2f68 **p = g_mpPlayers; p < g_mpPlayers + 64; p++) {
-        if (*p) {
-            int *s = &(*p)->m_2d7c;
-            s[0] = 0;
-            s[1] = 0;
-            s[2] = 0;
-            s[3] = 0;
-        }
+        if (*p)
+            memset(&(*p)->m_2d7c, 0, 16);
     }
 }
 
