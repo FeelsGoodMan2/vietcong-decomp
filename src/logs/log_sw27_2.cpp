@@ -1049,7 +1049,7 @@ inline c_Matrix Inverse(c_Matrix t)
     return r;
 }
 
-// STUB: LOGS 0x10092620 stack slots of the inlined inverse, x stays on the FPU stack in the original
+// FUNCTION: LOGS 0x10092620
 int COM_MSHDEF_GetEyeTexShift(c_ske_skelet *s, c_Vector3 *pos, c_Vector2 *out)
 {
     out->x = 0;
@@ -1066,15 +1066,16 @@ int COM_MSHDEF_GetEyeTexShift(c_ske_skelet *s, c_Vector3 *pos, c_Vector2 *out)
     c_Vector3 v;
     c_Matrix inv = Inverse(b->m_88->m_1c);
     LOG_1008ec80(pos, &v, &inv);
-    float x = v.x - 0.0f;
+    double x = v.x;
     float y = v.y - -0.120000005f;
     float z = v.z - 0.0600000024f;
-    float a = -(float)atan2(x, -y) * 0.31830987f;
+    float a = -(float)atan2(x, -y);
+    a *= 0.31830987f;
     if (a < -0.216f)
         a = -0.216f;
     else if (a > 0.216f)
         a = 0.216f;
-    float e = (float)atan2(z, (float)sqrt(y * y + x * x)) * 0.31830987f;
+    float e = (float)atan2(z, (float)sqrt(x * x + y * y)) * 0.31830987f;
     if (e > 0.0567f)
         e = 0.0567f;
     else if (e < -0.112f)

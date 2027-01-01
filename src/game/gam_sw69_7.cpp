@@ -20,9 +20,6 @@ public:
             Scale(1.0f / l);
     }
 };
-inline c_Vector3 V_Sub(c_Vector3 a, c_Vector3 b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline c_Vector3 V_Add(c_Vector3 a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 V_AddXY(c_Vector3 a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z); }
 
 struct s_COL_obj;
 struct s_sphere;
@@ -100,21 +97,67 @@ static __forceinline int GAM_SpotFree(c_GAM_ply8 *pl, c_Vector3 *q)
     return r;
 }
 
-// STUB: GAME 0x101a3b20 vector temporaries and frame layout, logic complete
+static __forceinline void V_Norm(c_Vector3 *v)
+{
+    float l = (float)sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    if (l > 0.0f) {
+        l = 1.0f / l;
+        v->x *= l;
+        v->y *= l;
+        v->z *= l;
+    }
+}
+
+static __forceinline c_Vector3 V_SubV(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_AddV(c_Vector3 a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline void V_MoveXY(c_Vector3 &q, c_Vector3 p)
+{
+    q.x = p.x + q.x;
+    q.y = p.y + q.y;
+    q.z = p.z;
+}
+
+// FUNCTION: GAME 0x101a3b20
 void c_GAM_ai7::Disturb(c_GAM_ply8 *p, int a)
 {
     if (!m_27c || m_c70 || m_0->m_ab8 > 0.0f || m_0->m_b38 > 0.0f || (m_0->m_c8 & 0x400000) || m_1e8)
         return;
-    c_Vector3 pos = m_0->m_d0;
-    c_Vector3 n = V_Sub(pos, p->m_d0);
-    n.Normalize();
-    c_Vector3 q = V_AddXY(m_0->m_d0, c_Vector3(-n.y, n.x, 0));
+    c_Vector3 q;
+    c_Vector3 n = m_0->m_d0;
+    n = V_SubV(n, p->m_d0);
+    V_Norm(&n);
+    q.x = -n.y;
+    q.y = n.x;
+    q.z = 0;
+    V_MoveXY(q, m_0->m_d0);
     if (!GAM_SpotFree(m_0, &q)) {
-        q = V_AddXY(m_0->m_d0, c_Vector3(n.y, -n.x, 0));
+        q.x = n.y;
+        q.y = -n.x;
+        q.z = 0;
+        V_MoveXY(q, m_0->m_d0);
         if (!GAM_SpotFree(m_0, &q)) {
-            q = V_AddXY(m_0->m_d0, c_Vector3(n.y, -n.x, 0));
+            q.x = n.y;
+            q.y = -n.x;
+            q.z = 0;
+            V_MoveXY(q, m_0->m_d0);
             if (!GAM_SpotFree(m_0, &q)) {
-                q = V_Add(m_0->m_d0, n);
+                q = V_AddV(m_0->m_d0, n);
                 if (!GAM_SpotFree(m_0, &q))
                     return;
             }

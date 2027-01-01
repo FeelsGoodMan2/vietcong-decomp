@@ -46,86 +46,234 @@ void GAM_TipTitle(unsigned short *t);          // 0x1011c2f0
 
 #define TIP_SEP(c) ((c) == ' ' || (c) == '\t' || (c) == '.' || (c) == ',' || (c) == ';' || (c) == '\'' || (c) == '"')
 
-// Icon quad (tx, ty, w, h in the texture) followed by word-wrapped text.
-#define TIP_BODY(TX, TY, W, H) \
-{ \
-    if (t) { \
-        g_1077740c += g_10777414; \
-        if (!g_1077742c) { \
-            unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_1077739c & 0xffffff); \
-            s_GAM_vtxT v[4]; \
-            v[0].x = (float)(g_10777408 + g_10777388); \
-            v[0].y = (float)(g_1077738c + g_1077740c); \
-            v[0].z = 0.0f; \
-            v[0].rhw = 1.0f; \
-            v[0].col = col; \
-            v[0].u = (TX + 0.5f) / g_107773a0; \
-            v[0].v = (TY + 0.5f) / g_107773a4; \
-            v[1].x = (float)(g_10777408 + W + g_10777388); \
-            v[1].y = (float)(g_1077738c + g_1077740c); \
-            v[1].z = 0.0f; \
-            v[1].rhw = 1.0f; \
-            v[1].col = col; \
-            v[1].u = (W + TX + 0.5f) / g_107773a0; \
-            v[1].v = (TY + 0.5f) / g_107773a4; \
-            v[2].x = (float)(g_10777408 + W + g_10777388); \
-            v[2].y = (float)(H + g_1077738c + g_1077740c); \
-            v[2].z = 0.0f; \
-            v[2].rhw = 1.0f; \
-            v[2].col = col; \
-            v[2].u = (W + TX + 0.5f) / g_107773a0; \
-            v[2].v = (H + TY + 0.5f) / g_107773a4; \
-            v[3].x = (float)(g_10777408 + g_10777388); \
-            v[3].y = (float)(H + g_1077738c + g_1077740c); \
-            v[3].z = 0.0f; \
-            v[3].rhw = 1.0f; \
-            v[3].u = (TX + 0.5f) / g_107773a0; \
-            v[3].v = (H + TY + 0.5f) / g_107773a4; \
-            v[3].col = col; \
-            g_1077748c->DrawPrim(v, 2, 0x144, 6, g_107773c0, 3, 0, 1); \
-        } \
-        GAM_TipSetText(t, wcslen(t)); \
-        unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_10777424 & 0xffffff); \
-        int x = g_10777408 + (g_107773cc + W) + g_10777388; \
-        int w = g_10777390 - x - g_107773d0 + g_10777388; \
-        int y1 = W + g_1077740c; \
-        int n = wcslen(t); \
-        int i = 0; \
-        while (i < n) { \
-            int k = g_1077748c->TextFit(g_10777418, g_1077741c, (float)w, &g_10762b04[i]); \
-            int e = k + i; \
-            if (e < n && !TIP_SEP(g_10762b04[e])) { \
-                for (e--;; e--) { \
-                    if (e <= i) \
-                        break; \
-                    if (TIP_SEP(g_10762b04[e])) \
-                        break; \
-                } \
-                if (e > i) \
-                    k = e - i + 1; \
-            } \
-            unsigned short c = g_10762b04[i + k]; \
-            g_10762b04[i + k] = 0; \
-            if (!g_1077742c) \
-                g_1077748c->TextOut((float)x, (float)g_107773d4 + g_1077738c + g_1077740c, g_10777418, g_1077741c, g_10777420, col, &g_10762b04[i]); \
-            g_10762b04[i + k] = c; \
-            g_1077740c += (int)(g_1077748c->FontH(g_10777418) * g_10777420); \
-            i += k; \
-        } \
-        if (g_1077740c < y1) \
-            g_1077740c = y1; \
-        g_10777414 = g_107773c8; \
-    } \
+// The three icon functions draw an icon quad followed by word-wrapped text.
+// FUNCTION: GAME 0x1011c510
+void GAM_TipIconA(unsigned short *t)
+{
+    if (t) {
+        g_1077740c += g_10777414;
+        if (!g_1077742c) {
+            s_GAM_vtxT v[4];
+            unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_1077739c & 0xffffff);
+            v[0].x = (float)(g_10777388 + g_10777408);
+            v[0].y = (float)(g_1077738c + g_1077740c);
+            v[0].z = 0.0f;
+            v[0].rhw = 1.0f;
+            v[0].col = col;
+            v[0].u = (g_107773d8 + 0.5f) / g_107773a0;
+            v[0].v = (g_107773dc + 0.5f) / g_107773a4;
+            v[1].x = (float)(g_10777408 + g_107773e0 + g_10777388);
+            v[1].y = (float)(g_1077738c + g_1077740c);
+            v[1].z = 0.0f;
+            v[1].rhw = 1.0f;
+            v[1].col = col;
+            v[1].u = (g_107773e0 + g_107773d8 + 0.5f) / g_107773a0;
+            v[1].v = (g_107773dc + 0.5f) / g_107773a4;
+            v[2].x = (float)(g_10777408 + g_107773e0 + g_10777388);
+            v[2].y = (float)(g_107773e4 + g_1077738c + g_1077740c);
+            v[2].z = 0.0f;
+            v[2].rhw = 1.0f;
+            v[2].col = col;
+            v[2].u = (g_107773e0 + g_107773d8 + 0.5f) / g_107773a0;
+            v[2].v = (g_107773e4 + g_107773dc + 0.5f) / g_107773a4;
+            v[3].x = (float)(g_10777388 + g_10777408);
+            v[3].y = (float)(g_107773e4 + g_1077738c + g_1077740c);
+            v[3].z = 0.0f;
+            v[3].rhw = 1.0f;
+            v[3].u = (g_107773d8 + 0.5f) / g_107773a0;
+            v[3].v = (g_107773e4 + g_107773dc + 0.5f) / g_107773a4;
+            v[3].col = col;
+            g_1077748c->DrawPrim(v, 2, 0x144, 6, g_107773c0, 3, 0, 1);
+        }
+        GAM_TipSetText(t, wcslen(t));
+        unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_10777424 & 0xffffff);
+        int x = g_107773cc + g_107773e0 + g_10777408 + g_10777388;
+        int w = g_10777390 - x - g_107773d0 + g_10777388;
+        int y1 = g_107773e0 + g_1077740c;
+        int n = wcslen(t);
+        int i = 0;
+        while (i < n) {
+            int k = g_1077748c->TextFit(g_10777418, g_1077741c, (float)w, &g_10762b04[i]);
+            int e = k + i;
+            if (e < n && !TIP_SEP(g_10762b04[e])) {
+                e--;
+                if (e > i) {
+                    while (1) {
+                        if (TIP_SEP(g_10762b04[e]))
+                            break;
+                        e--;
+                        if (e <= i)
+                            break;
+                    }
+                }
+                if (e > i)
+                    k = e - i + 1;
+            }
+            unsigned short c = g_10762b04[i + k];
+            g_10762b04[i + k] = 0;
+            if (!g_1077742c)
+                g_1077748c->TextOut((float)x, (float)g_107773d4 + g_1077738c + g_1077740c, g_10777418, g_1077741c, g_10777420, col, &g_10762b04[i]);
+            g_10762b04[i + k] = c;
+            g_1077740c += (int)(g_1077748c->FontH(g_10777418) * g_10777420);
+            i += k;
+        }
+        if (g_1077740c < y1)
+            g_1077740c = y1;
+        g_10777414 = g_107773c8;
+    }
 }
 
-// STUB: GAME 0x1011c510 add order of the x computation, loop entry jump inverted
-void GAM_TipIconA(unsigned short *t) TIP_BODY(g_107773d8, g_107773dc, g_107773e0, g_107773e4)
+// FUNCTION: GAME 0x1011c930
+void GAM_TipIconB(unsigned short *t)
+{
+    if (t) {
+        g_1077740c += g_10777414;
+        if (!g_1077742c) {
+            s_GAM_vtxT v[4];
+            unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_1077739c & 0xffffff);
+            v[0].x = (float)(g_10777388 + g_10777408);
+            v[0].y = (float)(g_1077738c + g_1077740c);
+            v[0].z = 0.0f;
+            v[0].rhw = 1.0f;
+            v[0].col = col;
+            v[0].u = (g_107773e8 + 0.5f) / g_107773a0;
+            v[0].v = (g_107773ec + 0.5f) / g_107773a4;
+            v[1].x = (float)(g_10777408 + g_107773f0 + g_10777388);
+            v[1].y = (float)(g_1077738c + g_1077740c);
+            v[1].z = 0.0f;
+            v[1].rhw = 1.0f;
+            v[1].col = col;
+            v[1].u = (g_107773f0 + g_107773e8 + 0.5f) / g_107773a0;
+            v[1].v = (g_107773ec + 0.5f) / g_107773a4;
+            v[2].x = (float)(g_10777408 + g_107773f0 + g_10777388);
+            v[2].y = (float)(g_107773f4 + g_1077738c + g_1077740c);
+            v[2].z = 0.0f;
+            v[2].rhw = 1.0f;
+            v[2].col = col;
+            v[2].u = (g_107773f0 + g_107773e8 + 0.5f) / g_107773a0;
+            v[2].v = (g_107773f4 + g_107773ec + 0.5f) / g_107773a4;
+            v[3].x = (float)(g_10777388 + g_10777408);
+            v[3].y = (float)(g_107773f4 + g_1077738c + g_1077740c);
+            v[3].z = 0.0f;
+            v[3].rhw = 1.0f;
+            v[3].u = (g_107773e8 + 0.5f) / g_107773a0;
+            v[3].v = (g_107773f4 + g_107773ec + 0.5f) / g_107773a4;
+            v[3].col = col;
+            g_1077748c->DrawPrim(v, 2, 0x144, 6, g_107773c0, 3, 0, 1);
+        }
+        GAM_TipSetText(t, wcslen(t));
+        unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_10777424 & 0xffffff);
+        int x = g_107773cc + g_107773f0 + g_10777408 + g_10777388;
+        int w = g_10777390 - x - g_107773d0 + g_10777388;
+        int y1 = g_107773f0 + g_1077740c;
+        int n = wcslen(t);
+        int i = 0;
+        while (i < n) {
+            int k = g_1077748c->TextFit(g_10777418, g_1077741c, (float)w, &g_10762b04[i]);
+            int e = k + i;
+            if (e < n && !TIP_SEP(g_10762b04[e])) {
+                e--;
+                if (e > i) {
+                    while (1) {
+                        if (TIP_SEP(g_10762b04[e]))
+                            break;
+                        e--;
+                        if (e <= i)
+                            break;
+                    }
+                }
+                if (e > i)
+                    k = e - i + 1;
+            }
+            unsigned short c = g_10762b04[i + k];
+            g_10762b04[i + k] = 0;
+            if (!g_1077742c)
+                g_1077748c->TextOut((float)x, (float)g_107773d4 + g_1077738c + g_1077740c, g_10777418, g_1077741c, g_10777420, col, &g_10762b04[i]);
+            g_10762b04[i + k] = c;
+            g_1077740c += (int)(g_1077748c->FontH(g_10777418) * g_10777420);
+            i += k;
+        }
+        if (g_1077740c < y1)
+            g_1077740c = y1;
+        g_10777414 = g_107773c8;
+    }
+}
 
-// STUB: GAME 0x1011c930 same body as 0x1011c510: x add order, loop entry jump
-void GAM_TipIconB(unsigned short *t) TIP_BODY(g_107773e8, g_107773ec, g_107773f0, g_107773f4)
-
-// STUB: GAME 0x1011cd50 same body as 0x1011c510: x add order, loop entry jump
-void GAM_TipIconC(unsigned short *t) TIP_BODY(g_107773f8, g_107773fc, g_10777400, g_10777404)
+// FUNCTION: GAME 0x1011cd50
+void GAM_TipIconC(unsigned short *t)
+{
+    if (t) {
+        g_1077740c += g_10777414;
+        if (!g_1077742c) {
+            s_GAM_vtxT v[4];
+            unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_1077739c & 0xffffff);
+            v[0].x = (float)(g_10777388 + g_10777408);
+            v[0].y = (float)(g_1077738c + g_1077740c);
+            v[0].z = 0.0f;
+            v[0].rhw = 1.0f;
+            v[0].col = col;
+            v[0].u = (g_107773f8 + 0.5f) / g_107773a0;
+            v[0].v = (g_107773fc + 0.5f) / g_107773a4;
+            v[1].x = (float)(g_10777408 + g_10777400 + g_10777388);
+            v[1].y = (float)(g_1077738c + g_1077740c);
+            v[1].z = 0.0f;
+            v[1].rhw = 1.0f;
+            v[1].col = col;
+            v[1].u = (g_10777400 + g_107773f8 + 0.5f) / g_107773a0;
+            v[1].v = (g_107773fc + 0.5f) / g_107773a4;
+            v[2].x = (float)(g_10777408 + g_10777400 + g_10777388);
+            v[2].y = (float)(g_10777404 + g_1077738c + g_1077740c);
+            v[2].z = 0.0f;
+            v[2].rhw = 1.0f;
+            v[2].col = col;
+            v[2].u = (g_10777400 + g_107773f8 + 0.5f) / g_107773a0;
+            v[2].v = (g_10777404 + g_107773fc + 0.5f) / g_107773a4;
+            v[3].x = (float)(g_10777388 + g_10777408);
+            v[3].y = (float)(g_10777404 + g_1077738c + g_1077740c);
+            v[3].z = 0.0f;
+            v[3].rhw = 1.0f;
+            v[3].u = (g_107773f8 + 0.5f) / g_107773a0;
+            v[3].v = (g_10777404 + g_107773fc + 0.5f) / g_107773a4;
+            v[3].col = col;
+            g_1077748c->DrawPrim(v, 2, 0x144, 6, g_107773c0, 3, 0, 1);
+        }
+        GAM_TipSetText(t, wcslen(t));
+        unsigned int col = ((int)(g_10777398 * 255.0f) << 24) | (g_10777424 & 0xffffff);
+        int x = g_10777408 + g_107773cc + g_10777400 + g_10777388;
+        int w = g_10777390 - (x - g_10777388) - g_107773d0;
+        int y1 = g_10777400 + g_1077740c;
+        int n = wcslen(t);
+        int i = 0;
+        while (i < n) {
+            int k = g_1077748c->TextFit(g_10777418, g_1077741c, (float)w, &g_10762b04[i]);
+            int e = k + i;
+            if (e < n && !TIP_SEP(g_10762b04[e])) {
+                e--;
+                if (e > i) {
+                    while (1) {
+                        if (TIP_SEP(g_10762b04[e]))
+                            break;
+                        e--;
+                        if (e <= i)
+                            break;
+                    }
+                }
+                if (e > i)
+                    k = e - i + 1;
+            }
+            unsigned short c = g_10762b04[i + k];
+            g_10762b04[i + k] = 0;
+            if (!g_1077742c)
+                g_1077748c->TextOut((float)x, (float)g_107773d4 + g_1077738c + g_1077740c, g_10777418, g_1077741c, g_10777420, col, &g_10762b04[i]);
+            g_10762b04[i + k] = c;
+            g_1077740c += (int)(g_1077748c->FontH(g_10777418) * g_10777420);
+            i += k;
+        }
+        if (g_1077740c < y1)
+            g_1077740c = y1;
+        g_10777414 = g_107773c8;
+    }
+}
 
 // Tag list interpreter: pairs (tag, value), ends at an unknown tag.
 // FUNCTION: GAME 0x1011d170

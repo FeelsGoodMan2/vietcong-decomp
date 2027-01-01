@@ -22,84 +22,6 @@ public:
     c_Matrix(const c_Matrix &a) { memcpy(this, &a, sizeof(c_Matrix)); }
 };
 
-// solves m * x = b with the LU decomposition of m
-static __forceinline void LuSolve(c_Matrix *m, int *idx, float *b)
-{
-    int i, j, k = -1;
-    float s;
-
-    for (i = 0; i < 4; i++) {
-        s = b[idx[i]];
-        b[idx[i]] = b[i];
-        if (k >= 0) {
-            for (j = k; j <= i - 1; j++)
-                s -= m->m[i * 4 + j] * b[j];
-        } else if (s != 0.0) {
-            k = i;
-        }
-        b[i] = s;
-    }
-    for (i = 3; i >= 0; i--) {
-        s = b[i];
-        for (j = i + 1; j < 4; j++)
-            s -= m->m[i * 4 + j] * b[j];
-        b[i] = s / m->m[i * 4 + i];
-    }
-}
-
-// LU decomposition (inline copy of 0x100a3180)
-static __forceinline void LuDecomp(c_Matrix *m, int *idx, float *d)
-{
-    int i, j, k, best;
-    float big, s, t;
-    float vv[4];
-
-    *d = 1.0f;
-    for (i = 0; i < 4; i++) {
-        big = 0;
-        for (j = 0; j < 4; j++)
-            if ((t = (float)fabs(m->m[i * 4 + j])) > big)
-                big = t;
-        vv[i] = 1.0f / big;
-    }
-    for (j = 0; j < 4; j++) {
-        for (i = 0; i < j; i++) {
-            s = m->m[i * 4 + j];
-            for (k = 0; k < i; k++)
-                s -= m->m[i * 4 + k] * m->m[k * 4 + j];
-            m->m[i * 4 + j] = s;
-        }
-        big = 0;
-        for (i = j; i < 4; i++) {
-            s = m->m[i * 4 + j];
-            for (k = 0; k < j; k++)
-                s -= m->m[i * 4 + k] * m->m[k * 4 + j];
-            m->m[i * 4 + j] = s;
-            if ((t = vv[i] * (float)fabs(s)) >= big) {
-                big = t;
-                best = i;
-            }
-        }
-        if (j != best) {
-            for (k = 0; k < 4; k++) {
-                t = m->m[best * 4 + k];
-                m->m[best * 4 + k] = m->m[j * 4 + k];
-                m->m[j * 4 + k] = t;
-            }
-            *d = -*d;
-            vv[best] = vv[j];
-        }
-        idx[j] = best;
-        if (m->m[j * 4 + j] == 0.0f)
-            m->m[j * 4 + j] = 1.0e-20f;
-        if (j != 3) {
-            t = 1.0f / m->m[j * 4 + j];
-            for (i = j + 1; i < 4; i++)
-                m->m[i * 4 + j] *= t;
-        }
-    }
-}
-
 // FUNCTION: LOGS 0x100250a0
 void LOG_100250a0(c_Matrix *m, int *idx, float *b)
 {
@@ -126,7 +48,87 @@ void LOG_100250a0(c_Matrix *m, int *idx, float *b)
     }
 }
 
-// STUB: LOGS 0x10025690 stack slots and registers of the inlined decomposition
+// LU decomposition (inline copy of 0x100a3180)
+static __forceinline void LuDecomp(c_Matrix *m, int *idx, float *d)
+{
+    int i, imax, j, k;
+    float big, dum, sum, temp;
+    float vv[4];
+    *d = 1.0f;
+    for (i = 0; i < 4; i++) {
+        big = 0;
+        for (j = 0; j < 4; j++)
+            if ((temp = (float)fabs(m->m[i * 4 + j])) > big)
+                big = temp;
+        vv[i] = 1.0f / big;
+    }
+    for (j = 0; j < 4; j++) {
+        for (i = 0; i < j; i++) {
+            sum = m->m[i * 4 + j];
+            for (k = 0; k < i; k++)
+                sum -= m->m[i * 4 + k] * m->m[k * 4 + j];
+            m->m[i * 4 + j] = sum;
+        }
+        big = 0;
+        for (i = j; i < 4; i++) {
+            sum = m->m[i * 4 + j];
+            for (k = 0; k < j; k++)
+                sum -= m->m[i * 4 + k] * m->m[k * 4 + j];
+            m->m[i * 4 + j] = sum;
+            if ((dum = vv[i] * (float)fabs(sum)) >= big) {
+                big = dum;
+                imax = i;
+            }
+        }
+        if (j != imax) {
+            for (k = 0; k < 4; k++) {
+                dum = m->m[imax * 4 + k];
+                m->m[imax * 4 + k] = m->m[j * 4 + k];
+                m->m[j * 4 + k] = dum;
+            }
+            *d = -(*d);
+            vv[imax] = vv[j];
+        }
+        idx[j] = imax;
+        if (m->m[j * 4 + j] == 0.0f)
+            m->m[j * 4 + j] = 1e-20f;
+        if (j != 3) {
+            dum = 1.0f / m->m[j * 4 + j];
+            for (i = j + 1; i < 4; i++)
+                m->m[i * 4 + j] *= dum;
+        }
+    }
+}
+
+// solves m * x = b with the LU decomposition of m
+static __forceinline void LuSolve(c_Matrix *m, int *idx, float *b)
+{
+    int i, ii = -1, ip, j;
+    float sum;
+    for (i = 0; i < 4; i++) {
+        ip = idx[i];
+        sum = b[ip];
+        b[ip] = b[i];
+        if (ii >= 0) {
+            for (j = ii; j <= i - 1; j++) {
+                float bj = b[j];
+                sum -= bj * m->m[i * 4 + j];
+            }
+        } else if (sum != 0.0)
+            ii = i;
+        b[i] = sum;
+    }
+    for (i = 3; i >= 0; i--) {
+        sum = b[i];
+        for (j = i + 1; j < 4; j++) {
+            float mij = m->m[i * 4 + j];
+            sum -= mij * b[j];
+        }
+        b[i] = sum / m->m[i * 4 + i];
+    }
+}
+
+// FUNCTION: LOGS 0x10025690
 c_Matrix LOG_10025690(const c_Matrix &src)
 {
     c_Matrix m = src;
@@ -135,12 +137,12 @@ c_Matrix LOG_10025690(const c_Matrix &src)
     float col[4];
     float d;
     LuDecomp(&m, idx, &d);
-    for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
         memset(col, 0, sizeof(col));
-        col[i] = 1.0f;
+        col[j] = 1.0f;
         LuSolve(&m, idx, col);
-        for (int j = 0; j < 4; j++)
-            r.m[j * 4 + i] = col[j];
+        for (int i = 0; i < 4; i++)
+            r.m[i * 4 + j] = col[i];
     }
     return r;
 }

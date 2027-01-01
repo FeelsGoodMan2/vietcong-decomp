@@ -28,9 +28,16 @@ __forceinline void ED_FreeRespawn()
     }
 }
 
-__forceinline int ED_ResizeRespawn(int n)
+inline int ED_RespawnColor(_parsed_buffer_t *pb, char *group, int k, char *val)
 {
-    if (n == g_10230270)
+    if (!COM_IFB_GetGroupKeyNthParam(pb, group, "color", k, val, 0x31))
+        return 0xff;
+    return atoi(val);
+}
+
+static __forceinline int ED_SetRespawnNum(int n)
+{
+    if (g_10230270 == n)
         return 1;
     if (n < 0)
         return 0;
@@ -55,35 +62,36 @@ __forceinline int ED_ResizeRespawn(int n)
     return 1;
 }
 
-inline int ED_RespawnColor(_parsed_buffer_t *pb, char *group, int k, char *val)
-{
-    if (!COM_IFB_GetGroupKeyNthParam(pb, group, "color", k, val, 0x31))
-        return 0xff;
-    return atoi(val);
-}
-
-// STUB: GAME 0x10068b80 register use, logic complete
-void ED_LoadRespawnColors()
+static __forceinline int ED_ReadRespawn(char *file)
 {
     _parsed_buffer_t pb;
-    if (!COM_IFB_Init(&pb, "dev\\editor\\respawn_points.ini"))
-        return;
+    if (!COM_IFB_Init(&pb, file))
+        return 0;
     int n = COM_IFB_GetNumGroups(&pb);
-    if (ED_ResizeRespawn(n)) {
-        for (int i = 0; i < n; i++) {
-            char name[0x80];
-            char val[0x34];
-            COM_IFB_GetNthGroup(&pb, i, name, 0x7f);
-            if (COM_IFB_GetGroupKeyNthParam(&pb, name, "ID", 0, val, 0x31)) {
-                g_10230274[i] = atoi(val);
-                int r = ED_RespawnColor(&pb, name, 0, val);
-                int g = ED_RespawnColor(&pb, name, 1, val);
-                int b = ED_RespawnColor(&pb, name, 2, val);
-                g_10230278[i] = ((((r | 0x4400) << 8) | g) << 8) | b;
-            }
+    if (!ED_SetRespawnNum(n)) {
+        COM_IFB_Release(&pb);
+        return 0;
+    }
+    for (int i = 0; i < n; i++) {
+        char name[0x80];
+        char val[0x34];
+        COM_IFB_GetNthGroup(&pb, i, name, 0x7f);
+        if (COM_IFB_GetGroupKeyNthParam(&pb, name, "ID", 0, val, 0x31)) {
+            g_10230274[i] = atoi(val);
+            int r = ED_RespawnColor(&pb, name, 0, val);
+            int g = ED_RespawnColor(&pb, name, 1, val);
+            int b = ED_RespawnColor(&pb, name, 2, val);
+            g_10230278[i] = ((((r | 0x4400) << 8) | g) << 8) | b;
         }
     }
     COM_IFB_Release(&pb);
+    return 1;
+}
+
+// FUNCTION: GAME 0x10068b80
+void ED_LoadRespawnColors()
+{
+    ED_ReadRespawn("dev\\editor\\respawn_points.ini");
 }
 
 // ---- cheat log -----------------------------------------------------------

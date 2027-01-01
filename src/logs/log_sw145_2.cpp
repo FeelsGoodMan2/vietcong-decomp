@@ -226,27 +226,22 @@ static inline const char *LMV_Str(const char *s)
     return s ? s : "- no tex -";
 }
 
-// STUB: LOGS 0x100870c0 register allocation and shrink wrapping
+// FUNCTION: LOGS 0x100870c0
 void LOG_100870c0()
 {
-    s_ItemList *l = g_10372924->m_70;
-    s_LM_face *f = l->m_arr;
+    s_LM_face *f = g_10372924->m_70->m_arr;
     char *buf = new char[0x1000];
-    unsigned int i;
-    for (i = 0; i < g_10372924->m_70->m_n; i++)
-        if (f->m_0 & 0x10)
+    for (unsigned int i = 0; i < g_10372924->m_70->m_n; i++) {
+        if (f->m_0 & 0x10) {
+            s_LM_tex *tex = ((t_LOG_10086f30)LOG_10086f30)(f->m_138->m_2c, f->m_138->m_18);
+            sprintf(buf, "Tex:    %s\nRefl:   %s\nRefl2:  %s\nDetTex: %s\nLMTex:  %s\nTexture has %s",
+                    LMV_Str(f->m_138->m_2c->Name()), LMV_Str(f->m_138->m_2c->m_2c), LMV_Str(f->m_138->m_2c->m_30),
+                    LMV_Str(f->m_138->m_2c->m_28), LMV_Str(f->m_138->m_2c->m_38), tex ? "alfa" : "no alfa");
+            MessageBoxA(g_10372930->m_hwnd, buf, "Texture info", 0);
+            tex->Delete();
             break;
-    if (i >= g_10372924->m_70->m_n) {
-        delete buf;
-        return;
+        }
     }
-    s_LM_tex *tex = ((t_LOG_10086f30)LOG_10086f30)(f->m_138->m_2c, f->m_138->m_18);
-    const char *alfa = tex ? "alfa" : "no alfa";
-    s_D3DTex *t = f->m_138->m_2c;
-    sprintf(buf, "Tex:    %s\nRefl:   %s\nRefl2:  %s\nDetTex: %s\nLMTex:  %s\nTexture has %s", LMV_Str(t->Name()),
-            LMV_Str(t->m_2c), LMV_Str(t->m_30), LMV_Str(t->m_28), LMV_Str(t->m_38), alfa);
-    MessageBoxA(g_10372930->m_hwnd, buf, "Texture info", 0);
-    tex->Delete();
     delete buf;
 }
 

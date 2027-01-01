@@ -344,7 +344,23 @@ static __forceinline void Range2(float *b, const float &v)
         b[1] = v;
 }
 
-// STUB: LOGS 0x10004b50 box update addressing, x87 operand order
+static __forceinline void F_PlaneVal(s_CfacePlane *f)
+{
+    float ax = f->m_v[1].x - f->m_v[0].x;
+    float ay = f->m_v[1].y - f->m_v[0].y;
+    float az = f->m_v[1].z - f->m_v[0].z;
+    float bx = f->m_v[0].x - f->m_v[2].x;
+    float by = f->m_v[0].y - f->m_v[2].y;
+    float bz = f->m_v[0].z - f->m_v[2].z;
+    V_Cross(&f->m_n, ax, ay, az, bx, by, bz);
+    V_Norm(&f->m_n);
+    float z = f->m_v[0].z;
+    float d = z * f->m_n.z + f->m_v[0].x * f->m_n.x;
+    d += f->m_n.y * f->m_v[0].y;
+    f->m_d = d;
+}
+
+// FUNCTION: LOGS 0x10004b50
 void LOG_10004b50(s_NOD *n, s_SPO_tmpl *t)
 {
     n->m_faces = (c_NodFaces *)HeapAlloc(g_110cb9f0, 0, sizeof(c_NodFaces));
@@ -357,9 +373,21 @@ void LOG_10004b50(s_NOD *n, s_SPO_tmpl *t)
     n->m_faces->m_box[4] = t->m_vert[0].z;
     n->m_faces->m_box[5] = t->m_vert[0].z;
     for (unsigned short i = 1; i < t->m_nVert; i++) {
-        Range2(n->m_faces->m_box, t->m_vert[i].x);
-        Range2(n->m_faces->m_box + 2, t->m_vert[i].y);
-        Range2(n->m_faces->m_box + 4, t->m_vert[i].z);
+        float *b = n->m_faces->m_box;
+        if (b[0] > t->m_vert[i].x)
+            b[0] = t->m_vert[i].x;
+        else if (b[1] < t->m_vert[i].x)
+            b[1] = t->m_vert[i].x;
+        b = n->m_faces->m_box;
+        if (b[2] > t->m_vert[i].y)
+            b[2] = t->m_vert[i].y;
+        else if (b[3] < t->m_vert[i].y)
+            b[3] = t->m_vert[i].y;
+        b = n->m_faces->m_box;
+        if (b[4] > t->m_vert[i].z)
+            b[4] = t->m_vert[i].z;
+        else if (b[5] < t->m_vert[i].z)
+            b[5] = t->m_vert[i].z;
     }
     n->m_faces->m_n = t->m_nIdx / 3;
     n->m_faces->m_f = (s_CfacePlane *)HeapAlloc(g_110cb9f0, 0, n->m_faces->m_n * sizeof(s_CfacePlane));
@@ -373,7 +401,7 @@ void LOG_10004b50(s_NOD *n, s_SPO_tmpl *t)
         n->m_faces->m_f[j].m_v[2].x = t->m_vert[t->m_idx[j * 3 + 2]].x;
         n->m_faces->m_f[j].m_v[2].y = t->m_vert[t->m_idx[j * 3 + 2]].y;
         n->m_faces->m_f[j].m_v[2].z = t->m_vert[t->m_idx[j * 3 + 2]].z;
-        F_Plane(&n->m_faces->m_f[j]);
+        F_PlaneVal(&n->m_faces->m_f[j]);
         F_Uv(&n->m_faces->m_f[j]);
     }
 }

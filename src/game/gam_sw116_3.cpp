@@ -76,14 +76,48 @@ struct s_GAM_fxB {
     c_Vector3 m_8c;                 // dead: turning
 };
 
-__inline void V_Add(c_Vector3 &a, c_Vector3 b)
+static __forceinline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+static __forceinline float V_DotL(c_Vector3 a, const c_Vector3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+static __forceinline c_Vector3 V_CrossV(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+static __forceinline void V_AddTo(c_Vector3 &a, c_Vector3 b)
 {
     a.x += b.x;
     a.y += b.y;
     a.z += b.z;
 }
+static __forceinline void V_AddToR(c_Vector3 &a, const c_Vector3 &b)
+{
+    a.x += b.x;
+    a.y += b.y;
+    a.z += b.z;
+}
+static __forceinline void V_Scale(c_Vector3 &v, float f)
+{
+    v.x *= f;
+    v.y *= f;
+    v.z *= f;
+}
 
-// STUB: GAME 0x100b4440 stack slots of vector temporaries
+static __forceinline void GAM_FxSound(s_COL_obj *o, unsigned long id)
+{
+    SNDS_PlaySound(0, id, COM_SndCtrl_Create(&o->m_c, 1, 0), 1, 0, 0x80000000, 0, 0);
+}
+
+// FUNCTION: GAME 0x100b4440
 int GAM_FxRayB(s_GAM_fxB *o, c_Vector3 *p, c_Vector3 *d)
 {
     if (o->m_74 != 5) {
@@ -91,26 +125,19 @@ int GAM_FxRayB(s_GAM_fxB *o, c_Vector3 *p, c_Vector3 *d)
         o->m_50 = 0;
         o->m_58 = 1.0f;
         o->m_54 = o->m_4->m_8[4]->Len();
-        o->m_80.x = o->m_80.y = o->m_80.z = 0;
-        o->m_8c.x = o->m_8c.y = o->m_8c.z = 0;
-        SNDS_PlaySound(0, 0x2b61, COM_SndCtrl_Create(&o->m_0->m_c, 1, 0), 1, 0, 0x80000000, 0, 0);
+        o->m_80.x = 0;
+        o->m_80.y = 0;
+        o->m_80.z = 0;
+        o->m_8c.x = 0;
+        o->m_8c.y = 0;
+        o->m_8c.z = 0;
+        GAM_FxSound(o->m_0, 0x2b61);
     }
-    V_Add(o->m_80, *d);
-    c_Vector3 c = o->m_0->m_c;
-    c_Vector3 r;
-    r.x = p->x - c.x;
-    r.y = p->y - c.y;
-    r.z = p->z - c.z;
-    c_Vector3 t = V_Cross(r, *d);
-    V_Add(o->m_8c, t);
-    c_Vector3 w = o->m_8c;
-    float l = w.z * o->m_8c.z + w.y * o->m_8c.y + w.x * o->m_8c.x;
-    if (l > g_106ac564 * g_106ac564) {
-        float k = g_106ac564 / (float)sqrt(l);
-        o->m_8c.x *= k;
-        o->m_8c.y *= k;
-        o->m_8c.z *= k;
-    }
+    V_AddTo(o->m_80, *d);
+    V_AddToR(o->m_8c, V_CrossV(V_Sub(*p, o->m_0->m_c), *d));
+    float l = V_DotL(o->m_8c, o->m_8c);
+    if (l > g_106ac564 * g_106ac564)
+        V_Scale(o->m_8c, g_106ac564 / (float)sqrt(l));
     return 0;
 }
 

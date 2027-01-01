@@ -78,67 +78,69 @@ inline void GAM_SendNoDownload(int to)
     GAM_1014b800(to, &g_107c104c, 2, 1, 0);
 }
 
-// STUB: GAME 0x1016d790 register rotation from the first mod name test
+// FUNCTION: GAME 0x1016d790
 void GNET_SRV_StartDownload(int to)
 {
     s_GAM_mapRec12 *rec;
     s_GAM_dlFiles f;
     s_GAM_dlReq r;
-    unsigned long len;
-    char map[260];
-    char cbf[260];
-    char src[1024];
+    char path[2][260];
     char *mod;
-    if (!g_10777f3c)
-        goto fail;
+    if (!g_10777f3c) {
+        GAM_SendNoDownload(to);
+        return;
+    }
     mod = GAM_CurMod();
-    if (GAM_FindMap(g_107c0f60, &rec, mod))
-        goto fail;
+    if (GAM_FindMap(g_107c0f60, &rec, mod)) {
+        GAM_SendNoDownload(to);
+        return;
+    }
     memset(&r, 0, sizeof(r));
     f.m_a = 0;
     if (!mod) {
+        char src[1024];
         void *h;
         strcpy(src, rec->m_4);
         COM_TXT_ConvertToSmallCaseString(src);
-        if (strstr(src, "beta"))
-            goto fail;
+        if (strstr(src, "beta")) {
+            GAM_SendNoDownload(to);
+            return;
+        }
         h = BF_FileOpen(rec->m_20, 0, 0);
         if (h) {
-            unsigned long e;
-            len = sizeof(src);
-            e = BF_GetFileSourceBF(h, src, &len);
+            unsigned long len = sizeof(src);
+            unsigned long e = BF_GetFileSourceBF(h, src, &len);
             BF_FileClose(h);
             if (!e) {
                 COM_TXT_ReleativeToDir(src, g_102535dc);
                 COM_TXT_ConvertToSmallCaseString(src);
                 if (COM_TXT_strings_same_len(src, "maps\\", 5)) {
-                    strcpy(g_107bdd4c, src);
                     f.m_a = src;
                     f.m_b = 0;
+                    strcpy(g_107bdd4c, src);
                     r.m_txt = 0x468;
                 }
             }
         }
     } else {
-        sprintf(map, "maps\\%s", rec->m_24);
-        strcpy(cbf, map);
-        COM_TXT_CutFilenameExtension(cbf);
-        strcat(cbf, ".cbf");
-        f.m_a = map;
-        f.m_b = cbf;
-        strcpy(g_107bdd4c, cbf);
+        sprintf(path[0], "maps\\%s", rec->m_24);
+        strcpy(path[1], path[0]);
+        COM_TXT_CutFilenameExtension(path[1]);
+        strcat(path[1], ".cbf");
+        f.m_a = path[0];
+        f.m_b = path[1];
         f.m_c = 0;
+        strcpy(g_107bdd4c, path[1]);
         r.m_txt = 0x467;
     }
     if (!f.m_a) {
-    fail:
         GAM_SendNoDownload(to);
         return;
     }
-    r.m_to = to;
     r.m_num = 0;
     r.m_1c = &f;
     r.m_20 = &f;
+    r.m_to = to;
     r.m_cb = GAM_1016d6f0;
     if (!g_107ad4c0.Add(&r))
         GAM_SendNoDownload(to);

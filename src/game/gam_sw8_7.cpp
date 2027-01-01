@@ -308,10 +308,12 @@ public:
     s_GAM_cellG *m_68;
 };
 
-// STUB: GAME 0x100d7610 ebx pushed later than in the original
+// FUNCTION: GAME 0x100d7610
 int c_GAM_cells8::SnapPos(c_Vector3 *p)
 {
     unsigned int i;
+    float best;
+    c_Vector3 o;
     int k = GetIdx(p->x, p->y);
     if (k < 0)
         return 0;
@@ -319,16 +321,15 @@ int c_GAM_cells8::SnapPos(c_Vector3 *p)
     if (!c->m_1c)
         return 0;
     float r2 = V_Sq(m_40);
-    float best = FLT_MAX;
+    best = FLT_MAX;
     for (i = 0; i < c->m_1c; i++) {
-        c_Vector3 o;
         c->m_20[i].Get(c, -1, &o);
         float d = V_DistSq(o, *p);
         if (d < best) {
             best = d;
             p->z = o.z;
             if (d < r2)
-                break;
+                return 1;
         }
     }
     return 1;

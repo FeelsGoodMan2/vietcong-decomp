@@ -214,7 +214,7 @@ public:
     int m_548;
 };
 
-// STUB: GAME 0x100f3f10 register choice, logic complete
+// FUNCTION: GAME 0x100f3f10
 int c_GAM_mpWnd::ColWidth(int idx)
 {
     if (!m_4e8[0]) {
@@ -223,10 +223,13 @@ int c_GAM_mpWnd::ColWidth(int idx)
         int metric;
         m_20->GetMetric(0x16, &metric);
         GAM_ZeroMem(m_4e8, m_4f0 * 4);
-        m_4e8[0] = (m_548 + 2) * m_4e0 + 2;
-        int total = m_490 ? m_2bc : m_2cc + m_2bc;
-        total -= m_4e8[0];
-        total -= metric;
+        int first = (m_548 + 2) * m_4e0 + 2;
+        m_4e8[0] = first;
+        int total;
+        if (m_490)
+            total = m_2bc - first - metric;
+        else
+            total = m_2cc + m_2bc - first - metric;
         unsigned int i;
         for (i = 1; i < m_4f0; i++) {
             if (*m_4e4[i - 1] != '@') {
@@ -251,9 +254,9 @@ int c_GAM_mpWnd::ColWidth(int idx)
                 m_4e8[i] = rc.right + metric + 2;
                 int pct;
                 GAM_100233d0(&pct, m_4e4[i - 1] + 1);
-                unsigned int w = (unsigned int)((total - sum) * pct) / 100;
-                if (m_4e8[i] < w)
-                    m_4e8[i] = w;
+                pct = (unsigned int)((total - sum) * pct) / 100;
+                if (m_4e8[i] < (unsigned int)pct)
+                    m_4e8[i] = pct;
             }
         }
         if (star) {

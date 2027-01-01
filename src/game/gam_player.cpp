@@ -1042,36 +1042,41 @@ void c_GAM_player::Set_830(int v)
     m_838 = 0;
 }
 
-// STUB: GAME 0x1017bf10
-// The original compares m_320 with the preloaded 0.0 result (fcomp st(1));
-// VC6 folds that here.
+// FUNCTION: GAME 0x1017bf10
 float c_GAM_player::GetWeapon_a0()
 {
     float r = 0.0f;
-    if (m_320 != r && !(m_c8 & 0x20000) && m_curWeapon) {
-        float k;
-        if (m_curWeapon->m_def->m_130 > 0.01f)
-            k = m_curWeapon->m_fc / m_curWeapon->m_def->m_130;
-        else
-            k = 1.0f;
-        r = k * m_curWeapon->m_a0;
-    }
+    float v = m_320;
+    if (v == r)
+        return r;
+    if (m_c8 & 0x20000)
+        return r;
+    if (!m_curWeapon)
+        return r;
+    if (m_curWeapon->m_def->m_130 > 0.01f)
+        r = m_curWeapon->m_fc / m_curWeapon->m_def->m_130;
+    else
+        r = 1.0f;
+    r *= m_curWeapon->m_a0;
     return r;
 }
 
-// STUB: GAME 0x1017bf80
-// Same as GetWeapon_a0.
+// FUNCTION: GAME 0x1017bf80
 float c_GAM_player::GetWeapon_a4()
 {
     float r = 0.0f;
-    if (m_320 != r && !(m_c8 & 0x20000) && m_curWeapon) {
-        float k;
-        if (m_curWeapon->m_def->m_130 > 0.01f)
-            k = m_curWeapon->m_fc / m_curWeapon->m_def->m_130;
-        else
-            k = 1.0f;
-        r = k * m_curWeapon->m_a4;
-    }
+    float v = m_320;
+    if (v == r)
+        return r;
+    if (m_c8 & 0x20000)
+        return r;
+    if (!m_curWeapon)
+        return r;
+    if (m_curWeapon->m_def->m_130 > 0.01f)
+        r = m_curWeapon->m_fc / m_curWeapon->m_def->m_130;
+    else
+        r = 1.0f;
+    r *= m_curWeapon->m_a4;
     return r;
 }
 

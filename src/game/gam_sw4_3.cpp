@@ -402,7 +402,7 @@ public:
     c_GAM_list2 *m_1d4, *m_1d8;
 };
 
-// STUB: GAME 0x101065f0 register and stack slot choice of the two id arrays
+// FUNCTION: GAME 0x101065f0
 int c_GAM_srvSel::FindPos(unsigned int second, int id)
 {
     unsigned int n, i, j, k;
@@ -419,11 +419,12 @@ int c_GAM_srvSel::FindPos(unsigned int second, int id)
     int *cur = new int[c];
     for (i = 0; i < c; i++)
         cur[i] = l->GetData(i);
-    for (i = 0; i < n; i++)
-        if (ids[i] == id) {
+    for (k = 0; k < n; k++)
+        if (ids[k] == id) {
+            unsigned int pos = k;
             for (j = 0; j < c; j++)
                 for (k = 0; k < n; k++)
-                    if (cur[j] == ids[k] && i < k)
+                    if (cur[j] == ids[k] && pos < k)
                         return j;
             delete ids;
             delete cur;

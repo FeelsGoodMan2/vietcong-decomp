@@ -90,19 +90,29 @@ static inline int SameHash(unsigned char *a, unsigned char *b, int n)
     return 1;
 }
 
-// STUB: LOGS 0x10045aa0 complete logic; registers and reloads differ
+static __forceinline int *AllocPairs(int listCount)
+{
+    return (int *)HeapAlloc(g_110cb9f0, 0, (listCount - 1) * 2 * sizeof(int));
+}
+
+static __forceinline s_LogDiffItem *AllocDiffItems(int n)
+{
+    return (s_LogDiffItem *)HeapAlloc(g_110cb9f0, 0, n * sizeof(s_LogDiffItem));
+}
+
+// FUNCTION: LOGS 0x10045aa0
 int s_COM_CBFH_DiferencesTable::Build(c_LogHashDb *db)
 {
     char buf[256];
     int *pairs;
-    int i, j, k, n, last;
+    int i, j, k, n, f, last;
     m_count = 0;
     m_cap = 0;
     m_items = 0;
     if (db->m_count < 2)
         return 0;
     m_hashSize = db->List(0)->m_hashSize;
-    pairs = (int *)HeapAlloc(g_110cb9f0, 0, (db->m_count - 1) * 2 * sizeof(int));
+    pairs = AllocPairs(db->m_count);
     if (!pairs)
         return -1;
     last = 0;
@@ -114,49 +124,48 @@ int s_COM_CBFH_DiferencesTable::Build(c_LogHashDb *db)
         }
         n = 0;
         for (j = 1; j < db->m_count; j++) {
-            int f = db->List(j)->Find(db->List(0)->Name(i));
-            if (f == -5)
-                continue;
-            if (SameHash(db->List(0)->Hash(i), db->List(j)->Hash(f), m_hashSize))
-                continue;
-            for (k = 0; k < n; k += 2)
-                if (SameHash(db->List(pairs[k])->Hash(pairs[k + 1]), db->List(j)->Hash(f), m_hashSize))
-                    break;
-            if (k == n) {
-                pairs[n] = j;
-                pairs[n + 1] = f;
-                n += 2;
+            f = db->List(j)->Find(db->List(0)->Name(i));
+            if (f != -5) {
+                if (!SameHash(db->List(0)->Hash(i), db->List(j)->Hash(f), m_hashSize)) {
+                    for (k = 0; k < n; k += 2)
+                        if (SameHash(db->List(pairs[k])->Hash(pairs[k + 1]), db->List(j)->Hash(f), m_hashSize))
+                            break;
+                    if (k == n) {
+                        pairs[n] = j;
+                        pairs[n + 1] = f;
+                        n += 2;
+                    }
+                }
             }
         }
-        if (n <= 0)
-            continue;
-        if (m_count == m_cap) {
-            s_LogDiffItem *p = (s_LogDiffItem *)HeapAlloc(g_110cb9f0, 0, (m_cap + 20) * sizeof(s_LogDiffItem));
-            if (!p) {
+        if (n > 0) {
+            if (m_count == m_cap) {
+                s_LogDiffItem *p = AllocDiffItems(m_cap + 20);
+                if (!p) {
+                    HeapFree(g_110cb9f0, 0, pairs);
+                    return -1;
+                }
+                if (m_count > 0)
+                    memcpy(p, m_items, m_count * sizeof(s_LogDiffItem));
+                if (m_cap > 0)
+                    FREE(m_items);
+                m_items = p;
+                m_cap += 20;
+            }
+            m_items[m_count].m_n = n / 2 + 1;
+            int l = strlen(db->List(0)->Name(i)) + 1;
+            m_items[m_count].m_name = (char *)HeapAlloc(g_110cb9f0, 0, m_items[m_count].m_n * m_hashSize + l);
+            if (!m_items[m_count].m_name) {
                 HeapFree(g_110cb9f0, 0, pairs);
                 return -1;
             }
-            if (m_count > 0)
-                memcpy(p, m_items, m_count * sizeof(s_LogDiffItem));
-            if (m_cap > 0)
-                FREE(m_items);
-            m_items = p;
-            m_cap += 20;
+            memcpy(m_items[m_count].m_name, db->List(0)->Name(i), l);
+            m_items[m_count].m_hash = (unsigned char *)m_items[m_count].m_name + l;
+            memcpy(m_items[m_count].m_hash, db->List(0)->Hash(i), m_hashSize);
+            for (k = 0; k < m_items[m_count].m_n - 1; k++)
+                memcpy(m_items[m_count].m_hash + (k + 1) * m_hashSize, db->List(pairs[k * 2])->Hash(pairs[k * 2 + 1]), m_hashSize);
+            m_count++;
         }
-        m_items[m_count].m_n = n / 2 + 1;
-        int l = strlen(db->List(0)->Name(i));
-        l++;
-        m_items[m_count].m_name = (char *)HeapAlloc(g_110cb9f0, 0, m_items[m_count].m_n * m_hashSize + l);
-        if (!m_items[m_count].m_name) {
-            HeapFree(g_110cb9f0, 0, pairs);
-            return -1;
-        }
-        memcpy(m_items[m_count].m_name, db->List(0)->Name(i), l);
-        m_items[m_count].m_hash = (unsigned char *)m_items[m_count].m_name + l;
-        memcpy(m_items[m_count].m_hash, db->List(0)->Hash(i), m_hashSize);
-        for (k = 0; k < m_items[m_count].m_n - 1; k++)
-            memcpy(m_items[m_count].m_hash + (k + 1) * m_hashSize, db->List(pairs[k * 2])->Hash(pairs[k * 2 + 1]), m_hashSize);
-        m_count++;
     }
     HeapFree(g_110cb9f0, 0, pairs);
     return 0;
