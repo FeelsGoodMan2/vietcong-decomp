@@ -56,7 +56,9 @@ static inline c_Vector3 V_Mul(const c_Vector3 &a, float f)
     return r;
 }
 
-// STUB: GAME 0x100b0d20 stack slots of the vector temporaries
+static const float GAM_GRAVITY = -10.0f;
+
+// FUNCTION: GAME 0x100b0d20
 int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
 {
     if (o->m_d8 != o->m_dc) {
@@ -88,9 +90,9 @@ int GAM_100b0d20(s_GAM_fxA *o, float dt, int fix)
             d.z = 0;
             o->m_8 = 0;
         } else {
-            float q = -10.0f * dt;
-            d.z = o->m_8;
-            d.z += q;
+            float q = GAM_GRAVITY * dt;
+            d.z = q;
+            d.z += o->m_8;
             o->m_8 += q;
         }
         if (fix & 1)

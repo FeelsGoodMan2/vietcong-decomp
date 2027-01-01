@@ -66,7 +66,7 @@ BOOL CALLBACK LOG_1006f160(HWND dlg, UINT msg, WPARAM wp, LPARAM lp); // 0x1006f
 
 #define KILL(id) DestroyWindow(GetDlgItem(dlg, id))
 
-// STUB: LOGS 0x1006f270 register allocation
+// FUNCTION: LOGS 0x1006f270
 void LOG_1006f270()
 {
     if (g_10372924->m_flags & 2)
@@ -86,31 +86,33 @@ void LOG_1006f270()
     if (!g_10372924->m_8c)
         KILL(0x419);
     KILL(0x41a);
-    RECT r1, r2;
+    RECT r1, r2, r3;
     GetWindowRect(GetDlgItem(dlg, 1), &r1);
     GetWindowRect(GetDlgItem(dlg, 2), &r2);
     unsigned int w = r2.right - r2.left + 4;
-    int h = r1.bottom - r1.top - r2.top + r2.bottom + 6;
+    int h = (r2.bottom - r2.top) + (r1.bottom - r1.top) + 6;
     if (g_10372924->m_8c) {
-        RECT r3;
         GetWindowRect(GetDlgItem(dlg, 0x419), &r3);
-        int rh = r3.bottom - r3.top;
-        h += rh + 2;
-        SetWindowPos(GetDlgItem(dlg, 0x419), 0, 2, r1.bottom - r1.top - r2.top + r2.bottom + 6, g_10372924->m_barWidth, rh, SWP_NOZORDER);
+        h += r3.bottom - r3.top + 2;
         w = g_10372924->m_barWidth + 4;
+        SetWindowPos(GetDlgItem(dlg, 0x419), 0, 2, (r2.bottom - r2.top) + (r1.bottom - r1.top) + 6, g_10372924->m_barWidth, r3.bottom - r3.top, SWP_NOZORDER);
         SetWindowText(GetDlgItem(dlg, 0x419), "Draw progress on screen");
     }
     int x = (w >> 1) - ((r2.right - r2.left) >> 1);
-    RECT wr, cr;
-    GetWindowRect(dlg, &wr);
-    GetClientRect(dlg, &cr);
-    SetWindowPos(dlg, 0, 0, 0, cr.left - cr.right - wr.left + wr.right + w, cr.top - cr.bottom - wr.top + wr.bottom + h, SWP_NOMOVE | SWP_NOZORDER);
+    {
+        RECT cr, wr;
+        GetWindowRect(dlg, &wr);
+        GetClientRect(dlg, &cr);
+        SetWindowPos(dlg, 0, 0, 0, (wr.right - wr.left) - (cr.right - cr.left) + w, (wr.bottom - wr.top) - (cr.bottom - cr.top) + h, SWP_NOMOVE | SWP_NOZORDER);
+    }
     SetWindowPos(GetDlgItem(dlg, 1), 0, x, 2, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
     SetWindowPos(GetDlgItem(dlg, 2), 0, x, r1.bottom - r1.top + 4, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
     SetWindowText(GetDlgItem(dlg, 1), "STOP");
     SetWindowText(GetDlgItem(dlg, 2), "CONTINUE");
     ShowWindow(dlg, SW_SHOW);
-    if (dlg) {
+    if (!dlg) {
+        g_10372924->m_flags |= 2;
+    } else {
         do {
             MSG msg;
             while (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {
@@ -120,8 +122,6 @@ void LOG_1006f270()
             MsgWaitForMultipleObjects(0, 0, TRUE, 0, QS_ALLINPUT);
         } while (g_10372924->m_flags & 0x80);
         DestroyWindow(dlg);
-    } else {
-        g_10372924->m_flags |= 2;
     }
     g_10372924->m_flags &= ~0x80;
 }

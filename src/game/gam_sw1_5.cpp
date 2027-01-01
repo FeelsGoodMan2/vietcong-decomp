@@ -605,26 +605,24 @@ public:
     int m_04;
     unsigned int m_08;
 };
-// STUB: GAME 0x10034580 eax and ecx swapped in the time difference
+// FUNCTION: GAME 0x10034580
 int c_ED_anim::GetKey(unsigned int i, int t, s_ED_key5 *out)
 {
     s_ED_key5 k1, k2;
     if (i < m_08 && m_00[i] && m_00[i]->m_0->m_10) {
         int a = FindC(i, t, 1, &k1);
         int b = FindC(i, t, 2, &k2);
+        if (a && b) {
+            c_Vector3 p1(k1.x, k1.y, k1.z);
+            c_Vector3 p2(k2.x, k2.y, k2.z);
+            float f = (k2.m_t - k1.m_t) ? (float)(t - k1.m_t) / (k2.m_t - k1.m_t) : 0.0f;
+            c_Vector3 r = V_Add(p1, V_Mul(V_Sub(p2, p1), f));
+            out->x = r.x;
+            out->y = r.y;
+            out->z = r.z;
+            return 1;
+        }
         if (a) {
-            if (b) {
-                c_Vector3 p1(k1.x, k1.y, k1.z);
-                c_Vector3 p2(k2.x, k2.y, k2.z);
-                int dt = k2.m_t;
-                dt -= k1.m_t;
-                float f = dt ? (float)(t - k1.m_t) / dt : 0.0f;
-                c_Vector3 r = V_Add(p1, V_Mul(V_Sub(p2, p1), f));
-                out->x = r.x;
-                out->y = r.y;
-                out->z = r.z;
-                return 1;
-            }
             *out = k1;
             return 1;
         }

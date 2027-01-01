@@ -94,21 +94,55 @@ static __forceinline void DrawArea(s_SPO_area *a, ulong fill)
     g_1036f8a0->End();
 }
 
-// STUB: LOGS 0x100feb20 complete; original keeps the list pointer on the stack
+// outline filled as a fan, its edges in white
+static __forceinline void DrawOutline(s_SPO_pt *first, ulong fill)
+{
+    s_SPO_vtx v[3];
+    s_SPO_pt *p;
+    g_1036f8a0->SetWorld(0);
+    g_1036f8a0->SetCull(3);
+    g_1036f8a0->SetA(1);
+    g_1036f8a0->Begin();
+    p = first;
+    Screen(v[0], p, fill);
+    p = p->m_next;
+    Screen(v[1], p, fill);
+    p = p->m_next;
+    do {
+        Screen(v[2], p, fill);
+        g_1036f8a0->Print(v, 1, 0x44, 4, 0, 6, 0, 1);
+        v[1] = v[2];
+        p = p->m_next;
+    } while (p != first);
+    Screen(v[0], first, 0xffffff);
+    do {
+        p = p->m_next;
+        Screen(v[1], p, 0xffffff);
+        g_1036f8a0->Print(v, 1, 0x44, 2, 0, 6, 0, 1);
+        v[0] = v[1];
+    } while (p != first);
+    g_1036f8a0->End();
+}
+
+// FUNCTION: LOGS 0x100feb20
 void LOG_100feb20(s_SPO_area *a)
 {
-    for (; a; a = a->m_next) {
-        DrawArea(a, 0x5500ff00);
-        LOG_100fee60(a->m_r, 0xff);
+    s_SPO_area *r = a;
+    while (r) {
+        DrawOutline(r->m_pts, 0x5500ff00);
+        LOG_100fee60(r->m_r, 0xff);
+        r = r->m_next;
     }
 }
 
-// STUB: LOGS 0x100ff090 complete; as 100feb20
+// FUNCTION: LOGS 0x100ff090
 void LOG_100ff090(s_SPO_area *a)
 {
-    for (; a; a = a->m_next) {
-        DrawArea(a, 0x554b4b96);
-        LOG_100fee60(a->m_r, 0xffffff);
+    s_SPO_area *r = a;
+    while (r) {
+        DrawOutline(r->m_pts, 0x554b4b96);
+        LOG_100fee60(r->m_r, 0xffffff);
+        r = r->m_next;
     }
 }
 

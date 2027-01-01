@@ -261,10 +261,64 @@ extern int g_102030e0, g_1020315c, g_102031f8, g_10203370;
 extern float g_102030f4, g_10203174, g_10203210, g_1020338c;
 extern float g_102030fc, g_1020317c, g_10203218, g_10203394, g_102030ec, g_1020339c;
 
-// STUB: GAME 0x100b4080 sphere position copy is scheduled as load x, load y before the radius; one parameter home differs
+static __forceinline void AnimMove(s_GAM_colO *o, float rad, c_Vector3 *v, float *t)
+{
+    s_GAM_sphI sp(o->GetPos(), rad);
+    COM_MAI_Zscene_MoveSphere((s_sphere *)&sp, v, t);
+}
+
+static __forceinline void AnimDrop(s_GAM_anim *d, float rad, c_Vector3 *v)
+{
+    float t;
+    AnimMove(d->m_0, rad, v, &t);
+    if (t < 1.0f)
+        d->m_0->m_c.z += t * v->z;
+}
+
+// FUNCTION: GAME 0x100b4080
 int GAM_BatInit(s_GAM_anim *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b, float c)
 {
-    ANIM_PLACE(g_102030e0, g_102030f4, GAM_Rnd(0.0f, r) + p->z)
+    s_GAM_colInit in;
+    in.m_4 = 1;
+    in.m_8 = (s_GAM_sph *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_sph));
+    in.m_8->m_0.x = 0;
+    in.m_8->m_0.y = 0;
+    in.m_8->m_0.z = 0;
+    in.m_8->m_c = g_102030f4;
+    in.m_0 = 1;
+    d->m_0 = (s_GAM_colO *)COL_OBJ_Create((s_COL_obj_init_info *)&in);
+    if (!d->m_0)
+        return -1;
+    int i;
+    for (i = 0; i < g_102030e0; i++) {
+        float x = GAM_Rnd(-r, r);
+        d->m_0->m_c.x = x + p->x;
+        d->m_0->m_c.y = GAM_Rnd(-r, r) + p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        float t;
+        AnimMove(d->m_0, g_102030f4, &v, &t);
+        if (t < 1.0f) {
+            d->m_0->m_c.z += t * v.z;
+            break;
+        }
+    }
+    if (i == g_102030e0) {
+        d->m_0->m_c.x = p->x;
+        d->m_0->m_c.y = p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        AnimDrop(d, g_102030f4, &v);
+    }
+    d->m_4 = s;
+    d->m_8 = *p;
+    d->m_44 = r;
     d->m_48 = g_102030fc;
     d->m_4c = 0.001f;
     ANIM_DIR
@@ -292,10 +346,50 @@ int GAM_BatInit(s_GAM_anim *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a
     return 0;
 }
 
-// STUB: GAME 0x100b6c90 sphere position copy is scheduled as load x, load y before the radius; one parameter home differs
+// FUNCTION: GAME 0x100b6c90
 int GAM_DuckInit(s_GAM_anim *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b, float c)
 {
-    ANIM_PLACE(g_1020315c, g_10203174, GAM_Rnd(0.0f, r) + p->z)
+    s_GAM_colInit in;
+    in.m_4 = 1;
+    in.m_8 = (s_GAM_sph *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_sph));
+    in.m_8->m_0.x = 0;
+    in.m_8->m_0.y = 0;
+    in.m_8->m_0.z = 0;
+    in.m_8->m_c = g_10203174;
+    in.m_0 = 1;
+    d->m_0 = (s_GAM_colO *)COL_OBJ_Create((s_COL_obj_init_info *)&in);
+    if (!d->m_0)
+        return -1;
+    int i;
+    for (i = 0; i < g_1020315c; i++) {
+        float x = GAM_Rnd(-r, r);
+        d->m_0->m_c.x = x + p->x;
+        d->m_0->m_c.y = GAM_Rnd(-r, r) + p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        float t;
+        AnimMove(d->m_0, g_10203174, &v, &t);
+        if (t < 1.0f) {
+            d->m_0->m_c.z += t * v.z;
+            break;
+        }
+    }
+    if (i == g_1020315c) {
+        d->m_0->m_c.x = p->x;
+        d->m_0->m_c.y = p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        AnimDrop(d, g_10203174, &v);
+    }
+    d->m_4 = s;
+    d->m_8 = *p;
+    d->m_44 = r;
     d->m_48 = g_1020317c;
     d->m_4c = 0.001f;
     ANIM_DIR
@@ -323,10 +417,50 @@ int GAM_DuckInit(s_GAM_anim *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float 
     return 0;
 }
 
-// STUB: GAME 0x100b9a00 sphere position copy is scheduled as load x, load y before the radius; one parameter home differs
+// FUNCTION: GAME 0x100b9a00
 int GAM_FowlInit(s_GAM_anim *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b, float c)
 {
-    ANIM_PLACE(g_102031f8, g_10203210, GAM_Rnd(0.0f, r) + p->z)
+    s_GAM_colInit in;
+    in.m_4 = 1;
+    in.m_8 = (s_GAM_sph *)HeapAlloc(g_1077774c, 0, sizeof(s_GAM_sph));
+    in.m_8->m_0.x = 0;
+    in.m_8->m_0.y = 0;
+    in.m_8->m_0.z = 0;
+    in.m_8->m_c = g_10203210;
+    in.m_0 = 1;
+    d->m_0 = (s_GAM_colO *)COL_OBJ_Create((s_COL_obj_init_info *)&in);
+    if (!d->m_0)
+        return -1;
+    int i;
+    for (i = 0; i < g_102031f8; i++) {
+        float x = GAM_Rnd(-r, r);
+        d->m_0->m_c.x = x + p->x;
+        d->m_0->m_c.y = GAM_Rnd(-r, r) + p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        float t;
+        AnimMove(d->m_0, g_10203210, &v, &t);
+        if (t < 1.0f) {
+            d->m_0->m_c.z += t * v.z;
+            break;
+        }
+    }
+    if (i == g_102031f8) {
+        d->m_0->m_c.x = p->x;
+        d->m_0->m_c.y = p->y;
+        d->m_0->m_c.z = GAM_Rnd(0.0f, r) + p->z;
+        c_Vector3 v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = p->z - r - d->m_0->m_c.z;
+        AnimDrop(d, g_10203210, &v);
+    }
+    d->m_4 = s;
+    d->m_8 = *p;
+    d->m_44 = r;
     d->m_48 = g_10203218;
     d->m_4c = 0.001f;
     ANIM_DIR

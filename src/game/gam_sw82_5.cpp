@@ -245,12 +245,21 @@ inline s_GAM_wpn82 *c_GAM_player::GetWeapon()
         n = (p)->GetSaveId();                                                                                          \
     GAM_SAV_Extend(&n, 4)
 
-// STUB: GAME 0x10194520 complete, register and stack order differ
+static __forceinline void SaveBlock(int *p)
+{
+    int one = 1;
+    GAM_SAV_Extend(&one, 4);
+    GAM_SAV_Extend(&p[0], 4);
+    GAM_SAV_Extend(&p[1], 4);
+    GAM_SAV_Extend(&p[2], 4);
+    GAM_SAV_Extend(&p[3], 4);
+}
+
+// FUNCTION: GAME 0x10194520
 void c_GAM_player_AI::Save()
 {
     int n, k;
     unsigned int i, j;
-    int one;
 
     n = 2;
     GAM_SAV_Extend(&n, 4);
@@ -283,8 +292,6 @@ void c_GAM_player_AI::Save()
     GAM_SAV_Extend(&m_1a4, sizeof(m_1a4));
     GAM_SAV_Extend(&m_194, sizeof(m_194));
     GAM_SAV_Extend(&m_1b4, sizeof(m_1b4));
-    n = -1;
-    k = -1;
     if (m_1b8) {
         s_GAM_wdef82 *d = m_0->GetWeaponDef();
         if (d) {
@@ -299,6 +306,8 @@ void c_GAM_player_AI::Save()
             }
         }
     }
+    n = -1;
+    k = -1;
 found:
     GAM_SAV_Extend(&n, 4);
     GAM_SAV_Extend(&k, 4);
@@ -369,12 +378,7 @@ found:
     GAM_SAV_Extend(&m_bd8, sizeof(m_bd8));
     m_318.Save();
     m_b44.Save();
-    one = 1;
-    GAM_SAV_Extend(&one, 4);
-    GAM_SAV_Extend(&m_bc4, 4);
-    GAM_SAV_Extend(&m_bc8, 4);
-    GAM_SAV_Extend(&m_bcc, 4);
-    GAM_SAV_Extend(&m_bd0, 4);
+    SaveBlock((int *)&m_bc4);
     GAM_SAV_Extend(&m_228, sizeof(m_228));
     GAM_SAV_Extend(&m_230, sizeof(m_230));
     GAM_SAV_Extend(&m_22c, sizeof(m_22c));
@@ -437,13 +441,13 @@ found:
     }
     GAM_SAV_Extend(&m_c78, sizeof(m_c78));
     GAM_SAV_Extend(&m_c7c, sizeof(m_c7c));
-    for (i = 0; i < m_c7c; i++) {
-        if (m_c80[i].m_0)
-            k = m_c80[i].m_0->GetSaveId();
+    for (n = 0; n < m_c7c; n++) {
+        if (m_c80[n].m_0)
+            k = m_c80[n].m_0->GetSaveId();
         else
             k = -1;
         GAM_SAV_Extend(&k, 4);
-        GAM_SAV_Extend(&m_c80[i].m_4, 4);
+        GAM_SAV_Extend(&m_c80[n].m_4, 4);
     }
     GAM_SAV_Extend(&m_244, sizeof(m_244));
     GAM_SAV_Extend(&m_24c, sizeof(m_24c));

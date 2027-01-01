@@ -332,31 +332,34 @@ struct s_COM_LDR_DownloadInfo {
 };
 
 // progress screen of a file download
-// STUB: LOGS 0x100ea8f0 complete; registers and stack slots
+// FUNCTION: LOGS 0x100ea8f0
 void COM_LDR_RenderDownload(s_COM_LDR_DownloadInfo *i)
 {
     wchar_t buf[1024];
     COM_RenderFacesOverScreen(0xff000000);
-    float perc = (float)(i->m_got + i->m_start) * 100.0f / (int)i->m_total;
-    void *a = g_10fa6938;
+    float perc = (i->m_got + i->m_start) * 100.0f / i->m_total;
     void *b = g_10fa6934;
-    g_10fa6938 = 0;
+    void *a = g_10fa6938;
     g_10fa6934 = g_10fa693c;
+    g_10fa6938 = 0;
     LOG_100ea280(i->m_18, perc, 0xff, 0, 1);
     g_10fa6938 = a;
     g_10fa6934 = b;
-    float x = g_1036f89c * 0.5f - 256.0f + 1.0f + 2.0f;
-    float y = g_1036f898 - 125.0f + 10.0f;
-    g_1036f8a0->Text(x + 12.0f, y, 6, 1.0f, 1.0f, 0xff00c05c, i->m_text);
+    float x = g_1036f89c * 0.5f;
+    x = x - 256.0f + 1.0f;
+    float y = g_1036f898 - 125.0f;
+    x += 2.0f;
+    y += 10.0f;
+    float x2 = x + 12.0f;
+    g_1036f8a0->Text(x2, y, 6, 1.0f, 1.0f, 0xff00c05c, i->m_text);
     swprintf(buf, L"%s %d / %d %s", WTXT_Get(0x461), (i->m_got + i->m_start) >> 10, i->m_total >> 10, WTXT_Get(0x462));
-    g_1036f8a0->Text(x + 12.0f, y + 22.0f, 6, 1.0f, 1.0f, 0xff00c05c, buf);
+    g_1036f8a0->Text(x2, y + 22.0f, 6, 1.0f, 1.0f, 0xff00c05c, buf);
     float t = (i->m_time >= i->m_timeTotal && i->m_timeTotal >= 1.0f) ? i->m_timeTotal : i->m_time;
     if (i->m_got > 0x2710) {
         ulong tt = (ulong)i->m_timeTotal;
-        ulong tc = (ulong)t;
-        swprintf(buf, L"%s %02d:%02d / %02d:%02d", WTXT_Get(0x463), tc / 60, tc % 60, tt / 60, tt % 60);
+        swprintf(buf, L"%s %02d:%02d / %02d:%02d", WTXT_Get(0x463), (ulong)t / 60, (ulong)t % 60, tt / 60, tt % 60);
         g_1036f8a0->Text(x + 261.0f, y + 22.0f, 6, 1.0f, 1.0f, 0xff00c05c, buf);
     }
     swprintf(buf, L"%S [ %d / %d %s ]", i->m_18, (i->m_24 + i->m_1c) >> 10, i->m_20 >> 10, WTXT_Get(0x462));
-    g_1036f8a0->Text(x + 12.0f, y + 44.0f, 6, 1.0f, 1.0f, 0xff00c05c, buf);
+    g_1036f8a0->Text(x2, y + 44.0f, 6, 1.0f, 1.0f, 0xff00c05c, buf);
 }

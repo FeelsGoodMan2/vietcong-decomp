@@ -144,11 +144,39 @@ public:
     s_GAM_mapIco m_304[1];
 };
 
-// STUB: GAME 0x101276c0 inline AddKid/coordinate transform scheduling
+static __forceinline void NodSetX(s_NOD *n, float v) { c_GAM_posN *c = n->m_4; c->m_5c->x = v; c->m_64 |= 4; }
+static __forceinline void NodSetY(s_NOD *n, float v) { c_GAM_posN *c = n->m_4; c->m_5c->y = v; c->m_64 |= 4; }
+static __forceinline void NodSetZ(s_NOD *n, float v) { c_GAM_posN *c = n->m_4; c->m_5c->z = v; c->m_64 |= 4; }
+static __forceinline void PosSetParent(c_GAM_posN *c, c_GAM_posN *parent)
+{
+    if (c->m_0)
+        c->m_0->Remove(&c->m_64);
+    c->m_0 = parent;
+    if (parent) {
+        unsigned int *kid = &c->m_64;
+        if (kid) {
+            unsigned int n = parent->m_4++;
+            unsigned int **kids = (unsigned int **)HeapAlloc(g_1077774c, 0, (n + 1) * 4);
+            if (parent->m_8) {
+                memcpy(kids, parent->m_8, n * 4);
+                if (parent->m_8) {
+                    HeapFree(g_1077774c, 0, parent->m_8);
+                    parent->m_8 = NULL;
+                }
+            }
+            parent->m_8 = kids;
+            parent->m_8[n] = kid;
+        }
+        parent->m_60++;
+    }
+}
+
+// FUNCTION: GAME 0x101276c0
 void c_GAM_mapDraw::DrawIcons(s_GAM_mapPl *p, int f)
 {
     if (m_300 && p->m_4) {
         s_NOD *par = *p->m_4;
+        float ang = g_10770ed8;
         c_GAM_map2 m;
         s_GAM_v2f a[2], b[2];
         a[0] = g_1071d814;
@@ -157,23 +185,19 @@ void c_GAM_mapDraw::DrawIcons(s_GAM_mapPl *p, int f)
         b[0].y = g_1071d828;
         b[1].x = g_1071d850.x;
         b[1].y = g_1071d858;
-        m.Set(&a[0], &a[1], &b[0], &b[1], g_10770ed8);
+        m.Set(&a[0], &a[1], &b[0], &b[1], ang);
         for (unsigned int i = 0; i < m_300; i++) {
             if (m_304[i].m_0 > 0 && m_304[i].m_0 < 64) {
                 s_NOD *n = m_4[m_304[i].m_0].m_4;
                 if (n) {
                     BES_NOD_SetParent(n, par);
-                    c_GAM_posN *q = par->m_4;
-                    c_GAM_posN *c = n->m_4;
-                    if (c->m_0)
-                        c->m_0->Remove(&c->m_64);
-                    c->m_0 = q;
-                    if (q)
-                        q->AddKid(&c->m_64);
-                    s_GAM_v2f v = m.Inv(m_304[i].m_c.x, m_304[i].m_c.y);
-                    n->SetX(v.x);
-                    n->SetZ(v.y);
-                    n->SetY(-0.012f);
+                    PosSetParent(n->m_4, par->m_4);
+                    float x = m_304[i].m_c.x;
+                    float y = m_304[i].m_c.y;
+                    s_GAM_v2f v = m.Inv(x, y);
+                    NodSetX(n, v.x);
+                    NodSetZ(n, v.y);
+                    NodSetY(n, -0.012f);
                     REN_RenderNOD(n, 0);
                     BES_NOD_SetParent(n, 0);
                     n->m_4->Detach();

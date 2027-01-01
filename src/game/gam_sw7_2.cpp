@@ -19,7 +19,7 @@ struct s_ED_slot7 { int _0[2]; s_ED_ent7 *m_8; };
 extern s_ED_slot7 **g_1022fc94;
 extern unsigned int g_1022fc98;
 
-// STUB: GAME 0x10068e20 group count spilled, original keeps it in ebp and does not hoist GetNthGroup
+// FUNCTION: GAME 0x10068e20
 int ED_RespawnCount(int id, _parsed_buffer_t *pb, HWND h)
 {
     int cnt;
@@ -34,7 +34,8 @@ int ED_RespawnCount(int id, _parsed_buffer_t *pb, HWND h)
             return 0;
         if (!COM_IFB_GetGroupKeyNthParam(pb, name, "ID", 0, val, 0x31))
             return 0;
-        if (atoi(val) == id) {
+        cnt = atoi(val);
+        if (cnt == id) {
             if (!COM_IFB_GetGroupKeyNthParam(pb, name, "count", 0, val, 0x31))
                 return 0;
             cnt = atoi(val);

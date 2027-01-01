@@ -193,10 +193,27 @@ public:
     float m_24;
 };
 
-// STUB: GAME 0x100cdfd0 flags masked to a byte before the bit test
+static __forceinline int RunState(unsigned char flags)
+{
+    if (flags & 1)
+        return 3;
+    return 1;
+}
+
+static __forceinline int MoveState(const c_GAM_moveNoise *n)
+{
+    if (n->m_00 != 1)
+        return 0;
+    unsigned int f = n->m_04->m_c8;
+    if (f & 0x80000)
+        return 2;
+    return RunState((unsigned char)f);
+}
+
+// FUNCTION: GAME 0x100cdfd0
 void c_GAM_moveNoise::Update()
 {
-    int s = State();
+    int s = MoveState(this);
     if (s == m_18)
         return;
     switch (s) {

@@ -246,7 +246,14 @@ extern s_GAM_quick12 g_107969d8[2][7][7];
 extern int g_107942f8[2][7];
 extern HANDLE g_1077774c;
 
-// STUB: GAME 0x1013e770 register choice for name, size and data in the per-team loop
+static __forceinline int *ComcoRead(char *data, unsigned int size, char *name, char *sec, char *fmt, unsigned long *n)
+{
+    if (data)
+        return (int *)INI_read(data, size, sec, fmt, n, 0);
+    return (int *)INI_read_file(name, sec, fmt, n, 0);
+}
+
+// FUNCTION: GAME 0x1013e770
 void GAM_LoadComco()
 {
     unsigned int team;
@@ -256,10 +263,7 @@ void GAM_LoadComco()
         char *name;
         char path[256];
         unsigned long n;
-        unsigned int i, size, a, b;
-        char *data;
-        void *p0, *p1, *p2;
-        int *q0, *q1, *q2;
+        unsigned int i, a, b;
         switch (team) {
         case 1:
             name = "ini\\comco_vc.txt";
@@ -271,66 +275,70 @@ void GAM_LoadComco()
         CRP_GetFilename(name, path, 1);
         if (!BF_FileExist(path))
             return;
-        {
-            size = (unsigned int)BF_FileSize(path);
-            data = (char *)HeapAlloc(g_1077774c, 0, size + 1);
-            CRP_ReadFile(name, data, size);
-            data[size] = '\r';
-            if (data)
-                p0 = INI_read(data, size, "GROUP", "ii", &n, 0);
-            else
-                p0 = INI_read_file(name, "GROUP", "ii", &n, 0);
-            q0 = (int *)p0;
-            for (i = 0; i < n; i++) {
-                a = *q0++;
-                b = *q0++;
+        unsigned int size = (unsigned int)BF_FileSize(path);
+        char *data = (char *)HeapAlloc(g_1077774c, 0, size + 1);
+        CRP_ReadFile(name, data, size);
+        data[size] = '\r';
+
+        int *p = ComcoRead(data, size, name, "GROUP", "ii", &n);
+        i = 0;
+        if (n > 0) {
+            int *q = p;
+            do {
+                a = *q++;
+                b = *q++;
                 if (a >= 7)
                     COM_message("GROUP - wrong index: %d", a);
                 else
                     g_107942f8[team][a] = b;
-            }
-            INI_release(p0);
-            if (data)
-                p1 = INI_read(data, size, "COMCO", "iiiii", &n, 0);
-            else
-                p1 = INI_read_file(name, "COMCO", "iiiii", &n, 0);
-            q1 = (int *)p1;
-            for (i = 0; i < n; i++) {
-                a = *q1++;
-                b = *q1++;
+                i++;
+            } while (i < n);
+        }
+        INI_release(p);
+
+        int *p1 = ComcoRead(data, size, name, "COMCO", "iiiii", &n);
+        i = 0;
+        if (n > 0) {
+            int *q = p1;
+            do {
+                a = *q++;
+                b = *q++;
                 if (a < 7 && b < 7) {
-                    g_107969d8[team][a][b].m_id = *q1++;
-                    g_107969d8[team][a][b].m_4 = *q1++;
-                    g_107969d8[team][a][b].m_8 = *q1++;
+                    g_107969d8[team][a][b].m_id = *q++;
+                    g_107969d8[team][a][b].m_4 = *q++;
+                    g_107969d8[team][a][b].m_8 = *q++;
                 } else {
                     COM_message("COMCO - wrong indexes: %d / %d", a, b);
-                    q1 += 3;
+                    q += 3;
                 }
-            }
-            INI_release(p1);
-            if (data)
-                p2 = INI_read(data, size, "COMCO_ANM", "iiiiiii", &n, 0);
-            else
-                p2 = INI_read_file(name, "COMCO_ANM", "iiiiiii", &n, 0);
-            q2 = (int *)p2;
-            for (unsigned int k = 0; k < n; k++) {
-                a = *q2++;
-                b = *q2++;
+                i++;
+            } while (i < n);
+        }
+        INI_release(p1);
+
+        int *p2 = ComcoRead(data, size, name, "COMCO_ANM", "iiiiiii", &n);
+        i = 0;
+        if (n > 0) {
+            int *q = p2;
+            do {
+                a = *q++;
+                b = *q++;
                 if (a < 7 && b < 7) {
-                    g_107969d8[team][a][b].m_id = *q2++;
-                    g_107969d8[team][a][b].m_4 = *q2++;
-                    g_107969d8[team][a][b].m_8 = *q2++;
-                    g_107969d8[team][a][b].m_c = *q2++;
-                    g_107969d8[team][a][b].m_10 = *q2++;
+                    g_107969d8[team][a][b].m_id = *q++;
+                    g_107969d8[team][a][b].m_4 = *q++;
+                    g_107969d8[team][a][b].m_8 = *q++;
+                    g_107969d8[team][a][b].m_c = *q++;
+                    g_107969d8[team][a][b].m_10 = *q++;
                 } else {
                     COM_message("COMCO_ANM - wrong indexes: %d / %d", a, b);
-                    q2 += 3;
+                    q += 3;
                 }
-            }
-            INI_release(p2);
-            if (data)
-                HeapFree(g_1077774c, 0, data);
+                i++;
+            } while (i < n);
         }
+        INI_release(p2);
+        if (data)
+            HeapFree(g_1077774c, 0, data);
     }
 }
 

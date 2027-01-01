@@ -674,7 +674,13 @@ struct s_GAM_blink {
 };
 extern s_GAM_blink g_108029e8;
 
-// STUB: GAME 0x1018f050 ecx/edx in the wet area flag
+static __forceinline int IsWetArea(unsigned long id)
+{
+    s_COM_sarea *sa = COM_SAREA_Get(id);
+    return sa->m_wet;
+}
+
+// FUNCTION: GAME 0x1018f050
 void GAM_PL_TimeTick(float dt, int a)
 {
     unsigned int i;
@@ -707,7 +713,7 @@ void GAM_PL_TimeTick(float dt, int a)
             g_10770ec8.Update(g_1080d458->GetAngle(), dt);
             ((c_GAM_mapPos *)&g_1071d7e8)->Draw(dt);
         }
-        PHS_SetWetArea(COM_SAREA_Get(g_1080d458->m_66c)->m_wet);
+        PHS_SetWetArea(IsWetArea(g_1080d458->m_66c));
     } else
         PHS_SetWetArea(0);
     COM_EXCP_SetProc(0, 0x1c527);

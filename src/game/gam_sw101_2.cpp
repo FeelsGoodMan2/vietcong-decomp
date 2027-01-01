@@ -206,13 +206,39 @@ int GAM_FxDistE(s_GAM_fxE *o, c_Vector3 *a, c_Vector3 *b, float *t)
     return o->m_4->Hit(&pose, a, &e, t) == 1;
 }
 
-// STUB: GAME 0x100c2500 stack slots of the pose and matrix
+// FUNCTION: GAME 0x100c2500
 int GAM_FxDrawE(s_GAM_fxE *o)
 {
     s_GAM_skePose pose;
-    GAM_POSE_E
-    pose.m_20[0].m_a = o->m_5c * o->m_54;
+    s_GAM_matW m;
+    float rx, ry, rz, px, py, pz, sx, sy, sz;
+    s_COL_obj *b = o->m_0;
+
+    pose.m_0.x = b->m_c.x;
+    pose.m_0.y = b->m_c.y;
+    pose.m_0.z = b->m_c.z - b->m_8->m_c;
+    pose.m_18 = b->m_8->m_c;
+    GAM_BasisA(m, o->m_14, o->m_20);
+    GAM_MatDecompose(&m, &rx, &ry, &rz, &px, &py, &pz, &sx, &sy, &sz);
+    GAM_Set3(pose.m_c, rx, ry, rz + 3.1415927f);
+    pose.m_1c = 1;
+    switch (o->m_84) {
+    case 0: pose.m_20[0].m_idx = 0; break;
+    case 1: pose.m_20[0].m_idx = 1; break;
+    case 2: pose.m_20[0].m_idx = 2; break;
+    case 3: pose.m_20[0].m_idx = 3; break;
+    case 4: pose.m_20[0].m_idx = 4; break;
+    case 5: pose.m_20[0].m_idx = 5; break;
+    case 6: pose.m_20[0].m_idx = 6; break;
+    case 7: pose.m_20[0].m_idx = 7; break;
+    case 8: pose.m_20[0].m_idx = 8; break;
+    case 9: pose.m_20[0].m_idx = 9; break;
+    case 10: pose.m_20[0].m_idx = 10; break;
+    case 11: pose.m_20[0].m_idx = 11; break;
+    case 12: pose.m_20[0].m_idx = 12; break;
+    }
     pose.m_20[0].m_b = 1.0f;
+    pose.m_20[0].m_a = o->m_5c * o->m_54;
     o->m_4->Draw(&pose);
     return 0;
 }

@@ -306,7 +306,26 @@ uint LOG_100947b0(void *h)
     return r;
 }
 
-// STUB: LOGS 0x100948f0 one test is on eax instead of esi, one store scheduled differently
+static __forceinline uint DP8_FindNode(void *h, void *id, s_Dp8Node *out)
+{
+    s_Dp8Conn *c;
+    uint r = DP8_Lock(h, &c);
+    if (!NET_OK(r))
+        return r;
+    s_Dp8Node *p;
+    for (p = c->m_nodes; p; p = p->m_next)
+        if (p->m_id == id)
+            goto found;
+    if (g_10efce00)
+        LOG_10092a40(h, 1);
+    return 3;
+found:
+    *out = *p;
+    r = DP8_Unlock(h);
+    return r;
+}
+
+// FUNCTION: LOGS 0x100948f0
 uint LOG_100948f0(void *h, void *player, void *data, ulong len, ulong flags, void *context)
 {
     ulong timeout = 0;
@@ -322,8 +341,7 @@ uint LOG_100948f0(void *h, void *player, void *data, ulong len, ulong flags, voi
         send = 4;
         flags |= 1;
     }
-    int guaranteed = flags & 1;
-    if (guaranteed)
+    if (flags & 1)
         send |= 8;
     else
         send |= 0x10;
@@ -342,7 +360,7 @@ uint LOG_100948f0(void *h, void *player, void *data, ulong len, ulong flags, voi
         if (player == (void *)1)
             id = 0;
         else {
-            r = DP8_GetNode(h, player, &node);
+            r = DP8_FindNode(h, player, &node);
             if (!NET_OK(r)) {
                 LOG_10092a40(h, 0);
                 NET_Trace("!NET_DP8_SendMessage(0x%04d) #3", h);
@@ -350,7 +368,7 @@ uint LOG_100948f0(void *h, void *player, void *data, ulong len, ulong flags, voi
             }
             id = node.m_dpnid;
         }
-        if (guaranteed) {
+        if (flags & 1) {
             if (flags & 2)
                 send |= 0x10;
             if (flags & 4)
@@ -369,7 +387,7 @@ uint LOG_100948f0(void *h, void *player, void *data, ulong len, ulong flags, voi
             NET_Trace("!NET_DP8_SendMessage(0x%04d) #4", h);
             return 5;
         }
-        if (guaranteed) {
+        if (flags & 1) {
             if (flags & 2)
                 send |= 0x10;
             if (flags & 4)

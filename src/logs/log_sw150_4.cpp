@@ -293,11 +293,11 @@ void c_ISKE::ReleaseAttObjs(int a)
     }
 }
 
-// STUB: LOGS 0x1006b060 register allocation, pointer strength reduction
+// FUNCTION: LOGS 0x1006b060
 void c_ISKE::BurnInitArea(unsigned long a, float b)
 {
-    c_ISKE_COL *col = m_col;
     unsigned int n = 0;
+    c_ISKE_COL *col = m_col;
     unsigned int i, j;
     for (i = 0; i < col->m_max; i++)
         for (j = 0; j < col->m_cl[i].m_n; j++)
@@ -305,24 +305,37 @@ void c_ISKE::BurnInitArea(unsigned long a, float b)
                 n++;
     if (!n)
         return;
-    BURN_Clear(this, a);
+    if (m_burn[a]) {
+        s_BURN_area *old = m_burn[a];
+        s_BURN_item *&it = old->m_item;
+        for (unsigned int k = 0; k < old->m_n; k++) {
+            if (it[k].m_pos) {
+                it[k].m_pos->Drop();
+                it[k].m_pos = 0;
+            }
+        }
+        BES_FREE(old->m_item);
+        if (old)
+            HeapFree(g_110cb9f0, 0, old);
+        m_burn[a] = 0;
+    }
     s_BURN_area *area = (s_BURN_area *)HeapAlloc(g_110cb9f0, 0, sizeof(s_BURN_area));
     m_burn[a] = area;
     area->m_part = a;
     area->m_t = b;
     area->m_n = n;
     area->m_item = (s_BURN_item *)HeapAlloc(g_110cb9f0, 0, n * sizeof(s_BURN_item));
-    unsigned int k = 0;
+    s_BURN_item *&items = area->m_item;
+    n = 0;
     for (i = 0; i < col->m_max; i++) {
         for (j = 0; j < col->m_cl[i].m_n; j++) {
             if (col->m_cl[i].m_part[j] == a) {
-                area->m_item[k].m_cl = i;
-                area->m_item[k].m_sph = j;
-                area->m_item[k].m_t = 0.0f;
-                c_POS *p = (c_POS *)HeapAlloc(g_110cb9f0, 0, sizeof(c_POS));
-                area->m_item[k].m_pos = p;
-                area->m_item[k].m_pos->Init();
-                k++;
+                items[n].m_cl = i;
+                items[n].m_sph = j;
+                items[n].m_t = 0.0f;
+                items[n].m_pos = (c_POS *)HeapAlloc(g_110cb9f0, 0, sizeof(c_POS));
+                items[n].m_pos->Init();
+                n++;
             }
         }
     }

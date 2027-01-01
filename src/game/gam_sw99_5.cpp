@@ -268,7 +268,27 @@ float c_GAM_senseP::HearShot(c_Vector3 *a, c_Vector3 *b, c_GAM_player *who, floa
     return (float)sqrt(d2);
 }
 
-// STUB: GAME 0x101a0b60 register allocation and vector temporaries
+static __forceinline void AddOffset(c_Vector3 &pos, c_Vector3 off)
+{
+    float x = off.x;
+    pos.x = x + pos.x;
+    pos.y += off.y;
+    pos.z += off.z;
+}
+
+static __forceinline c_Vector3 ShotFrom(c_GAM_player *p)
+{
+    if (p->m_14) {
+        c_Vector3 *seat = &p->m_34;
+        return *seat;
+    }
+    c_Vector3 v = p->m_d0;
+    float ph = p->m_328;
+    AddOffset(v, p->GetViewOffset(ph, 1));
+    return v;
+}
+
+// FUNCTION: GAME 0x101a0b60
 void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
 {
     memset(in, 0, 0xe8);
@@ -276,10 +296,10 @@ void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
         return;
     if (!G(int, this, 0x2b0))
         return;
-    c_GAM_player *pl = g_1080d458;
-    if (pl && pl->m_8 == m_0->m_8 && pl->m_c == m_0->m_c && ((c_GAM_teamTab *)g_106adef0)->Func_100c5e00()->m_74c)
+    if (g_1080d458 && g_1080d458->m_8 == m_0->m_8 && g_1080d458->m_c == m_0->m_c
+        && ((c_GAM_teamTab *)g_106adef0)->Func_100c5e00()->m_74c)
         return;
-    int &r = *(int *)&dt;
+    int r;
     switch (m_0->m_14) {
     case 1:
     case 2:
@@ -302,15 +322,13 @@ void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
     default:
         return;
     }
-    if (r && G(int, this, 0x2b4) == 1) {
-        c_Vector3 from;
-        if (m_0->m_14)
-            from = m_0->m_34;
-        else {
-            from = m_0->m_d0;
-            V_AddTo(from, m_0->GetViewOffset(m_0->m_328, 1));
-        }
-        c_Vector3 to = V_Add(G(c_Vector3, this, 0x2bc), G(c_Vector3, this, 0x2cc));
+    if (!r)
+        return;
+    switch (G(int, this, 0x2b4)) {
+    case 1: {
+        c_Vector3 from = ShotFrom(m_0);
+        c_Vector3 to = G(c_Vector3, this, 0x2bc);
+        V_AddTo(to, G(c_Vector3, this, 0x2cc));
         if (GAM_1019e030(&from, &to, m_0)) {
             G(int, in, 0x78) = 1;
             G(int, in, 0x74) = 1;
@@ -319,6 +337,8 @@ void c_GAM_ai::FillSeatCmd(s_GAM_input *in, float dt)
             G(int, this, 0xc64) = 1;
             G(int, this, 0xc68) = G(int, this, 0x2b8);
         }
+        break;
+    }
     }
 }
 

@@ -185,7 +185,14 @@ static __forceinline void SND_SetSrc(s_SNDsrc *s, float a)
     s->m_y = LOG_10130fa0(a) * 30.0f;
 }
 
-// STUB: LOGS 0x1011c190 written from the disassembly
+static __forceinline void SND_SetSrcDist(s_SNDsrc *s, float a, float dist)
+{
+    s->m_x = LOG_10130f80(a) * 30.0f;
+    s->m_y = LOG_10130fa0(a) * 30.0f;
+    s->m_dist = dist;
+}
+
+// FUNCTION: LOGS 0x1011c190
 int SNDS_Music_Play(ulong id, ulong vol, void *user)
 {
     if (!g_10ff8a6c)
@@ -206,12 +213,10 @@ int SNDS_Music_Play(ulong id, ulong vol, void *user)
         return 0;
     }
     ulong pick[3];
-    pick[2] = (ulong)-1;
-    pick[0] = (ulong)-1;
-    pick[1] = (ulong)-1;
+    s_SNDmusicVar *v;
     ulong i;
+    memset(pick, 0xff, sizeof(pick));
     for (i = 0; i < def->m_n; i++) {
-        s_SNDmusicVar *v;
         if (!LOG_10130dd0(g_10ff8774, def->m_ids[i], &v)) {
             if ((LOG_10130f50(13) & 1) || pick[v->m_type] == (ulong)-1)
                 pick[v->m_type] = i;
@@ -231,7 +236,6 @@ int SNDS_Music_Play(ulong id, ulong vol, void *user)
             g_10ff8710(1, id, (int)user);
         return 0;
     }
-    s_SNDmusicVar *v;
     LOG_10130dd0(g_10ff8774, def->m_ids[at], &v);
     s_SNDmusic *m = (s_SNDmusic *)HeapAlloc(g_110cb9f0, 0, sizeof(s_SNDmusic));
     LOG_10130670(m, sizeof(s_SNDmusic));
@@ -249,34 +253,27 @@ int SNDS_Music_Play(ulong id, ulong vol, void *user)
     switch (v->m_type) {
     case 2:
         m->m_refs = 2;
-        SND_SetSrc(&m->m_src[0], 5.4977871f);
-        m->m_src[0].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[0], 5.49778748f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[0], m, 0, 0, 0x8280ffff, 0, id);
         m->m_refs++;
-        SND_SetSrc(&m->m_src[1], 0.78539819f);
-        m->m_src[1].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[1], 0.78539819f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[1], m, 1, 0, 0x8280ffff, 0, id);
         m->m_refs++;
-        SND_SetSrc(&m->m_src[2], 3.9269907f);
-        m->m_src[2].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[2], 3.92699099f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[2], m, 2, 0, 0x8280fffe, 0, id);
         m->m_refs++;
-        SND_SetSrc(&m->m_src[3], 2.3561945f);
-        m->m_src[3].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[3], 2.3561945f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[3], m, 3, 0, 0x8280fffe, 0, id);
         break;
     case 1:
         m->m_refs = 2;
-        SND_SetSrc(&m->m_src[0], 5.4977871f);
-        m->m_src[0].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[0], 5.49778748f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[0], m, 0, 0, 0x8280ffff, 0, id);
         m->m_refs++;
-        SND_SetSrc(&m->m_src[1], 0.78539819f);
-        m->m_src[1].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[1], 0.78539819f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[1], m, 1, 0, 0x8280ffff, 0, id);
         m->m_refs++;
-        SND_SetSrc(&m->m_src[2], 3.1415927f);
-        m->m_src[2].m_dist = 30.0f;
+        SND_SetSrcDist(&m->m_src[2], 3.1415927f, 30.0f);
         SNDS_PlaySound(g_10ff8714, v->m_snd[2], m, 2, 0, 0x8280fffe, 0, id);
         break;
     case 0:

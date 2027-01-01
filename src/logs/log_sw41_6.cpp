@@ -113,25 +113,24 @@ void LOG_10077840(s_point *a, s_point *b, int base, int *buf, int maxSide)
     }
 }
 
-// STUB: LOGS 0x1010a500 fpu stack scheduling of the rotation matrix
-void LOG_1010a500(c_Matrix *out, const c_Vector3 *axis, float angle)
+// FUNCTION: LOGS 0x1010a500
+c_Matrix *LOG_1010a500(c_Matrix *out, const c_Vector3 *axis, float angle)
 {
-    float co = (float)cos(-angle);
     memset(out, 0, sizeof(c_Matrix));
     out->m[0] = out->m[5] = out->m[10] = out->m[15] = 1.0f;
-    float si = (float)sin(-angle);
-    float t = 1.0f - co;
-    float x = axis->x;
-    float y = axis->y;
-    float z = axis->z;
+    float c = (float)cos(-angle);
+    float s = (float)sin(-angle);
+    float t = 1.0f - c;
+    float x = axis->x, y = axis->y, z = axis->z;
+    out->m[0] = x * x * t + c;
+    out->m[1] = x * y * t + z * s;
+    out->m[2] = x * z * t - y * s;
+    out->m[4] = x * y * t - z * s;
+    out->m[5] = y * y * t + c;
+    out->m[6] = y * z * t + x * s;
+    out->m[8] = x * z * t + y * s;
+    out->m[9] = y * z * t - x * s;
+    out->m[10] = z * z * t + c;
     out->m[15] = 1.0f;
-    out->m[0] = x * x * t + co;
-    out->m[1] = y * x * t + z * si;
-    out->m[2] = z * x * t - y * si;
-    out->m[4] = y * x * t - z * si;
-    out->m[5] = y * y * t + co;
-    out->m[6] = z * y * t + x * si;
-    out->m[8] = z * x * t + y * si;
-    out->m[9] = z * y * t - x * si;
-    out->m[10] = z * z * t + co;
+    return out;
 }
