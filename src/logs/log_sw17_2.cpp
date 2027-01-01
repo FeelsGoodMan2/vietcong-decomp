@@ -412,7 +412,28 @@ uint NET_JoinPlayerAsync(void *h, void **players, ulong n, ulong flags, void *da
     return NET_Release(h);
 }
 
-// STUB: LOGS 0x1009fd40 register assignment of h/player/result
+static __forceinline uint NET_KickClient(s_NetConn *c, void *id, void *player)
+{
+    if (!c->m_isServer)
+        return 9;
+    ulong k = ((ulong)id << 4) + 4;
+    uint r = LOG_1009c950(c, player, 1, &k, 2, 0);
+    if (NET_OK(r))
+        r = LOG_1009cd50(c, id);
+    return r;
+}
+
+static __forceinline uint NET_LeaveServer(s_NetConn *c, void *id)
+{
+    uint r = LOG_1009cf40(c, id);
+    if (NET_OK(r)) {
+        ulong k = ((ulong)id << 4) + 4;
+        r = LOG_1009c950(c, (void *)3, 1, &k, 2, 0);
+    }
+    return r;
+}
+
+// FUNCTION: LOGS 0x1009fd40
 uint NET_DisconnectPlayer(void *h, void *player)
 {
     uint r;
@@ -453,21 +474,9 @@ uint NET_DisconnectPlayer(void *h, void *player)
             NET_Release(h);
             return NET_Return("end NET_DisconnectPlayer #4", 3);
         }
-
-        if (!c->m_isServer) {
-            r = 9;
-        } else {
-            ulong k = ((ulong)player << 4) + 4;
-            r = LOG_1009c950(c, p, 1, &k, 2, 0);
-            if (NET_OK(r))
-                r = LOG_1009cd50(c, player);
-        }
+        r = NET_KickClient(c, player, p);
     } else {
-        r = LOG_1009cf40(c, player);
-        if (NET_OK(r)) {
-            ulong k = ((ulong)player << 4) + 4;
-            r = LOG_1009c950(c, (void *)3, 1, &k, 2, 0);
-        }
+        r = NET_LeaveServer(c, player);
     }
 
     if (!NET_OK(r)) {
@@ -860,36 +869,42 @@ uint NET_GetGlobalSettings(s_NetSettings *s)
     return NET_Return("end NET_GetGlobalSettings() #2", r);
 }
 
-// STUB: LOGS 0x100a14e0 result register copy, shifts the rest
+static __forceinline uint ApplySettings(s_NetSettings *s)
+{
+    s_NetTimeouts t;
+    g_10efcee8 = s->m_0;
+    g_10efceec = s->m_4;
+    g_10efcee8 = 8;
+    t.m_0 = s->m_4;
+    t.m_4 = 0x91d;
+    t.m_8 = 3;
+    for (s_NetHandle *p = g_10efcef0; p; p = p->m_next) {
+        s_NetConn *c;
+        if (NET_GetConn(p->m_id, &c) == 0) {
+            if (c->m_type == 3 || c->m_type == 4)
+                LOG_100931f0(c->m_provider, &t);
+            NET_Release(p->m_id);
+        }
+    }
+    return LOG_101309a0(g_10efcef4);
+}
+
+static __forceinline uint LockAndApply(s_NetSettings *s)
+{
+    uint r = NET_Lock();
+    if (r)
+        return r;
+    return ApplySettings(s);
+}
+
+// FUNCTION: LOGS 0x100a14e0
 uint NET_SetGlobalSettings(s_NetSettings *s)
 {
     NET_Trace("NET_SetGlobalSettings()");
     if (!g_10efcef8) {
         return NET_Return("end NET_SetGlobalSettings() #1", 9);
     }
-    uint r2 = NET_Lock();
-    if (r2)
-        return NET_Return("end NET_SetGlobalSettings() #2", r2);
-    uint r;
-    {
-        s_NetTimeouts t;
-        g_10efcee8 = s->m_0;
-        g_10efceec = s->m_4;
-        g_10efcee8 = 8;
-        t.m_0 = s->m_4;
-        t.m_4 = 0x91d;
-        t.m_8 = 3;
-        for (s_NetHandle *p = g_10efcef0; p; p = p->m_next) {
-            s_NetConn *c;
-            if (NET_GetConn(p->m_id, &c) == 0) {
-                if (c->m_type == 3 || c->m_type == 4)
-                    LOG_100931f0(c->m_provider, &t);
-                NET_Release(p->m_id);
-            }
-        }
-        r = LOG_101309a0(g_10efcef4);
-    }
-    return NET_Return("end NET_SetGlobalSettings() #2", r);
+    return NET_Return("end NET_SetGlobalSettings() #2", LockAndApply(s));
 }
 
 // FUNCTION: LOGS 0x100a1660

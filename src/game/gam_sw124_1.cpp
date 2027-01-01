@@ -19,11 +19,6 @@ inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)
     float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
     return z * z + y * y + x * x;
 }
-inline float V_Dist2D(const c_Vector3 &a, c_Vector3 b)
-{
-    float x = a.x - b.x, y = a.y - b.y;
-    return (float)sqrt(y * y + x * x);
-}
 struct s_sphere { c_Vector3 m_pos; float m_r; };
 class c_ske_skelet;
 class c_ske_stream;
@@ -291,7 +286,14 @@ found:
     m_1dc = 0;
 }
 
-// STUB: GAME 0x10199c60 vector copy registers
+static __forceinline float V_Dist2D(const c_Vector3 *b, const c_Vector3 *a)
+{
+    c_Vector3 t = *b;
+    float x = a->x - t.x, y = a->y - t.y;
+    return (float)sqrt(y * y + x * x);
+}
+
+// FUNCTION: GAME 0x10199c60
 void c_GAM_aiS::Func_10199c60(float dt)
 {
     if (!m_d8c)
@@ -329,8 +331,9 @@ void c_GAM_aiS::Func_10199c60(float dt)
         if (m_d90 > 0.0f) {
             if (m_170 == 1)
                 return;
-            if (V_Dist2D(m_0->m_d0, m_d94) > 0.6f) {
-                MoveTo(&m_d94, -1, 0.2f);
+            c_Vector3 *home = &m_d94;
+            if (V_Dist2D(home, &m_0->m_d0) > 0.6f) {
+                MoveTo(home, -1, 0.2f);
                 return;
             }
         }

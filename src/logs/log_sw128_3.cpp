@@ -352,48 +352,51 @@ void LOG_1007dff0(s_BES_LM_calc *c)
     }
 }
 
-// STUB: LOGS 0x1007e280 register allocation
+// FUNCTION: LOGS 0x1007e280
 s_obsBlock *LOG_1007e280(s_BES_LM_calc *c, unsigned int *num)
 {
     char dir[260];
     char file[260];
-    LOG_LoadObsPath(dir);
-    if (!LOG_1007dc90(g_110cb8ec, g_10372924->m_0, file, dir[0] ? dir : 0,
-                      "Receivers Files (*.obs)|*.obs|All Files (*.*)|*.*|"))
-        return 0;
-    LOG_1007ded0(file);
-    HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, 0, 0);
-    if (h == INVALID_HANDLE_VALUE) {
-        MessageBoxA(g_10372924->m_0, "Can't open file", "Error", 0);
-        return 0;
-    }
     ulong magic;
     ulong ver;
-    ulong rd = 0;
-    ReadFile(h, &magic, 4, &rd, 0);
-    rd = 0;
-    ReadFile(h, &ver, 4, &rd, 0);
-    if (magic != 0x56435253 || ver != 1) {
-        MessageBoxA(g_10372924->m_0, "Bad File", "Error", 0);
-        CloseHandle(h);
-        return 0;
-    }
+    ulong rd;
     unsigned int n;
-    rd = 0;
-    ReadFile(h, &n, 4, &rd, 0);
-    if (!n) {
-        MessageBoxA(g_10372924->m_0, "File does'n contain blocks", "Error", 0);
-        CloseHandle(h);
-        return 0;
+    s_obsBlock *p;
+    LOG_LoadObsPath(dir);
+    char *start = dir[0] ? dir : 0;
+    if (LOG_1007dc90(g_110cb8ec, g_10372924->m_0, file, start,
+                     "Receivers Files (*.obs)|*.obs|All Files (*.*)|*.*|")) {
+        LOG_1007ded0(file);
+        HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, 0, 0);
+        if (h != INVALID_HANDLE_VALUE) {
+            rd = 0;
+            ReadFile(h, &magic, 4, &rd, 0);
+            rd = 0;
+            ReadFile(h, &ver, 4, &rd, 0);
+            if (magic == 0x56435253 && ver == 1) {
+                rd = 0;
+                ReadFile(h, &n, 4, &rd, 0);
+                if (!n) {
+                    MessageBoxA(g_10372924->m_0, "File does'n contain blocks", "Error", 0);
+                    CloseHandle(h);
+                    return 0;
+                }
+                *num = n;
+                p = (s_obsBlock *)HeapAlloc(g_110cb9f0, 0, n * sizeof(s_obsBlock));
+                for (unsigned int i = 0; i < n; i++) {
+                    rd = 0;
+                    ReadFile(h, &p[i].m_0, 4, &rd, 0);
+                    rd = 0;
+                    ReadFile(h, p[i].m_8, 8, &rd, 0);
+                }
+                CloseHandle(h);
+                return p;
+            }
+            MessageBoxA(g_10372924->m_0, "Bad File", "Error", 0);
+            CloseHandle(h);
+            return 0;
+        }
+        MessageBoxA(g_10372924->m_0, "Can't open file", "Error", 0);
     }
-    *num = n;
-    s_obsBlock *p = (s_obsBlock *)HeapAlloc(g_110cb9f0, 0, n * sizeof(s_obsBlock));
-    for (unsigned int i = 0; i < n; i++) {
-        rd = 0;
-        ReadFile(h, &p[i].m_0, 4, &rd, 0);
-        rd = 0;
-        ReadFile(h, p[i].m_8, 8, &rd, 0);
-    }
-    CloseHandle(h);
-    return p;
+    return 0;
 }

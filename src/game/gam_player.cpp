@@ -524,50 +524,49 @@ int c_GAM_player::GetLookPoints(c_Vector3 *out, unsigned char flags)
     return n;
 }
 
-// STUB: GAME 0x1018de00
-// Matches except that the original's switch has a separate default block that
-// reloads id from the stack; VC6 merges it into the shared tail here.
+// FUNCTION: GAME 0x1018de00
 int c_GAM_player::GetAnimId(int id)
 {
+    int anim;
     int flag = m_324 != 0.0f;
     switch (id) {
     case 0:
         if (flag)
-            id = 0x259;
+            anim = 0x259;
         else
-            id = 0x258;
+            anim = 0x258;
         break;
     case 1:
         if (flag)
-            id = 0x25b;
+            anim = 0x25b;
         else
-            id = 0x25a;
+            anim = 0x25a;
         break;
     case 2:
-        id = 0x25e;
+        anim = 0x25e;
         break;
     case 3:
-        id = 0x25f;
+        anim = 0x25f;
         break;
     case 4:
-        id = 0x25c;
+        anim = 0x25c;
         break;
     case 5:
-        id = 0x25d;
+        anim = 0x25d;
         break;
     }
     if (!flag) {
         switch (m_04) {
         case 1:
-            id += 20;
+            anim += 20;
             break;
         case 3:
             if (m_678->m_24c || m_678->m_328 > 0)
-                id += 20;
+                anim += 20;
             break;
         }
     }
-    return id;
+    return anim;
 }
 
 // FUNCTION: GAME 0x1018e4d0

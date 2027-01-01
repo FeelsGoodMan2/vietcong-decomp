@@ -125,7 +125,9 @@ static __forceinline int BF_ReadDir(HANDLE f, ulong flag, s_BFhead *out)
     int r;
     if (FIO_Read(f, &h, sizeof(h)) != sizeof(h))
         return 0x10000007;
-    if (h.m_sig != 0x46474942 || FIO_Size(f) != h.m_total || (g_10241080 && g_10241080 != h.m_ver))
+    if (h.m_sig != 0x46474942 || FIO_Size(f) != h.m_total)
+        return 0x10000007;
+    if (g_10241080 && g_10241080 != h.m_ver)
         return 0x10000007;
     switch (h.m_ver) {
     case 0x4c425a00:
@@ -135,14 +137,15 @@ static __forceinline int BF_ReadDir(HANDLE f, ulong flag, s_BFhead *out)
         r = LOG_1001baf0(&g_10241040, f, &h, (void *)flag);
         break;
     default:
-        return 0x10000007;
+        r = 0x10000007;
+        break;
     }
     if (!r && out)
         *out = h;
     return r;
 }
 
-// STUB: LOGS 0x1001bce0 written from the disassembly
+// FUNCTION: LOGS 0x1001bce0
 ulong LOG_1001bce0(unsigned short *name, ulong flag, ulong mode, ulong index)
 {
     HANDLE f;
@@ -151,10 +154,11 @@ ulong LOG_1001bce0(unsigned short *name, ulong flag, ulong mode, ulong index)
     } else {
         char a[260];
         int r = WideCharToMultiByte(CP_OEMCP, 0, name, LOG_10130ca0(name), a, 260, 0, 0);
-        if (!r)
-            return 0xffffffff;
-        a[r] = 0;
-        f = FIO_OpenRead(a, 0x80000000);
+        if (r) {
+            a[r] = 0;
+            f = FIO_OpenRead(a, 0x80000000);
+        } else
+            f = 0;
     }
     if (!f)
         return 0xffffffff;

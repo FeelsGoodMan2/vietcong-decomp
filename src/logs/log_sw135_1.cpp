@@ -236,7 +236,7 @@ int LOG_100f7f20(s_PFace *f, s_View *view, s_PEntry *e)
     return 0;
 }
 
-// STUB: LOGS 0x100f8200 scheduling around the insertion search
+// FUNCTION: LOGS 0x100f8200
 s_LogPolyVert *LOG_100f8200(s_LogPolyVert *poly, s_LogPolyVert *rays, s_View *view)
 {
     s_LogPt2 o;
@@ -260,15 +260,14 @@ s_LogPolyVert *LOG_100f8200(s_LogPolyVert *poly, s_LogPolyVert *rays, s_View *vi
                 d.x = n->x - a->x;
                 d.y = n->y - a->y;
                 t = d.x * d.x + d.y * d.y;
-                s_LogPolyVert *q = b->m_prev;
-                while (q != start) {
+                s_LogPolyVert *q = b;
+                while ((q = q->m_prev) != start) {
                     s_LogPt2 e;
                     e.x = q->x - a->x;
                     e.y = q->y - a->y;
                     u = e.x * e.x + e.y * e.y;
                     if (!(t < u))
                         break;
-                    q = q->m_prev;
                 }
                 n->m_next = q->m_next;
                 n->m_prev = q;

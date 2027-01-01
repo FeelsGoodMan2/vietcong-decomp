@@ -358,16 +358,6 @@ inline c_Vector3 operator*(const c_Vector3 &a, float k)
     return r;
 }
 
-inline float LenSq(const c_Vector3 &a)
-{
-    return a.x * a.x + a.y * a.y + a.z * a.z;
-}
-
-inline float Len(float x, float y, float z)
-{
-    return (float)sqrt(z * z + y * y + x * x);
-}
-
 inline float VDist2Sq(const c_Vector3 &a, c_Vector3 b)
 {
     float x = a.x - b.x;
@@ -859,16 +849,35 @@ void COM_WP_Blockers_DoTick(float dt)
     }
 }
 
-// STUB: LOGS 0x10134d10 stack frame 0xc too small
+static __forceinline float BLK_Len(const c_Vector3 &v)
+{
+    return (float)sqrt(v.z * v.z + v.y * v.y + v.x * v.x);
+}
+
+static __forceinline void BLK_Scale(c_Vector3 *v, float k)
+{
+    v->x *= k;
+    v->y *= k;
+    v->z *= k;
+}
+
+static __forceinline float BLK_Normalize(c_Vector3 *v)
+{
+    float len = (float)sqrt(v->z * v->z + v->y * v->y + v->x * v->x);
+    BLK_Scale(v, 1.0f / len);
+    return len;
+}
+
+// FUNCTION: LOGS 0x10134d10
 int COM_WP_Blockers_CollideLine(c_Vector3 *p, c_Vector3 *d, unsigned long flags, s_COM_wp_blocker *skip)
 {
     s_NOD *l[100];
     unsigned int i;
     s_sphere s;
-    c_Vector3 e;
+    c_Vector3 e, r;
     unsigned long n;
     s.m_pos = *p + *d * 0.5f;
-    s.m_r = Len(d->x, d->y, d->z) * 0.5f;
+    s.m_r = BLK_Len(*d) * 0.5f;
     if (flags & 1) {
         n = 100;
         PHS_GetObjects(&s, l, &n, 2);
@@ -879,12 +888,8 @@ int COM_WP_Blockers_CollideLine(c_Vector3 *p, c_Vector3 *d, unsigned long flags,
         flags &= ~1;
     }
     if (flags) {
-        c_Vector3 r = *d;
-        float len = (float)sqrt(LenSq(r));
-        float k = 1.0f / len;
-        r.x *= k;
-        r.y *= k;
-        r.z *= k;
+        r = *d;
+        float len = BLK_Normalize(&r);
         for (i = 0; i < g_110c9c2c; i++) {
             s_COM_wp_blocker *b = g_110c9ca8[i];
             if (b != skip && (b->m_type & flags) && b->m_type == 4) {

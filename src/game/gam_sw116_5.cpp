@@ -31,49 +31,57 @@ int GAM_EffRelease(s_GAM_eff *e);                   // 0x100bd430
 int GAM_NoiseHit(s_GAM_noiO *o, c_Vector3 *p);      // 0x100bd760
 void GAM_101d59e6(void *p);                         // 0x101d59e6
 
-__inline float V_LenSqTo(const c_Vector3 *p, c_Vector3 c)
+static __forceinline int V_InRange(const c_Vector3 *p, c_Vector3 c, float r)
 {
     c_Vector3 d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
     d.z = p->z - c.z;
-    return d.x * d.x + d.y * d.y + d.z * d.z;
+    return d.x * d.x + d.y * d.y + d.z * d.z <= r * r;
 }
 
-// STUB: GAME 0x100be650 x87 stack order in the distance tests
+static __forceinline int EffInRange(const c_Vector3 *p, c_Vector3 c, int type, float r)
+{
+    c_Vector3 d;
+    d.x = p->x - c.x;
+    d.y = p->y - c.y;
+    d.z = p->z - c.z;
+    float rr = g_102032e4[type];
+    rr += r;
+    return d.x * d.x + d.y * d.y + d.z * d.z <= rr * rr;
+}
+
+// FUNCTION: GAME 0x100be650
 int GAM_100be650(s_GAM_noiO *o, c_Vector3 *pos, float r)
 {
-    if (V_LenSqTo(pos, o->m_0) <= o->m_10 * o->m_10)
+    s_GAM_eff *e, *prev;
+
+    if (V_InRange(pos, o->m_0, o->m_10))
         GAM_NoiseHit(o, pos);
 
-    s_GAM_eff *e, *prev;
-    float l, rr;
-    for (;;) {
-        e = o->m_34;
-        if (!e)
-            return 0;
-        l = V_LenSqTo(pos, e->m_0);
-        rr = g_102032e4[e->m_158] + r;
-        if (!(l <= rr * rr))
-            break;
+    e = o->m_34;
+    if (!e)
+        return 0;
+    while (EffInRange(pos, e->m_0, e->m_158, r)) {
         if (GAM_EffRelease(e))
             return -1;
         o->m_34 = e->m_160;
         GAM_101d59e6(e);
+        e = o->m_34;
+        if (!e)
+            return 0;
     }
-    prev = e;
-    for (e = prev->m_160; e; prev = e, e = e->m_160) {
-        l = V_LenSqTo(pos, e->m_0);
-        rr = g_102032e4[prev->m_158] + r;
-        if (l <= rr * rr) {
+    prev = o->m_34;
+    while ((e = prev->m_160) != NULL) {
+        if (EffInRange(pos, e->m_0, prev->m_158, r)) {
             if (GAM_EffRelease(e))
                 return -1;
             prev->m_160 = e->m_160;
             GAM_101d59e6(e);
-            e = prev->m_160;
-            if (!e)
+            if (!prev->m_160)
                 break;
         }
+        prev = prev->m_160;
     }
     return 0;
 }

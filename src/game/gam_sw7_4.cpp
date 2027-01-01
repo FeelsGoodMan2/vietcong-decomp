@@ -599,36 +599,43 @@ __declspec(dllimport) void ISKE_Release_c_AnimData(c_ske_stream *s);
 unsigned int LIB_FindSel(unsigned int i);           // 0x10084d40
 void LIB_UpdateInfo();                              // 0x10084c30
 
-// STUB: GAME 0x10085160 index in ebp instead of ebx, no cached zero register
+struct s_ED_lib {
+    unsigned int m_sel;             // selected entry
+    unsigned int m_num;             // number of entries
+    s_ED_libEnt m_ent[0x400];
+};
+
+// FUNCTION: GAME 0x10085160
 void LIB_Remove(unsigned int idx)
 {
-    s_ED_libEnt *p = &g_104f5adc[idx];
+    s_ED_lib &lib = *(s_ED_lib *)&g_104f5ad4;
+    s_ED_libEnt *p = &lib.m_ent[idx];
     GFREE(p->m_150);
     if (p->m_140)
         ISKE_Release_c_AnimData((c_ske_stream *)p->m_140);
     p->m_100[0] = 0;
     p->m_0[0] = 0;
-    g_104f5ad8--;
+    lib.m_num--;
     unsigned int j;
-    for (j = idx; j < g_104f5ad8; j++)
-        g_104f5adc[j] = g_104f5adc[j + 1];
-    memset(&g_104f5adc[j], 0, sizeof(s_ED_libEnt));
-    if (idx == g_104f5ad8)
-        idx = g_104f5ad8 - 1;
+    for (j = idx; j < lib.m_num; j++)
+        lib.m_ent[j] = lib.m_ent[j + 1];
+    memset(&lib.m_ent[j], 0, sizeof(s_ED_libEnt));
+    if (idx == lib.m_num)
+        idx = lib.m_num - 1;
     idx = LIB_FindSel(idx);
-    if (idx == 0xeeeeeeee && g_104f5ad8 > 0)
+    if (idx == 0xeeeeeeee && lib.m_num > 0)
         idx = 0;
-    g_104f5ad4 = idx;
+    lib.m_sel = idx;
     HWND lb = GetDlgItem(g_104f59b0, 0x464);
     SendMessageA(lb, LB_RESETCONTENT, 0, 0);
-    for (unsigned int m = 0; m < g_104f5ad8; m++)
-        SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)g_104f5adc[m].m_100);
+    for (unsigned int m = 0; m < lib.m_num; m++)
+        SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)lib.m_ent[m].m_100);
     SendMessageA(lb, LB_SETCURSEL, idx, 0);
     LIB_UpdateInfo();
     HWND lb2 = GetDlgItem(g_104f59b0, 0x466);
     SendMessageA(lb2, LB_RESETCONTENT, 0, 0);
-    if (g_104f5ad4 < 0x400) {
-        s_ED_libEnt *q = &g_104f5adc[g_104f5ad4];
+    if (lib.m_sel < 0x400) {
+        s_ED_libEnt *q = &lib.m_ent[lib.m_sel];
         for (unsigned int k = 0; k < q->m_14c; k++)
             SendMessageA(lb2, LB_ADDSTRING, 0, (LPARAM)&q->m_150[k]);
         SendMessageA(lb2, LB_SETCURSEL, q->m_154, 0);

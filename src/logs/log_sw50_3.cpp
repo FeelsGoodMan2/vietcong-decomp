@@ -193,7 +193,12 @@ void c_LogInteger::Randomize(c_LogRng *rng, const c_LogInteger *min, const c_Log
     mp_addc_i(Reg(), min->Reg(), 0);
 }
 
-// STUB: LOGS 0x100edae0 complete logic; third inline Integer(ulong) temporary and evaluation order differ
+static __forceinline int IntegerDiffers(const c_LogInteger &a, const c_LogInteger &b)
+{
+    return memcmp(a.reg.m_reg, b.reg.m_reg, 0x80 * sizeof(unit)) != 0;
+}
+
+// FUNCTION: LOGS 0x100edae0
 bool LOG_100edae0(const c_LogInteger &n, unsigned int count)
 {
     for (unsigned int i = 0; i < count; i++) {
@@ -202,7 +207,7 @@ bool LOG_100edae0(const c_LogInteger &n, unsigned int count)
             c_LogInteger one(1UL);
             c_LogInteger one2(1UL);
             c_LogInteger b((unsigned long)g_1017f114[i]);
-            differs = memcmp(LOG_100eb9e0(b, LOG_100eb150(n, one2), n).Reg(), one.Reg(), 0x80 * sizeof(unit)) != 0;
+            differs = IntegerDiffers(LOG_100eb9e0(b, LOG_100eb150(n, one2), n), one);
         }
         if (differs)
             return 0;

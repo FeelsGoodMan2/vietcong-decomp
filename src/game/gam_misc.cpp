@@ -7414,17 +7414,24 @@ struct s_GAM_wsMsg {
     int m_3c;
 };
 
-// STUB: GAME 0x101c7040 store scheduling of header fields, 1 cached in edi
+static __forceinline int WEAP_IsSecondSet(c_weap *w)
+{
+    if (w->m_00->m_74 == 0xc && w->m_c0 >= 2)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: GAME 0x101c7040
 void c_weap::SCR_Set(int a1, int a2, int a3, int a4)
 {
     if (m_00->m_170) {
         s_GAM_wsMsg m;
-        m.m_0c = a1;
-        m.m_10 = a2;
+        m.m_00 = 1;
         m.m_08 = (int)m_00;
         m.m_04 = m_0c;
+        m.m_0c = a1;
+        m.m_10 = a2;
         m.m_14 = a3;
-        m.m_00 = 1;
         m.m_18 = m_04->GetViewPos(0);
         m.m_24 = m_2c;
         m.m_2c = m_04->Get_328State();
@@ -7434,7 +7441,7 @@ void c_weap::SCR_Set(int a1, int a2, int a3, int a4)
         else
             f = m_c0 < 2 ? 0 : 0x80000000;
         m.m_34 = f;
-        m.m_38 = m_00->m_74 == 0xc && m_c0 >= 2;
+        m.m_38 = WEAP_IsSecondSet(this);
         m.m_3c = a4;
         short id = ((c_GAM_weapM *)this)->GetCurBatchMagazineId();
         if (m_00->m_a8[id].m_00 > 0)

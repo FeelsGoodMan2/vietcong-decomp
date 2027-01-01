@@ -279,7 +279,15 @@ void GAM_100eacb0();                                // 0x100eacb0
 int GAM_HashFree(void *h, int a, int b);            // 0x10023cb0
 void GAM_100011b0();                                // 0x100011b0
 
-// STUB: GAME 0x100e64c0 switch case grouping and jump table split
+static __forceinline void DEL_PAGE(c_GAM_uniPage *&p)
+{
+    if (p) {
+        delete p;
+        p = NULL;
+    }
+}
+
+// FUNCTION: GAME 0x100e64c0
 void GAM_MenuShutdown()
 {
     if (!g_1071bbd8)
@@ -326,47 +334,44 @@ void GAM_MenuShutdown()
         Sleep(0);
         break;
     case 19:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
-        delete g_1071bbc4;
-        g_1071bbc4 = NULL;
+        DEL_PAGE(g_1071bbc0);
+        DEL_PAGE(g_1071bbc4);
         SCR_DeleteScript(g_1071bbc8);
         break;
     case 0x14:
+        DEL_PAGE(g_1071bbc0);
+        SCR_DeleteScript(g_1071bbc8);
+        break;
     case 0x15:
+        DEL_PAGE(g_1071bbc0);
+        SCR_DeleteScript(g_1071bbc8);
+        break;
     case 0x16:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
+        DEL_PAGE(g_1071bbc0);
         SCR_DeleteScript(g_1071bbc8);
         break;
     case 0x17:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
-        SCR_DeleteScript(g_1071bbc8);
-        break;
-    case 0x18:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
+        DEL_PAGE(g_1071bbc0);
         SCR_DeleteScript(g_1071bbc8);
         break;
     case 0x19:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
+        DEL_PAGE(g_1071bbc0);
+        SCR_DeleteScript(g_1071bbc8);
+        break;
+    case 0x18:
+        DEL_PAGE(g_1071bbc0);
         SCR_DeleteScript(g_1071bbc8);
         break;
     case 0x1a:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
-        SCR_DeleteScript(g_1071bbc8);
-        break;
-    case 0x1b:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
+        DEL_PAGE(g_1071bbc0);
         SCR_DeleteScript(g_1071bbc8);
         break;
     case 0xffff:
-        delete g_1071bbc0;
-        g_1071bbc0 = NULL;
+        DEL_PAGE(g_1071bbc0);
+        SCR_DeleteScript(g_1071bbc8);
+        break;
+    case 0x1b:
+        DEL_PAGE(g_1071bbc0);
         SCR_DeleteScript(g_1071bbc8);
         break;
     default:
@@ -377,12 +382,16 @@ void GAM_MenuShutdown()
         g_1071bbd4 |= 0x20;
         if (g_1071bbd4 & 1)
             SNDS_Music_Stop(g_1071bbac);
-        delete g_1071baac;
-        if (g_1071bbd4 & 2) {
-            delete g_1071bb6c;
-            g_1071bb6c = NULL;
+        if (g_1071baac)
             delete g_1071baac;
-            g_1071baac = NULL;
+        if (g_1071bbd4 & 2) {
+            if (g_1071bb6c)
+                delete g_1071bb6c;
+            g_1071bb6c = NULL;
+            if (g_1071baac) {
+                delete g_1071baac;
+                g_1071baac = NULL;
+            }
         }
         g_1071bbd0 = 0;
     }

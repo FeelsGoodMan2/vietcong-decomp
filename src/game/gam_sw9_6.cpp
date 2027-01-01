@@ -359,35 +359,34 @@ extern int g_106ad6c8;
 extern int g_107cfc4c;
 extern int g_107cfc50;
 
-inline void GAM_DrawClientInfo()
+static __forceinline void GAM_DrawClientInfo()
 {
     char buf[0x100];
     s_NetConnectionInfo info;
-        int id;
-        float q;
-        if (g_107c0f4c) {
-            id = g_107c0f4c;
-            q = 0;
-        } else {
-            id = 0;
-            if (g_107c0fa0 && g_107c0fa0->m_id) {
-                id = g_107c0fa0->m_id;
-                q = g_107c0fa0->m_2f98;
-            }
+    int id;
+    float q;
+    if (g_107c0f4c) {
+        id = g_107c0f4c;
+        q = 0;
+    } else {
+        id = 0;
+        if (g_107c0fa0 && g_107c0fa0->m_id) {
+            id = g_107c0fa0->m_id;
+            q = g_107c0fa0->m_2f98;
         }
-        if (id) {
+    }
+    if (id) {
         NET_GetConnectionInfo(g_1020da84, id, &info);
         sprintf(buf, "PlHandle: %d Sent: %d[guar:%d] Drop: %d Flow %d ping:%d q:%d cur_qual:%2.2f ", id, info.m_sent, info.m_guar, info.m_drop, info.m_flow, info.m_ping, info.m_q, q);
-        g_1077748c->DrawTxt(10.0f, 400.0f, 1, 0.9f, 0.9f, -1, buf);
-        }
+    }
+    g_1077748c->DrawTxt(10.0f, 400.0f, 1, 0.9f, 0.9f, -1, buf);
 }
-inline void GAM_DrawServerInfo()
+static __forceinline void GAM_DrawServerInfo()
 {
     char buf[0x100];
     s_NetConnectionInfo info;
     g_1077748c->DrawFmt(10.0f, 350.0f, 1, 0.9f, 0.9f, -1, "Use_LiveTime: %d InstantRecovery: %d GNET_MP_ItemNoDisappear: %d", g_106ad6c8, g_107cfc4c, g_107cfc50);
-    unsigned int y = 366;
-    for (unsigned int i = 0; i < g_107bddf8; i++) {
+    for (unsigned int i = 0, y = 0; i < g_107bddf8; i++) {
         char *name;
         s_GAM_mpPl *p = GAM_MpPl(g_107bde00[i].m_id);
         if (!p)
@@ -398,21 +397,22 @@ inline void GAM_DrawServerInfo()
             name = p->m_name;
         }
         NET_GetConnectionInfo(g_1020da80, g_107bde00[i].m_id, &info);
-        sprintf(buf, "%s [%d] : Sent: %d [guar:%d] Drop: %d Flow %d ping:%d q: %d cur_qual: %2.2f", name, g_107bde00[i].m_id, info.m_sent, info.m_guar, info.m_drop, info.m_flow, info.m_ping, info.m_q, g_107bde00[i].m_14);
-        g_1077748c->DrawTxt(10.0f, (float)y, 1, 0.9f, 0.9f, -1, buf);
-        y += 16;
+        float q = g_107bde00[i].m_14;
+        sprintf(buf, "%s [%d] : Sent: %d [guar:%d] Drop: %d Flow %d ping:%d q: %d cur_qual: %2.2f", name, g_107bde00[i].m_id, info.m_sent, info.m_guar, info.m_drop, info.m_flow, info.m_ping, info.m_q, q);
+        g_1077748c->DrawTxt(10.0f, (float)(366 + y * 16), 1, 0.9f, 0.9f, -1, buf);
+        y++;
     }
 }
 
-// STUB: GAME 0x10164e50 placement of the shared return
+// FUNCTION: GAME 0x10164e50
 int GAM_DrawNetInfo()
 {
     if (g_1020da7c != 2) {
-    if (!g_1020da78) {
-        GAM_DrawClientInfo();
-        return 1;
-    }
-    GAM_DrawServerInfo();
+        if (!g_1020da78) {
+            GAM_DrawClientInfo();
+            return 1;
+        }
+        GAM_DrawServerInfo();
     }
     return 1;
 }

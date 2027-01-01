@@ -23,14 +23,23 @@ int LOG_100d74a0(c_Vector3 *a, c_Vector3 *b, c_Vector3 *v, c_Vector3 *n, c_Vecto
 extern s_PHS_water *g_10f24a70[100];
 
 // Box of o in its object space, stretched by the way d (world space). inv: world to object space.
-// STUB: LOGS 0x100d14d0 complete; registers, stack layout and scheduling
+static __forceinline void V_Put(c_Vector3 *a, const c_Vector3 &b)
+{
+    c_Vector3 t;
+    t.x = b.x;
+    t.y = b.y;
+    t.z = b.z;
+    *a = t;
+}
+
+// FUNCTION: LOGS 0x100d14d0
 void fs_world::M_100d14d0(c_PHS_obj *o, c_Vector3 *d, c_Matrix *inv, c_Vector3 *hi, c_Vector3 *lo)
 {
     c_LogNode *n = o->m_do->m_nod;
     n->M_100087b0();
     c_Vector3 v = V_Point(V_Add(V_MatPos(&n->m_mat), *d), *inv);
-    V_Set(hi, o->m_max);
-    V_SetM(lo, o->m_min);
+    V_Put(hi, o->m_max);
+    V_Put(lo, o->m_min);
     if (v.x < 0.0f)
         lo->x += v.x;
     else

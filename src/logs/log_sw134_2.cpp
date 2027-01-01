@@ -364,7 +364,7 @@ uint LOG_1009caf0(s_NetConn *c, void *player, unsigned char *msg, ulong len, ulo
     return r;
 }
 
-// STUB: LOGS 0x1009d1e0 register allocation and local layout
+// FUNCTION: LOGS 0x1009d1e0
 ulong __stdcall LOG_1009d1e0(void *arg)
 {
     s_NetJoin *p = (s_NetJoin *)arg;
@@ -392,43 +392,44 @@ ulong __stdcall LOG_1009d1e0(void *arg)
     NET_Log(3, "NET_WaitForConnectResponseThread: Joining player - waiting for connection response");
     r = LOG_10130a00((HANDLE)id, 0x1b58);
     s_NetReply data;
+    int size;
     if (!NET_OK(r)) {
         NET_Log(3, "NET_WaitForConnectResponseThread: connection timeout");
-    } else {
-        int size = sizeof(data);
-        r = LOG_10099280(id, &data, &size);
-        if (!r) {
-            ulong v;
-            if (NET_OK(data.m_result)) {
-                v = data.m_id >> 4;
-                uint r2 = LOG_1009ce90(c, (void *)v, 0);
-                if (!NET_OK(r2)) {
-                    NET_Log(3, "NET_WaitForConnectResponseThread: NET_ClientPlayerAdd failed");
-                    data.m_result = r2;
-                }
-            } else
-                v = size;
-            LOG_10099360((s_NetMutex *)id);
-            done.m_data = v;
-            done.m_result = data.m_result;
-            r = LOG_1009ba80(c, &m);
-            if (!NET_OK(r)) {
-                NET_Release(c->m_provider);
-                return r;
-            }
-            if (NET_OK(data.m_result))
-                NET_Log(3, "NET_WaitForConnectResponseThread: join completed");
-            else
-                NET_Log(1, "!NET_WaitForConnectResponseThread: host refused this request");
-            return NET_Release(c->m_provider);
-        }
-        NET_Log(1, "!NET_WaitForConnectResponseThread: error while reading ITDT");
+        goto fail;
     }
-    done.m_result = r;
-    LOG_1009ba80(c, &m);
+    size = sizeof(data);
+    r = LOG_10099280(id, &data, &size);
+    if (r) {
+        NET_Log(1, "!NET_WaitForConnectResponseThread: error while reading ITDT");
+fail:
+        done.m_result = r;
+        LOG_1009ba80(c, &m);
+        LOG_10099360((s_NetMutex *)id);
+        NET_Release(c->m_provider);
+        return r;
+    }
+    ulong v;
+    if (NET_OK(data.m_result)) {
+        v = data.m_id >> 4;
+        uint r2 = LOG_1009ce90(c, (void *)v, 0);
+        if (!NET_OK(r2)) {
+            NET_Log(3, "NET_WaitForConnectResponseThread: NET_ClientPlayerAdd failed");
+            data.m_result = r2;
+        }
+    }
     LOG_10099360((s_NetMutex *)id);
-    NET_Release(c->m_provider);
-    return r;
+    done.m_data = v;
+    done.m_result = data.m_result;
+    r = LOG_1009ba80(c, &m);
+    if (!NET_OK(r)) {
+        NET_Release(c->m_provider);
+        return r;
+    }
+    if (NET_OK(data.m_result))
+        NET_Log(3, "NET_WaitForConnectResponseThread: join completed");
+    else
+        NET_Log(1, "!NET_WaitForConnectResponseThread: host refused this request");
+    return NET_Release(c->m_provider);
 }
 
 // FUNCTION: LOGS 0x1009d680

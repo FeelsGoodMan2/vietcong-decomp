@@ -166,10 +166,10 @@ struct s_GAM_PL_ai318 {
 
 #define RD(v) pos += 4; v = *(int *)(buf + pos)
 
-// STUB: GAME 0x101925d0 register allocation
+// FUNCTION: GAME 0x101925d0
 void s_GAM_PL_ai318::Load(char *buf, unsigned long &pos)
 {
-    int id;
+    unsigned int i;
     RD(m_4);
     RD(m_c);
     RD(m_10);
@@ -180,22 +180,22 @@ void s_GAM_PL_ai318::Load(char *buf, unsigned long &pos)
     m_818 = *(int *)(buf + pos);
     RD(m_824);
     RD(m_828);
-    RD(id);
+    RD(i);
     pos += 4;
-    m_81c = GAM_FindByKey122(id);
-    for (unsigned int i = 0; i < m_c; i++) {
-        s_GAM_aiPt122 *e = &m_pt[i];
-        e->m_0 = *(c_Vector3 *)(buf + pos);
+    m_81c = GAM_FindByKey122(i);
+    for (i = 0; i < m_c; i++) {
+        m_pt[i].m_0 = *(c_Vector3 *)(buf + pos);
         pos += 0xc;
-        e->m_10 = *(int *)(buf + pos);
-        RD(e->m_14);
-        RD(e->m_18);
-        RD(e->m_1c);
-        RD(id);
+        m_pt[i].m_10 = *(int *)(buf + pos);
+        RD(m_pt[i].m_14);
+        RD(m_pt[i].m_18);
+        RD(m_pt[i].m_1c);
+        int key;
+        RD(key);
         pos += 4;
-        if (id == -1)
-            e->m_c = 0;
+        if (key == -1)
+            m_pt[i].m_c = 0;
         else
-            e->m_c = GAM_FindByKey122(id);
+            m_pt[i].m_c = GAM_FindByKey122(key);
     }
 }

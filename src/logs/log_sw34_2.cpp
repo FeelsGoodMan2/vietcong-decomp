@@ -326,34 +326,35 @@ void COM_SndExt_PlayerFade_SetInWater(float to, float dur)
             g_10ff7a60[i].Set(3, to, dur);
 }
 
-// STUB: LOGS 0x1010a060 two stack float slots swapped
+// FUNCTION: LOGS 0x1010a060
 void c_COM_SndExt_EarWheeze::Update(float dt)
 {
-    float lim;
-    float b;
     float a;
+    float b;
     m_0 -= dt;
     if (m_0 < 0.0f) {
         b = 0.0f;
         a = 0.0f;
     } else {
+        float lim;
         if (m_0 < 3.0f)
             lim = m_0 * 0.33333334f;
         else
             lim = 1.0f;
         dt = m_4 - m_0;
+        float w;
         float x;
         if (dt < 1.5f) {
-            b = dt * 0.6666667f;
+            w = dt * 0.6666667f;
             if (dt < 1.0f)
                 x = 0.0f;
             else
                 x = (dt - 1.0f) * 2.0f;
         } else {
             x = 1.0f;
-            b = 1.0f;
+            w = 1.0f;
         }
-        dt = (b < lim ? b : lim) * m_8;
+        dt = (w < lim ? w : lim) * m_8;
         b = (x < lim ? x : lim) * m_8;
         a = dt;
     }

@@ -495,34 +495,34 @@ found:
     return 0xa;
 }
 
-// STUB: LOGS 0x10093580 register allocation (h and result swap esi/edi)
+// FUNCTION: LOGS 0x10093580
 uint LOG_10093580(void *h, void *id, char *key, int def, int *out)
 {
     NET_Trace("NET_DP8_GetGI_Int(0x%04d, %s)", h, key);
-    char *buf = (char *)HeapAlloc(g_110cb9f0, 0, 0x4b0);
-    if (!buf) {
+    char *s = (char *)HeapAlloc(g_110cb9f0, 0, 0x4b0);
+    if (!s) {
         NET_Trace("!NET_DP8_GetGI_Int(0x%04d) #1", h);
         return 6;
     }
     ulong len = 0x4b0;
-    uint r = LOG_10093100(h, id, buf, &len);
+    uint r = LOG_10093100(h, id, s, &len);
     if (r == 0xa) {
         len += 0x4b0;
-        HeapFree(g_110cb9f0, 0, buf);
-        buf = (char *)HeapAlloc(g_110cb9f0, 0, len);
-        if (!buf) {
+        HeapFree(g_110cb9f0, 0, s);
+        s = (char *)HeapAlloc(g_110cb9f0, 0, len);
+        if (!s) {
             NET_Trace("!NET_DP8_GetGI_Int(0x%04d) #2", h);
             return 6;
         }
-        r = LOG_10093100(h, id, buf, &len);
+        r = LOG_10093100(h, id, s, &len);
     }
     if (!NET_OK(r)) {
         NET_Trace("!NET_DP8_GetGI_Int(0x%04d) #3", h);
         return r;
     }
     int isKey = 1;
+    char *buf = s;
     char *tok;
-    char *s = buf;
     for (char c = *s; c; c = *++s) {
         if (c == '\\') {
             if (isKey) {
