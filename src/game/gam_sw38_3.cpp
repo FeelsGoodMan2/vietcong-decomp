@@ -533,14 +533,32 @@ inline c_Vector3 GAM_HeadPos(c_GAM_player *p)
     return v;
 }
 
-// STUB: GAME 0x10193ce0 fld scheduled before the copy of the returned vector
+static __forceinline void V_AddTo(c_Vector3 &v, c_Vector3 b)
+{
+    float x = b.x;
+    v.x = x + v.x;
+    v.y += b.y;
+    v.z += b.z;
+}
+
+static __forceinline c_Vector3 GAM_HeadPosAdd(c_GAM_player *p)
+{
+    if (p->m_14)
+        return p->m_34;
+    c_Vector3 v = p->m_d0;
+    float ph = p->m_328;
+    V_AddTo(v, p->GetViewOffset(ph, 1));
+    return v;
+}
+
+// FUNCTION: GAME 0x10193ce0
 void c_GAM_senseP::FriendShot(c_Vector3 *a, c_Vector3 *b)
 {
     for (unsigned int i = 0; i < g_1080c770; i++) {
         c_GAM_player *p = g_1080c774[i];
         if (p->m_2d0->m_8 > 0.0f && g_106adef0[p->m_8][g_1080d458->m_8] < 0.0f && (~p->m_c8 & 0x2000) && !(p->m_cc & 1)) {
             c_Vector3 out;
-            c_Vector3 pos = GAM_HeadPos(p);
+            c_Vector3 pos = GAM_HeadPosAdd(p);
             CALC_NearestPointLineSegment(&pos, a, b, &out);
             if (V_DistSq(out, pos) < 20.0f)
                 Add(&pos, p, -1.0f, 2.0f, 0, 0, 1);

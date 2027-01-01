@@ -156,18 +156,31 @@ public:
     }
 };
 
-// STUB: GAME 0x10002060 register assignment of the rect and point locals; emutest OK 56/62
+static __forceinline int GAM_HitNode(c_GAM_node *n, const RECT *r, const s_GAM_ptM *p)
+{
+    if (n->m_28 & 2)
+        return 1;
+    if (!GAM_PtInRect(r, p->x, p->y))
+        return 0;
+    return n->V10(p->x, p->y);
+}
+
+// FUNCTION: GAME 0x10002060
 int c_GAM_node::Mouse(int msg, s_GAM_ptM *pt, int a, const RECT *clip)
 {
+    c_GAM_node **items;
+    unsigned int n;
+    s_GAM_ptM p;
+    RECT r;
+    int hit;
     int res = 0;
 
     if ((m_28 & 0x40) || !(m_28 & 0x20))
         return 0;
 
-    s_GAM_ptM p;
     p.x = pt->x - m_4;
     p.y = pt->y - m_8;
-    RECT r = *clip;
+    r = *clip;
     r.left -= m_4;
     r.right -= m_4;
     r.top -= m_8;
@@ -179,47 +192,37 @@ int c_GAM_node::Mouse(int msg, s_GAM_ptM *pt, int a, const RECT *clip)
         r.bottom = 0;
     }
     if (!(m_28 & 2)) {
-        c_GAM_node **items;
-        unsigned int n;
         if (!GAM_10023c40(m_34, &items, &n) && n) {
             unsigned int i = 0;
-            do {
+            while (1) {
                 if (i >= n)
                     break;
                 res = items[i++]->Mouse(msg, &p, a, &r);
-            } while (!res);
+                if (res)
+                    break;
+            }
             GAM_Delete(items);
             if (res)
                 goto focus;
         }
     }
-    {
-        int hit;
-        if (m_28 & 2) {
-            hit = 1;
-        } else {
-            hit = GAM_PtInRect(&r, p.x, p.y);
-            if (hit)
-                hit = V10(p.x, p.y);
-        }
-        if (hit) {
-            Hover(hit);
-            m_d0 = p.x;
-            m_d4 = p.y;
-            m_c4 = 0;
-            V7(msg, &p, a, clip);
-        } else {
-            if (!(m_28 & 0x200))
-                return 0;
-            if (msg == 1 || msg == 2 || msg == 4 || msg == 6) {
-                V7(0xb, &p, a, clip);
-                return 1;
-            }
+
+    hit = GAM_HitNode(this, &r, &p);
+    if (!hit) {
+        if (!(m_28 & 0x200))
+            return 0;
+        if (msg == 1 || msg == 2 || msg == 4 || msg == 6) {
+            V7(0xb, &p, a, clip);
             return 1;
         }
-    }
+    } else {
+        Hover(hit);
+        m_d0 = p.x;
+        m_d4 = p.y;
+        m_c4 = 0;
+        V7(msg, &p, a, clip);
 focus:
-    if (msg == 1 || msg == 4 || msg == 6) {
+        if (msg == 1 || msg == 4 || msg == 6) {
         if ((m_28 & 0x100) && !(m_28 & 8)) {
             if (m_24)
                 m_24->Notify(0x16, this, 0, 0);
@@ -230,6 +233,7 @@ focus:
                 m_24->Notify(0x27, this, 0, 0);
             V9(0x16, 1, 0);
             m_28 |= 0x10;
+        }
         }
     }
     return 1;

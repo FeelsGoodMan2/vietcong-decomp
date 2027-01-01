@@ -145,60 +145,53 @@ int GAM_10022420(int list, int id, int val, int where, int data)
     return 0;
 }
 
-// STUB: GAME 0x100227f0 asm array remove written; registers differ around it
+// FUNCTION: GAME 0x100227f0
 int GUI_ListUnref(s_GUI_list *q, unsigned int id)
 {
-    unsigned int idx;
     s_GUI_ent *w;
+    unsigned int idx;
     int e = ListLock(q);
     if (e)
         return e;
-    unsigned int n = q->m_num;
-    if (!n) {
+    if (!q->m_num) {
         ListUnlock(q);
         return 0xc;
     }
-    s_GUI_ent **t = q->m_sorted;
-    if (t) {
+    if (q->m_sorted) {
         unsigned int lo = 0;
-        unsigned int hi = n - 1;
+        unsigned int hi = q->m_num - 1;
         while (lo != hi) {
-            unsigned int mid = (hi + lo) >> 1;
-            w = t[mid];
-            if (w->m_id == id) {
-                idx = mid;
+            idx = (lo + hi) >> 1;
+            w = q->m_sorted[idx];
+            if (w->m_id == id)
                 goto found;
-            }
             if (w->m_id < id) {
-                if (lo == mid)
-                    lo = mid + 1;
+                if (lo == idx)
+                    lo = idx + 1;
                 else
-                    lo = mid;
+                    lo = idx;
             } else {
-                hi = mid;
+                hi = idx;
             }
         }
-        w = t[lo];
+        w = q->m_sorted[lo];
         if (w->m_id == id) {
             idx = lo;
             goto found;
         }
     } else {
-        for (w = q->m_head; w; w = w->m_next)
+        for (w = q->m_head; w; w = w->m_next) {
             if (w->m_id == id)
                 goto found;
+        }
     }
     ListUnlock(q);
     return 3;
 found:
     if (--w->m_ref == 0) {
-        s_GUI_ent **s = q->m_sorted;
-        if (s) {
-            unsigned int cnt = q->m_num;
-            if (idx + 1 < cnt) {
-                int bytes = (cnt - (idx + 1)) * 4;
-                AsmMemCopy(&s[idx], &s[idx + 1], bytes);
-            }
+        if (q->m_sorted && idx + 1 < q->m_num) {
+            unsigned int next = idx + 1;
+            AsmMemCopy(&q->m_sorted[idx], &q->m_sorted[next], q->m_num * 4 - next * 4);
         }
         if (w->m_prev)
             w->m_prev->m_next = w->m_next;
@@ -214,13 +207,15 @@ found:
             q->m_free(w->m_id, w->m_val);
         HANDLE ev = w->m_event;
         if (w->m_data)
-            operator delete(w->m_data);
-        operator delete(w);
-        if (ev && ev != INVALID_HANDLE_VALUE)
+            delete w->m_data;
+        delete w;
+        if (ev && ev != INVALID_HANDLE_VALUE) {
             SetEvent(ev);
-        return 0;
+            return 0;
+        }
+    } else {
+        ListUnlock(q);
     }
-    ListUnlock(q);
     return 0;
 }
 

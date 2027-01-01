@@ -243,7 +243,24 @@ struct s_wpCand {
     int m_d;
 };
 
-// STUB: LOGS 0x10132250 register allocation and vector temporaries
+static __forceinline c_Vector3 VSubHide(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline int WAY_NearAny(const c_Vector3 &pos, c_Vector3 *avoid, unsigned long nAvoid)
+{
+    for (unsigned long j = 0; j < nAvoid; j++)
+        if (VDistSq(pos, avoid[j]) < 1.3f * 1.3f)
+            return 1;
+    return 0;
+}
+
+// FUNCTION: LOGS 0x10132250
 int COM_WAY_SearchHideOut(c_Vector3 *p, c_Vector3 *enemy, unsigned long nEnemy, float maxDist, c_Vector3 *out, c_Vector3 *a6,
                           unsigned long a7, unsigned long nExcl, unsigned short *excl, unsigned long *outId, int any,
                           c_Vector3 *avoid, unsigned long nAvoid)
@@ -262,10 +279,12 @@ int COM_WAY_SearchHideOut(c_Vector3 *p, c_Vector3 *enemy, unsigned long nEnemy, 
 
     s_wpCand best[64];
     int n = 0;
-    for (i = 0; i < g_110a5138; i++) {
+    int k;
+    int *dist = g_110a15f0;
+    for (i = 0; i < g_110a5138; dist++, i++) {
         c_COM_WP *w = &g_110a6508[i];
         if (w->m_nod) {
-            int d = g_110a15f0[i];
+            int d = *dist;
             if (d != 0xfffffff && (w->m_c & 2)) {
                 int k;
                 for (k = 0; k < n; k++)
@@ -277,35 +296,33 @@ int COM_WAY_SearchHideOut(c_Vector3 *p, c_Vector3 *enemy, unsigned long nEnemy, 
                 best[k].m_d = d;
                 n++;
                 if (n == 64)
-                    break;
+                    goto full;
             }
         }
     }
     if (!n)
         return 0;
 
-    for (int k = 0; k < n; k++) {
+full:
+    for (k = 0; k < n; k++) {
         c_COM_WP *w = &g_110a6508[best[k].m_i];
         c_Vector3 &pos = w->GetPos();
-        unsigned long j;
-        for (j = 0; j < nAvoid; j++)
-            if (VDistSq(pos, avoid[j]) < 1.3f * 1.3f)
-                break;
-        if (j < nAvoid)
+        if (WAY_NearAny(pos, avoid, nAvoid))
             continue;
         c_Vector3 a = pos;
         a.z += 0.8f;
-        for (j = 0; j < nEnemy; j++) {
-            c_Vector3 d = a;
-            d -= enemy[j];
+        unsigned long j = 0;
+        while (1) {
+            if (j >= nEnemy) {
+                *out = pos;
+                if (outId)
+                    *outId = best[k].m_i;
+                return 1;
+            }
+            c_Vector3 d = VSubHide(a, enemy[j]);
             if (!COL_GetLineCollision(&enemy[j], &d, 1, 0, 0))
                 break;
-        }
-        if (j >= nEnemy) {
-            *out = pos;
-            if (outId)
-                *outId = best[k].m_i;
-            return 1;
+            j++;
         }
     }
     return 0;

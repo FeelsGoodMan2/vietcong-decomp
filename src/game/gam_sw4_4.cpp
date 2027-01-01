@@ -627,35 +627,35 @@ struct s_GAM_gameS { int _00[0x3d]; int *m_f4; };
 extern s_GAM_gameS *g_107c0fa0;
 extern float g_10777380;
 
-// STUB: GAME 0x101162a0 float global stored then reloaded for the compare
+// FUNCTION: GAME 0x101162a0
 void GAM_DrawFade(float dt)
 {
     unsigned int n;
     s_GAM_quadW q;
     s_GAM_vtx v[6];
-    if (*g_107c0fa0->m_f4 == 2) {
+    if (*g_107c0fa0->m_f4 == 2)
         g_10777380 += dt;
-        if (g_10777380 > 0.0f) {
-            n = 0;
-            q.num = &n;
-            q.buf = v;
-            q.u0 = 0.0f;
-            q.v0 = 0.0f;
-            q.u1 = 1.0f;
-            q.v1 = 1.0f;
-            q.x0 = 0.0f;
-            q.y0 = 0.0f;
-            q.x1 = g_1077748c->GetW();
-            q.y1 = g_1077748c->GetH();
-            float a = g_10777380 * 0.5f;
-            if (a >= 1.0f)
-                a = 1.0f;
-            q.col = (int)(a * 255.0f) << 24;
-            GAM_AddQuadW(&q, 1.0f);
-            g_1077748c->DrawPrim(v, n / 3, 0x144, 4, 0, 3, 1, 1);
-        }
-    } else
+    else
         g_10777380 = 0.0f;
+    if (g_10777380 > 0.0f) {
+        n = 0;
+        q.num = &n;
+        q.buf = v;
+        q.u0 = 0.0f;
+        q.v0 = 0.0f;
+        q.u1 = 1.0f;
+        q.v1 = 1.0f;
+        q.x0 = 0.0f;
+        q.y0 = 0.0f;
+        q.x1 = g_1077748c->GetW();
+        q.y1 = g_1077748c->GetH();
+        float a = g_10777380 * 0.5f;
+        if (a >= 1.0f)
+            a = 1.0f;
+        q.col = (int)(a * 255.0f) << 24;
+        GAM_AddQuadW(&q, 1.0f);
+        g_1077748c->DrawPrim(v, n / 3, 0x144, 4, 0, 3, 1, 1);
+    }
 }
 
 struct s_GAM_saveRec { int m_0; int m_4; int m_8; SYSTEMTIME m_c; int m_1c; int m_20; int m_24; };

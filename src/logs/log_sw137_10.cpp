@@ -95,23 +95,23 @@ int LOG_100d9290(c_Vector3 *in, int n, c_Vector3 *point, c_Vector3 *normal, c_Ve
 }
 
 // plane through v with normal n against the line a-b
-// STUB: LOGS 0x100d74a0 vector temporaries, frame smaller than original
+// FUNCTION: LOGS 0x100d74a0
 int LOG_100d74a0(c_Vector3 *a, c_Vector3 *b, c_Vector3 *v, c_Vector3 *n, c_Vector3 *hit, float *t)
 {
     if (hit) {
-        c_Vector3 d = SubP(*b, *a);
+        c_Vector3 d = SubPA(*b, *a);
         float den = DotP(d, *n);
         if (den < -0.00001f || den > 0.00001f) {
-            float s = -(DotP(SubP(*a, *v), *n) / den);
-            *hit = AlongP(d, s, *a);
+            float s = -(DotP(SubPA(*a, *v), *n) / den);
+            *hit = AddC(MulC(d, s), *a);
             if (t)
                 *t = s;
             return 1;
         }
     } else if (t) {
-        float den = DotP(SubP(*b, *a), *n);
+        float den = DotP(SubPA(*b, *a), *n);
         if (den < -0.00001f || den > 0.00001f) {
-            *t = -(DotP(SubP(*a, *v), *n) / den);
+            *t = -(DotP(SubPA(*a, *v), *n) / den);
             return 1;
         }
     }

@@ -305,18 +305,39 @@ int LOG_100fc670(s_SPO_sector *sec, float r)
     return 0;
 }
 
-// STUB: LOGS 0x100fc860 register copy of the object pointer
+static __forceinline int Dirty100fc860(c_POS *p)
+{
+    if (p->m_flags & 4)
+        return 1;
+    c_POS *par = p->m_parent;
+    if (par)
+        return par->IsFlag4();
+    return 0;
+}
+static __forceinline c_Vector3 &World100fc860(s_RenSphere *s)
+{
+    if ((s->m_flags & 4) || Dirty100fc860(s->m_pos)) {
+        s->m_flags &= ~4;
+        c_POS *pos = s->m_pos;
+        pos->GetMatrix();
+        s->m_world = LOG_10005de0(&s->m_local, pos->m_mat.m);
+    }
+    return s->m_world;
+}
+
+// FUNCTION: LOGS 0x100fc860
 void LOG_100fc860(c_Vector3 *p, float *r, unsigned int n, s_NOD *nod)
 {
     unsigned int i;
     if (nod->m_flags & 0x80000)
         return;
     I3D_obj *o;
-    if (nod->m_type == 1 && (o = nod->m_data) != 0) {
+    if (nod->m_type == 1 && nod->m_data) {
+        o = nod->m_data;
         while (o->m_type == 2)
             o = o->m_8->m_nod->m_data;
         if (o->m_type != 2) {
-            c_Vector3 c = o->m_sphere->World();
+            c_Vector3 c = World100fc860(o->m_sphere);
             float rad = o->m_sphere->m_radius;
             rad = nod->m_pos->MaxScale() * rad;
             for (i = 0; i < n; i++) {

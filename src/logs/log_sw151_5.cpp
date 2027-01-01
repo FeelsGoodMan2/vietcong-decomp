@@ -115,7 +115,7 @@ int LOG_1012fbb0(s_WTab *tab, unsigned long id, void *obj, unsigned long timeout
     return 0;
 }
 
-// STUB: LOGS 0x1012ffb0 asm array remove written; registers differ around it
+// FUNCTION: LOGS 0x1012ffb0
 unsigned long LOG_1012ffb0(s_WTab *tab, unsigned long id)
 {
     WTab *t = (WTab *)tab;
@@ -132,19 +132,17 @@ unsigned long LOG_1012ffb0(s_WTab *tab, unsigned long id)
         unsigned long lo = 0;
         unsigned long hi = t->m_count - 1;
         while (lo != hi) {
-            unsigned long mid = (lo + hi) >> 1;
-            n = t->m_sorted[mid];
-            if (n->m_id == id) {
-                idx = mid;
+            idx = (lo + hi) >> 1;
+            n = t->m_sorted[idx];
+            if (n->m_id == id)
                 goto found;
-            }
             if (n->m_id < id) {
-                if (lo == mid)
-                    lo = mid + 1;
+                if (lo == idx)
+                    lo = idx + 1;
                 else
-                    lo = mid;
+                    lo = idx;
             } else {
-                hi = mid;
+                hi = idx;
             }
         }
         n = t->m_sorted[lo];
@@ -163,8 +161,8 @@ unsigned long LOG_1012ffb0(s_WTab *tab, unsigned long id)
 found:
     if (--n->m_refs == 0) {
         if (t->m_sorted && idx + 1 < t->m_count) {
-            int size1 = (t->m_count - idx - 1) * 4;
-            AsmMemCopy(&t->m_sorted[idx], &t->m_sorted[idx + 1], size1);
+            unsigned long next = idx + 1;
+            AsmMemCopy(&t->m_sorted[idx], &t->m_sorted[next], t->m_count * 4 - next * 4);
         }
         if (n->m_prev)
             n->m_prev->m_next = n->m_next;
@@ -182,11 +180,13 @@ found:
         if (n->m_14)
             delete n->m_14;
         delete n;
-        if (ev && ev != INVALID_HANDLE_VALUE)
+        if (ev && ev != INVALID_HANDLE_VALUE) {
             SetEvent(ev);
-        return 0;
+            return 0;
+        }
+    } else {
+        Unlock(t);
     }
-    Unlock(t);
     return 0;
 }
 

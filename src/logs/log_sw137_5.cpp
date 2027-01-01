@@ -108,13 +108,37 @@ void LOG_100a2ca0(c_PHS_do *d, c_Vector3 *v)
     }
 }
 
-// STUB: LOGS 0x100a33f0 operand order of the fmul in the product
+static __forceinline c_LogMat4 Mul4b(const c_Matrix &src, const c_Matrix &b)
+{
+    c_Matrix a = src;
+    c_LogMat4 r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++) {
+                float t = b.m[k * 4 + j];
+                r.m[i * 4 + j] += t * a.m[i * 4 + k];
+            }
+    return r;
+}
+
+static __forceinline c_LogNode *ParentOf(c_LogNode *n)
+{
+    return n->m_parent;
+}
+
+static __forceinline c_LogMat4 InverseWorld(c_LogNode *n)
+{
+    return Inverse4(n->M_100087b0());
+}
+
+// FUNCTION: LOGS 0x100a33f0
 void LOG_100a33f0(c_PHS_do *d, c_Matrix *m)
 {
     if (((s_PhsEng *)&g_10f1f658)->M_100d6600(d->m_obj) == 1) {
-        c_LogMat4 w = Mul4(d->m_nod->RefMatC(), *m);
-        if (d->m_nod->m_parent)
-            w.Mul((float *)&Inverse4(d->m_nod->m_parent->M_100087b0()));
+        c_LogMat4 w = Mul4b(d->m_nod->RefMatC(), *m);
+        if (ParentOf(d->m_nod))
+            w.Mul((float *)&InverseWorld(ParentOf(d->m_nod)));
         float rx, ry, rz, sx, sy, sz, px, py, pz;
         LOG_1000f570(&w, &rx, &ry, &rz, &sx, &sy, &sz, &px, &py, &pz);
         SetPosI(d->m_nod, px, py, pz);

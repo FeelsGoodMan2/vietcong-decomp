@@ -92,10 +92,45 @@ public:
     c_GAM_player *m_81c;
 };
 
-// STUB: GAME 0x101933f0 x87 stack order
+static __forceinline void VecAdd_101933f0(c_Vector3 *a, c_Vector3 b)
+{
+    a->x += b.x;
+    a->y += b.y;
+    a->z += b.z;
+}
+
+static __forceinline float DistSq_101933f0(const c_Vector3 &a, c_Vector3 b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    return z * z + y * y + x * x;
+}
+
+static __forceinline void VecSub_101933f0(c_Vector3 *a, c_Vector3 b)
+{
+    a->x -= b.x;
+    a->y -= b.y;
+    a->z -= b.z;
+}
+
+static __forceinline void VecScale_101933f0(c_Vector3 *a, float k)
+{
+    a->x *= k;
+    a->y *= k;
+    a->z *= k;
+}
+
+static __forceinline float Yaw_101933f0(c_GAM_player *p)
+{
+    return p->m_fc;
+}
+
+// FUNCTION: GAME 0x101933f0
 void c_GAM_spots8::Refresh()
 {
-    float sx = 0, sy = 0, sz = 0;
+    c_Vector3 sum;
+    memset(&sum, 0, sizeof(sum));
     unsigned int prev = m_10;
     m_10 = 0;
     m_14 = 0;
@@ -103,48 +138,36 @@ void c_GAM_spots8::Refresh()
     m_81c = 0;
     float best = 3.402823466e+38f;
     for (unsigned int i = 0; i < m_c; i++) {
-        s_GAM_seenEnt *e = &m_e[i];
-        if (e->m_10 < 0.0f) {
+        if (m_e[i].m_10 < 0.0f) {
             m_10++;
-            c_Vector3 p = e->m_0;
-            sx += p.x;
-            sy += p.y;
-            sz += p.z;
-            c_Vector3 q = e->m_0;
-            float dx = m_0->m_d0.x - q.x;
-            float dy = m_0->m_d0.y - q.y;
-            float dz = m_0->m_d0.z - q.z;
-            float d = dx * dx + dy * dy + dz * dz;
-            if (e->m_c) {
+            VecAdd_101933f0(&sum, m_e[i].m_0);
+            float d = DistSq_101933f0(m_0->m_d0, m_e[i].m_0);
+            if (m_e[i].m_c) {
                 m_14++;
                 if (best > d) {
                     best = d;
-                    m_81c = e->m_c;
+                    m_81c = m_e[i].m_c;
                 }
             }
             if (d < m_818)
                 m_818 = d;
         }
     }
-    if (!m_10) {
-        m_4 = m_0->m_fc;
-        return;
-    }
-    m_818 = (float)sqrt(m_818);
-    c_Vector3 pos = m_0->m_d0;
-    float k = 1.0f / (float)m_10;
-    sx *= k;
-    sy *= k;
-    sx -= pos.x;
-    sy -= pos.y;
-    m_4 = (float)atan2(sx, sy);
-    if (!prev && g_1080d458) {
-        s_GAM_678_122 *s = m_0->m_678;
-        if (g_1080d458->m_8 == s->m_0->m_8 && g_1080d458->m_c == s->m_0->m_c && s->m_238 == 2) {
-            s_GAM_ent920 *ent = ((c_GAM_teamTab *)g_106adef0)->Func_100c5e00();
-            if (m_0 == ent->m_14)
-                ((c_GAM_plList *)ent)->Shock(7.0f, 0);
+    if (m_10) {
+        m_818 = (float)sqrt(m_818);
+        VecScale_101933f0(&sum, 1.0f / (float)m_10);
+        VecSub_101933f0(&sum, m_0->m_d0);
+        m_4 = (float)atan2(sum.x, sum.y);
+        if (!prev) {
+            s_GAM_678_122 *s = m_0->m_678;
+            if (g_1080d458 && g_1080d458->m_8 == s->m_0->m_8 && g_1080d458->m_c == s->m_0->m_c && s->m_238 == 2) {
+                s_GAM_ent920 *ent = ((c_GAM_teamTab *)g_106adef0)->Func_100c5e00();
+                if (m_0 == ent->m_14)
+                    ((c_GAM_plList *)ent)->Shock(7.0f, 0);
+            }
         }
+    } else {
+        m_4 = Yaw_101933f0(m_0);
     }
 }
 

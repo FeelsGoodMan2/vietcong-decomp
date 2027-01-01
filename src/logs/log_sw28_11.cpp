@@ -179,17 +179,16 @@ void c_LogUvMesh::FitScale(float max, float unused)
     }
 }
 
-// STUB: LOGS 0x1004b1c0 mov ecx,esi before fcos; operand order
+// FUNCTION: LOGS 0x1004b1c0
 int c_LogUvMesh::FitRotate(float max)
 {
     float best = -1.0f;
-    float a, bestA, s, c;
+    float a, bestA;
     int i;
     int axis;
     s_LogV3 *v;
     for (a = -1.57079637f, axis = 0; a < 1.57079637f; a += 0.157079637f) {
-        float r = -a;
-        RotBounds((float)cos(r), (float)sin(r));
+        RotBounds(cosf(-a), sinf(-a));
         float d = m_max.x - m_min.x;
         if (best < 0.0f || d < best) {
             best = d;
@@ -206,21 +205,23 @@ int c_LogUvMesh::FitRotate(float max)
     if (best < max && fabs(best - max) > 0.0001) {
         v = m_verts;
         best = max / best;
-        c = (float)cos(-bestA);
-        s = (float)sin(-bestA);
+        float c = (float)cos(-bestA);
+        float s = (float)sin(-bestA);
         switch (axis) {
         case 1:
-            for (i = 0; i < m_vertN; i++, v++) {
-                float y = v->y * c + v->x * s;
-                float x = (v->x * c - v->y * s) * best;
+            for (i = 0; i < m_vertN; v++, i++) {
+                float y = v->x * s;
+                y += v->y * c;
+                float x = (c * v->x - s * v->y) * best;
                 v->x *= x;
                 v->y *= y;
             }
             break;
         case 2:
-            for (i = 0; i < m_vertN; i++, v++) {
-                float y = (v->y * c + v->x * s) * best;
-                float x = v->x * c - v->y * s;
+            for (i = 0; i < m_vertN; v++, i++) {
+                float y = v->x * s;
+                y = (y + v->y * c) * best;
+                float x = c * v->x - s * v->y;
                 v->x *= x;
                 v->y *= y;
             }

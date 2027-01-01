@@ -561,7 +561,23 @@ inline int FindPhase(s_MSH_set *s, char *name)
     return 0;
 }
 
-// STUB: LOGS 0x1008f5a0 block layout of the inlined phase lookup
+static __forceinline int PhaseByName(s_MSH_set *s, char *name)
+{
+    s_MSH_phase *e = s->m_p;
+    for (unsigned int i = 0; i < s->m_n; e++, i++)
+        if (!strcmp(e->m_name, name))
+            return i;
+    return 0;
+}
+
+static __forceinline int KeyPhase(s_MSH_set *s, unsigned int v)
+{
+    if (v >= 20)
+        return 0;
+    return PhaseByName(s, g_10177798[v]);
+}
+
+// FUNCTION: LOGS 0x1008f5a0
 void *COM_MSHDEF_XLoadSpeech(void *set, char *name)
 {
     unsigned int v, ver, len, n;
@@ -587,11 +603,10 @@ void *COM_MSHDEF_XLoadSpeech(void *set, char *name)
         s->m_size = size;
         s->m_n = n;
         s_MSH_key *k = s->m_key;
-        for (unsigned int i = 0; i < n; i++) {
+        for (unsigned int i = 0; i < n; k++, i++) {
             BF_FileRead(f, &k->m_t, 4);
             BF_FileRead(f, &v, 4);
-            k->m_phase = v < 20 ? FindPhase((s_MSH_set *)set, g_10177798[v]) : 0;
-            k++;
+            k->m_phase = KeyPhase((s_MSH_set *)set, v);
         }
     }
 end:

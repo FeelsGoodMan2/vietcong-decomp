@@ -295,7 +295,7 @@ int GAM_FxSecDrawE(s_GAM_fxSecE **l)
 }
 int GAM_FxDistE(s_GAM_fxE *o, c_Vector3 *a, c_Vector3 *b, float *t); // 0x100c21d0
 
-// STUB: GAME 0x100c3020 inverse square root reads and stores its value in memory (probably inline asm)
+// FUNCTION: GAME 0x100c3020
 int GAM_FxSecRayE(s_GAM_fxSecE **l, c_Vector3 *a, c_Vector3 *b)
 {
     s_GAM_fxE *best = 0;
@@ -310,7 +310,7 @@ int GAM_FxSecRayE(s_GAM_fxSecE **l, c_Vector3 *a, c_Vector3 *b)
                 }
     if (best) {
         c_Vector3 p = V_Add(V_Mul(V_Sub(*b, *a), bt), *a);
-        c_Vector3 d = V_Norm(V_Sub(*b, *a));
+        c_Vector3 d = V_NormT(V_Sub(*b, *a), t);
         if (GAM_FxRayE(best, &p, &d))
             return -1;
     }

@@ -49,14 +49,49 @@ static __forceinline void Child94(int &n, HANDLE h, s_LM_vox *v, int x0, int y0,
 }
 
 // Writes the box mn-mx of v as a node of the tree; returns the number of bytes of an inner node, 1 for a leaf.
-// STUB: LOGS 0x1007e670 stack copies of mn/mx in the mid computation differ; emutest OK
+static __forceinline s_int3 SubRef94(const s_int3 &a, s_int3 b)
+{
+    s_int3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline s_int3 MidRef94(const s_int3 &a, s_int3 b)
+{
+    s_int3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    r.x >>= 1;
+    r.y >>= 1;
+    r.z >>= 1;
+    return r;
+}
+
+static __forceinline void Set94(s_int3 &p, int x, int y, int z)
+{
+    p.x = x;
+    p.y = y;
+    p.z = z;
+}
+
+static __forceinline LONG Seek94(HANDLE h, LONG pos, DWORD how)
+{
+    LONG hi = pos >= 0 ? 0 : -1;
+    return SetFilePointer(h, pos, &hi, how);
+}
+
+// FUNCTION: LOGS 0x1007e670
 int LOG_1007e670(HANDLE h, s_LM_vox *v, s_int3 *mn, s_int3 *mx, int off, int depth)
 {
     int num = 0;
+    s_int3 a, b;
     if ((unsigned int)depth > g_1037292c)
         g_1037292c = depth;
-    s_int3 size = Sub94(*mx, *mn);
-    s_int3 mid = Mid94(*mn, *mx);
+    s_int3 size = SubRef94(*mx, *mn);
+    s_int3 mid = MidRef94(*mx, *mn);
     unsigned char val;
     unsigned char type = LOG_1007e580(v, mn, mx, off, &val);
     if (type == 3) {
@@ -76,41 +111,62 @@ int LOG_1007e670(HANDLE h, s_LM_vox *v, s_int3 *mn, s_int3 *mx, int off, int dep
             mid.z = mx->z;
             type = 0xc0;
         } else if (size.y) {
-            mid.z = mx->z;
             mid.x = mx->x;
+            mid.z = mx->z;
             type = 0x90;
         } else if (size.z) {
-            mid.y = mx->y;
             mid.x = mx->x;
+            mid.y = mx->y;
             type = 0x88;
         }
         Put94(h, &type, 1);
         num++;
         Put94(h, &num, 3);
         num += 3;
-        LONG hi = 0;
-        LONG pos = SetFilePointer(h, 0, &hi, FILE_END) - 3;
-        if (type & 0x80)
-            Child94(num, h, v, mn->x, mn->y, mn->z, mid.x, mid.y, mid.z, off, depth + 1);
-        if (type & 0x40)
-            Child94(num, h, v, mid.x + 1, mn->y, mn->z, mx->x, mid.y, mid.z, off, depth + 1);
-        if (type & 0x20)
-            Child94(num, h, v, mid.x + 1, mid.y + 1, mn->z, mx->x, mx->y, mid.z, off, depth + 1);
-        if (type & 0x10)
-            Child94(num, h, v, mn->x, mid.y + 1, mn->z, mid.x, mx->y, mid.z, off, depth + 1);
-        if (type & 8)
-            Child94(num, h, v, mn->x, mn->y, mid.z + 1, mid.x, mid.y, mx->z, off, depth + 1);
-        if (type & 4)
-            Child94(num, h, v, mid.x + 1, mn->y, mid.z + 1, mx->x, mid.y, mx->z, off, depth + 1);
-        if (type & 2)
-            Child94(num, h, v, mid.x + 1, mid.y + 1, mid.z + 1, mx->x, mx->y, mx->z, off, depth + 1);
-        if (type & 1)
-            Child94(num, h, v, mn->x, mid.y + 1, mid.z + 1, mid.x, mx->y, mx->z, off, depth + 1);
-        hi = pos >= 0 ? 0 : -1;
-        SetFilePointer(h, pos, &hi, FILE_BEGIN);
+        LONG pos = Seek94(h, 0, FILE_END) - 3;
+        if (type & 0x80) {
+            a = *mn;
+            b = mid;
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 0x40) {
+            Set94(a, mid.x + 1, mn->y, mn->z);
+            Set94(b, mx->x, mid.y, mid.z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 0x20) {
+            Set94(a, mid.x + 1, mid.y + 1, mn->z);
+            Set94(b, mx->x, mx->y, mid.z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 0x10) {
+            Set94(a, mn->x, mid.y + 1, mn->z);
+            Set94(b, mid.x, mx->y, mid.z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 8) {
+            Set94(a, mn->x, mn->y, mid.z + 1);
+            Set94(b, mid.x, mid.y, mx->z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 4) {
+            Set94(a, mid.x + 1, mn->y, mid.z + 1);
+            Set94(b, mx->x, mid.y, mx->z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 2) {
+            Set94(a, mid.x + 1, mid.y + 1, mid.z + 1);
+            Set94(b, mx->x, mx->y, mx->z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        if (type & 1) {
+            Set94(a, mn->x, mid.y + 1, mid.z + 1);
+            Set94(b, mid.x, mx->y, mx->z);
+            num += LOG_1007e670(h, v, &a, &b, off, depth + 1);
+        }
+        Seek94(h, pos, FILE_BEGIN);
         Put94(h, &num, 3);
-        hi = 0;
-        SetFilePointer(h, 0, &hi, FILE_END);
+        Seek94(h, 0, FILE_END);
         return num;
     }
     switch (type) {

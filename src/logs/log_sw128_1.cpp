@@ -33,29 +33,13 @@ int LOG_10079480(float a, float b); // 0x10079480
 int LOG_100794c0(c_Vector3 *a, c_Vector3 *b); // 0x100794c0
 float LOG_10079510(c_Vector3 *v); // 0x10079510
 
-// STUB: LOGS 0x10079530 register allocation
-int LOG_10079530(c_Vector3 *v, unsigned int lo, unsigned int hi, c_Vector3 *p, float key)
+static __forceinline int TestEqualKeys(c_Vector3 *v, unsigned int lo, unsigned int hi, unsigned int mid, c_Vector3 *p, float k)
 {
-    unsigned int mid, i;
-    float k;
-    while (lo != hi) {
-        mid = (lo + hi) >> 1;
-        k = LOG_10079510(&v[mid]);
-        if (mid == lo || mid == hi)
-            goto ends;
-        if (key < k)
-            hi = mid;
-        else if (key > k)
-            lo = mid;
-        else
-            goto equal;
-    }
-    if (LOG_100794c0(&v[lo], p))
-        return -1;
-    return lo;
-equal:
+    unsigned int i;
+    float ki;
     for (i = mid - 1; i > lo; i--) {
-        if (!LOG_10079480(k, LOG_10079510(&v[i])))
+        ki = LOG_10079510(&v[i]);
+        if (!LOG_10079480(k, ki))
             break;
         if (LOG_100794c0(&v[i], p))
             return -1;
@@ -63,18 +47,43 @@ equal:
     if (LOG_100794c0(&v[i], p))
         return -1;
     for (i = mid; i <= hi; i++) {
-        if (!LOG_10079480(k, LOG_10079510(&v[i])))
+        ki = LOG_10079510(&v[i]);
+        if (!LOG_10079480(k, ki))
             break;
         if (LOG_100794c0(&v[i], p))
             return -1;
     }
     return mid;
-ends:
-    if (LOG_100794c0(&v[lo], p))
-        return -1;
-    if (LOG_100794c0(&v[hi], p))
-        return -1;
-    return LOG_10079510(&v[lo]) < key ? hi : lo;
+}
+
+// FUNCTION: LOGS 0x10079530
+int LOG_10079530(c_Vector3 *v, unsigned int lo, unsigned int hi, c_Vector3 *p, float key)
+{
+    unsigned int mid;
+    float k;
+    for (;;) {
+        if (lo == hi) {
+            if (LOG_100794c0(&v[lo], p))
+                return -1;
+            return lo;
+        }
+        mid = (lo + hi) >> 1;
+        k = LOG_10079510(&v[mid]);
+        if (mid != lo && mid != hi) {
+            if (key < k)
+                hi = mid;
+            else if (key > k)
+                lo = mid;
+            else
+                return TestEqualKeys(v, lo, hi, mid, p, k);
+        } else {
+            if (LOG_100794c0(&v[lo], p))
+                return -1;
+            if (LOG_100794c0(&v[hi], p))
+                return -1;
+            return LOG_10079510(&v[lo]) >= key ? lo : hi;
+        }
+    }
 }
 
 static __forceinline void LOG_Diff(char *buf, const c_Vector3 *a, const c_Vector3 *b)

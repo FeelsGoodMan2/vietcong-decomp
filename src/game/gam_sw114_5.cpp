@@ -41,7 +41,66 @@ public:
     c_SPL_curveS m_1c8;             // +0x1c8
 };
 
-// STUB: GAME 0x10026f40 x87 and stack layout of the vector expressions, logic complete
+static __forceinline void V_Set(c_Vector3 *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __forceinline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Scale(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Cross(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+static __forceinline float V_Len(float x, float y, float z)
+{
+    return (float)sqrt(x * x + y * y + z * z);
+}
+
+static __forceinline void V_Normalize(c_Vector3 *v)
+{
+    float len = V_Len(v->x, v->y, v->z);
+    if (len > 0.0f) {
+        float k = 1.0f / len;
+        v->x *= k;
+        v->y *= k;
+        v->z *= k;
+    }
+}
+
+// FUNCTION: GAME 0x10026f40
 int c_GUI_track::Mix(s_GUI_k30 *a, s_GUI_k30 *b, int t, s_GUI_k30 *out, c_Vector3 *vel)
 {
     if (b->m_t == a->m_t) {
@@ -49,42 +108,23 @@ int c_GUI_track::Mix(s_GUI_k30 *a, s_GUI_k30 *b, int t, s_GUI_k30 *out, c_Vector
         return 1;
     }
     float f = (float)(t - a->m_t) / (float)(b->m_t - a->m_t);
-    float ft = (float)Find(a->m_t) + f;
+    float ft = (float)Find(a->m_t);
+    ft += f;
+    c_SPL_curveS *curve = &m_1c8;
     c_Vector3 v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    m_1c8.Eval(ft, &v, 1);
-    c_Vector3 p;
-    p.x = v.x + m_104.x;
-    p.y = v.y + m_104.y;
-    p.z = v.z + m_104.z;
-    out->m_4 = p;
+    V_Set(&v, 0.0f, 0.0f, 0.0f);
+    curve->Eval(ft, &v, 1);
+    out->m_4 = V_Add(v, m_104);
     if (vel)
-        m_1c8.Accel(ft, vel);
-    c_Vector3 d;
-    d.x = a->m_10.x + (b->m_10.x - a->m_10.x) * f;
-    d.y = a->m_10.y + (b->m_10.y - a->m_10.y) * f;
-    d.z = a->m_10.z + (b->m_10.z - a->m_10.z) * f;
+        curve->Accel(ft, vel);
+    c_Vector3 d = V_Add(a->m_10, V_Scale(V_Sub(b->m_10, a->m_10), f));
     out->m_10 = d;
-    c_Vector3 u;
-    u.x = a->m_1c.x + (b->m_1c.x - a->m_1c.x) * f;
-    u.y = a->m_1c.y + (b->m_1c.y - a->m_1c.y) * f;
-    u.z = a->m_1c.z + (b->m_1c.z - a->m_1c.z) * f;
+    c_Vector3 u = V_Add(a->m_1c, V_Scale(V_Sub(b->m_1c, a->m_1c), f));
     out->m_1c = u;
     c_Vector3 c;
-    c.x = out->m_10.y * out->m_1c.z - out->m_10.z * out->m_1c.y;
-    c.y = out->m_10.z * out->m_1c.x - out->m_10.x * out->m_1c.z;
-    c.z = out->m_10.x * out->m_1c.y - out->m_10.y * out->m_1c.x;
-    out->m_1c = c.Cross(out->m_10);
-    float len = (float)sqrt(out->m_10.x * out->m_10.x + out->m_10.y * out->m_10.y +
-                            out->m_10.z * out->m_10.z);
-    if (len > 0.0f) {
-        float k = 1.0f / len;
-        out->m_10.x *= k;
-        out->m_10.y *= k;
-        out->m_10.z *= k;
-    }
+    c = V_Cross(out->m_10, u);
+    out->m_1c = c.Cross(d);
+    V_Normalize(&out->m_10);
     out->m_1c.Normalize();
     out->m_28 = a->m_28 + (b->m_28 - a->m_28) * f;
     out->m_2c = 1.0f;

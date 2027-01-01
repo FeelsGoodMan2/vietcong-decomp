@@ -621,33 +621,36 @@ struct s_BurnColItem {
     int m_4;
 };
 
-// STUB: LOGS 0x100254c0 register swap in the first loop
+// FUNCTION: LOGS 0x100254c0
 void COM_BURN_Init()
 {
     BurnClear();
     unsigned int n;
     unsigned int max = 0;
-    s_BurnRec *r = LOG_10068880("ini\\flames.txt", "FLM_flame", "iif", &n, 0);
+    s_BurnRec *p = LOG_10068880("ini\\flames.txt", "FLM_flame", "iif", &n, 0);
+    s_BurnRec *r = p;
     unsigned int k;
-    for (unsigned int m = 0; m < n; m++)
-        if (r[m].m_a >= max)
-            max = r[m].m_a + 1;
+    for (k = 0; k < n; p++, k++)
+        if (p->m_a >= max)
+            max = p->m_a + 1;
     g_10245fd4 = max;
     g_10244f58 = (s_BurnColor *)NEW(max * sizeof(s_BurnColor));
     memset(g_10244f58, 0, max * sizeof(s_BurnColor));
     for (unsigned int i = 0; i < max; i++) {
         unsigned int c = 0;
-        for (k = 0; k < n; k++)
-            if (r[k].m_a == i)
+        p = r;
+        for (k = 0; k < n; p++, k++)
+            if (p->m_a == i)
                 c++;
         g_10244f58[i].m_n = c;
         if (c) {
             g_10244f58[i].m_p = (int *)NEW(c * sizeof(s_BurnColItem));
             c = 0;
-            for (k = 0; k < n; k++)
-                if (r[k].m_a == i) {
-                    ((s_BurnColItem *)g_10244f58[i].m_p)[c].m_0 = r[k].m_b;
-                    ((s_BurnColItem *)g_10244f58[i].m_p)[c].m_4 = r[k].m_c;
+            p = r;
+            for (k = 0; k < n; p++, k++)
+                if (p->m_a == i) {
+                    ((s_BurnColItem *)g_10244f58[i].m_p)[c].m_0 = p->m_b;
+                    ((s_BurnColItem *)g_10244f58[i].m_p)[c].m_4 = p->m_c;
                     c++;
                 }
         }

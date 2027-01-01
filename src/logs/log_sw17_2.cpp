@@ -520,7 +520,26 @@ inline uint NET_StartEnum(s_NetConn *c)
     }
 }
 
-// STUB: LOGS 0x100a00e0 result copied to esi after the tests instead of before
+static __forceinline uint NET_BeginEnum(s_NetConn *c)
+{
+    uint res;
+    switch (c->m_type) {
+    case 4:
+        if (c->m_flags & 1)
+            res = LOG_10094440(c->m_provider);
+        else
+            res = LOG_10098860(c->m_provider);
+        break;
+    case 3:
+        res = LOG_10094440(c->m_provider);
+        break;
+    default:
+        return 0x101;
+    }
+    return res;
+}
+
+// FUNCTION: LOGS 0x100a00e0
 uint NET_EnumGames(void *h)
 {
     s_NetConn *c;
@@ -539,11 +558,11 @@ uint NET_EnumGames(void *h)
     }
     c->m_flags &= ~1;
     LOG_101309a0(c->m_mutex);
-    uint r2 = NET_StartEnum(c);
-    if (!NET_OK(r2)) {
-        NET_Log(1, "!NET_EnumGames: can't start enumeration proccess (%s)", NET_ErrorName(r2));
+    r = NET_BeginEnum(c);
+    if (!NET_OK(r)) {
+        NET_Log(1, "!NET_EnumGames: can't start enumeration proccess (%s)", NET_ErrorName(r));
         NET_Release(h);
-        return NET_Return("end NET_EnumGames() #4", r2);
+        return NET_Return("end NET_EnumGames() #4", r);
     }
     r = NET_Release(h);
     return NET_Return("end NET_EnumGames() #5", r);

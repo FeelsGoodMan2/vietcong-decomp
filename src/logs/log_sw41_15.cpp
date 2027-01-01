@@ -164,7 +164,25 @@ static inline c_Vector3 LOG_Cross(const c_Vector3 &a, const c_Vector3 &b)
     return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
-// STUB: LOGS 0x100f9d90 cross product temporaries
+static __forceinline c_Vector3 LOG_CrossV(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+static __forceinline c_Vector3 LOG_SubV(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100f9d90
 int LOG_100f9d90(c_Vector3 *p, float r, s_SPO_design *d)
 {
     LOG_100f9f50(d);
@@ -180,8 +198,10 @@ int LOG_100f9d90(c_Vector3 *p, float r, s_SPO_design *d)
         tri[0] = d->m_v[d->m_mesh->m_idx[i++]];
         tri[1] = d->m_v[d->m_mesh->m_idx[i++]];
         tri[2] = d->m_v[d->m_mesh->m_idx[i++]];
+        c_Vector3 e1 = LOG_SubV(tri[1], tri[0]);
+        c_Vector3 e2 = LOG_SubV(tri[2], tri[0]);
         c_Vector3 n;
-        n = LOG_Cross(tri[2] - tri[0], tri[1] - tri[0]);
+        n = LOG_CrossV(e2, e1);
         if (LOG_100da690(tri, &n, p, r, 0, 0))
             return 1;
     }
