@@ -873,14 +873,15 @@ struct s_LM_files {
     s_LM_file **m_f;            // +0x4c
 };
 
-// STUB: LOGS 0x100808c0 scratch register choice for the sprintf arguments
+// FUNCTION: LOGS 0x100808c0
 int LOG_100808c0(s_LM_files *l)
 {
     int asked = 0;
     for (unsigned int i = 0; i < l->m_n; i++) {
         char name[MAX_PATH];
         s_LM_file *f = l->m_f[i];
-        sprintf(name, "%s\\%08X_%08X%08X.ldt", g_10372924->m_12c, f->m_id, f->m_hi, f->m_lo);
+        unsigned __int64 key = *(unsigned __int64 *)&f->m_lo;
+        sprintf(name, "%s\\%08X_%08X%08X.ldt", g_10372924->m_12c, f->m_id, (unsigned long)(key >> 32), (unsigned long)key);
         HANDLE h = CreateFileA(name, GENERIC_READ, 3, 0, OPEN_EXISTING, 0, 0);
         if (h == INVALID_HANDLE_VALUE)
             continue;

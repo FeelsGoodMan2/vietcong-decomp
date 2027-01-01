@@ -155,12 +155,11 @@ void LOG_1001c820(s_StrObj *o, char *name, s_StrTab *t)
     t->m_0 += len + 2;
 }
 
-// STUB: LOGS 0x1001e8e0 block layout and register use of the two scan loops
+// FUNCTION: LOGS 0x1001e8e0
 void LOG_1001e8e0(char *s)
 {
     int i = 0;
     int j;
-    char *p;
     while (s[i]) {
         if (s[i] == '|')
             goto found;
@@ -174,16 +173,13 @@ found:
         if (isdigit(s[i]) || s[i] == '+' || s[i] == '-')
             break;
     }
-    p = s + i;
-    j = 0;
-    while (*p) {
-        g_102416dc[j] = *p;
-        if (*p == ' ' || *p == '\t' || *p == '(' || *p == '_')
+    for (j = 0; s[i]; i++, j++) {
+        char c = s[i];
+        g_102416dc[j] = c;
+        if (c == ' ' || c == '\t' || c == '(' || c == '_')
             goto done;
-        if (*p != 'e' && *p != 'E' && isalpha(*p))
+        if (c != 'e' && c != 'E' && isalpha(c))
             goto done;
-        p++;
-        j++;
     }
     goto fail;
 done:

@@ -203,7 +203,7 @@ int LOG_1010f460(short *outp, int *outBytes, char *in, int *inBytes, int len)
     return 1;
 }
 
-// STUB: LOGS 0x1010f6d0 written from the disassembly
+// FUNCTION: LOGS 0x1010f6d0
 void *LOG_1010f6d0(char *name, s_SNDCfmt *fmt, char **ogg)
 {
     void *f = BF_FileOpen(name, 0x80000002, 0);
@@ -214,11 +214,14 @@ void *LOG_1010f6d0(char *name, s_SNDCfmt *fmt, char **ogg)
     o->m_buffer = ogg_sync_buffer(&o->oy, 0x1000);
     char *b = o->m_buffer;
     ulong len = 0x1000;
-    ulong left = (ulong)(BF_FileSize(f) - BF_FileSeek(f, 0, 1));
-    if ((unsigned __int64)left < len)
-        len = left;
+    __int64 size = BF_FileSize(f);
+    unsigned __int64 left = (ulong)((ulong)size - (ulong)BF_FileSeek(f, 0, 1));
+    if (left < len)
+        len = (ulong)left;
     ulong got = BF_FileRead(f, b, len);
     ogg_sync_wrote(&o->oy, got);
+    vorbis_comment vc;
+    int total;
     if (ogg_sync_pageout(&o->oy, &o->og) != 1) {
         if (got >= 0x1000) {
             if (o)
@@ -226,92 +229,92 @@ void *LOG_1010f6d0(char *name, s_SNDCfmt *fmt, char **ogg)
             BF_FileClose(f);
             return 0;
         }
-    } else {
-        vorbis_comment vc;
-        ogg_stream_init(&o->os, ogg_page_serialno(&o->og));
-        vorbis_info_init(&o->vi);
-        vorbis_comment_init(&vc);
-        if (ogg_stream_pagein(&o->os, &o->og) < 0)
-            goto fail;
-        if (ogg_stream_packetout(&o->os, &o->op) != 1)
-            goto fail;
-        if (vorbis_synthesis_headerin(&o->vi, &vc, &o->op) < 0)
-            goto fail;
-        int i;
-        for (i = 0; i < 2;) {
-            while (i < 2) {
-                int r = ogg_sync_pageout(&o->oy, &o->og);
-                if (!r)
-                    break;
-                if (r == 1) {
-                    ogg_stream_pagein(&o->os, &o->og);
-                    while (i < 2) {
-                        r = ogg_stream_packetout(&o->os, &o->op);
-                        if (!r)
-                            break;
-                        if (r < 0)
-                            goto fail;
-                        vorbis_synthesis_headerin(&o->vi, &vc, &o->op);
-                        i++;
-                    }
-                }
-            }
-            o->m_buffer = ogg_sync_buffer(&o->oy, 0x1000);
-            ulong n = BF_FileRead(f, o->m_buffer, 0x1000);
-            if (!n && i < 2)
-                goto fail;
-            ogg_sync_wrote(&o->oy, n);
-        }
-        {
-            char **p = vc.user_comments;
-            int total = 0;
-            while (*p) {
-                if (total)
-                    break;
-                char *s = *p;
-                int k = 0;
-                int l = LOG_1012efe0(s);
-                while ((ulong)k < (ulong)l) {
-                    if (s[k++] == '=')
+        goto cleanup;
+    }
+    ogg_stream_init(&o->os, ogg_page_serialno(&o->og));
+    vorbis_info_init(&o->vi);
+    vorbis_comment_init(&vc);
+    if (ogg_stream_pagein(&o->os, &o->og) < 0)
+        goto fail;
+    if (ogg_stream_packetout(&o->os, &o->op) != 1)
+        goto fail;
+    if (vorbis_synthesis_headerin(&o->vi, &vc, &o->op) < 0)
+        goto fail;
+    int i;
+    for (i = 0; i < 2;) {
+        while (i < 2) {
+            int r = ogg_sync_pageout(&o->oy, &o->og);
+            if (!r)
+                break;
+            if (r == 1) {
+                ogg_stream_pagein(&o->os, &o->og);
+                while (i < 2) {
+                    r = ogg_stream_packetout(&o->os, &o->op);
+                    if (!r)
                         break;
+                    if (r < 0)
+                        goto fail;
+                    vorbis_synthesis_headerin(&o->vi, &vc, &o->op);
+                    i++;
                 }
-                if ((ulong)k <= (ulong)l) {
-                    s[k - 1] = 0;
-                    LOG_1012f0a0(s);
-                    if (LOG_101306e0(s, "TOTALSAMPLES")) {
-                        total = 0;
-                    } else {
-                        total = LOG_10130810((int)&k, (int)(s + k)) ? 0 : k;
-                    }
-                } else {
-                    total = 0;
-                }
-                p++;
-            }
-            if (total) {
-                vorbis_synthesis_init(&o->vd, &o->vi);
-                vorbis_block_init(&o->vd, &o->vb);
-                vorbis_comment_clear(&vc);
-                LOG_10130670(fmt, sizeof(s_SNDCfmt));
-                fmt->m_chans = o->vi.channels;
-                fmt->m_rate = o->vi.rate;
-                fmt->m_total = total;
-                fmt->m_len = (ulong)((unsigned __int64)(ulong)total * 1000 / fmt->m_rate);
-                *ogg = (char *)o;
-                o->m_needPage = 1;
-                return f;
             }
         }
+        o->m_buffer = ogg_sync_buffer(&o->oy, 0x1000);
+        ulong n = BF_FileRead(f, o->m_buffer, 0x1000);
+        if (!n && i < 2)
+            goto fail;
+        ogg_sync_wrote(&o->oy, n);
+    }
+    {
+        char **p = vc.user_comments;
+        total = 0;
+        while (*p) {
+            if (total)
+                break;
+            char *s = *p;
+            int k = 0;
+            int l = LOG_1012efe0(s);
+            while ((ulong)k < (ulong)l) {
+                if (s[k++] == '=')
+                    break;
+            }
+            if ((ulong)k > (ulong)l) {
+                total = 0;
+            } else {
+                s[k - 1] = 0;
+                LOG_1012f0a0(s);
+                if (LOG_101306e0(s, "TOTALSAMPLES")) {
+                    total = 0;
+                } else {
+                    total = LOG_10130810((int)&k, (int)(s + k)) ? 0 : k;
+                }
+            }
+            p++;
+        }
+    }
+    if (!total) {
         LG(3, "SNDC_iOggOpenFile: cannot detect count of samples");
     fail:
         vorbis_comment_clear(&vc);
         vorbis_info_clear(&o->vi);
+    cleanup:
+        ogg_sync_clear(&o->oy);
+        if (o)
+            HeapFree(g_110cb9f0, 0, o);
+        BF_FileClose(f);
+        return 0;
     }
-    ogg_sync_clear(&o->oy);
-    if (o)
-        HeapFree(g_110cb9f0, 0, o);
-    BF_FileClose(f);
-    return 0;
+    vorbis_synthesis_init(&o->vd, &o->vi);
+    vorbis_block_init(&o->vd, &o->vb);
+    vorbis_comment_clear(&vc);
+    LOG_10130670(fmt, sizeof(s_SNDCfmt));
+    fmt->m_chans = o->vi.channels;
+    fmt->m_rate = o->vi.rate;
+    fmt->m_total = total;
+    fmt->m_len = (ulong)((unsigned __int64)(ulong)total * 1000 / fmt->m_rate);
+    o->m_needPage = 1;
+    *ogg = (char *)o;
+    return f;
 }
 
 // FUNCTION: LOGS 0x1010fa30

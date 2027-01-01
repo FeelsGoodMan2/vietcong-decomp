@@ -206,8 +206,13 @@ char *c_GAM_str::Get() { return m_str; }
 // FUNCTION: GAME 0x10003e00
 int c_GAM_str::Func_10003e00() { return GAM_10023990(m_str); }
 
-// STUB: GAME 0x10003f30 register choice
-int c_GAM_str::operator==(const c_GAM_str &o) { return GAM_100232e0(m_str, o.m_str) == 0; }
+static __forceinline int StrEq(char *a, char *b)
+{
+    return GAM_100232e0(a, b) == 0;
+}
+
+// FUNCTION: GAME 0x10003f30
+int c_GAM_str::operator==(const c_GAM_str &o) { return StrEq(m_str, o.m_str); }
 
 int GAM_100896b0(unsigned long magic);             // 0x100896b0
 
@@ -878,15 +883,20 @@ public:
 // FUNCTION: GAME 0x10034850
 unsigned int c_GAM_ptrArr::Count() { return m_count; }
 
-// STUB: GAME 0x10034860 branch layout
+static __forceinline s_GAM_arrItem *ArrAt(c_GAM_ptrArr *a, unsigned int i)
+{
+    if (i < a->m_count)
+        return a->m_items[i];
+    return NULL;
+}
+
+// FUNCTION: GAME 0x10034860
 int *c_GAM_ptrArr::Get20(unsigned int i)
 {
-    if (i < m_count) {
-        s_GAM_arrItem *p = m_items[i];
-        if (p)
-            return &p->m_00->m_20;
-    }
-    return NULL;
+    s_GAM_arrItem *p = ArrAt(this, i);
+    if (!p)
+        return NULL;
+    return &p->m_00->m_20;
 }
 
 // GLOBAL: GAME 0x10225408
@@ -915,8 +925,14 @@ int GAM_100367d0()
     return 1;
 }
 
-// STUB: GAME 0x10041d20 x87 operand order
-float c_GAM_vec::Dot(float a, float b, float c) { return z * c + y * b + x * a; }
+// FUNCTION: GAME 0x10041d20
+float c_GAM_vec::Dot(float a, float b, float c)
+{
+    float r = c * z;
+    r += b * y;
+    r += a * x;
+    return r;
+}
 
 // FUNCTION: GAME 0x10042570
 void c_GAM_tree::SetPos(float x, float y, float z)

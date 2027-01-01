@@ -443,7 +443,7 @@ fail:
     return 0;
 }
 
-// STUB: LOGS 0x10119a10 written from the disassembly
+// FUNCTION: LOGS 0x10119a10
 int SNDS_TestSoundCapabilities(HWND hwnd, s_SNDS_SoundCapability *cap, s_SNDS_SoundCapabilityExt *ext)
 {
     if (g_10ff8a70) {
@@ -455,18 +455,21 @@ int SNDS_TestSoundCapabilities(HWND hwnd, s_SNDS_SoundCapability *cap, s_SNDS_So
     LOG_10130670(&g_10ff80f0, sizeof(g_10ff80f0));
     if (g_10ff8a6c)
         return 0;
-    GUID dev;
-    s_SNDctx ctx;
-    ctx.m_guid = &dev;
-    GUID play = g_101610e8;
-    if (GetDeviceID(&play, &dev) >= 0) {
-        ctx.m_capture = 0;
-        DirectSoundEnumerateA((LPDSENUMCALLBACKA)LOG_10119980, &ctx);
-    }
-    GUID rec = g_101610d8;
-    if (GetDeviceID(&rec, &dev) >= 0) {
-        ctx.m_capture = 1;
-        DirectSoundCaptureEnumerateA((LPDSENUMCALLBACKA)LOG_10119980, &ctx);
+    {
+        GUID dev;
+        GUID id;
+        s_SNDctx ctx;
+        ctx.m_guid = &dev;
+        id = g_101610e8;
+        if (GetDeviceID(&id, &dev) >= 0) {
+            ctx.m_capture = 0;
+            DirectSoundEnumerateA((LPDSENUMCALLBACKA)LOG_10119980, &ctx);
+        }
+        id = g_101610d8;
+        if (GetDeviceID(&id, &dev) >= 0) {
+            ctx.m_capture = 1;
+            DirectSoundCaptureEnumerateA((LPDSENUMCALLBACKA)LOG_10119980, &ctx);
+        }
     }
     g_10ff7e98 = 0;
     g_10ff8188 = -1;
@@ -482,9 +485,8 @@ int SNDS_TestSoundCapabilities(HWND hwnd, s_SNDS_SoundCapability *cap, s_SNDS_So
     g_10ff876c = 0;
     LOG_10130670(&g_10ff88b0, 0x48);
     LOG_10130670(&g_10ff89d0, 0x48);
-    int r = LOG_101148e0(g_10ff8180.m_hwnd, &g_10ff8180.m_fmt);
-    if (!r)
-        return r;
+    if (!LOG_101148e0(g_10ff8180.m_hwnd, &g_10ff8180.m_fmt))
+        return 0;
     cap->m_eax = LOG_10115240(&g_10ff8180.m_fmt, -1);
     LOG_100e8a60("SNDS_TestSoundCapabilities: detected EAX version: %d", cap->m_eax);
     DSCAPS c;
@@ -521,17 +523,19 @@ int SNDS_TestSoundCapabilities(HWND hwnd, s_SNDS_SoundCapability *cap, s_SNDS_So
     LOG_101199f0();
     cap->m_maxRate = c.dwMaxSecondarySampleRate;
     cap->m_minRate = c.dwMinSecondarySampleRate;
-    cap->m_hwAll = c.dwMaxHwMixingAllBuffers;
     cap->m_hwMem = c.dwTotalHwMemBytes;
+    cap->m_hwAll = c.dwMaxHwMixingAllBuffers;
     cap->m_hw3d = c.dwMaxHw3DAllBuffers;
     cap->m_speakers = 2;
-    DWORD spk;
-    if (g_10ff8764->GetSpeakerConfig(&spk) >= 0) {
-        switch (DSSPEAKER_CONFIG(spk)) {
-        case DSSPEAKER_HEADPHONE: cap->m_speakers = 1; break;
-        case DSSPEAKER_QUAD: cap->m_speakers = 3; break;
-        case DSSPEAKER_STEREO: cap->m_speakers = 2; break;
-        case 6: cap->m_speakers = 4; break;
+    {
+        DWORD spk;
+        if (g_10ff8764->GetSpeakerConfig(&spk) >= 0) {
+            switch (DSSPEAKER_CONFIG(spk)) {
+            case DSSPEAKER_HEADPHONE: cap->m_speakers = 1; break;
+            case DSSPEAKER_QUAD: cap->m_speakers = 3; break;
+            case DSSPEAKER_STEREO: cap->m_speakers = 2; break;
+            case 6: cap->m_speakers = 4; break;
+            }
         }
     }
     SND_ReleaseDS();

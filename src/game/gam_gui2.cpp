@@ -38,22 +38,29 @@ struct s_GUI_list {
     if ((q)->m_lock != INVALID_HANDLE_VALUE) \
         ReleaseMutex((q)->m_lock);
 
-// STUB: GAME 0x10022600 extra test of hi at the search loop entry
+static __forceinline int GUI_Release(s_GUI_list *q)
+{
+    if (q->m_lock == INVALID_HANDLE_VALUE)
+        return 0;
+    return ReleaseMutex(q->m_lock) ? 0 : 3;
+}
+
+// FUNCTION: GAME 0x10022600
 int GUI_ListFind(s_GUI_list *q, unsigned int id, int *out)
 {
     s_GUI_ent *w;
     GUI_LOCK(q)
-    unsigned int hi = q->m_num;
-    if (!hi) {
+    unsigned int n = q->m_num;
+    if (!n) {
         GUI_UNLOCK(q)
         return 0xc;
     }
     s_GUI_ent **t = q->m_sorted;
     if (t) {
         unsigned int lo = 0;
-        hi--;
+        unsigned int hi = n - 1;
         while (lo != hi) {
-            unsigned int mid = (hi + lo) / 2;
+            unsigned int mid = (lo + hi) / 2;
             w = t[mid];
             if (w->m_id == id)
                 goto found;
@@ -80,9 +87,7 @@ found:
         w->m_ref++;
         *out = w->m_val;
     }
-    if (q->m_lock == INVALID_HANDLE_VALUE)
-        return 0;
-    return ReleaseMutex(q->m_lock) ? 0 : 3;
+    return GUI_Release(q);
 }
 
 static __forceinline int GUI_ListYield(s_GUI_list *q, s_GUI_ent *w, int *id, int *val)

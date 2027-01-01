@@ -64,7 +64,30 @@ int LOG_1001b960(s_BFdir *dir, HANDLE f, s_BFhead *h, void *p); // 0x1001b960
 int LOG_1001baf0(s_BFdir *dir, HANDLE f, s_BFhead *h, void *p); // 0x1001baf0
 void LOG_101307d0(char *d, char *fmt, ...); // 0x101307d0
 
-// STUB: LOGS 0x1001c400 register choice and stack layout
+static __forceinline ulong BF_ReadDir(HANDLE f, void *p4, s_BFhead *keep)
+{
+    s_BFhead h;
+    if (FIO_Read(f, &h, sizeof(h)) != sizeof(h) || h.m_sig != 0x46474942 || FIO_Size(f) != *(u64 *)h.m_total
+        || (g_10241080 && g_10241080 != h.m_ver))
+        return 0x10000007;
+    ulong e;
+    switch (h.m_ver) {
+    case 0x4c425a00:
+        e = LOG_1001b960(&g_10241040, f, &h, p4);
+        break;
+    case 0x4c425a01:
+        e = LOG_1001baf0(&g_10241040, f, &h, p4);
+        break;
+    default:
+        e = 0x10000007;
+        break;
+    }
+    if (!e && keep)
+        *keep = h;
+    return e;
+}
+
+// FUNCTION: LOGS 0x1001c400
 ulong LOG_1001c400(unsigned short *name)
 {
     if (!g_1024119c)
@@ -104,28 +127,7 @@ ulong LOG_1001c400(unsigned short *name)
     for (i = 0; i < n; i++) {
         if (!LOG_10130e10(g_10241090, i, &id, &it)) {
             FIO_SeekSet(it->m_f, 0);
-            HANDLE f = it->m_f;
-            void *p4 = it->m_4;
-            s_BFhead *keep = &it->m_head;
-            s_BFhead h;
-            if (FIO_Read(f, &h, sizeof(h)) != sizeof(h) || h.m_sig != 0x46474942 || FIO_Size(f) != *(u64 *)h.m_total
-                || (g_10241080 && g_10241080 != h.m_ver)) {
-                r = 0x10000007;
-                goto fail;
-            }
-            switch (h.m_ver) {
-            case 0x4c425a00:
-                r = LOG_1001b960(&g_10241040, f, &h, p4);
-                break;
-            case 0x4c425a01:
-                r = LOG_1001baf0(&g_10241040, f, &h, p4);
-                break;
-            default:
-                r = 0x10000007;
-                break;
-            }
-            if (!r && keep)
-                *keep = h;
+            r = BF_ReadDir(it->m_f, it->m_4, &it->m_head);
             if (r)
                 goto fail;
             LOG_10130e30(g_10241090, id);
@@ -133,7 +135,7 @@ ulong LOG_1001c400(unsigned short *name)
     }
     return 0;
 fail:
-    char msg[512];
+    char msg[520];
     LOG_101307d0(msg, "Cannot reload BF file");
     if (g_10241084)
         MessageBoxA(0, msg, "UnloadBF Error", 0);

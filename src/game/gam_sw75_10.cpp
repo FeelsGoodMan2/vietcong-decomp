@@ -78,14 +78,16 @@ public:
     int m_270;                      // +0x270 level id
 };
 
-// STUB: GAME 0x100e0660 local array init order differs; logic reread block by block (emutest WEAK)
+// FUNCTION: GAME 0x100e0660
 void c_GAM_w8748::Func_100e0660()
 {
-    int vc[5] = { -1, -1, -1, -1, -1 };
-    int us[5] = { -1, -1, -1, -1, -1 };
     int level = 0xeeeeeeee;
     int diff = 1;
+    int vc[5];
+    int us[5];
     m_26c = 0;
+    memset(vc, -1, sizeof(vc));
+    memset(us, -1, sizeof(us));
     char path[0x104];
     unsigned int i;
     GAM_GetRegistryPath(path, "QuickFight");
@@ -124,7 +126,7 @@ void c_GAM_w8748::Func_100e0660()
             ((c_GAM_rowList *)m_f0)->SetRowHidden(id, 0);
         else if (sel == 0xeeeeeeee)
             sel = id;
-        if (c->m_0 == level)
+        if (level == c->m_0)
             sel = id;
         m_270 = c->m_0;
     }

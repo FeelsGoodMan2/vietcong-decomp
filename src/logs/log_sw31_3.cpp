@@ -1237,7 +1237,7 @@ int SDB_LIST::M_1012c510(int ip)
     return -2;
 }
 
-// STUB: LOGS 0x1012c600 register allocation
+// FUNCTION: LOGS 0x1012c600
 int SDB_LIST::M_1012c600(int file, int line)
 {
     s_SDBhdr hdr;
@@ -1256,19 +1256,17 @@ ok:
     fread(&hdr, sizeof(hdr), 1, f);
     s_SDBinc *inc = new s_SDBinc[hdr.m_nInc];
     fseek(f, hdr.m_inc, SEEK_SET);
-    for (int j = 0; j < hdr.m_nInc; j++)
-        fread(&inc[j], sizeof(s_SDBinc), 1, f);
+    for (i = 0; i < hdr.m_nInc; i++)
+        fread(&inc[i], sizeof(s_SDBinc), 1, f);
     fclose(f);
     base = 1;
-    i = 0;
-    while (i + 1 < hdr.m_nInc) {
+    for (i = 0; i < hdr.m_nInc && i + 1 != hdr.m_nInc; i++) {
         if (inc[i].m_file == file) {
-            int n = inc[i + 1].m_line - inc[i].m_line + base;
-            if (n > line)
+            int n = inc[i + 1].m_line - inc[i].m_line;
+            if (n + base > line)
                 break;
-            base = n;
+            base += n;
         }
-        i++;
     }
     int r = inc[i].m_line - base + line + 1;
     delete inc;

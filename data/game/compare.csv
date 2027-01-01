@@ -80,7 +80,7 @@ address,name,size,match
 0x10003e10,c_GAM_flag01::operator=,96,100.00
 0x10003e70,c_GAM_flag01::operator=,96,100.00
 0x10003ed0,c_GAM_flag01::operator=,96,100.00
-0x10003f30,c_GAM_str::operator==,32,87.50
+0x10003f30,c_GAM_str::operator==,32,100.00
 0x10003f50,GAM_TwoValMsg,96,100.00
 0x10003fb0,c_GAM_w80ac::c_GAM_w80ac,160,100.00
 0x10004070,c_GAM_w80ac::~c_GAM_w80ac,96,100.00
@@ -518,7 +518,7 @@ address,name,size,match
 0x100222b0,GAM_100222b0,368,100.00
 0x10022420,GAM_10022420,304,100.00
 0x10022550,GUI_QueueTake,176,100.00
-0x10022600,GUI_ListFind,256,40.62
+0x10022600,GUI_ListFind,256,100.00
 0x10022700,GUI_ListAt,240,100.00
 0x100227f0,GUI_ListUnref,496,40.32
 0x100229e0,GUI_ListDel,272,45.22
@@ -723,7 +723,7 @@ address,name,size,match
 0x10034580,c_ED_anim::GetKey,384,98.18
 0x10034700,c_MANM_Animation::Load,336,100.00
 0x10034850,c_GAM_ptrArr::Count,16,100.00
-0x10034860,c_GAM_ptrArr::Get20,32,59.38
+0x10034860,c_GAM_ptrArr::Get20,32,100.00
 0x10034880,s_GAM_arr8::RemoveAt,96,100.00
 0x100348e0,LEX_Number,416,100.00
 0x10034a80,GAM_CreditsInit,992,100.00
@@ -801,7 +801,7 @@ address,name,size,match
 0x1003ac70,s_ED_slot::RecordUndo,3056,27.13
 0x1003ba50,s_ED_slot::Prop,23344,14.62
 0x10041cd0,c_GAM_vec3f::Div,80,100.00
-0x10041d20,c_GAM_vec::Dot,32,87.50
+0x10041d20,c_GAM_vec::Dot,32,100.00
 0x10041d40,c_GAM_mat44::Init,64,100.00
 0x10041d80,c_GAM_mat44::SetTranslate,64,100.00
 0x10041dc0,c_ED_matC::Translate,240,100.00
@@ -1836,7 +1836,7 @@ address,name,size,match
 0x100e0370,GAM_FillList,144,100.00
 0x100e0400,c_GAM_quickDlg::FillTexts,288,100.00
 0x100e0520,c_GAM_quickOpt::Save,320,100.00
-0x100e0660,c_GAM_w8748::Func_100e0660,1568,25.77
+0x100e0660,c_GAM_w8748::Func_100e0660,1568,100.00
 0x100e0c80,c_GAM_hudSwitch::Switch,240,100.00
 0x100e0d70,c_GAM_okDlg::Validate,128,88.28
 0x100e0df0,c_GAM_hudSel::Commit,240,100.00
