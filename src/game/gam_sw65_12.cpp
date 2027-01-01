@@ -1,9 +1,6 @@
 // Editor: the eight corners of a node's bounding box in world space.
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_ED_mat { float m[16]; };
 struct s_GAM_matrix { float m[16]; };
 class c_GAM_wnode {

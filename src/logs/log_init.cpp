@@ -3,10 +3,7 @@
 #include <stdlib.h>
 
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_BurnLights {
     int m_n;                    // +0x00

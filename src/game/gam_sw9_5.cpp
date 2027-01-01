@@ -4,7 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct I3D_CameraProp { c_Vector3 m_pos; int _0c[4]; float m_1c; };
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);
 __declspec(dllimport) void COM_message(char *fmt, ...);

@@ -4,10 +4,7 @@
 
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 float GAM_Trunc(float x);                           // 0x10023d50
 void GAM_BitGet(unsigned char *buf, unsigned int *pos, void *dst, unsigned int n); // 0x1014b240

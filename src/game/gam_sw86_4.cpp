@@ -1,7 +1,5 @@
 // Swarm worker 86: debug overlay with the state of a player and its AI.
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_GAM_86hp4 {
     int _00[2];
     float m_8;

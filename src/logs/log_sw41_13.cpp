@@ -4,10 +4,10 @@ public:
     float x, y, z;
     c_Vector3() {}
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    c_Vector3 operator*(float f) const { return c_Vector3(x * f, y * f, z * f); }
+    c_Vector3 operator*(float f) const { c_Vector3 r; r.x = x * f; r.y = y * f; r.z = z * f; return r; }
 };
 
-inline c_Vector3 operator+(c_Vector3 a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+inline c_Vector3 operator+(c_Vector3 a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
 
 struct s_Item {
     int _00[0x38 / 4];

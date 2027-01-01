@@ -8,8 +8,8 @@ struct c_Vector3 {
     c_Vector3() {}
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
 };
-static inline c_Vector3 operator-(const c_Vector3 &a, c_Vector3 b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-static inline c_Vector3 operator/(const c_Vector3 &a, float s) { return c_Vector3(a.x / s, a.y / s, a.z / s); }
+static inline c_Vector3 operator-(const c_Vector3 &a, c_Vector3 b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+static inline c_Vector3 operator/(const c_Vector3 &a, float s) { c_Vector3 r; r.x = a.x / s; r.y = a.y / s; r.z = a.z / s; return r; }
 static inline float Dot(const c_Vector3 &a, const c_Vector3 &b) { return a.z * b.z + a.y * b.y + a.x * b.x; }
 
 struct s_LM_lightDef {

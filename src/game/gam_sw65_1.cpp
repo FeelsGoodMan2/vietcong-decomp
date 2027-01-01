@@ -3,6 +3,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 operator-(c_Vector3 v) const;         // 0x100249b0
     float Dot(c_Vector3 b) const;                   // 0x10041d20
 };

@@ -1,9 +1,7 @@
 // logs.dll: light map viewer, selection rectangle and edge rasteriser.
 #include <windows.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LineBmp;
 

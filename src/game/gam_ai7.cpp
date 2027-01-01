@@ -9,6 +9,7 @@ __declspec(dllimport) void COM_EXCP_SetProc(unsigned long a, unsigned long b);
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 &operator+=(c_Vector3 b)
     {
         x += b.x;

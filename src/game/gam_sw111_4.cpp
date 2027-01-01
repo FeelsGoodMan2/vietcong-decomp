@@ -69,7 +69,8 @@ void GAM_100cf000()
 }
 
 // ---- items
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_xform { c_Vector3 m_pos, m_rot, m_scale; };
 class c_GAM_wnode {
 public:

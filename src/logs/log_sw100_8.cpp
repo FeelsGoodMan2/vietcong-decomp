@@ -3,9 +3,7 @@
 
 typedef unsigned long ulong;
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct c_Matrix {
     float m[16];

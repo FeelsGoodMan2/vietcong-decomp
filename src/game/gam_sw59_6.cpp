@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_CNS_execommand { int m_00; int _04[11]; };
 struct s_REN_VideoOpt { int _00[17]; float m_44; };
 struct s_COM_LDR_DownloadInfo;

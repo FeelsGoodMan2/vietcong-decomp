@@ -3,11 +3,7 @@
 #include <string.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    c_Vector3() {}
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __forceinline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b)
 {
     c_Vector3 r;

@@ -5,10 +5,7 @@
 #include <math.h>
 #include <float.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_COL_obj;
 struct s_sphere;
 class c_COM_WP;

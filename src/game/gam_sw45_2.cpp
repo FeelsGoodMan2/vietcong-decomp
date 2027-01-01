@@ -2,11 +2,7 @@
 #include <windows.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 struct s_GAM_cam {
     c_Vector3 m_0;                                  // position
     float m_c;                                      // field of view

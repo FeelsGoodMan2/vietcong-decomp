@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 class c_PHS_do;
 class c_COM_BURN_obj { public: unsigned int m_flags; };
 struct s_NetConnectionInfo { unsigned int m_sent; int m_guar; int m_drop; int m_flow; int _10; int m_ping; int _18; unsigned int m_q; };

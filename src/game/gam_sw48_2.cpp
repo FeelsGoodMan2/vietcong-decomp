@@ -7,10 +7,7 @@ __declspec(dllimport) unsigned long BF_FileRead(void *f, void *p, unsigned long 
 __declspec(dllimport) void BF_FileClose(void *f);
 int GAM_StrCpy(char *dst, const char *src);         // 0x10023210
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline c_Vector3 V_AddB(const c_Vector3 &a, c_Vector3 b)
 {
     c_Vector3 r;

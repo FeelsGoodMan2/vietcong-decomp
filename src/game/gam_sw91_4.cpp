@@ -4,7 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 __forceinline float V_Dist(const c_Vector3 &a, c_Vector3 b)
 {
     float x = a.x - b.x;

@@ -4,7 +4,8 @@
 #include <string.h>
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_NOD { int _00[0x1e]; int m_78; };
 class c_POS;
 struct s_sphere;

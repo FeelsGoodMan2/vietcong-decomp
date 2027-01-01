@@ -4,7 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_NOD;
 class c_COM_BURN_obj { public: unsigned int m_flags; };
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);

@@ -1,7 +1,7 @@
 // logs.dll: geometry: sphere along a ray.
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+#include "../c_vector3.h"
 
 static inline c_Vector3 SubG(const c_Vector3 &a, c_Vector3 b)
 {

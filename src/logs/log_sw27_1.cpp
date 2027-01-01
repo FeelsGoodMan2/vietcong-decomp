@@ -314,10 +314,7 @@ void LOG_1008ce20()
     W_Exit();
 }
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_quat {
     float w, x, y, z;

@@ -4,10 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_NetAddress { int m_0, m_4; char *m_8; int m_c; };
 __declspec(dllimport) unsigned int NET_GetClientAddress(void *net, void *id, s_NetAddress *a);
 __declspec(dllimport) void COM_message(char *fmt, ...);

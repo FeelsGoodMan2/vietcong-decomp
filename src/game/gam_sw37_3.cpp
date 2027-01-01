@@ -3,10 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct parsed_buffer_t;
 
 __declspec(dllimport) int COM_IFB_GetNthGroup(parsed_buffer_t *p, int n, char *out, int len);

@@ -1,10 +1,7 @@
 // logs.dll: light map generator, shadow ray from a face through the cell graph.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_Ray94 {
     c_Vector3 m_pos;            // +0x00

@@ -4,9 +4,7 @@
 #include <string.h>
 #include <math.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_BF_FindFile { int _00[4]; };
 struct c_PHS_do {
     int _00[4];

@@ -93,9 +93,9 @@ struct s_GAM_aiS {
     int m_cc4;                      // +0xcc4
 };
 
-inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
+inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { c_Vector3 r; r.x = a.x * f; r.y = a.y * f; r.z = a.z * f; return r; }
 
 // STUB: GAME 0x101a3360 vector temporaries, frame size
 void s_GAM_aiS::Func_101a3360(c_Vector3 *target, float dist, int go)

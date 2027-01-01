@@ -14,7 +14,8 @@ __declspec(dllimport) int INP_GetKeyJustPressed(unsigned long key);
 __declspec(dllimport) float INP_UC_GetStatus(s_INP_UniControl *u);
 __declspec(dllimport) INP_Mouse *INP_GetMouseState();
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_vtx { float x, y, z, w; unsigned long col; float u, v; };
 struct s_GAM_quadW {
     float x0, y0, x1, y1, u0, v0, u1, v1;

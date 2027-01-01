@@ -1,8 +1,5 @@
 // logs.dll: moving a point along a curved way until the first face or sphere of the collected set.
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct c_Matrix {
     float m[16];

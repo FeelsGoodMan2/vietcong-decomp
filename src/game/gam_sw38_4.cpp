@@ -10,6 +10,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     float Len2() { return (float)sqrt(x * x + y * y); }
     void Set(float a, float b, float c)
     {

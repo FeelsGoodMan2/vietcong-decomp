@@ -1,7 +1,8 @@
 // Camera track: sample the two key tracks and rebuild the camera basis.
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_mtl30 {
     int m_t;
     c_Vector3 m_4;                  // position

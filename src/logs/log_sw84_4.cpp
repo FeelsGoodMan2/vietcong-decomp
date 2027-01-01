@@ -1,9 +1,7 @@
 // logs.dll: face octree, builds the grid of height map cells used for fast ground tests.
 #include <windows.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_sphere {
     c_Vector3 m_pos;            // +0x00

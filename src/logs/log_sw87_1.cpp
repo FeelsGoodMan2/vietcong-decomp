@@ -1,11 +1,7 @@
 // logs.dll: lightmap unwrap of one face group into a UV mesh.
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 
 struct s_Item;
 struct s_LogEdge;

@@ -1,7 +1,8 @@
 // Per-frame update of the loose items and their network replication.
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_mat95 { float m[16]; };
 
 class c_PHS_do;

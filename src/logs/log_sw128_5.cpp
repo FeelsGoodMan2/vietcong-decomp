@@ -3,10 +3,7 @@
 #include <stdio.h>
 
 struct s_BES_LM_calc;
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_LM_page {
 public:

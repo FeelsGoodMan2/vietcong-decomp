@@ -4,11 +4,7 @@
 
 typedef unsigned long ulong;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 
 struct s_sphere {
     c_Vector3 m_pos;

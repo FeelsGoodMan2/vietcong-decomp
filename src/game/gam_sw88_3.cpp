@@ -10,10 +10,7 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) int COM_TXT_strings_same_len(char *a, char *b, unsigned long len);
 int ED_SCN_Init(char *name, int a, int b);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_GAM_matrix {
     float m[16];
 };

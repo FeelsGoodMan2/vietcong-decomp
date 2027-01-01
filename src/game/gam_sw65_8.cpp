@@ -2,10 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline c_Vector3 V_Mul(c_Vector3 v, float s)
 {
     c_Vector3 r;

@@ -4,7 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_sphere { c_Vector3 m_c; float m_r; };
 struct s_GAM_hvec { float x, y, z, w; };
 struct s_GAM_matrix { float m[16]; };
@@ -223,7 +224,7 @@ struct s_GAM_aiS {
     int m_cc4;
 };
 
-// STUB: GAME 0x101a4040 copy of the world position goes through eax
+// FUNCTION: GAME 0x101a4040
 void s_GAM_aiS::UpdateOcc()
 {
     if (m_1b4 == -1)

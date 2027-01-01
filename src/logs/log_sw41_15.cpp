@@ -8,9 +8,9 @@ public:
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
 };
 
-inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline c_Vector3 operator*(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
+inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+inline c_Vector3 operator*(const c_Vector3 &a, float f) { c_Vector3 r; r.x = a.x * f; r.y = a.y * f; r.z = a.z * f; return r; }
 
 struct s_LMV_app {
     int _00[2];
@@ -160,9 +160,7 @@ void LOG_100f9f50(s_SPO_design *d); // 0x100f9f50
 int LOG_100da690(c_Vector3 *tri, c_Vector3 *n, c_Vector3 *pos, float r, int c, int d); // 0x100da690
 
 static inline c_Vector3 LOG_Cross(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
+{ c_Vector3 r; r.x = a.y * b.z - a.z * b.y; r.y = a.z * b.x - a.x * b.z; r.z = a.x * b.y - a.y * b.x; return r; }
 
 static __forceinline c_Vector3 LOG_CrossV(const c_Vector3 &a, const c_Vector3 &b)
 {

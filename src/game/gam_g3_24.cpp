@@ -4,10 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_ED_trs24 {
     c_Vector3 pos;

@@ -3,7 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_NSP;
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);
 __declspec(dllimport) unsigned int NET_CloseConnection(void *c);

@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_sphere { c_Vector3 m_pos; float m_r; };
 struct c_ISKE { int _00[0x28]; void *m_dth; };      // +0xa0 dying
 __declspec(dllimport) void GAM_SAV_Extend(void *p, unsigned long n);

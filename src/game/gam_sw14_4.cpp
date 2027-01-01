@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 __declspec(dllimport) void COM_message(char *fmt, ...);
 
 // ---- control names

@@ -4,10 +4,7 @@
 
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime();
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_COM_sarea {
     unsigned char _00[0x30];

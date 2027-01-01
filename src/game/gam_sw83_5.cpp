@@ -3,10 +3,7 @@
 #include <stdlib.h>
 #include <float.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_GAM_cam { int _00[5]; float m_14; };
 class c_GAM_drv7 {
 public:

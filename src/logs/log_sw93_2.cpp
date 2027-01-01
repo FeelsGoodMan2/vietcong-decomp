@@ -21,13 +21,11 @@ public:
     void operator/=(float k); // 0x100549d0
 };
 
-static inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-static inline c_Vector3 V_Sub(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-static inline c_Vector3 V_Neg(const c_Vector3 &a) { return c_Vector3(-a.x, -a.y, -a.z); }
+static inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+static inline c_Vector3 V_Sub(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+static inline c_Vector3 V_Neg(const c_Vector3 &a) { c_Vector3 r; r.x = -a.x; r.y = -a.y; r.z = -a.z; return r; }
 static inline c_Vector3 V_Cross(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
+{ c_Vector3 r; r.x = a.y * b.z - a.z * b.y; r.y = a.z * b.x - a.x * b.z; r.z = a.x * b.y - a.y * b.x; return r; }
 static inline void V_Scale(c_Vector3 &a, float k)
 {
     a.x *= k;

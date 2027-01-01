@@ -6,10 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct c_cface;
 struct s_bound { float m[6]; };
 struct s_SNDS_SpeechInfo { int m_0; int m_4; };

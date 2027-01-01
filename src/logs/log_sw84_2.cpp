@@ -17,12 +17,10 @@ struct c_Vector3 {
         }
     }
 };
-static inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-static inline c_Vector3 operator*(const c_Vector3 &a, float s) { return c_Vector3(a.x * s, a.y * s, a.z * s); }
+static inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+static inline c_Vector3 operator*(const c_Vector3 &a, float s) { c_Vector3 r; r.x = a.x * s; r.y = a.y * s; r.z = a.z * s; return r; }
 static inline c_Vector3 Cross(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
+{ c_Vector3 r; r.x = a.y * b.z - a.z * b.y; r.y = a.z * b.x - a.x * b.z; r.z = a.x * b.y - a.y * b.x; return r; }
 
 struct s_Ray {
     c_Vector3 m_org, m_dir;

@@ -3,10 +3,7 @@
 #include <stdio.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LM_name {
     int _00[2];

@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 extern HANDLE g_1077774c;
 __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) int BF_FileExist(char *name);

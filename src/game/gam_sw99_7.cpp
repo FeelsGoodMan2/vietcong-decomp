@@ -3,10 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_GAM_streamHdr { int _0[2]; float m_8; unsigned int m_c; };
 class c_ske_stream { public: s_GAM_streamHdr *m_0; };
 class c_PHS_do;

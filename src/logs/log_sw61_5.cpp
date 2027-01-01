@@ -7,6 +7,7 @@ typedef unsigned long ulong;
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 operator*(float f) const { c_Vector3 r; r.x = x * f; r.y = y * f; r.z = z * f; return r; }
 };
 

@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) void GAM_SAV_Extend(void *p, unsigned long n);
 __declspec(dllimport) void COM_message(char *fmt, ...);
 

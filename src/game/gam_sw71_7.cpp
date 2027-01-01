@@ -5,10 +5,7 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 void GAM_BitGet(unsigned char *buf, unsigned int *pos, void *dst, unsigned int n); // 0x1014b240
 void GAM_ZeroMem(void *p, unsigned int n);          // 0x10023180
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 #pragma pack(push, 1)
 struct s_GAM_netHit {
     unsigned char m_type;

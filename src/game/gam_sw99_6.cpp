@@ -3,10 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_GAM_vec3f {
 public:
     c_GAM_vec3f Sub(float a, float b, float c) const; // 0x100249b0

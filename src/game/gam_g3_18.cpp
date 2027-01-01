@@ -4,11 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    c_Vector3() {}
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_GAM_mat44 {
     float m[16];

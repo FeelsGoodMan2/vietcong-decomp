@@ -6,6 +6,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     void Scale(float f)
     {
         x *= f;

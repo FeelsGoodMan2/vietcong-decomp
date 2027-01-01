@@ -1,10 +1,7 @@
 // logs.dll: sector library: walking the sectors through the portals and building the screen polygons.
 #include <stdlib.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_SPO_vec {
     float x, y, z;

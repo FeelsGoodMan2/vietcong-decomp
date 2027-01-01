@@ -5,10 +5,7 @@
 
 extern HANDLE g_110cb9f0;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_Matrix {
 public:
     float m[16];

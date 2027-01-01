@@ -321,9 +321,7 @@ inline c_Vector3 GAM_MatMul14(c_Matrix *m, c_Vector3 v)
     return r;
 }
 inline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
+{ c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
 inline float GAM_Rnd11() { return rand() * (2.0f / 32767.0f) - 1.0f; }
 
 static __forceinline c_Vector3 GAM_NodPos14(s_NOD *n)

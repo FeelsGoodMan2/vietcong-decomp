@@ -2,7 +2,8 @@
 #include <windows.h>
 #include <stdlib.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 class c_ske_skelet;
 class c_ske_stream;
 __declspec(dllimport) int SKE_GetBoneEndLoc(c_ske_skelet *s, unsigned long bone, c_Vector3 *out);

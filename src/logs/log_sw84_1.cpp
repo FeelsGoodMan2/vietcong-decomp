@@ -5,7 +5,8 @@ typedef unsigned long ulong;
 
 extern HANDLE g_110cb9f0;
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 
 struct s_LM_mesh;
 struct s_LM_node {

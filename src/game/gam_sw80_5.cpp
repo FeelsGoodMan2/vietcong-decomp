@@ -5,10 +5,7 @@
 
 __declspec(dllimport) void COM_message(char *fmt, ...);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) int REN_sphere_visible(c_Vector3 *pos, float r);
 inline float V_DistSq(const c_Vector3 &a, const c_Vector3 &b)
 {

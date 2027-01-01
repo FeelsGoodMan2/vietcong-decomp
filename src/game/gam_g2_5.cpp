@@ -1,9 +1,6 @@
 // Part A group 5: wide font write, AI checkpoint, shake, weapon attach/reload, stats, bone remap.
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_ISKE;
 struct s_NOD;

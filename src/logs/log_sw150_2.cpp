@@ -10,8 +10,8 @@ public:
     c_Vector3(float a, float b, float c) : x(a), y(b), z(c) {}
 };
 
-inline c_Vector3 operator+(const c_Vector3 &a, c_Vector3 b) { return c_Vector3(b.x + a.x, b.y + a.y, b.z + a.z); }
-inline c_Vector3 operator*(const c_Vector3 &a, float k) { return c_Vector3(a.x * k, a.y * k, a.z * k); }
+inline c_Vector3 operator+(const c_Vector3 &a, c_Vector3 b) { c_Vector3 r; r.x = b.x + a.x; r.y = b.y + a.y; r.z = b.z + a.z; return r; }
+inline c_Vector3 operator*(const c_Vector3 &a, float k) { c_Vector3 r; r.x = a.x * k; r.y = a.y * k; r.z = a.z * k; return r; }
 
 struct s_sphere {
     c_Vector3 m_c;              // +0x00

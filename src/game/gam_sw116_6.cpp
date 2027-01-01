@@ -1,10 +1,7 @@
 // Hidden-point list tick, item flare, follow position of a group.
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_POS;
 struct s_COM_Flare;

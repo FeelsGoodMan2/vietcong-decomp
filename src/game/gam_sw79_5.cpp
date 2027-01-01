@@ -12,9 +12,9 @@ public:
     c_Vector3() {}
     c_Vector3(float a, float b, float c) { x = a; y = b; z = c; }
 };
-inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
+inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { c_Vector3 r; r.x = a.x * f; r.y = a.y * f; r.z = a.z * f; return r; }
 inline float V_Dot(const c_Vector3 &a, const c_Vector3 &b) { return a.z * b.z + a.y * b.y + a.x * b.x; }
 inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)
 {

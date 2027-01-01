@@ -1,9 +1,7 @@
 // logs.dll: factory functions of exported classes, lightmap texture loading.
 #include <windows.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_UNET_Connection {
 public:

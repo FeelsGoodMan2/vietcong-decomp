@@ -8,6 +8,7 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 &operator+=(const c_Vector3 &b)
     {
         x += b.x;

@@ -166,7 +166,8 @@ void GAM_100d8a80()
 }
 
 // ---- player animations
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_animInfo {
     int _00[2];
     float m_fps;

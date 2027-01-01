@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 struct s_NOD;
 struct s_REN_VideoOpt { int m_0; int m_4; };
 __declspec(dllimport) void *INI_read_file(const char *file, char *sec, char *key, unsigned long *n, int a);

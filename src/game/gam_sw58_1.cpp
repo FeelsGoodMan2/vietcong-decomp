@@ -20,6 +20,7 @@ public:
     float Len() const { return (float)sqrt(x * x + y * y + z * z); }
     float Len2() const { return (float)sqrt(x * x + y * y); }
     float x, y, z;
+    c_Vector3() {}
 };
 inline float V_LenSq(const c_Vector3 &v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
 inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)

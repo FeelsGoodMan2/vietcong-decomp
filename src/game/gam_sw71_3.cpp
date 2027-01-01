@@ -3,10 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_PHS_do;
 struct c_PHS_dynamo { int _00[4]; c_Vector3 m_10; int _1c[0x54]; };
 __declspec(dllimport) void PHS_GetObjectKinetics(c_PHS_do *o, c_PHS_dynamo *d);

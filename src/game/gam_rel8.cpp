@@ -62,10 +62,7 @@ void c_GAM_slotWnd8::Highlight(int on)
     m_slots->GetCur()->m_w->ClrFlag(0x20);
 }
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) void COM_SHM_InitPos(c_Vector3 *p);
 __declspec(dllimport) float COM_SHM_IsLightActive(unsigned char n);
 

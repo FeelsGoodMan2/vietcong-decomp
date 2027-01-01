@@ -20,6 +20,7 @@ public:
         }
     }
     float x, y, z;
+    c_Vector3() {}
 };
 inline c_Vector3 V_Cross(const c_Vector3 &a, c_Vector3 b)
 {

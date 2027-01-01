@@ -7,6 +7,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 operator-(c_Vector3 b) const { c_Vector3 r; r.x = x - b.x; r.y = y - b.y; r.z = z - b.z; return r; }
     float LengthSq() const { return x * x + y * y + z * z; }
 };

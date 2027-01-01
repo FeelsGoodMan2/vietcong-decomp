@@ -11,6 +11,7 @@ class c_Vector3 {
 public:
     c_Vec3R Sub(c_Vector3 b) const;                 // 0x100249b0
     float x, y, z;
+    c_Vector3() {}
 };
 class c_Vec3R : public c_Vector3 {};
 inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)

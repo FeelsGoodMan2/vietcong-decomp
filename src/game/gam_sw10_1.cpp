@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <stdlib.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct parsed_buffer_t { int _00[0x86]; };
 
 struct s_NOD {

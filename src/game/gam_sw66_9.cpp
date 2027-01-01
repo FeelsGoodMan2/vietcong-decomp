@@ -4,9 +4,7 @@
 
 __declspec(dllimport) void COM_message(char *fmt, ...);
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline c_Vector3 operator-(const c_Vector3 &a, c_Vector3 b)
 {
     c_Vector3 r;

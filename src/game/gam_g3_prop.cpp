@@ -7,6 +7,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
 
     c_Vector3 Sub(float a, float b, float c) const;   // 0x100249b0
     c_Vector3 Cross(float a, float b, float c) const; // 0x10024fc0

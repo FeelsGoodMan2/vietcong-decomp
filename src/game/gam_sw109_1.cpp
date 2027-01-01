@@ -4,10 +4,7 @@
 #include <string.h>
 #include <math.h>
 
-struct c_Vector3 {
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 struct s_NOD;
 struct s_SNDS_SoundCapabilityExt;
 struct s_SNDS_SoundCapability {

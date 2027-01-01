@@ -1,10 +1,7 @@
 // Computer players: the state machine of a gunner manning a mounted weapon.
 #include <windows.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_ske_skelet;
 __declspec(dllimport) int SKE_GetBoneEndLoc(c_ske_skelet *s, unsigned long bone, c_Vector3 *v);
 __declspec(dllimport) void COM_message(char *fmt, ...);

@@ -3,10 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_GAM_mtx4 {
 public:
     float m[16];

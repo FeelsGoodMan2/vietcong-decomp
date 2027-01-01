@@ -5,6 +5,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     void Normalize(); // 0x10012990
 };
 

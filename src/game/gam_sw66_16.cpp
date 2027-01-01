@@ -1,9 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_sphere {
     c_Vector3 c;
     float r;

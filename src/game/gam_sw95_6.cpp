@@ -4,7 +4,8 @@
 #include <string.h>
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_cfMat { unsigned char _00[0x230]; unsigned char m_230; };
 struct c_cface { int _00[0xe]; s_GAM_cfMat *m_38; };
 struct s_bound { float x0, x1, y0, y1, z0, z1; };

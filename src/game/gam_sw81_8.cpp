@@ -5,6 +5,7 @@
 
 struct c_Vector3 {
     float x, y, z;
+    c_Vector3() {}
     void Zero()
     {
         x = 0.0f;

@@ -9,10 +9,7 @@ extern HANDLE g_110cb9f0;
 
 #define BES_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_Vector2 {
 public:

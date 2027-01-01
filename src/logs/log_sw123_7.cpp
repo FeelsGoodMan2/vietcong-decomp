@@ -1,11 +1,7 @@
 // logs.dll: inverse kinematics, turning of a bone so that it points at a position (0x10057d50).
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 
 struct s_Quat {
     float w, x, y, z;

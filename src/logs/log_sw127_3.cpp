@@ -11,10 +11,7 @@ struct s_int3 {
     int x, y, z;
 };
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LM_vox {               // 0xb0 bytes
     c_Vector3 m_min;            // +0x00

@@ -1,7 +1,8 @@
 // Bounding box of the listed objects.
 #include <float.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_GAM_mat44 { float m[16]; };
 class c_GAM_wnode {
 public:

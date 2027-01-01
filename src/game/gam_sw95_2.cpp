@@ -1,6 +1,7 @@
 // The hint line under the crosshair: what the use key would do now.
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_INP_UniControl { int m_0; };
 struct s_COM_Car_Entry { int _00[5]; unsigned long m_14; };
 class c_COM_Car;

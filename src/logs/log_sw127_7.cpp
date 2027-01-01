@@ -1,9 +1,7 @@
 // logs.dll: light map generator, ray against one face (with its alpha texture).
 #include <math.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_Ray94 {
     c_Vector3 m_pos;            // +0x00

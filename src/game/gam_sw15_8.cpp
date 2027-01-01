@@ -9,6 +9,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     void operator+=(c_Vector3 v);                   // 0x100264c0
     void Set(float a, float b, float c)
     {

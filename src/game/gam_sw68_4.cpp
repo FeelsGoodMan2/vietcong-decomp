@@ -3,10 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct I3D_CameraProp;
 class c_PHS_do;

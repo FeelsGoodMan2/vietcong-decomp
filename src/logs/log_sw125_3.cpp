@@ -1,10 +1,7 @@
 // logs.dll: sun light and shadow of a point (callees of LMG_GetLightingInSpace).
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_SecData {
     int _00[2];

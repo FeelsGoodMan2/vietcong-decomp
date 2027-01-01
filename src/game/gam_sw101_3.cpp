@@ -4,10 +4,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
 {
     c_Vector3 r;

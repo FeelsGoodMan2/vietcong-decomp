@@ -3,9 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class s_GAM_c7950 {
 public:
     int Check();                                    // 0x101c7950

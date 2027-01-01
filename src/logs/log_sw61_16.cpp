@@ -4,10 +4,7 @@
 
 typedef unsigned long ulong;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct c_cface {                // 0x4c bytes
     int _00[19];

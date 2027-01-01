@@ -6,6 +6,7 @@ typedef unsigned long ulong;
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     inline void operator*=(float s)
     {
         x *= s;

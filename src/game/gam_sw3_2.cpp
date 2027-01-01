@@ -5,10 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_Matrix { public: float m[4][4]; };
 class c_POS;
 class c_PHS_do {

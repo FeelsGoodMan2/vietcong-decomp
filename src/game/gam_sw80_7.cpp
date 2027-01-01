@@ -4,10 +4,7 @@
 
 __declspec(dllimport) void COM_message(char *fmt, ...);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline float V_Dot(c_Vector3 a, c_Vector3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 inline float V_DistSq(c_Vector3 a, c_Vector3 b)
 {

@@ -9,6 +9,7 @@ struct c_Vec3 {
 
 struct c_Vector3 {
     float x, y, z;
+    c_Vector3() {}
     float Dot(c_Vector3 b); // 0x10029920
 };
 

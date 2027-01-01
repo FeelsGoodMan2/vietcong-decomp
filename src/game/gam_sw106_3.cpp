@@ -7,11 +7,9 @@ struct c_Vector3 {
     c_Vector3() {}
     c_Vector3(float a, float b, float c) : x(a), y(b), z(c) {}
 };
-inline c_Vector3 operator*(float s, const c_Vector3 &v) { return c_Vector3(s * v.x, s * v.y, s * v.z); }
+inline c_Vector3 operator*(float s, const c_Vector3 &v) { c_Vector3 r; r.x = s * v.x; r.y = s * v.y; r.z = s * v.z; return r; }
 inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
-}
+{ c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
 class c_COM_ColMat;
 class c_PHS_do;
 __declspec(dllimport) int PHS_GetObjectWorldSpaceColItem(c_PHS_do *o, unsigned long i, void *p, unsigned long *mat);

@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_ED_mat { float m[4][4]; };
 struct s_GAM_mat4 { float m[16]; };
 struct s_GAM_mat16 { float m[16]; };

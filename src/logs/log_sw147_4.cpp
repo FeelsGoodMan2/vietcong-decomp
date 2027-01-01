@@ -1,10 +1,7 @@
 // logs.dll: height map of the collision octree: bilinear height and segment walk.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_ZCell;
 struct s_Zmap {

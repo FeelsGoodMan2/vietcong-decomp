@@ -15,6 +15,7 @@ inline c_Vector2 V2_Sub(const c_Vector2 &a, c_Vector2 b) { return c_Vector2(a.x 
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 &operator+=(c_Vector3 b) { x += b.x; y += b.y; z += b.z; return *this; }
 };
 inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)

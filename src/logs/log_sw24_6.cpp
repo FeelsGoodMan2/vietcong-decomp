@@ -5,10 +5,7 @@
 
 typedef unsigned long ulong;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_Matrix {
 public:

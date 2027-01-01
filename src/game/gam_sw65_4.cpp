@@ -1,10 +1,7 @@
 // AI vision: add enemies that are in range, in the view cone and not hidden to the seen list.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline float V_DistSqR(c_Vector3 a, const c_Vector3 &b)
 {
     float x = a.x - b.x;

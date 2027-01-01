@@ -11,6 +11,7 @@ public:
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     inline void operator-=(c_Vector3 b)
     {
         x -= b.x;

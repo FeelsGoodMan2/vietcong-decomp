@@ -7,10 +7,7 @@ extern HANDLE g_110cb9f0;
 extern HINSTANCE g_110cb8ec;
 extern int g_10373838;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LMG_app {
     int _00[25];

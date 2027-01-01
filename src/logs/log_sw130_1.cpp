@@ -8,10 +8,7 @@ struct s_BES_LM_calc;
 struct s_LM_scene;
 struct s_LM_files;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 extern HANDLE g_110cb9f0;
 

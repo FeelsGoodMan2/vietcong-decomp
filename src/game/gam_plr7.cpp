@@ -8,10 +8,7 @@ struct s_COM_sarea { int m_flags; };
 struct s_COM_COL_sphdo { int _00[14]; void *m_38; };
 struct s_SNDS_SpeechInfo { unsigned int m_len; int _04; };
 struct s_EFF;
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) s_COM_sarea *COM_SAREA_Get(unsigned long id);
 __declspec(dllimport) void *COM_SndCtrl_Create(void *pos, unsigned long a, unsigned long b);
 __declspec(dllimport) int SNDS_PlaySound(unsigned long a, unsigned long id, void *ctrl, unsigned long b, unsigned long c, unsigned long d, unsigned long e, unsigned long f);

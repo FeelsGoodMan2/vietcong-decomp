@@ -1,11 +1,7 @@
 // Group 20 (TODO_3): final function of TODO_3.txt — c_ED_undo::Undo (0x10062d70, 3463 B).
 #include <windows.h>
 
-class c_Vector3 {
-public:
-    c_Vector3() {}
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_ED_rotPair20 {
     c_Vector3 center;

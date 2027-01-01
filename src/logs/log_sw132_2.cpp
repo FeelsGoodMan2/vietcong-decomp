@@ -1,9 +1,7 @@
 // logs.dll: skinning of the head mesh by the skeleton bones.
 #include <windows.h>
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_Matrix {
 public:

@@ -20,9 +20,7 @@ public:
     void Release(unsigned long *link); // 0x10008250
 };
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_SPO_tmpl {
     unsigned short m_nIdx;      // +0x00

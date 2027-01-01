@@ -3,10 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-struct c_Vector3 {
-    c_Vector3() {}
-    float x, y, z;
-};
+#include "../c_vector3.h"
 extern HANDLE g_1077774c;
 
 struct s_ED_viewMode { int m_0; int m_4; char m_8[0x20]; };

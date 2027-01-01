@@ -4,9 +4,7 @@
 
 typedef unsigned long ulong;
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LM_cell {
     int _00[14];

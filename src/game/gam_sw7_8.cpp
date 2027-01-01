@@ -2,6 +2,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 Add(c_Vector3 b);                     // 0x10020a10
 };
 struct s_ED_key {

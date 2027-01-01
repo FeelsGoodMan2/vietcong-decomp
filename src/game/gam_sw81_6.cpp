@@ -2,7 +2,8 @@
 #include <math.h>
 #include <string.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 inline c_Vector3 SW81_Sub(const c_Vector3 &a, const c_Vector3 &b)
 {
     c_Vector3 r;

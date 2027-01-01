@@ -11,7 +11,7 @@ public:
 };
 
 inline float Dot(c_Vector3 a, c_Vector3 b) { return a.z * b.z + a.y * b.y + a.x * b.x; }
-inline c_Vector3 operator*(const c_Vector3 &a, float k) { return c_Vector3(a.x * k, a.y * k, a.z * k); }
+inline c_Vector3 operator*(const c_Vector3 &a, float k) { c_Vector3 r; r.x = a.x * k; r.y = a.y * k; r.z = a.z * k; return r; }
 
 class c_Matrix {
 public:

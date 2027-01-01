@@ -5,10 +5,7 @@
 
 typedef unsigned long ulong;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_ShmLayer {             // 0x2c bytes
     int m_min[3];               // +0x00

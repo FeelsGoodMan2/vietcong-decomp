@@ -29,7 +29,8 @@ public:
 };
 __declspec(dllimport) c_COM_WP *COM_WP_Get(short id);
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_CAM { float x, y, z; float _c[6]; float m_24, m_28, m_2c; };
 class c_GAM_drv8 {
 public:

@@ -3,10 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) int COM_WAY_SearchHideOut(c_Vector3 *a, c_Vector3 *b, unsigned long c, float d, c_Vector3 *e, c_Vector3 *f, unsigned long g, unsigned long h, unsigned short *i, unsigned long *j, int k, c_Vector3 *l, unsigned long m);
 __declspec(dllimport) short COM_WAY_GetNearestVisible(c_Vector3 *p, int a);
 __declspec(dllimport) void COM_WP_GetPos(short id, c_Vector3 *v);

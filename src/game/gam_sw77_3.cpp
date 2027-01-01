@@ -7,6 +7,7 @@ class c_Vector3 {
 public:
     c_Vector3 Cross(c_Vector3 b) const;             // 0x10024fc0
     float x, y, z;
+    c_Vector3() {}
 };
 inline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b)
 {

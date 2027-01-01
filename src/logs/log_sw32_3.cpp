@@ -17,7 +17,7 @@ public:
         y -= b.y;
         z -= b.z;
     }
-};
+ public: c_Vector3() {} };
 
 struct s_sphere {
     c_Vector3 m_pos;            // +0x00

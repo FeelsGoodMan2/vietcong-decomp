@@ -15,10 +15,7 @@ __declspec(dllimport) unsigned short *UNI_AnsiToUniBuf(char *s, unsigned long n)
 struct s_VER_Settings { int _00[8]; int m_20; };
 __declspec(dllimport) int VER_GetVersionInfo(s_VER_Settings *v);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_COM_Car_Entry {
     int m_0, m_4, m_8;
     int _0c[4];

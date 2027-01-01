@@ -4,7 +4,8 @@
 #include <string.h>
 #include <math.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct c_cface { c_Vector3 m_v[3]; };
 
 __declspec(dllimport) int COM_COL_GR_GetTypeFaces(unsigned long type, c_cface **faces, unsigned long *num);

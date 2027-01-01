@@ -11,6 +11,7 @@ __declspec(dllimport) float COM_hlp_GetAnglesDiff(float a, float b);
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 &operator+=(c_Vector3 b)
     {
         x += b.x;

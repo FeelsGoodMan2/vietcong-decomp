@@ -2,7 +2,8 @@
 #include <windows.h>
 #include <stdlib.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_COM_COL_sphdo { int _00[14]; void *m_38; };
 __declspec(dllimport) int COM_COL_SphDO_CollideStatic(s_COM_COL_sphdo *s, unsigned long n);
 __declspec(dllimport) void COM_COL_SphDO_Remove(s_COM_COL_sphdo *o);

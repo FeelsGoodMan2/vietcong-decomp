@@ -4,10 +4,7 @@ __declspec(dllimport) void COM_message(char *fmt, ...);
 __declspec(dllimport) void *SCR_ExecScript(int h, ...);
 __declspec(dllimport) char *SCR_GetExecError(int h);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 int GAM_AAE_HasAmmo(int i);                         // 0x101d0e50
 

@@ -8,6 +8,7 @@ typedef unsigned long ulong;
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
 
     inline void Set(float a, float b, float c) { x = a; y = b; z = c; }
     c_Vector3 Cross(c_Vector3 b); // 0x10012930

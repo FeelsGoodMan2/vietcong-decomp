@@ -2,10 +2,7 @@
 #include <windows.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_GAM_player {
 public:
     c_Vector3 Get_d0();                             // 0x1018b9a0

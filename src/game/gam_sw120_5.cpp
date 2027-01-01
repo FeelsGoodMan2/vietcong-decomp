@@ -7,7 +7,8 @@
 __declspec(dllimport) void COM_message(char *fmt, ...);
 
 extern HANDLE g_1077774c;
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 
 struct s_GAM_evq120 { int m_type, m_id; };
 class c_GAM_evq {

@@ -5,6 +5,7 @@
 
 struct c_Vector3 {
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 Add(c_Vector3 v) const;               // 0x10020a10
 };
 c_Vector3 GAM_VecScale(float s, const c_Vector3 &v); // 0x10020f80

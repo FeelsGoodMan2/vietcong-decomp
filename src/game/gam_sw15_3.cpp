@@ -8,6 +8,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     float Len() const { return (float)sqrt(y * y + x * x + z * z); }
     void operator*=(float f)
     {

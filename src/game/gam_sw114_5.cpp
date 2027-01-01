@@ -3,6 +3,7 @@
 
 struct c_Vector3 {
     float x, y, z;
+    c_Vector3() {}
     c_Vector3 Cross(c_Vector3 v) const;             // 0x10024fc0
     void Normalize();                               // 0x10025020
 };

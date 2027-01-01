@@ -6,12 +6,10 @@ public:
     c_Vector3() {}
     c_Vector3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
 };
-static __forceinline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-static __forceinline c_Vector3 operator-(const c_Vector3 &a) { return c_Vector3(-a.x, -a.y, -a.z); }
+static __forceinline c_Vector3 operator-(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+static __forceinline c_Vector3 operator-(const c_Vector3 &a) { c_Vector3 r; r.x = -a.x; r.y = -a.y; r.z = -a.z; return r; }
 static inline c_Vector3 Cross(const c_Vector3 &a, const c_Vector3 &b)
-{
-    return c_Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
+{ c_Vector3 r; r.x = a.y * b.z - a.z * b.y; r.y = a.z * b.x - a.x * b.z; r.z = a.x * b.y - a.y * b.x; return r; }
 static inline float Dot(const c_Vector3 &a, const c_Vector3 &b) { return a.z * b.z + a.y * b.y + a.x * b.x; }
 
 struct c_cface {

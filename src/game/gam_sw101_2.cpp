@@ -3,10 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_sphere { c_Vector3 m_0; float m_c; };
 struct s_COL_obj { int _00[2]; s_sphere *m_8; c_Vector3 m_c; };
 

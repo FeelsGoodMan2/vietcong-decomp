@@ -14,10 +14,7 @@ public:
     float m[4][4];
 };
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 class c_POS {
 public:

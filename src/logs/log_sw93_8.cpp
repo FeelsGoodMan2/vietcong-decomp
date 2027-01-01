@@ -6,9 +6,7 @@ typedef unsigned long ulong;
 
 struct s_RenInfo;
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_LMmat {
     int _00[6];

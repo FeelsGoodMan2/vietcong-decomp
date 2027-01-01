@@ -3,10 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) int INP_GetKey(unsigned long key);
 __declspec(dllimport) unsigned long DEV_REN_GetAndClear_DEV_REN_sphere_visible_count();
 __declspec(dllimport) void CALC_STAT_DoTick(float dt);

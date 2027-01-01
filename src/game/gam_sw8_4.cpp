@@ -5,10 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)
 {
     float x = a.x - b.x;

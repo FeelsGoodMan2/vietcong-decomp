@@ -73,10 +73,10 @@ inline c_Vector3 operator-(const c_Vector3 &a, c_Vector3 b)
     return r;
 }
 
-inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 operator*(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
+inline c_Vector3 operator+(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+inline c_Vector3 operator*(const c_Vector3 &a, float f) { c_Vector3 r; r.x = a.x * f; r.y = a.y * f; r.z = a.z * f; return r; }
 
-inline c_Vector3 operator*(float f, const c_Vector3 &a) { return c_Vector3(f * a.x, f * a.y, f * a.z); }
+inline c_Vector3 operator*(float f, const c_Vector3 &a) { c_Vector3 r; r.x = f * a.x; r.y = f * a.y; r.z = f * a.z; return r; }
 
 inline float DotVal(const c_Vector3 &a, c_Vector3 b)
 {
@@ -166,7 +166,7 @@ int LOG_100f7c30(s_View *view, c_Vector3 *p, s_LogPt2 *out)
     return -1;
 }
 
-// STUB: LOGS 0x100f7da0 scheduling
+// FUNCTION: LOGS 0x100f7da0
 int LOG_100f7da0(s_View *view, s_LogPt2 *p, c_Vector3 *v, c_Vector3 *n, float off, c_Vector3 *out)
 {
     c_Vector3 e = (view->m_u * p->x + view->m_o + view->m_v * p->y) - view->m_pos;

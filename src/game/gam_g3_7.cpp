@@ -4,11 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    c_Vector3() {}
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_lig_scene_lighting {
     int _00[3];

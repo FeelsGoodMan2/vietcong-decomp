@@ -2,7 +2,8 @@
 #include <windows.h>
 #include <string.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 inline c_Vector3 operator*(const c_Vector3 &a, float k)
 {
     c_Vector3 r;

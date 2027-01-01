@@ -1,9 +1,7 @@
 // logs.dll: clips the texture space of a triangle against the unit square (decals).
 typedef unsigned long ulong;
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_xy {
     float x, y;

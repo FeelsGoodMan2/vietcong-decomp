@@ -2,10 +2,7 @@
 #include <math.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_GAM_vec : public c_Vector3 {
 public:
     void Add(float a, float b, float c);            // 0x100264c0

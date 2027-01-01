@@ -3,7 +3,8 @@
 #include <math.h>
 #include <stdlib.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 __declspec(dllimport) int COM_MAI_Get(float x, float y, float *z);
 
 class c_GAM_player;

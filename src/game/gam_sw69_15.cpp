@@ -3,10 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) void *COM_SndCtrl_Create(void *pos, unsigned long a, unsigned long b);
 __declspec(dllimport) int SNDS_PlaySound(unsigned long a, unsigned long id, void *ctrl, unsigned long b, unsigned long c, unsigned long d, unsigned long e, unsigned long f);
 __declspec(dllimport) void COM_EXCP_SetProc(unsigned long a, unsigned long b);

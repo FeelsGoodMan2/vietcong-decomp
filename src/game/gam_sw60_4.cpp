@@ -58,9 +58,9 @@ inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)
     float z = a.z - b.z;
     return x * x + y * y + z * z;
 }
-inline c_Vector3 V_Add(c_Vector3 a, const c_Vector3 &b) { return c_Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-inline c_Vector3 V_Sub(const c_Vector3 &a, const c_Vector3 &b) { return c_Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { return c_Vector3(a.x * f, a.y * f, a.z * f); }
+inline c_Vector3 V_Add(c_Vector3 a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z; return r; }
+inline c_Vector3 V_Sub(const c_Vector3 &a, const c_Vector3 &b) { c_Vector3 r; r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z; return r; }
+inline c_Vector3 V_Mul(const c_Vector3 &a, float f) { c_Vector3 r; r.x = a.x * f; r.y = a.y * f; r.z = a.z * f; return r; }
 
 // STUB: GAME 0x1018cd10 vector temporaries and frame size, registers
 int c_GAM_ply8::Func_1018cd10(c_Vector3 *from, c_Vector3 *to, float t, float tol, c_Vector3 *out)

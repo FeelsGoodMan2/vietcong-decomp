@@ -9,10 +9,7 @@
 
 #define PI2 6.2831855f
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_Matrix {
 public:
     float m[4][4];

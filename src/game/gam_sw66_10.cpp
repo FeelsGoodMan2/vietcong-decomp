@@ -9,9 +9,7 @@ __declspec(dllimport) s_NOD *BES_NOD_Duplicate(s_NOD *n, s_NOD *par, c_POS *pos,
 __declspec(dllimport) s_NOD *BES_GetNod(s_NOD *n, char *name);
 __declspec(dllimport) s_NOD *BES_GetParentEntity(s_NOD *n);
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_ED_mat { float m[4][4]; };
 struct s_GAM_xform {
     c_Vector3 m_pos;

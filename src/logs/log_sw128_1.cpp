@@ -3,11 +3,7 @@
 #include <stdio.h>
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-    c_Vector3() {}
-};
+#include "../c_vector3.h"
 
 struct s_UWpatch {
     unsigned long m_flags;      // +0x00

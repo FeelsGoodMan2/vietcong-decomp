@@ -5,10 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_BES_Info {
     char *m_00;                                     // 0x1022d6d8

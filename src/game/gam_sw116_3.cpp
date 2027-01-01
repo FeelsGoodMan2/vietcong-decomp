@@ -1,10 +1,7 @@
 // Fx "B" animals: draw, hit by a ray.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_GAM_skePose {
     c_Vector3 m_0;

@@ -1,10 +1,7 @@
 // logs.dll: turning the bones of a skeleton after the points of an animation.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_NOD;
 

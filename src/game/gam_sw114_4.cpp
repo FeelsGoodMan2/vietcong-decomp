@@ -3,7 +3,8 @@
 #include <math.h>
 #include <float.h>
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 class c_GAM_speech {
 public:
     c_Vector3 GetPos();                             // 0x1011a240

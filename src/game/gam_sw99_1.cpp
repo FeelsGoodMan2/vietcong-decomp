@@ -4,10 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);
 __declspec(dllimport) void COM_SNEAK_GetLookVector(void *s, c_Vector3 *v);

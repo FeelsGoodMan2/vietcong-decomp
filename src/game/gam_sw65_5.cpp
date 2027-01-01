@@ -4,10 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_ske_skelet;
 class c_ISKE { public: c_ske_skelet *m_skelet; };
 struct s_COM_COL_sphdo;

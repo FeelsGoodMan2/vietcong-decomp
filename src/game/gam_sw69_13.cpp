@@ -4,10 +4,7 @@
 
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_ED_mat { float m[4][4]; };
 s_ED_mat *GAM_MatFromAxes(const c_Vector3 *x, const c_Vector3 *y, const c_Vector3 *z, s_ED_mat *m); // 0x10028c80
 

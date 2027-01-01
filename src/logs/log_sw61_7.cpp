@@ -4,6 +4,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     float Length() const { return (float)sqrt(x * x + y * y + z * z); }
 };
 

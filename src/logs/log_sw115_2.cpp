@@ -8,10 +8,7 @@
 #define BES_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 typedef unsigned long ulong;
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_ShmLayer {
     int _00[10];

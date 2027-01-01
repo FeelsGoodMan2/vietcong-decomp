@@ -6,9 +6,7 @@
 extern HANDLE g_110cb9f0;
 #define BES_FREE(p) if (p) { HeapFree(g_110cb9f0, 0, p); p = 0; }
 
-struct c_Vector3 {
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct c_Matrix {
     float m[16];
 };

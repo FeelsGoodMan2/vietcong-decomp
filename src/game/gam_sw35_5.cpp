@@ -8,6 +8,7 @@
 class c_Vector3 {
 public:
     float x, y, z;
+    c_Vector3() {}
     void Scale(float f)
     {
         x *= f;
@@ -491,7 +492,7 @@ inline s_GAM_useObj *GAM_FindUse(s_GAM_mpPl *p)
     return 0;
 }
 
-// STUB: GAME 0x101cb4c0 operand order of one multiply in the first Normalize
+// FUNCTION: GAME 0x101cb4c0
 void GAM_MISS_NetCame(s_GAM_netShot *m)
 {
     s_COM_COL_info_col hits[32];

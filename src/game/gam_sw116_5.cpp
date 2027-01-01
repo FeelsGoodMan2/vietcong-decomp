@@ -1,10 +1,7 @@
 // Hit test of the effect list; start of a walking animal.
 #include <stdlib.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 
 struct s_GAM_eff {
     c_Vector3 m_0;

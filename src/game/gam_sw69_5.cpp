@@ -1,10 +1,7 @@
 // Swarm 69, part 5: direction and speed dependent movement animation.
 #include <math.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 __declspec(dllimport) float COM_hlp_SetZero2Pi(float a);
 __declspec(dllimport) float COM_hlp_GetAnglesDiff(float a, float b);
 

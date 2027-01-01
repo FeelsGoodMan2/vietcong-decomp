@@ -629,7 +629,8 @@ int c_GUI_uniPage::Render()
     return 1;
 }
 
-struct c_Vector3 { float x, y, z; };
+struct c_Vector3 { float x, y, z;
+    c_Vector3() {} };
 struct s_COM_sarea { int m_0; char m_4; };
 __declspec(dllimport) int BF_FileExist(char *n);
 __declspec(dllimport) void *BF_FileOpen(char *n, unsigned long f);

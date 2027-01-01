@@ -3,10 +3,7 @@
 #include <math.h>
 #include <float.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 class c_ske_skelet;
 struct I3D_CameraProp { int _00[5]; float m_14; int _18[9]; int m_3c; };
 __declspec(dllimport) I3D_CameraProp *REN_Get_REN_camera();

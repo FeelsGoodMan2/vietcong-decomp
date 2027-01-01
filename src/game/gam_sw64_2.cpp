@@ -21,7 +21,8 @@ __declspec(dllimport) int SNDS_Music_PauseAll(unsigned long t);
 __declspec(dllimport) int SNDS_Music_StopAll();
 __declspec(dllimport) void SNDS_DoTick();
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 class c_Vector2 { public: float x, y; };
 
 class c_GAM_drv7 {

@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-class c_Vector3 { public: float x, y, z; };
+class c_Vector3 { public: float x, y, z;
+    c_Vector3() {} };
 inline float GAM_Rnd1() { return rand() * 6.103701889514923e-05f - 1.0f; }
 inline float V_DistSq(const c_Vector3 &a, c_Vector3 b)
 {

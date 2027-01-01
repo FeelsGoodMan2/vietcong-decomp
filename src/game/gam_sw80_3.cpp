@@ -18,10 +18,7 @@ __declspec(dllimport) unsigned long COM_SndExt_Save(char *buf);
 struct s_NOD;
 __declspec(dllimport) s_NOD *BES_GetParentEntity(s_NOD *n);
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct s_GAM_savNod;
 struct s_GAM_savLink {
     unsigned char _00[0x50];

@@ -4,10 +4,7 @@
 #include <string.h>
 #include "gam_weapdef.h"
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 inline float GAM_Rnd1() { return rand() * 6.103701889514923e-05f - 1.0f; }
 __declspec(dllimport) void LG(unsigned long lvl, char *fmt, ...);
 __declspec(dllimport) void COM_message(char *fmt, ...);

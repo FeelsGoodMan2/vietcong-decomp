@@ -1,10 +1,7 @@
 // Swarm worker 99: sound and particle events of a player animation.
 #include <windows.h>
 
-class c_Vector3 {
-public:
-    float x, y, z;
-};
+#include "../c_vector3.h"
 struct c_ske_skelet;
 struct s_EFF;
 struct s_COM_sarea { int m_0; };
