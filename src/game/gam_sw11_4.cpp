@@ -41,7 +41,14 @@ extern int g_107776d0, g_10779290, g_10779294, g_10777324;
 extern float g_10777488;
 
 // Adds a subtitle or radio line and wraps it into at most 20 rows.
-// STUB: GAME 0x10118ee0 word-wrap loop registers
+static __forceinline int SubtFullScreen()
+{
+    if (g_107776d0 || g_10779290 || g_10779294 || g_10777324)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: GAME 0x10118ee0
 void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, int a4, int a5, float *time, int a7, int a8, int a9)
 {
     unsigned short *lines[20];
@@ -56,12 +63,12 @@ void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, 
     }
     e->m_2c = 0;
     if (g_10770d54 > 1) {
-        
         if ((g_10775d00[g_10770d54 - 2].m_14 == g_10768770 && g_10768770) || (g_10775d00[g_10770d54 - 2].m_18 == g_1076877c && g_1076877c)) {
             if (pl) {
                 g_10775d00[g_10770d54 - 1].m_2c |= 4;
                 g_10775d00[g_10770d54 - 2].m_2c &= ~4;
-            } else if (g_10775d00[g_10770d54 - 2].m_44)
+            }
+            else if (g_10775d00[g_10770d54 - 2].m_44)
                 g_10775d00[g_10770d54 - 2].m_2c |= 4;
             else
                 g_10775d00[g_10770d54 - 2].m_2c &= ~4;
@@ -88,21 +95,24 @@ void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, 
     if (g_10768784) {
         e->m_20 = 1;
         g_10768784 = 0;
-    } else
+    }
+    else
         e->m_20 = 0;
     e->m_24 = 0;
     e->m_1c = 0;
     if (pl == (c_GAM_plx *)-1) {
         e->m_40 = 1;
         e->m_44 = 0;
-    } else {
+    }
+    else {
         e->m_40 = 0;
         if (pl) {
             e->m_44 = pl;
             pl->Inc334();
             if (pl->m_4 == 1)
                 name = NULL;
-        } else
+        }
+        else
             e->m_44 = 0;
     }
     if (text && *text) {
@@ -116,45 +126,39 @@ void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, 
             swprintf(s, UNI_AnsiToUniBuf("%s: ", 0), name);
             e->m_34 = g_1077748c->TextW(0, 1.0f, s);
             swprintf(s, UNI_AnsiToUniBuf("%s: %s", 0), name, text);
-        } else {
+        }
+        else {
             unsigned int n = wcslen(text) + 2;
-            if (n < 256)
-                s = buf;
-            else
-                s = (unsigned short *)HeapAlloc(g_1077774c, 0, n * 2);
+            s = (n < 256) ? buf : (unsigned short *)HeapAlloc(g_1077774c, 0, n * 2);
             e->m_34 = 0;
             swprintf(s, UNI_AnsiToUniBuf("%s", 0), text);
         }
         int cnt = 0;
+        int pos = 0;
         float w;
-        if (!g_107776d0 && !g_10779290 && !g_10779294 && !g_10777324)
+        if (SubtFullScreen())
             w = g_10777488 - 270.0f;
         else {
             w = 600.0f;
             e->m_2c |= 8;
         }
-        unsigned int pos = 0;
         unsigned int k = g_1077748c->TextFit(0, 1.0f, w, s);
         while (k) {
-            unsigned int k0 = k;
-            unsigned short *p = &s[pos + k];
-            if (*p && *p != ' ') {
-                while (*p != '.' && *p != ',' && k > 0) {
-                    p--;
+            int k0 = k;
+            if (s[pos + k]) {
+                while (s[pos + k] != ' ' && s[pos + k] != '.' && s[pos + k] != ',' && k > 0)
                     k--;
-                    if (*p == ' ')
-                        break;
-                }
             }
             if (k == 0)
                 k = k0;
             else if (s[pos + k])
                 k++;
-            lines[cnt] = (unsigned short *)HeapAlloc(g_1077774c, 0, (k + 1) * 2);
-            memcpy(lines[cnt], &s[pos], k * 2);
-            lines[cnt][k] = 0;
-            pos += k;
+            name = (unsigned short *)HeapAlloc(g_1077774c, 0, (k + 1) * 2);
+            lines[cnt] = name;
+            memcpy(name, (&s[pos]), k * 2);
             cnt++;
+            name[k] = 0;
+            pos += k;
             while (s[pos] == ' ')
                 pos++;
             k = g_1077748c->TextFit(0, 1.0f, w - e->m_34, &s[pos]);
@@ -165,7 +169,8 @@ void GAM_SubtitleAdd(unsigned short *text, unsigned short *name, c_GAM_plx *pl, 
             e->m_4[i] = lines[i];
         if (s != buf && s)
             HeapFree(g_1077774c, 0, s);
-    } else {
+    }
+    else {
         e->m_0 = 0;
         e->m_4 = 0;
     }

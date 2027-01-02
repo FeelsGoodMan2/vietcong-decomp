@@ -360,55 +360,62 @@ extern unsigned short g_1075c280[];
 #define HUD_WS(c) ((c) == ' ' || (c) == '\t' || (c) == '\r' || (c) == '\n')
 
 // Splits a briefing text into lines of the HUD text table.
-// STUB: GAME 0x1011f010 fstp/push scheduling, loop entry jump inverted
+static __forceinline int HUD_IsBreak(unsigned short c)
+{
+    return c == ' ' || c == '.' || c == ',' || c == '-' || c == ';' || c == '?' || c == '!' ||
+        c == ':' || c == '\t' || c == '\r' || c == '\n' || c == '\\';
+}
+
+// FUNCTION: GAME 0x1011f010
 void GAM_HudWrap(unsigned short *s)
 {
     int start = 0;
     int i = 0;
     int n = 0;
-    float m = g_10770e80 + g_1020967c;
-    float x = m;
+    float x = g_1020967c + g_10770e80;
     x += g_107414b8;
-    float y = g_10768540 + g_10209674 + g_107414bc;
-    float w = g_1020966c - (m + m);
+    float y = g_107414bc + g_10209674 + g_10768540;
+    float v = g_10770e80 + g_1020967c;
+    v = g_1020966c - ((v) + (v));
     while (s[i]) {
         if (g_10777448 + n + 1 > 1000)
             return;
         g_1075c280[g_10777448 + n] = s[i];
         i++;
         n++;
-        if (s[i - 1] == '\\' && s[i] == 'n') {
+        if (!(s[i - 1] == '\\' && s[i] == 'n')) {
+            g_1075c280[n + g_10777448] = 0;
+            if (g_1077748c->TextW(0, 1.0f, &g_1075c280[g_10777448]) > v) {
+                i--;
+                n--;
+                int k;
+                for (k = i - 1; k > start; k--) {
+                    if (HUD_IsBreak(s[k]))
+                        break;
+                }
+                if (k > start) {
+                    n = n + (k - i + 1);
+                    i = 1 + k;
+                }
+                while (HUD_WS(s[i]))
+                    i++;
+                HUD_ADDLINE();
+                start = i;
+                y = y + (g_1077748c->FontH(0) + g_10209688);
+                if (g_1077748c->FontH(0) + y > g_10209670 + g_107414bc - g_10768540)
+                    return;
+            }
+        }
+        else {
             n--;
             i++;
             while (HUD_WS(s[i]))
                 i++;
             HUD_ADDLINE();
             start = i;
-            y += g_1077748c->FontH(0) + g_10209688;
+            y += g_10209688 + g_1077748c->FontH(0);
             if (g_1077748c->FontH(0) + y > g_10209670 + g_107414bc - g_10768540)
                 return;
-        } else {
-            g_1075c280[g_10777448 + n] = 0;
-            if (g_1077748c->TextW(0, 1.0f, &g_1075c280[g_10777448]) > w) {
-                i--;
-                n--;
-                int k;
-                for (k = i - 1; k > start; k--)
-                    if (s[k] == ' ' || s[k] == '.' || s[k] == ',' || s[k] == '-' || s[k] == ';' || s[k] == '?' || s[k] == '!' ||
-                        s[k] == ':' || s[k] == '\t' || s[k] == '\r' || s[k] == '\n' || s[k] == '\\')
-                        break;
-                if (k > start) {
-                    n += k - i + 1;
-                    i = k + 1;
-                }
-                while (HUD_WS(s[i]))
-                    i++;
-                HUD_ADDLINE();
-                start = i;
-                y += g_1077748c->FontH(0) + g_10209688;
-                if (g_1077748c->FontH(0) + y > g_10209670 + g_107414bc - g_10768540)
-                    return;
-            }
         }
     }
     HUD_ADDLINE();

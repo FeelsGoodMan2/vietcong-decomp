@@ -64,19 +64,45 @@ public:
     float m_c2c;                    // +0xc2c
 };
 
-// STUB: GAME 0x10198cb0 frame size and stack slots
+static __forceinline float GAM_RndMax(float max)
+{
+    float v = rand() * 3.05185094e-05f;
+    return v * max;
+}
+static __forceinline float GAM_RndSym(float max)
+{
+    float v = rand() * 6.103701889514923e-05f - 1.0f;
+    return v * max;
+}
+static __forceinline void GAM_RndScale(float &f, float max)
+{
+    f *= GAM_RndSym(max) * 0.1f + 1.0f;
+}
+static __forceinline c_Vector3 GAM_ThrowPos(c_GAM_player *p)
+{
+    c_Vector3 v;
+    v = p->GetViewPos(0);
+    v.z += 0.2f;
+    return v;
+}
+static __forceinline void V_Norm2D(float &x, float &y)
+{
+    float l = (float)sqrt(x * x + y * y);
+    if (l > 0.0f) {
+        l = 1.0f / l;
+        x *= l;
+        y *= l;
+    }
+}
+
+// FUNCTION: GAME 0x10198cb0
 int c_GAM_ai7::Func_10198cb0(float *a)
 {
     float angles[2] = { 0.785398185f, 1.04719758f };
-    c_Vector3 dirs[4][5] = {
-        { { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } },
-        { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f } },
-        { { 0.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } },
-        { { 0.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f } }
-    };
+    c_Vector3 dirs[4][5] = { { { 0.0f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }, { { 0.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { -1.0f, 0.0f, 0.0f } } };
+    c_Vector3 p;
     int r = rand() % 4;
-    c_Vector3 from = m_0->GetViewPos(0);
-    from.z += 0.2f;
+    c_Vector3 from = GAM_ThrowPos(m_0);
     float time = (float)sqrt(((s_GAM_pos *)&from)->Dist2(m_c10)) * 0.222222224f;
     if (time < 2.0f)
         time = 2.0f;
@@ -86,8 +112,7 @@ int c_GAM_ai7::Func_10198cb0(float *a)
     for (unsigned int i = 0; i < 5; i++) {
         int n = 32;
         float ang = angles[rand() % 2];
-        float k = rand() * 3.05185094e-05f * 2.0f + 1.0f;
-        c_Vector3 p = V_Add(m_c10, V_Mul(dirs[r][i], k));
+        p = V_Add(m_c10, V_Mul(dirs[r][i], ((float)(rand() * 3.05185094e-05f) * 2.0f + 1.0f)));
         if (!PHS_CountThrowingPower(&from, ang, &p, &m_c1c, &m_c2c, &n, path, time))
             continue;
         if (V_Len(m_c1c) > 20.0f)
@@ -96,39 +121,35 @@ int c_GAM_ai7::Func_10198cb0(float *a)
         unsigned int j;
         for (j = 0; j < (unsigned int)n; j++) {
             d = V_Sub(path[j], prev);
-            if (COL_GetLineCollision(&prev, &d, 0, 0, 1))
-                break;
+            if (COL_GetLineCollision(&prev, &d, 0, 0, 1)) {
+                goto next;
+            }
             prev = path[j];
         }
-        if (j < (unsigned int)n)
-            continue;
         d = V_Sub(m_c10, prev);
-        if (COL_GetLineCollision(&prev, &d, 0, 0, 1))
-            continue;
-        m_c2c = 5.0f - m_c2c;
-        if (a)
-            m_c2c -= *a;
-        else
-            m_c2c -= rand() * 3.05185094e-05f * m_b7c;
-        if (m_c2c < 1.5f)
-            m_c2c = 1.5f;
-        if (m_c2c > 5.0f)
-            m_c2c = 5.0f;
-        if (!a && m_b80 > 0.0f) {
-            m_c1c.x *= GAM_Rnd1() * m_b80 * 0.1f + 1.0f;
-            m_c1c.y *= GAM_Rnd1() * m_b80 * 0.1f + 1.0f;
+        if (!COL_GetLineCollision(&prev, &d, 0, 0, 1)) {
+            m_c2c = 5.0f - m_c2c;
+            if (a)
+                m_c2c -= *a;
+            else
+                m_c2c -= GAM_RndMax(m_b7c);
+            if (m_c2c < 1.5f)
+                m_c2c = 1.5f;
+            if (m_c2c > 5.0f)
+                m_c2c = 5.0f;
+            if (!a && m_b80 > 0.0f) {
+                GAM_RndScale(m_c1c.x, m_b80);
+                GAM_RndScale(m_c1c.y, m_b80);
+            }
+            m_0->SelectWeapon(4);
+            m_c04 = 2;
+            prev = m_c1c;
+            V_Norm2D(prev.x, prev.y);
+            m_c28 = ((float)atan2(prev.x, prev.y));
+            return 1;
         }
-        m_0->SelectWeapon(4);
-        prev = m_c1c;
-        m_c04 = 2;
-        float l = (float)sqrt(prev.x * prev.x + prev.y * prev.y);
-        if (l > 0.0f) {
-            float s = 1.0f / l;
-            prev.x *= s;
-            prev.y *= s;
-        }
-        m_c28 = (float)atan2(prev.x, prev.y);
-        return 1;
+    next:
+        ;
     }
     return 0;
 }

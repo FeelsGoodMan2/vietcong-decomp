@@ -34,7 +34,62 @@ extern char g_10224ff8[];
 
 int GAM_CreditsLine();                                      // 0x100353e0
 
-// STUB: GAME 0x10034e60 block layout of the two switches differs, logic complete
+static __forceinline int CreditsReadLine()
+{
+    int len = 0;
+    g_10224dc0 = 0;
+    int esc = 0;
+    int cmd = 0;
+    for (;;) {
+        if (esc) {
+            switch (((char *)g_10224dbc)[g_102245a4]) {
+            case 'T': case 't': {
+                for (int k = 0; k < g_10224fec; k++)
+                    g_10224ff8[len++] = ' ';
+                g_102245a4++;
+                break;
+            }
+            case '*': case 'B': case 'C': case 'D': case 'F': case 'J': case 'M': case 'P': case 'S':
+            case 'Y': case 'b': case 'c': case 'd': case 'f': case 'j': case 'm': case 'p': case 's': case 'y':
+                cmd = 1;
+                g_10224ff8[len++] = '\\';
+                g_10224ff8[len++] = tolower(((char *)g_10224dbc)[g_102245a4]);
+                g_102245a4++;
+                break;
+            case 'N': case 'R': case 'n': case 'r':
+                g_10224ff8[len] = 0;
+                g_102245a4++;
+                return 1;
+            default:
+                g_102245a4++;
+                break;
+            }
+            esc = 0;
+        }
+        char c = ((char *)g_10224dbc)[g_102245a4];
+        switch (c) {
+        case '\t': case '\n': case '\r':
+            g_102245a4++;
+            if (cmd) {
+                g_10224ff8[len] = 0;
+                return 1;
+            }
+            break;
+        case '\\':
+            esc = 1;
+            g_102245a4++;
+            break;
+        default:
+            g_10224ff8[len++] = c;
+            g_102245a4++;
+            break;
+        case 0:
+            return 0;
+        }
+    }
+}
+
+// FUNCTION: GAME 0x10034e60
 int GAM_CreditsTick(float dt)
 {
     if (0 == (g_10224db4 & 1))
@@ -43,66 +98,14 @@ int GAM_CreditsTick(float dt)
     if (g_10225404 > 0.0f)
         return 0;
     g_10225404 = 0.0f;
-    {
-        while (0 != (g_10224db4 & 2)) {
-            int len = 0;
-            g_10224dc0 = 0;
-            int esc = 0;
-            int cmd = 0;
-            for (;;) {
-                if (esc) {
-                    char *buf = (char *)g_10224dbc;
-                    switch (buf[g_102245a4]) {
-                    case '*': case 'B': case 'C': case 'D': case 'F': case 'J': case 'M': case 'P': case 'S':
-                    case 'Y': case 'b': case 'c': case 'd': case 'f': case 'j': case 'm': case 'p': case 's': case 'y':
-                        g_10224ff8[len++] = '\\';
-                        cmd = 1;
-                        g_10224ff8[len++] = tolower(((char *)g_10224dbc)[g_102245a4]);
-                        g_102245a4++;
-                        break;
-                    case 'N': case 'R': case 'n': case 'r':
-                        g_102245a4++;
-                        g_10224ff8[len] = 0;
-                        goto done;
-                    case 'T': case 't': {
-                        for (int k = 0; k < g_10224fec; k++)
-                            g_10224ff8[len++] = ' ';
-                        g_102245a4++;
-                        break;
-                    }
-                    default:
-                        g_102245a4++;
-                        break;
-                    }
-                    esc = 0;
-                }
-                char c = ((char *)g_10224dbc)[g_102245a4];
-                switch (c) {
-                case 0:
-                    g_10224db4 |= 2;
-                    g_102245a4 = 0;
-                    return 1;
-                case '\t': case '\n': case '\r':
-                    g_102245a4++;
-                    if (cmd) {
-                        g_10224ff8[len] = 0;
-                        goto done;
-                    }
-                    break;
-                case '\\':
-                    g_102245a4++;
-                    esc = 1;
-                    break;
-                default:
-                    g_10224ff8[len++] = c;
-                    g_102245a4++;
-                    break;
-                }
-            }
-        done:
-            if (GAM_CreditsLine())
-                g_10224db4 &= ~2;
+    while (0 != (g_10224db4 & 2)) {
+        if (!CreditsReadLine()) {
+            g_10224db4 |= 2;
+            g_102245a4 = 0;
+            return 1;
         }
+        if (GAM_CreditsLine())
+            g_10224db4 &= ~2;
     }
 
     g_10224dd0 += dt;
@@ -122,7 +125,7 @@ int GAM_CreditsTick(float dt)
         g_10224dc0++;
     }
 
-    if (g_10224db4 & 4) {
+    if (0 != (g_10224db4 & 4)) {
         while (g_10224590 >= g_10224fe8) {
             if (((void **)g_10224588)[g_10224dac]) {
                 HeapFree(g_1077774c, 0, ((void **)g_10224588)[g_10224dac]);
@@ -146,14 +149,15 @@ int GAM_CreditsTick(float dt)
     if (g_10224584) {
         while (g_10224584 && ((s_GAM_queued *)g_10224584)->m_1c == 4) {
             s_GAM_queued *q = (s_GAM_queued *)g_10224584;
-            g_10224584 = q->m_20;
+            g_10224584 = ((s_GAM_queued *)g_10224584)->m_20;
             g_1077748c->FreeTex(q->m_4);
             if (q)
                 HeapFree(g_1077774c, 0, q);
         }
         if (g_10224584) {
-            s_GAM_queued **pp = &((s_GAM_queued *)g_10224584)->m_20;
-            while (*pp) {
+            s_GAM_queued *p = (s_GAM_queued *)g_10224584;
+            s_GAM_queued **pp = &p->m_20;
+            while (p->m_20) {
                 s_GAM_queued *q = *pp;
                 if (q->m_1c != 4)
                     break;
@@ -161,9 +165,10 @@ int GAM_CreditsTick(float dt)
                 g_1077748c->FreeTex(q->m_4);
                 if (q)
                     HeapFree(g_1077774c, 0, q);
-                if (!*pp)
+                p = *pp;
+                if (!p)
                     break;
-                pp = &(*pp)->m_20;
+                pp = &p->m_20;
             }
         }
     }
