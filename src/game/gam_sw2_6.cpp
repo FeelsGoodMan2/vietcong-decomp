@@ -330,15 +330,26 @@ void ED_UpdateUndoMenu()
         EnableMenuItem(m, 1, MF_BYPOSITION | MF_GRAYED);
 }
 
-inline s_V3 GAM_MatPos(s_GAM_mat *m)
+static __forceinline s_V3 GAM_MatPos(const s_GAM_mat *m)
 {
-    if (!m)
-        return s_V3(0, 0, 0);
+    s_V3 v;
+    if (!m) {
+        memset(&v, 0, sizeof(v));
+        return v;
+    }
     float w = 1.0f / m->m[3][3];
-    return s_V3(m->m[3][0] * w, m->m[3][1] * w, m->m[3][2] * w);
+    v.x = m->m[3][0] * w;
+    v.y = m->m[3][1] * w;
+    v.z = m->m[3][2] * w;
+    return v;
 }
 
-// STUB: GAME 0x10089e40 register choice, matrix position kept in registers on the null path
+static __forceinline float NOD_GetAngle(s_NOD *n)
+{
+    return n->m_4->m_5c->m_14;
+}
+
+// FUNCTION: GAME 0x10089e40
 int GAM_FindPoint(s_NOD *n, char *name, s_V3 *out, float *ang)
 {
     if (n->m_7c != 0x104 && COM_TXT_strings_same(n->m_8, name)) {
@@ -347,7 +358,7 @@ int GAM_FindPoint(s_NOD *n, char *name, s_V3 *out, float *ang)
         p->GetWorld(&m);
         *out = GAM_MatPos(&p->m_c);
         if (ang)
-            *ang = n->m_4->m_5c->m_14;
+            *ang = NOD_GetAngle(n);
         return 1;
     }
     for (unsigned int i = 0; i < n->m_68; i++)

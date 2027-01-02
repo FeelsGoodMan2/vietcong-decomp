@@ -89,6 +89,12 @@ public:
         }
     }
 
+    s_GAM_mat44 &Mat()
+    {
+        Update();
+        return m_c;
+    }
+
     void SetPos(s_GAM_vec83 p)
     {
         m_4c = p;
@@ -125,7 +131,7 @@ struct s_GAM_plParW {
     int m_2c[20];
     unsigned int m_7c;
     char **m_80;
-    int _84[32];
+    int _84[16];
 };
 s_GAM_plW *GAM_PL_Create(s_GAM_plParW *p, int a);       // 0x1014d2e0
 
@@ -153,7 +159,7 @@ public:
     dst[n] = 0; \
     pos += n;
 
-// STUB: GAME 0x101aafa0 only stack slots of the locals differ
+// FUNCTION: GAME 0x101aafa0
 void c_GAM_PlScript83::Load(char *buf, unsigned long &pos)
 {
     unsigned int n;
@@ -176,8 +182,7 @@ void c_GAM_PlScript83::Load(char *buf, unsigned long &pos)
     GAM_SAV_Get(&m_node->m_xf->m_scale[0], buf, pos, 4);
     GAM_SAV_Get(&m_node->m_xf->m_scale[1], buf, pos, 4);
     GAM_SAV_Get(&m_node->m_xf->m_scale[2], buf, pos, 4);
-    m_node->Update();
-    GAM_SAV_Get(&m_node->m_c, buf, pos, 0x40);
+    GAM_SAV_Get(&m_node->Mat(), buf, pos, 0x40);
     {
         s_GAM_vec83 p;
         GAM_SAV_Get(&p, buf, pos, 12);

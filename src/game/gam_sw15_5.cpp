@@ -350,6 +350,7 @@ public:
 class c_GAM_sendQueue {
 public:
     void Update(float dt);
+    float GetRate() { return m_218; }
     int _00;
     unsigned int m_num;
     c_GAM_fileSend *m_arr;
@@ -361,7 +362,7 @@ public:
     float m_21c;
 };
 
-// STUB: GAME 0x1016d180 max() loads one operand instead of both
+// FUNCTION: GAME 0x1016d180
 void c_GAM_sendQueue::Update(float dt)
 {
     unsigned int i;
@@ -398,7 +399,7 @@ void c_GAM_sendQueue::Update(float dt)
             m_arr[i].m_10 = 3;
         }
     }
-    if (((float)m_214 > m_218 ? (float)m_214 : m_218) * 1.2f > m_21c)
+    if (max((float)m_214, GetRate()) * 1.2f > m_21c)
         m_21c += dt * m_218;
     while (m_10 && m_214 < m_21c) {
         for (i = 0; i < m_num; i++) {

@@ -1426,11 +1426,16 @@ int GAM_100e5da0()
     return g_1071bad4->Func_100110c0();
 }
 
-// GLOBAL: GAME 0x102061b8
-double g_102061b8;
+struct s_GAM_conCmd {
+    char *m_0;
+    int m_4;
+};
+extern s_GAM_conCmd g_10205fa0[];
+extern const s_GAM_conCmd g_101e8838;             // end mark of the table
 
-// STUB: GAME 0x100e6a20 double copied from an .rdata constant
-void GAM_100e6a20() { g_102061b8 = 0.0; }
+// start-up code of the console command table: entry 67 is a copy of the end mark
+// FUNCTION: GAME 0x100e6a20
+void GAM_100e6a20() { g_10205fa0[67] = g_101e8838; }
 
 class c_GAM_e6d40 {
 public:

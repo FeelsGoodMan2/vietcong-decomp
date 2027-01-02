@@ -11,7 +11,7 @@ public:
     c_Vector3() {}
     float x, y, z;
 
-    c_Vector3 Sub(float a, float b, float c) const; // 0x100249b0
+    c_Vector3 Sub(c_Vector3 b) const;               // 0x100249b0
 };
 
 struct s_GAM_mat44 {
@@ -95,7 +95,7 @@ struct s_ED_key15 {
     float m_fov;
     float m_2c;
 
-    s_ED_key15();                                   // 0x100256e0
+    s_ED_key15() {}
 };
 
 struct s_ED_ang15 {
@@ -315,22 +315,84 @@ void c_ED_pairSet::Render(int idx, c_GAM_wnode15 *pos)
     }
 }
 
-// STUB: GAME 0x1002baf0 14.5% inline key/ang getter null checks and stack layout
-int GAM_1002baf0(HWND dlg)
+static __forceinline c_Vector3 V_Sub15(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline void GetAngBase(c_ED_tracks15 *tr, s_ED_ang15 *out)
+{
+    if (out && tr->m_1a4 == 2)
+        *out = tr->m_angBase;
+}
+
+static __forceinline void GetAngCur(c_ED_tracks15 *tr, s_ED_ang15 *out)
+{
+    if (out && tr->m_1a4 == 2)
+        *out = tr->m_angCur;
+}
+
+static __forceinline void GetBase(c_ED_tracks15 *tr, s_ED_key15 *out)
+{
+    if (out)
+        *out = tr->m_base;
+}
+
+static __forceinline void GetCur(c_ED_tracks15 *tr, s_ED_key15 *out)
+{
+    if (out)
+        *out = tr->m_cur;
+}
+
+static __forceinline void KeyDiff(s_ED_key15 *base, s_ED_key15 *cur, s_ED_key15 *rel)
+{
+    if (base && !((rel == NULL) | (cur == NULL))) {
+        rel->m_fov = cur->m_fov - base->m_fov;
+        rel->m_pos = V_Sub15(cur->m_pos, base->m_pos);
+        rel->m_dir = cur->m_dir.Sub(base->m_dir);
+        rel->m_up = cur->m_up.Sub(base->m_up);
+        rel->m_2c = cur->m_2c;
+    }
+}
+
+static __forceinline c_ED_tracks15 *GetSelTracks(HWND dlg)
 {
     int sel = SendDlgItemMessageA(dlg, 0x493, LB_GETCARETINDEX, 0, 0);
     if (sel == -1)
-        return -8;
+        return 0;
 
     int itemData = SendDlgItemMessageA(dlg, 0x493, LB_GETITEMDATA, sel, 0);
-    c_ED_tracks15 *tr = (itemData == -1) ? 0 : (c_ED_tracks15 *)itemData;
+    return (itemData == -1) ? 0 : (c_ED_tracks15 *)itemData;
+}
+
+// FUNCTION: GAME 0x1002baf0
+int GAM_1002baf0(HWND dlg)
+{
+    c_ED_tracks15 *tr = GetSelTracks(dlg);
     if (!tr)
         return -8;
 
     int res;
-    if (tr->m_mode == 1) {
-        s_ED_key15 base, cur, rel;
-        base = tr->m_base;
+    s_ED_ang15 angBase, angCur, angRel;
+    s_ED_key15 base, cur, rel;
+    switch (tr->m_mode) {
+    case 2: {
+        GetAngBase(tr, &angBase);
+        GetAngCur(tr, &angCur);
+        angRel.m_ang = V_Sub15(angCur.m_ang, angBase.m_ang);
+        angRel.m_id = SendDlgItemMessageA(dlg, 0x495, 0x8007, 0, 0);
+        angRel.m_10 = 1.0f;
+        res = tr->AddAng(&angRel, 0);
+        if ((unsigned int)res < 0xffffff00 && res != (int)0x80000001)
+            SendDlgItemMessageA(dlg, 0x495, 0x8008, angRel.m_id, 0);
+        break;
+    }
+    case 1: {
+        GetBase(tr, &base);
         if (g_10224350) {
             cur.m_id = tr->m_cur.m_id;
             s_ED_camData15 *cam = g_1077748c->GetCamData();
@@ -339,17 +401,9 @@ int GAM_1002baf0(HWND dlg)
             cur.m_dir = cam->dir;
             cur.m_up = cam->up;
         } else {
-            cur = tr->m_cur;
+            GetCur(tr, &cur);
         }
-
-        rel.m_fov = cur.m_fov - base.m_fov;
-        rel.m_pos.x = cur.m_pos.x - base.m_pos.x;
-        rel.m_pos.y = cur.m_pos.y - base.m_pos.y;
-        rel.m_pos.z = cur.m_pos.z - base.m_pos.z;
-        rel.m_dir = cur.m_dir.Sub(base.m_dir.x, base.m_dir.y, base.m_dir.z);
-        rel.m_up = cur.m_up.Sub(base.m_up.x, base.m_up.y, base.m_up.z);
-        rel.m_2c = cur.m_2c;
-
+        KeyDiff(&base, &cur, &rel);
         rel.m_id = SendDlgItemMessageA(dlg, 0x495, 0x8007, 0, 0);
         rel.m_2c = 1.0f;
         res = tr->AddKey(&rel, 0);
@@ -357,25 +411,9 @@ int GAM_1002baf0(HWND dlg)
             SendDlgItemMessageA(dlg, 0x495, 0x8008, cur.m_id, 0);
             tr->m_190 = rel.m_id;
         }
-        return res;
-    } else if (tr->m_mode == 2) {
-        s_ED_ang15 base, cur, rel;
-        if (tr->m_1a4 == 2)
-            base = tr->m_angBase;
-        if (tr->m_1a4 == 2)
-            cur = tr->m_angCur;
-
-        rel.m_ang.x = cur.m_ang.x - base.m_ang.x;
-        rel.m_ang.y = cur.m_ang.y - base.m_ang.y;
-        rel.m_ang.z = cur.m_ang.z - base.m_ang.z;
-        rel.m_id = SendDlgItemMessageA(dlg, 0x495, 0x8007, 0, 0);
-        rel.m_10 = 1.0f;
-        res = tr->AddAng(&rel, 0);
-        if ((unsigned int)res < 0xffffff00 && res != (int)0x80000001)
-            SendDlgItemMessageA(dlg, 0x495, 0x8008, rel.m_id, 0);
-        return res;
+        break;
     }
-
+    }
     return res;
 }
 

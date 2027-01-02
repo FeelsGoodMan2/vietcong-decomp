@@ -242,14 +242,16 @@ public:
     int GetFollowPos(c_GAM_player *p, c_Vector3 *out);
 };
 
-// STUB: GAME 0x100c5e50 stack slots of the vector temporaries
+// FUNCTION: GAME 0x100c5e50
 int c_GAM_e920Tab::GetFollowPos(c_GAM_player *p, c_Vector3 *out)
 {
     if (!p->m_10)
         return 0;
-    if (m_19c[p->m_8].m_19c <= p->m_c)
+    int side = p->m_8;
+    unsigned int group = p->m_c;
+    if (m_19c[side].m_19c <= group)
         return 0;
-    s_GAM_followGrp *g = &m_19c[p->m_8].m_1a0[p->m_c];
+    s_GAM_followGrp *g = &m_19c[side].m_1a0[group];
     g->Regroup();
     c_GAM_player *lead = g->m_14;
     if (!lead)
@@ -259,27 +261,31 @@ int c_GAM_e920Tab::GetFollowPos(c_GAM_player *p, c_Vector3 *out)
         out->z += 0.01f;
         return 1;
     }
-    s_GAM_followPt *pt = g->m_748 < g->m_744 ? (s_GAM_followPt *)((char *)g + 0x348) + g->m_748 : 0;
+    s_GAM_followPt *pt = g->m_748 < g->m_744 ? (s_GAM_followPt *)g->_348 + g->m_748 : 0;
     if (!pt)
         return 0;
     for (unsigned int i = 0; i < g->m_c; i++) {
         if (!g->m_10[i]->Is_2d0_08_NotPositive()) {
-            c_Vector3 q = g->m_10[i]->Get_d0();
+            c_GAM_player *pl = g->m_10[i];
+            c_Vector3 q;
+            q = pl->Get_d0();
             c_Vector3 *a = p->GetPos();
-            c_Vector3 d;
-            d.x = a->x - q.x;
-            d.y = a->y - q.y;
-            d.z = a->z - q.z;
-            if (g->m_1c < d.x * d.x + d.y * d.y + d.z * d.z) {
-                if (!p->m_678->_00[0x170 / 4])
+            float dx = a->x - q.x;
+            float dy = a->y - q.y;
+            float dz = a->z - q.z;
+            if (g->m_1c < dx * dx + dy * dy + dz * dz) {
+                s_GAM_hidAi *ai = p->m_678;
+                if (!ai->_00[0x170 / 4])
                     p->m_c8 |= 0x40;
                 return 0;
             }
         }
     }
-    if (g->m_748 < g->m_744)
-        *out = ((s_GAM_followPt *)((char *)g + 0x348))[g->m_748].m_0;
-    p->m_c8 &= ~0x40;
+    if (g->m_748 < g->m_744) {
+        pt = (s_GAM_followPt *)g->_348 + g->m_748;
+        *out = pt->m_0;
+    }
     p->m_6ec = 1;
+    p->m_c8 &= ~0x40;
     return 1;
 }

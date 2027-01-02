@@ -259,7 +259,25 @@ static __forceinline void SND_PickSpeakers(ulong x)
     }
 }
 
-// STUB: LOGS 0x10119f30 written from the disassembly
+// opens the profiling section that LOG_10130f40(id) closes; both are empty and were folded to one address
+void LOG_10130f40_a(int id, char *name); // 0x10130f40
+
+static __forceinline int SND_ApplySpeakers(ulong n)
+{
+    ulong cfg;
+    switch (n) {
+    case 1: cfg = DSSPEAKER_HEADPHONE; break;
+    case 3: cfg = DSSPEAKER_QUAD; break;
+    case 2: cfg = DSSPEAKER_STEREO; break;
+    case 4: cfg = 6; break;
+    default: return 0;
+    }
+    if (g_10ff8764->SetSpeakerConfig(cfg) < 0)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: LOGS 0x10119f30
 int SNDS_Init(s_SNDS_InitData *data)
 {
     g_10ff7ea0 = data->m_key - 0x4128743;
@@ -267,12 +285,13 @@ int SNDS_Init(s_SNDS_InitData *data)
         LG(1, "!SNDS_Init: SoundSystem has been already initialized");
         return 0;
     }
-    for (int i = 0; i < 4; i++) {
-        char buf[0x90];
-        float v;
-        LOG_10130d00(buf, WTXT_Get(i + 0x1b4e));
+    DWORD spk;
+    float v;
+    char buf[20];
+    for (unsigned int i = 1; i < 5; i++) {
+        LOG_10130d00(buf, WTXT_Get(i + 0x1b4d));
         if (!LOG_10130830(&v, buf))
-            g_10181834[i] = v;
+            g_10181834[i - 1] = v;
     }
     if (!g_10ff8a70) {
         s_SNDS_SoundCapability cap;
@@ -312,7 +331,7 @@ int SNDS_Init(s_SNDS_InitData *data)
     g_10ff8798 = 1;
     LOG_10130670(&g_10ff89d0, 0x48);
     LOG_10130670(g_10ff80b0, sizeof(g_10ff80b0));
-    LOG_10130f40(0x77880000, "SNDS");
+    LOG_10130f40_a(0x77880000, "SNDS");
     if (!LOG_101148e0(data->m_hwnd, &data->m_fmt))
         return 0;
     if (!LOG_101105f0()) {
@@ -320,7 +339,6 @@ int SNDS_Init(s_SNDS_InitData *data)
         goto fail;
     }
     {
-        DWORD spk;
         g_10ff80ac = 2;
         if (g_10ff8764->GetSpeakerConfig(&spk) >= 0) {
             switch (DSSPEAKER_CONFIG(spk)) {
@@ -334,14 +352,7 @@ int SNDS_Init(s_SNDS_InitData *data)
             if (g_10ff8764->GetSpeakerConfig(&spk) >= 0)
                 SND_PickSpeakers(spk);
         } else {
-            HRESULT hr = -1;
-            switch (g_10ff86f0) {
-            case 1: hr = g_10ff8764->SetSpeakerConfig(DSSPEAKER_HEADPHONE); break;
-            case 3: hr = g_10ff8764->SetSpeakerConfig(DSSPEAKER_QUAD); break;
-            case 2: hr = g_10ff8764->SetSpeakerConfig(DSSPEAKER_STEREO); break;
-            case 4: hr = g_10ff8764->SetSpeakerConfig(6); break;
-            }
-            if (hr < 0 && g_10ff8764->GetSpeakerConfig(&spk) >= 0)
+            if (!SND_ApplySpeakers(g_10ff86f0) && g_10ff8764->GetSpeakerConfig(&spk) >= 0)
                 SND_PickSpeakers(spk);
         }
         g_10ff8760 = g_10181804[2];
@@ -391,11 +402,8 @@ int SNDS_Init(s_SNDS_InitData *data)
     g_10ff80e4 = data->m_voices;
     g_10ff80a4 = 0;
     g_10ff80a8 = 0;
-    {
-        ulong t = LOG_10130d40();
-        g_10ff80e0 = t;
-        g_10ff8780 = t;
-    }
+    g_10ff80e0 = LOG_10130d40();
+    g_10ff8780 = g_10ff80e0;
     g_10ff8a6c = 1;
     if (g_10ff8178) {
         s_SNDS_PlayerInit init;
@@ -417,14 +425,15 @@ int SNDS_Init(s_SNDS_InitData *data)
     {
         s_SNDS_DebugInfo di;
         SNDS_Debug_GetInfo(&di, 0);
-        ulong n = 0;
+        ulong n;
         if (di.m_08 > 2 && !g_10ff8190) {
             n = di.m_08 - 1;
             if (g_10ff8188)
                 n--;
             if (n > g_10ff8184)
                 n = g_10ff8184;
-        }
+        } else
+            n = 0;
         g_10ff80a0 = n;
     }
     return 1;

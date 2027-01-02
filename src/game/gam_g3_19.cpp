@@ -52,7 +52,7 @@ struct st_img_imageinfo {
     unsigned int m_h;                               // +0x08
     int _0c[4];
     unsigned int m_mips;                            // +0x1c
-    int _20[2];
+    int _20;
 };
 
 struct s_ED_quadVtx19 {
@@ -451,7 +451,17 @@ static inline void ED_FreeTree19(s_ED_tree *n)
     }
 }
 
-// STUB: GAME 0x100969e0 49.9% frame 0x130 vs 0x12c and aspect ratio float conversion
+static __forceinline void ED_FreeItem19(s_ED_ddsItem19 *it)
+{
+    if (it->m_path) {
+        HeapFree(g_1077774c, 0, it->m_path);
+        it->m_path = 0;
+    }
+    if (it)
+        HeapFree(g_1077774c, 0, it);
+}
+
+// FUNCTION: GAME 0x100969e0
 BOOL CALLBACK ED_CbfDdsDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
 {
     RECT rc;
@@ -506,14 +516,14 @@ BOOL CALLBACK ED_CbfDdsDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
                 FillRect(dc, &rc, (HBRUSH)GetStockObject(DKGRAY_BRUSH));
 
                 if (info.m_w > info.m_h)
-                    rc.bottom = (int)(((double)info.m_h / (double)(int)info.m_w) * rc.bottom);
+                    rc.bottom = (int)(((float)info.m_h / (float)info.m_w) * rc.bottom);
                 else if (info.m_w < info.m_h)
-                    rc.right = (int)(((double)info.m_w / (double)(int)info.m_h) * rc.right);
+                    rc.right = (int)(((float)info.m_w / (float)info.m_h) * rc.right);
 
-                v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = 0.0f; v[0].rhw = 1.0f; v[0].col = 0xffffffff; v[0].u = 0.0f; v[0].v = 0.0f;
-                v[1].x = (float)rc.right; v[1].y = 0.0f; v[1].z = 0.0f; v[1].rhw = 1.0f; v[1].col = 0xffffffff; v[1].u = 1.0f; v[1].v = 0.0f;
-                v[2].x = (float)rc.right; v[2].y = (float)rc.bottom; v[2].z = 0.0f; v[2].rhw = 1.0f; v[2].col = 0xffffffff; v[2].u = 1.0f; v[2].v = 1.0f;
-                v[3].x = 0.0f; v[3].y = (float)rc.bottom; v[3].z = 0.0f; v[3].rhw = 1.0f; v[3].col = 0xffffffff; v[3].u = 0.0f; v[3].v = 1.0f;
+                v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = 0.0f; v[0].rhw = 1.0f; v[0].u = 0.0f; v[0].v = 0.0f; v[0].col = 0xffffffff;
+                v[1].x = (float)rc.right; v[1].y = 0.0f; v[1].z = 0.0f; v[1].rhw = 1.0f; v[1].u = 1.0f; v[1].v = 0.0f; v[1].col = 0xffffffff;
+                v[2].x = (float)rc.right; v[2].y = (float)rc.bottom; v[2].z = 0.0f; v[2].rhw = 1.0f; v[2].u = 1.0f; v[2].v = 1.0f; v[2].col = 0xffffffff;
+                v[3].x = 0.0f; v[3].y = (float)rc.bottom; v[3].z = 0.0f; v[3].rhw = 1.0f; v[3].u = 0.0f; v[3].v = 1.0f; v[3].col = 0xffffffff;
 
                 TREE_GetPath(GetDlgItem(dlg, 0x4fc), g_102536e4, g_1039378c, 0);
                 void *tex = g_1077748c->LoadTex(g_1039378c, 0, 0);
@@ -540,52 +550,52 @@ BOOL CALLBACK ED_CbfDdsDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
         }
         break;
     case WM_NOTIFY:
-        {
-            NMHDR *nm = (NMHDR *)lp;
-            if (nm->code == TVN_SELCHANGEDA) {
-                NMTREEVIEWA *ntv = (NMTREEVIEWA *)lp;
-                g_102536e4 = ntv->itemNew.hItem;
-                tvi.mask = TVIF_TEXT | TVIF_CHILDREN;
-                tvi.hItem = g_102536e4;
-                tvi.pszText = g_1039378c;
-                tvi.cchTextMax = 0xff;
-                SendMessageA(GetDlgItem(dlg, 0x4fc), TVM_GETITEMA, 0, (LPARAM)&tvi);
-                if (tvi.cChildren > 0)
-                    g_102536e4 = 0;
-                InvalidateRect(GetDlgItem(dlg, 0x40c), 0, FALSE);
-            } else if (nm->code == NM_DBLCLK) {
-                if (!g_102536e4) break;
-                TREE_GetPath(GetDlgItem(dlg, 0x4fc), g_102536e4, g_1039378c, 0);
-                s_ED_ddsItem19 *p = g_103952cc;
-                while (p) {
-                    if (!_stricmp(p->m_path, g_1039378c))
-                        break;
-                    p = p->m_next;
-                }
-                if (p) break;
-
-                int lbIdx = SendDlgItemMessageA(dlg, 0x53c, LB_ADDSTRING, 0, (LPARAM)g_1039378c);
-                HTREEITEM hIt = g_102536e4;
-                s_ED_ddsItem19 *it = (s_ED_ddsItem19 *)HeapAlloc(g_1077774c, 0, sizeof(s_ED_ddsItem19));
-                if (it) {
-                    it->m_path = (char *)HeapAlloc(g_1077774c, 0, strlen(g_1039378c) + 1);
-                    if (!it->m_path) {
-                        HeapFree(g_1077774c, 0, it);
-                        it = 0;
-                    } else {
-                        strcpy(it->m_path, g_1039378c);
-                        it->m_lbIdx = lbIdx;
-                        it->m_hItem = hIt;
-                        it->m_next = 0;
-                        it->m_prev = 0;
-                    }
-                }
-                it->m_next = g_103952cc;
-                it->m_prev = 0;
-                if (g_103952cc)
-                    g_103952cc->m_prev = it;
-                g_103952cc = it;
+        switch (((NMHDR *)lp)->code) {
+        case NM_DBLCLK: {
+            if (!g_102536e4) break;
+            TREE_GetPath(GetDlgItem(dlg, 0x4fc), g_102536e4, g_1039378c, 0);
+            s_ED_ddsItem19 *p = g_103952cc;
+            while (p) {
+                if (!_stricmp(p->m_path, g_1039378c))
+                    break;
+                p = p->m_next;
             }
+            if (p) break;
+
+            int lbIdx = SendDlgItemMessageA(dlg, 0x53c, LB_ADDSTRING, 0, (LPARAM)g_1039378c);
+            HTREEITEM hIt = g_102536e4;
+            s_ED_ddsItem19 *it = (s_ED_ddsItem19 *)HeapAlloc(g_1077774c, 0, sizeof(s_ED_ddsItem19));
+            if (it) {
+                it->m_path = (char *)HeapAlloc(g_1077774c, 0, strlen(g_1039378c) + 1);
+                if (!it->m_path) {
+                    HeapFree(g_1077774c, 0, it);
+                    it = 0;
+                } else {
+                    strcpy(it->m_path, g_1039378c);
+                    it->m_lbIdx = lbIdx;
+                    it->m_hItem = hIt;
+                    it->m_next = 0;
+                    it->m_prev = 0;
+                }
+            }
+            it->m_next = g_103952cc;
+            it->m_prev = 0;
+            if (g_103952cc)
+                g_103952cc->m_prev = it;
+            g_103952cc = it;
+            break;
+        }
+        case TVN_SELCHANGEDA:
+            g_102536e4 = ((NMTREEVIEWA *)lp)->itemNew.hItem;
+            tvi.hItem = g_102536e4;
+            tvi.mask = TVIF_TEXT | TVIF_CHILDREN;
+            tvi.pszText = g_1039378c;
+            tvi.cchTextMax = 0xff;
+            SendMessageA(GetDlgItem(dlg, 0x4fc), TVM_GETITEMA, 0, (LPARAM)&tvi);
+            if (tvi.cChildren > 0)
+                g_102536e4 = 0;
+            InvalidateRect(GetDlgItem(dlg, 0x40c), 0, FALSE);
+            break;
         }
         break;
     case WM_COMMAND:
@@ -597,15 +607,10 @@ BOOL CALLBACK ED_CbfDdsDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
         case IDCANCEL:
             while (g_103952cc) {
                 s_ED_ddsItem19 *it = g_103952cc;
-                g_103952cc = it->m_next;
-                if (it->m_path) {
-                    HeapFree(g_1077774c, 0, it->m_path);
-                    it->m_path = 0;
-                }
-                if (it)
-                    HeapFree(g_1077774c, 0, it);
+                g_103952cc = g_103952cc->m_next;
+                ED_FreeItem19(it);
             }
-            *g_1054ef70 = 0;
+            *g_1054ef70 = g_103952cc;
             EndDialog(dlg, 0);
             break;
         case 0x53c:
@@ -626,11 +631,7 @@ BOOL CALLBACK ED_CbfDdsDlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
                         g_102536e4 = 0;
                         InvalidateRect(GetDlgItem(dlg, 0x40c), 0, FALSE);
                     }
-                    if (p->m_path) {
-                        HeapFree(g_1077774c, 0, p->m_path);
-                        p->m_path = 0;
-                    }
-                    HeapFree(g_1077774c, 0, p);
+                    ED_FreeItem19(p);
                 }
             } else {
                 int sel = SendDlgItemMessageA(dlg, 0x53c, LB_GETCARETINDEX, 0, 0);
