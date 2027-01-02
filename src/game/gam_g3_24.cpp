@@ -171,21 +171,44 @@ static inline void WBufGrowAppend24(const void *data, unsigned int len)
     g_102536e8 += len;
 }
 
-// STUB: GAME 0x1007fb90 frame 0x14 vs 0x10 and inline append register choice
-void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
+static __forceinline void WBufBegin24(int id)
 {
-    int chunkId = 1;
     if (g_102536e8) {
         COM_message("ED_SCN2_Save_BeginB error");
         g_102536e8 = 0;
     }
-    GAM_WBuf_Append(&chunkId, 4);
-    GAM_WBuf_Append(&chunkId, 4);
+    GAM_WBuf_Append(&id, 4);
+    GAM_WBuf_Append(&id, 4);
+}
+
+static __forceinline void WBufFlush24(FILE *f)
+{
+    *(unsigned int *)(g_1022fc68 + 4) = g_102536e8;
+    fwrite_safe(g_1022fc68, 1, g_102536e8, f);
+    g_102536e8 = 0;
+}
+
+static __forceinline unsigned int WNodeFlags24(s_ED_wnode24 *w)
+{
+    return w->m_flags;
+}
+
+static __forceinline float WNodeRadius24(s_ED_wnode24 *w)
+{
+    return w->m_58;
+}
+
+// FUNCTION: GAME 0x1007fb90
+void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
+{
+    unsigned int cnt;
+    unsigned int i;
+
+    WBufBegin24(1);
 
     WBufGrowAppend24(&n->m_type, 4);
 
-    unsigned int cnt = 0;
-    unsigned int i;
+    cnt = 0;
     for (i = 0; i < n->m_nChildren; i++) {
         if (!(n->m_children[i]->m_flags & 8))
             cnt++;
@@ -204,26 +227,22 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
     WBufGrowAppend24(&n->m_5c, 4);
     WBufGrowAppend24(n->m_50, 8);
 
-    unsigned int nameLen = strlen(n->m_name);
-    unsigned char nameLenB = (unsigned char)nameLen;
-    WBufGrowAppend24(&nameLenB, 1);
-    WBufGrowAppend24(n->m_name, nameLen);
+    cnt = strlen(n->m_name);
+    WBufGrowAppend24(&cnt, 1);
+    WBufGrowAppend24(n->m_name, cnt);
 
-    *(unsigned int *)(g_1022fc68 + 4) = g_102536e8;
-    fwrite_safe(g_1022fc68, 1, g_102536e8, f);
-    g_102536e8 = 0;
+    WBufFlush24(f);
 
     if (n->m_wnode) {
         if (!n->m_wnode->m_trs) {
             COM_message("ED_SCN2_Save_Nod: ->pos is static!");
             return;
         }
-        chunkId = 2;
-        GAM_WBuf_Append(&chunkId, 4);
-        GAM_WBuf_Append(&chunkId, 4);
+        WBufBegin24(2);
 
-        WBufGrowAppend24(&n->m_wnode->m_flags, 4);
-        float f58 = n->m_wnode->m_58;
+        unsigned int fl = WNodeFlags24(n->m_wnode);
+        WBufGrowAppend24(&fl, 4);
+        float f58 = WNodeRadius24(n->m_wnode);
         WBufGrowAppend24(&f58, 4);
         c_Vector3 v4c = n->m_wnode->m_4c;
         WBufGrowAppend24(&v4c, 12);
@@ -237,9 +256,7 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
         GAM_WBuf_Append(&t->scale.y, 4);
         GAM_WBuf_Append(&t->scale.z, 4);
 
-        *(unsigned int *)(g_1022fc68 + 4) = g_102536e8;
-        fwrite_safe(g_1022fc68, 1, g_102536e8, f);
-        g_102536e8 = 0;
+        WBufFlush24(f);
     }
 
     switch (n->m_type) {
@@ -255,9 +272,12 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
         ED_SCN2_SaveC(n->m_80, f);
         break;
     case 0x0f:
-        GAM_WBuf_Begin(0xd);
-        GAM_WBuf_Append((char *)n->m_80 + 4, 4);
-        GAM_FlushWBuf(f);
+        {
+            char *d = (char *)n->m_80;
+            GAM_WBuf_Begin(0xd);
+            GAM_WBuf_Append(d + 4, 4);
+            GAM_FlushWBuf(f);
+        }
         break;
     case 0x12:
         ED_SCN2_SaveIds(n->m_80, f);
@@ -268,15 +288,6 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
         switch (n->m_type) {
         case 0x07:
             ED_SCN2_SaveLight(n->m_80, f);
-            break;
-        case 0x08:
-            ED_SCN2_Save5(n->m_80, f);
-            break;
-        case 0x09:
-            ED_SCN2_SaveWP((unsigned short)(int)n->m_80, f);
-            break;
-        case 0x0a:
-            ED_SCN2_Save9(n->m_80, f);
             break;
         case 0x10:
             {
@@ -294,6 +305,11 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
                 GAM_FlushWBuf(f);
             }
             break;
+        case 0x13:
+            GAM_WBuf_Begin(0x17);
+            GAM_WBuf_Append(n->m_80, 4);
+            GAM_FlushWBuf(f);
+            break;
         case 0x11:
             {
                 unsigned long col = COM_REN_GetBackgroudFogColor();
@@ -302,16 +318,23 @@ void ED_SaveNodes(s_ED_nod24 *n, FILE *f)
                 GAM_FlushWBuf(f);
             }
             break;
-        case 0x13:
-            GAM_WBuf_Begin(0x17);
-            GAM_WBuf_Append(n->m_80, 4);
-            GAM_FlushWBuf(f);
+        case 0x08:
+            ED_SCN2_Save5(n->m_80, f);
+            break;
+        case 0x09:
+            ED_SCN2_SaveWP((unsigned short)(int)n->m_80, f);
             break;
         case 0x101:
-            GAM_WBuf_Begin(7);
-            GAM_WBuf_Append(n->m_80, 4);
-            GAM_FlushWBuf(f);
-            ED_SaveChunk8((char *)n->m_80, f);
+            {
+                char *d = (char *)n->m_80;
+                GAM_WBuf_Begin(7);
+                GAM_WBuf_Append(d, 4);
+                GAM_FlushWBuf(f);
+                ED_SaveChunk8((char *)n->m_80, f);
+            }
+            break;
+        case 0x0a:
+            ED_SCN2_Save9(n->m_80, f);
             break;
         case 0x102:
             ED_SCN2_SaveRec(n->m_80, f);

@@ -1163,11 +1163,17 @@ int SC_P_GetActive(s_SC_plHandle *h)
     return 0;
 }
 
-// STUB: GAME 0x101bbba0 load scheduling
-void SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, int a, int b)
+class c_GAM_ai {
+public:
+    int CanSee(c_GAM_player *o, float dist, int need); // 0x101a5b20
+};
+
+// FUNCTION: GAME 0x101bbba0
+int SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, float dist, int need)
 {
-    s_GAM_PL_678 *ai = h->m_pl->m_678;
-    ai->Func_101a5b20(other->m_pl, a, b);
+    c_GAM_player *pl = h->m_pl;
+    c_GAM_ai *ai = (c_GAM_ai *)pl->m_678;
+    return ai->CanSee(other->m_pl, dist, need);
 }
 
 // FUNCTION: GAME 0x101bad30

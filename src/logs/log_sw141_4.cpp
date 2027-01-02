@@ -145,7 +145,62 @@ struct s_RenDummy {
 extern HANDLE g_110cb9f0;
 extern c_RenDev *g_1036f8a0;
 
-// STUB: LOGS 0x1000e240 register allocation of the vertex copy, Euler argument order
+static __forceinline void PosEuler(c_Matrix *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
+{
+    float cx = (float)cos(rx);
+    float cy = (float)cos(ry);
+    float cz = (float)cos(rz);
+    float nx = (float)sin(rx);
+    float ny = (float)sin(ry);
+    float nz = (float)sin(rz);
+    m->m[0] = cz * cy * sx;
+    m->m[1] = -nz * cy * sx;
+    m->m[2] = ny * sx;
+    m->m[3] = 0;
+    m->m[4] = ny * nx * cz * sy + nz * cx * sy;
+    m->m[5] = cz * cx * sy - nz * ny * nx * sy;
+    m->m[6] = -nx * cy * sy;
+    m->m[7] = 0;
+    m->m[8] = nz * nx * sz - ny * cz * cx * sz;
+    m->m[9] = nz * ny * cx * sz + nx * cz * sz;
+    m->m[10] = cy * cx * sz;
+    m->m[11] = 0;
+    m->m[12] = px;
+    m->m[13] = py;
+    m->m[14] = pz;
+    m->m[15] = 1.0f;
+}
+
+// inlined copy of c_POS::GetMatrix (0x100087b0)
+static __forceinline c_Matrix *PosUpdate(c_POS *p)
+{
+    if (!(p->m_flags & 2) && ((p->m_flags & 4) || (p->m_parent && p->m_parent->IsFlag4()))) {
+        for (unsigned int i = 0; i < p->m_nLink; i++)
+            *p->m_link[i] |= 4;
+        p->m_flags &= ~4;
+        s_POS_move *mv;
+        if (p->m_parent) {
+            mv = p->m_move;
+            if (mv) {
+                c_Matrix t;
+                PosEuler(&t, mv->m_rot.x, mv->m_rot.y, mv->m_rot.z, mv->m_scale.x, mv->m_scale.y, mv->m_scale.z,
+                    mv->m_pos.x, mv->m_pos.y, mv->m_pos.z);
+                p->m_mat = LOG_10005920(p->m_parent->GetMatrix(), t);
+            } else
+                p->m_mat = LOG_10005920(p->m_parent->GetMatrix(), *p->m_68);
+        } else {
+            mv = p->m_move;
+            if (mv)
+                LOG_10006b60(&p->m_mat, mv->m_rot.x, mv->m_rot.y, mv->m_rot.z, mv->m_scale.x, mv->m_scale.y, mv->m_scale.z,
+                    mv->m_pos.x, mv->m_pos.y, mv->m_pos.z);
+            else
+                p->m_mat = *p->m_68;
+        }
+    }
+    return &p->m_mat;
+}
+
+// FUNCTION: LOGS 0x1000e240
 void LOG_1000e240(s_RenDummy *d)
 {
     s_NodFaces *f = d->m_nod->m_faces;
@@ -154,25 +209,26 @@ void LOG_1000e240(s_RenDummy *d)
         if (v) {
             int a = d->m_14;
             unsigned long col = d->m_col;
-            s_DrawVert *p = v;
+            int k = 0;
             for (int i = 0; i < f->m_n; i++) {
-                p->x = f->m_f[i].m_v[0].x;
-                p->y = f->m_f[i].m_v[0].y;
-                p->z = f->m_f[i].m_v[0].z;
-                p->col = col;
-                p++;
-                p->x = f->m_f[i].m_v[1].x;
-                p->y = f->m_f[i].m_v[1].y;
-                p->z = f->m_f[i].m_v[1].z;
-                p->col = col;
-                p++;
-                p->x = f->m_f[i].m_v[2].x;
-                p->y = f->m_f[i].m_v[2].y;
-                p->z = f->m_f[i].m_v[2].z;
-                p->col = col;
-                p++;
+                v[k].x = f->m_f[i].m_v[0].x;
+                v[k].y = f->m_f[i].m_v[0].y;
+                v[k].z = f->m_f[i].m_v[0].z;
+                v[k].col = col;
+                k++;
+                v[k].x = f->m_f[i].m_v[1].x;
+                v[k].y = f->m_f[i].m_v[1].y;
+                v[k].z = f->m_f[i].m_v[1].z;
+                v[k].col = col;
+                k++;
+                v[k].x = f->m_f[i].m_v[2].x;
+                v[k].y = f->m_f[i].m_v[2].y;
+                v[k].z = f->m_f[i].m_v[2].z;
+                v[k].col = col;
+                k++;
             }
-            g_1036f8a0->SetWorld(d->m_nod->m_pos->Update());
+            c_POS *pos = d->m_nod->m_pos;
+            g_1036f8a0->SetWorld(PosUpdate(pos));
             int oldA = g_1036f8a0->GetA();
             int cull = g_1036f8a0->GetCull();
             g_1036f8a0->SetA(a);

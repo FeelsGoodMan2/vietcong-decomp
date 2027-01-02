@@ -951,12 +951,11 @@ c_BES_BarAnim *COM_BarAnim_Get(unsigned long i)
     return g_110c9c9c[i].m_bar;
 }
 
-// STUB: LOGS 0x101351d0 xor/mov order of rep stosd
+// FUNCTION: LOGS 0x101351d0
 void COM_WpsClear()
 {
-    for (int i = 0; i < 2501 * 14; i++)
-        ((int *)g_110a6508)[i] = 0;
     g_110a5138 = 0;
+    memset(g_110a6508, 0, 2501 * sizeof(c_COM_WP));
 }
 
 // FUNCTION: LOGS 0x101351f0

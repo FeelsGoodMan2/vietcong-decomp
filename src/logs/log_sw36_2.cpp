@@ -217,9 +217,66 @@ void LOG_10006b60(c_Matrix *m, float rx, float ry, float rz, float sx, float sy,
     m->m[10] = cy * cx * sz;
 }
 
-// STUB: LOGS 0x100087b0 x87 order and scheduling in the inlined Euler matrix
+static __forceinline void PosEuler(c_Matrix *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
+{
+    float cx = (float)cos(rx);
+    float cy = (float)cos(ry);
+    float cz = (float)cos(rz);
+    float nx = (float)sin(rx);
+    float ny = (float)sin(ry);
+    float nz = (float)sin(rz);
+    m->m[0] = cz * cy * sx;
+    m->m[1] = -nz * cy * sx;
+    m->m[2] = ny * sx;
+    m->m[3] = 0;
+    m->m[4] = ny * nx * cz * sy + nz * cx * sy;
+    m->m[5] = cz * cx * sy - nz * ny * nx * sy;
+    m->m[6] = -nx * cy * sy;
+    m->m[7] = 0;
+    m->m[8] = nz * nx * sz - ny * cz * cx * sz;
+    m->m[9] = nz * ny * cx * sz + nx * cz * sz;
+    m->m[10] = cy * cx * sz;
+    m->m[11] = 0;
+    m->m[12] = px;
+    m->m[13] = py;
+    m->m[14] = pz;
+    m->m[15] = 1.0f;
+}
+
+static __forceinline void PosLocal(c_Matrix *m, s_POS_move *mv)
+{
+    PosEuler(m, mv->m_rot.x, mv->m_rot.y, mv->m_rot.z, mv->m_scale.x, mv->m_scale.y, mv->m_scale.z,
+        mv->m_pos.x, mv->m_pos.y, mv->m_pos.z);
+}
+
+static __forceinline int PosDirty(c_POS *p)
+{
+    return (p->m_flags & 2) ? 0 : (p->m_flags & 4) ? 1 : p->m_parent ? p->m_parent->IsFlag4() : 0;
+}
+
+// FUNCTION: LOGS 0x100087b0
 c_Matrix c_POS::GetMatrix()
 {
-    Update();
+    if (PosDirty(this)) {
+        for (unsigned int i = 0; i < m_nLink; i++)
+            *m_link[i] |= 4;
+        m_flags &= ~4;
+        s_POS_move *mv;
+        if (m_parent) {
+            mv = m_move;
+            if (mv) {
+                c_Matrix t;
+                PosLocal(&t, mv);
+                m_mat = LOG_10005920(m_parent->GetMatrix(), t);
+            } else
+                m_mat = LOG_10005920(m_parent->GetMatrix(), *m_68);
+        } else {
+            mv = m_move;
+            if (mv)
+                PosLocal(&m_mat, mv);
+            else
+                m_mat = *m_68;
+        }
+    }
     return m_mat;
 }

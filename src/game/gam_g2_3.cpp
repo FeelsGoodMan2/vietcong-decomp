@@ -96,17 +96,15 @@ void c_GAM_c84d0::Func_100c84d0()
     m_728 = 0;
 }
 
-// STUB: GAME 0x100c9530 dead stack store scheduled before loop increment
+// FUNCTION: GAME 0x100c9530
 void GAM_100c9530()
 {
-    volatile unsigned int x;
-    int n = 10;
-    s_GAM_nat82 *p = g_106ae08c;
-    do {
-        unsigned int v = p->m_0;
-        p++;
-        x = v;
-    } while (--n);
+    s_GAM_nat82 *g = g_106ae08c;
+    for (int i = 0; i < 10; i++, g++) {
+        unsigned int n = g->m_0;
+        while (n > 0)
+            n--;
+    }
 }
 
 // FUNCTION: GAME 0x100cb7e0
