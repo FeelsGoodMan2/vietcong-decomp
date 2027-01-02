@@ -118,93 +118,92 @@ float c_SC_anim4b8::Func_101b0520(char *name, c_ske_stream *s, int b, int c)
     return (float)(s->m_0->m_c - 1) / s->m_0->m_8;
 }
 
-struct s_ED_mat { float m[4][4]; };
-struct s_GAM_matrix { float m[16]; };
-struct s_GAM_mat44 { float m[16]; };
+struct s_GAM_mat44 {
+    s_GAM_mat44() {}
+    s_GAM_mat44(const s_GAM_mat44 &o) { memcpy(this, &o, sizeof(*this)); }
+    float m[4][4];
+};
 s_GAM_mat44 GAM_MatMul(s_GAM_mat44 a, s_GAM_mat44 b); // 0x10033250
-void ED_MatFromAngles(s_ED_mat *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz); // 0x1003a520
-class c_GAM_tree {
-public:
-    int IsHidden();                                 // 0x100332c0
-};
-class c_GAM_wnode {
-public:
-    void GetWorld(s_GAM_matrix *m);                 // 0x10032ee0
-};
+void ED_MatFromAngles(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz); // 0x1003a520
 struct s_GAM_prs {
     float tx, ty, tz;
     float rx, ry, rz;
     float sx, sy, sz;
 };
-struct s_GAM_nodeW {
-    void *m_0;                                      // parent
-    unsigned int m_4;
-    int **m_8;
-    s_GAM_mat44 m_c;                                // +0xc
-    int _4c[4];
-    s_GAM_prs *m_5c;                                // +0x5c
-    int _60;
-    unsigned int m_64;                              // +0x64
-    s_GAM_mat44 *m_68;
-};
-struct s_GAM_nodeRef { int m_0; s_GAM_nodeW *m_4; };
-
-__forceinline void ED_MatFromAnglesI(s_ED_mat *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz)
+// inline copy of 0x1003a520
+__forceinline void ED_MatFromAnglesI(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz)
 {
     float cx = (float)cos(rx);
-    m->m[0][3] = 0;
-    m->m[1][3] = 0;
-    m->m[2][3] = 0;
-    m->m[3][0] = tx;
-    m->m[3][1] = ty;
-    m->m[3][2] = tz;
-    m->m[3][3] = 1.0f;
     float cy = (float)cos(ry);
     float cz = (float)cos(rz);
     float nx = (float)sin(rx);
     float ny = (float)sin(ry);
     float nz = (float)sin(rz);
     m->m[0][0] = cz * cy * sx;
-    m->m[0][1] = -(nz * cy * sx);
+    m->m[0][1] = -nz * cy * sx;
     m->m[0][2] = ny * sx;
-    m->m[1][0] = (ny * nx * cz + nz * cx) * sy;
+    m->m[0][3] = 0;
+    m->m[1][0] = ny * nx * cz * sy + nz * cx * sy;
     m->m[1][1] = cz * cx * sy - nz * ny * nx * sy;
-    m->m[1][2] = -(nx * cy * sy);
+    m->m[1][2] = -nx * cy * sy;
+    m->m[1][3] = 0;
     m->m[2][0] = nz * nx * sz - ny * cz * cx * sz;
-    m->m[2][1] = (nz * ny * cx + nx * cz) * sz;
+    m->m[2][1] = nz * ny * cx * sz + nx * cz * sz;
     m->m[2][2] = cy * cx * sz;
+    m->m[2][3] = 0;
+    m->m[3][0] = tx;
+    m->m[3][1] = ty;
+    m->m[3][2] = tz;
+    m->m[3][3] = 1.0f;
 }
 
-// STUB: GAME 0x101bdd50 x87 order of the inlined matrix
-void SC_NOD_GetWorldPos(void *a, c_Vector3 *b)
-{
-    s_GAM_nodeW *n = ((s_GAM_nodeRef *)a)->m_4;
-    if (!(n->m_64 & 2)) {
-        if ((n->m_64 & 4) || (n->m_0 && ((c_GAM_tree *)n->m_0)->IsHidden())) {
-            for (unsigned int i = 0; i < n->m_4; i++)
-                *n->m_8[i] |= 4;
-            n->m_64 &= ~4;
-            if (n->m_0) {
-                if (n->m_5c) {
-                    s_GAM_prs *p = n->m_5c;
-                    s_ED_mat local;
-                    ED_MatFromAnglesI(&local, p->rx, p->ry, p->rz, p->sx, p->sy, p->sz, p->tx, p->ty, p->tz);
-                    s_GAM_matrix w;
-                    ((c_GAM_wnode *)n->m_0)->GetWorld(&w);
-                    n->m_c = GAM_MatMul(*(s_GAM_mat44 *)&w, *(s_GAM_mat44 *)&local);
+class c_GAM_wnode {
+public:
+    s_GAM_mat44 GetWorld();                         // 0x10032ee0
+    int IsHidden();                                 // 0x100332c0
+    __forceinline void Update()
+    {
+        if (!(m_64 & 2) && ((m_64 & 4) || (m_0 && m_0->IsHidden()))) {
+            for (unsigned int i = 0; i < m_4; i++)
+                *m_8[i] |= 4;
+            m_64 &= ~4;
+            if (m_0) {
+                if (m_5c) {
+                    s_GAM_mat44 l;
+                    ED_MatFromAnglesI(&l, m_5c->rx, m_5c->ry, m_5c->rz, m_5c->sx, m_5c->sy, m_5c->sz, m_5c->tx, m_5c->ty, m_5c->tz);
+                    m_c = GAM_MatMul(m_0->GetWorld(), l);
                 } else {
-                    s_GAM_matrix w;
-                    ((c_GAM_wnode *)n->m_0)->GetWorld(&w);
-                    n->m_c = GAM_MatMul(*(s_GAM_mat44 *)&w, *n->m_68);
+                    m_c = GAM_MatMul(m_0->GetWorld(), *m_68);
                 }
-            } else if (n->m_5c) {
-                s_GAM_prs *p = n->m_5c;
-                ED_MatFromAngles((s_ED_mat *)&n->m_c, p->rx, p->ry, p->rz, p->sx, p->sy, p->sz, p->tx, p->ty, p->tz);
-            } else
-                n->m_c = *n->m_68;
+            } else {
+                if (m_5c)
+                    ED_MatFromAngles(&m_c, m_5c->rx, m_5c->ry, m_5c->rz, m_5c->sx, m_5c->sy, m_5c->sz, m_5c->tx, m_5c->ty, m_5c->tz);
+                else
+                    m_c = *m_68;
+            }
         }
     }
-    *b = *(c_Vector3 *)&n->m_c.m[12];
+    const s_GAM_mat44 &World() { Update(); return m_c; }
+    c_GAM_wnode *m_0;                               // parent
+    unsigned int m_4;
+    unsigned int **m_8;                             // flags of the children
+    s_GAM_mat44 m_c;                                // +0xc
+    int _4c[4];
+    s_GAM_prs *m_5c;                                // +0x5c
+    int _60;
+    unsigned int m_64;                              // +0x64: 2: fixed matrix, 4: m_c is out of date
+    s_GAM_mat44 *m_68;
+};
+struct s_GAM_nodeRef { int m_0; c_GAM_wnode *m_4; };
+
+// FUNCTION: GAME 0x101bdd50
+void SC_NOD_GetWorldPos(void *a, c_Vector3 *b)
+{
+    c_GAM_wnode *n = ((s_GAM_nodeRef *)a)->m_4;
+    const s_GAM_mat44 &m = n->World();
+    b->x = m.m[3][0];
+    b->y = m.m[3][1];
+    b->z = m.m[3][2];
 }
 
 struct s_GAM_phsNode {

@@ -14,9 +14,6 @@ public:
 
     __forceinline void Euler(float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz)
     {
-        m[3] = 0;
-        m[7] = 0;
-        m[11] = 0;
         float cx = (float)cos(rx);
         float cy = (float)cos(ry);
         float cz = (float)cos(rz);
@@ -24,15 +21,17 @@ public:
         float ny = (float)sin(ry);
         float nz = (float)sin(rz);
         m[0] = cz * cy * sx;
-        m[1] = -(nz * cy * sx);
+        m[1] = -nz * cy * sx;
         m[2] = ny * sx;
-        m[4] = (ny * nx * cz + nz * cx) * sy;
-        float t = nz * ny;
-        m[5] = cz * cx * sy - nx * sy * t;
-        m[6] = -(nx * cy * sy);
+        m[3] = 0;
+        m[4] = ny * nx * cz * sy + nz * cx * sy;
+        m[5] = cz * cx * sy - nz * ny * nx * sy;
+        m[6] = -nx * cy * sy;
+        m[7] = 0;
         m[8] = nz * nx * sz - ny * cz * cx * sz;
-        m[9] = (cx * t + nx * cz) * sz;
+        m[9] = nz * ny * cx * sz + nx * cz * sz;
         m[10] = cy * cx * sz;
+        m[11] = 0;
         m[12] = px;
         m[13] = py;
         m[14] = pz;
@@ -302,7 +301,7 @@ static __forceinline void DrawMesh(c_POS *pos, s_DrawVert *v, int nFace)
     g_1036f8a0->SetA(a);
 }
 
-// STUB: LOGS 0x10003660 argument load order of the inlined Euler matrix
+// FUNCTION: LOGS 0x10003660
 void BES_DoRenderLvlCamera(c_POS *pos, unsigned long color, float size)
 {
     for (int i = 0; i < 93; i++) {
@@ -320,7 +319,7 @@ int BES_NOD_Northstar_Fill_nod_cface(s_NOD *n, float size)
     return FillMesh(n, size, g_1018fb30, 22);
 }
 
-// STUB: LOGS 0x100044a0 argument load order of the inlined Euler matrix
+// FUNCTION: LOGS 0x100044a0
 void BES_DoRenderNorthstar(c_POS *pos, unsigned long color, float size)
 {
     for (int i = 0; i < 66; i++) {

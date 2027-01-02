@@ -30,13 +30,12 @@ public:
         m[1] = -nz * cy * sx;
         m[2] = ny * sx;
         m[3] = 0;
-        m[4] = (ny * nx * cz + nz * cx) * sy;
-        float t = nz * ny;
-        m[5] = cz * cx * sy - nx * sy * t;
+        m[4] = ny * nx * cz * sy + nz * cx * sy;
+        m[5] = cz * cx * sy - nz * ny * nx * sy;
         m[6] = -nx * cy * sy;
         m[7] = 0;
         m[8] = nz * nx * sz - ny * cz * cx * sz;
-        m[9] = (cx * t + nx * cz) * sz;
+        m[9] = nz * ny * cx * sz + nx * cz * sz;
         m[10] = cy * cx * sz;
         m[11] = 0;
         m[12] = px;
@@ -199,7 +198,7 @@ void c_Skel::M_10017130()
     }
 }
 
-// STUB: LOGS 0x10017b50 register allocation (this spilled in the original)
+// FUNCTION: LOGS 0x10017b50
 void c_Skel::M_10017b50()
 {
     s_SkelB *s = (s_SkelB *)this;

@@ -261,16 +261,15 @@ static __forceinline void Euler(c_Matrix *t, float rx, float ry, float rz, float
     float ny = (float)sin(ry);
     float nz = (float)sin(rz);
     t->m[0] = cz * cy * sx;
-    t->m[1] = -(nz * cy * sx);
+    t->m[1] = -nz * cy * sx;
     t->m[2] = ny * sx;
     t->m[3] = 0;
-    t->m[4] = (ny * nx * cz + nz * cx) * sy;
-    float k = nz * ny;
-    t->m[5] = cz * cx * sy - k * nx * sy;
-    t->m[6] = -(nx * cy * sy);
+    t->m[4] = ny * nx * cz * sy + nz * cx * sy;
+    t->m[5] = cz * cx * sy - nz * ny * nx * sy;
+    t->m[6] = -nx * cy * sy;
     t->m[7] = 0;
     t->m[8] = nz * nx * sz - ny * cz * cx * sz;
-    t->m[9] = (nx * cz + k * cx) * sz;
+    t->m[9] = nz * ny * cx * sz + nx * cz * sz;
     t->m[10] = cy * cx * sz;
     t->m[11] = 0;
     t->m[12] = px;
@@ -303,7 +302,7 @@ static __forceinline void RebuildL(c_LogNode *n)
 }
 
 // Euler angles, scale and position to matrix, inline copy of LOG_10006b60
-// STUB: LOGS 0x100e9650 complete; frame and layout of the inline matrix rebuild
+// FUNCTION: LOGS 0x100e9650
 void c_REN_lights::Update(int a)
 {
     if (!m_3f8) {

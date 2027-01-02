@@ -60,13 +60,12 @@ __forceinline void Euler(c_Matrix *a, float rx, float ry, float rz, float sx, fl
     m[1] = -nz * cy * sx;
     m[2] = ny * sx;
     m[3] = 0;
-    m[4] = (ny * nx * cz + nz * cx) * sy;
-    float t = nz * ny;
-    m[5] = cz * cx * sy - nx * sy * t;
+    m[4] = ny * nx * cz * sy + nz * cx * sy;
+    m[5] = cz * cx * sy - nz * ny * nx * sy;
     m[6] = -nx * cy * sy;
     m[7] = 0;
     m[8] = nz * nx * sz - ny * cz * cx * sz;
-    m[9] = (cx * t + nx * cz) * sz;
+    m[9] = nz * ny * cx * sz + nx * cz * sz;
     m[10] = cy * cx * sz;
     m[11] = 0;
     m[12] = px;
@@ -225,7 +224,7 @@ public:
 
 void COM_RenderSphere(s_sphere *s, int n, c_Matrix *m, ulong col, int flag); // 0x100e99a0
 
-// STUB: LOGS 0x10024d30 scheduling and one fld order in the inlined Euler matrix
+// FUNCTION: LOGS 0x10024d30
 void c_BurnFx::Render(c_POS *pos, c_COM_BURN_obj *o)
 {
     s_sphere s;
