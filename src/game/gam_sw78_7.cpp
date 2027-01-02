@@ -104,23 +104,27 @@ static inline void GAM_TrailQuad(s_GAM_vtx *v, const c_Vector3 &from, const c_Ve
     v[4] = v[1];
 }
 
-// STUB: GAME 0x100d44a0 vector temporaries and induction pointers, logic complete
+// FUNCTION: GAME 0x100d44a0
 void GAM_100d44a0(void *p)
 {
     s_GAM_vtx v[1000];
+    s_GAM_vtx *q = v;
+    s_GAM_trail *e = g_10718b78;
     unsigned int n = 0;
     for (unsigned int i = 0; i < g_1071ba8c; i++) {
-        s_GAM_trail *e = &g_10718b78[i];
         if (!e->m_8 || e->m_8 != p) {
-            s_GAM_trailDef *d = e->m_4;
-            int col0 = ((int)((float)e->m_60 * g_106aa314 * d->m_258) << 24) + d->m_254;
-            int col1 = ((int)((float)e->m_64 * g_106aa314 * d->m_258) << 24) + d->m_254;
+            int col0 = ((int)((float)e->m_60 * g_106aa314 * e->m_4->m_258) << 24) + e->m_4->m_254;
+            int col1 = ((int)((float)e->m_64 * g_106aa314 * e->m_4->m_258) << 24) + e->m_4->m_254;
             c_Vector3 r = V_Sub(e->m_48, e->m_54);
             float len = (float)sqrt(r.z * r.z + r.y * r.y + r.x * r.x) * 0.2f;
-            GAM_TrailQuad(&v[n], e->m_48, e->m_54, e->m_3c, col0, col1, len);
-            GAM_TrailQuad(&v[n + 6], e->m_48, e->m_54, e->m_30, col0, col1, len);
-            n += 12;
+            GAM_TrailQuad(q, e->m_48, e->m_54, e->m_3c, col0, col1, len);
+            q += 6;
+            n += 6;
+            GAM_TrailQuad(q, e->m_48, e->m_54, e->m_30, col0, col1, len);
+            q += 6;
+            n += 6;
         }
+        e++;
         if (n > 0x3b6)
             break;
     }

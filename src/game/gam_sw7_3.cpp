@@ -217,7 +217,26 @@ extern s_ED_libNames g_106a37c0;
 extern c_ED_lib2 g_10250b48;
 extern HWND g_106a1e84;
 
-// STUB: GAME 0x10067600 ebx/edi swap between list box handle and loop index
+static __forceinline char *ED_LibName(unsigned int i)
+{
+    return g_106a37c0.m_8[i];
+}
+
+static __forceinline void ED_LibFillItems(HWND dlg)
+{
+    HWND lb = GetDlgItem(dlg, 0x42a);
+    SendMessageA(lb, LB_RESETCONTENT, 0, 0);
+    for (unsigned int i = 0; i < g_10250b48.m_0; i++) {
+        if (g_10250b48.m_13cc[i])
+            SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)g_10250b48.m_13cc[i]);
+        else
+            SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)g_10250b48.m_42c[i]);
+        if (g_10250b48.m_44[i])
+            SendMessageA(lb, LB_SETSEL, 1, i);
+    }
+}
+
+// FUNCTION: GAME 0x10067600
 void ED_LibDelete()
 {
     char path[0x200];
@@ -236,22 +255,13 @@ void ED_LibDelete()
             }
             g_10250b48.Clear();
             if (i < g_106a37c0.m_0) {
-                char *s = g_106a37c0.m_8[i];
-                g_10250b48.Load(s);
+                g_10250b48.Load(ED_LibName(i));
                 for (unsigned int j = 0; j < g_106a37c0.m_0; j++)
                     SendMessageA(cb, CB_ADDSTRING, 0, (LPARAM)g_106a37c0.m_8[j]);
                 HWND cb2 = GetDlgItem(g_106a1e84, 0x429);
-                SendMessageA(cb2, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)s);
+                SendMessageA(cb2, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)ED_LibName(i));
             }
-            {
-                HWND lb = GetDlgItem(g_106a1e84, 0x42a);
-                SendMessageA(lb, LB_RESETCONTENT, 0, 0);
-                for (unsigned int j = 0; j < g_10250b48.m_0; j++) {
-                    SendMessageA(lb, LB_ADDSTRING, 0, (LPARAM)(g_10250b48.m_13cc[j] ? g_10250b48.m_13cc[j] : g_10250b48.m_42c[j]));
-                    if (g_10250b48.m_44[j])
-                        SendMessageA(lb, LB_SETSEL, 1, j);
-                }
-            }
+            ED_LibFillItems(g_106a1e84);
             return;
         }
     }

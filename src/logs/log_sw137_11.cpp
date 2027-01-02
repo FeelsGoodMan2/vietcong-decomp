@@ -94,22 +94,32 @@ int LOG_100d71e0(c_Vec3 *a, c_Vec3 *b, c_Vec3 *c, c_Vec3 *d, c_Vec3 *hit, float 
     return 1;
 }
 
-// STUB: LOGS 0x100d7c90 vector temporaries of the inlined parts
+static __forceinline float LOG_DotN(const c_Vec3 &a, c_Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+static __forceinline int LOG_Side(float s)
+{
+    if (s > 0.0f)
+        return 1;
+    return s < 0.0f ? 2 : 3;
+}
+
+// FUNCTION: LOGS 0x100d7c90
 float LOG_100d7c90(c_Vec3 *pos, c_Vec3 *dir, c_Vec3 *tri, c_Vec3 *n, c_Vec3 *hit)
 {
-    float den = DotQ(*n, *dir);
+    c_Vec3 c;
+    float den = LOG_DotV(*n, *dir);
     if (den != 0.0f) {
         float t = -(DotQ(SubQ(*pos, tri[0]), *n) / den);
-        c_Vec3 p = AlongQ(*dir, t, *pos);
-        c_Vec3 c0 = CrossQ(SubQ(tri[1], tri[0]), *n);
-        if (DotQ(p - tri[0], c0) < 0.0f)
+        c_Vec3 p = LOG_AddV(LOG_Mul(*dir, t), *pos);
+        c = CrossQ(SubQ(tri[1], tri[0]), *n);
+        if (LOG_Side(LOG_DotN(c, p - tri[0])) == 2)
             return FLT_MAX;
-        c_Vec3 c1 = CrossQ(SubQ(tri[2], tri[1]), *n);
-        c_Vec3 w = p - tri[1];
-        if (((c_Vector3 *)&c1)->Dot(*(c_Vector3 *)&w) < 0.0f)
+        c_Vec3 *last = &tri[2];
+        c = CrossQ(SubQ(*last, tri[1]), *n);
+        if (LOG_Side(((c_Vector3 *)&c)->Dot(*(c_Vector3 *)&(p - tri[1]))) == 2)
             return FLT_MAX;
-        c_Vec3 c2 = (tri[0] - tri[2]).Cross(*n);
-        if (LOG_100d7160(&p, &tri[2], &c2) != 2) {
+        c = (tri[0] - *last).Cross(*n);
+        if (LOG_100d7160(&p, last, &c) != 2) {
             if (hit)
                 *hit = p;
             return t;

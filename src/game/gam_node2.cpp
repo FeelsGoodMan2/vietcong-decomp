@@ -279,12 +279,22 @@ public:
     unsigned int m_num;             // +0x1b8
 };
 
-// STUB: GAME 0x10024ef0 count loaded before the index; matched only with a doubled test
+// Number of keys of one kind; the same switch as c_GAM_par2::Count, for the keys that this class knows.
+static __forceinline unsigned int CountKeys(const c_GAM_blkList *l, int type)
+{
+    switch (type) {
+    case 1:
+        return l->GetNum();
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x10024ef0
 int c_GAM_blkList::SetBlock(unsigned int i, const s_GAM_blk30 *src, int unused)
 {
     if (!src)
         return -7;
-    if (i >= GetNum())
+    if (i >= CountKeys(this, 1))
         return -6;
     *m_blocks[i] = *src;
     return 0;
@@ -1466,22 +1476,28 @@ public:
     int m_26c;
 };
 
-// STUB: GAME 0x100e0d70 ebx/edi swap for this vs ok flag
+// 0 when one of the five lists has no valid selection, else ok
+static __forceinline int CheckLists(c_GAM_outer **l, int ok)
+{
+    for (int i = 0; i < 5; i++, l++) {
+        int k = (*l)->Get108();
+        if (k == 0xeeeeeeee || !(*l)->Func_1000b5a0(k))
+            ok = 0;
+    }
+    return ok;
+}
+
+// FUNCTION: GAME 0x100e0d70
 void c_GAM_okDlg::Validate()
 {
     int ok = 1;
-    int r = m_f0->GetF4();
-    if (r == 0xeeeeeeee || !((c_GAM_inner *)m_f0)->Func_1000dff0(r))
+    int k = m_f0->GetF4();
+    if (k == 0xeeeeeeee || !((c_GAM_inner *)m_f0)->Func_1000dff0(k))
         ok = 0;
-    c_GAM_outer **p = m_110;
+    c_GAM_outer **l = m_110;
     if (m_26c)
-        p = m_124;
-    for (int i = 5; i; i--, p++) {
-        r = (*p)->Get108();
-        if (r == 0xeeeeeeee || !(*p)->Func_1000b5a0(r))
-            ok = 0;
-    }
-    m_10c->Func_10002940(ok);
+        l = m_124;
+    m_10c->Func_10002940(CheckLists(l, ok));
 }
 
 

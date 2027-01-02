@@ -43,17 +43,26 @@ static __forceinline void ColMatMakeWet(c_COM_ColMat *m, c_COM_ColMat *src, char
         m->m_ec0->Load(name);
 }
 
-// STUB: LOGS 0x1003f8f0 register allocation
+static __forceinline void ColMatRelease(c_COM_ColMat *&slot)
+{
+    c_COM_ColMat *m = slot;
+    if (m) {
+        BES_FREE(m->m_ec0);
+        BES_FREE(slot);
+    }
+}
+
+// FUNCTION: LOGS 0x1003f8f0
 void COM_ColMat_Init()
 {
     char name[256];
     char crp[256];
-    int i, j;
+    unsigned int i, j;
+    char c1, c2;
     for (i = 0; i < 26; i++)
         for (j = 0; j < 27; j++)
-            ColMatFree(g_10368de4[i][j]);
-    for (i = 0; i < 26; i++) {
-        int c1 = 'a' + i;
+            ColMatRelease(g_10368de4[i][j]);
+    for (i = 0, c1 = 'a'; c1 <= 'z'; i++, c1++) {
         sprintf(name, "ini\\materials\\%c.txt", c1);
         CRP_GetFilename(name, crp, 1);
         if (!BF_FileExist(name) && !BF_FileExist(crp))
@@ -66,8 +75,7 @@ void COM_ColMat_Init()
         sprintf(name, "ini\\wetmaterials\\%c.txt", c1);
         if (BF_FileExist(name))
             ColMatMakeWet(g_10368de4[i][0], g_10368de4[i][0], name);
-        for (j = 1; j <= 26; j++) {
-            int c2 = 'a' + j - 1;
+        for (j = 1, c2 = 'a'; c2 <= 'z'; j++, c2++) {
             sprintf(name, "ini\\materials\\%c%c.txt", c1, c2);
             CRP_GetFilename(name, crp, 1);
             if (!BF_FileExist(name) && !BF_FileExist(crp))
@@ -79,12 +87,10 @@ void COM_ColMat_Init()
             sprintf(name, "ini\\wetmaterials\\%c%c.txt", c1, c2);
             if (!BF_FileExist(name))
                 *name = 0;
-            c_COM_ColMat *src = g_10368de4[i][0]->m_ec0;
-            c_COM_ColMat *m = g_10368de4[i][j];
-            if (src)
-                ColMatMakeWet(m, src, name);
+            if (g_10368de4[i][0]->m_ec0)
+                ColMatMakeWet(g_10368de4[i][j], g_10368de4[i][0]->m_ec0, name);
             else
-                ColMatMakeWet(m, m, name);
+                ColMatMakeWet(g_10368de4[i][j], g_10368de4[i][j], name);
         }
     }
 }

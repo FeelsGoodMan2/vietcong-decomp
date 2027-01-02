@@ -79,7 +79,7 @@ static __forceinline ulong FindVert(s_MSHDEF_lod *lod, ulong want)
     return 0;
 }
 
-// STUB: LOGS 0x1008f100 register allocation
+// FUNCTION: LOGS 0x1008f100
 void *COM_MSHDEF_XLoadData(c_ske_skelet *ske, char *name)
 {
     void *f = BF_FileOpen(name, 0x80000000);
@@ -107,14 +107,14 @@ void *COM_MSHDEF_XLoadData(c_ske_skelet *ske, char *name)
     d->m_1c = (char *)HeapAlloc(g_110cb9f0, 0, d->m_8 * d->m_c);
     BF_FileRead(f, d->m_1c, d->m_8 * d->m_c);
 
-    s_MSHDEF_mesh *mesh = ske->m_1c->m_60->m_4;
+    s_MSHDEF_skin *skin0 = ske->m_1c->m_60;
     ulong best = 0;
     ulong bestn = 0;
     ulong i;
-    for (i = 0; i < mesh->m_10; i++)
-        if (mesh->m_14[i].m_1c > bestn) {
+    for (i = 0; i < skin0->m_4->m_10; i++)
+        if (skin0->m_4->m_14[i].m_1c > bestn) {
             best = i;
-            bestn = mesh->m_14[i].m_1c;
+            bestn = skin0->m_4->m_14[i].m_1c;
         }
     d->m_10 = best;
     best = 0;

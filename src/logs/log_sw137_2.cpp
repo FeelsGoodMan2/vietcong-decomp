@@ -10,7 +10,7 @@ extern "C" int __cdecl _stricmp(const char *a, const char *b); // 0x10151360
 
 static inline WORD PeKind(WORD c) { return (WORD)(c & (IMAGE_FILE_EXECUTABLE_IMAGE | IMAGE_FILE_DLL)); }
 
-// STUB: LOGS 0x100a1dd0 characteristics test is and/test ax in the original
+// FUNCTION: LOGS 0x100a1dd0
 int LOG_100a1dd0(const char *name, char **p, int *len)
 {
     IMAGE_NT_HEADERS32 nt;
@@ -41,7 +41,7 @@ int LOG_100a1dd0(const char *name, char **p, int *len)
         strcpy(g_10efcf64, "get_code_section_of_unloaded_image(): Not Win32 application.");
         return -3;
     }
-    if (!PeKind(nt.FileHeader.Characteristics)) {
+    if (0 == (nt.FileHeader.Characteristics & (IMAGE_FILE_EXECUTABLE_IMAGE | IMAGE_FILE_DLL))) {
         fclose(f);
         strcpy(g_10efcf64, "get_code_section_of_unloaded_image(): Not EXE nor DLL.");
         return -4;

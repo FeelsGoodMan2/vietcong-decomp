@@ -322,33 +322,31 @@ struct s_SW37_label {
 extern s_SW37_label g_10718b78[];
 extern unsigned int g_1071ba8c;
 
-// STUB: GAME 0x100d4300 vector temporaries and loop induction
+// FUNCTION: GAME 0x100d4300
 void GAM_100d4300(float dt)
 {
-    unsigned int count = g_1071ba8c;
-    if (count > 0) {
-    for (unsigned int i = 0; i < count; i++) {
-        s_SW37_label &e = g_10718b78[i];
-        e.m_68 += dt * e.m_70;
-        if (e.m_68 > e.m_74 + e.m_6c) {
-            e = g_10718b78[--count];
+    s_SW37_label *e = g_10718b78;
+    for (unsigned int i = 0; i < g_1071ba8c; i++) {
+        e->m_68 += dt * e->m_70;
+        float end = e->m_74 + e->m_6c;
+        if (e->m_68 > end) {
+            *e = g_10718b78[--g_1071ba8c];
             i--;
             continue;
         }
-        if (e.m_68 < e.m_74) {
-            e.m_48 = e.m_c;
-            e.m_60 = 0xff - (int)(e.m_68 * 255.0f / e.m_74);
+        if (e->m_68 < e->m_74) {
+            e->m_48 = e->m_c;
+            e->m_60 = 0xff - (int)(e->m_68 * 255.0f / e->m_74);
         } else {
-            e.m_48 = e.m_c + e.m_24 * (e.m_68 - e.m_74);
-            e.m_60 = 0;
+            e->m_48 = e->m_c + e->m_24 * (e->m_68 - e->m_74);
+            e->m_60 = 0;
         }
-        if (e.m_68 > e.m_6c)
-            e.m_54 = e.m_18;
+        if (e->m_68 > e->m_6c)
+            e->m_54 = e->m_18;
         else
-            e.m_54 = e.m_c + e.m_24 * e.m_68;
-        e.m_64 = 0xff;
-    }
-    g_1071ba8c = count;
+            e->m_54 = e->m_c + e->m_24 * e->m_68;
+        e->m_64 = 0xff;
+        e++;
     }
 }
 

@@ -1914,23 +1914,34 @@ int GAM_API_1001e7f0(c_GAM_apiNode *p, unsigned int i, int v)
     return 0;
 }
 
-// STUB: GAME 0x1001e760 eax/ecx register swap
-int GAM_API_1001e760(c_GAM_apiNode *p, unsigned int i)
+static __forceinline int EntGetF4(s_GAM_apiEnt *e)
 {
-    s_GAM_apiEnt *e = p->m_f8->m_ents[i];
-    if (e && i < p->m_f8->m_numEnts && e->m_type == 4)
-        return ((c_GAM_misc *)e->m_04->m_18)->GetF4();
+    if (e) {
+        s_GAM_apiTarget *t = e->m_04;
+        return ((c_GAM_misc *)t->m_18)->GetF4();
+    }
     return 0;
 }
 
-// STUB: GAME 0x1001e600 eax/ecx register swap (1001e6d0 family)
+// FUNCTION: GAME 0x1001e760
+int GAM_API_1001e760(c_GAM_apiNode *p, unsigned int i)
+{
+    return EntGetF4(p->m_f8->Ent(i, 4));
+}
+
+static __forceinline int EntAddText(s_GAM_apiEnt *e, int c)
+{
+    if (e && c) {
+        s_GAM_apiTarget *t = e->m_04;
+        return t->m_18->Func_1000e5b0(c);
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e600
 int GAM_API_1001e600(c_GAM_apiNode *p, unsigned int i, int c)
 {
-    c_GAM_apiInner *f = p->m_f8;
-    s_GAM_apiEnt *e = f->m_ents[i];
-    if (e && i < f->m_numEnts && e->m_type == 4 && c)
-        return e->m_04->m_18->Func_1000e5b0(c);
-    return 0;
+    return EntAddText(p->m_f8->Ent(i, 4), c);
 }
 
 class c_GAM_wnd {

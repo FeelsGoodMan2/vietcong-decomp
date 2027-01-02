@@ -59,22 +59,42 @@ struct c_GUI_UniPage {
     }
 };
 
-// STUB: GAME 0x1001e640 register allocation in item lookup
-unsigned int GAM_API_1001e640(c_GUI_UniPage *page, unsigned int id, const unsigned short *s)
+static __forceinline s_UPItem *UPFind(s_UPPage *pg, unsigned int i, int type)
 {
-    s_UPItem *p = page->Get(id, 4);
-    if (p && s)
-        return ((c_GAM_listInner *)((s_UPListBox *)p->m_4)->m_18)->AddW(s);
+    s_UPItem *p = pg->m_12c[i];
+    if (p && i < pg->m_134 && p->m_0 == type)
+        return p;
     return 0;
 }
 
-// STUB: GAME 0x1001e680 register allocation in item lookup
+static __forceinline unsigned int UPAddText(s_UPItem *p, const unsigned short *s)
+{
+    if (p && s) {
+        s_UPListBox *lb = (s_UPListBox *)p->m_4;
+        return ((c_GAM_listInner *)lb->m_18)->AddW(s);
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e640
+unsigned int GAM_API_1001e640(c_GUI_UniPage *page, unsigned int id, const unsigned short *s)
+{
+    return UPAddText(UPFind(page->m_f8, id, 4), s);
+}
+
+static __forceinline int ItemSelect(s_UPItem *p, int i, int v)
+{
+    if (p) {
+        s_UPListBox *box = (s_UPListBox *)p->m_4;
+        return ((c_GAM_inner *)box->m_18)->Func_1000edb0(i, v) != -1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e680
 int GAM_API_1001e680(c_GUI_UniPage *page, unsigned int id, int i, int v)
 {
-    s_UPItem *p = page->Get(id, 4);
-    if (p)
-        return ((c_GAM_inner *)((s_UPListBox *)p->m_4)->m_18)->Func_1000edb0(i, v) != -1;
-    return 0;
+    return ItemSelect(UPFind(page->m_f8, id, 4), i, v);
 }
 
 // STUB: GAME 0x1001e710 register allocation in item lookup
@@ -86,13 +106,19 @@ int GAM_API_1001e710(c_GUI_UniPage *page, unsigned int id, unsigned int i)
     return 0;
 }
 
-// STUB: GAME 0x1001e7a0 register allocation in item lookup
+static __forceinline int UPSetItem14(s_UPItem *p, unsigned int i, int v)
+{
+    if (p) {
+        s_UPListBox *lb = (s_UPListBox *)p->m_4;
+        return ((c_GAM_inner *)lb->m_18)->SetItem14(i, v);
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e7a0
 int GAM_API_1001e7a0(c_GUI_UniPage *page, unsigned int id, unsigned int i, int v)
 {
-    s_UPItem *p = page->Get(id, 4);
-    if (p)
-        return ((c_GAM_inner *)((s_UPListBox *)p->m_4)->m_18)->SetItem14(i, v);
-    return 0;
+    return UPSetItem14(UPFind(page->m_f8, id, 4), i, v);
 }
 
 // FUNCTION: GAME 0x1001eb20

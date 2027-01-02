@@ -312,12 +312,13 @@ void LOG_1008d0f0(s_Quat *q); // 0x1008d0f0
 void LOG_1008d150(s_Quat *a, s_Quat *b, s_Quat *r); // 0x1008d150
 void LOG_1008d3f0(c_Vector3 *v, s_Quat *q, c_Vector3 *r); // 0x1008d3f0
 
-// STUB: LOGS 0x100572f0 scheduling of the three stores through p
+// FUNCTION: LOGS 0x100572f0
 void c_IK::M_100572f0(s_IKNode *n)
 {
     s_IKBone *b = n->m_bone;
     s_Quat q;
     unsigned int i, j;
+    float x, y, z;
     if (n->m_parent) {
         s_Quat t = n->m_parent->m_bone->m_c;
         t.x = -t.x;
@@ -345,14 +346,16 @@ void c_IK::M_100572f0(s_IKNode *n)
                 break;
             case 6: {
                 float m[16];
-                float x, y, z, sx,
- sy, sz, px, py, pz;
+                float sx, sy, sz, px, py, pz;
                 LOG_1008cfd0(&q, m);
                 LOG_100570b0(&q, m);
-                LOG_100571b0(m, (float *)&x, (float *)&y, (float *)&z, &sx, &sy, &sz, &px, &py, &pz);
-                *p = x; p = p + 1;
-                *p = y; p = p + 1;
-                *p = z; p = p + 1;
+                LOG_100571b0(m, &x, &y, &z, &sx, &sy, &sz, &px, &py, &pz);
+                *p = x;
+                p++;
+                *p = y;
+                p++;
+                *p = z;
+                p++;
                 break;
             }
             }

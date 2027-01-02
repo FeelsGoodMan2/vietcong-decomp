@@ -38,7 +38,7 @@ extern s_GAM_resA *g_1054d998;
 extern s_GAM_resB *g_1054bb10;
 extern int *g_1054bb20;
 
-// STUB: GAME 0x10074b20 frame one dword too big (0x80c vs 0x808); logic reread (emutest WEAK)
+// FUNCTION: GAME 0x10074b20
 BOOL CALLBACK GAM_SoundPickDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 {
     char name[128];
@@ -50,6 +50,36 @@ BOOL CALLBACK GAM_SoundPickDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     int i, line;
 
     switch (msg) {
+    case WM_INITDIALOG:
+        if (!COM_IFB_Init(&g_1054c8a0, "dev\\editor\\snd_groups.ini")) {
+            int col;
+            COM_IFB_GetError(&g_1054c8a0, &line, &col, err, 0x1ff);
+            COM_message("ERROR('%s') - [%d][%d]: %s\n", "dev\\editor\\snd_groups.ini", line, col, err);
+            EndDialog(h, 0);
+            return TRUE;
+        }
+    {
+        int n = COM_IFB_GetNumGroups(&g_1054c8a0);
+        if (n < 0) {
+            COM_IFB_Release(&g_1054c8a0);
+            EndDialog(h, 0);
+            return TRUE;
+        }
+        for (i = 0; i < n; i++)
+            if (COM_IFB_GetNthGroup(&g_1054c8a0, i, name, 0x7f))
+                SendDlgItemMessageA(h, 0x4dc, LB_ADDSTRING, 0, (LPARAM)name);
+        ED_GetGameDir(dir);
+        strcat(dir, "\\data\\");
+        ED_GetSceneName(dir + strlen(dir));
+        strcat(dir, "\\snd\\snd.dat");
+        if (!GAM_LoadRes(dir, &g_1054d998, &g_1054bb10)) {
+            g_1054d998 = 0;
+            g_1054bb10 = 0;
+        }
+        g_1054bb20 = (int *)lp;
+        *g_1054bb20 = 0;
+        return TRUE;
+    }
     case WM_COMMAND:
         switch (LOWORD(wp)) {
         case 0x4dc:
@@ -123,36 +153,6 @@ BOOL CALLBACK GAM_SoundPickDlg(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         }
         }
         break;
-    case WM_INITDIALOG:
-        if (!COM_IFB_Init(&g_1054c8a0, "dev\\editor\\snd_groups.ini")) {
-            int col;
-            COM_IFB_GetError(&g_1054c8a0, &line, &col, err, 0x1ff);
-            COM_message("ERROR('%s') - [%d][%d]: %s\n", "dev\\editor\\snd_groups.ini", line, col, err);
-            EndDialog(h, 0);
-            return TRUE;
-        }
-    {
-        int n = COM_IFB_GetNumGroups(&g_1054c8a0);
-        if (n < 0) {
-            COM_IFB_Release(&g_1054c8a0);
-            EndDialog(h, 0);
-            return TRUE;
-        }
-        for (i = 0; i < n; i++)
-            if (COM_IFB_GetNthGroup(&g_1054c8a0, i, name, 0x7f))
-                SendDlgItemMessageA(h, 0x4dc, LB_ADDSTRING, 0, (LPARAM)name);
-        ED_GetGameDir(dir);
-        strcat(dir, "\\data\\");
-        ED_GetSceneName(dir + strlen(dir));
-        strcat(dir, "\\snd\\snd.dat");
-        if (!GAM_LoadRes(dir, &g_1054d998, &g_1054bb10)) {
-            g_1054d998 = 0;
-            g_1054bb10 = 0;
-        }
-        g_1054bb20 = (int *)lp;
-        *g_1054bb20 = 0;
-        return TRUE;
-    }
     }
     return FALSE;
 }

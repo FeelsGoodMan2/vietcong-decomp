@@ -478,7 +478,7 @@ inline void WAY_ClearDist()
     }
 }
 
-// STUB: LOGS 0x10131b90 register allocation
+// FUNCTION: LOGS 0x10131b90
 unsigned long COM_WAY_Search(c_Vector3 *from, c_Vector3 *to, short *path, int *n)
 {
     short e = COM_WAY_GetNearestVisible(to, 0);
@@ -527,25 +527,24 @@ unsigned long COM_WAY_Search(c_Vector3 *from, c_Vector3 *to, short *path, int *n
         g_110c9c8c++;
         pass++;
     }
-    g_110c8820[0] = -1;
-    int k = 1;
+    int k = 0;
     unsigned short c = e;
-    do {
-        g_110c8820[k] = c;
+    g_110c8820[k++] = -1;
+    while (1) {
+        g_110c8820[k++] = c;
         c = g_110a3d00[(short)c];
-        k++;
-        if (k == WP_MAX - 1) {
-            COM_message("wp search failed");
+        if (!(k == WP_MAX - 1)) {
+            if (c != (unsigned short)s)
+                continue;
             break;
         }
-    } while (c != (unsigned short)s);
-    g_110c8820[k] = c;
-    k++;
-    int i = 0;
-    while (k > 0 && i < *n) {
-        *path++ = g_110c8820[--k];
-        i++;
+        COM_message("wp search failed");
+        break;
     }
+    g_110c8820[k++] = c;
+    int i = 0;
+    while (k > 0 && i < *n)
+        path[i++] = g_110c8820[--k];
     *n = i;
     g_110c9c94++;
     return 0;

@@ -61,7 +61,7 @@ public:
     void M_10026200();
 };
 
-// STUB: LOGS 0x10026200 register choice and stack layout
+// FUNCTION: LOGS 0x10026200
 void s_BurnLights::M_10026200()
 {
     s_BurnPos pts[2000];
@@ -69,7 +69,7 @@ void s_BurnLights::M_10026200()
     s.m_pos = *g_1036f8a0->GetCamPos();
     s.m_r = m_radius;
     ulong n = 0;
-    for (unsigned int i = 0; i < g_1024a018; i++) {
+    for (int i = 0; i < g_1024a018; i++) {
         g_10245fd8[i]->GetBurnPos(&s, pts, &n, 2000);
         if (n == 2000)
             break;
@@ -77,24 +77,23 @@ void s_BurnLights::M_10026200()
     if (!n)
         return;
     int lit = 0;
-    for (int j = 0; j < 4; j++)
+    for (int j = 0; j < 4; j++) {
         if (m_l[j].m_life > 0.0f)
             lit++;
-    int sel;
-    if (!lit) {
-        sel = rand() % n;
-    } else {
+    }
+    if (!lit)
+        lit = rand() % n;
+    else {
         int pick[10];
         int k;
         for (k = 0; k < 10; k++)
             pick[k] = rand() % n;
         float best = 2.0f;
-        sel = -1;
+        lit = -1;
         for (k = 0; k < 10; k++) {
-            int p = pick[k];
-            c_Vector3 pos = pts[p].m_pos;
+            c_Vector3 pos = pts[pick[k]].m_pos;
             float dmin = 3.402823466e+38f;
-            for (int l = 0; l < 4; l++) {
+            for (int l = 0; 4 > l; l++) {
                 if (m_l[l].m_life > 0.0f) {
                     float d = (pos - m_l[l].m_pos).LengthSq();
                     if (d < dmin)
@@ -103,23 +102,21 @@ void s_BurnLights::M_10026200()
             }
             if (best < dmin) {
                 best = dmin;
-                sel = p;
+                lit = pick[k];
             }
         }
-        if (sel == -1)
+        if (lit == -1)
             return;
     }
-    unsigned int f;
-    for (f = 0; f < 4; f++)
-        if (m_l[f].m_life == 0.0f)
-            break;
-    if (f >= 4)
-        return;
-    s_BurnPos *p = &pts[sel];
-    s_BurnLight *l = &m_l[f];
-    l->m_pos = p->m_pos;
-    l->m_life = p->m_life < 10.0f ? p->m_life : 10.0f;
-    l->m_age = 0;
-    l->m_int = 0.1f;
-    SNDS_PlaySound(0, f + p->m_type * 4 + 0x578, COM_SndCtrl_Create(&l->m_pos, 0xf, 0), 0xf, 0, 0x82000a00, 0, 0);
+    for (unsigned int f = 0; f < 4; f++) {
+        if (m_l[f].m_life == 0.0f) {
+            m_l[f].m_pos = pts[lit].m_pos;
+            float v = pts[lit].m_life;
+            m_l[f].m_life = v < 10.0f ? pts[lit].m_life : 10.0f;
+            m_l[f].m_age = 0;
+            m_l[f].m_int = 0.1f;
+            SNDS_PlaySound(0, f + pts[lit].m_type * 4 + 0x578, COM_SndCtrl_Create(&m_l[f].m_pos, 0xf, 0), 0xf, 0, 0x82000a00, 0, 0);
+            return;
+        }
+    }
 }
