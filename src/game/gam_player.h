@@ -164,7 +164,7 @@ struct s_GAM_PL_678 {
     void Func_101a38c0();                           // 0x101a38c0
     void Func_101a4040();                           // 0x101a4040
     void Func_101a4240();                           // 0x101a4240
-    void Func_101a5b20(c_GAM_player *p, int a, int b); // 0x101a5b20
+    int CanSee(c_GAM_player *o, float dist, int need); // 0x101a5b20
     void Func_101a3960(int a, int b, int c);        // 0x101a3960
     void Func_101a9fb0(int a, int b, int c, int d); // 0x101a9fb0
     void Func_101a4610(int a);                      // 0x101a4610

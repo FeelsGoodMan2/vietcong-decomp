@@ -107,7 +107,7 @@ int LOG_10130e10(s_WTab *t, int i, ulong *id, s_BFitem **item); // 0x10130e10
 ulong LOG_10130e30(s_WTab *t, ulong id); // 0x10130e30
 ulong LOG_10130e70(s_WTab *t, ulong *n); // 0x10130e70
 ulong LOG_10130f20(s_WTab *t, int all, int wait); // 0x10130f20
-unsigned int LOG_10130f40(int id, ...); // 0x10130f40
+void LOG_10130f40(int id); // 0x10130f40
 void LOG_1008ce20(); // 0x1008ce20
 void W_Exit(); // 0x10131120
 void BF_FileClose(void *f);
@@ -408,7 +408,7 @@ int BF_Game_Init(s_BF_InitData *data, char **names, ulong n)
     return 1;
 }
 
-// STUB: LOGS 0x1001dc70 written from the disassembly
+// FUNCTION: LOGS 0x1001dc70
 void BF_Exit()
 {
     if (g_1024119c) {

@@ -1163,16 +1163,11 @@ int SC_P_GetActive(s_SC_plHandle *h)
     return 0;
 }
 
-class c_GAM_ai {
-public:
-    int CanSee(c_GAM_player *o, float dist, int need); // 0x101a5b20
-};
-
 // FUNCTION: GAME 0x101bbba0
 int SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, float dist, int need)
 {
     c_GAM_player *pl = h->m_pl;
-    c_GAM_ai *ai = (c_GAM_ai *)pl->m_678;
+    s_GAM_PL_678 *ai = pl->m_678;
     return ai->CanSee(other->m_pl, dist, need);
 }
 

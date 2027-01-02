@@ -267,7 +267,7 @@ void SC_P_ReadAmmoFromGlobalVar(s_SC_plHandle *h, unsigned int a, unsigned int b
 int SC_P_GetAmmoInWeap(s_SC_plHandle *h, int i);    // 0x101bbb10
 void SC_P_SetAmmoInWeap(s_SC_plHandle *h, int slot, unsigned int n); // 0x101bbb30
 void SC_P_SetLinkedView(s_SC_plHandle *h, int b, int c); // 0x101bbb80
-void SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, int a, int b); // 0x101bbba0
+int SC_P_Ai_CanSeePlayer(s_SC_plHandle *h, s_SC_plHandle *other, float dist, int need); // 0x101bbba0
 int SC_P_IsInSpecStativ(s_SC_plHandle *h);          // 0x101bbbd0
 void SC_P_DisableSpeaking(s_SC_plHandle *h, int on); // 0x101bbc10
 void SC_P_Ai_SetMode(s_SC_plHandle *h, int mode);   // 0x101bbc70
