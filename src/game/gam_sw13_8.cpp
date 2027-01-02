@@ -106,7 +106,7 @@ int ED_StrICmp(const char *a, const char *b);       // 0x101d6700
 void *GAM_101d5acf(unsigned int size);              // 0x101d5acf
 void GAM_101d59e6(void *p);                         // 0x101d59e6
 
-// STUB: GAME 0x1001f580 total kept in ecx instead of the stack, zero register
+// FUNCTION: GAME 0x1001f580
 int GAM_GetImports(char *base, char *name, DWORD **out, int *outn)
 {
     if (((IMAGE_DOS_HEADER *)base)->e_magic != IMAGE_DOS_SIGNATURE) {
@@ -118,31 +118,31 @@ int GAM_GetImports(char *base, char *name, DWORD **out, int *outn)
         strcpy(g_102217f8, "get_image_import_address_table(): Not Win32 application.");
         return -3;
     }
-    short ch = nt->FileHeader.Characteristics & 0x2002;
-    if (ch == 0) {
+    short ch = nt->FileHeader.Characteristics & (IMAGE_FILE_DLL | IMAGE_FILE_EXECUTABLE_IMAGE);
+    if (!ch) {
         strcpy(g_102217f8, "get_image_import_address_table(): Not EXE nor DLL.");
         return -4;
     }
-    if (nt->OptionalHeader.Magic != 0x10b) {
+    if (nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
         strcpy(g_102217f8, "get_image_import_address_table(): Incorrect 'magic'.");
         return -5;
     }
-    IMAGE_IMPORT_DESCRIPTOR *imp = (IMAGE_IMPORT_DESCRIPTOR *)(base + nt->OptionalHeader.DataDirectory[1].VirtualAddress);
     DWORD *res = 0;
     int total = 0;
+    IMAGE_IMPORT_DESCRIPTOR *imp = (IMAGE_IMPORT_DESCRIPTOR *)(base + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
     while (imp->FirstThunk) {
         if (name) {
-            if (!ED_StrICmp(name, base + imp->Name)) {
+            if (!ED_StrICmp(name, (char *)(base + imp->Name))) {
                 DWORD *t = (DWORD *)(base + imp->FirstThunk);
                 int n = 0;
-                for (DWORD *q = t; *q; q++)
+                while (t[n])
                     n++;
-                res = (DWORD *)GAM_101d5acf(n * 4 + 8);
+                res = (DWORD *)GAM_101d5acf((n + 2) * sizeof(DWORD));
                 if (!res) {
                     strcpy(g_102217f8, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(res, t, n * 4);
+                memcpy(res, t, n * sizeof(DWORD));
                 res[n] = -1;
                 res[n + 1] = -1;
                 break;
@@ -150,35 +150,33 @@ int GAM_GetImports(char *base, char *name, DWORD **out, int *outn)
         } else {
             DWORD *t = (DWORD *)(base + imp->FirstThunk);
             int n = 0;
-            for (DWORD *q = t; *q; q++)
+            while (t[n])
                 n++;
             if (!total) {
-                int nt = n + 2;
-                res = (DWORD *)GAM_101d5acf(nt * 4);
+                res = (DWORD *)GAM_101d5acf((n + 2) * sizeof(DWORD));
                 if (!res) {
                     strcpy(g_102217f8, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(res, t, n * 4);
+                memcpy(res, t, n * sizeof(DWORD));
                 res[n] = -1;
                 res[n + 1] = -1;
-                total = nt;
+                total = n + 2;
             } else {
-                int nt = total + n + 1;
-                DWORD *p = (DWORD *)GAM_101d5acf(nt * 4);
+                DWORD *p = (DWORD *)GAM_101d5acf((total + n + 1) * sizeof(DWORD));
                 if (!p) {
                     if (res)
                         GAM_101d59e6(res);
                     strcpy(g_102217f8, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(p, res, (total - 1) * 4);
-                memcpy(p + total - 1, t, n * 4);
+                memcpy(p, res, (total - 1) * sizeof(DWORD));
+                memcpy(&p[total - 1], t, n * sizeof(DWORD));
                 GAM_101d59e6(res);
-                p[nt - 2] = -1;
-                p[nt - 1] = -1;
                 res = p;
-                total = nt;
+                total += n + 1;
+                res[total - 2] = -1;
+                res[total - 1] = -1;
             }
         }
         imp++;

@@ -1,5 +1,5 @@
 address,name,size,match
-0x10001000,get_image_import_address_table,944,24.26
+0x10001000,get_image_import_address_table,944,100.00
 0x100013b0,PD8_Free,16,100.00
 0x100013c0,PD8_item::PD8_item,176,100.00
 0x10001470,PD8_item::CalcInfluence,416,73.08

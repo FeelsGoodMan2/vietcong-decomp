@@ -6,10 +6,6 @@
 
 extern char g_10efcf64[];       // last error text
 
-extern "C" int __cdecl _stricmp(const char *a, const char *b); // 0x10151360
-
-static inline WORD PeKind(WORD c) { return (WORD)(c & (IMAGE_FILE_EXECUTABLE_IMAGE | IMAGE_FILE_DLL)); }
-
 // FUNCTION: LOGS 0x100a1dd0
 int LOG_100a1dd0(const char *name, char **p, int *len)
 {
@@ -75,22 +71,22 @@ int LOG_100a1dd0(const char *name, char **p, int *len)
     return 0;
 }
 
-// STUB: LOGS 0x100a20f0 characteristics test is and/test ax, registers in the merge branch
-int LOG_100a20f0(HINSTANCE h, int a, void **data, int *n)
+// FUNCTION: LOGS 0x100a20f0
+int LOG_100a20f0(HINSTANCE h, int a, void **data, int *outn)
 {
-    const char *dll = (const char *)a;
     char *base = (char *)h;
-    IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)h;
-    if (dos->e_magic != IMAGE_DOS_SIGNATURE) {
+    char *name = (char *)a;
+    if (((IMAGE_DOS_HEADER *)base)->e_magic != IMAGE_DOS_SIGNATURE) {
         strcpy(g_10efcf64, "get_image_import_address_table(): Incorrect MS-DOS signature.");
         return -2;
     }
-    IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(base + dos->e_lfanew);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
     if (nt->Signature != IMAGE_NT_SIGNATURE) {
         strcpy(g_10efcf64, "get_image_import_address_table(): Not Win32 application.");
         return -3;
     }
-    if (!PeKind(nt->FileHeader.Characteristics)) {
+    short ch = nt->FileHeader.Characteristics & (IMAGE_FILE_DLL | IMAGE_FILE_EXECUTABLE_IMAGE);
+    if (!ch) {
         strcpy(g_10efcf64, "get_image_import_address_table(): Not EXE nor DLL.");
         return -4;
     }
@@ -98,71 +94,69 @@ int LOG_100a20f0(HINSTANCE h, int a, void **data, int *n)
         strcpy(g_10efcf64, "get_image_import_address_table(): Incorrect 'magic'.");
         return -5;
     }
-    IMAGE_IMPORT_DESCRIPTOR *imp = (IMAGE_IMPORT_DESCRIPTOR *)(base + nt->OptionalHeader.DataDirectory[1].VirtualAddress);
+    DWORD *res = 0;
     int total = 0;
-    DWORD *buf = 0;
+    IMAGE_IMPORT_DESCRIPTOR *imp = (IMAGE_IMPORT_DESCRIPTOR *)(base + nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
     while (imp->FirstThunk) {
-        if (dll) {
-            if (!_stricmp(dll, base + imp->Name)) {
-                DWORD *thunk = (DWORD *)(base + imp->FirstThunk);
-                int k = 0;
-                while (thunk[k])
-                    k++;
-                buf = (DWORD *)malloc(k * 4 + 8);
-                if (!buf) {
+        if (name) {
+            if (!_stricmp(name, (char *)(base + imp->Name))) {
+                DWORD *t = (DWORD *)(base + imp->FirstThunk);
+                int n = 0;
+                while (t[n])
+                    n++;
+                res = (DWORD *)malloc((n + 2) * sizeof(DWORD));
+                if (!res) {
                     strcpy(g_10efcf64, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(buf, thunk, k * 4);
-                buf[k] = 0xffffffff;
-                buf[k + 1] = 0xffffffff;
+                memcpy(res, t, n * sizeof(DWORD));
+                res[n] = -1;
+                res[n + 1] = -1;
                 break;
             }
         } else {
-            DWORD *thunk = (DWORD *)(base + imp->FirstThunk);
-            int k = 0;
-            while (thunk[k])
-                k++;
+            DWORD *t = (DWORD *)(base + imp->FirstThunk);
+            int n = 0;
+            while (t[n])
+                n++;
             if (!total) {
-                int m = k + 2;
-                buf = (DWORD *)malloc(m * 4);
-                if (!buf) {
+                res = (DWORD *)malloc((n + 2) * sizeof(DWORD));
+                if (!res) {
                     strcpy(g_10efcf64, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(buf, thunk, k * 4);
-                buf[k] = 0xffffffff;
-                buf[k + 1] = 0xffffffff;
-                total = m;
+                memcpy(res, t, n * sizeof(DWORD));
+                res[n] = -1;
+                res[n + 1] = -1;
+                total = n + 2;
             } else {
-                int m = k + total + 1;
-                DWORD *nb = (DWORD *)malloc(m * 4);
-                if (!nb) {
-                    if (buf)
-                        free(buf);
+                DWORD *p = (DWORD *)malloc((total + n + 1) * sizeof(DWORD));
+                if (!p) {
+                    if (res)
+                        free(res);
                     strcpy(g_10efcf64, "get_image_import_address_table(): Out of memory.");
                     return -1;
                 }
-                memcpy(nb, buf, total * 4 - 4);
-                memcpy(nb + total - 1, thunk, k * 4);
-                free(buf);
-                nb[m - 2] = 0xffffffff;
-                nb[m - 1] = 0xffffffff;
-                buf = nb;
-                total = m;
+                memcpy(p, res, (total - 1) * sizeof(DWORD));
+                memcpy(&p[total - 1], t, n * sizeof(DWORD));
+                free(res);
+                res = p;
+                total += n + 1;
+                res[total - 2] = -1;
+                res[total - 1] = -1;
             }
         }
         imp++;
     }
-    if (!buf) {
+    if (!res) {
         strcpy(g_10efcf64, "get_image_import_address_table(): Symbol not found.");
-        return -0xb;
+        return -11;
     }
     if (data)
-        *data = buf;
+        *data = res;
     else
-        free(buf);
-    if (n)
-        *n = total;
+        free(res);
+    if (outn)
+        *outn = total;
     return 0;
 }

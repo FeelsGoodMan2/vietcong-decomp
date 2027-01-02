@@ -483,7 +483,7 @@ address,name,size,match
 0x1001ef80,c_GUI_triArr::Resize,192,100.00
 0x1001f040,GAM_FileLoad,608,97.20
 0x1001f2a0,GAM_GetExport,736,100.00
-0x1001f580,GAM_GetImports,944,37.61
+0x1001f580,GAM_GetImports,944,100.00
 0x1001f930,GAM_1001f930,1440,100.00
 0x1001fed0,GAM_1001fed0,16,100.00
 0x1001fee0,c_SPL_curve::c_SPL_curve,272,100.00
