@@ -156,7 +156,7 @@ struct s_GAM_PL_678 {
     void Func_101a5340(c_Vector3 *pos, int a);      // 0x101a5340
     void SetE94Sq(float v);                         // 0x101973f0
     void Func_10197410();                           // 0x10197410
-    void Func_10198cb0(float *a);                   // 0x10198cb0
+    int Func_10198cb0(float *a);                    // 0x10198cb0
     void Func_10197430(int a);                      // 0x10197430
     void Func_10199c50();                           // 0x10199c50
     void Func_1019e9e0(int a);                      // 0x1019e9e0

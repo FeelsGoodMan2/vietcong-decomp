@@ -307,7 +307,7 @@ void SC_P_Ai_SetStaticMode(s_SC_plHandle *h, int v); // 0x101bc440
 int SC_P_Ai_GetStaticMode(s_SC_plHandle *h);        // 0x101bc480
 void SC_P_Ai_EnterHeli(s_SC_plHandle *h, char *name, int a); // 0x101bc4a0
 void SC_P_Ai_Drive(s_SC_plHandle *h, int a);        // 0x101bc520
-void SC_P_Ai_ThrowGrenade(s_SC_plHandle *h, c_Vector3 *pos, float f); // 0x101bc540
+int SC_P_Ai_ThrowGrenade(s_SC_plHandle *h, c_Vector3 *pos, float f); // 0x101bc540
 float SC_P_Ai_GetNearestEnemyDist(s_SC_plHandle *h); // 0x101bc5b0
 s_GAM_PL_10c *SC_P_Ai_GetNearestEnemy(s_SC_plHandle *h); // 0x101bc5f0
 void SC_P_Ai_SetPointmanBreaks(s_SC_plHandle *h, int a, int b); // 0x101bc830

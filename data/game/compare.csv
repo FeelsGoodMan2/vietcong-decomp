@@ -3684,7 +3684,7 @@ address,name,size,match
 0x101bc480,SC_P_Ai_GetStaticMode,32,100.00
 0x101bc4a0,SC_P_Ai_EnterHeli,128,100.00
 0x101bc520,SC_P_Ai_Drive,32,100.00
-0x101bc540,SC_P_Ai_ThrowGrenade,96,21.88
+0x101bc540,SC_P_Ai_ThrowGrenade,112,100.00
 0x101bc5b0,SC_P_Ai_GetNearestEnemyDist,64,100.00
 0x101bc5f0,SC_P_Ai_GetNearestEnemy,64,100.00
 0x101bc630,SC_P_Ai_Script_WatchPlayer,96,100.00

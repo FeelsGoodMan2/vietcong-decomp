@@ -2489,16 +2489,17 @@ int SC_P_Ai_GetPeaceMode(s_SC_plHandle *h)
     return 0;
 }
 
-// STUB: GAME 0x101bc540 null-check branch layout
-void SC_P_Ai_ThrowGrenade(s_SC_plHandle *h, c_Vector3 *pos, float f)
+// FUNCTION: GAME 0x101bc540
+int SC_P_Ai_ThrowGrenade(s_SC_plHandle *h, c_Vector3 *pos, float f)
 {
-    if (h) {
-        c_GAM_player *pl = h->m_pl;
-        pl->m_678->m_c0c = 1;
-        pl->m_678->m_c04 = 1;
-        pl->m_678->m_c10 = *pos;
-        pl->m_678->Func_10198cb0(&f);
-    }
+    if (!h)
+        return 0;
+    c_GAM_player *pl = h->m_pl;
+    pl->m_678->m_c0c = 1;
+    pl->m_678->m_c04 = 1;
+    pl->m_678->m_c10 = *pos;
+    s_GAM_PL_678 *ai = pl->m_678;
+    return ai->Func_10198cb0(&f);
 }
 
 // FUNCTION: GAME 0x101bc630
