@@ -353,7 +353,21 @@ void c_GAM_plP::EnterCar(s_GAM_nodP **h, s_GAM_seatP *s)
     Func_10181510(0, 0, 0, 0);
 }
 
-// STUB: GAME 0x1018bd00 operand order in the first add of the view offset
+static __forceinline c_Vector3 ViewPos(c_GAM_player *pl, int a)
+{
+    if (pl->m_14)
+        return pl->m_34;
+    c_Vector3 p = pl->m_d0;
+    if (a)
+        p += pl->GetViewOffset(0, 0);
+    else {
+        float t = pl->m_phaseTime;
+        p += pl->GetViewOffset(t, 1);
+    }
+    return p;
+}
+
+// FUNCTION: GAME 0x1018bd00
 c_Vector3 c_GAM_plP::GetAimPos(int a)
 {
     c_Vector3 r;
@@ -371,7 +385,7 @@ c_Vector3 c_GAM_plP::GetAimPos(int a)
             break;
         }
     } else {
-        r = ViewPosI();
+        r = ViewPos(this, 0);
         r.z += 0.2f;
     }
     return r;

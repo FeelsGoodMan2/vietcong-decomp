@@ -211,17 +211,6 @@ DWORD WINAPI LOG_10126130(void *p)
     return 1;
 }
 
-// STUB: LOGS 0x10126ce0 one byte: WSACleanup is called through the dllimport pointer
-ulong UNET_Exit()
-{
-    if (!g_10ff94a8)
-        return 2;
-    WSACleanup();
-    if (--g_10ff94a8 == 0)
-        LOG_10130f40(0x93746511);
-    return 0;
-}
-
 // next word of a text, returns the position behind it
 // FUNCTION: LOGS 0x10126e60
 ulong LOG_10126e60(char *buf, ulong pos, ulong len, char *tok)

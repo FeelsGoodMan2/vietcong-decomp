@@ -65,10 +65,11 @@ class c_LogUvMeshList {
 public:
     c_LogUvMesh *m_first;       // +0x00
     c_LogUvMeshList() : m_first(0) {}
+    void Init() { memset(this, 0, sizeof(*this)); }
     ~c_LogUvMeshList()
     {
-        c_LogUvMesh *p;
-        while ((p = m_first) != 0) {
+        while (m_first) {
+            c_LogUvMesh *p = m_first;
             m_first = p->m_next;
             delete p;
         }
@@ -129,7 +130,7 @@ public:
             m_10 = q->m_24;
             delete q;
         }
-        m_2c = -1000.0f;
+        m_2c = -999.0f;
         m_30 = 0;
         m_34 = 0;
     }
@@ -144,18 +145,16 @@ public:
         m_0 = 0;
         m_4 = 0;
     }
-    ~c_LogUvPageList()
-    {
-        m_0 = 0;
-        Clear();
-    }
+    void Init() { memset(this, 0, sizeof(*this)); }
+    ~c_LogUvPageList() { Clear(); }
     void Clear()
     {
-        c_LogUvPage *p;
-        while ((p = m_4) != 0) {
+        while (m_4) {
+            c_LogUvPage *p = m_4;
             m_4 = p->m_30;
             delete p;
         }
+        m_0 = 0;
     }
     int M_1004db80(c_LogUvMeshList *l, int a, int b, int c, int d, int e); // 0x1004db80
 };
@@ -194,11 +193,13 @@ public:
     int M_1004eeb0(int n, s_Item *items, s_FaceGroup *groups, int nGroups, int a5, int a6, int a7, int a8, int a9);
 };
 
-// STUB: LOGS 0x1004eeb0 complete logic; register allocation and vector temporaries
+// FUNCTION: LOGS 0x1004eeb0
 int c_LogUnwrap::M_1004eeb0(int n, s_Item *items, s_FaceGroup *groups, int nGroups, int a5, int a6, int a7, int a8, int a9)
 {
     c_LogUvMeshList meshes;
     c_LogUvPageList pages;
+    pages.Init();
+    meshes.Init();
     char *used = new char[n];
     if (n > 0)
         memset(used, 0, n);

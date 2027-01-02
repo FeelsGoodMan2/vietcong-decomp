@@ -205,7 +205,7 @@ void c_GAM_node::SetPos(int x, int y)
     }
 }
 
-// STUB: GAME 0x10001260 value and count registers swapped
+// FUNCTION: GAME 0x10001260
 unsigned long GAM_EncodeSigned7(unsigned long v, int n)
 {
     v &= 0xffffff;
@@ -214,8 +214,10 @@ unsigned long GAM_EncodeSigned7(unsigned long v, int n)
     else if (n < -127)
         n = -127;
     if (n < 0)
-        n = -n | 0xffffff80;
-    return v | (n << 24);
+        v |= (-n | 0xffffff80) << 24;
+    else
+        v |= n << 24;
+    return v;
 }
 
 // FUNCTION: GAME 0x10001d00

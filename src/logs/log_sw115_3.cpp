@@ -206,6 +206,17 @@ ulong UNET_Init()
     return 0;
 }
 
+// FUNCTION: LOGS 0x10126ce0
+ulong UNET_Exit()
+{
+    if (!g_10ff94a8)
+        return 2;
+    WSACleanup();
+    if (--g_10ff94a8 == 0)
+        LOG_10130f40(0x93746511);
+    return 0;
+}
+
 // FUNCTION: LOGS 0x10126d80
 char *UNET_GetErrorTxt(ulong err)
 {

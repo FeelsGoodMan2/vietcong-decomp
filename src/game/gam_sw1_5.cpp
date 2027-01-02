@@ -433,19 +433,19 @@ public:
 };
 extern c_GAM_drvZ *g_1077748c;
 
-// STUB: GAME 0x1002b850 zero field stored from the strlen scratch register
+// FUNCTION: GAME 0x1002b850
 int GAM_LoadObjDlg(HWND w)
 {
     s_GUI_fileDlg d;
     d.m_inst = g_1077748c->GetInst();
     d.m_wnd = w;
-    d.m_dir = strlen(g_10224468) ? g_10224468 : 0;
-    d.m_04 = 0;
     d.m_18 = 1;
+    d.m_dir = strlen(g_10224468) ? g_10224468 : 0;
     d.m_mask = "*.bes";
     d.m_desc = "BES files (*.bes)";
     d.m_title = "Load object...";
     d.m_multi = 1;
+    d.m_04 = 0;
     int n = GUI_FileDialog(&d);
     if (!n)
         return -1;

@@ -112,9 +112,18 @@ static __forceinline int CFG_Find(const char *s)
 static __forceinline int CFG_Command(const char *s)
 {
     if (s[0] == '#') {
-        int i = CFG_Find(s + 1);
-        if (i != -1)
-            return i;
+        int i = 0;
+        while (1) {
+            int j = 0;
+            while (1) {
+                if (g_10174d90[i][j] != s[j + 1])
+                    break;
+                if (!s[j + 1] || ++j >= 19)
+                    return i;
+            }
+            if (++i >= 9)
+                break;
+        }
         char msg[200];
         strcpy(msg, "error: '");
         strcat(msg, s);
@@ -125,7 +134,7 @@ static __forceinline int CFG_Command(const char *s)
     return -1;
 }
 
-// STUB: LOGS 0x10031bd0 config file reader, layout of the switch cases
+// FUNCTION: LOGS 0x10031bd0
 int LOG_10031bd0(char *name)
 {
     char buf[1000];
@@ -179,7 +188,7 @@ int LOG_10031bd0(char *name)
             g_1024d414->m_max = (float)atof(buf);
             LOG_10032410(buf);
             g_1024d414->m_def = (float)atof(buf);
-            *(int *)&g_1024d414->m_val = *(int *)&g_1024d414->m_def;
+            g_1024d414->m_val = g_1024d414->m_def;
             break;
         case 4:
             g_1024b3c8[node].m_type = 3;

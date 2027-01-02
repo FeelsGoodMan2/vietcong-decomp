@@ -839,7 +839,7 @@ public:
     c_GAM_wnd *GetOwnerRef();                       // 0x10002710
 };
 
-// STUB: GAME 0x100ead70 store order in three dialog setups
+// FUNCTION: GAME 0x100ead70
 void GAM_100ead70(int id, int text, int cap)
 {
     s_GAM_pageMan *m = g_1071bbe8;
@@ -971,7 +971,8 @@ void GAM_100ead70(int id, int text, int cap)
         d.m_00 = m->m_00;
         d.m_08 = style;
         d.m_0c = parent;
-        d.m_14 = m->m_80;
+        int mode = m->m_80;
+        d.m_14 = mode;
         d.m_10 = &rc;
         d.m_18 = m;
         c_GAM_mpMenu *mp = new c_GAM_mpMenu(&d);
@@ -997,7 +998,8 @@ void GAM_100ead70(int id, int text, int cap)
         d.m_00 = m->m_00;
         d.m_08 = style;
         d.m_0c = parent;
-        d.m_14 = m->m_80;
+        int mode = m->m_80;
+        d.m_14 = mode;
         d.m_10 = &rc;
         d.m_18 = m;
         c_GAM_mpMenu *mp = new c_GAM_mpMenu(&d);
@@ -1023,7 +1025,8 @@ void GAM_100ead70(int id, int text, int cap)
         d.m_00 = m->m_00;
         d.m_08 = style;
         d.m_0c = parent;
-        d.m_14 = m->m_80;
+        int mode = m->m_80;
+        d.m_14 = mode;
         d.m_10 = &rc;
         d.m_18 = m;
         c_GAM_mpMenu *mp = new c_GAM_mpMenu(&d);

@@ -5763,13 +5763,13 @@ void c_GAM_banList::Clear(int save)
 
 struct s_GAM_cbMsg {
     int m_type;
-    int m_val;
+    float m_val;
     int _08[8];
 };
 
 class c_GAM_cbHook {
 public:
-    void Fire(int v);                               // 0x10111a20
+    void Fire(float v);                             // 0x10111a20
 
     int _00;
     unsigned char m_04;
@@ -5777,8 +5777,8 @@ public:
     void (*m_0c)(s_GAM_cbMsg *msg);
 };
 
-// STUB: GAME 0x10111a20 v is reloaded from the stack for each message; it matched only with an uninitialised local
-void c_GAM_cbHook::Fire(int v)
+// FUNCTION: GAME 0x10111a20
+void c_GAM_cbHook::Fire(float v)
 {
     s_GAM_cbMsg msg;
     if (!m_0c)

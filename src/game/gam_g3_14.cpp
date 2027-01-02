@@ -69,7 +69,7 @@ struct s_ED_key14 {
 
 struct s_ED_ang14 {
     int m_id;
-    int _04[2];
+    int _04[4];
 };
 
 class c_GUI_curve14 {
@@ -942,7 +942,7 @@ static __forceinline void ED_GetKey14(c_ED_tracks *self, int id, s_ED_key14 *out
     }
 }
 
-// STUB: GAME 0x100253f0 22.0% frame size 0xac vs 0x84 and switch/register choice
+// FUNCTION: GAME 0x100253f0
 int c_ED_tracks::Func_100253f0(int type, int a, int b, void *out)
 {
     if (ED_Find14(this, a, type) == (int)0x80000001)

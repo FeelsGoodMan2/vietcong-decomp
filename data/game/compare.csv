@@ -1,7 +1,7 @@
 address,name,size,match
 0x10001000,GAM_10001000,432,100.00
 0x100011b0,GAM_GuiShutdown,176,100.00
-0x10001260,GAM_EncodeSigned7,80,32.50
+0x10001260,GAM_EncodeSigned7,80,100.00
 0x100012b0,GAM_DecodeSigned7,32,100.00
 0x100012d0,GAM_HeapFree,32,100.00
 0x100012f0,c_GAM_wnd::c_GAM_wnd,848,63.21
@@ -454,7 +454,7 @@ address,name,size,match
 0x1001e640,GAM_API_1001e640,64,100.00
 0x1001e680,GAM_API_1001e680,80,100.00
 0x1001e6d0,GAM_API_1001e6d0,64,100.00
-0x1001e710,GAM_API_1001e710,80,77.50
+0x1001e710,GAM_API_1001e710,80,100.00
 0x1001e760,GAM_API_1001e760,64,100.00
 0x1001e7a0,GAM_API_1001e7a0,80,100.00
 0x1001e7f0,GAM_API_1001e7f0,80,86.25
@@ -623,7 +623,7 @@ address,name,size,match
 0x10025110,c_ED_tracks::AddKey,384,100.00
 0x10025290,c_ED_tracks::Func_10025290,176,100.00
 0x10025340,GUI_Project,176,100.00
-0x100253f0,c_ED_tracks::Func_100253f0,752,20.61
+0x100253f0,c_ED_tracks::Func_100253f0,752,100.00
 0x100256e0,c_GAM_self::c_GAM_self,16,100.00
 0x100256f0,c_ED_tracks::Center,544,9.74
 0x10025980,c_ED_tracks::Project,400,89.50
@@ -666,7 +666,7 @@ address,name,size,match
 0x1002af70,ED_LoadBAnm,1040,84.04
 0x1002b380,GAM_1002b380,1008,16.47
 0x1002b780,GUI_FileDialog,208,22.60
-0x1002b850,GAM_LoadObjDlg,288,89.24
+0x1002b850,GAM_LoadObjDlg,288,100.00
 0x1002b970,ED_FillTimeline,384,100.00
 0x1002baf0,GAM_1002baf0,848,14.50
 0x1002bec0,ED_TrackKey,384,100.00
@@ -795,7 +795,7 @@ address,name,size,match
 0x1003a070,ED_DeselectRootType0d,160,33.12
 0x1003a110,GAM_1003a110,1040,100.00
 0x1003a520,ED_MatFromAngles,240,100.00
-0x1003a610,ED_CopyNodeProps,448,25.22
+0x1003a610,ED_CopyNodeProps,448,100.00
 0x1003a7d0,ED_MatInv,784,100.00
 0x1003aae0,c_ED_slotC::Clone,400,100.00
 0x1003ac70,s_ED_slot::RecordUndo,3056,27.13
@@ -1916,7 +1916,7 @@ address,name,size,match
 0x100eacb0,GAM_100eacb0,64,100.00
 0x100eacf0,GAM_100eacf0,32,100.00
 0x100ead10,GAM_100ead10,96,100.00
-0x100ead70,GAM_100ead70,2976,97.68
+0x100ead70,GAM_100ead70,2976,100.00
 0x100eb910,GAM_MMLog,192,100.00
 0x100eb9d0,GAM_FreeTri3,112,100.00
 0x100eba40,GAM_FreeMeshA,256,100.00
@@ -2153,7 +2153,7 @@ address,name,size,match
 0x101115f0,c_GAM_hradba::Check,304,100.00
 0x10111720,c_GAM_hradba::Init,384,100.00
 0x101118a0,c_GAM_hradba::InitVer,384,100.00
-0x10111a20,c_GAM_cbHook::Fire,144,20.83
+0x10111a20,c_GAM_cbHook::Fire,144,100.00
 0x10111ab0,GAM_NetSendRaw,176,100.00
 0x10111b60,GAM_HB_CB_MsgToSrv,208,100.00
 0x10111c30,GAM_HB_Callback,896,100.00
@@ -2995,7 +2995,7 @@ address,name,size,match
 0x1016ee70,GAM_AddAttObj,512,100.00
 0x1016f070,c_GAM_player::Load,2976,24.80
 0x1016fc00,c_GAM_plx::Inc334,16,100.00
-0x1016fc10,c_GAM_player::Release,768,99.22
+0x1016fc10,c_GAM_player::Release,768,100.00
 0x1016ff10,c_GAM_player::Load,4752,100.00
 0x101711a0,s_GAM_PL_stats::SaveGlobals,48,100.00
 0x101711d0,s_GAM_PL_stats::LoadGlobals,64,100.00
@@ -3159,7 +3159,7 @@ address,name,size,match
 0x1018ba90,c_GAM_ply8::GetHeadPos,272,100.00
 0x1018bba0,c_GAM_player::GetViewPos,272,100.00
 0x1018bcb0,c_GAM_player::GetWorldNeckPos,80,100.00
-0x1018bd00,c_GAM_plP::GetAimPos,336,95.54
+0x1018bd00,c_GAM_plP::GetAimPos,336,100.00
 0x1018be50,c_GAM_player::GetViewOffset,1600,20.81
 0x1018c4a0,c_GAM_player::GetOff,768,27.08
 0x1018c7c0,c_GAM_player::Get_364,32,100.00

@@ -97,13 +97,19 @@ int GAM_API_1001e680(c_GUI_UniPage *page, unsigned int id, int i, int v)
     return ItemSelect(UPFind(page->m_f8, id, 4), i, v);
 }
 
-// STUB: GAME 0x1001e710 register allocation in item lookup
+static __forceinline int ListSelect(s_UPItem *p, unsigned int i)
+{
+    if (p) {
+        s_UPListBox *box = (s_UPListBox *)p->m_4;
+        return ((c_GUI_list2 *)box->m_18)->Select(i, 1) != -1;
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e710
 int GAM_API_1001e710(c_GUI_UniPage *page, unsigned int id, unsigned int i)
 {
-    s_UPItem *p = page->Get(id, 4);
-    if (p)
-        return ((c_GUI_list2 *)((s_UPListBox *)p->m_4)->m_18)->Select(i, 1) != -1;
-    return 0;
+    return ListSelect(UPFind(page->m_f8, id, 4), i);
 }
 
 static __forceinline int UPSetItem14(s_UPItem *p, unsigned int i, int v)

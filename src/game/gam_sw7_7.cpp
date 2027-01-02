@@ -222,7 +222,13 @@ void ED_SAREA_Load(char *buf, int *pos)
     }
 }
 
-class c_Matrix { public: float m[4][4]; };
+class c_Matrix {
+public:
+    float m[4][4];
+
+    c_Matrix() {}
+    c_Matrix(const c_Matrix &a) { memcpy(this, &a, sizeof(*this)); }
+};
 class c_POS {
 public:
     c_POS *m_0;
@@ -254,13 +260,18 @@ struct s_ED_node7 {
     void *m_80;
 };
 
-// STUB: GAME 0x1003a610 matrix temporaries share one stack slot in the original (frame 0xc0)
+// FUNCTION: GAME 0x1003a610
 void ED_CopyNodeProps(s_ED_node7 *d, s_ED_node7 *s)
 {
     if (d->m_4) {
-        c_Matrix m = s->m_4->World();
-        if (d->m_4->m_0)
-            m = ED_MatMul(ED_MatInv(d->m_4->m_0->World()), m);
+        c_Matrix m;
+        m = s->m_4->GetWorld();
+        c_Matrix w;
+        c_POS *parent = d->m_4->m_0;
+        if (parent) {
+            w = parent->GetWorld();
+            m = ED_MatMul(ED_MatInv(w), m);
+        }
         BES_POS_FillMoveFromMatrix(d->m_4, &m);
     }
     d->m_5c = s->m_5c;
@@ -276,8 +287,8 @@ void ED_CopyNodeProps(s_ED_node7 *d, s_ED_node7 *s)
         break;
     }
     case 0xe: {
-        s_ED_wp7 *b = (s_ED_wp7 *)s->m_80;
         s_ED_wp7 *a = (s_ED_wp7 *)d->m_80;
+        s_ED_wp7 *b = (s_ED_wp7 *)s->m_80;
         a->m_c = b->m_c;
         a->m_10 = b->m_10;
         a->m_14 = b->m_14;

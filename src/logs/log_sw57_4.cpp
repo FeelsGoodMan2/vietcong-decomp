@@ -16,14 +16,17 @@ c_Vector3 LOG_1002e470(float f, const c_Vector3 &v); // 0x1002e470
 #define WHEELMAT(o, i) ((c_COM_ColMat *)(o)->m_29c[i])
 
 // Acceleration of the object by the spring of one wheel.
-// STUB: LOGS 0x100c69e0 complete; registers, stack layout and scheduling
+// FUNCTION: LOGS 0x100c69e0
 c_Vector3 fs_world::M_100c69e0(c_PHS_obj *o, int wheel)
 {
+    c_Vector3 a, b, dir;
     c_Matrix m = o->m_do->m_nod->GetMat();
-    c_Vector3 a = V_PointV(o->m_23c[wheel], m);
-    c_Vector3 dir = V_Sub(LOG_10012a70(V_Add(o->m_240[wheel], o->m_23c[wheel]), m), a);
+    a = V_Point(o->m_23c[wheel], m);
+    b = o->m_240[wheel];
+    b = V_AddR(b, o->m_23c[wheel]);
+    dir = V_SubR(LOG_10012a70(b, m), a);
     dir.Normalize();
-    return LOG_1002e470(-((o->m_258[wheel] - o->m_25c[wheel]) * o->m_26c[wheel] / o->m_mass), dir);
+    return LOG_1002e470(-((o->m_258[wheel] - o->m_25c[wheel]) * (o->m_26c[wheel] / o->m_mass)), dir);
 }
 
 // Is the wheel on the ground? The rest of the work is left over in the original too.

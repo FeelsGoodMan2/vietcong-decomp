@@ -181,7 +181,7 @@ int LOG_100f7da0(s_View *view, s_LogPt2 *p, c_Vector3 *v, c_Vector3 *n, float of
     return -1;
 }
 
-// STUB: LOGS 0x100f7f20 register of the last polygon point
+// FUNCTION: LOGS 0x100f7f20
 int LOG_100f7f20(s_PFace *f, s_View *view, s_PEntry *e)
 {
     e->m_0 = f;
@@ -209,15 +209,15 @@ int LOG_100f7f20(s_PFace *f, s_View *view, s_PEntry *e)
     l->m_next->m_prev = p;
     l->m_next = p;
     l = p;
-    s_CLIP_pt *clip = LOG_10050430(l, &view->m_o, &view->m_n, 0);
+    p = LOG_10050430(l, &view->m_o, &view->m_n, 0);
     LOG_10050220(l);
-    if (!clip)
+    if (!p)
         return 1;
-    s_CLIP_pt *c = clip;
+    l = p;
     s_LogPolyVert *last = 0;
     do {
         s_LogPolyVert *v = LOG_1004f5b0();
-        LOG_100f7c30(view, &c->m_pos, (s_LogPt2 *)v);
+        LOG_100f7c30(view, &l->m_pos, (s_LogPt2 *)v);
         if (!last) {
             last = v;
             v->m_next = v;
@@ -229,9 +229,9 @@ int LOG_100f7f20(s_PFace *f, s_View *view, s_PEntry *e)
             last->m_next = v;
             last = v;
         }
-        c = c->m_next;
-    } while (c != clip);
-    LOG_10050220(clip);
+        l = l->m_next;
+    } while (l != p);
+    LOG_10050220(p);
     e->m_4 = last;
     LOG_1004f7c0(last, &e->m_rect);
     return 0;

@@ -11,7 +11,7 @@ __declspec(dllimport) unsigned long NSP_Client_DoTick();
 __declspec(dllimport) unsigned int NET_SendMessageToServer(void *net, void *to, unsigned long f, void *data,
                                                            unsigned long len);
 
-class c_GAM_cbHook { public: void Fire(int v); };                       // 0x10111a20
+class c_GAM_cbHook { public: void Fire(float v); };                     // 0x10111a20
 class c_GAM_updChk { public: void Tick(float dt); };                    // 0x10112140
 class c_GAM_cb {
 public:
@@ -110,7 +110,7 @@ void GAM_1015fd00(float dt)
 
     COM_EXCP_SetProc(0, 0x462);
     g_107cfc24 += dt;
-    g_1071d050.Fire(*(int *)&g_10778334);
+    g_1071d050.Fire(g_10778334);
     g_1071d030.Tick(g_10777714);
     g_107bdcd4.DoTick(dt);
     GAM_10160f80(dt);

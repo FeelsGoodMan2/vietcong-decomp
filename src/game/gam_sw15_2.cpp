@@ -606,7 +606,18 @@ inline void GAM_RemovePlayerFromLists(c_GAM_player *pl)
     g_106adef0.Forget((int)pl);
 }
 
-// STUB: GAME 0x1016fc10 b74 store scheduled after the next cmp
+// Removes the ammo model held in the left hand (slot 3) and clears its two times and its name.
+static __forceinline void HandEqp_Remove(c_GAM_player *pl, int *from, int *to, int *name)
+{
+    if (*name) {
+        pl->Eqp3pv_Remove(3);
+        *name = 0;
+        *to = 0;
+        *from = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1016fc10
 void c_GAM_player::Release()
 {
     unsigned int i;
@@ -624,7 +635,7 @@ void c_GAM_player::Release()
         m_c60 = 0;
     }
     ReleaseSpeech();
-    RemoveEqp3();
+    HandEqp_Remove(this, &m_c64, &m_c68, &m_c6c);
     m_a18.Release();
     for (i = 0; i < 4; i++)
         Eqp3pv_Remove(i);
