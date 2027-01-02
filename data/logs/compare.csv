@@ -565,7 +565,7 @@ address,name,size,match
 0x1003ecc0,c_COM_FaceOctTree::CalcBound,224,100.00
 0x1003eda0,c_COM_FaceOctTree::GetFace,48,100.00
 0x1003edd0,c_COM_FaceOctTree::GetIndex,64,100.00
-0x1003ee10,c_COM_ColMat::Load,2624,22.68
+0x1003ee10,c_COM_ColMat::Load,2784,100.00
 0x1003f8f0,COM_ColMat_Init,960,100.00
 0x1003fcb0,COM_ColMat_Release,112,100.00
 0x1003fd20,COM_ColMat_Get_MissileGroup,32,100.00

@@ -17,7 +17,7 @@ public:
     int _e50[28];
     c_COM_ColMat *m_ec0;        // +0xec0 wet variant
 
-    int Load(char *name); // 0x1003ee10
+    void Load(char *name); // 0x1003ee10
 };
 
 extern c_COM_ColMat *g_10368de4[26][27];
