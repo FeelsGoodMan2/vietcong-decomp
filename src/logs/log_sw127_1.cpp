@@ -230,39 +230,54 @@ void LOG_100734d0(s_LM_faces *faces, int byObj)
     }
 }
 
-// STUB: LOGS 0x10072a80 x87 order
+static __forceinline c_Vector2 Add2(c_Vector2 a, const c_Vector2 &b)
+{
+    c_Vector2 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    return r;
+}
+
+static __forceinline c_Vector2 Sub2(const c_Vector2 &a, c_Vector2 b)
+{
+    c_Vector2 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    return r;
+}
+
+static __forceinline c_Vector2 Rot2(const c_Vector2 &a, float sn, float cs)
+{
+    c_Vector2 r;
+    r.x = a.x * cs - a.y * sn;
+    r.y = a.y * cs + a.x * sn;
+    return r;
+}
+
+// FUNCTION: LOGS 0x10072a80
 void LOG_10072a80(s_LM_vert *v, c_Vector2 *c, float angle)
 {
-    float x1 = v->m_e1.x + v->m_uv.x;
-    float y1 = v->m_e1.y + v->m_uv.y;
-    float x2 = v->m_e2.x + v->m_uv.x;
-    float y2 = v->m_e2.y + v->m_uv.y;
-    float d0x = v->m_uv.x - c->x;
-    float d0y = v->m_uv.y - c->y;
-    x1 -= c->x;
-    y1 -= c->y;
-    x2 -= c->x;
-    y2 -= c->y;
+    c_Vector2 p0 = v->m_uv;
+    c_Vector2 p1 = Add2(v->m_e1, v->m_uv);
+    c_Vector2 p2 = Add2(v->m_e2, v->m_uv);
+    p0 = Sub2(p0, *c);
+    p1 = Sub2(p1, *c);
+    p2 = Sub2(p2, *c);
     float sn = (float)sin(angle);
     float cs = (float)cos(angle);
-    float r0x = d0x * cs - d0y * sn;
-    float r0y = d0y * cs + d0x * sn;
-    float r1x = x1 * cs - y1 * sn;
-    float r1y = y1 * cs + x1 * sn;
-    float r2x = x2 * cs - y2 * sn;
-    float r2y = y2 * cs + x2 * sn;
-    float p0x = c->x + r0x;
-    float p0y = c->y + r0y;
-    float p1x = c->x + r1x;
-    float p1y = c->y + r1y;
-    float p2x = c->x + r2x;
-    float p2y = c->y + r2y;
-    v->m_uv.x = p0x;
-    v->m_uv.y = p0y;
-    v->m_e1.x = p1x - p0x;
-    v->m_e1.y = p1y - p0y;
-    v->m_e2.x = p2x - p0x;
-    v->m_e2.y = p2y - p0y;
+    c_Vector2 r0 = Rot2(p0, sn, cs);
+    c_Vector2 r1 = Rot2(p1, sn, cs);
+    c_Vector2 r2 = Rot2(p2, sn, cs);
+    p0 = Add2(*c, r0);
+    p1 = Add2(*c, r1);
+    p2 = Add2(*c, r2);
+    v->m_uv = p0;
+    c_Vector2 e1 = Sub2(p1, p0);
+    v->m_e1.x = e1.x;
+    v->m_e1.y = e1.y;
+    c_Vector2 e2 = Sub2(p2, p0);
+    v->m_e2.x = e2.x;
+    v->m_e2.y = e2.y;
 }
 
 // STUB: LOGS 0x10072d60 x87 order, stack slots

@@ -77,25 +77,63 @@ static inline void AddX(c_LogNode *n, float f) { n->m_trs->m_pos.x += f; n->m_fl
 static inline void AddY(c_LogNode *n, float f) { n->m_trs->m_pos.y += f; n->m_flags |= 4; }
 static inline void AddZ(c_LogNode *n, float f) { n->m_trs->m_pos.z += f; n->m_flags |= 4; }
 
-// STUB: LOGS 0x100a2ca0 load order of arguments, inlined product and add
+static __forceinline c_LogMat4 MulNod(const c_Matrix &src, const c_Matrix &b)
+{
+    c_Matrix a = src;
+    c_LogMat4 r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            for (int k = 0; k < 4; k++) {
+                float f = b.m[k * 4 + j];
+                r.m[i * 4 + j] += f * a.m[i * 4 + k];
+            }
+    return r;
+}
+
+static __forceinline c_LogNode *NodeParent(c_LogNode *n)
+{
+    return n->m_parent;
+}
+
+static __forceinline c_LogMat4 InvWorldMat(c_LogNode *n)
+{
+    return Inverse4(n->M_100087b0());
+}
+
+static __forceinline void MarkOld(c_LogNode *n) { n->m_flags |= 4; }
+static __forceinline float PosX(c_LogNode *n) { return n->m_trs->m_pos.x; }
+static __forceinline float PosY(c_LogNode *n) { return n->m_trs->m_pos.y; }
+static __forceinline float PosZ(c_LogNode *n) { return n->m_trs->m_pos.z; }
+static __forceinline void SetX(c_LogNode *n, float f) { n->m_trs->m_pos.x = f; MarkOld(n); }
+static __forceinline void SetY(c_LogNode *n, float f) { n->m_trs->m_pos.y = f; MarkOld(n); }
+static __forceinline void SetZ(c_LogNode *n, float f) { n->m_trs->m_pos.z = f; MarkOld(n); }
+
+// FUNCTION: LOGS 0x100a2ca0
 void LOG_100a2ca0(c_PHS_do *d, c_Vector3 *v)
 {
     if (((s_PhsEng *)&g_10f1f658)->M_100d6600(d->m_obj) == 1) {
-        if (d->m_nod->m_parent) {
+        if (NodeParent(d->m_nod)) {
             c_LogMat4 t;
             t.Identity();
-            *(c_Vector3 *)&t.m[12] = *v;
-            c_LogMat4 w = Mul4(d->m_nod->RefMatC(), t);
-            w.Mul((float *)&Inverse4(d->m_nod->m_parent->M_100087b0()));
+            t.m[12] = v->x;
+            t.m[13] = v->y;
+            t.m[14] = v->z;
+            c_LogMat4 w = MulNod(d->m_nod->RefMatC(), t);
+            c_LogMat4 inv = InvWorldMat(NodeParent(d->m_nod));
+            w.Mul(inv.m);
             d->m_nod->SetPos(w.m[12], w.m[13], w.m[14]);
-        } else {
-            c_Vector3 p = *v;
-            AddX(d->m_nod, p.x);
-            AddY(d->m_nod, p.y);
-            AddZ(d->m_nod, p.z);
+        }
+        else {
+            c_Vector3 p;
+            p = *v;
+            SetX(d->m_nod, PosX(d->m_nod) + p.x);
+            SetY(d->m_nod, PosY(d->m_nod) + p.y);
+            SetZ(d->m_nod, PosZ(d->m_nod) + p.z);
         }
         g_10f1f658.UpdateFaces(d->m_obj, true);
-    } else {
+    }
+    else {
         c_LogMat4 t;
         Unit4(&t);
         t.M_100a3090(v->x, v->y, v->z);

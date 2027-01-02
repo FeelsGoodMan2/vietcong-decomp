@@ -58,17 +58,41 @@ extern c_GAM_d28b g_10777d28;
 extern char g_107ad6e0[], g_107cfc5c[], g_1021e8fc[];
 extern const GUID g_101e90a8, g_101e90b8;
 
-// STUB: GAME 0x1014c6d0 register details
+static __forceinline void NetDeleteConn(c_GAM_netConn *c)
+{
+    if (c) {
+        c->Destroy();
+        operator delete(c);
+    }
+}
+
+static __forceinline void NetFree(void *p)
+{
+    if (p)
+        HeapFree(g_1077774c, 0, p);
+}
+
+// takes the multiplayer script out of use
+static __forceinline void NetScriptDone(int *id)
+{
+    if (*id) {
+        SCR_DeleteScript(*id);
+        SCR_MakeException(0, 0x10001, *id, 0);
+        *id = 0;
+    }
+}
+
+// FUNCTION: GAME 0x1014c6d0
 int GAM_1014c6d0(int a)
 {
+    unsigned int i;
     if (a) {
         GAM_10003180("gnet1");
         GAM_10003180("gnet1.1");
         if (g_107c0f54) {
             g_107c0f54->Func_1016e190();
             if (g_107c0f54) {
-                g_107c0f54->Destroy();
-                operator delete(g_107c0f54);
+                NetDeleteConn(g_107c0f54);
                 g_107c0f54 = 0;
             }
         }
@@ -93,9 +117,9 @@ int GAM_1014c6d0(int a)
         GNET_SRV_Done();
         GAM_10003180("gnet4");
         GAM_10003180("gnet4.1");
-        for (unsigned int i = 0; i < g_107c0fbc; i++) {
+        for (i = 0; i < g_107c0fbc; i++) {
             if (g_1079caac[i]) {
-                HeapFree(g_1077774c, 0, g_1079caac[i]);
+                NetFree(g_1079caac[i]);
                 g_1079caac[i] = 0;
             }
         }
@@ -103,11 +127,7 @@ int GAM_1014c6d0(int a)
         g_107c0fbc = 0;
     }
     GAM_10003180("gnet5");
-    if (g_107bdcd4) {
-        SCR_DeleteScript(g_107bdcd4);
-        SCR_MakeException(0, 0x10001, g_107bdcd4, 0);
-        g_107bdcd4 = 0;
-    }
+    NetScriptDone(&g_107bdcd4);
     GAM_10003180("gnet6");
     return 1;
 }

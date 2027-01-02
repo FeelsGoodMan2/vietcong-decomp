@@ -450,9 +450,10 @@ inline void ED_SetDlgFloat(HWND w, int id, float v)
     SetDlgItemTextA(w, id, s);
 }
 
-// STUB: GAME 0x10058590 one push scheduled after the fmul
+// FUNCTION: GAME 0x10058590
 void ED_LigDlgFill(HWND w)
 {
+    char s[64];
     ED_InitSpin(GetDlgItem(w, 0x461), -1000, 100000);
     ED_InitSpin(GetDlgItem(w, 0x46c), -1000, 100000);
     ED_InitSpin(GetDlgItem(w, 0x465), -1000, 100000);
@@ -461,14 +462,17 @@ void ED_LigDlgFill(HWND w)
     SetDlgItemInt(w, 0x469, (int)(g_106a5240.m_0.x * 255.0f), 0);
     SetDlgItemInt(w, 0x46a, (int)(g_106a5240.m_0.y * 255.0f), 0);
     SetDlgItemInt(w, 0x46e, (int)(g_106a5240.m_0.z * 255.0f), 0);
-    SetDlgItemInt(w, 0x462, (g_106a5240.m_24.m_1c & 0xff0000) >> 16, 0);
-    SetDlgItemInt(w, 0x463, (g_106a5240.m_24.m_1c & 0xff00) >> 8, 0);
+    SetDlgItemInt(w, 0x462, (g_106a5240.m_24.m_1c >> 16) & 0xff, 0);
+    SetDlgItemInt(w, 0x463, (g_106a5240.m_24.m_1c >> 8) & 0xff, 0);
     SetDlgItemInt(w, 0x464, g_106a5240.m_24.m_1c & 0xff, 0);
-    ED_SetDlgFloat(w, 0x472, g_106a5240.m_c.x);
-    ED_SetDlgFloat(w, 0x473, g_106a5240.m_c.y);
-    ED_SetDlgFloat(w, 0x474, g_106a5240.m_c.z);
+    sprintf(s, "%2.2f", g_106a5240.m_c.x);
+    SetDlgItemTextA(w, 0x472, s);
+    sprintf(s, "%2.2f", g_106a5240.m_c.y);
+    SetDlgItemTextA(w, 0x473, s);
+    sprintf(s, "%2.2f", g_106a5240.m_c.z);
+    SetDlgItemTextA(w, 0x474, s);
     SetDlgItemInt(w, 0x46f, (int)(g_106a5240.m_18.x * 255.0f), 0);
-    SetDlgItemInt(w, 0x470, (int)(255.0f * g_106a5240.m_18.y), 0);
+    SetDlgItemInt(w, 0x470, (int)(g_106a5240.m_18.y * 255.0f), 0);
     SetDlgItemInt(w, 0x471, (int)(g_106a5240.m_18.z * 255.0f), 0);
     CheckDlgButton(w, 0x419, g_106a5240.m_24.m_0);
     SetDlgItemInt(w, 0x421, (int)g_106a5240.m_24.m_c, 0);
@@ -476,8 +480,8 @@ void ED_LigDlgFill(HWND w)
     CheckDlgButton(w, 0x41a, g_106a5240.m_24.m_4);
     SetDlgItemInt(w, 0x424, (int)g_106a5240.m_24.m_14, 0);
     SetDlgItemInt(w, 0x425, (int)g_106a5240.m_24.m_18, 0);
-    SetDlgItemInt(w, 0x476, (g_106a5240.m_24.m_8 & 0xff0000) >> 16, 0);
-    SetDlgItemInt(w, 0x477, (g_106a5240.m_24.m_8 & 0xff00) >> 8, 0);
+    SetDlgItemInt(w, 0x476, (g_106a5240.m_24.m_8 >> 16) & 0xff, 0);
+    SetDlgItemInt(w, 0x477, (g_106a5240.m_24.m_8 >> 8) & 0xff, 0);
     SetDlgItemInt(w, 0x478, g_106a5240.m_24.m_8 & 0xff, 0);
     SetDlgItemInt(w, 0x423, (int)g_106a5240.m_24.m_20, 0);
 }

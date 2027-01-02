@@ -189,7 +189,13 @@ __declspec(dllimport) void COM_BURNOBJ_Save(c_COM_BURN_obj *o, char *buf, unsign
 extern unsigned int g_107cfc2c;
 extern s_GAM_ndo **g_107cfc34;
 
-// STUB: GAME 0x10160c50 ecx and edx swapped for one burn-object load
+static __forceinline s_NOD *GetBurnParent(c_COM_BURN_obj *o)
+{
+    s_NOD *nod = o->m_4;
+    return BES_GetParentEntity(nod);
+}
+
+// FUNCTION: GAME 0x10160c50
 void GNET_NDO_FillStatus(char *buf, unsigned int *num, unsigned int *size, int full)
 {
     unsigned int count = 0;
@@ -222,11 +228,8 @@ void GNET_NDO_FillStatus(char *buf, unsigned int *num, unsigned int *size, int f
                     buf[pos] = 2;
                     pos++;
                 } else {
-                    c_COM_BURN_obj *o = g_107cfc34[i]->m_70->m_90;
-                    int burn = o->m_c;
-                    p = o->m_4;
-                    if (!burn) {
-                    p = BES_GetParentEntity(p);
+                    if (!g_107cfc34[i]->m_70->m_90->m_c) {
+                    p = GetBurnParent(g_107cfc34[i]->m_70->m_90);
                     if (p)
                         LG(3, "CANBURN: %s : %s", p->m_name, g_107cfc34[i]->m_70->m_90->m_4->m_name);
                     else
@@ -234,7 +237,7 @@ void GNET_NDO_FillStatus(char *buf, unsigned int *num, unsigned int *size, int f
                     buf[pos] = 1;
                     pos++;
                 } else {
-                    p = BES_GetParentEntity(p);
+                    p = GetBurnParent(g_107cfc34[i]->m_70->m_90);
                     if (p)
                         LG(3, "BURNING: %s : %s", p->m_name, g_107cfc34[i]->m_70->m_90->m_4->m_name);
                     else

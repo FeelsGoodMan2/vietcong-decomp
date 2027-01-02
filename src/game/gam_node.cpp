@@ -130,16 +130,20 @@ void c_GAM_node::SetFlagBits(unsigned int f)
     }
 }
 
-// STUB: GAME 0x10001950 uses edi for the new flags value
+static __forceinline void ClearBits(unsigned long &flags, unsigned long bits)
+{
+    flags &= ~bits;
+}
+
+// FUNCTION: GAME 0x10001950
 void c_GAM_node::ClrFlagBits(unsigned int f)
 {
     f &= 0x31e1;
     unsigned long old = m_flags;
     if (f) {
-        unsigned long n = old & ~f;
-        m_flags = n;
-        if (n != old && f != 0x2000) {
-            m_flags = n | 0x10;
+        ClearBits(m_flags, f);
+        if (m_flags != old && f != 0x2000) {
+            m_flags |= 0x10;
             if (f & 0x20) {
                 Func_100022f0(0x22, 0, 0, 0xc);
                 Func_100022f0(0xc2, 0, 0, 8);
