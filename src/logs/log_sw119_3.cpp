@@ -1,5 +1,6 @@
 // logs.dll: tetrahedron marker drawn for dummy nodes.
 #include <windows.h>
+#include <math.h>
 
 typedef unsigned long ulong;
 
@@ -8,6 +9,9 @@ typedef unsigned long ulong;
 class c_Matrix {
 public:
     float m[16];
+
+    c_Matrix() {}
+    c_Matrix(const c_Matrix &a) { memcpy(this, &a, sizeof(*this)); }
 };
 
 struct s_POS_move {
@@ -16,8 +20,33 @@ struct s_POS_move {
     c_Vector3 m_scale;          // +0x18
 };
 
-void LOG_10006b60(c_Matrix *m, float rx, float ry, float rz, float sx, float sy, float sz, float px, float py, float pz); // 0x10006b60
 c_Matrix LOG_10005920(c_Matrix a, c_Matrix b); // 0x10005920
+
+static __forceinline void DUM_Euler(c_Matrix *r, float rx, float ry, float rz, float sx, float sy, float sz, float x, float y, float z)
+{
+    float cx = (float)cos(rx);
+    float cy = (float)cos(ry);
+    float cz = (float)cos(rz);
+    float nx = (float)sin(rx);
+    float ny = (float)sin(ry);
+    float nz = (float)sin(rz);
+    r->m[0] = cz * cy * sx;
+    r->m[1] = -nz * cy * sx;
+    r->m[2] = ny * sx;
+    r->m[3] = 0;
+    r->m[4] = ny * nx * cz * sy + nz * cx * sy;
+    r->m[5] = cz * cx * sy - nz * ny * nx * sy;
+    r->m[6] = -nx * cy * sy;
+    r->m[7] = 0;
+    r->m[8] = nz * nx * sz - ny * cz * cx * sz;
+    r->m[9] = nz * ny * cx * sz + nx * cz * sz;
+    r->m[10] = cy * cx * sz;
+    r->m[11] = 0;
+    r->m[12] = x;
+    r->m[13] = y;
+    r->m[14] = z;
+    r->m[15] = 1.0f;
+}
 
 class c_POS {
 public:
@@ -34,26 +63,35 @@ public:
     c_Matrix GetMatrix(); // 0x100087b0
     int IsFlag4(); // 0x10008790
 
+    __forceinline int Dirty()
+    {
+        return (m_flags & 4) ? 1 : m_parent ? m_parent->IsFlag4() : 0;
+    }
     // inlined copy of GetMatrix (0x100087b0)
     __forceinline c_Matrix *Update()
     {
-        if (!(m_flags & 2) && ((m_flags & 4) || (m_parent && m_parent->IsFlag4()))) {
+        if (!(m_flags & 2) && Dirty()) {
             for (unsigned int i = 0; i < m_nLink; i++)
                 *m_link[i] |= 4;
             m_flags &= ~4;
+            s_POS_move *mv;
             if (m_parent) {
-                if (m_move) {
+                mv = m_move;
+                if (mv) {
                     c_Matrix t;
-                    LOG_10006b60(&t, m_move->m_rot.x, m_move->m_rot.y, m_move->m_rot.z, m_move->m_scale.x,
-                        m_move->m_scale.y, m_move->m_scale.z, m_move->m_pos.x, m_move->m_pos.y, m_move->m_pos.z);
+                    DUM_Euler(&t, mv->m_rot.x, mv->m_rot.y, mv->m_rot.z, mv->m_scale.x, mv->m_scale.y, mv->m_scale.z,
+                        mv->m_pos.x, mv->m_pos.y, mv->m_pos.z);
                     m_mat = LOG_10005920(m_parent->GetMatrix(), t);
                 } else
                     m_mat = LOG_10005920(m_parent->GetMatrix(), *m_68);
-            } else if (m_move)
-                LOG_10006b60(&m_mat, m_move->m_rot.x, m_move->m_rot.y, m_move->m_rot.z, m_move->m_scale.x,
-                    m_move->m_scale.y, m_move->m_scale.z, m_move->m_pos.x, m_move->m_pos.y, m_move->m_pos.z);
-            else
-                m_mat = *m_68;
+            } else {
+                mv = m_move;
+                if (mv)
+                    DUM_Euler(&m_mat, mv->m_rot.x, mv->m_rot.y, mv->m_rot.z, mv->m_scale.x, mv->m_scale.y, mv->m_scale.z,
+                        mv->m_pos.x, mv->m_pos.y, mv->m_pos.z);
+                else
+                    m_mat = *m_68;
+            }
         }
         return &m_mat;
     }
@@ -91,7 +129,6 @@ struct s_DumVert {
     ulong col;
 };
 
-static const int s_dumFace[4][3] = { { 0, 2, 1 }, { 0, 1, 3 }, { 1, 2, 3 }, { 2, 0, 3 } };
 
 #define SCALE(k) \
     for (i = 0; i < 4; i++) { \
@@ -100,15 +137,17 @@ static const int s_dumFace[4][3] = { { 0, 2, 1 }, { 0, 1, 3 }, { 1, 2, 3 }, { 2,
         p[i].z = (k) * p[i].z; \
     }
 
-#define FILL(c) \
-    for (i = 0; i < 12; i++) \
-        v[i].col = (c)
+static __forceinline void DUM_Fill(s_DumVert *v, ulong c)
+{
+    for (int i = 0; i < 12; i++)
+        v[i].col = c;
+}
 
-// STUB: LOGS 0x1000e930 frame layout, inlined matrix update
+// FUNCTION: LOGS 0x1000e930
 void BES_DoRenderDummy(c_POS *pos, ulong type, ulong col, float size, int a)
 {
     s_DumVert p[4];
-    s_DumVert v[12];
+    s_DumVert v[100];
     int i;
     p[0].x = -1.0f;
     p[0].y = -0.577350259f;
@@ -154,9 +193,18 @@ void BES_DoRenderDummy(c_POS *pos, ulong type, ulong col, float size, int a)
     col |= 0x60000000;
     for (i = 0; i < 4; i++)
         p[i].col = col;
-    for (i = 0; i < 4; i++)
-        for (int j = 0; j < 3; j++)
-            v[i * 3 + j] = p[s_dumFace[i][j]];
+    v[0] = p[0];
+    v[1] = p[2];
+    v[2] = p[1];
+    v[3] = p[0];
+    v[4] = p[1];
+    v[5] = p[3];
+    v[6] = p[1];
+    v[7] = p[2];
+    v[8] = p[3];
+    v[9] = p[2];
+    v[10] = p[0];
+    v[11] = p[3];
     pos->GetMatrix();
     g_1036f8a0->SetWorld(&pos->m_mat);
     int z = g_1036f8a0->GetA();
@@ -166,13 +214,13 @@ void BES_DoRenderDummy(c_POS *pos, ulong type, ulong col, float size, int a)
     g_1036f8a0->SetCull(2);
     switch (type) {
     case 2:
-        FILL(0xffaaaaaa);
+        DUM_Fill(v, 0xffaaaaaa);
         break;
     case 5:
-        FILL(0xffff00ff);
+        DUM_Fill(v, 0xffff00ff);
         break;
     case 16:
-        FILL(0xffff0000);
+        DUM_Fill(v, 0xffff0000);
         break;
     case 6:
         col = 0xff008c00;
@@ -183,11 +231,11 @@ void BES_DoRenderDummy(c_POS *pos, ulong type, ulong col, float size, int a)
     case 8:
         col = 0xff80ff80;
     fill:
-        FILL(col);
+        DUM_Fill(v, col);
         break;
     }
     col |= 0xff000000;
-    FILL(col);
+    DUM_Fill(v, col);
     g_1036f8a0->Draw(v, 4, 0x42, 4, 0, 6, 1, 1);
     g_1036f8a0->SetCull(cull);
     g_1036f8a0->SetA(z);
@@ -197,6 +245,8 @@ void BES_DoRenderDummy(c_POS *pos, ulong type, ulong col, float size, int a)
         s.m_pos.y = p[2].y;
         s.m_pos.z = p[2].z;
         s.m_r = size * 0.2f;
-        COM_RenderSphere(&s, 4, pos->Update(), col & 0xffffff, 0);
+        col &= 0xffffff;
+        c_Matrix *m = pos->Update();
+        COM_RenderSphere(&s, 4, m, col, 0);
     }
 }

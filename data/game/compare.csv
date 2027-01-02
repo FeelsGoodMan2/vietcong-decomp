@@ -363,7 +363,7 @@ address,name,size,match
 0x10016f80,c_GAM_bufOwner::~c_GAM_bufOwner,96,100.00
 0x10016fe0,c_GAM_misc::Func_10016fe0,1168,19.26
 0x10017440,c_GAM_grid::SetCallback,1248,22.44
-0x10017910,c_GUI_tableS::AddCol,352,89.20
+0x10017910,c_GUI_tableS::AddCol,352,100.00
 0x10017a70,c_GAM_ent16s::SwapA,48,100.00
 0x10017aa0,c_GAM_grid::SetColName,48,100.00
 0x10017ad0,c_GAM_grid::GetCell,96,100.00
@@ -673,7 +673,7 @@ address,name,size,match
 0x1002c040,GUI_DlgFloat,192,100.00
 0x1002c100,ED_TrackShow,1520,98.95
 0x1002c6f0,GAM_1002c6f0,608,15.46
-0x1002c990,ED_PickKey,1600,25.25
+0x1002c990,ED_PickKey,1616,100.00
 0x1002cfe0,ED_TrackCmd,1280,61.80
 0x1002d4d0,ED_TrackPropsDlgProc,2368,100.00
 0x1002de10,GUI_NameDlgProc,208,100.00
@@ -813,7 +813,7 @@ address,name,size,match
 0x10042730,s_GAM_tnodeR::Remove,176,100.00
 0x100427e0,c_GAM_posObj::GetPos,128,100.00
 0x10042860,s_ED_slot::ScalarDtor,112,100.00
-0x100428d0,c_ED_slotC::Init,2096,47.61
+0x100428d0,c_ED_slotC::Init,2016,100.00
 0x100430b0,ED_NodeIsHidden,576,48.61
 0x10043280,GAM_TreeAny,80,100.00
 0x100432d0,GAM_TreeFind,96,100.00
@@ -1349,7 +1349,7 @@ address,name,size,match
 0x100a0c10,GAM_ED_GetSaveLoadOptions,32,100.00
 0x100a0c30,GAM_ED_SwitchSaveLoadOptions,176,100.00
 0x100a0ce0,ED_WorldToScreen,592,100.00
-0x100a0f30,ED_ScreenToRay,560,98.57
+0x100a0f30,ED_ScreenToRay,560,100.00
 0x100a1160,ED_ClipSegment,992,100.00
 0x100a1540,c_GAM_camDef::c_GAM_camDef,304,100.00
 0x100a1670,c_GAM_camDef::Set,400,100.00
@@ -1424,7 +1424,7 @@ address,name,size,match
 0x100b12e0,GAM_100b12e0,464,100.00
 0x100b14b0,GAM_FxRayA,656,100.00
 0x100b1740,GAM_FxTickA,5776,15.32
-0x100b3060,GAM_100b3060,384,53.12
+0x100b3060,GAM_100b3060,384,100.00
 0x100b31e0,c_GAM_mat44::SetRotZ,64,100.00
 0x100b3220,GAM_FxDrawA,656,100.00
 0x100b34b0,GAM_ColHoldRelease,128,100.00
@@ -1602,7 +1602,7 @@ address,name,size,match
 0x100cc910,GAM_ITEMS_Release,176,100.00
 0x100cc9c0,GAM_NextId,16,100.00
 0x100cc9d0,GAM_100cc9d0,2048,22.51
-0x100cd1b0,GAM_100cd1b0,976,55.84
+0x100cd1b0,GAM_100cd1b0,992,100.00
 0x100cd590,GAM_GlowFind,64,100.00
 0x100cd5d0,SC_Item_Find,64,100.00
 0x100cd610,GAM_100cd610,64,100.00
@@ -1841,7 +1841,7 @@ address,name,size,match
 0x100e0d70,c_GAM_okDlg::Validate,128,100.00
 0x100e0df0,c_GAM_hudSel::Commit,240,100.00
 0x100e0ee0,GAM_OkNodeMsg,96,100.00
-0x100e0f40,c_GAM_w8774::c_GAM_w8774,4032,91.84
+0x100e0f40,c_GAM_w8774::c_GAM_w8774,4048,100.00
 0x100e1f30,c_GAM_w8774::~c_GAM_w8774,336,100.00
 0x100e2080,c_GAM_closeNode::Close,48,100.00
 0x100e20b0,c_GAM_w8774::Layout,944,100.00

@@ -95,25 +95,24 @@ int ED_WorldToScreen(c_Vector3 *p, c_Vector3 *out)
 }
 
 // Direction from the eye through a screen point (same coordinates as above).
-// STUB: GAME 0x100a0f30 stack slot of the tan result and one load order
+// FUNCTION: GAME 0x100a0f30
 int ED_ScreenToRay(c_Vector3 *p, c_Vector3 *out)
 {
     float f = g_1077748c->GetCam()->m_c * 0.79786f;
-    float h = (float)tan(f * 0.5f);
-    h = h * g_1077748c->GetCam()->m_10;
-    float w;
-    if (g_1077748c->GetViewMode() == 1)
-        w = (float)g_1077748c->GetViewH() * h * 1.333333f;
-    else
-        w = h * g_1077748c->GetCam()->m_18;
+    float t = (float)tan(f * 0.5f);
+    float h = t * g_1077748c->GetCam()->m_10;
+    float w = g_1077748c->GetViewMode() == 1 ? (float)g_1077748c->GetViewH() * h * 1.333333f
+                                             : h * g_1077748c->GetCam()->m_18;
     c_Vector3 *up = &g_1077748c->GetCam()->m_30;
-    float py = p->y;
-    c_Vector3 vy = V_Scale(py / g_1077748c->GetH() * (h * 2.0f), *up);
+    float y = p->y;
+    y /= g_1077748c->GetH();
+    c_Vector3 vy = V_Scale(y * (h * 2.0f), *up);
     float n = g_1077748c->GetCam()->m_10;
     c_Vector3 vz = V_Scale(n, g_1077748c->GetCam()->m_24);
     c_Vector3 r = V_Cross(g_1077748c->GetCam()->m_30, g_1077748c->GetCam()->m_24);
-    float px = p->x;
-    c_Vector3 vx = V_Scale(px / g_1077748c->GetW() * (w * 2.0f), r);
+    float x = p->x;
+    x /= g_1077748c->GetW();
+    c_Vector3 vx = V_Scale(x * (w * 2.0f), r);
     *out = V_Add(V_Add(vx, vz), vy);
     return 1;
 }

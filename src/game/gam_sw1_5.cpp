@@ -244,18 +244,6 @@ struct s_GUI_colS { int m_00; int m_04; c_GAM_str8 m_08; };
 class c_GUI_colArr {
 public:
     int Grow(unsigned int n, int keep);             // 0x10019800
-    int Insert(unsigned int i, const s_GUI_colS &v)
-    {
-        if (i > m_num)
-            return 0;
-        if (m_num >= m_max)
-            if (!Grow(m_max + 0x40, 1))
-                return 0;
-        GAM_MoveMemBack(&m_data[i + 1], &m_data[i], (m_num - i) * sizeof(s_GUI_colS));
-        m_data[i] = v;
-        m_num++;
-        return m_num;
-    }
     s_GUI_colS *m_data;
     unsigned int m_max;
     unsigned int m_num;
@@ -263,26 +251,39 @@ public:
 class c_GUI_tableS {
 public:
     int AddCol(s_GUI_colS *c);
-    int InsertCol(unsigned int i, s_GUI_colS *c)
-    {
-        c->m_04 = 2;
-        if (i > m_11c.m_num)
-            return -1;
-        int r = m_11c.Insert(i, *c);
-        if (!r) {
-            if (!m_11c.Grow(m_11c.m_num + 0x10, 1))
-                return -1;
-            r = m_11c.Insert(i, *c);
-        }
-        return r - 1;
-    }
     int _00[0x47];
     c_GUI_colArr m_11c;
 };
-// STUB: GAME 0x10017910 register choice in the first inlined insert
+
+static __forceinline int ColInsert(c_GUI_colArr &a, unsigned int i, const s_GUI_colS &v)
+{
+    if (i > a.m_num)
+        return 0;
+    if (a.m_num >= a.m_max)
+        if (!a.Grow(a.m_max + 0x40, 1))
+            return 0;
+    GAM_MoveMemBack(&a.m_data[i + 1], &a.m_data[i], (a.m_num - i) * sizeof(s_GUI_colS));
+    s_GUI_colS *d = &a.m_data[i];
+    *d = v;
+    a.m_num++;
+    return a.m_num;
+}
+
+// FUNCTION: GAME 0x10017910
 int c_GUI_tableS::AddCol(s_GUI_colS *c)
 {
-    return InsertCol(m_11c.m_num, c);
+    int i = m_11c.m_num;
+    c->m_04 = 2;
+    if (i > m_11c.m_num)
+        return -1;
+    int r = ColInsert(m_11c, i, *c);
+    if (!r) {
+        int n = m_11c.m_num;
+        if (!m_11c.Grow(n + 0x10, 1))
+            return -1;
+        r = ColInsert(m_11c, i, *c);
+    }
+    return r - 1;
 }
 
 struct s_SPL_seg { c_Vector3 m_00, m_0c, m_18, m_24; };

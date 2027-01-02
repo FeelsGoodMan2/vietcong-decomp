@@ -35,22 +35,29 @@ float GAM_1014b3a0(unsigned char *buf, unsigned int *pos); // 0x1014b3a0
 float GAM_ByteToAngle(char b);                      // 0x1014b3f0
 float GAM_1014b4f0(unsigned int v, int n, int m);   // 0x1014b4f0
 
-// STUB: GAME 0x100cd1b0 argument slots reused for other locals
+// one coordinate of an item state, sent in 22 bits
+static __forceinline float ItemCoord(unsigned int u)
+{
+    return GAM_1014b4f0(u, 5, 0x10);
+}
+
+// FUNCTION: GAME 0x100cd1b0
 int GAM_100cd1b0(unsigned char *m, int skip)
 {
     unsigned int pos = 8;
     unsigned int count = GAM_1014b340(m, &pos, 8);
     if (!g_1020da78[0] && !skip) {
-        for (unsigned int i = count; i; i--) {
+        for (unsigned int i = 0; i < count; i++) {
             int id = GAM_1014b340(m, &pos, 0x14);
             int st = GAM_1014b340(m, &pos, 1);
             int data = GAM_1014b340(m, &pos, 1);
             s_GAM_itemEnt *e = 0;
-            for (unsigned int k = 0; k < g_106aff10; k++)
+            for (unsigned int k = 0; k < g_106aff10; k++) {
                 if (g_106ad2a8[k]->m_04 == id) {
                     e = g_106ad2a8[k];
                     break;
                 }
+            }
             if (e) {
                 if (st) {
                     float v = GAM_1014b3a0(m, &pos);
@@ -67,11 +74,13 @@ int GAM_100cd1b0(unsigned char *m, int skip)
                                 s->m_c = 1.0f;
                                 s->m_8 = 1.0f;
                             }
-                        } else {
+                        }
+                        else {
                             LG(3, "Old ITEM status %2.2f / %2.2f", v, *f);
                             f = dummy;
                         }
-                    } else {
+                    }
+                    else {
                         PHS_GetObjectStatic(e->m_18, (s_PHS_do_static *)&s->m_10);
                         s->m_10 = 0;
                         s->m_c = 1.0f;
@@ -79,15 +88,19 @@ int GAM_100cd1b0(unsigned char *m, int skip)
                     }
                     f[0] = v;
                     e->m_38 = 1;
-                    f[1] = GAM_1014b4f0(GAM_1014b340(m, &pos, 0x16), 5, 0x10);
-                    f[2] = GAM_1014b4f0(GAM_1014b340(m, &pos, 0x16), 5, 0x10);
-                    f[3] = GAM_1014b4f0(GAM_1014b340(m, &pos, 0x16), 5, 0x10);
-                    if (f[1] < -3.402823466e+38f || f[1] > 3.402823466e+38f || f[2] < -3.402823466e+38f ||
-                        f[2] > 3.402823466e+38f || f[3] < -3.402823466e+38f || f[3] > 3.402823466e+38f)
+                    f[1] = ItemCoord(GAM_1014b340(m, &pos, 0x16));
+                    f[2] = ItemCoord(GAM_1014b340(m, &pos, 0x16));
+                    f[3] = ItemCoord(GAM_1014b340(m, &pos, 0x16));
+                    if (f[1] < -3.402823466e+38f || f[1] > 3.402823466e+38f || f[2] < -3.402823466e+38f || f[2] > 3.402823466e+38f || f[3] < -3.402823466e+38f || f[3] > 3.402823466e+38f) {
                         COM_message("item status wrong pos");
-                    f[4] = GAM_ByteToAngle(GAM_1014b370(m, &pos, 8));
-                    f[5] = GAM_ByteToAngle(GAM_1014b370(m, &pos, 8));
-                    f[6] = GAM_ByteToAngle(GAM_1014b370(m, &pos, 8));
+                    }
+                    char c;
+                    c = GAM_1014b370(m, &pos, 8);
+                    f[4] = GAM_ByteToAngle(c);
+                    c = GAM_1014b370(m, &pos, 8);
+                    f[5] = GAM_ByteToAngle(c);
+                    c = GAM_1014b370(m, &pos, 8);
+                    f[6] = GAM_ByteToAngle(c);
                 }
                 if (data) {
                     unsigned int n = GAM_1014b340(m, &pos, 5);
@@ -103,17 +116,20 @@ int GAM_100cd1b0(unsigned char *m, int skip)
                     }
                     memcpy(e->m_30, tmp, n);
                 }
-            } else {
+            }
+            else {
                 if (st)
-                    pos += 0x7a;
+                    pos = pos + 0x7a;
                 if (data) {
                     int n = GAM_1014b340(m, &pos, 5);
                     pos += n * 8;
                 }
             }
         }
-    } else {
-        for (unsigned int i = count; i; i--) {
+        return GAM_BitsToBytes(pos);
+    }
+    else {
+        for (unsigned int i = 0; i < count; i++) {
             pos += 0x14;
             int st = GAM_1014b340(m, &pos, 1);
             int data = GAM_1014b340(m, &pos, 1);

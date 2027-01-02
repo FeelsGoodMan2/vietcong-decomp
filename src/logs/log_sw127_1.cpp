@@ -280,30 +280,71 @@ void LOG_10072a80(s_LM_vert *v, c_Vector2 *c, float angle)
     v->m_e2.y = e2.y;
 }
 
-// STUB: LOGS 0x10072d60 x87 order, stack slots
+static __forceinline c_Vector3 CrossN(const c_Vector3 &a, const c_Vector3 &e)
+{
+    c_Vector3 c;
+    c.x = a.z * e.y - a.y * e.z;
+    c.y = a.x * e.z - a.z * e.x;
+    c.z = a.y * e.x - a.x * e.y;
+    return c;
+}
+
+static __forceinline float LenN(const c_Vector3 &c)
+{
+    return (float)sqrt(c.z * c.z + c.y * c.y + c.x * c.x);
+}
+
+static __forceinline void NormalizeV(c_Vector3 &v)
+{
+    float s = LenN(v);
+    if (s > 0.0f) {
+        s = 1.0f / s;
+        v.x *= s;
+        v.y *= s;
+        v.z *= s;
+    }
+}
+
+static __forceinline c_Vector3 SubV(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 AddV(c_Vector3 a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline float PlaneDist(const c_Vector3 &n, const c_Vector3 *o, const c_Vector3 *p)
+{
+    float d = (p->x - o->x) * n.x + (p->z - o->z) * n.z;
+    d += (p->y - o->y) * n.y;
+    return d;
+}
+
+// FUNCTION: LOGS 0x10072d60
 int LOG_10072d60(const c_Vector3 *p0, const c_Vector3 *e, const c_Vector3 *n, const c_Vector3 *pt, float r)
 {
     c_Vector3 a = *n;
-    c_Vector3 c;
-    c.x = a.z * e->y - a.y * e->z;
-    c.y = a.x * e->z - a.z * e->x;
-    c.z = a.y * e->x - a.x * e->y;
-    float l = (float)sqrt(c.z * c.z + c.y * c.y + c.x * c.x);
-    if (l > 0.0f) {
-        float s = 1.0f / l;
-        c.x *= s;
-        c.y *= s;
-        c.z *= s;
-    }
-    float d = (pt->x - p0->x) * c.x + (pt->z - p0->z) * c.z + (pt->y - p0->y) * c.y;
-    float dist = Abs(d);
-    c_Vector3 offs = c * dist;
-    c_Vector3 q = *pt + offs;
-    if (Abs(d) > dist)
-        q = *pt - offs;
-    c_Vector3 u = q - *p0;
-    c_Vector3 end = *e + *p0;
-    return u.Dot(q - end) < 0.0f;
+    a = CrossN(a, *e);
+    NormalizeV(a);
+    float dist = Abs(PlaneDist(a, p0, pt));
+    c_Vector3 q = *pt + a * dist;
+    if (Abs(PlaneDist(a, p0, pt)) > dist)
+        q = *pt - a * dist;
+    c_Vector3 u = SubV(q, *p0);
+    c_Vector3 end = AddV(*e, *p0);
+    if (!(u.Dot(SubV(q, end)) < 0.0f))
+        return 0;
+    return 1;
 }
 
 // STUB: LOGS 0x100730d0 x87 order, stack slots

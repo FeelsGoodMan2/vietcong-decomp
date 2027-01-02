@@ -6,7 +6,12 @@
 
 struct s_BES_Sector;
 struct s_NOD;
-struct s_GAM_mat44 { float m[4][4]; };
+struct s_GAM_mat44 {
+    float m[4][4];
+
+    s_GAM_mat44() {}
+    s_GAM_mat44(const s_GAM_mat44 &a) { memcpy(this, &a, sizeof(*this)); }
+};
 struct s_GAM_xform {
     float m_pos[3];
     float m_rot[3];
@@ -27,35 +32,39 @@ __declspec(dllimport) void BES_UpdateSecList(s_NOD *n);
 __forceinline void ED_FromAngles(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz)
 {
     float cx = (float)cos(rx);
-    m->m[0][3] = 0;
-    m->m[1][3] = 0;
-    m->m[2][3] = 0;
-    m->m[3][0] = tx;
-    m->m[3][1] = ty;
-    m->m[3][2] = tz;
-    m->m[3][3] = 1.0f;
     float cy = (float)cos(ry);
     float cz = (float)cos(rz);
     float nx = (float)sin(rx);
     float ny = (float)sin(ry);
     float nz = (float)sin(rz);
     m->m[0][0] = cz * cy * sx;
-    m->m[0][1] = -(nz * cy * sx);
+    m->m[0][1] = -nz * cy * sx;
     m->m[0][2] = ny * sx;
-    m->m[1][0] = (ny * nx * cz + nz * cx) * sy;
+    m->m[0][3] = 0;
+    m->m[1][0] = ny * nx * cz * sy + nz * cx * sy;
     m->m[1][1] = cz * cx * sy - nz * ny * nx * sy;
-    m->m[1][2] = -(nx * cy * sy);
+    m->m[1][2] = -nx * cy * sy;
+    m->m[1][3] = 0;
     m->m[2][0] = nz * nx * sz - ny * cz * cx * sz;
-    m->m[2][1] = (nz * ny * cx + nx * cz) * sz;
+    m->m[2][1] = nz * ny * cx * sz + nx * cz * sz;
     m->m[2][2] = cy * cx * sz;
+    m->m[2][3] = 0;
+    m->m[3][0] = tx;
+    m->m[3][1] = ty;
+    m->m[3][2] = tz;
+    m->m[3][3] = 1.0f;
 }
 
 class c_GAM_wnode {
 public:
     s_GAM_mat44 World();                            // 0x10032ee0
+    __forceinline int Changed()
+    {
+        return (m_64 & 4) ? 1 : m_parent ? ((c_GAM_tree *)m_parent)->IsHidden() : 0;
+    }
     __forceinline void Update()
     {
-        if (!(m_64 & 2) && ((m_64 & 4) || (m_parent && ((c_GAM_tree *)m_parent)->IsHidden()))) {
+        if (!(m_64 & 2) && Changed()) {
             for (unsigned int i = 0; i < m_4; i++)
                 *m_8[i] |= 4;
             m_64 &= ~4;
@@ -192,10 +201,7 @@ inline s_GAM_mat44 ED_Inverse(const s_GAM_mat44 *src)
     for (int j = 0; j < 4; j++) {
         float col[4];
         int i;
-        col[0] = 0.0f;
-        col[1] = 0.0f;
-        col[2] = 0.0f;
-        col[3] = 0.0f;
+        memset(col, 0, sizeof(col));
         col[j] = 1.0f;
         ED_LuSolve(a.m, indx, col);
         for (i = 0; i < 4; i++)
@@ -220,7 +226,7 @@ public:
     s_NOD *m_8;
 };
 
-// STUB: GAME 0x100428d0 matrix temporaries and x87 order of the inlined world matrix, logic complete
+// FUNCTION: GAME 0x100428d0
 void c_ED_slotC::Init()
 {
     if (m_0) {

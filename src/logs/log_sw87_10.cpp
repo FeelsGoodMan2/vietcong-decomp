@@ -96,7 +96,7 @@ public:
     }
 };
 
-// STUB: LOGS 0x101330f0 complete logic; second MatPos copy not inlined like the original, registers differ; emutest OK
+// FUNCTION: LOGS 0x101330f0
 void c_WPH::Build()
 {
     if (!g_110a5138)
@@ -128,9 +128,9 @@ void c_WPH::Build()
     memset(m_cell, 0, m_n * sizeof(s_WPHcell));
     for (i = 0; i < g_110a5138; i++) {
         if (g_110a6508[i].m_nod) {
-            float x = g_110a6508[i].GetPos().x;
-            float y = g_110a6508[i].GetPos().y;
-            Cell(x, y)->m_n++;
+            c_Vector3 &a = g_110a6508[i].GetPos();
+            c_Vector3 &b = g_110a6508[i].GetPos();
+            Cell(a.x, b.y)->m_n++;
         }
     }
     for (i = 0; i < m_n; i++) {
@@ -142,9 +142,10 @@ void c_WPH::Build()
     }
     for (i = 0; i < g_110a5138; i++) {
         if (g_110a6508[i].m_nod) {
-            float x = g_110a6508[i].GetPos().x;
-            float y = g_110a6508[i].GetPos().y;
-            s_WPHcell *c = Cell(x, y);
+            c_Vector3 &a = g_110a6508[i].GetPos();
+            c_Vector3 &b = g_110a6508[i].GetPos();
+            float y = b.y;
+            s_WPHcell *c = Cell(a.x, y);
             c->m_id[c->m_n] = (short)i;
             c->m_n++;
         }

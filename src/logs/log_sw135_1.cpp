@@ -148,7 +148,7 @@ int LOG_100f7930(c_Vector3 *p, float r, s_sphere *s, s_View *view)
     return 0;
 }
 
-// STUB: LOGS 0x100f7c30 scheduling of the by-value axis copy
+// FUNCTION: LOGS 0x100f7c30
 int LOG_100f7c30(s_View *view, c_Vector3 *p, s_LogPt2 *out)
 {
     c_Vector3 e;
@@ -157,7 +157,8 @@ int LOG_100f7c30(s_View *view, c_Vector3 *p, s_LogPt2 *out)
     e.z = p->z - view->m_pos.z;
     float den = DotRef(e, view->m_n);
     if (den != 0.0f) {
-        float t = DotRef(view->m_o - view->m_pos, view->m_n) / den;
+        float num = DotRef(view->m_o - view->m_pos, view->m_n);
+        float t = num / den;
         c_Vector3 w = (t * e + view->m_pos) - view->m_o;
         out->x = DotVal(w, view->m_u);
         out->y = DotVal(w, view->m_v);

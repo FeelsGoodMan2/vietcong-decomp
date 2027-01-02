@@ -323,7 +323,7 @@ public:
     c_GAM_bitmap *m_21c, *m_220, *m_224, *m_228, *m_22c; // +0x21c
 };
 
-// STUB: GAME 0x100e0f40 place of the shared n = 6 tail and imul operand order
+// FUNCTION: GAME 0x100e0f40
 c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
 {
     if (!(m_28 & 0x800)) {
@@ -348,13 +348,12 @@ c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
         r->m_a8 = 0;
     if (r->m_8c == 0) {
         m_21c = new c_GAM_bitmap("G\\TEXTURES\\GUI\\US_Flag.tga");
-        m_224 = r->m_00 ? new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\win_us.tga")
-                        : new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\death_us.tga");
+        m_224 = r->m_00 ? new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\win_us.tga") : new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\death_us.tga");
         m_228 = new c_GAM_bitmap(g_10205594[r->m_a8]);
-    } else {
+    }
+    else {
         m_21c = new c_GAM_bitmap("G\\TEXTURES\\GUI\\VC_Flag.tga");
-        m_224 = r->m_00 ? new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\win_vc.tga")
-                        : new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\death_vc.tga");
+        m_224 = r->m_00 ? new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\win_vc.tga") : new c_GAM_bitmap("G\\TEXTURES\\GUI\\QUICKFIGHT\\death_vc.tga");
         m_228 = new c_GAM_bitmap(g_102055a4[r->m_a8]);
     }
     m_22c = new c_GAM_bitmap(m_228);
@@ -415,11 +414,10 @@ c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
     s.m_rc = m_1bc;
     m_118 = new c_GAM_w80ac(&s);
     m_118->SetBitmap(&set);
-
     unsigned short buf[200];
     c_GAM_wnd *w;
     unsigned int i;
-    int cw;
+    unsigned int cw;
     s.m_18 = this;
     s.m_rc = m_13c;
     for (i = 0; i < 10; i++) {
@@ -476,7 +474,7 @@ c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
         w->Set30(2);
     }
     s.m_rc.x = m_14c.x;
-    s.m_rc.y = s.m_rc.y + m_14c.h - 1;
+    s.m_rc.y = m_14c.h + s.m_rc.y - 1;
     s.m_rc.h = m_18 - s.m_rc.y;
     s.m_rc.w = m_14c.w;
     new c_GAM_w80ac(&s);
@@ -496,7 +494,6 @@ c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
         w->SetTextW(buf);
         w->Set30(2);
     }
-
     s.m_18 = m_f4;
     s.m_rc.x = 0;
     s.m_rc.y = 0;
@@ -508,39 +505,30 @@ c_GAM_w8774::c_GAM_w8774(s_GAM_rcInit *p, s_GAM_pair *q) : c_GAM_wnd(p)
     set.m_04 = m_224;
     set.m_08 = 4;
     ((c_GAM_w80ac *)w)->SetBitmap(&set);
-    unsigned int pct = 0;
+    int pct = 0;
     if (r->m_28)
         pct = r->m_2c * 100 / r->m_28;
-    int got;
-    unsigned int n;
-    if (r->m_00) {
-        got = Grade(r->m_98, r->m_34, pct);
-        n = got;
-        if (got <= 6)
-            n = 6;
-    } else {
-        got = 0;
-        n = 6;
-    }
+    int got = (r->m_00) ? Grade(r->m_98, r->m_34, pct) : 0;
+    int n = got > 6 ? got : 6;
     int h = m_12c.h - 4;
-    int pw = GAM_FtoI(h * g_1071bbb0);
+    pct = GAM_FtoI(h * g_1071bbb0); // from here on the width of one picture
     int most = (m_12c.w - cw) / n;
-    if (pw > most) {
-        h = most * h / pw;
-        pw = most;
+    if (pct > most) {
+        h = most * h / pct;
+        pct = most;
     }
     s.m_rc.y = (m_12c.h - h) / 2;
-    s.m_rc.x = (m_12c.w - pw * n - cw) / 2 + cw;
-    s.m_rc.w = pw;
+    s.m_rc.x = (m_12c.w - n * pct - cw) / 2 + cw;
+    s.m_rc.w = pct;
     s.m_rc.h = h;
-    m_228->Resize(pw, h);
-    m_22c->Resize(pw, h);
+    m_228->Resize(pct, h);
+    m_22c->Resize(pct, h);
     set.m_08 = 0;
     for (i = 0; i < n; i++) {
         c_GAM_w80ac *b = new c_GAM_w80ac(&s);
         b->SetId(0);
-        set.m_04 = i < (unsigned int)got ? m_228 : m_22c;
+        set.m_04 = i < got ? m_228 : m_22c;
         b->SetBitmap(&set);
-        s.m_rc.x += pw;
+        s.m_rc.x += pct;
     }
 }

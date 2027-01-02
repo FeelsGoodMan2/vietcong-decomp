@@ -304,7 +304,7 @@ void c_SW37_table::Layout()
 
 inline float SW37_Len(float x, float y, float z) { return (float)sqrt(x * x + y * y + z * z); }
 
-// STUB: GAME 0x100b3060 stack slots and store scheduling
+// FUNCTION: GAME 0x100b3060
 void GAM_100b3060(const float *v, float *m)
 {
     float len = SW37_Len(v[0], v[1], v[2]);
@@ -316,26 +316,29 @@ void GAM_100b3060(const float *v, float *m)
         float x = k * v[0];
         float y = k * v[1];
         float z = k * v[2];
-        m[3] = 0;
-        m[7] = 0;
-        m[11] = 0;
-        m[12] = 0;
-        m[13] = 0;
+        float xx = x * x * t;
+        float yy = y * y * t;
+        float zz = z * z * t;
         float xy = y * x * t;
         float xz = z * x * t;
         float yz = z * y * t;
         float xs = x * s;
         float ys = y * s;
         float zs = z * s;
-        m[0] = x * x * t + c;
+        m[0] = xx + c;
         m[1] = zs + xy;
         m[2] = xz - ys;
+        m[3] = 0;
         m[4] = xy - zs;
-        m[5] = y * y * t + c;
+        m[5] = yy + c;
         m[6] = xs + yz;
+        m[7] = 0;
         m[8] = ys + xz;
         m[9] = yz - xs;
-        m[10] = z * z * t + c;
+        m[10] = zz + c;
+        m[11] = 0;
+        m[12] = 0;
+        m[13] = 0;
         m[14] = 0;
         m[15] = 1.0f;
     } else {

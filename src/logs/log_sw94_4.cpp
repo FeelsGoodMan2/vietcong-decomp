@@ -61,50 +61,49 @@ static __forceinline s_Box94 *FindYFace94(s_Side94 &s, const c_Vector3 &p)
 
 // Moves ray->m_pos to the face of box through which the ray leaves it and returns the neighbour there, 0 = none.
 // from: the face the ray came in through (not tested again).
-// STUB: LOGS 0x100748d0 stack slots of the vector temporaries differ; emutest OK
+static __forceinline c_Vector3 *Vec94(c_Vector3 &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return &v;
+}
+
+// FUNCTION: LOGS 0x100748d0
 s_Box94 *LOG_100748d0(s_Box94 *box, s_Ray94 *ray, int *from)
 {
     s_Box94 *res = (s_Box94 *)-1;
     if (*from != 2)
         res = 0;
+    c_Vector3 lo, hi, n;
     c_Vector3 hit;
 
     // the original tests *from == 2 only to preset the result, not to skip this face
-    if (ray->m_dir.x < 0.0f) {
-        if (LOG_10074110(&box->m_min, &c_Vector3(box->m_min.x, box->m_max.y, box->m_max.z), &c_Vector3(-1.0f, 0.0f, 0.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindXFace94(box->m_side[0], hit);
-        }
+    if (ray->m_dir.x < 0.0f && LOG_10074110(&box->m_min, Vec94(hi, box->m_min.x, box->m_max.y, box->m_max.z), Vec94(n, -1.0f, 0.0f, 0.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindXFace94(box->m_side[0], hit);
     }
-    if (*from != 1 && ray->m_dir.x > 0.0f) {
-        if (LOG_10074110(&c_Vector3(box->m_max.x, box->m_min.y, box->m_min.z), &box->m_max, &c_Vector3(-1.0f, 0.0f, 0.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindXFace94(box->m_side[1], hit);
-        }
+    if (*from != 1 && ray->m_dir.x > 0.0f && LOG_10074110(Vec94(lo, box->m_max.x, box->m_min.y, box->m_min.z), &box->m_max, Vec94(n, -1.0f, 0.0f, 0.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindXFace94(box->m_side[1], hit);
     }
-    if (*from != 4 && ray->m_dir.z < 0.0f) {
-        if (LOG_10074110(&box->m_min, &c_Vector3(box->m_max.x, box->m_max.y, box->m_min.z), &c_Vector3(0.0f, 0.0f, -1.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindZFace94(box->m_side[3], hit);
-        }
+    if (*from != 4 && ray->m_dir.z < 0.0f && LOG_10074110(&box->m_min, Vec94(hi, box->m_max.x, box->m_max.y, box->m_min.z), Vec94(n, 0.0f, 0.0f, -1.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindZFace94(box->m_side[3], hit);
     }
-    if (*from != 8 && ray->m_dir.z > 0.0f) {
-        if (LOG_10074110(&c_Vector3(box->m_min.x, box->m_min.y, box->m_max.z), &box->m_max, &c_Vector3(0.0f, 0.0f, -1.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindZFace94(box->m_side[2], hit);
-        }
+    if (*from != 8 && ray->m_dir.z > 0.0f && LOG_10074110(Vec94(lo, box->m_min.x, box->m_min.y, box->m_max.z), &box->m_max, Vec94(n, 0.0f, 0.0f, -1.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindZFace94(box->m_side[2], hit);
     }
-    if (*from != 0x20 && ray->m_dir.y < 0.0f) {
-        if (LOG_10074110(&box->m_min, &c_Vector3(box->m_max.x, box->m_min.y, box->m_max.z), &c_Vector3(0.0f, -1.0f, 0.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindYFace94(box->m_side[4], hit);
-        }
+    if (*from != 0x20 && ray->m_dir.y < 0.0f && LOG_10074110(&box->m_min, Vec94(hi, box->m_max.x, box->m_min.y, box->m_max.z), Vec94(n, 0.0f, -1.0f, 0.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindYFace94(box->m_side[4], hit);
     }
-    if (*from != 0x10 && ray->m_dir.y > 0.0f) {
-        if (LOG_10074110(&c_Vector3(box->m_min.x, box->m_max.y, box->m_min.z), &box->m_max, &c_Vector3(0.0f, -1.0f, 0.0f), ray, &hit)) {
-            ray->m_pos = hit;
-            res = FindYFace94(box->m_side[5], hit);
-        }
+    if (*from != 0x10 && ray->m_dir.y > 0.0f && LOG_10074110(Vec94(lo, box->m_min.x, box->m_max.y, box->m_min.z), &box->m_max, Vec94(n, 0.0f, -1.0f, 0.0f), ray, &hit)) {
+        ray->m_pos = hit;
+        res = FindYFace94(box->m_side[5], hit);
     }
-    return res == (s_Box94 *)-1 ? 0 : res;
+    if (res == (s_Box94 *)-1)
+        res = 0;
+    return res;
 }
