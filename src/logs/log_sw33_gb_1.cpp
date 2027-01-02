@@ -230,29 +230,29 @@ int CreateServerListSocket(GServerList *list)
     return 0;
 }
 
-// STUB: LOGS 0x1014a470 base/index order in tmp[i] ^= seckey[i]
+// FUNCTION: LOGS 0x1014a470
 int SendListRequest(GServerList *list, char *filter)
 {
     char data[256];
     char result[64];
     char *tmp, *cmp;
-    int len, i;
-    len = recv(list->slsocket, data, sizeof(data) - 1, 0);
-    if (len == SOCKET_ERROR)
+    int i;
+    i = recv(list->slsocket, data, sizeof(data) - 1, 0);
+    if (i == SOCKET_ERROR)
         return 3;
-    data[len] = 0;
+    data[i] = 0;
     tmp = strstr(data, "\\secure\\");
     if (!tmp)
         return 5;
     tmp += 8;
     gs_encrypt2((unsigned char *)list->seckey, 6, (unsigned char *)tmp, 6);
     for (i = 0; i < 6; i++)
-        ((unsigned char *)tmp)[i] ^= ((unsigned char *)list->seckey)[i];
+        tmp[i] ^= list->seckey[i];
     gs_encode2((unsigned char *)tmp, 6, (unsigned char *)result);
     sprintf_5(data, "\\gamename\\%s\\gamever\\%d\\location\\0\\validate\\%s\\enctype\\2\\final\\\\queryid\\1.1\\",
             list->enginename, g_101890a0, result);
-    len = send(list->slsocket, data, strlen(data), 0);
-    if (len == SOCKET_ERROR || len == 0)
+    i = send(list->slsocket, data, strlen(data), 0);
+    if (i == SOCKET_ERROR || i == 0)
         return 3;
     if (list->querytype == 6) {
         cmp = "groups";
@@ -267,8 +267,8 @@ int SendListRequest(GServerList *list, char *filter)
         sprintf(data, "\\list\\%s\\gamename\\%s\\where\\%s\\final\\", cmp, list->gamename, filter);
     else
         sprintf(data, "\\list\\%s\\gamename\\%s\\final\\", cmp, list->gamename);
-    len = send(list->slsocket, data, strlen(data), 0);
-    if (len == SOCKET_ERROR || len == 0)
+    i = send(list->slsocket, data, strlen(data), 0);
+    if (i == SOCKET_ERROR || i == 0)
         return 3;
     ServerListModeChange(list, 1);
     return 0;

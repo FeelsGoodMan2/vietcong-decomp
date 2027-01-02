@@ -603,33 +603,87 @@ void GAM_10032c60()
     }
 }
 
-// STUB: GAME 0x10026710 register allocation in Find loop and vector ops
+static __forceinline void V_Set(c_Vector3 *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+static __forceinline c_Vector3 V_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Scale(const c_Vector3 &a, float f)
+{
+    c_Vector3 r;
+    r.x = a.x * f;
+    r.y = a.y * f;
+    r.z = a.z * f;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Add(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static __forceinline c_Vector3 V_Cross(const c_Vector3 &a, const c_Vector3 &b)
+{
+    c_Vector3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+static __forceinline float V_Len(float x, float y, float z)
+{
+    return (float)sqrt(x * x + y * y + z * z);
+}
+
+static __forceinline void V_Normalize(c_Vector3 *v)
+{
+    float len = V_Len(v->x, v->y, v->z);
+    if (len > 0.0f) {
+        float k = 1.0f / len;
+        v->x *= k;
+        v->y *= k;
+        v->z *= k;
+    }
+}
+
+// FUNCTION: GAME 0x10026710
 int c_ED_tracks::Lerp(s_ED_key *a, s_ED_key *b, float t, s_ED_key *out)
 {
     if (b->m_0 == a->m_0) {
         *out = *a;
         return 1;
     }
-    unsigned int idx = Find(a->m_0, 1);
-    c_Vector3 pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    m_1c8.Eval((float)idx + t, &pos, 1);
-    out->pos = pos + m_100.pos;
-    out->dir = (b->dir - a->dir) * t + a->dir;
-    out->up = (b->up - a->up) * t + a->up;
-    c_Vector3 r = CrossInline(out->dir, out->up);
-    out->up = r.Cross(out->dir);
-    float len = (float)sqrt(out->dir.x * out->dir.x + out->dir.y * out->dir.y + out->dir.z * out->dir.z);
-    if (len > 0.0f) {
-        float inv = 1.0f / len;
-        out->dir.x *= inv;
-        out->dir.y *= inv;
-        out->dir.z *= inv;
-    }
+    float ft = (float)Find(a->m_0, 1);
+    ft += t;
+    c_Vector3 v;
+    V_Set(&v, 0.0f, 0.0f, 0.0f);
+    m_1c8.Eval(ft, &v, 1);
+    out->pos = V_Add(v, m_100.pos);
+    out->dir = V_Add(a->dir, V_Scale(V_Sub(b->dir, a->dir), t));
+    c_Vector3 u = V_Add(a->up, V_Scale(V_Sub(b->up, a->up), t));
+    out->up = u;
+    c_Vector3 c;
+    c = V_Cross(out->dir, u);
+    out->up = c.Cross(out->dir);
+    V_Normalize(&out->dir);
     out->up.Normalize();
-    out->fov = (b->fov - a->fov) * t + a->fov;
+    out->fov = a->fov + (b->fov - a->fov) * t;
     out->m_2c = 1.0f;
     return 1;
 }

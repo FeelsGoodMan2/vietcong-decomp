@@ -360,24 +360,27 @@ extern int g_10718a58;
 // GLOBAL: GAME 0x106cb1e8
 s_GAM_debris g_106cb1e8[0x1000];
 
-// STUB: GAME 0x100d61e0 loop base pointer inside the element
+// FUNCTION: GAME 0x100d61e0
 void GAM_DebrisTick(float dt)
 {
-    int n = g_10718a58;
-    for (int i = 0; i < n; i++) {
-        g_106cb1e8[i].m_y += dt * g_106cb1e8[i].m_vel;
-        if (g_106cb1e8[i].m_time == 0.0f) {
-            if (g_106cb1e8[i].m_y > g_106cb1e8[i].m_ground)
-                g_106cb1e8[i].m_time = 0.01f;
-        } else
-            g_106cb1e8[i].m_time += dt;
-        if (g_106cb1e8[i].m_ground + g_106cb1e8[i].m_slack < g_106cb1e8[i].m_y && g_106cb1e8[i].m_time > g_106cb1e8[i].m_life) {
-            n--;
-            g_106cb1e8[i] = g_106cb1e8[n];
+    s_GAM_debris *d = g_106cb1e8;
+    for (int i = 0; i < g_10718a58; i++) {
+        d->m_y += dt * d->m_vel;
+        if (d->m_time == 0.0f) {
+            if (d->m_y > d->m_ground)
+                d->m_time = 0.01f;
+        }
+        else
+            d->m_time += dt;
+        float v = d->m_ground;
+        if (v + d->m_slack < d->m_y && d->m_time > d->m_life) {
+            g_10718a58--;
+            g_106cb1e8[i] = g_106cb1e8[g_10718a58];
             i--;
         }
+        else
+            d++;
     }
-    g_10718a58 = n;
 }
 
 struct s_GAM_grass {

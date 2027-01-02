@@ -146,11 +146,13 @@ void LOG_100ff090(s_SPO_area *a)
     }
 }
 
-// STUB: LOGS 0x100ff3d0 complete; as 100feb20
+// FUNCTION: LOGS 0x100ff3d0
 void LOG_100ff3d0(s_SPO_area *a)
 {
-    for (; a; a = a->m_next) {
-        DrawArea(a, 0x55ffff00);
-        LOG_100fee60(a->m_r, 0xff);
+    s_SPO_area *r = a;
+    while (r) {
+        DrawOutline(r->m_pts, 0x55ffff00);
+        LOG_100fee60(r->m_r, 0xff);
+        r = r->m_next;
     }
 }

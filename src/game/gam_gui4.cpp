@@ -54,36 +54,61 @@ static inline int GUI_Release(HANDLE h)
 int GUI_ListUnref(s_GUI_list *q, unsigned int id);  // 0x100227f0
 int GUI_ListGet(s_GUI_list *q, unsigned int **out, unsigned int *n); // 0x10022af0
 
-// STUB: GAME 0x100229e0 ebx/edi swapped between list and event handle
+static __forceinline int GUI_Unlock(HANDLE h)
+{
+    if (h == INVALID_HANDLE_VALUE)
+        return 0;
+    return ReleaseMutex(h) ? 0 : 3;
+}
+
+static __forceinline int GUI_NewEvent(HANDLE *out)
+{
+    HANDLE ev = CreateEventA(0, TRUE, 0, 0);
+    if (!ev)
+        return 8;
+    *out = ev;
+    return 0;
+}
+
+static __forceinline void GUI_CloseEvent(HANDLE h)
+{
+    if (h != INVALID_HANDLE_VALUE && h)
+        CloseHandle(h);
+}
+
+// FUNCTION: GAME 0x100229e0
 int GUI_ListDel(s_GUI_list *q, unsigned int id, int wait)
 {
-    HANDLE h;
-    s_GUI_ent *w;
+    HANDLE ev;
+    int r;
     GUI_LOCK(q)
-    w = q->m_head;
-    while (w) {
+    s_GUI_ent *w;
+    for (w = q->m_head; w; w = w->m_next) {
         if (w->m_id == id)
             goto found;
-        w = w->m_next;
     }
-    GUI_UNLOCK(q)
+    GUI_Unlock(q->m_lock);
     return 3;
 found:
     if (wait) {
-        h = CreateEventA(0, TRUE, 0, 0);
-        if (!h) {
-            GUI_UNLOCK(q)
-            return 8;
+        r = GUI_NewEvent(&ev);
+        if (r) {
+            GUI_Unlock(q->m_lock);
+            return r;
         }
-        w->m_event = h;
-    } else
-        h = (HANDLE)wait;
-    GUI_UNLOCK(q)
-    int r = GUI_ListUnref(q, id);
-    if (!r && wait)
-        r = GUI_Wait(h);
-    if (wait && h != INVALID_HANDLE_VALUE && h)
-        CloseHandle(h);
+        w->m_event = ev;
+    }
+    GUI_Unlock(q->m_lock);
+    r = GUI_ListUnref(q, id);
+    if (r) {
+        if (wait)
+            GUI_CloseEvent(ev);
+        return r;
+    }
+    if (wait) {
+        r = GUI_Wait(ev);
+        GUI_CloseEvent(ev);
+    }
     return r;
 }
 

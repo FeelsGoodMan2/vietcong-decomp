@@ -256,7 +256,19 @@ play:
 #define GAM_BreathSnd(p, who, id) \
     SNDS_PlaySound(who, id, COM_SndCtrl_Create(p, 6, 0), 6, (unsigned long)p, 0x80000e00, 0, 0)
 
-// STUB: GAME 0x1017e090 push scheduling before the view offset and sound calls
+static __forceinline float Rnd1()
+{
+    float r = (float)rand();
+    r *= 6.103701889514923e-05f;
+    return r - 1.0f;
+}
+
+static __forceinline float RndAround(float mid, float amp)
+{
+    return Rnd1() * amp + mid;
+}
+
+// FUNCTION: GAME 0x1017e090
 void c_GAM_player::UpdateBreath(float dt)
 {
     if (m_2d0->m_8 < 0.0f)
@@ -269,7 +281,7 @@ void c_GAM_player::UpdateBreath(float dt)
         m_97c -= dt;
         if (m_97c > 0.0f)
             return;
-        m_97c = GAM_Rnd(0.2f) + 3.2f;
+        m_97c = RndAround(3.2f, 0.2f);
         t = m_328;
         if (GetViewOffset(t, 1).z + 0.06f < m_85c) {
             m_978 -= m_97c;
@@ -289,7 +301,7 @@ void c_GAM_player::UpdateBreath(float dt)
             if (m_978 < 0.0f) {
                 m_97c -= dt;
                 if (m_97c < 0.0f) {
-                    m_97c = (GAM_Rnd(0.2f) + 1.0f) * 1.6f;
+                    float k = Rnd1() * 0.2f + 1.0f; m_97c = k * 1.6f;
                     GAM_BreathSnd(this, COM_SndExt_GetPlayer(4), 0x2aae);
                     GAM_10163170(m_10c->m_id, m_2d0->m_10 * 0.12f);
                 }

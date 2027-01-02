@@ -386,14 +386,14 @@ int GAM_TreeAny(s_GAM_tnode *n)
     return 0;
 }
 
-// STUB: GAME 0x100432d0 node kept in edi instead of esi
-s_GAM_tnode *GAM_TreeFind(s_GAM_tnode *n, int a, int b)
+// FUNCTION: GAME 0x100432d0
+s_GAM_tnode *GAM_TreeFind(s_GAM_tnode *n, unsigned __int64 id)
 {
-    if (a == n->m_50 && b == n->m_54)
+    if (id == *(unsigned __int64 *)&n->m_50)
         return n;
     for (unsigned int i = 0; i < n->m_num; i++) {
         if (n->m_kids[i]) {
-            s_GAM_tnode *r = GAM_TreeFind(n->m_kids[i], a, b);
+            s_GAM_tnode *r = GAM_TreeFind(n->m_kids[i], id);
             if (r)
                 return r;
         }
@@ -1107,12 +1107,14 @@ public:
     unsigned int m_08;
 };
 
-// STUB: GAME 0x10033940 register naming (eax/edx)
+// FUNCTION: GAME 0x10033940
 float c_GAM_manm2::GetDur(unsigned int i)
 {
     if (i >= m_08)
         return 0.0f;
-    return (float)((*m_00[i])->m_18 - (*m_00[i])->m_14 + 1) / (*m_00[i])->m_1c;
+    s_GAM_manmSeg **p = m_00[i];
+    int n = (*p)->m_18 - (*p)->m_14 + 1;
+    return (float)n / (*p)->m_1c;
 }
 
 struct s_GAM_out5 {

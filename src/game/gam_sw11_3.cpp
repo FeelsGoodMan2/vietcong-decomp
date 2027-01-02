@@ -242,14 +242,42 @@ extern char *g_102031d8;
 extern char *g_102031dc[6];
 int GAM_DuckInit(s_GAM_duck *d, c_Vector3 *p, float r, c_GAM_skeScene *s, float a, float b, float c); // 0x100b6c90
 
-// STUB: GAME 0x100b8ea0 inline budget: original inlines Release 4 times, ours 2
+static inline int GAM_SceneOpen(c_GAM_skeScene *s, char *name)
+{
+    memset(s->m_anims, 0, sizeof(s->m_anims));
+    s->m_nod = NULL;
+    if (BF_FileExist(name)) {
+        s->m_nod = BES_Load(name, 8, 0);
+        XBES_Add_Scene(s->m_nod);
+        s->m_4 = (s_GAM_iskeH *)BES_GetFirst_ISKE(s->m_nod);
+        s->m_4->m_c = HeapAlloc(g_1077774c, 0, 0x3c);
+        BES_NOD_SetI3DobjFlags(s->m_nod, 0xc00);
+        return 1;
+    }
+    return 0;
+}
+
+static inline int GAM_ScenePut(c_GAM_skeScene *s, int i, c_ske_stream *a)
+{
+    s->m_anims[i] = a;
+    if (!s->m_anims[i])
+        return 0;
+    return 1;
+}
+
+// FUNCTION: GAME 0x100b8ea0
 int GAM_DuckAdd(s_GAM_duckL *l, c_Vector3 *p, float r, unsigned int n, float t)
 {
     if (n > 0) {
         if (!l->m_5c) {
-            int k = l->m_4.Load(g_102031d8, g_102031dc);
-            if (k)
-                return k;
+            if (!GAM_SceneOpen(&l->m_4, g_102031d8))
+                return -1;
+            if (!GAM_ScenePut(&l->m_4, 1, SKE_LoadAnimData(g_102031dc[0]))) { l->m_4.Release(); return -2; }
+            if (!GAM_ScenePut(&l->m_4, 2, SKE_LoadAnimData(g_102031dc[1]))) { l->m_4.Release(); return -3; }
+            if (!GAM_ScenePut(&l->m_4, 0, SKE_LoadAnimData(g_102031dc[2]))) { l->m_4.Release(); return -4; }
+            if (!GAM_ScenePut(&l->m_4, 3, SKE_LoadAnimData(g_102031dc[3]))) { l->m_4.Release(); return -5; }
+            if (!GAM_ScenePut(&l->m_4, 4, SKE_LoadAnimData(g_102031dc[4]))) { l->m_4.Release(); return -6; }
+            if (!GAM_ScenePut(&l->m_4, 5, SKE_LoadAnimData(g_102031dc[5]))) { l->m_4.Release(); return -7; }
             l->m_5c = 1;
         }
         s_GAM_duckG *g = (s_GAM_duckG *)GAM_101d5acf(sizeof(s_GAM_duckG));

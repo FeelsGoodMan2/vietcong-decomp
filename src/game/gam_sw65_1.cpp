@@ -52,7 +52,12 @@ int GAM_FxSecTouchD(s_GAM_fxSecB **l, c_Vector3 *pos, float r); // 0x100bbf40
 int GAM_100be650(s_GAM_noiO *o, c_Vector3 *pos, float r);       // 0x100be650
 int GAM_FxSecTouchE(s_GAM_fxSecE **l, c_Vector3 *pos, float r); // 0x100c2d40
 
-// STUB: GAME 0x100c3880 x87 operand order and stack copies of the sphere test
+static __forceinline float V_DotR(const c_Vector3 &a, c_Vector3 b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+// FUNCTION: GAME 0x100c3880
 int GAM_100c3880(int *tab, int a, int b, int c)
 {
     c_Vector3 *pos = (c_Vector3 *)a;
@@ -73,9 +78,10 @@ int GAM_100c3880(int *tab, int a, int b, int c)
     if (0 != (c & 2)) {
         for (s = *(s_GAM_sector **)tab; s; s = s->m_next) {
             float sr = s->m_r;
-            c_Vector3 d = *pos - s->m_pos;
+            c_Vector3 d;
+            d = *pos - s->m_pos;
             float rr = sr + r;
-            if (V_Dot(d, d) <= rr * rr) {
+            if (V_DotR(d, d) <= rr * rr) {
                 if (GAM_Mem1_Forget((s_GAM_memL1 *)s, pos, r))
                     return -2;
             }
@@ -84,7 +90,8 @@ int GAM_100c3880(int *tab, int a, int b, int c)
     if (0 != (c & 4)) {
         for (s = *(s_GAM_sector **)tab; s; s = s->m_next) {
             float sr = s->m_r;
-            c_Vector3 d = *pos - s->m_pos;
+            c_Vector3 d;
+            d = *pos - s->m_pos;
             float rr = sr + r;
             if (d.Dot(d) <= rr * rr) {
                 if (GAM_Mem2_Forget((s_GAM_memL2 *)s, pos, r))
@@ -95,7 +102,8 @@ int GAM_100c3880(int *tab, int a, int b, int c)
     if (0 != (c & 8)) {
         for (s = *(s_GAM_sector **)tab; s; s = s->m_next) {
             float sr = s->m_r;
-            c_Vector3 d = *pos - s->m_pos;
+            c_Vector3 d;
+            d = *pos - s->m_pos;
             float rr = sr + r;
             if (d.Dot(d) <= rr * rr) {
                 if (GAM_Mem3_Forget((s_GAM_memL3 *)s, pos, r))

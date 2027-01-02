@@ -1084,90 +1084,121 @@ static inline s_VoiceEnc *NSP_CreateDecoder(int codec)
     return e;
 }
 
-// STUB: LOGS 0x1009b220 register allocation and block order
+static __forceinline s_VoiceEnc *NSP_NewDecoder(int codec)
+{
+    s_VoiceEnc *e;
+    switch (codec) {
+    case 1:
+        return 0;
+    case 2:
+        e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
+        LOG_10130670(e, sizeof(s_VoiceEnc));
+        e->m_state = speex_decoder_init(&speex_nb_mode);
+        speex_decoder_ctl(e->m_state, 3, &e->m_frame);
+        speex_bits_init(&e->m_bits);
+        return e;
+    case 3:
+        e = (s_VoiceEnc *)HeapAlloc(g_110cb9f0, 0, sizeof(s_VoiceEnc));
+        LOG_10130670(e, sizeof(s_VoiceEnc));
+        e->m_state = speex_decoder_init(&speex_wb_mode);
+        speex_decoder_ctl(e->m_state, 3, &e->m_frame);
+        speex_bits_init(&e->m_bits);
+        return e;
+    }
+    return 0;
+}
+
+static __forceinline void NSP_AddPlayer(ulong id)
+{
+    uint i = 0;
+    s_NspSource *p = 0;
+    for (; i < g_10efce88.m_login.m_maxPlayers && !p; i++)
+        if (!(g_10efce88.m_src[i].m_flags & 1))
+            p = &g_10efce88.m_src[i];
+    if (!p) {
+        LG(3, "!NSP_iClient_AddPlayer: can't add player (not empty slot)");
+        return;
+    }
+    LOG_10130670(p, sizeof(s_NspSource));
+    p->m_flags = 5;
+    p->m_id = id;
+    p->m_jitter = 0x320;
+    p->m_dec = NSP_NewDecoder(g_10efce88.m_login.m_codec);
+}
+
+static __forceinline void NSP_Logout(ulong id)
+{
+    if (g_10efce28.m_id == id) {
+        for (uint i = 0; i < g_10efce88.m_login.m_maxPlayers; i++)
+            if (g_10efce88.m_src[i].m_flags & 1)
+                LOG_1009a150(g_10efce88.m_src[i].m_id);
+        g_10efce88.m_gone = 1;
+    } else
+        LOG_1009a150(id);
+}
+
+// FUNCTION: LOGS 0x1009b220
 ulong NSP_Client_PutMessage(void *msg, ulong *size)
 {
     unsigned char *m = (unsigned char *)msg;
-    if (g_10efcee4 && (!g_10efce88.m_wait || m[0] == 5)) {
+    ulong n;
+    if (!g_10efcee4 || (g_10efce88.m_wait && m[0] != 5)) {
         switch (m[0]) {
-        case 4: {
-            LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGINREQUEST");
-            ulong id = *(unsigned short *)(m + 1);
-            s_NspSource *p = 0;
-            for (uint i = 0; i < g_10efce88.m_login.m_maxPlayers && !p; i++)
-                if (!(g_10efce88.m_src[i].m_flags & 1))
-                    p = &g_10efce88.m_src[i];
-            if (!p) {
-                LG(3, "!NSP_iClient_AddPlayer: can't add player (not empty slot)");
-                *size = 3;
-                return 0;
-            }
-            LOG_10130670(p, sizeof(s_NspSource));
-            p->m_flags = 5;
-            p->m_id = id;
-            p->m_jitter = 0x320;
-            p->m_dec = NSP_CreateDecoder(g_10efce88.m_login.m_codec);
-            *size = 3;
-            return 0;
-        }
-        case 5:
-            LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGINANSWER");
-            LOG_10099ff0((s_NspLoginAnswer *)m);
-            *size = 0x13;
-            return 0;
-        case 6: {
-            LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGOUT");
-            if (g_10efce28.m_id == *(unsigned short *)(m + 1)) {
-                for (uint i = 0; i < g_10efce88.m_login.m_maxPlayers; i++)
-                    if (g_10efce88.m_src[i].m_flags & 1)
-                        LOG_1009a150(g_10efce88.m_src[i].m_id);
-                g_10efce88.m_gone = 1;
-                *size = 3;
-                return 0;
-            }
-            LOG_1009a150(*(unsigned short *)(m + 1));
-            *size = 3;
-            return 0;
-        }
-        case 2:
-            LG(3, "NSP_Client_PutMessage: NSP_MSG_VOICEDATA2");
-            LOG_1009a2b0(*(unsigned short *)(m + 1), m[3], m + 6, *(unsigned short *)(m + 4));
-            *size = *(unsigned short *)(m + 4) + 6;
-            return 0;
+        case 4:
+        case 6:
         case 8:
-            LG(3, "NSP_Client_PutMessage: NSP_MSG_STOPDATA2");
-            LOG_1009a2b0(*(unsigned short *)(m + 1), 0, 0, 0);
-            *size = 3;
-            return 0;
+            n = 3;
+            break;
+        case 5:
+            n = 0x13;
+            break;
+        case 2:
+            n = *(unsigned short *)(m + 4) + 6;
+            break;
         default:
             LG(3, "!NSP_Client_PutMessage: unknown message ID");
-            *size = 1;
-            return 5;
+            n = 1;
+            break;
         }
+        *size = n;
+        if (g_10efcee4) { // sic: the two messages are swapped in the original
+            LG(3, "!NSP_Client_PutMessage: Client not initialized");
+            return 9;
+        }
+        LG(3, "!NSP_Client_PutMessage: Client is waiting NSP_MSG_LOGINANSWER message");
+        return 5;
     }
-    ulong n;
     switch (m[0]) {
     case 4:
-    case 6:
-    case 8:
+        LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGINREQUEST");
+        NSP_AddPlayer(*(unsigned short *)(m + 1));
         n = 3;
         break;
     case 5:
+        LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGINANSWER");
+        LOG_10099ff0((s_NspLoginAnswer *)m);
         n = 0x13;
         break;
+    case 6:
+        LG(3, "NSP_Client_PutMessage: NSP_MSG_LOGOUT");
+        NSP_Logout(*(unsigned short *)(m + 1));
+        n = 3;
+        break;
     case 2:
+        LG(3, "NSP_Client_PutMessage: NSP_MSG_VOICEDATA2");
+        LOG_1009a2b0(*(unsigned short *)(m + 1), m[3], m + 6, *(unsigned short *)(m + 4));
         n = *(unsigned short *)(m + 4) + 6;
+        break;
+    case 8:
+        LG(3, "NSP_Client_PutMessage: NSP_MSG_STOPDATA2");
+        LOG_1009a2b0(*(unsigned short *)(m + 1), 0, 0, 0);
+        n = 3;
         break;
     default:
         LG(3, "!NSP_Client_PutMessage: unknown message ID");
-        n = 1;
-        break;
+        *size = 1;
+        return 5;
     }
     *size = n;
-    if (g_10efcee4) { // sic: the two messages are swapped in the original
-        LG(3, "!NSP_Client_PutMessage: Client not initialized");
-        return 9;
-    }
-    LG(3, "!NSP_Client_PutMessage: Client is waiting NSP_MSG_LOGINANSWER message");
-    return 5;
+    return 0;
 }

@@ -264,25 +264,34 @@ public:
     void Pack(); // 0x101215c0
 };
 
-// STUB: LOGS 0x1011fe20 esi/ebx/ecx rotated in the edge loop
+static inline c_Vector3 UW_Sub(const c_Vector3 &a, c_Vector3 b)
+{
+    c_Vector3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// FUNCTION: LOGS 0x1011fe20
 float c_UWisland::ShortestEdge(int *out)
 {
-    float d;
-    ulong n = m_nEdges;
+    float best;
+    int bi = -1;
     s_UWedge *e = m_edges;
-    int best = -1;
-    for (ulong i = 0; i < n; i++) {
-        s_UWvert *a = &m_verts[e->m_a];
-        s_UWvert *b = &m_verts[e->m_b];
-        float l = V_DistSq(a->m_p, b->m_p);
+    for (ulong i = 0; i < m_nEdges; i++) {
+        s_UWvert *v1 = &m_verts[e->m_a];
+        s_UWvert *v2 = &m_verts[e->m_b];
         e++;
-        if (best < 0 || l < d) {
-            d = l;
-            best = i;
+        c_Vector3 d = UW_Sub(v1->m_p, v2->m_p);
+        float l = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (bi < 0 || l < best) {
+            best = l;
+            bi = i;
         }
     }
-    *out = best;
-    return (float)sqrt(d);
+    *out = bi;
+    return (float)sqrt(best);
 }
 
 // FUNCTION: LOGS 0x1011fed0

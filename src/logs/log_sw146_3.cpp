@@ -148,33 +148,47 @@ void c_ISKE_ls52::SetPos2(s_POS_ls52 *p)
 }
 
 // sector moved to the node p: faces and portals
-// STUB: LOGS 0x100e8230 complete; registers and scheduling
+static __forceinline c_Vector3 TrW(const c_Vector3 &v, const float *m)
+{
+    if (!m)
+        return v;
+    float w = 1.0f / (v.x * m[3] + v.y * m[7] + v.z * m[11] + m[15]);
+    c_Vector3 r;
+    r.x = (v.x * *m + v.y * m[4] + v.z * m[8] + m[12]) * w;
+    r.y = (v.x * m[1] + v.y * m[5] + v.z * m[9] + m[13]) * w;
+    r.z = (v.x * m[2] + v.y * m[6] + v.z * m[10] + m[14]) * w;
+    return r;
+}
+
+// FUNCTION: LOGS 0x100e8230
 void c_ISKE_ls52::SetPos4(s_POS_ls52 *p)
 {
     c_SEC *o = (c_SEC *)this;
     c_LogNode *nod = (c_LogNode *)p;
     if (nod && o->m_orig) {
         nod->M_100087b0();
-        s_RenPoly *src = o->m_orig->m_poly;
-        const float *m = nod->m_mat.m;
         s_RenPoly *dst = o->m_poly;
+        s_RenPoly *src = o->m_orig->m_poly;
         unsigned int i;
-        for (i = 0; i < o->m_n; i++, src++, dst++) {
+        const float *m = nod->m_mat.m;
+        for (i = 0; i < o->m_n; dst++, src++, i++) {
             for (int k = 0; k < 3; k++)
-                dst->m_v[k] = TrV(&src->m_v[k], m);
+                dst->m_v[k] = TrW(src->m_v[k], m);
             c_Vector3 a = SubV(dst->m_v[1], dst->m_v[0]);
             c_Vector3 b = SubV(dst->m_v[2], dst->m_v[0]);
             dst->m_n = CrossV(a, b);
             dst->m_d = dst->m_n.Dot(dst->m_v[0]);
         }
         for (i = 0; i < o->m_nPortal; i++) {
-            s_RenPoly *s = o->m_orig->m_portal[i].m_poly;
+            s_Portal *orig = &o->m_orig->m_portal[i];
             s_Portal *q = &o->m_portal[i];
+            s_RenPoly *s = orig->m_poly;
             s_RenPoly *d = q->m_poly;
-            for (unsigned int j = 0; j < q->m_n; j++, s++, d++) {
+            for (unsigned int j = 0; j < q->m_n; d++, s++, j++) {
                 for (int k = 0; k < 3; k++)
                     d->m_v[k] = LOG_10005de0(&s->m_v[k], (float *)m);
-                c_Vector3 a = d->m_v[1].Sub(d->m_v[0]);
+                c_Vector3 a;
+                a = d->m_v[1].Sub(d->m_v[0]);
                 d->m_n = a.Cross(d->m_v[2].Sub(d->m_v[0]));
                 d->m_d = d->m_n.Dot(d->m_v[0]);
             }

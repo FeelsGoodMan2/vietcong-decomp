@@ -184,7 +184,7 @@ address,name,size,match
 0x10017fd0,BES_GetParentEntity,32,100.00
 0x10017ff0,c_ShadowObj::M_10017ff0,464,20.91
 0x100181c0,BES_CreateShadowObject,992,93.04
-0x100185a0,COM_BES_SectoredSceneObjectCreate,1168,99.57
+0x100185a0,COM_BES_SectoredSceneObjectCreate,1168,100.00
 0x10018a30,BES_UpdateSecList,384,100.00
 0x10018bb0,LOG_10018bb0,80,100.00
 0x10018c00,BES_Fill_FL_UNDERSECTOR,80,100.00
@@ -1419,7 +1419,7 @@ address,name,size,match
 0x1009af10,NSP_Server_GetPlayerList,160,100.00
 0x1009afb0,NSP_Client_Init,272,100.00
 0x1009b0c0,NSP_Client_Close,352,100.00
-0x1009b220,NSP_Client_PutMessage,880,38.07
+0x1009b220,NSP_Client_PutMessage,864,100.00
 0x1009b580,NSP_Client_DoTick,384,100.00
 0x1009b700,NSP_Client_RecordVoice,64,100.00
 0x1009b740,NSP_Client_TestInputLevel,48,100.00
@@ -1838,7 +1838,7 @@ address,name,size,match
 0x100e74d0,c_SEC::Release,208,100.00
 0x100e75a0,c_SEC::Render,368,100.00
 0x100e7710,c_SEC::M_100e7710,2832,19.84
-0x100e8230,c_ISKE_ls52::SetPos4,960,15.52
+0x100e8230,c_ISKE_ls52::SetPos4,992,100.00
 0x100e8610,LOG_100e8610,48,100.00
 0x100e8640,LOG_100e8640,112,100.00
 0x100e86b0,LOG_100e86b0,800,33.88
@@ -2085,7 +2085,7 @@ address,name,size,match
 0x100feb20,LOG_100feb20,832,100.00
 0x100fee60,LOG_100fee60,560,100.00
 0x100ff090,LOG_100ff090,832,100.00
-0x100ff3d0,LOG_100ff3d0,832,17.07
+0x100ff3d0,LOG_100ff3d0,832,100.00
 0x100ff710,COM_SPO_UpdateSectorDependances,176,100.00
 0x100ff7c0,COM_SPO_UpdateSectorItemsDependences,32,100.00
 0x100ff7e0,COM_SPO_ClearLightsSectors,32,100.00
@@ -2423,7 +2423,7 @@ address,name,size,match
 0x1011f710,c_UWisland::InitGroup,1056,6.82
 0x1011fb00,c_UWisland::FindBorder,352,100.00
 0x1011fc60,c_UWisland::FindEdges,448,100.00
-0x1011fe20,c_UWisland::ShortestEdge,176,19.89
+0x1011fe20,c_UWisland::ShortestEdge,176,100.00
 0x1011fed0,c_UWisland::Stretch,144,100.00
 0x1011ff60,c_UWisland::Align,272,100.00
 0x10120070,c_UWisland::CalcBounds,192,100.00
@@ -2709,7 +2709,7 @@ address,name,size,match
 0x10131f50,COM_WP_SetFlags,48,100.00
 0x10131f80,COM_WP_GetFlags,32,100.00
 0x10131fa0,COM_WAY_RecalculateLengths,480,100.00
-0x10132180,LOG_10132180,208,48.56
+0x10132180,LOG_10132180,208,100.00
 0x10132250,COM_WAY_SearchHideOut,944,100.00
 0x10132600,COM_WP_CalculatePaths,864,15.05
 0x10132940,COM_WPs_RenderWays,64,100.00
@@ -3038,7 +3038,7 @@ address,name,size,match
 0x1014a2c0,ServerListUpdate2,144,100.00
 0x1014a350,InitUpdateList,112,100.00
 0x1014a3c0,CreateServerListSocket,176,100.00
-0x1014a470,SendListRequest,432,99.54
+0x1014a470,SendListRequest,432,100.00
 0x1014a620,ServerListModeChange,32,100.00
 0x1014a640,DoSyncLoop,48,100.00
 0x1014a670,ServerListAddServer,80,100.00

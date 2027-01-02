@@ -646,9 +646,13 @@ inline void MakeTemplate(_collision_design_template *&t, s_Mesh *m)
     }
 }
 
-// STUB: LOGS 0x100185a0 two stack slots swapped in case 3
+// FUNCTION: LOGS 0x100185a0
 void COM_BES_SectoredSceneObjectCreate(s_NOD *n, s_SecInfo *p, s_Mesh *m)
 {
+    unsigned int i, j, nt, nv;
+    unsigned short ii, iv;
+    char *v;
+
     n->m_data = 0;
     switch (p->m_type) {
     default:
@@ -659,7 +663,25 @@ void COM_BES_SectoredSceneObjectCreate(s_NOD *n, s_SecInfo *p, s_Mesh *m)
         s_SecSpec *s = (s_SecSpec *)BES_Alloc(sizeof(s_SecSpec));
         s->m_4 = p->m_4;
         s->m_0 = 0;
-        MakeTemplate(s->m_tmpl, m);
+        nt = 0;
+        nv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            nt += (unsigned short)m->m_part[i].m_nTri;
+            nv += (unsigned short)m->m_part[i].m_nVtx;
+        }
+        s->m_tmpl = COM_SPO_AllocCollisionDesignTemplate((unsigned short)(nt * 3), (unsigned short)nv);
+        s->m_tmpl->m_refs++;
+        ii = 0;
+        iv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            for (j = 0; j < m->m_part[i].m_nTri * 3; j++)
+                s->m_tmpl->m_idx[ii++] = (unsigned short)m->m_part[i].m_tri[j];
+            v = m->m_part[i].m_vtx;
+            for (j = 0; j < m->m_part[i].m_nVtx; j++, v += m->m_part[i].m_stride) {
+                s->m_tmpl->m_v[iv] = *(c_Vector3 *)v;
+                iv++;
+            }
+        }
         n->m_type = 15;
         n->m_data = s;
         n->M_10005ac0(m);
@@ -677,7 +699,25 @@ void COM_BES_SectoredSceneObjectCreate(s_NOD *n, s_SecInfo *p, s_Mesh *m)
         s->m_4 = 0;
         s->m_8 = 0;
         s->m_1c = 3;
-        MakeTemplate(s->m_tmpl, m);
+        nt = 0;
+        nv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            nt += (unsigned short)m->m_part[i].m_nTri;
+            nv += (unsigned short)m->m_part[i].m_nVtx;
+        }
+        s->m_tmpl = COM_SPO_AllocCollisionDesignTemplate((unsigned short)(nt * 3), (unsigned short)nv);
+        s->m_tmpl->m_refs++;
+        ii = 0;
+        iv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            for (j = 0; j < m->m_part[i].m_nTri * 3; j++)
+                s->m_tmpl->m_idx[ii++] = (unsigned short)m->m_part[i].m_tri[j];
+            v = m->m_part[i].m_vtx;
+            for (j = 0; j < m->m_part[i].m_nVtx; j++, v += m->m_part[i].m_stride) {
+                s->m_tmpl->m_v[iv] = *(c_Vector3 *)v;
+                iv++;
+            }
+        }
         n->m_type = 14;
         n->m_data = s;
         n->M_10005ac0(m);
@@ -688,7 +728,25 @@ void COM_BES_SectoredSceneObjectCreate(s_NOD *n, s_SecInfo *p, s_Mesh *m)
         s->m_4 = p->m_8;
         s->m_8 = p->m_4;
         s->m_0 = 0;
-        MakeTemplate(s->m_tmpl, m);
+        nt = 0;
+        nv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            nt += (unsigned short)m->m_part[i].m_nTri;
+            nv += (unsigned short)m->m_part[i].m_nVtx;
+        }
+        s->m_tmpl = COM_SPO_AllocCollisionDesignTemplate((unsigned short)(nt * 3), (unsigned short)nv);
+        s->m_tmpl->m_refs++;
+        ii = 0;
+        iv = 0;
+        for (i = 0; i < m->m_n; i++) {
+            for (j = 0; j < m->m_part[i].m_nTri * 3; j++)
+                s->m_tmpl->m_idx[ii++] = (unsigned short)m->m_part[i].m_tri[j];
+            v = m->m_part[i].m_vtx;
+            for (j = 0; j < m->m_part[i].m_nVtx; j++, v += m->m_part[i].m_stride) {
+                s->m_tmpl->m_v[iv] = *(c_Vector3 *)v;
+                iv++;
+            }
+        }
         n->m_type = 13;
         n->m_data = s;
         n->M_10005ac0(m);

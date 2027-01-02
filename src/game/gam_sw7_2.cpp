@@ -62,7 +62,7 @@ int ED_RespawnCount(int id, _parsed_buffer_t *pb, HWND h)
     return 1;
 }
 
-// STUB: GAME 0x10069410 group count spilled, original keeps it in ebp and does not hoist GetNthGroup
+// FUNCTION: GAME 0x10069410
 int ED_SpecCount(int id, _parsed_buffer_t *pb, HWND h)
 {
     int cnt;
@@ -77,7 +77,8 @@ int ED_SpecCount(int id, _parsed_buffer_t *pb, HWND h)
             return 0;
         if (!COM_IFB_GetGroupKeyNthParam(pb, name, "char", 0, val, 0x31))
             return 0;
-        if (val[0] == id) {
+        cnt = val[0];
+        if (cnt == id) {
             if (!COM_IFB_GetGroupKeyNthParam(pb, name, "count", 0, val, 0x31))
                 return 0;
             cnt = atoi(val);
@@ -90,7 +91,7 @@ int ED_SpecCount(int id, _parsed_buffer_t *pb, HWND h)
     for (unsigned int j = 1; j < g_1022fc98; j++) {
         if (g_1022fc94[j]) {
             s_ED_ent7 *e = g_1022fc94[j]->m_8;
-            if (e && e->m_7c == 0x105 && *(int *)e->m_80 == id) {
+            if (e && e->m_7c == 0x105 && id == *(int *)e->m_80) {
                 c++;
                 if (c > cnt)
                     return 0;

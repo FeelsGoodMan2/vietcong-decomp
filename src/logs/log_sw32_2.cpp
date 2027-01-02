@@ -584,18 +584,18 @@ void COM_WAY_RecalculateLengths()
     }
 }
 
-// STUB: LOGS 0x10132180 register allocation
+// FUNCTION: LOGS 0x10132180
 void LOG_10132180(short id, int max)
 {
-    int base = g_110a15f0[id];
     c_COM_WP *w = &g_110a6508[id];
+    int base = g_110a15f0[id];
     for (int i = 0; i < w->m_n; i++) {
         if (w->m_skip[i])
             continue;
-        short k = w->m_link[i];
-        if (g_110a6508[k].m_block)
+        if (g_110a6508[w->m_link[i]].m_block)
             continue;
         int d = w->m_len[i] + base;
+        short k = w->m_link[i];
         if (d < max && d < g_110a15f0[k]) {
             if (g_10184628 < WP_MAX)
                 g_110a517c[g_10184628++] = k;

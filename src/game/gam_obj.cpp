@@ -1886,13 +1886,19 @@ inline s_GAM_apiEnt *c_GAM_apiInner::Ent(unsigned int i, int type)
     return NULL;
 }
 
-// STUB: GAME 0x1001e6d0 eax/ecx register swap
+static __forceinline int EntCall(s_GAM_apiEnt *e, int c)
+{
+    if (e) {
+        s_GAM_apiTarget *t = e->m_04;
+        return t->m_18->Func_1000ede0(c);
+    }
+    return 0;
+}
+
+// FUNCTION: GAME 0x1001e6d0
 int GAM_API_1001e6d0(c_GAM_apiNode *p, unsigned int i, int c)
 {
-    s_GAM_apiEnt *e = p->m_f8->Ent(i, 4);
-    if (e)
-        return e->m_04->m_18->Func_1000ede0(c);
-    return 0;
+    return EntCall(p->m_f8->Ent(i, 4), c);
 }
 
 // STUB: GAME 0x1001e7f0 eax/ecx register swap (same as 1001e6d0 family)
