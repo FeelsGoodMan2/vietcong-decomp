@@ -244,11 +244,10 @@ void *LOG_10019ce0(char *name, unsigned long mode, int flag)
     }
 }
 
-// STUB: LOGS 0x1001a9f0 register allocation in the pack loop
+// FUNCTION: LOGS 0x1001a9f0
 int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
 {
     u64 total = 0;
-    int ok = 1;
     HANDLE h = FIO_OpenRead(name, 0);
     if (!h)
         return 0;
@@ -272,6 +271,7 @@ int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
         return 0;
     }
     int more = 1;
+    int ok = 1;
     l->m_inPos = l->m_inLen;
     int first = 1;
     u64 next = 0x20000;
@@ -307,14 +307,19 @@ int LOG_1001a9f0(HANDLE f, char *name, u64 *size)
         }
         if (total > next) {
             u64 done = srcSize - left;
-            if (total * 100 / done > 110 || total >= srcSize) {
+            if (total * 100 / done > 110) {
                 ok = 0;
-                OutputDebugStringA("110% optimimalization\n");
+                break;
+            }
+            if (total >= srcSize) {
+                ok = 0;
                 break;
             }
             next += 0x10000;
         }
     }
+    if (!ok)
+        OutputDebugStringA("110% optimimalization\n");
     LOG_1008c7a0(l);
     HeapFree(g_110cb9f0, 0, buf);
     LOG_10130570(h);

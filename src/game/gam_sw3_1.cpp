@@ -118,7 +118,19 @@ int GAM_FxRayE(s_GAM_fxE *o, c_Vector3 *p, c_Vector3 *d); // 0x100bf100
 int GAM_FxTickE(s_GAM_fxE *o, float dt, s_GAM_fxE *first);           // 0x100bf380
 int GAM_FxDrawE(s_GAM_fxE *o);                     // 0x100c2500
 
-// STUB: GAME 0x100b6790 inverse square root reads and stores its value in memory (probably inline asm)
+static __forceinline c_Vector3 V_NormT(c_Vector3 a, float &l)
+{
+    l = a.x * a.x + a.y * a.y + a.z * a.z;
+    if (l > 0.0f) {
+        l = g_10202f58 / (float)sqrt(l);
+        a.x *= l;
+        a.y *= l;
+        a.z *= l;
+    }
+    return a;
+}
+
+// FUNCTION: GAME 0x100b6790
 int GAM_FxSecRayB(s_GAM_fxSecB **l, c_Vector3 *a, c_Vector3 *b)
 {
     float t;
@@ -126,7 +138,7 @@ int GAM_FxSecRayB(s_GAM_fxSecB **l, c_Vector3 *a, c_Vector3 *b)
         for (s_GAM_fxB *o = s->m_10; o; o = o->m_next)
             if (GAM_HitSphere(a, b, &o->m_0->m_c, g_102030f4, &t)) {
                 c_Vector3 p = V_Add(V_Mul(V_Sub(*b, *a), t), *a);
-                c_Vector3 d = V_Norm(V_Sub(*b, *a));
+                c_Vector3 d = V_NormT(V_Sub(*b, *a), t);
                 if (GAM_FxRayB(o, &p, &d))
                     return -1;
             }
@@ -202,18 +214,6 @@ int GAM_FxSecDrawC(s_GAM_fxSecC **l)
                     if (GAM_FxDrawC(o))
                         return -2;
     return 0;
-}
-
-static __forceinline c_Vector3 V_NormT(c_Vector3 a, float &l)
-{
-    l = a.x * a.x + a.y * a.y + a.z * a.z;
-    if (l > 0.0f) {
-        l = g_10202f58 / (float)sqrt(l);
-        a.x *= l;
-        a.y *= l;
-        a.z *= l;
-    }
-    return a;
 }
 
 // FUNCTION: GAME 0x100bc220

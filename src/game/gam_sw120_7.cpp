@@ -5,7 +5,7 @@
 
 __declspec(dllimport) void LG(unsigned long level, char *fmt, ...);
 __declspec(dllimport) void COM_message(char *fmt, ...);
-__declspec(dllimport) void COM_INFW_SetText(char *s);
+__declspec(dllimport) void COM_INFW_SetText(char *fmt, ...);
 __declspec(dllimport) unsigned short *WTXT_Get(unsigned long id);
 __declspec(dllimport) unsigned int NET_DisconnectPlayer(void *net, void *player);
 __declspec(dllimport) unsigned int NET_InitConnection(unsigned long a, unsigned long b, void *d,
@@ -169,7 +169,12 @@ int GAM_1014c8a0(unsigned long type, void *a2, void *name, void *id, void *a5)
     return 1;
 }
 
-struct s_GAM_dp90 { int m_size; char m_name[0x8c]; };
+struct s_GAM_dp90 {
+    int m_size;
+    char m_name[0x3c];
+    char m_40[0x3c];
+    char m_7c[0x14];
+};
 struct s_GAM_dp124 {
     int m_size;
     GUID m_4;
@@ -180,45 +185,42 @@ struct s_GAM_dp124 {
 };
 void GAM_GetKeys(char *a, char *b);                 // 0x1016db90
 
-// STUB: GAME 0x1014caa0 frame and register details
+// FUNCTION: GAME 0x1014caa0
 int GAM_NetStart8(int kind)
 {
     unsigned int r;
+    s_GAM_dp90 d;
+    s_GAM_dp124 p;
+    s_GAM_dp124 q;
     LG(13, "GNET_CNT_Init");
     COM_INFW_SetText("Initializing connection");
     if (g_1020da84)
         LG(1, "GNET_CNT_Init: GNET_props.client_connection!= NET_INVALIDHANDLE");
     switch (g_1020da7c) {
-    case 1: {
-        s_GAM_dp124 p;
-        p.m_size = sizeof(p);
-        p.m_4 = g_101e90b8;
-        p.m_14 = 0;
-        p.m_18[0] = 0;
-        p.m_11c = 0;
-        p.m_120 = 0;
-        r = NET_InitConnection(3, 3, &p, GAM_1014c8a0, &g_1020da84, 0);
+    case 1:
+        q.m_size = sizeof(q);
+        q.m_4 = g_101e90b8;
+        q.m_120 = 0;
+        q.m_14 = 0;
+        q.m_18[0] = 0;
+        q.m_11c = 0;
+        r = NET_InitConnection(3, 3, &q, GAM_1014c8a0, &g_1020da84, 0);
         break;
-    }
     case 2:
         r = NET_InitConnection(5, 3, 0, GAM_1014c8a0, &g_1020da84, 0);
         break;
-    case 3: {
-        char a[0x3c], b[0x14];
-        s_GAM_dp90 d;
-        s_GAM_dp124 p;
+    case 3:
         d.m_size = sizeof(d);
-        GAM_GetKeys(a, b);
-        strcpy(d.m_name, a);
+        GAM_GetKeys(d.m_40, d.m_7c);
+        strcpy(d.m_name, d.m_40);
         p.m_120 = &d;
         p.m_size = sizeof(p);
-        p.m_4 = g_101e90a8;
         p.m_14 = 0;
         strcpy(p.m_18, g_1021e8fc);
         p.m_11c = 0;
+        p.m_4 = g_101e90a8;
         r = NET_InitConnection(4, 3, &p, GAM_1014c8a0, &g_1020da84, 0);
         break;
-    }
     }
     if (r && r != 0x10b && r != 0xa) {
         LG(11, "GNET_CNT_Init: failed 001");

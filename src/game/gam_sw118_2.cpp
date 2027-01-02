@@ -182,33 +182,59 @@ inline c_Vector3 GAM_CapPos(c_GAM_wnode *n)
     return c_Vector3(f * m[12], f * m[13], f * m[14]);
 }
 
-// STUB: GAME 0x100d1100 position temporaries
+static __forceinline c_Vector3 GAM_CapMatPos(const float *m)
+{
+    c_Vector3 v;
+    if (!m) {
+        memset(&v, 0, sizeof(v));
+        return v;
+    }
+    float f = 1.0f / m[15];
+    v.x = f * m[12];
+    v.y = f * m[13];
+    v.z = f * m[14];
+    return v;
+}
+// The matrix position is valid only after GetWorld() has refreshed the node.
+static __forceinline c_Vector3 GAM_GetBodyPos(c_GAM_wnode *n)
+{
+    n->GetWorld();
+    return GAM_CapMatPos(n->m_c);
+}
+static __forceinline c_Vector3 GAM_GetPlayerPos(c_GAM_wnode *n)
+{
+    n->GetWorld();
+    return GAM_Dehomogenize((s_GAM_hvec *)n->m_c);
+}
+
+// FUNCTION: GAME 0x100d1100
 void c_GAM_d6d8::Tick(float dt)
 {
     if (!m_0)
         return;
     if (g_1080d458) {
         c_Vector3 pos;
-        c_GAM_wnode *n;
         switch (g_1080d458->m_14) {
-        case 2:
-            n = g_1080d458->m_18->m_0->m_4;
-            n->GetWorld();
-            pos = GAM_CapPos(n);
+        case 2: {
+            pos = GAM_GetBodyPos(g_1080d458->m_18->m_0->m_4);
             break;
-        case 1:
-            n = g_1080d458->m_18->m_0->m_4;
-            n->GetWorld();
-            pos = GAM_Dehomogenize((s_GAM_hvec *)n->m_c);
+        }
+        case 1: {
+            pos = GAM_GetPlayerPos(g_1080d458->m_18->m_0->m_4);
             break;
+        }
         default:
             goto save;
         }
         if (!m_8) {
-            m_10[0] = *(s_GAM_pt2 *)&pos;
+            s_GAM_pt2 *d = m_10;
+            d->x = pos.x;
+            d->y = pos.y;
             m_8 = 1;
         } else {
-            s_GAM_pt2 p = *(s_GAM_pt2 *)&pos;
+            s_GAM_pt2 p;
+            p.x = pos.x;
+            p.y = pos.y;
             s_GAM_pt2 q = m_10[m_8 - 1];
             float x = p.x - q.x;
             float y = p.y - q.y;
