@@ -970,48 +970,49 @@ uint LOG_1009c950(s_NetConn *c, void *player, ulong flags, void *data, ulong len
     return r;
 }
 
-// STUB: LOGS 0x1009cd50 scheduling of the message field stores
+static __forceinline void NetFree(void *p)
+{
+    if (p)
+        HeapFree(g_110cb9f0, 0, p);
+}
+
+// FUNCTION: LOGS 0x1009cd50
 uint LOG_1009cd50(s_NetConn *c, void *id)
 {
+    s_NetPlayerGone g;
+    s_NetMsg m;
     s_NetClient *prev = 0;
     uint r = LOG_10130970(c->m_mutex, -1);
-    if (NET_OK(r)) {
-        s_NetClient *p = c->m_clients;
-        while (p) {
-            if (p->m_id == id) {
-                if (prev)
-                    prev->m_next = p->m_next;
-                else
-                    c->m_clients = p->m_next;
-                if (!c->m_numClients || !c->m_groupCount[p->m_group])
-                    NET_Log(3, "NET_iHostPlayerRemove: PlayerCount or group is empty");
-                c->m_numClients--;
-                c->m_groupCount[p->m_group]--;
-                s_NetPlayerGone g;
-                LOG_10130670(&g, sizeof(g));
-                g.m_id = id;
-                g.m_type = 4;
-                g.m_size = sizeof(g);
-                g.m_10 = p->m_14;
-                if (p)
-                    HeapFree(g_110cb9f0, 0, p);
-                r = LOG_101309a0(c->m_mutex);
-                if (!NET_OK(r))
-                    return r;
-                s_NetMsg m;
-                m.m_data = &g;
-                m.m_len = sizeof(g);
-                m.m_id = (void *)4;
-                m.m_player = c->m_provider;
-                return LOG_1009ba80(c, &m);
-            }
-            prev = p;
-            p = p->m_next;
+    if (!NET_OK(r))
+        return r;
+    for (s_NetClient *p = c->m_clients; p; prev = p, p = p->m_next) {
+        if (p->m_id == id) {
+            if (prev)
+                prev->m_next = p->m_next;
+            else
+                c->m_clients = p->m_next;
+            if (!c->m_numClients || !c->m_groupCount[p->m_group])
+                NET_Log(3, "NET_iHostPlayerRemove: PlayerCount or group is empty");
+            c->m_numClients--;
+            c->m_groupCount[p->m_group]--;
+            LOG_10130670(&g, sizeof(g));
+            g.m_id = id;
+            g.m_type = 4;
+            g.m_size = sizeof(g);
+            g.m_10 = p->m_14;
+            NetFree(p);
+            r = LOG_101309a0(c->m_mutex);
+            if (!NET_OK(r))
+                return r;
+            m.m_data = &g;
+            m.m_len = sizeof(g);
+            m.m_id = (void *)4;
+            m.m_player = c->m_provider;
+            return LOG_1009ba80(c, &m);
         }
-        LOG_101309a0(c->m_mutex);
-        return 3;
     }
-    return r;
+    LOG_101309a0(c->m_mutex);
+    return 3;
 }
 
 // FUNCTION: LOGS 0x1009ce90

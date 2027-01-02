@@ -173,7 +173,7 @@ int GAM_FxSecDrawB(s_GAM_fxSecB **l)
     return 0;
 }
 
-// STUB: GAME 0x100b9500 inverse square root reads and stores its value in memory (probably inline asm)
+// FUNCTION: GAME 0x100b9500
 int GAM_FxSecRayC(s_GAM_fxSecC **l, c_Vector3 *a, c_Vector3 *b)
 {
     float t;
@@ -181,7 +181,7 @@ int GAM_FxSecRayC(s_GAM_fxSecC **l, c_Vector3 *a, c_Vector3 *b)
         for (s_GAM_fxC *o = s->m_10; o; o = o->m_next)
             if (GAM_HitSphere(a, b, &o->m_0->m_c, g_10203174, &t)) {
                 c_Vector3 p = V_Add(V_Mul(V_Sub(*b, *a), t), *a);
-                c_Vector3 d = V_Norm(V_Sub(*b, *a));
+                c_Vector3 d = V_NormT(V_Sub(*b, *a), t);
                 if (GAM_FxRayC(o, &p, &d))
                     return -1;
             }

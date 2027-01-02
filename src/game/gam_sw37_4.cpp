@@ -37,6 +37,7 @@ struct s_RenderBuffer_special {
     unsigned char m_18;
     unsigned char m_19;
     int m_1c;
+    int m_20;
 };
 __declspec(dllimport) int REN_sphere_visible(s_sphere *s);
 __declspec(dllimport) void COM_REN_AddSpecial(s_RenderBuffer_special *s);
@@ -61,13 +62,20 @@ public:
     s_SW37_cellEnt *m_8;
 };
 
-// STUB: GAME 0x100d5be0 frame 4 bytes short
+static __forceinline int SW37_SphereVisible(s_sphere *s, float r)
+{
+    s->m_r = r;
+    return REN_sphere_visible(s);
+}
+
+// FUNCTION: GAME 0x100d5be0
 void c_GAM_cell::Touch(c_Vector3 *p)
 {
     s_RenderBuffer_special sp;
     sp.m_type = 10;
     float rad = m_0->m_0->m_c;
-    unsigned char flag = m_0->m_0->m_4 & 1;
+    int bits = m_0->m_0->m_4;
+    unsigned char flag = bits & 1;
     float k = 1020.0f / rad;
     float rr = rad * rad;
     float near_ = rad * 0.75f;
@@ -75,10 +83,9 @@ void c_GAM_cell::Touch(c_Vector3 *p)
         float d2 = SW37_DistSq(*p, m_8[i].m_0);
         if (d2 < rr) {
             s_sphere s;
-            s.m_c = m_8[i].m_0;
             int idx = m_8[i].m_10;
-            s.m_r = m_0->m_10[idx];
-            if (REN_sphere_visible(&s)) {
+            s.m_c = m_8[i].m_0;
+            if (SW37_SphereVisible(&s, m_0->m_10[idx])) {
                 float d = (float)sqrt(d2);
                 sp.m_8 = m_0->m_8[idx];
                 sp.m_c = &m_8[i];
