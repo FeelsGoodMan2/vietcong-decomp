@@ -329,26 +329,25 @@ full:
     return 0;
 }
 
-// STUB: LOGS 0x10132600 register allocation
+// FUNCTION: LOGS 0x10132600
 void COM_WP_CalculatePaths(int a)
 {
     int n = g_110a5138;
     short i;
     for (i = 0; i < (short)n; i++)
         g_110a6508[i].m_n = 0;
-    for (i = 0; i < (short)n; i++) {
-        c_COM_WP *w = &g_110a6508[i];
+    c_COM_WP *w = g_110a6508;
+    for (i = 0; i < (short)n; w++, i++) {
         c_Vector3 p = w->GetPos();
-        for (short j = i + 1; j < (short)n; j++) {
-            c_COM_WP *v = &g_110a6508[j];
+        c_COM_WP *v = w + 1;
+        for (short j = i + 1; j < (short)n; v++, j++) {
             float d2 = VDistSq(p, v->GetPos());
             if (d2 < 900.0f) {
-                short cnt = w->m_n;
                 short k;
-                for (k = 0; k < cnt; k++)
+                for (k = 0; k < w->m_n; k++)
                     if (w->m_link[k] == j)
                         break;
-                if (k == cnt) {
+                if (k == w->m_n) {
                     short len = (short)(int)((float)sqrt(d2) * 10.0f);
                     if (k == 6) {
                         float max = 0.0f;
@@ -367,7 +366,7 @@ void COM_WP_CalculatePaths(int a)
                             w->m_len[idx] = len;
                         }
                     } else {
-                        w->m_link[cnt] = j;
+                        w->m_link[w->m_n] = j;
                         w->m_len[w->m_n] = len;
                         w->m_n++;
                     }

@@ -702,7 +702,7 @@ address,name,size,match
 0x10032bc0,GAM_RangeLen,32,100.00
 0x10032be0,GAM_ParRange,128,100.00
 0x10032c60,GAM_10032c60,624,31.57
-0x10032ee0,c_GAM_wnode::GetWorld,880,46.82
+0x10032ee0,c_GAM_wnode::GetWorld,880,100.00
 0x10033250,GAM_MatMul,112,100.00
 0x100332c0,c_GAM_tree::IsHidden,32,100.00
 0x100332e0,GAM_QuatSlerp,304,100.00
@@ -1998,7 +1998,7 @@ address,name,size,match
 0x100fd350,GAM_100fd350,32,100.00
 0x100fd370,c_GAM_w891c::c_GAM_w891c,1648,100.00
 0x100fda00,c_GAM_w891c::~c_GAM_w891c,288,100.00
-0x100fdb20,c_GAM_cfgDlg::HandleMsg,2656,62.09
+0x100fdb20,c_GAM_cfgDlg::HandleMsg,2672,100.00
 0x100fe590,c_GAM_srvDlg::Layout,400,100.00
 0x100fe720,c_GAM_vmDlg::ShowVal,352,100.00
 0x100fe880,c_GAM_vmDlg::Show,320,39.06
@@ -2133,7 +2133,7 @@ address,name,size,match
 0x101103b0,c_GAM_w8ea0::~c_GAM_w8ea0,304,95.07
 0x101104e0,c_GAM_gfxDlg::SetValues,512,100.00
 0x101106e0,c_GAM_gfxDlg::HandleMsg,624,31.73
-0x10110940,c_GAM_frame::Layout,272,37.50
+0x10110940,c_GAM_frame::Layout,272,100.00
 0x10110a50,GAM_10110a50,32,100.00
 0x10110a70,c_GAM_10110a70::Func_10110a70,432,38.43
 0x10110c30,c_GAM_orbitI::Init,304,100.00
@@ -2680,7 +2680,7 @@ address,name,size,match
 0x10149c30,c_GNET_SrvStats::PlInvMsl,80,100.00
 0x10149c80,c_GAM_7793b0::Send,640,30.16
 0x10149f20,c_SW37_hist::Pack,352,100.00
-0x1014a080,c_GAM_modeList::Read,272,15.44
+0x1014a080,c_GAM_modeList::Read,272,100.00
 0x1014a190,c_GAM_srvInfo::Write,736,100.00
 0x1014a470,c_GAM_srvInfo::Save,208,100.00
 0x1014a540,c_GAM_binds12::Load,768,100.00
@@ -3365,7 +3365,7 @@ address,name,size,match
 0x101a94b0,c_GAM_ai9::TakeCover,416,100.00
 0x101a9650,c_GAM_ai9::Func_101a9650,1856,17.19
 0x101a9df0,c_GAM_ai9::GoHide,288,25.69
-0x101a9f10,c_GAM_aiS::Facing,160,75.00
+0x101a9f10,c_GAM_aiS::Facing,160,100.00
 0x101a9fb0,c_GAM_ai8::ForceLook,336,100.00
 0x101aa100,c_GAM_aimSt::GetDelay,208,100.00
 0x101aa1d0,GAM_PLSCR_Add,336,100.00
@@ -3399,7 +3399,7 @@ address,name,size,match
 0x101ad300,c_GAM_10803618::Func_101ad300,400,100.00
 0x101ad490,c_GAM_ad280::ForceAnim_DoStatic,176,100.00
 0x101ad540,c_GAM_burn::Update,1056,100.00
-0x101ad960,c_GAM_sndQ::Update,3440,31.54
+0x101ad960,c_GAM_sndQ::Update,3472,100.00
 0x101ae6f0,GAM_ReleaseScene,48,100.00
 0x101ae720,GAM_LoadHands,304,100.00
 0x101ae850,c_GAM_player::SaveAmmo,80,100.00

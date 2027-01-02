@@ -660,31 +660,31 @@ public:
     s_GAM_rc m_134, m_144, m_154, m_164, m_174, m_184;
 };
 
-// STUB: GAME 0x10110940 store and load order of the rectangle fields
+// FUNCTION: GAME 0x10110940
 void c_GAM_frame::Layout()
 {
     unsigned int b;
     m_20->GetMetric(0x16, (int *)&b);
-    int w = g_1071bb50 * 2 + g_1071bac0 + 2;
-    m_134.x = m_14 - w;
-    m_134.w = w;
+    m_134.w = 2 * g_1071bb50 + g_1071bac0 + 2;
+    m_134.x = m_14 - m_134.w;
+    m_134.y = 0;
     m_134.h = m_18;
     m_154.x = 0;
-    m_134.y = 0;
-    m_154.y = m_18 - b;
+    m_154.y = m_134.h - b;
     m_154.w = m_134.x + 1;
     m_154.h = b;
     m_144 = m_154;
-    m_164.w = m_154.w;
     m_144.y = 0;
     m_164.x = 0;
-    m_164.h = m_154.y - (b - 1) + 1;
+    m_164.w = m_154.w;
     m_164.y = b - 1;
-    m_184.w = m_14 - b;
-    m_184.y = b / 2 + b * 4 - 3;
-    m_184.x = b / 2;
+    m_164.h = m_154.y - m_164.y + 1;
+    int half = b / 2;
+    m_184.y = half + b * 4 - 3;
+    m_184.x = half;
     m_184.h = b;
-    m_174.x = g_1071bb50 + 1;
+    m_184.w = m_14 - b;
+    m_174.x = 1 + g_1071bb50;
     m_174.w = g_1071bac0;
     m_174.h = g_1071bafc;
     m_174.y = g_1071bb50 + 1;

@@ -653,15 +653,18 @@ void GAM_InitRanges()
     } while (src < &g_1021108c[0][0][1] + sizeof(g_1021108c));
 }
 
-// STUB: GAME 0x101a9f10 order of the position copy
+// FUNCTION: GAME 0x101a9f10
 int c_GAM_aiS::Facing(c_Vector3 *p)
 {
     c_Vector3 pos = m_0->m_d0;
+    float dx = p->x - pos.x;
     float cur = m_0->m_fc;
-    float a = COM_hlp_SetZero2Pi((float)atan2(p->x - pos.x, p->y - pos.y));
+    float a = COM_hlp_SetZero2Pi((float)atan2(dx, p->y - pos.y));
     cur = COM_hlp_SetZero2Pi(cur);
     float d = (float)fabs(COM_hlp_GetAnglesDiff(cur, a));
-    if (d < m_b64 * 0.5f)
+    float lim = m_b64;
+    lim *= 0.5f;
+    if (d < lim)
         return 1;
     return 0;
 }

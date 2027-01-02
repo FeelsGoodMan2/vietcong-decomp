@@ -60,24 +60,65 @@ public:
     s_GAM_mat44 *m_68;
 };
 
-// STUB: GAME 0x10032ee0 scheduling of the matrix copy
+static __forceinline float Cos(float a) { return (float)cos(a); }
+static __forceinline float Sin(float a) { return (float)sin(a); }
+
+static __forceinline void SetPos(s_GAM_mat44 *m, float x, float y, float z)
+{
+    m->m[3][0] = x;
+    m->m[3][1] = y;
+    m->m[3][2] = z;
+}
+
+static __forceinline void SetMat(s_GAM_mat44 *m, float rx, float ry, float rz, float sx, float sy, float sz, float tx, float ty, float tz)
+{
+    float cx = Cos(rx);
+    float cy = Cos(ry);
+    float cz = Cos(rz);
+    float nx = Sin(rx);
+    float ny = Sin(ry);
+    float nz = Sin(rz);
+    m->m[0][0] = cz * cy * sx;
+    m->m[0][1] = -nz * cy * sx;
+    m->m[0][2] = ny * sx;
+    m->m[0][3] = 0;
+    m->m[1][0] = ny * nx * cz * sy + nz * cx * sy;
+    m->m[1][1] = cz * cx * sy - nz * ny * nx * sy;
+    m->m[1][2] = -nx * cy * sy;
+    m->m[1][3] = 0;
+    m->m[2][0] = nz * nx * sz - ny * cz * cx * sz;
+    m->m[2][1] = nz * ny * cx * sz + nx * cz * sz;
+    m->m[2][2] = cy * cx * sz;
+    m->m[2][3] = 0;
+    SetPos(m, tx, ty, tz);
+    m->m[3][3] = 1.0f;
+}
+
+static __forceinline void XformToMat(s_GAM_mat44 *m, const s_GAM_xform *x)
+{
+    SetMat(m, x->m_rot[0], x->m_rot[1], x->m_rot[2], x->m_scale[0], x->m_scale[1], x->m_scale[2],
+           x->m_pos[0], x->m_pos[1], x->m_pos[2]);
+}
+
+// FUNCTION: GAME 0x10032ee0
 s_GAM_mat44 c_GAM_wnode::GetWorld()
 {
     if (!(m_64 & 2) && Changed()) {
         for (unsigned int i = 0; i < m_4; i++)
             *m_8[i] |= 4;
         m_64 &= ~4;
+        s_GAM_mat44 l;
         if (m_0) {
             if (m_5c) {
-                s_GAM_mat44 l;
-                MATFROM(&l, m_5c);
+                XformToMat(&l, m_5c);
                 m_c = GAM_MatMul(m_0->GetWorld(), l);
             } else {
                 m_c = GAM_MatMul(m_0->GetWorld(), *m_68);
             }
         } else {
-            if (m_5c)
-                MATFROM(&m_c, m_5c);
+            s_GAM_xform *x = m_5c;
+            if (x)
+                XformToMat(&m_c, x);
             else
                 m_c = *m_68;
         }

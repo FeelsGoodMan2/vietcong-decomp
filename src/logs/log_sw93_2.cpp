@@ -55,13 +55,17 @@ struct s_Sphere {
 extern c_RenDev *g_1036f8a0;
 extern I3D_CameraProp g_10ff0a10;
 
-// STUB: LOGS 0x100544d0 x87 scheduling and stack slots (frame 4 B larger); emutest OK
+// FUNCTION: LOGS 0x100544d0
 int __stdcall LOG_100544d0(float dist, s_Sphere *out)
 {
     c_Vector3 pos, dir, up;
-    float w, h, zn, zf;
+    c_Vector3 right;
+    float w, h;
+    float zn;
+    float zf;
+    int i;
     g_1036f8a0->GetFrustum(&g_10ff0a10, &pos, &dir, &up, &w, &h, &zn, &zf);
-    c_Vector3 right = V_Cross(up, dir);
+    right = V_Cross(up, dir);
     V_Scale(right, w);
     V_Scale(up, h);
     V_Scale(dir, zn);
@@ -71,26 +75,27 @@ int __stdcall LOG_100544d0(float dist, s_Sphere *out)
     p[2] = V_Add(V_Add(V_Neg(right), up), dir);
     p[3] = V_Add(V_Sub(V_Neg(right), up), dir);
     zf /= p[0].Dot(dir);
-    float t = dist / p[0].Length();
-    if (t > zf)
-        t = zf;
-    p[4] = LOG_1002e470(t, p[0]);
-    p[5] = LOG_1002e470(t, p[1]);
-    p[6] = LOG_1002e470(t, p[2]);
-    p[7] = LOG_1002e470(t, p[3]);
-    c_Vector3 sum(0, 0, 0);
-    int i;
+    zn = dist / p[0].Length();
+    if (zn > zf)
+        zn = zf;
+    p[4] = LOG_1002e470(zn, p[0]);
+    p[5] = LOG_1002e470(zn, p[1]);
+    p[6] = LOG_1002e470(zn, p[2]);
+    p[7] = LOG_1002e470(zn, p[3]);
+    right.x = 0.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
     for (i = 0; i < 8; i++)
-        sum.Inc(p[i]);
-    sum /= 8.0f;
-    float max = 0;
+        right.Inc(p[i]);
+    right /= 8.0f;
+    zn = 0.0f;
     for (i = 0; i < 8; i++) {
-        c_Vector3 v = p[i] - sum;
-        float d = v.Dot(v);
-        if (d > max)
-            max = d;
+        up = p[i] - right;
+        zf = up.Dot(up);
+        if (zf > zn)
+            zn = zf;
     }
-    out->m_c = pos.Add(sum);
-    out->m_r = (float)sqrt(max);
+    out->m_c = pos.Add(right);
+    out->m_r = (float)sqrt(zn);
     return 0;
 }

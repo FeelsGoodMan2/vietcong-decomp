@@ -472,29 +472,35 @@ public:
     s_GAM_modeRec m_recs[8];
 };
 
-// STUB: GAME 0x1014a080 register choice for this and the record pointer
+// FUNCTION: GAME 0x1014a080
 unsigned int c_GAM_modeList::Read(char *m)
 {
     m_num = *(unsigned short *)m;
     m_04 = *(unsigned short *)(m + 2);
     unsigned int pos = 4;
-    for (unsigned int i = 0; i < m_num; i++) {
-        m_recs[i].m_id = *(unsigned short *)(m + pos);
-        pos += 2;
-        m_recs[i].m_a = *(s_GAM_b16 *)(m + pos);
-        pos += 16;
-        m_recs[i].m_b = *(s_GAM_b14 *)(m + pos);
-        pos += 14;
-        m_recs[i].m_num = *(unsigned char *)(m + pos);
-        pos++;
-        for (unsigned int j = 0; j < m_recs[i].m_num; j++) {
-            unsigned char *q = m_recs[i].m_names[j];
-            q[0] = m[pos];
+    unsigned int i = 0;
+    if (m_num > 0) {
+        s_GAM_modeRec *r = m_recs;
+        do {
+            r[i].m_id = *(unsigned short *)(m + pos);
+            pos += 2;
+            r[i].m_a = *(s_GAM_b16 *)(m + pos);
+            pos += 16;
+            r[i].m_b = *(s_GAM_b14 *)(m + pos);
+            pos += 14;
+            r[i].m_num = *(unsigned char *)(m + pos);
             pos++;
-            if (q[0])
-                memcpy(&q[1], m + pos, q[0]);
-            pos += q[0];
-        }
+            for (unsigned int j = 0; j < r[i].m_num; j++) {
+                unsigned char *q = r[i].m_names[j];
+                q[0] = m[pos];
+                pos++;
+                if (q[0]) {
+                    memcpy(&q[1], m + pos, q[0]);
+                    pos += q[0];
+                }
+            }
+            i++;
+        } while (i < m_num);
     }
     return pos;
 }

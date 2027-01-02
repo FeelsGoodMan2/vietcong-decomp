@@ -564,9 +564,11 @@ __forceinline int GAM_FindVm(void *h, const char *name)
     unsigned int n;
     int key;
     s_GAM_vmDef *e;
-    if (!GAM_HashCount(h, &n) && n) {
+    int res = GAM_HashCount(h, &n);
+    if (!res && n) {
         for (unsigned int i = 0; i < n; i++) {
-            if (!GAM_HashAt(h, i, &key, &e)) {
+            res = GAM_HashAt(h, i, &key, &e);
+            if (!res) {
                 if (!GAM_StrCmpI(e->m_00, name)) {
                     GAM_HashUnlock(h, key);
                     return key;
@@ -578,13 +580,14 @@ __forceinline int GAM_FindVm(void *h, const char *name)
     return -1;
 }
 
-// STUB: GAME 0x100fdb20 row register and order of the EH states
+// FUNCTION: GAME 0x100fdb20
 int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
 {
     int r = 1;
     char buf[100];
     s_GAM_cfgDef *d;
     s_GAM_vmDef *e;
+    int key, vm;
     switch (msg) {
     case 0x604:
         if (ctl == m_fc)
@@ -594,19 +597,19 @@ int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
         if (ctl == m_fc && a != m_164) {
             Commit(m_164);
             m_164 = a;
-            int k0, k1;
-            ReadRow(a, &k0, &k1);
+            ReadRow(a, &key, &vm);
             Layout(m_164);
             ClearRow(m_164);
-            Select(k0, k1, m_188);
+            Select(key, vm, m_188);
         }
         break;
     case 0x701:
         if (ctl == m_16c) {
             c_GAM_str s;
-            int key = m_16c->GetData(a);
+            key = m_16c->GetData(a);
             GAM_HashFind(m_168, key, &d);
-            m_170->GetInner()->GetItemText(m_170->GetSel(), &s);
+            c_GAM_listInner *inner = m_170->GetInner();
+            inner->GetItemText(m_170->GetSel(), &s);
             char *name = (char *)HeapAlloc(g_1077774c, 0, s.Len() + 1);
             GAM_WcsToStr(name, s.Get());
             Fill(d->m_08, GAM_FindVm(d->m_08, name), m_188);
@@ -616,8 +619,8 @@ int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
             GAM_HashUnlock(m_168, key);
         }
         if (ctl == m_170) {
-            int key = m_16c->GetData(m_16c->GetSel());
-            int vm = m_170->GetData(a);
+            key = m_16c->GetData(m_16c->GetSel());
+            vm = m_170->GetData(a);
             GAM_HashFind(m_168, key, &d);
             r = GAM_HashFind(d->m_08, vm, &e);
             Show(e, m_188);
@@ -626,8 +629,8 @@ int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
             GAM_HashUnlock(m_168, key);
         }
         if (ctl == m_174) {
-            int key = m_16c->GetData(m_16c->GetSel());
-            int vm = m_170->GetData(m_170->GetSel());
+            key = m_16c->GetData(m_16c->GetSel());
+            vm = m_170->GetData(m_170->GetSel());
             GAM_HashFind(m_168, key, &d);
             r = GAM_HashFind(d->m_08, vm, &e);
             m_188->m_04 = m_174->GetData(a);
@@ -651,9 +654,8 @@ int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
             unsigned int n = m_fc->Rows();
             if (n < 2)
                 break;
-            int k0, k1;
             int row = m_fc->GetSel();
-            ReadRow(row, &k0, &k1);
+            ReadRow(row, &key, &vm);
             m_fc->DelRow(row);
             if (m_188) {
                 HeapFree(g_1077774c, 0, m_188);
@@ -667,10 +669,10 @@ int c_GAM_cfgDlg::HandleMsg(void *ctl, unsigned int msg, int a, int b)
             if (m_164 >= n)
                 m_164 = n - 1;
             m_fc->SetSel(m_164, 1, 1);
-            ReadRow(m_164, &k0, &k1);
+            ReadRow(m_164, &key, &vm);
             Layout(m_164);
             ClearRow(m_164);
-            Select(k0, k1, m_188);
+            Select(key, vm, m_188);
         }
         if (ctl == m_f8) {
             m_fc->Clear();

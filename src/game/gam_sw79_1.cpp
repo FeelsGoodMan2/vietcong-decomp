@@ -155,7 +155,27 @@ public:
 extern c_GAM_sndQ g_10803618;
 extern s_GAM_weapDef *g_10830114;
 
-// STUB: GAME 0x101ad960 frame layout; emutest OK 225/260 branches
+static __forceinline s_GAM_weapDef *SQ_WeaponDef(c_GAM_player *p)
+{
+    c_GAM_weapon *w = p->GetWeapon();
+    return w == 0 ? 0 : w->m_0;
+}
+
+static __forceinline unsigned int SQ_Walk(unsigned int f)
+{
+    if (f & 2)
+        return 15;
+    return 14;
+}
+
+// random number from 0 to range
+static __forceinline float SQ_Rnd(float range)
+{
+    float r = rand() * 3.05185094e-05f;
+    return r * range;
+}
+
+// FUNCTION: GAME 0x101ad960
 void c_GAM_sndQ::Update(float dt)
 {
     ((c_GAM_burn *)this)->Update(dt);
@@ -195,8 +215,8 @@ void c_GAM_sndQ::Update(float dt)
             m_64 = 0;
             m_37c = 0;
             m_b4 = 1;
-            m_b8[0].m_phase = 0;
             m_b8[0].m_seq = m_4c0[m_58];
+            m_b8[0].m_phase = 0;
             m_b8[0].m_pos = m_5c;
             m_b8[0].m_weight = 1.0f;
             return;
@@ -215,7 +235,7 @@ void c_GAM_sndQ::Update(float dt)
         m_68 |= 1;
     else
         m_68 &= ~1;
-    s_GAM_weapDef *def = g_1080d458->GetWeaponDef();
+    s_GAM_weapDef *def = SQ_WeaponDef(g_1080d458);
     if (m_68 & 1)
         m_4d8 = def->m_178[4];
     else if (def) {
@@ -236,9 +256,9 @@ void c_GAM_sndQ::Update(float dt)
                 m_4f8 = 1;
             else
                 m_4f8 = 0;
-            m_4ec[0] = rand() * 3.05185094e-05f * 10.0f + 11.0f;
-            m_4ec[1] = rand() * 3.05185094e-05f * 10.0f + 21.0f;
-            m_4ec[2] = rand() * 3.05185094e-05f * 20.0f + 30.0f;
+            m_4ec[0] = SQ_Rnd(10.0f) + 11.0f;
+            m_4ec[1] = SQ_Rnd(10.0f) + 21.0f;
+            m_4ec[2] = SQ_Rnd(20.0f) + 30.0f;
         }
         for (i = 0; i < 3; i++) {
             if (m_4e8 < m_4ec[i] && !(dt + m_4e8 < m_4ec[i])) {
@@ -260,13 +280,9 @@ void c_GAM_sndQ::Update(float dt)
     memcpy(m_21c, m_b8, sizeof m_21c);
     for (i = 0; i < m_b4; i++) {
         s_GAM_fpvBuf *e = &m_b8[i];
-        float len;
         e->m_prev = e->m_pos;
         e->m_pos += dt;
-        if (e->m_timed)
-            len = e->m_len;
-        else
-            len = e->m_seq->Len();
+        float len = e->m_timed ? e->m_len : e->m_seq->Len();
         if (e->m_weight < 1.0f) {
             e->m_fade += dt;
             if (e->m_fadeLen > e->m_fade)
@@ -324,7 +340,7 @@ void c_GAM_sndQ::Update(float dt)
     if (g_1080d458->m_328 < 2.0f)
         walk = 3;
     else
-        walk = ((g_1080d458->m_4bc & 0xff & 2) | 0x1c) >> 1;
+        walk = SQ_Walk(g_1080d458->m_4bc & 0xff);
     if (aim == 0.0f) {
         if (m_48 == 0.0f) {
             ids[0] = stand;
@@ -369,12 +385,14 @@ void c_GAM_sndQ::Update(float dt)
             ids[1] = walk;
             ids[2] = 4;
             ids[3] = 6;
-            float w0 = b * a;
-            float w1 = b * m_48;
-            float w2 = a * aim;
-            w[3] = aim * m_48;
-            w[2] = w2 / (w2 + w1 + w0);
-            w[1] = w1 / (w1 + w0);
+            float part[4];
+            part[0] = b * a;
+            part[1] = b * m_48;
+            part[2] = a * aim;
+            part[3] = aim * m_48;
+            w[3] = part[3];
+            w[2] = part[2] / (part[2] + part[1] + part[0]);
+            w[1] = part[1] / (part[1] + part[0]);
             n = 4;
         }
     }
