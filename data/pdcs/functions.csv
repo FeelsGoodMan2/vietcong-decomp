@@ -53,8 +53,8 @@ address,size,name,kind
 0x10001b90,8,,code
 0x10001ba0,8,,code
 0x10001bb0,8,,code
-0x10001bc0,1,,code
-0x10001bd0,1,,code
+0x10001bc0,1,,gen
+0x10001bd0,1,,gen
 0x10001be0,6,,code
 0x10001bf0,1215,,code
 0x100020b0,67,,code

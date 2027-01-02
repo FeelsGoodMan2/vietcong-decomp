@@ -23,11 +23,11 @@ address,size,name,kind
 0x10003090,264,,code
 0x100031a0,316,,code
 0x100032e0,99,,code
-0x10003350,10,,code
+0x10003350,10,,gen
 0x10003360,104,,code
 0x100033d0,133,,orphan
-0x10003460,30,,code
-0x10003480,10,,code
+0x10003460,30,,gen
+0x10003480,10,,gen
 0x10003490,23,,code
 0x100034b0,18,,code
 0x100034d0,10,,code
@@ -60,11 +60,11 @@ address,size,name,kind
 0x10003d20,160,,code
 0x10003dc0,55,,code
 0x10003e00,512,,code
-0x10004000,360,,code
+0x10004000,360,,gen
 0x10004170,111,,code
 0x100041e0,29,,code
-0x10004200,1,,code
-0x10004210,1,,code
+0x10004200,1,,gen
+0x10004210,1,,gen
 0x10004220,185,,code
 0x100042e0,187,,code
 0x100043a0,387,,code
@@ -95,7 +95,7 @@ address,size,name,kind
 0x10006030,25,,code
 0x10006050,6,,code
 0x10006060,341,,code
-0x100061c0,1,,code
+0x100061c0,1,,gen
 0x100061d0,6,,code
 0x100061e0,1294,,code
 0x100066f0,230,,code
@@ -143,7 +143,7 @@ address,size,name,kind
 0x10009c90,124,,code
 0x10009d10,227,,code
 0x10009e00,148,,code
-0x10009ea0,13,,code
+0x10009ea0,13,,gen
 0x10009eb0,215,,code
 0x10009f90,220,,code
 0x1000a070,807,,code
@@ -157,7 +157,7 @@ address,size,name,kind
 0x1000ac70,150,,code
 0x1000ad10,160,,code
 0x1000adb0,931,,code
-0x1000b160,1,,code
+0x1000b160,1,,gen
 0x1000b170,31,,code
 0x1000b190,17,,code
 0x1000b1b0,12,,code
@@ -177,7 +177,7 @@ address,size,name,kind
 0x1000d250,770,,code
 0x1000d560,290,,code
 0x1000d690,271,,code
-0x1000d7a0,24,,orphan
+0x1000d7a0,24,,data
 0x1000d7c0,104,,code
 0x1000d830,114,,code
 0x1000d8b0,2372,,code
@@ -242,7 +242,7 @@ address,size,name,kind
 0x100146e0,78,,code
 0x10014730,810,,code
 0x10014a60,2311,,code
-0x10015368,256,,orphan
+0x10015368,256,,data
 0x10015470,27,,code
 0x10015490,27,,code
 0x100154b0,371,,code
@@ -266,7 +266,7 @@ address,size,name,kind
 0x10015a90,124,,code
 0x10015b10,126,,code
 0x10015b90,783,,code
-0x10015ea0,41,,orphan
+0x10015ea0,41,,data
 0x10015ed0,30,,code
 0x10015ef0,6,,code
 0x10015f00,111,,code
@@ -275,8 +275,8 @@ address,size,name,kind
 0x10015fb0,6,,code
 0x10015fc0,351,,code
 0x10016120,435,,code
-0x100162e0,22,,code
-0x10016300,11,,code
+0x100162e0,22,,gen
+0x10016300,11,,gen
 0x10016310,601,,code
 0x10016570,547,,code
 0x100167a0,407,,code
