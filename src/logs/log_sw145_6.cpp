@@ -138,6 +138,7 @@ void c_LogUnwrap::M_1004e7f0(int i)
 struct s_LogV3 {
     float x, y, z;
     s_LogV3() {}
+    s_LogV3(const s_LogV3 &a) { memcpy(this, &a, sizeof(*this)); }
 };
 
 struct s_LogEdge {
@@ -186,12 +187,31 @@ static inline s_Mat LOG_MatMul(const s_Mat &a, const s_Mat &b)
     memset(&r, 0, sizeof(r));
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            for (int k = 0; k < 4; k++)
-                r.m[i][j] += a.m[i][k] * b.m[k][j];
+            for (int k = 0; k < 4; k++) {
+                float v = b.m[k][j];
+                r.m[i][j] += v * a.m[i][k];
+            }
     return r;
 }
 
-// STUB: LOGS 0x1004d690 matrix temporaries and x87 order (emutest OK)
+static inline void UV_SetScale(s_Mat *m, float x, float y, float z)
+{
+    memset(m, 0, sizeof(*m));
+    m->m[0][0] = x;
+    m->m[1][1] = y;
+    m->m[2][2] = z;
+    m->m[3][3] = 1.0f;
+}
+
+static inline void UV_SetMove(c_LogMat4 *m, float x, float y, float z)
+{
+    m->Identity();
+    m->m[3][0] = x;
+    m->m[3][1] = y;
+    m->m[3][2] = z;
+}
+
+// FUNCTION: LOGS 0x1004d690
 int c_LogUvMesh::M_1004d690(float margin, float maxW, float maxH)
 {
     Bounds();
@@ -216,22 +236,18 @@ int c_LogUvMesh::M_1004d690(float margin, float maxW, float maxH)
     mat.Unit();
     {
         c_LogMat4 t;
-        t.Translate(-min.x, -min.y, -min.z);
+        float x = -min.x, y = -min.y, z = -min.z;
+        t.Translate(x, y, z);
         ((c_LogMat4 *)&mat)->Mul((float *)&t);
     }
     s_Mat scale;
     memset(&scale, 0, sizeof(scale));
-    scale.Unit();
-    scale.m[0][0] = sx;
-    scale.m[1][1] = sy;
+    UV_SetScale(&scale, sx, sy, 1.0f);
     s_Mat back;
     back.Unit();
     {
         c_LogMat4 t;
-        t.Identity();
-        t.m[3][0] = sx * min.x;
-        t.m[3][1] = sy * min.y;
-        t.m[3][2] = min.z;
+        UV_SetMove(&t, sx * min.x, sy * min.y, min.z);
         ((c_LogMat4 *)&back)->Mul((float *)&t);
     }
     s_Mat r = LOG_MatMul(LOG_MatMul(mat, scale), back);

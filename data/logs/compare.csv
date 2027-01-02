@@ -718,7 +718,7 @@ address,name,size,match
 0x1004cce0,c_LogUvPage::Overlap,2112,13.59
 0x1004d560,c_LogUvPageList::Clear,128,100.00
 0x1004d5e0,c_LogUvMesh::ShortestEdge,176,100.00
-0x1004d690,c_LogUvMesh::M_1004d690,928,78.77
+0x1004d690,c_LogUvMesh::M_1004d690,928,100.00
 0x1004da30,c_LogMat4::Translate,64,100.00
 0x1004da70,c_Poly::M_1004da70,272,100.00
 0x1004db80,c_LogUvPageList::M_1004db80,1696,15.68
